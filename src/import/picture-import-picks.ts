@@ -1,9 +1,4 @@
-/**
- * A pick groups the files of one `PictureImport.add()` call (or Immich selection) for the
- * queue's progress display (`PICTURE_IMPORT.md`); pure bookkeeping over `ImportPick[]`, kept out of
- * `picture-import.ts` to leave it readable. Named `ImportPick`, not `Pick`, to avoid shadowing
- * TypeScript's built-in `Pick<T, K>` utility type in files that import it.
- */
+/** Named `ImportPick` so it never shadows TypeScript's `Pick<T, K>`. */
 
 export type PickKind = "files" | "folder" | "immich";
 

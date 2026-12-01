@@ -11,22 +11,14 @@ export const CONVERTIBLE_SOURCES = [
 ] as const;
 export type ConvertibleSource = (typeof CONVERTIBLE_SOURCES)[number];
 
-/**
- * The file picker's `accept`: every audio type, plus the extensions of every format recognised
- * here, because iPadOS greys out a file whose type it cannot tell from where it is stored.
- */
+/** Lists extensions too: iPadOS greys out files whose type it cannot tell from their location. */
 export const MUSIC_FILE_PICKER_ACCEPT = [
   "audio/*",
   ...[".mp3", ".m4a", ".aac", ".flac", ".ogg", ".oga", ".opus", ".wav", ".webm"],
   ...[".aif", ".aiff", ".aifc", ".caf", ".ac3", ".eac3", ".wma", ".amr"],
 ].join(",");
 
-/**
- * - `playable`: Chromium, Firefox and Safari all decode it, so it is stored as it is.
- * - `convertible`: one of them does not, so a FLAC copy is stored instead.
- * - `protected`: DRM; no browser may decode it.
- * - `unknown`: not recognised; the browser decides whether it plays.
- */
+/** `convertible`: a target browser cannot decode it, so a FLAC copy is stored. */
 export type MusicFormat =
   | { readonly kind: "playable" }
   | { readonly kind: "convertible"; readonly source: ConvertibleSource }

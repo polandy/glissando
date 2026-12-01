@@ -19,11 +19,7 @@ export function isSampleTrackAdded(host: SongRowHost, trackId: SampleTrackId): b
   return sampleTrackIsAdded(host.songs(), trackId);
 }
 
-/**
- * Adds a sample track (SAMPLE_MUSIC.md): reused from this device without a download, or
- * downloaded and checked, its row reporting progress until it is chosen or fails. A track
- * already in the list, downloading or chosen, is left alone.
- */
+/** A track already listed, downloading or chosen, is left alone (SAMPLE_MUSIC.md). */
 export async function addSampleTrack(
   host: SongRowHost,
   track: SampleTrack,
@@ -33,8 +29,7 @@ export async function addSampleTrack(
   if (sampleMusic === undefined) {
     throw new Error("cannot add a sample track: sample music is disabled for this build");
   }
-  // A failed row (never a downloading or chosen one: `isSampleTrackAdded` ruled those out above)
-  // is replaced by the retry, so Add never leaves two rows for the same track.
+  // Replaces a failed row, so Add never leaves two rows for one track.
   const withoutFailed = host
     .songs()
     .filter((song) => song !== sampleTrackRow(host.songs(), track.id));
@@ -108,10 +103,7 @@ export interface ChosenSongStorage {
   newId(): string;
 }
 
-/**
- * Claimed for the import before written, one after another in the list's order. A sample track
- * already on this device writes no new bytes, under its fixed media id (SAMPLE_MUSIC.md).
- */
+/** Claimed before written; a sample track already on the device writes no new bytes. */
 export async function storeChosenSongs(
   songs: readonly ChosenSong[],
   storage: ChosenSongStorage,

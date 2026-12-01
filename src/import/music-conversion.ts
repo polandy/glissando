@@ -9,11 +9,7 @@ export class UnconvertibleMusicError extends Error {
   }
 }
 
-/**
- * Makes a FLAC copy of music a target browser cannot decode (ADR-0020). Reports progress as a
- * fraction from 0 to 1; rejects with `UnconvertibleMusicError` when the decoder cannot read
- * the file, with an `AbortError` once `signal` aborts.
- */
+/** Progress runs 0..1; rejects with `UnconvertibleMusicError` or an `AbortError` (ADR-0020). */
 export type ConvertMusic = (
   file: File,
   onProgress: (fraction: number) => void,

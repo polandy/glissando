@@ -50,22 +50,13 @@ export interface PictureIntakePorts
 
 const VIDEO_TYPE_PREFIX = "video/";
 
-/**
- * "folder" for a folder pick, named after it (`webkitRelativePath`'s first segment, the same for
- * every file of one such pick); "files" otherwise.
- */
+/** A folder pick is named after `webkitRelativePath`'s first segment. */
 function filesPickInput(files: readonly File[]): PickInput {
   const folderName = files[0]?.webkitRelativePath?.split("/")[0];
   return folderName ? { kind: "folder", folderName } : { kind: "files" };
 }
 
-/**
- * The pictures being taken in, for a new slideshow or one being added to: files and Immich photos
- * in, stored pictures out, those already `known` skipped as duplicates (ADR-0016). Every media id
- * is claimed in the store before the media is written, so a clean-up in any tab spares it until
- * the claim ends. Each stored picture is checked for similar shots and blur; a set-aside one stays
- * claimed until the import ends, then nothing references it.
- */
+/** Media ids are claimed before writing, so a clean-up in any tab spares them (ADR-0016). */
 export class PictureIntake {
   readonly pictures: PictureImport;
   readonly culling: PictureCulling;
@@ -171,11 +162,7 @@ export class PictureIntake {
     }
   }
 
-  /**
-   * Links Immich photos for a server slideshow: listed at once, their media not downloaded, only
-   * each one's colours read off a thumbnail (ADR-0033). Links run one after another, each
-   * comparing its photos with what the ones before it landed, so a photo is never taken twice.
-   */
+  /** Links run one after another so a photo is never taken twice (ADR-0033). */
   linkImmichPhotos(photos: readonly ImmichPhoto[]): Promise<void> {
     this.#removals.end();
     const generation = this.#generation;
@@ -212,10 +199,7 @@ export class PictureIntake {
     this.#watchDrain();
   }
 
-  /**
-   * Takes a chosen picture out at once, with an undo toast; removals while it shows add up.
-   * Choosing more pictures ends the undo, as `endRemovals` does.
-   */
+  /** Removals add up while the undo toast shows; choosing more pictures ends the undo. */
   removePicture(pictureId: string): void {
     this.#removals.remove(pictureId);
   }
@@ -225,11 +209,7 @@ export class PictureIntake {
     this.#removals.end();
   }
 
-  /**
-   * Stops a pick still in flight: its waiting files are dropped, what already landed stays; a
-   * toast says so, naming the pick as its row did (before `stop` shrinks its total to match what
-   * is done). Throws as `PictureImport.stop` does for an unknown or already-finished pick.
-   */
+  /** The toast names the pick before `stop` shrinks its total; throws for an unknown pick. */
   stopPick(pickId: string): void {
     const pick = this.pictures.state.picks.find((candidate) => candidate.id === pickId);
     if (pick === undefined) {
@@ -239,10 +219,7 @@ export class PictureIntake {
     this.#ports.toaster.show({ text: this.#ports.stoppedPickText(pick), tone: "info" });
   }
 
-  /**
-   * Resolves once every picture queued now is imported and checked, and the cull applied;
-   * rejects as `PictureImport.settled` does.
-   */
+  /** Rejects as `PictureImport.settled` does. */
   async settled(): Promise<void> {
     await this.linked();
     await this.pictures.settled();
@@ -268,10 +245,7 @@ export class PictureIntake {
     return this.#ports.store.releaseClaim(ended);
   }
 
-  /**
-   * Forgets the pictures and starts over; resolves once the store spares their media no longer,
-   * so the clean-up that follows deletes it.
-   */
+  /** Resolves once the store no longer spares their media. */
   discard(): Promise<void> {
     this.#removals.end();
     this.#generation += 1;

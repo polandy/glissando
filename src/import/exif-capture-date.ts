@@ -10,12 +10,7 @@ import {
   TYPE_ASCII,
 } from "./exif-ifd";
 
-/**
- * The capture date of a picture. EXIF stores the camera's wall-clock time without a zone, so
- * capture dates are wall times written with a "Z" suffix: an ISO date the slideshow format
- * accepts, ordered and titled as the user saw the clock, not a true UTC instant. The file-date
- * fallback follows the same convention with the device's local time.
- */
+/** EXIF wall-clock times get a "Z" suffix: ordered as the user saw the clock, not UTC. */
 
 const TAG_DATE_TIME_ORIGINAL = 0x9003;
 /** "YYYY:MM:DD HH:MM:SS" */

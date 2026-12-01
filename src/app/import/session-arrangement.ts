@@ -1,10 +1,3 @@
-/**
- * The pictures strip's order for a new slideshow, kept in step with the ready pictures
- * (`docs/dev/app/IMPORT_ARRANGING.md`, Order); a thin, stateful wrapper around the pure functions
- * of `import-arrangement.ts`, kept out of `ImportSession` to leave it short. A move or a shift
- * exempts the moved pictures from culling through `exempt`.
- */
-
 import type { PictureImport } from "../../import/picture-import";
 import {
   EMPTY_ARRANGEMENT,

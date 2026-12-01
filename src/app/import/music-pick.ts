@@ -50,11 +50,7 @@ export type PendingSong = { readonly key: number } & (
   ReadingMusic | ConvertingMusic | UnusableMusic
 );
 
-/**
- * Reads a picked file as music: the file itself, or its FLAC copy when a target browser cannot
- * decode it, telling `onConverting` how far the conversion is; music that cannot be read is
- * `unusable`, one over `MAX_MUSIC_BYTES` or `MAX_MUSIC_DURATION_MS` with the limit it hit. An abort of `signal` cancels the conversion or the probe and rejects.
- */
+/** Converts to FLAC where a target browser cannot decode it; aborting `signal` rejects. */
 export async function readPickedMusic(
   file: File,
   ports: MusicPickPorts,

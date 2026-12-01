@@ -8,11 +8,7 @@ export interface ColourRead {
   reject(error: unknown): void;
 }
 
-/**
- * The `immichColours` port whose reads wait until the test settles them, so the order of a
- * link's steps is the test's, not the scheduler's. `asked(id)` resolves with the read once a
- * link has asked for that photo's colours.
- */
+/** Reads wait for the test, so a link's step order is the test's, not the scheduler's. */
 export function deferredColours() {
   /** Every read asked for, a photo read twice included. */
   const reads: ColourRead[] = [];

@@ -1,8 +1,4 @@
-/**
- * The state change for one queued file's outcome, and any side effect it calls for; factored out
- * of `picture-import.ts` to keep the class itself short. `PictureImportState` is imported only as
- * a type, so this does not create a runtime import cycle with `picture-import.ts`.
- */
+/** `PictureImportState` is a type-only import, so there is no runtime cycle. */
 
 import { orderByCaptureDate } from "../compose";
 import { pickWithOneDone, picksTruncated } from "./picture-import-picks";
@@ -21,11 +17,7 @@ export interface ApplyResult {
   };
 }
 
-/**
- * The state change (and side effect) for one file's outcome. `wasStopped`: the caller already
- * found and removed `pickId` from its stopped-while-in-flight set, so this file is dropped
- * (`PICTURE_IMPORT.md`) rather than stored or counted, unless storage ran full instead.
- */
+/** `wasStopped`: the file is dropped rather than stored, unless storage ran full. */
 export function applyOutcome(
   state: PictureImportState,
   busy: boolean,

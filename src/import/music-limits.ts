@@ -7,10 +7,7 @@ const MINUTES_PER_LIMIT = 20;
 /** The most a song may weigh: what the server accepts as an upload (MUSIC.md, "Limits"). */
 export const MAX_MUSIC_BYTES = 200 * MIB;
 
-/**
- * The longest a song may play: bounds the full-rate decode, about 23 MB of Float32 per stereo
- * minute at 48 kHz, so 460 MB at worst (MUSIC.md, "Limits").
- */
+/** Bounds the full-rate decode: about 23 MB per stereo minute at 48 kHz (MUSIC.md, "Limits"). */
 export const MAX_MUSIC_DURATION_MS =
   MINUTES_PER_LIMIT * SECONDS_PER_MINUTE * MILLISECONDS_PER_SECOND;
 
@@ -34,10 +31,7 @@ export class MusicOverLimitError extends Error {
   }
 }
 
-/**
- * Rejects with `MusicOverLimitError` for a song over a limit, so the decoders never read it. The
- * bytes are checked first: a file over the byte cap is not opened to learn its length.
- */
+/** Bytes are checked first, so an oversized file is never opened. */
 export async function assertMusicWithinLimits(
   music: Blob,
   probeDurationMs: (music: Blob) => Promise<number>,

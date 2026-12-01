@@ -21,10 +21,7 @@ function mountRow(onFiles: (files: File[]) => void = () => undefined) {
 
 const row = (target: HTMLElement) => target.querySelector(".drop");
 
-/**
- * A synthetic drag carrying `files`, without filesystem entries (`webkitGetAsEntry` stays null,
- * as for a drop with no real OS-backed entry; `dropped-files.test.ts` covers entries themselves).
- */
+/** Without filesystem entries; `dropped-files.test.ts` covers those. */
 function dragEventWith(type: string, files: File[]): DragEvent {
   const dataTransfer = new DataTransfer();
   for (const file of files) {

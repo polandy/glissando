@@ -31,12 +31,7 @@ interface PendingRenditions {
   reject(error: unknown): void;
 }
 
-/**
- * Makes each picture's renditions in one worker, started on the first picture, so the JPEG
- * encode of a 4K rendition never holds a frame of a playing slideshow (ADR-0027). Once the worker
- * could not be started, crashed or failed a picture it could read, it is terminated and every
- * pending and later picture is made by `fallback` on the main thread instead.
- */
+/** A worker so a 4K JPEG encode never holds a playing frame; falls back on failure (ADR-0027). */
 export class WorkerPictureRenditions {
   readonly #startWorker: () => PictureRenditionsWorker;
   readonly #fallback: DecodeRenditions;

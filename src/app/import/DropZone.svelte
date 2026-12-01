@@ -4,12 +4,7 @@
   import type { IconName } from "../../ui-kit/icons";
   import { droppedFiles } from "./dropped-files";
 
-  /**
-   * Area that takes files dropped on it (desktop); the buttons inside open pickers. Dashed and
-   * centred by default (the picture intake's call to action); `compact` draws a plain row instead
-   * (SAMPLE_MUSIC.md, "Your own music"), its dashed accent outline shown only while something is
-   * dragged over it.
-   */
+  /** `compact` draws a plain row whose dashed outline shows only while dragging over it. */
   let {
     icon,
     compact = false,

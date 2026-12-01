@@ -9,11 +9,7 @@
   import type { CullingState } from "./picture-culling";
   import { pickName, queueRows } from "./picture-queue";
 
-  /**
-   * Step 1's own report: exactly one of the queue (a row per pick, with a stop button for each
-   * still in flight), the culling check once the queue is empty, or what is in once both are
-   * done. "Add pictures" lives in the strip instead (IMPORT_ARRANGING.md, `ImportPicturesStrip.svelte`).
-   */
+  /** Shows exactly one of the queue, the culling check, or what is in. */
   let {
     state,
     checking,

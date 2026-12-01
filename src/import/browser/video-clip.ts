@@ -4,14 +4,7 @@ import type { OpenedClip } from "../video-read";
 import { loadClipMetadata } from "./clip-metadata";
 import { decodedFrameAt, posterFile, seekedFrameAt } from "./clip-poster";
 
-/**
- * Loads a video file the way the player will play it, in a `<video>` element; null when the
- * browser cannot decode its video track or it has no known end. `canPlayType` is no verdict (Chrome
- * answers "" for a playable .mov), so loading its metadata (`loadClipMetadata`) decides. Its length is
- * where its picture ends: the element reports the longer track, and a sound track running past the
- * picture would hold the last frame still for the difference. A container mediabunny cannot read
- * keeps the element's length, its error passed to `log`.
- */
+/** Not `canPlayType` (Chrome says "" for a playable .mov); the length ends with the picture. */
 export async function openClipInVideoElement(
   file: File,
   log: (error: unknown) => void,
@@ -66,11 +59,7 @@ async function frameAt(
   return posterFile(frame, file.name);
 }
 
-/**
- * A video's capture time: the container's creation time as the device's wall time (as EXIF
- * dates are, see `readPictureExif`), else the file's date. A container mediabunny cannot read falls
- * back too; the playability check is what refuses the file.
- */
+/** Container creation time as wall time, like EXIF dates; else the file's date. */
 export async function videoCaptureDate(file: File, log: (error: unknown) => void): Promise<string> {
   try {
     const { ALL_FORMATS, BlobSource, Input } = await import("mediabunny");

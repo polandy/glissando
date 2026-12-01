@@ -2,11 +2,6 @@ import { PICTURE_COLOURS_SAMPLE_SIDE, type RgbPixel } from "../library/picture-c
 import { drawScaled, fitWithin, type Bound, type Size } from "./downscale";
 import { UnreadablePictureError } from "./unreadable-picture";
 
-/**
- * Reads a picture's pixels off its stored, downscaled rendition, sampled down further to at most
- * `PICTURE_COLOURS_SAMPLE_SIDE` per edge: the browser I/O edge `pictureColours` is sampled from.
- */
-
 const SAMPLE_BOUND: Bound = {
   longEdge: PICTURE_COLOURS_SAMPLE_SIDE,
   shortEdge: PICTURE_COLOURS_SAMPLE_SIDE,

@@ -3,10 +3,7 @@ import { loadClipMetadata, type ClipMetadataElement } from "./clip-metadata";
 
 type Outcome = { readonly durationSeconds: number; readonly width: number } | "error";
 
-/**
- * A `<video>` element as Safari drives it under `preload="metadata"`: once a source is set it
- * fires `loadedmetadata` (or `error`) and nothing more until a play or seek.
- */
+/** Safari under `preload="metadata"` fires `loadedmetadata` and nothing more until play or seek. */
 class SafariLikeVideoElement implements ClipMetadataElement {
   preload: HTMLMediaElement["preload"] = "";
   onloadedmetadata: ((event: Event) => void) | null = null;

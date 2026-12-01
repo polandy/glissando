@@ -7,17 +7,10 @@ export interface ImportMusic {
   readonly durationMs: number;
 }
 
-/**
- * How the music meets the slideshow (ADR-0047): it ends with it, fades out at its end, shrinks
- * the automatic pictures to fit a shorter one ("fitted"), or outlasts it with the music either
- * repeating to cover the rest ("repeats") or not yet ("silent-after").
- */
+/** How the music meets the slideshow (ADR-0047). */
 export type ImportMusicFit = "ends-with" | "fades-out" | "fitted" | "repeats" | "silent-after";
 
-/**
- * `shareSeconds`, the shrunk automatic pictures' mean length, is only present for `"fitted"`
- * (`picture-fit.ts`'s `fittedShareMs`).
- */
+/** `shareSeconds` is only present for "fitted". */
 export type ImportMusicTiming =
   | { readonly kind: Exclude<ImportMusicFit, "fitted">; readonly seconds: number }
   | { readonly kind: "fitted"; readonly seconds: number; readonly shareSeconds: number };
@@ -42,10 +35,7 @@ function timedPictures(ownMs: readonly (number | undefined)[]): TimedPicture[] {
   return ownMs.map((durationMs) => (durationMs === undefined ? {} : { durationMs }));
 }
 
-/**
- * The length the automatic pictures shrink to when they would outlast a shorter music
- * (`picturesFillMs`, ADR-0047); `undefined` while they keep their seconds.
- */
+/** `undefined` while the pictures keep their seconds (ADR-0047). */
 function fittedMs(
   pictures: readonly TimedPicture[],
   music: ImportMusic | undefined,
@@ -57,10 +47,7 @@ function fittedMs(
     : picturesFillMs(music.durationMs, pictures, secondsPerPicture, repeatMusic);
 }
 
-/**
- * The slide durations of a slideshow about to be created, from each picture's chosen duration; the
- * music's beats are not known yet.
- */
+/** Beats are not known yet, so only each picture's chosen duration counts. */
 export function importSlideDurationsMs(
   ownMs: readonly (number | undefined)[],
   music: ImportMusic | undefined,
