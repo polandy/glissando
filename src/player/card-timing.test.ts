@@ -137,8 +137,7 @@ describe("cardEnterMs", () => {
   });
 
   it("adds the last word's stagger offset for words", () => {
-    // 4 words ("Summer", "at", "the", "Lake"): stagger = min(120, 1200/3) = 120, so
-    // the last item starts 3 * 120ms in and takes another 500ms to finish.
+    // Stagger min(120, 1200/3) = 120: the last of 4 words starts at 360 ms and takes 500 ms.
     const length = cardEnterMs({ title: "Summer at the Lake", entrance: "words" });
 
     expect(length).toBe(3 * 120 + 500);

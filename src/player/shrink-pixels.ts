@@ -4,10 +4,7 @@ const CHANNELS = 4;
 /** Samples along each axis of a target pixel's cell: enough that fine detail averages out. */
 const SAMPLES_PER_AXIS = 4;
 
-/**
- * `source` shrunk to `width` x `height`, each pixel the average of a grid of samples spread over
- * the source cell it covers: cheap for a 4K picture, and smooth enough for a blurred backdrop.
- */
+/** Averages a sample grid per cell: cheap for 4K, smooth enough for a blurred backdrop. */
 export function shrinkPixels(source: RgbaPixels, width: number, height: number): RgbaPixels {
   const data = new Uint8ClampedArray(width * height * CHANNELS);
   const cellWidth = source.width / width;

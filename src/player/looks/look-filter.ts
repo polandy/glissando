@@ -2,12 +2,10 @@ import type { Rgb } from "./grade-colour";
 import { LOOK_GRADES } from "./look-grades";
 import { DEFAULT_SLIDESHOW_LOOK, type SlideshowLook } from "./slideshow-look";
 
-/** Decimal places for the SVG filter's attribute strings; a computed look's saturation matrix
- * carries float noise that would otherwise show up verbatim in the DOM. */
+/** Rounds away float noise that would otherwise show verbatim in the DOM. */
 const FILTER_DECIMAL_PLACES = 6;
 
-/** The attribute strings an SVG `<filter>` needs to grade a look (LOOKS.md § The grade): this is
- * exactly `feColorMatrix` (`type="matrix"`) followed by `feComponentTransfer` (`type="table"`). */
+/** Exactly `feColorMatrix` then `feComponentTransfer` (LOOKS.md § The grade). */
 export interface LookFilterValues {
   /** `feColorMatrix`'s `values`: 4 rows × 5 columns, row-major, offsets in the fifth column. */
   readonly colorMatrixValues: string;

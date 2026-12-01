@@ -1,8 +1,4 @@
-/**
- * What one `render` may ask of the GPU, by GL method, for a frame whose pictures are prepared. A
- * method not named here is not bounded. Independent of the machine: it counts calls, never time.
- * A frame that exceeds it does work in the draw that belongs to `prepare`, or work no frame needs.
- */
+/** Counts calls, never time; exceeding it means the draw does `prepare`'s work. */
 export const FRAME_WORK_BUDGET = {
   /** One full-screen quad: a still frame, a transition frame and a card layer's composite alike. */
   drawArrays: 1,
@@ -19,6 +15,4 @@ export const FRAME_WORK_BUDGET = {
   bindFramebuffer: 0,
 } as const;
 
-/** Added per card layer that shows a card: its framebuffer is bound and the screen bound again,
- * and its card is drawn into it. */
 export const CARD_LAYER_BUDGET = { bindFramebuffer: 2, drawArrays: 1 } as const;

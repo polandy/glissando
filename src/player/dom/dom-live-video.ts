@@ -1,10 +1,6 @@
 import type { LiveFrame } from "../ports";
 
-/**
- * A video slide's clip element in the DOM fallback: the element itself is shown, sized and
- * transformed exactly as its poster `<img>`, right after it so the caption and card stay above
- * it. The poster stays underneath until the clip has a frame (ADR-0035).
- */
+/** The poster stays underneath until the clip has a frame (ADR-0035). */
 export class LiveVideos {
   readonly #byPoster = new Map<HTMLImageElement, HTMLVideoElement>();
 

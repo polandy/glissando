@@ -1,15 +1,9 @@
 import { cropAt, cropRect, type KenBurnsAt, type Rect, type Size } from "./ken-burns";
 
-/**
- * Share of the viewport's long side left as a black gap between a pair's two halves
- * (ADR-0028).
- */
+/** Black gap between a pair's halves, as a share of the long side (ADR-0028). */
 export const PAIR_GAP_SHARE = 0.006;
 
-/**
- * A single picture is drawn whole over a blurred fill once cropping it to cover the viewport
- * would hide more of it than this share (ADR-0028).
- */
+/** Beyond this hidden share, a single picture is drawn whole over a blurred fill (ADR-0028). */
 const BLURRED_FILL_HIDDEN_SHARE = 1 / 3;
 
 /** The blurred backdrop is darkened to this fraction of its original brightness (ADR-0028). */
@@ -50,11 +44,7 @@ export type SlideLayout =
       readonly secondCrop: Rect;
     };
 
-/**
- * How a slide is drawn in `viewport`: a pair side by side or stacked, or a single picture
- * covering the screen or, once that would hide too much of it, whole over a blurred fill
- * (ADR-0028).
- */
+/** A pair, a covering picture, or whole over a blurred fill (ADR-0028). */
 export function slideLayout<Picture extends Size>(
   input: LayoutInput<Picture>,
   viewport: Size,
@@ -75,8 +65,7 @@ function singleLayout<Picture extends Size>(
   return {
     kind: "blurred-fill",
     frontRect: containedRect(input.picture, viewport),
-    // The viewport for this crop is the picture's own shape, so it frames within the whole
-    // picture rather than within the screen's aspect ratio.
+    // Framed within the whole picture, not the screen's aspect ratio.
     frontCrop: cropAt(input.motion, input.picture, input.picture),
     backdropCrop: cropRect(STILL_AT_CENTRE, input.picture, viewport),
   };

@@ -7,17 +7,14 @@ import type { Card } from "./slideshow";
 
 const STAGE: Size = { width: 400, height: 300 };
 const OTHER_STAGE: Size = { width: 500, height: 300 };
-/** Wide enough per character that `layoutCard` never has to break a line, so the layout this
- * memoises is deterministic without a real font. */
+/** Wide enough that no line breaks, so the layout is deterministic without a real font. */
 const PX_PER_CHARACTER = 10;
 
 function card(title: string): Card {
   return { title, style: "modern", position: "centre", ink: "light", entrance: "words" };
 }
 
-/** A fake `MeasureFactory`, with no canvas or font behind it, that records every text spec it is
- * asked to build a measurer for — the positive signal that `CardItemLayouts` asked rather than
- * reused a cached one. */
+/** Records every spec it is asked for, the positive signal of a cache miss. */
 function countingMeasureFactory(): {
   readonly factory: MeasureFactory;
   readonly calls: CardTextSpec[];

@@ -14,11 +14,7 @@ export interface PlayerMediaListeners {
   readonly onFrameReady: () => void;
 }
 
-/**
- * What plays alongside the slides: the music, ducked while a clip with sound plays, and the
- * clips of the video slides (ADR-0023, ADR-0035). Each part is absent without its dependency
- * or its content.
- */
+/** Each part is absent without its dependency or content (ADR-0023, ADR-0035). */
 export class PlayerMedia {
   readonly #music: PlaylistMusic | null;
   /** The video slides' live frames for the renderer; null without a clip to play. */

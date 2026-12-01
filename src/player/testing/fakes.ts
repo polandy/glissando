@@ -68,10 +68,7 @@ export class FakePictureLoader implements PictureLoader<FakePicture> {
     this.#loads.set(src, loading);
     return loading;
   }
-  /**
-   * Resolves once everyone who awaited the latest load of `src` before this call has seen it
-   * settle: promise reactions run in the order they were registered.
-   */
+  /** Promise reactions run in registration order, so earlier awaiters have seen the load settle. */
   async settled(src: string): Promise<void> {
     const loading = this.#loads.get(src);
     if (loading === undefined) {
@@ -106,10 +103,7 @@ export class FakePictureLoader implements PictureLoader<FakePicture> {
   }
 }
 
-/**
- * What drawing costs, charged to a `FakeClock`: drawing a picture not prepared yet costs a whole
- * upload, each `prepare` one slice of it.
- */
+/** An unprepared picture costs a whole upload, each `prepare` one slice. */
 export interface FakeRenderCosts {
   readonly clock: FakeClock;
   readonly fullUploadMs: number;

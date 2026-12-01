@@ -10,10 +10,7 @@ export interface CaptionInsetHost {
   redraw(): void;
 }
 
-/**
- * The player's caption inset in CSS pixels: glides to each new value, drawing frames of its own
- * while the player is paused and stopping once the glide is done.
- */
+/** Draws its own frames while paused until the glide ends. */
 export class CaptionInset {
   readonly #glide = new CaptionGlide();
   readonly #host: CaptionInsetHost;

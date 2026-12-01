@@ -10,13 +10,7 @@ export interface VideoPictureState {
   readonly requestVideoFrameCallback?: (callback: () => void) => number;
 }
 
-/**
- * The version of the picture a live frame shows, so `PictureTextures.live` uploads a clip's
- * frame once per frame the clip presents rather than once per frame drawn (25 vs 60 a second).
- * A playing clip's version is the count of frames it presented, from `requestVideoFrameCallback`;
- * until it reports one, or in a browser without it, there is none. A paused clip's picture moves
- * only with a seek, so its version is its place and its loading state.
- */
+/** Uploads once per presented clip frame rather than per drawn frame (25 vs 60 a second). */
 export class LiveFrameVersions {
   readonly #presented = new WeakMap<VideoPictureState, number>();
 

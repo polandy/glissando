@@ -18,8 +18,7 @@ export interface FramePlayer {
   readonly canvas: HTMLCanvasElement;
   /** Settles once captions can be drawn; wait for it before the first frame. */
   readonly captionFontLoaded: Promise<void>;
-  /** Settles once every style the slideshow's cards use can be drawn; wait for it, alongside
-   * `captionFontLoaded`, before the first frame (ADR-0032). Settles at once without a card. */
+  /** Settles once every card style can be drawn; await it before the first frame (ADR-0032). */
   readonly cardFontsLoaded: Promise<void>;
   /** True once the WebGL context is lost: the canvas then holds no frame worth keeping. */
   isContextLost(): boolean;
@@ -35,11 +34,7 @@ export interface FrameSources {
   readonly fonts?: Fonts;
 }
 
-/**
- * For the video export: draws `slideshow` with WebGL2 at exactly `size` pixels and no music.
- * A video slide's frames come from `openVideoFrames` (decoded exactly), never from a `<video>`
- * element; without it a video slide draws its poster. Null where the browser has no WebGL2.
- */
+/** For the video export: exact frames from `openVideoFrames`, no music; null without WebGL2. */
 export function createFramePlayer(
   slideshow: Slideshow,
   size: Size,

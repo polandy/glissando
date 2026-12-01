@@ -1,12 +1,7 @@
 import { graphemes } from "./caption";
 import type { Card, CardEntrance } from "./slideshow";
 
-/**
- * An entrance's items (`docs/dev/player/TITLE_CARDS.md` § Entrances): `rise`, `focus` and
- * `slow-fade` move the whole text as one item; `words` moves each word, `letters` each
- * grapheme. Spaces are never items. Shared by `card-timing.ts` (counts, for the stagger and
- * `cardEnterMs`) and `card-layout.ts` (the items' slices of the laid-out lines).
- */
+/** Spaces are never items. */
 export type ItemGranularity = "block" | "word" | "letter";
 
 const wordSegmenter = new Intl.Segmenter(undefined, { granularity: "word" });
@@ -28,20 +23,14 @@ export interface TextSegment {
   readonly index: number;
 }
 
-/**
- * `text`'s word-like segments with their start offset, punctuation-only and whitespace segments
- * dropped; `card-layout.ts`'s item slices read the offsets to find each word in its line.
- */
+/** Punctuation-only and whitespace segments are dropped. */
 export function wordSegments(text: string): readonly TextSegment[] {
   return Array.from(wordSegmenter.segment(text))
     .filter((segment) => segment.isWordLike)
     .map((segment) => ({ text: segment.segment, index: segment.index }));
 }
 
-/**
- * `text`'s non-space graphemes with their start offset; a space is never an item, but still
- * advances the offset so the following grapheme's slice starts in the right place.
- */
+/** Spaces are skipped but still advance the offset. */
 export function letterSegments(text: string): readonly TextSegment[] {
   const segments: TextSegment[] = [];
   let index = 0;

@@ -31,8 +31,7 @@ export interface WebGlRendererOptions {
   readonly fonts?: Fonts;
   /** A fixed drawing buffer, e.g. a video's frame size, instead of the CSS size × pixel ratio. */
   readonly drawingSize?: Size;
-  /** Memoises a card's item slices per card and stage; a fresh one, backed by a throwaway Canvas
-   * 2D context, without it. */
+  /** Defaults to a fresh memo backed by a throwaway Canvas 2D context. */
   readonly cardItemLayouts?: CardItemLayouts;
 }
 
@@ -45,14 +44,11 @@ export class WebGlRenderer implements SlideRenderer<PixelPicture> {
   readonly #pictures: PictureTextures;
   readonly #pixelRatio: () => number;
   readonly #captions: CaptionTextures;
-  /** Kept for the renderer's lifetime: a slideshow carries at most an opening and a closing card
-   * (`docs/dev/player/TITLE_CARDS.md`), so never released per slide (ADR-0032). */
+  /** Never released per slide: a show has at most an opening and a closing card (ADR-0032). */
   readonly #cards: CardTextures;
   /** Draws a card's per-item quads (ADR-0032 § Entrances) into a `CardRenderTarget`. */
   #cardItems!: CardItemProgram;
-  /** The `from`/`to` layers' own card, rasterised into a screen-sized texture each frame, so the
-   * transition shader carries it exactly as it carries that layer's picture (ADR-0032). Reused
-   * for the renderer's lifetime; never reallocated per frame (`card-render-target.ts`). */
+  /** Sampled like the layer's picture so the transition carries the card (ADR-0032). */
   readonly #fromCardTarget: CardRenderTarget;
   readonly #toCardTarget: CardRenderTarget;
   /** Stands in for the card of a layer that has none (`card-pass.ts`). */
@@ -96,8 +92,7 @@ export class WebGlRenderer implements SlideRenderer<PixelPicture> {
     this.#resizeObserver?.observe(canvas);
   }
 
-  /** The vertex buffer, its attribute binding, every transition's shader program, and the card
-   * item program — all GL objects a lost context destroys and `#handleContextRestored` rebuilds. */
+  /** Everything a lost context destroys. */
   #setUpGlResources(): void {
     const gl = this.#gl;
     const buffer = gl.createBuffer();
@@ -118,11 +113,7 @@ export class WebGlRenderer implements SlideRenderer<PixelPicture> {
     this.#contextLost = true;
   };
 
-  /**
-   * The lost context destroyed every GL object; rebuild them, then let the player redraw.
-   * Textures are not re-uploaded here: they are uploaded anew, from the bytes the player still
-   * holds, when each picture is next prepared or drawn.
-   */
+  /** Textures are re-uploaded from held bytes when next prepared or drawn. */
   readonly #handleContextRestored = (): void => {
     this.#pictures.recreate();
     this.#setUpGlResources();
@@ -190,8 +181,6 @@ export class WebGlRenderer implements SlideRenderer<PixelPicture> {
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, VERTEX_COUNT);
   }
 
-  /** Delegates to `prepareSlide`: one upload step of the picture (and its backdrop) per call,
-   * then its caption and card, or a ground slide's card alone (see `PictureTextures`). */
   prepare(slide: PreparedSlide<PixelPicture>): void {
     if (this.#contextLost) {
       return;

@@ -12,10 +12,7 @@ import type { PlayerEvent } from "./player-events";
 
 const warnInConsole = (error: unknown): void => console.warn(error);
 
-/**
- * Plays a slideshow with the API of an HTML video element: `play`, `pause`, `currentTime` and
- * `duration` in seconds, and the media events in `PLAYER_EVENTS`.
- */
+/** Mirrors the HTML video element API, in seconds, with the events in `PLAYER_EVENTS`. */
 export class SlideshowPlayer<Picture extends Size> extends EventTarget {
   readonly #timeline: Timeline;
   readonly #deps: PlayerDependencies<Picture>;
@@ -158,11 +155,7 @@ export class SlideshowPlayer<Picture extends Size> extends EventTarget {
     this.#captionInset.follow();
   }
 
-  /**
-   * How far, in CSS pixels, every caption sits above its usual place at the bottom: the height of
-   * controls laid over the player while they show, 0 otherwise. Setting it glides the captions
-   * there over the next frames (`CAPTION_GLIDE_MS`), also while paused.
-   */
+  /** Glides over `CAPTION_GLIDE_MS`, also while paused. */
   get captionInset(): number {
     return this.#captionInset.target;
   }
@@ -176,10 +169,7 @@ export class SlideshowPlayer<Picture extends Size> extends EventTarget {
     this.#captionInset.jumpTo(cssPixels);
   }
 
-  /**
-   * For the video export: pauses without events, moves to `seconds` (clamped), waits for that
-   * frame's pictures, draws it and prepares the upcoming ones. Rejects with the load's error.
-   */
+  /** For the video export: seeks without events and draws once that frame's pictures load. */
   async renderAt(seconds: number): Promise<void> {
     this.#assertAlive();
     this.#loop.stop();

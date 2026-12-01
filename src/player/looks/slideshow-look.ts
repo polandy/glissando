@@ -1,7 +1,4 @@
-/**
- * A slideshow's look (ADR-0044, `docs/dev/player/LOOKS.md`): grades every picture and video
- * layer the same way in every renderer. "None" is the identity and carries no grade.
- */
+/** Grades every picture and video layer alike in every renderer (ADR-0044). */
 export const SLIDESHOW_LOOKS = [
   "none",
   "warm",
@@ -15,8 +12,7 @@ export type SlideshowLook = (typeof SLIDESHOW_LOOKS)[number];
 
 export const DEFAULT_SLIDESHOW_LOOK = "none" as const;
 
-/** A look other than the identity: what `LOOK_GRADES` has an entry for, and what the player
- * JSON's `look` field accepts (ADR-0044) — "none" is absent, never written. */
+/** "none" is never written to the player JSON. */
 export type GradedSlideshowLook = Exclude<SlideshowLook, typeof DEFAULT_SLIDESHOW_LOOK>;
 
 /** Every look but the identity, in the sheet's order. */

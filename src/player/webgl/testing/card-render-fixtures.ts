@@ -6,9 +6,7 @@ import type { Card } from "../../slideshow";
 import { viewportBox, type Rgb } from "../../testing/browser-pictures";
 import { WebGlRenderer } from "../webgl-renderer";
 
-/** Shared by `webgl-cards.browser.test.ts`, `webgl-card-transitions.browser.test.ts` and
- * `webgl-prepare.browser.test.ts`: a ground slide's stage, its card and a way to read back what
- * the renderer drew. */
+/** Shared by the WebGL card browser tests. */
 export const VIEWPORT = { width: 200, height: 200 };
 export const WHOLE_PICTURE = { zoom: 1, centerX: 0.5, centerY: 0.5 } as const;
 /** `#101010`. */
@@ -64,8 +62,7 @@ export function setUpCardRenderer({
   readonly fontsLoaded?: boolean;
   /** Called when the renderer asks the player to redraw, e.g. after a context restore. */
   readonly onResize?: () => void;
-  /** A test's own instance, e.g. to count the measure factory's calls; the renderer's default
-   * otherwise. */
+  /** Defaults to the renderer's own instance. */
   readonly cardItemLayouts?: CardItemLayouts;
 } = {}): {
   readonly renderer: WebGlRenderer;
@@ -84,8 +81,7 @@ export function setUpCardRenderer({
   if (context === null) {
     throw new Error("this browser has no WebGL2");
   }
-  // A non-null-typed alias: TypeScript does not carry the null check above into the nested
-  // functions below, which close over this variable rather than being called immediately.
+  // TypeScript does not carry the null check into the closures below.
   const gl: WebGL2RenderingContext = context;
   const fonts = new ControlledFonts();
   const renderer = new WebGlRenderer(canvas, gl, onResize, {

@@ -4,12 +4,7 @@ import type { MeasureLine } from "./card-style";
 import type { Size } from "./ken-burns";
 import type { Card } from "./slideshow";
 
-/**
- * Builds a `MeasureLine` for one of a style's text specs at a given stage size, e.g.
- * `canvasCardMeasure`'s throwaway Canvas 2D context. Kept as a factory, rather than a measure
- * function the caller builds itself, so `CardItemLayouts` controls exactly when it is asked for
- * one: once per card and stage, never once per frame.
- */
+/** A factory, so `CardItemLayouts` asks once per card and stage, never once per frame. */
 export type MeasureFactory = (spec: CardTextSpec, stage: Size) => MeasureLine;
 
 interface CachedSlices {
@@ -17,14 +12,7 @@ interface CachedSlices {
   readonly slices: readonly CardItemSlice[];
 }
 
-/**
- * A memo of a card's item slices (`cardItemSlices`), keyed by `Card` identity and recomputed
- * only when the stage changes size: a title card is stable by identity across frames (ADR-0032),
- * so laying it out and measuring its text on every frame it is drawn is wasted work. Both
- * renderers share one instance of this class rather than measuring and laying out their own
- * (`card-pass.ts`, `dom-card-items.ts`); `dom-card.ts`'s `#stylesFor` caches its own, separate,
- * block-text layout the same way.
- */
+/** Memoised per card identity and stage: cards are stable across frames (ADR-0032). */
 export class CardItemLayouts {
   readonly #measure: MeasureFactory;
   readonly #cache = new WeakMap<Card, CachedSlices>();

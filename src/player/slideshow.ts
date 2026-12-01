@@ -1,19 +1,8 @@
 import type { GradedSlideshowLook } from "./looks/slideshow-look";
 
-/**
- * The slideshow as JSON: the contract shared by player, app and the optional server. Slides
- * play in array order, which starts as capture order and follows the user's reordering.
- */
+/** The JSON contract shared by player, app and server; slides play in array order. */
 
-/**
- * Version 3: the music is a playlist of tracks, each placed in the slideshow (ADR-0023). Version
- * 4 added a slide's `partner`, a second picture drawn beside or below the first, and `fit`,
- * which turns the blurred fill off for the slide (ADR-0028). Version 5 added the title card
- * (ADR-0032): a slide's `card`, a ground slide in place of a picture, and the show's `endFadeMs`.
- * Version 6 makes a card's `entrance` required. Version 7 added a picture slide's `video`
- * (ADR-0034, `docs/dev/player/VIDEO_SLIDES.md`). Version 8 added a music track's `gain`
- * (ADR-0040). Version 9 added the show's `look` (ADR-0044).
- */
+/** Each version bump is recorded in the ADR that introduced it. */
 export const SLIDESHOW_FORMAT_VERSION = 9;
 
 /** A video slide's excerpt is 0.5 s to 5 min long. */
@@ -39,10 +28,7 @@ export type TransitionEffect = (typeof TRANSITION_EFFECTS)[number];
 /** Smallest zoom: the picture exactly covers the viewport (crop-to-fit). */
 export const MIN_KEN_BURNS_ZOOM = 1;
 
-/**
- * Where the camera looks: `zoom` relative to crop-to-fit, the centre in picture coordinates
- * (0..1, origin top left). Independent of the viewport's aspect ratio.
- */
+/** `zoom` is relative to crop-to-fit; the centre is in picture coordinates (0..1, top left). */
 export interface Framing {
   readonly zoom: number;
   readonly centerX: number;
@@ -77,10 +63,7 @@ export type CardInk = (typeof CARD_INKS)[number];
 export const CARD_ENTRANCES = ["rise", "words", "letters", "focus", "slow-fade"] as const;
 export type CardEntrance = (typeof CARD_ENTRANCES)[number];
 
-/**
- * The title or closing text the player draws over a slide (ADR-0032). Timing lives with
- * `card-timing.ts`, look with `card-layout.ts`; see `docs/dev/player/TITLE_CARDS.md`.
- */
+/** Timing in `card-timing.ts`, look in `card-layout.ts` (ADR-0032). */
 export interface Card {
   readonly title: string;
   readonly subtitle?: string;
@@ -96,11 +79,7 @@ export interface Card {
   readonly revealAtMs?: number;
 }
 
-/**
- * The clip a video slide plays over its poster (`image`): `startMs` and `endMs` are ms of the
- * clip, and the slide's `durationMs` is `endMs − startMs`. `volume` is 0..1; the music ducks
- * while a clip with sound plays unless `duckMusic` is `false`.
- */
+/** Times are ms of the clip; music ducks under a sounding clip unless `duckMusic` is false. */
 export interface SlideVideo {
   readonly src: string;
   readonly startMs: number;
@@ -114,10 +93,7 @@ export interface PictureSlide {
   readonly image: { readonly src: string; readonly capturedAt: string };
   readonly durationMs: number;
   readonly kenBurns: KenBurns;
-  /**
-   * The second picture of a composed portrait pair, drawn right of `image` on a landscape
-   * screen and below it on a portrait one, each cropped to cover its half (ADR-0028).
-   */
+  /** Beside `image` on a landscape screen, below it on a portrait one (ADR-0028). */
   readonly partner?: {
     readonly image: { readonly src: string; readonly capturedAt: string };
     readonly kenBurns: KenBurns;
@@ -151,10 +127,7 @@ export function isGroundSlide(slide: Slide): slide is GroundSlide {
   return "ground" in slide;
 }
 
-/**
- * A track as it plays, resolved by the composer: `atMs` is slideshow time, the other times are
- * ms of the track. See ADR-0009 and ADR-0023.
- */
+/** `atMs` is slideshow time; the other times are ms of the track (ADR-0023). */
 export interface MusicTrack {
   readonly src: string;
   /** Where in the slideshow the track starts. */

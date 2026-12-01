@@ -101,8 +101,7 @@ describe("WebGlRenderer title cards", () => {
       endFade: 0,
       look: "none",
     };
-    // The two words' own slices, to split the canvas between them rather than down the middle,
-    // which would let the first word's own trailing pixels leak into the second word's half.
+    // Split at the words' slices so the first word's pixels cannot leak into the second half.
     const measureTitle = canvasCardMeasure(CARD_STYLE_SPECS.modern.title, VIEWPORT);
     const measureSubtitle = canvasCardMeasure(CARD_STYLE_SPECS.modern.subtitle, VIEWPORT);
     const layout = layoutCard(card, VIEWPORT, measureTitle, measureSubtitle);

@@ -4,12 +4,6 @@ import type { CardTextSpec } from "./card-style-table";
 import type { Size } from "./ken-burns";
 import type { Card } from "./slideshow";
 
-/**
- * An entrance's items as slices of `layoutCard`'s lines (ADR-0032, `docs/dev/player/TITLE_CARDS.md`
- * § Entrances), split out of `card-layout.ts` to stay under the line limit. Pure; both renderers
- * draw each item at its own slice.
- */
-
 export interface CardItemSlice {
   /** The slice's left edge, always a true left pixel coordinate, whatever the card's alignment. */
   readonly x: number;
@@ -24,12 +18,7 @@ export interface CardItemSlice {
   readonly part: "title" | "subtitle";
 }
 
-/**
- * `card`'s entrance items (`card-items.ts`'s `itemCount`) as slices of `layout`'s lines: a
- * whole-text entrance (`rise`/`focus`/`slow-fade`) is one slice, the tight box around every
- * line; `words`/`letters` slice each line at the measured width of its text before the item and
- * through it. In reading order, the title's items before the subtitle's.
- */
+/** One slice per item, in reading order, title before subtitle. */
 export function cardItemSlices(
   card: Pick<Card, "title" | "subtitle" | "entrance" | "style">,
   layout: CardLayout,

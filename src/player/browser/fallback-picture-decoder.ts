@@ -2,13 +2,7 @@ import { pixelsOf } from "./bitmap-pixels";
 import type { PictureDecoder, PixelPicture } from "./pixel-loader";
 import { PictureDecodeError } from "./worker-picture-decoder";
 
-/**
- * Decodes with `primary` until it fails a picture that `fallback` then decodes: from that moment
- * the primary is disposed and every decode, a pending one the primary fails later included, goes
- * to the fallback. A picture both fail rejects with an `AggregateError` of both errors and leaves
- * the primary in use, since that picture is broken rather than the primary. Once disposed, nothing
- * more is decoded: a pending decode rejects, and a picture that arrives anyway is dropped.
- */
+/** Switches to `fallback` for good once `primary` fails a picture that `fallback` decodes. */
 export class FallbackPictureDecoder implements PictureDecoder {
   readonly #primary: PictureDecoder;
   readonly #fallback: PictureDecoder;

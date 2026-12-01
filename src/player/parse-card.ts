@@ -22,11 +22,7 @@ import {
 
 /** A title card's own fields, split out of `parse-slideshow.ts` to keep that file under the line limit. */
 
-/**
- * A title or closing card. `allowPictureOnly` gates `veil`/`revealAtMs` (picture slides only,
- * TITLE_CARDS.md § Contract) by leaving them off the allowed-key list for a ground slide's card,
- * so an attempt on a ground slide fails loud as an unknown key, same as `image` on a ground slide.
- */
+/** `allowPictureOnly` keeps `veil`/`revealAtMs` off a ground card, so they fail as unknown keys. */
 export function readCard(
   value: unknown,
   path: string,

@@ -1,10 +1,6 @@
 import type { CardInk } from "./slideshow";
 
-/**
- * The card's colour swatches: a ground or veil tint by id, to hex (ADR-0032,
- * `docs/dev/player/TITLE_CARDS.md` § Look). The composer picks a swatch; the player only draws
- * the hex it is given.
- */
+/** The composer picks a swatch; the player only draws the hex (ADR-0032). */
 export const CARD_SWATCHES = {
   plum: "#2A2340",
   night: "#14111C",

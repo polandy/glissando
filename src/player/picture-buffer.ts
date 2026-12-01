@@ -11,10 +11,7 @@ export class SlideshowLoadError extends Error {
   }
 }
 
-/**
- * Holds the pictures of the slides on screen and the next ones, so memory stays bounded for
- * slideshows of any length.
- */
+/** Holds only the slides on screen and the next ones, so memory stays bounded. */
 export class PictureBuffer<Picture extends Size> {
   /** One or two sources per slide: its own picture, and its partner's if it is paired. */
   readonly #sources: readonly (readonly string[])[];
@@ -58,10 +55,7 @@ export class PictureBuffer<Picture extends Size> {
       .map(([index, pictures]) => ({ index, pictures }));
   }
 
-  /**
-   * Keeps the slides `onScreen` and the next ones, releasing all others. Resolves once the
-   * slides on screen are loaded; rejects with `SlideshowLoadError` if one of them fails.
-   */
+  /** Rejects with `SlideshowLoadError` if a slide on screen fails. */
   keep(onScreen: readonly number[]): Promise<void> {
     const first = Math.min(...onScreen);
     const last = Math.min(this.#sources.length - 1, Math.max(...onScreen) + this.#picturesAhead);
@@ -91,8 +85,7 @@ export class PictureBuffer<Picture extends Size> {
     if (srcs === undefined) {
       throw new RangeError(`no slide at index ${index}`);
     }
-    // Settles every load before deciding, so a pair whose partner fails still releases the
-    // picture that did load.
+    // Settles every load first, so a pair whose partner fails still releases the loaded picture.
     const loading = Promise.allSettled(srcs.map((src) => this.#loadOne(src))).then((results) => {
       const pictures = results.flatMap((result) =>
         result.status === "fulfilled" ? [result.value] : [],

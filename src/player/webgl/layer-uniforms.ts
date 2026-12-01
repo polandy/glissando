@@ -1,11 +1,7 @@
 import type { Rect } from "../ken-burns";
 import type { SlideLayout } from "../slide-layout";
 
-/**
- * The shader's layout case per `SlideLayout.kind` (the source of the `LAYOUT_*` consts in
- * `transition-shaders.ts`): a stacked pair gets the same code as a side-by-side one, because
- * `layerUniformRects` already places the halves where the rects say to.
- */
+/** A stacked pair shares the side-by-side code: the rects already place the halves. */
 export const LAYOUT_CODE: Readonly<Record<SlideLayout["kind"], number>> = {
   cover: 0,
   "blurred-fill": 1,
@@ -49,10 +45,7 @@ export function layerUniformRects(layout: SlideLayout): LayerUniformRects {
   }
 }
 
-/**
- * `rect` (top-left origin, as `slide-layout.ts` and the DOM renderer use) converted to the
- * fragment shader's screen space, which runs bottom-left origin (see `transition-shaders.ts`).
- */
+/** The fragment shader's screen space has its origin bottom left. */
 export function glScreenRect(rect: Rect): Rect {
   return { x: rect.x, y: 1 - rect.y - rect.height, width: rect.width, height: rect.height };
 }

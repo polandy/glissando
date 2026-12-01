@@ -3,13 +3,6 @@ import { CARD_INK_COLORS, CARD_STYLE_SPECS, type CardTextSpec } from "./card-sty
 import type { Size } from "./ken-burns";
 import type { Card } from "./slideshow";
 
-/**
- * A title card's breaking and position rules (ADR-0032, `docs/dev/player/TITLE_CARDS.md` §
- * Look). Pure geometry; the style table itself lives in `card-style-table.ts`, re-exported here
- * so callers need only this one module. The renderers and the editor's preview draw from the
- * same numbers.
- */
-
 export { CARD_INK_COLORS, CARD_STYLE_SPECS };
 export type { CardTextSpec };
 
@@ -33,13 +26,7 @@ export interface CardBreak {
   readonly scale: number;
 }
 
-/**
- * Breaks `text` between words into at most `maxLines` lines no wider than `maxWidth`, as
- * `measure(line, scale)` reports widths at a shrink `scale`. Tries scale 1 first, then shrinks
- * down to `CARD_MIN_SCALE`; what still does not fit at the smallest scale ends in an ellipsis.
- * Follows `breakCaption`'s pattern (`caption-layout.ts`), generalised to several lines and a
- * shrinking scale.
- */
+/** Shrinks down to `CARD_MIN_SCALE` before ending in an ellipsis. */
 export function breakCard(
   text: string,
   maxWidth: number,
@@ -63,11 +50,7 @@ export function breakCard(
   return { lines: [...lines.slice(0, lastIndex), ellipsized], scale: CARD_MIN_SCALE };
 }
 
-/**
- * Greedily fills at most `maxLines` lines, each word only ever joining a line that still fits;
- * `remainder` is what did not fit, "" if all of it did. A word too wide for an empty line at
- * this scale fails the whole attempt, leaving the shrink in `breakCard` to try a smaller one.
- */
+/** A word too wide for an empty line fails the attempt, so `breakCard` tries a smaller scale. */
 function wrapGreedy(
   text: string,
   fits: (line: string) => boolean,
@@ -141,11 +124,7 @@ export interface CardLayout {
   readonly subtitleLines: readonly CardLine[];
 }
 
-/**
- * Lays `card`'s title and subtitle out for a `stage` of this pixel size, breaking each through
- * `measureTitle`/`measureSubtitle` (`(text, scale) => width`, see `breakCard`). Both renderers
- * and the editor's preview draw from the same lines.
- */
+/** Both renderers and the editor preview draw from these lines. */
 export function layoutCard(
   card: Card,
   stage: Size,

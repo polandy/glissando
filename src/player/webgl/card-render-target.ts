@@ -9,12 +9,7 @@ class CardRenderTargetError extends WebGlSetupError {
   }
 }
 
-/**
- * An offscreen framebuffer holding one layer's rasterised card items for this frame, at stage
- * resolution, so the transition shader can sample it exactly as it samples that layer's picture
- * (ADR-0032). One instance is kept per layer slot (`from`/`to`) for the renderer's lifetime; its
- * texture storage is reallocated only when the viewport size changes, never per frame.
- */
+/** One per layer slot for the renderer's lifetime; storage reallocates only on resize. */
 export class CardRenderTarget {
   readonly #gl: WebGL2RenderingContext;
   #framebuffer: WebGLFramebuffer;
@@ -31,11 +26,7 @@ export class CardRenderTarget {
     return this.#texture;
   }
 
-  /**
-   * Binds this target's framebuffer at `viewport`'s size (reallocating its storage only when
-   * that size changed since the last call), clears it to transparent, runs `draw`, then restores
-   * the default framebuffer and `viewport` as the GL viewport.
-   */
+  /** Restores the default framebuffer and viewport afterwards. */
   renderInto(viewport: Size, draw: () => void): void {
     const gl = this.#gl;
     this.#resize(viewport);
@@ -68,8 +59,7 @@ export class CardRenderTarget {
     this.#size = size;
     const gl = this.#gl;
     gl.bindTexture(gl.TEXTURE_2D, this.#texture);
-    // A sized internal format (not plain RGBA), as WebGL2 requires for a colour-renderable
-    // texture attached to a framebuffer.
+    // WebGL2 requires a sized internal format for a colour-renderable framebuffer texture.
     gl.texImage2D(
       gl.TEXTURE_2D,
       0,

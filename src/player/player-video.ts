@@ -12,11 +12,7 @@ export interface PlayerVideoListeners {
   readonly onFrameReady: () => void;
 }
 
-/**
- * A player's video slides: the clips it plays in real time (`openVideo`) and, for the video
- * export, the frames it asks an injected source for (`openVideoFrames`). Null for a slideshow
- * without a clip or a player without either.
- */
+/** Null for a slideshow without a clip or a player without a source. */
 export class PlayerVideo implements LiveSlideFrames {
   readonly #clips: VideoClips | null;
   readonly #frames: VideoFrames | null;

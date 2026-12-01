@@ -4,16 +4,13 @@ import type { Fonts } from "../fonts";
 import { SLIDESHOW_FORMAT_VERSION, type Slideshow } from "../slideshow";
 import { firstFrame, oneSlideShow, viewportBox } from "../testing/browser-pictures";
 
-/** The caption font, always requested eagerly: a positive signal the fake is wired up even where
- * a slideshow carries no card, so no card font follows it. */
+/** Always requested, a positive signal the fake is wired even without a card. */
 const CAPTION_FONT = '600 16px "Instrument Sans", sans-serif';
 
 let box: HTMLElement;
 afterEach(() => box.remove());
 
-/** Records every font face asked for, settling none: this suite cares about what is requested
- * and when, not about controlling when a face resolves (`webgl-captions.browser.test.ts`'s
- * `ControlledFonts` is for that). */
+/** Resolves at once: this suite checks what is requested, not when it resolves. */
 class RecordingFonts implements Fonts {
   readonly requested: string[] = [];
   load(font: string): Promise<unknown> {

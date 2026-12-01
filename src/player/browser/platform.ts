@@ -14,16 +14,10 @@ export const animationFrames: FrameScheduler = {
 /** Without Web Audio: the element's own volume, which iOS ignores. */
 const elementVolumeOnly = () => null;
 
-/**
- * A song standing this close to its place when it starts is not seeked: one resumed after a hold
- * is within a frame of it, and the seek itself would be heard as a gap while it buffers again.
- */
+/** Seeking this close would be heard as a buffering gap. */
 const MUSIC_START_TOLERANCE_MS = 50;
 
-/**
- * Plays a music file through `output`; without one, at the element's own volume. `play` unlocks
- * the output, so a `play` within a user gesture also lets Web Audio sound on iOS.
- */
+/** `play` unlocks `output`, so calling it in a gesture lets Web Audio sound on iOS. */
 export class AudioElementMusic implements MusicPlayback {
   readonly #audio: HTMLAudioElement;
   readonly #output: MusicOutput;

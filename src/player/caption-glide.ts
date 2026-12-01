@@ -1,7 +1,4 @@
-/**
- * How long a caption takes to glide to a new inset. The app's player overlay fades its controls
- * in the same time, so the caption moves with them.
- */
+/** Matches the player overlay's control fade, so the caption moves with the controls. */
 export const CAPTION_GLIDE_MS = 300;
 
 /** CSS `ease`, i.e. `cubic-bezier(0.25, 0.1, 0.25, 1)`. */
@@ -38,10 +35,7 @@ export function cssEase(progress: number): number {
   return bezier(EASE_Y1, EASE_Y2, (low + high) / 2);
 }
 
-/**
- * The caption inset over time: it glides from where it is to each new target, so captions move
- * with the controls instead of jumping. Pure; the caller passes the time.
- */
+/** Pure; the caller passes the time. */
 export class CaptionGlide {
   #from = 0;
   #target = 0;
