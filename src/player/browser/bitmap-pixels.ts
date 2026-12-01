@@ -1,6 +1,6 @@
 import type { PixelPicture } from "./pixel-loader";
 
-/** Reads via a CPU canvas: WebKit mixes up concurrent same-size bitmaps; GPU readback stalls. */
+/** Closes `bitmap`; a CPU canvas, as WebKit mixes up same-size bitmaps and GPU readback stalls. */
 export function pixelsOf(bitmap: ImageBitmap): PixelPicture {
   const { width, height } = bitmap;
   const context = new OffscreenCanvas(width, height).getContext("2d", { willReadFrequently: true });

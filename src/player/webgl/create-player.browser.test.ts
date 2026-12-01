@@ -10,7 +10,7 @@ const CAPTION_FONT = '600 16px "Instrument Sans", sans-serif';
 let box: HTMLElement;
 afterEach(() => box.remove());
 
-/** Settles none: this suite checks what is requested, not when it resolves. */
+/** Resolves at once: this suite checks what is requested, not when it resolves. */
 class RecordingFonts implements Fonts {
   readonly requested: string[] = [];
   load(font: string): Promise<unknown> {

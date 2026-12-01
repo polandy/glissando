@@ -183,7 +183,7 @@ export class LayerPlacement {
     return wrapper;
   }
 
-  /** Blur is set in the picture's pixels, so it matches the WebGL renderer's share. */
+  /** Blur in the picture's pixels matches WebGL's share; the look's grade comes last, as there. */
   #placeBlurredFill(
     front: BrowserPicture,
     crop: Rect,

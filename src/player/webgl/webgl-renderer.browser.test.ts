@@ -201,7 +201,7 @@ describe("WebGlRenderer", () => {
       const lost = waitFor(canvas, "webglcontextlost");
       lose.loseContext();
       await lost;
-      // A restore is allowed only after the task dispatching the lost event has ended.
+      // A restore is allowed only after the lost event's task ends; the waiter resumes inside it.
       await afterCurrentTask();
       const restored = waitFor(canvas, "webglcontextrestored");
       lose.restoreContext();

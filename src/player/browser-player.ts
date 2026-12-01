@@ -38,7 +38,7 @@ export interface BrowserPlayerOptions {
   readonly webGl2Context?: WebGl2Context;
   /** Reads a slide's picture by `image.src`; without it, `src` is loaded as a URL. */
   readonly openPicture?: OpenPicture;
-  /** Reads a clip by `video.src`; without it, `src` is loaded as a URL. */
+  /** Reads a clip by `video.src`, its object URL revoked on release; else `src` is a URL. */
   readonly readVideo?: (src: string) => Promise<Blob>;
   /** Where the music sounds; without it, at the audio element's own volume. */
   readonly musicOutput?: MusicOutput;

@@ -13,7 +13,7 @@ export interface VideoSoundSpan {
   readonly endMs: number;
 }
 
-/** A clip's sound starts with its slide. */
+/** Spans of clips with volume above 0 and `duckMusic` not false; each starts with its slide. */
 export function videoSoundSpans(slides: readonly Slide[]): readonly VideoSoundSpan[] {
   const spans: VideoSoundSpan[] = [];
   let startMs = 0;
@@ -32,7 +32,7 @@ export function videoSoundSpans(slides: readonly Slide[]): readonly VideoSoundSp
   return spans;
 }
 
-/** Ramps finish before the clip's sound starts; spans closer than both ramps stay ducked. */
+/** Music volume factor: low before a clip's sound starts; close spans stay ducked between. */
 export function duckFactorAt(timeMs: number, spans: readonly VideoSoundSpan[]): number {
   let factor = 1;
   for (const span of mergeCloseSpans(spans)) {

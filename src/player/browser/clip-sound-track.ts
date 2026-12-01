@@ -105,7 +105,7 @@ export class ClipSoundTrack {
       return;
     }
     this.#source = null;
-    // Stopping an already ended source is a no-op, not an error.
+    // Stopping an ended source is a no-op; only starting twice or stopping unstarted throws.
     source.stop();
     source.disconnect();
   }
