@@ -16,11 +16,7 @@ const FOCUS_KEYS = ["kind", "box", "foundBy", "sharpness"] as const;
 const BOX_KEYS = ["x", "y", "width", "height"] as const;
 const FOCUS_KINDS = ["subject", "scenery", "none"] as const;
 
-/**
- * Untrusted JSON as a `StoredFocus`; throws `DocumentFormatError` naming the path and the bad
- * value, the same reader the server document and the manifest use (ADR-0041), so the server and
- * the app refuse a damaged or foreign result the same way.
- */
+/** Shared with the server document and manifest, so both refuse bad results alike (ADR-0041). */
 export function readStoredFocus(value: unknown, path: string): StoredFocus {
   const stored = readObject(value, path, STORED_FOCUS_KEYS);
   return {

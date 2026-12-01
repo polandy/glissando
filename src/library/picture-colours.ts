@@ -1,9 +1,3 @@
-/**
- * A picture's two stored colours (ADR-0033, `docs/dev/player/TITLE_CARD_COLOURS.md`): `veil`, a
- * dark muted tone to tint a card's veil, and `accent`, a light clearer tone for a colour ground.
- * Pure: it takes the pixels of the stored, downscaled picture, sampled to at most 64 × 64.
- */
-
 /** One sampled pixel, 0 to 255 per channel. */
 export interface RgbPixel {
   readonly r: number;
@@ -11,6 +5,7 @@ export interface RgbPixel {
   readonly b: number;
 }
 
+/** `veil` tints a card's veil, dark and muted; `accent` is a lighter colour ground (ADR-0033). */
 export interface PictureColours {
   readonly veil: string;
   readonly accent: string;
@@ -267,8 +262,5 @@ export function isHexColour(value: unknown): value is string {
   return typeof value === "string" && HEX_COLOUR.test(value);
 }
 
-/**
- * The colours of a picture that is grey: what `pictureColours` answers when there is nothing to
- * sample. A linked photo whose thumbnail cannot be read gets these.
- */
+/** Also what a linked photo with an unreadable thumbnail gets. */
 export const GREY_PICTURE_COLOURS: PictureColours = pictureColours([]);

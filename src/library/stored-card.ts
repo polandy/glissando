@@ -11,13 +11,6 @@ import {
 import { isHexColour } from "./picture-colours";
 import type { CardColour, CardTint, StoredCard, StoredCardBackground } from "./stored-slideshow";
 
-/**
- * A title or closing card's own rules (ADR-0032, TITLE_SLIDES.md): the caption rule for its
- * text, the fade in steps of 5, a style and a position from the fixed lists, and a background
- * whose picture must be one of the slideshow's. The composer turns it into a player card
- * (`src/compose/compose-cards.ts`).
- */
-
 export const MIN_CARD_FADE = 0;
 export const MAX_CARD_FADE = 100;
 export const CARD_FADE_STEP = 5;

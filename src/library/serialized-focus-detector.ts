@@ -7,12 +7,7 @@ export interface SerializedFocusDetectors {
   readonly secondary: FocusDetector;
 }
 
-/**
- * Shares one `FocusDetector` between the device pass and the server pass without letting them
- * use it at once (ADR-0041): at most one detection or measurement runs at a time, and a primary
- * one is never held up by a secondary one already waiting its turn, so the device pass's own search
- * always comes first.
- */
+/** One at a time; a primary call is never held up by a waiting secondary one (ADR-0041). */
 export function serializeFocusDetector(detector: FocusDetector): SerializedFocusDetectors {
   let running = false;
   const primaryQueue: Array<() => void> = [];

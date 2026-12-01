@@ -6,10 +6,6 @@ interface Progress {
   withRecord: number;
 }
 
-/**
- * Queue order, dedup and per-slideshow progress bookkeeping for `FocusPass`: which pictures it has
- * taken up this pass, which still wait, which one is in flight, and how far each slideshow is.
- */
 export class FocusPassQueue {
   #queue: string[] = [];
   readonly #queued = new Set<string>();
@@ -192,10 +188,7 @@ export class FocusPassQueue {
     return { slideshows, searching };
   }
 
-  /**
-   * Clears every pending picture and progress, for the pass ending without a pause. Failed counts
-   * outlive this, like `FocusPassState.failed` (ADR-0041): a later look at the picture clears them.
-   */
+  /** Failed counts outlive a reset (ADR-0041): a later look at the picture clears them. */
   reset(): void {
     this.#queue = [];
     this.#queued.clear();

@@ -3,10 +3,7 @@ import { SLIDESHOWS } from "./indexeddb-schema";
 import { SlideshowNotFoundError } from "./library-store";
 import type { StoredSlideshow } from "./stored-slideshow";
 
-/**
- * Replaces the slideshow record `id` with `edit` of it, read and written in one transaction, so
- * a write in another tab cannot interleave; see `LibraryStore.updateSlideshowWith`.
- */
+/** Read and written in one transaction so a write in another tab cannot interleave. */
 export async function editSlideshowRecord(
   database: IDBDatabase,
   id: string,

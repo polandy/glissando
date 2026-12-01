@@ -10,10 +10,7 @@ export interface FocusBox {
 export const SUBJECT_FINDERS = ["face", "object", "immich-faces"] as const;
 export type SubjectFinder = (typeof SUBJECT_FINDERS)[number];
 
-/**
- * What the detection found in a picture: the box around its people or subject,
- * scenery (a wide view with no one thing to aim at), or nothing to aim at.
- */
+/** People or subject box, scenery (no one thing to aim at), or nothing. */
 export type PictureFocus = (
   | { readonly kind: "subject"; readonly box: FocusBox; readonly foundBy: SubjectFinder }
   | { readonly kind: "scenery" }
@@ -23,11 +20,7 @@ export type PictureFocus = (
   readonly sharpness?: number;
 };
 
-/**
- * A picture's focus with the version of the detection that found it, stored by picture id
- * (device: beside its media; server: by Immich asset id); none yet: not looked at. A version
- * below `FOCUS_DETECTOR_VERSION` is outdated and looked at again (ADR-0041).
- */
+/** A version below `FOCUS_DETECTOR_VERSION` is outdated and looked at again (ADR-0041). */
 export interface StoredFocus {
   readonly focus: PictureFocus;
   readonly detector: number;

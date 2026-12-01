@@ -1,11 +1,6 @@
 import { orderWithGroupAt, orderWithGroupShifted } from "./group-order";
 import type { StoredPicture, StoredSlideshow } from "./stored-slideshow";
 
-/**
- * Moving several pictures together in a stored slideshow (docs/dev/app/slideshow-editing/REMOVE_SELECT_REORDER.md, Select and reorder;
- * ADR-0019): the pure order logic is in `group-order.ts`, applied here to the stored pictures.
- */
-
 function withOrder(
   slideshow: StoredSlideshow,
   order: readonly string[],
@@ -19,10 +14,7 @@ function withOrder(
   return { ...slideshow, pictures, ownOrder: true };
 }
 
-/**
- * Moves `pictureIds` contiguous to the slot before the picture currently at `insertion`
- * (`orderWithGroupAt`); any move makes the order the user's own.
- */
+/** Any move makes the order the user's own. */
 export function moveGroup(
   slideshow: StoredSlideshow,
   pictureIds: readonly string[],
@@ -32,10 +24,7 @@ export function moveGroup(
   return withOrder(slideshow, order, orderWithGroupAt(order, new Set(pictureIds), insertion));
 }
 
-/**
- * Moves `pictureIds` by `offset` steps, gathering a scattered group first (`orderWithGroupShifted`);
- * any move makes the order the user's own.
- */
+/** Gathers a scattered group first; any move makes the order the user's own. */
 export function shiftGroup(
   slideshow: StoredSlideshow,
   pictureIds: readonly string[],

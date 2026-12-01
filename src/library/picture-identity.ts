@@ -1,7 +1,4 @@
-/**
- * What tells one picture from another before it is downscaled: its file name, capture date and
- * origin (see ADR-0016). A `StoredPicture` is one; older records carry no origin.
- */
+/** Tells pictures apart before downscaling (ADR-0016); older records carry no origin. */
 export interface PictureIdentity {
   readonly fileName: string;
   /** ISO 8601 date-time, as stored. */

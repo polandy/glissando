@@ -3,11 +3,7 @@ import { titleForCaptureRange } from "../compose/title-for-capture-range";
 import { DEFAULT_CARD_FADE, DEFAULT_CARD_TINT, FALLBACK_CARD_SWATCH } from "./stored-card";
 import type { StoredCard, StoredCardBackground, StoredSlideshow } from "./stored-slideshow";
 
-/**
- * The title slide a sheet opens with for a slideshow that has none: the slideshow's title, an
- * empty subtitle while that title is still the automatic month title, otherwise the capture day
- * range, reveal on, over the first picture.
- */
+/** Title is the slideshow's; the subtitle is the day range unless the title is still automatic. */
 export function defaultOpeningCard(slideshow: StoredSlideshow, locale: string): StoredCard {
   const firstPicture = slideshow.pictures[0];
   if (firstPicture === undefined) {
@@ -34,10 +30,7 @@ export function defaultOpeningCard(slideshow: StoredSlideshow, locale: string): 
   };
 }
 
-/**
- * The closing slide a sheet opens with for a slideshow that has none: an empty title, fade in on,
- * over the last picture.
- */
+/** An empty title with fade in, over the last picture. */
 export function defaultClosingCard(slideshow: StoredSlideshow): StoredCard {
   const lastPicture = slideshow.pictures.at(-1);
   if (lastPicture === undefined) {
@@ -58,12 +51,7 @@ export function defaultClosingCard(slideshow: StoredSlideshow): StoredCard {
   };
 }
 
-/**
- * `card` once every picture in `removedPictureIds` leaves the slideshow: unchanged unless one of
- * them is its background's picture, in which case it moves to `fallbackPictureId` (the first
- * remaining picture for the opening card, the last for the closing card) or to the fallback
- * swatch when no picture is left.
- */
+/** A background picture that leaves moves to `fallbackPictureId`, or the swatch. */
 export function cardWithoutPicture(
   card: StoredCard | undefined,
   removedPictureIds: ReadonlySet<string>,

@@ -9,10 +9,7 @@ export interface MusicAnalysis {
 
 /** Decodes a stored music file once and finds its beats and loudness from it (ADR-0051). */
 export interface MusicAnalyser {
-  /**
-   * Rejects with `MusicUndecodableError` when the music cannot be decoded, with
-   * `MusicAnalyserGoneError` once the analyser can analyse no music any more.
-   */
+  /** `MusicAnalyserGoneError` once the analyser can analyse no music any more. */
   analyse(music: Blob): Promise<MusicAnalysis>;
 }
 

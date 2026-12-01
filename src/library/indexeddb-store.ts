@@ -220,10 +220,7 @@ export class IndexedDbLibraryStore implements LibraryStore {
     });
   }
 
-  /**
-   * Reads the references and imports and deletes in one transaction, so a concurrent save or
-   * claim cannot interleave.
-   */
+  /** One transaction, so a concurrent save or claim cannot interleave. */
   deleteUnreferencedMedia(now: Date): Promise<void> {
     return this.#update(CLEAN_UP_STORES, (transaction) => deleteUnreferenced(transaction, now));
   }
@@ -257,10 +254,7 @@ export class IndexedDbLibraryStore implements LibraryStore {
     });
   }
 
-  /**
-   * Writes that need no read, committed at once: Chromium aborts a transaction still open when
-   * the page unloads, so a reload right after an edit would otherwise lose it.
-   */
+  /** Committed at once: Chromium aborts a transaction still open on unload, losing the edit. */
   #write(names: StoreName[], work: (transaction: IDBTransaction) => void): Promise<void> {
     return this.#transact(names, (transaction) => {
       work(transaction);

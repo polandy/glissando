@@ -1,11 +1,6 @@
 import { orderByCaptureDate } from "../compose/order-by-capture-date";
 import type { StoredPicture, StoredSlideshow } from "./stored-slideshow";
 
-/**
- * Shuffling the pictures of a stored slideshow into a random order, sorting them by capture date again,
- * and taking either back (docs/dev/app/slideshow-editing/REMOVE_SELECT_REORDER.md, Shuffle and Sort by date).
- */
-
 function withPictureOrder(
   slideshow: StoredSlideshow,
   order: readonly string[],
@@ -58,10 +53,7 @@ export function sortSlideshowByCaptureDate(slideshow: StoredSlideshow): StoredSl
   return withPictureOrder(slideshow, order, undefined);
 }
 
-/**
- * The pictures back in the order of `wantedIds`, with that order's own-order flag (`undefined`: sorted by date). Pictures
- * removed since are skipped; pictures added since follow in their current order.
- */
+/** Removed pictures are skipped; ones added since follow in their current order. */
 export function restoreOrder(
   slideshow: StoredSlideshow,
   wantedIds: readonly string[],

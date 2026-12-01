@@ -7,15 +7,7 @@ import {
   type StoredSlideshow,
 } from "./stored-slideshow";
 
-/**
- * The editing of how long the pictures without a chosen duration last (ADR-0022). Pure functions
- * over the stored record; the caller stores the result.
- */
-
-/**
- * The pictures last their seconds with music too with `"seconds"`; `undefined` deletes the field,
- * so they fill the music again. While a mood is on, leaves it first (ADR-0045).
- */
+/** `undefined` makes pictures fill the music again; leaves a mood first (ADR-0045). */
 export function setPictureLength(
   slideshow: StoredSlideshow,
   pictureLength: PictureLength | undefined,
@@ -32,10 +24,7 @@ export function setPictureLength(
       };
 }
 
-/**
- * Each picture without a chosen duration stays `seconds`: half-second steps from 2 to 15 s. While
- * a mood is on, leaves it first (ADR-0045).
- */
+/** Half-second steps from 2 to 15 s; leaves a mood first (ADR-0045). */
 export function setSecondsPerPicture(slideshow: StoredSlideshow, seconds: number): StoredSlideshow {
   const onStep = Number.isInteger(seconds / SECONDS_PER_PICTURE_STEP);
   if (!onStep || seconds < MIN_SECONDS_PER_PICTURE || seconds > MAX_SECONDS_PER_PICTURE) {

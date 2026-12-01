@@ -37,10 +37,7 @@ interface Harness {
   readonly logged: unknown[];
 }
 
-/**
- * A store holding `pictures` in one slideshow, each picture's stored rendition as given and each
- * clip decoding to the poster `posters` names (its first frame is black where that is BLACK).
- */
+/** Each clip decodes to the poster `posters` names; BLACK means its first frame is black. */
 async function harness(
   pictures: readonly { picture: StoredPicture; stored: RgbPixel }[],
   posters: Record<string, RgbPixel | Error> = {},

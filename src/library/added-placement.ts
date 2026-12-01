@@ -6,11 +6,7 @@ export type AddedPlacement = "byCaptureDate" | "atEnd";
 
 export const DEFAULT_ADDED_PLACEMENT: AddedPlacement = "byCaptureDate";
 
-/**
- * Sorts `added` into an own order: each goes right after the picture taken last no later than it
- * (the later one in play order on a tie), one older than all right before the oldest. Several at
- * one spot keep their capture order; the pictures already there keep theirs.
- */
+/** Each goes after the latest picture taken no later than it; one older than all goes first. */
 export function placeByCaptureDate(
   pictures: readonly StoredPicture[],
   added: readonly StoredPicture[],

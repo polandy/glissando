@@ -1,10 +1,6 @@
 import type { MusicAnalyser, MusicAnalysis } from "../music-analyser";
 
-/**
- * An in-memory `MusicAnalyser` for tests. Answers from a function of the music file (throwing in
- * it rejects the analysis); `holdNext` keeps one analysis pending so a test can observe the state
- * while it runs, without any timing.
- */
+/** `holdNext` keeps one analysis pending so a test can observe it without timing. */
 export class FakeMusicAnalyser implements MusicAnalyser {
   #calls = 0;
   #pendingHold: HeldAnalysis | undefined;
