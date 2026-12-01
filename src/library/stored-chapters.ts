@@ -1,11 +1,7 @@
 import { CAPTION_RULE, isCaption } from "../player/caption";
 import type { AddedChapter, ChapterEdit } from "./stored-slideshow";
 
-/**
- * A chapter's own rules (Rule E, `TRIP_CHAPTERS.md`): its title and subtitle follow the caption
- * rule, with no "or empty" exception — unlike a card's text, an empty chapter title or subtitle
- * is a validation error, not "not shown".
- */
+/** Unlike a card's, an empty chapter title or subtitle is a validation error (TRIP_CHAPTERS.md). */
 
 export class InvalidChapterError extends Error {
   constructor(
@@ -75,10 +71,7 @@ export interface ChapterEditInput {
   readonly hidden?: unknown;
 }
 
-/**
- * `inputs` as `StoredSlideshow.chapterEdits`: each names one of `pictureIds`, at most once;
- * throws `InvalidChapterError` for an unknown picture, a duplicate, or invalid text.
- */
+/** Each names one of `pictureIds` at most once; throws `InvalidChapterError` otherwise. */
 export function checkChapterEdits(
   inputs: readonly ChapterEditInput[],
   pictureIds: ReadonlySet<string>,
@@ -112,10 +105,7 @@ export interface AddedChapterInput {
   readonly subtitle?: unknown;
 }
 
-/**
- * `inputs` as `StoredSlideshow.addedChapters`: each names one of `pictureIds` to go before, at
- * most once; throws `InvalidChapterError` for an unknown picture, a duplicate, or invalid text.
- */
+/** Each names one of `pictureIds` at most once; throws `InvalidChapterError` otherwise. */
 export function checkAddedChapters(
   inputs: readonly AddedChapterInput[],
   pictureIds: ReadonlySet<string>,
@@ -142,11 +132,7 @@ export function checkAddedChapters(
   });
 }
 
-/**
- * `chapterEdits`/`addedChapters` once every picture in `removedPictureIds` leaves the slideshow:
- * an edit or an added chapter anchored to one of them is dropped outright, since a chapter has
- * no fallback picture to move to the way a card's background does.
- */
+/** Anchored to a removed picture, an edit or added chapter is dropped: no fallback exists. */
 export function chaptersWithoutPictures(
   chapterEdits: readonly ChapterEdit[] | undefined,
   addedChapters: readonly AddedChapter[] | undefined,

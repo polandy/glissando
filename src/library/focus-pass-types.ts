@@ -3,10 +3,7 @@ import type { FocusDetector } from "./focus-detector";
 import type { PictureFocus, StoredFocus } from "./picture-focus";
 import type { LibraryStore } from "./library-store";
 
-/**
- * One picture's input: a thumbnail to detect on, or a focus already known, which skips the
- * detector (ADR-0041); beside either, the picture as shown, to measure its sharpness on (ADR-0061).
- */
+/** A known focus skips the detector (ADR-0041); the shown picture measures sharpness (ADR-0061). */
 export type DetectionInput =
   | { readonly kind: "detect"; readonly thumbnail: Blob; readonly display?: Blob }
   | { readonly kind: "known"; readonly focus: PictureFocus; readonly display?: Blob };
@@ -16,16 +13,9 @@ export interface FocusPassPorts {
     LibraryStore,
     "listSlideshows" | "pictureFocus" | "thumbnailBlob" | "putPictureFocus"
   > & {
-    /**
-     * What to look at for a picture in place of `thumbnailBlob` and `playbackPictureBlob`: the
-     * server pass's input is Immich's own faces, or else its downscaled preview (ADR-0041), with
-     * the preview as shown beside either (ADR-0061).
-     */
+    /** Server pass input: Immich's faces or its downscaled preview (ADR-0041, ADR-0061). */
     detectionInput?(pictureId: string): Promise<DetectionInput>;
-    /**
-     * The picture as the player shows it, handed to the detector beside a thumbnail to measure
-     * its sharpness on screen (ADR-0061). Omitted, the focus carries no sharpness.
-     */
+    /** Omitted, the focus carries no sharpness (ADR-0061). */
     playbackPictureBlob?(pictureId: string): Promise<Blob>;
   };
   readonly detector: FocusDetector;
@@ -33,24 +23,11 @@ export interface FocusPassPorts {
   log(error: unknown): void;
   /** An unexpected error, or the detector gone, ended the pass. */
   reportError(error: unknown): void;
-  /**
-   * An error from reading a thumbnail or storing a result that means "try again later", not "this
-   * picture failed": e.g. the server is unreachable. The pass ends quietly, without `reportError`,
-   * and resumes where it left off on the next `start()` or `lookAgain()` (ADR-0041).
-   */
+  /** "Try again later" (e.g. server unreachable): the pass ends quietly and resumes (ADR-0041). */
   pausesOn?(error: unknown): boolean;
-  /**
-   * A slideshow's own error, reading its stored focus during a scan, means it is gone, e.g.
-   * deleted on another device between listing it and reading its focus: that one slideshow is
-   * skipped, the scan carrying on with the rest, the way a picture's `MediaNotFoundError` is
-   * skipped in `#lookAt`.
-   */
+  /** E.g. deleted on another device between listing and reading: that slideshow is skipped. */
   isGone?(error: unknown): boolean;
-  /**
-   * An error from reading one picture's detection input that means "this picture's input cannot
-   * be decoded", e.g. an undecodable server preview: that picture is logged as failed, like a
-   * failed detection, and the pass carries on with the next. Any other input error ends the pass.
-   */
+  /** E.g. an undecodable server preview: logged as failed; any other input error ends the pass. */
   failsPictureOn?(error: unknown): boolean;
 }
 

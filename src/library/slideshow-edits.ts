@@ -18,12 +18,6 @@ import {
 } from "./own-timing";
 import type { StoredPicture, StoredSlideshow } from "./stored-slideshow";
 
-/**
- * The editing of a slideshow (docs/dev/SCOPE.md): add, remove, reorder, rename, a picture's own Ken
- * Burns motion, duration and transition, and its caption; the music's in
- * `slideshow-edits-music.ts`. Pure functions over the stored record; the caller stores the result.
- */
-
 export const MAX_TITLE_LENGTH = 80;
 
 /** A removed picture and the position it held, so an undo puts it back there. */
@@ -78,12 +72,7 @@ export function restorePictures(
   return { ...slideshow, pictures };
 }
 
-/**
- * New pictures go into their places by capture date while the slideshow keeps that order. Once
- * the order is the user's own, which stays, `placement` decides: sorted in by capture date
- * (`placeByCaptureDate`) or at the end in capture order. A picture whose id is already in the
- * slideshow is skipped, so an add applied twice adds once.
- */
+/** Sorted in by date until the order is the user's own; a picture already present is skipped. */
 export function addPictures(
   slideshow: StoredSlideshow,
   added: readonly StoredPicture[],
@@ -200,11 +189,7 @@ export function setPictureTransition(
   });
 }
 
-/**
- * Sets the slideshow's default transition; `undefined` or the crossfade deletes the field, since
- * its absence is the crossfade (ADR-0010). The pictures' chosen transitions stay as they are. While
- * a mood is on, leaves it first, writing its values into the single settings (ADR-0045).
- */
+/** The crossfade deletes the field, being its absence (ADR-0010); leaves a mood first. */
 export function setSlideshowTransition(
   slideshow: StoredSlideshow,
   transition: SlideshowTransition | undefined,
@@ -222,10 +207,7 @@ export function setSlideshowTransition(
     : { ...withoutTransition, transition: checked };
 }
 
-/**
- * Sets the slideshow's colour grade; `undefined` or None deletes the field, since its absence is
- * None (ADR-0044).
- */
+/** None deletes the field, its absence being None (ADR-0044). */
 export function setSlideshowLook(
   slideshow: StoredSlideshow,
   look: SlideshowLook | undefined,
@@ -241,10 +223,7 @@ export function setSlideshowLook(
   return { ...withoutLook, look: checked };
 }
 
-/**
- * Turns energy pacing (ADR-0046) on or off for this slideshow; off, which is never stored, is the
- * default.
- */
+/** Off is never stored (ADR-0046). */
 export function setSlideshowEnergyPacing(slideshow: StoredSlideshow, on: boolean): StoredSlideshow {
   const next: { -readonly [Key in keyof StoredSlideshow]: StoredSlideshow[Key] } = { ...slideshow };
   delete next.energyPacing;

@@ -9,12 +9,6 @@ import {
   SECONDS_PER_PICTURE_STEP,
 } from "./stored-slideshow";
 
-/**
- * A picture's own timing, set in the picture editor: how long it shows and how it hands over to
- * the next picture. Absent fields are automatic; a transition's length is always derived, never
- * stored. See ADR-0008.
- */
-
 /** The next picture follows without a transition. */
 export const CUT_TRANSITION = "cut";
 

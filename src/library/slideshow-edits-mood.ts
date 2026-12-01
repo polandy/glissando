@@ -4,15 +4,7 @@ import { OWN_SECONDS_PICTURE_LENGTH } from "./picture-length";
 import { checkSlideshowMood, type SlideshowMood } from "./slideshow-mood";
 import type { StoredSlideshow } from "./stored-slideshow";
 
-/**
- * The editing of the slideshow's mood (ADR-0045, `docs/dev/app/slideshow-editing/MOOD.md`). Pure
- * functions over the stored record; the caller stores the result.
- */
-
-/**
- * Sets the slideshow's mood; `undefined` deletes the field, back to Custom (ADR-0045). The
- * single settings stay stored untouched, so Custom brings them back as they were.
- */
+/** `undefined` is Custom; the single settings stay stored so Custom brings them back (ADR-0045). */
 export function setSlideshowMood(
   slideshow: StoredSlideshow,
   mood: SlideshowMood | undefined,
@@ -28,12 +20,7 @@ export function setSlideshowMood(
   return { ...withoutMood, mood: checked };
 }
 
-/**
- * Switches the slideshow to Custom, writing the mood's own transition, picture length and
- * target seconds into the single settings first, so changing one of them afterwards starts from
- * what the mood was showing (ADR-0045). Without a mood, returns the slideshow unchanged. The
- * mood's own values need no re-checking: they come from `MOOD_PROFILES`, not from the user.
- */
+/** Writes the mood's values into the single settings first, so an edit starts from what showed. */
 export function leaveMood(slideshow: StoredSlideshow): StoredSlideshow {
   if (slideshow.mood === undefined) {
     return slideshow;

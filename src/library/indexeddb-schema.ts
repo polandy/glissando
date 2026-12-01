@@ -61,10 +61,7 @@ export class UnmigratableLibraryError extends Error {
   }
 }
 
-/**
- * Brings a library from `oldVersion` (0: none yet) to the chain's version, in `upgradeneeded`.
- * A new library gets the current stores at once, so each step must leave exactly that shape.
- */
+/** A new library gets the current stores at once, so each step must leave exactly that shape. */
 export function upgradeLibraryDatabase(
   transaction: IDBTransaction,
   oldVersion: number,

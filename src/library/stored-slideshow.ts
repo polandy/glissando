@@ -11,16 +11,7 @@ import type { BetweenSongs, MusicTrim, PictureChanges } from "./own-music";
 import type { SlideshowTransition, TransitionChoice } from "./own-timing";
 import type { SlideshowMood } from "./slideshow-mood";
 
-/**
- * A slideshow as kept on the device: the user's pictures and music plus the few settings the
- * MVP has. The playable slideshow JSON is composed from it (see `src/compose/`), so every
- * automatic choice follows the current rules.
- */
-
-/**
- * Each picture without a chosen duration stays this long, without music or with music the pictures
- * do not fill (`StoredSlideshow.pictureLength`); the user changes it in half-second steps.
- */
+/** Also with music the pictures do not fill (`StoredSlideshow.pictureLength`). */
 export const DEFAULT_SECONDS_PER_PICTURE = 5;
 export const SECONDS_PER_PICTURE_STEP = 0.5;
 export const MIN_SECONDS_PER_PICTURE = 2;
@@ -40,10 +31,7 @@ export interface StoredPicture {
   readonly caption?: string;
   /** How long the picture shows, in whole ms (`checkOwnDurationMs`); absent: automatic. */
   readonly durationMs?: number;
-  /**
-   * How the picture hands over to the next one; absent: automatic. Kept on the last picture but
-   * not applied there (see ADR-0008).
-   */
+  /** Kept on the last picture but not applied there (ADR-0008). */
   readonly transition?: TransitionChoice;
   /** Origin: the Immich asset it was downloaded from (see ADR-0016). */
   readonly immichAssetId?: string;
@@ -76,11 +64,7 @@ export type StoredCardBackground =
       readonly tint: CardTint;
     };
 
-/**
- * The slideshow's title slide (`openingCard`) or closing slide (`closingCard`), ADR-0032. An
- * empty `title` means the slide is not shown (`TITLE_SLIDES.md`); `motion` is the title slide's
- * reveal or the closing slide's fade in, and only applies on a picture background.
- */
+/** An empty `title` hides the slide; `motion` only applies on a picture background. */
 export interface StoredCard {
   readonly title: string;
   readonly subtitle?: string | undefined;
@@ -91,10 +75,7 @@ export interface StoredCard {
   readonly motion: boolean;
 }
 
-/**
- * An override of one automatic chapter's text or visibility, keyed by its stay's first picture
- * (Rule E, `TRIP_CHAPTERS.md`). A field left out keeps the automatic text for that field.
- */
+/** A field left out keeps the automatic text (TRIP_CHAPTERS.md). */
 export interface ChapterEdit {
   readonly pictureId: string;
   readonly title?: string;
@@ -121,22 +102,11 @@ export interface StoredMusic {
   readonly fadeInMs?: number;
   /** Own fade-out in whole ms, 0 being off (`checkMusicFadeMs`); absent: automatic. */
   readonly fadeOutMs?: number;
-  /**
-   * `"even"`: the pictures share the music evenly (`checkPictureChanges`); absent: automatic, on
-   * the beat when one was found (ADR-0021).
-   */
+  /** `"even"` shares the music evenly; absent: on the beat when one was found (ADR-0021). */
   readonly pictureChanges?: PictureChanges;
-  /**
-   * Own volume in whole dB off the levelled default, `MUSIC_VOLUME_MIN_DB` to
-   * `MUSIC_VOLUME_MAX_DB` (`checkMusicVolumeDb`); absent: levelled (0 dB). Never stored as a
-   * literal 0 — `setMusicVolume` deletes the field instead (ADR-0040).
-   */
+  /** Whole dB off the levelled default; never a literal 0 (ADR-0040). */
   readonly volumeDb?: number;
-  /**
-   * The id of the Glissando sample track this song is (`checkSampleTrack`); absent for the
-   * owner's own music. Set only when the song is added; no edit changes it (SAMPLE_MUSIC.md,
-   * ADR-0042).
-   */
+  /** Set only when the song is added (SAMPLE_MUSIC.md, ADR-0042). */
   readonly sampleTrack?: string;
 }
 
@@ -151,48 +121,22 @@ export interface StoredSlideshow {
   readonly ownOrder?: true;
   /** The playlist, in play order; empty without music (ADR-0023). */
   readonly songs: readonly StoredMusic[];
-  /**
-   * `"sequence"`: each song starts at the previous one's end (`checkBetweenSongs`); absent: they
-   * crossfade (ADR-0023).
-   */
+  /** `"sequence"` starts each song at the previous one's end; absent: crossfade (ADR-0023). */
   readonly betweenSongs?: BetweenSongs;
-  /**
-   * The playlist plays again from its first song, joined like any two songs, for as long as the
-   * slideshow lasts, instead of the automatic pictures shrinking to fit a shorter one; absent:
-   * once through (ADR-0047).
-   */
+  /** Repeats rather than shrink automatic pictures to a short playlist; absent: once (ADR-0047). */
   readonly repeatMusic?: true;
   readonly secondsPerPicture: number;
-  /**
-   * `"seconds"`: with music too, the pictures last `secondsPerPicture` each, on the beat
-   * (`checkPictureLength`); absent: they fill the music (ADR-0022).
-   */
+  /** `"seconds"`: pictures keep `secondsPerPicture` with music too; absent: fill it (ADR-0022). */
   readonly pictureLength?: PictureLength;
-  /**
-   * The transition every picture without its own hands over with; absent: the crossfade
-   * (`DEFAULT_SLIDESHOW_TRANSITION`, see ADR-0010).
-   */
+  /** Absent: the crossfade (ADR-0010). */
   readonly transition?: SlideshowTransition;
-  /**
-   * The colour grade of every picture and video layer; absent: none (`DEFAULT_SLIDESHOW_LOOK`,
-   * see ADR-0044).
-   */
+  /** Absent: none (ADR-0044). */
   readonly look?: GradedSlideshowLook;
-  /**
-   * The live rule over the picture times, default transition and Ken Burns strength, resolved
-   * from the music's tempo when composing; absent: Custom, the single settings as stored
-   * (ADR-0045, `docs/dev/app/slideshow-editing/MOOD.md`).
-   */
+  /** Resolved from the music's tempo when composing; absent: Custom (ADR-0045). */
   readonly mood?: SlideshowMood;
-  /**
-   * The automatic picture times follow the music's energy, with a cut at each lift; absent: off
-   * (ADR-0046, `docs/dev/app/slideshow-editing/ENERGY_PACING.md`).
-   */
+  /** Absent: off (ADR-0046). */
   readonly energyPacing?: true;
-  /**
-   * How portrait pictures lay out (`checkPortraitPictures`); absent: automatic, pairs and a
-   * blurred fill for a whole picture that would otherwise lose too much to the crop (ADR-0028).
-   */
+  /** Absent: automatic pairs and blurred fill (ADR-0028). */
   readonly portraitPictures?: PortraitPictures;
   /** The title slide; absent: none (ADR-0032). */
   readonly openingCard?: StoredCard;

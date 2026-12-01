@@ -52,13 +52,7 @@ const IDLE: MusicAnalysisPassState = {
   undecodable: new Set(),
 };
 
-/**
- * Analyses, in the background, every stored track that lacks its beats or its loudness
- * (ADR-0021, ADR-0040, ADR-0051): one track at a time, its file through the analyser, both
- * results into the store. Music deleted meanwhile is skipped; a track whose analysis fails is
- * logged and left for the next pass, and marked undecodable when that is why. An analyser gone
- * ends the pass, the rest left for the next.
- */
+/** One track at a time (ADR-0021, ADR-0040, ADR-0051); a failure is left for the next pass. */
 export class MusicAnalysisPass {
   readonly #ports: MusicAnalysisPassPorts;
   readonly #listeners = new Set<(state: MusicAnalysisPassState) => void>();
@@ -89,19 +83,13 @@ export class MusicAnalysisPass {
     return () => this.#listeners.delete(listener);
   }
 
-  /**
-   * Starts a pass over every stored slideshow's music; while one runs, it takes up the music
-   * added since it started instead, so two never run at once.
-   */
+  /** While one runs, it takes up music added since, so two never run at once. */
   start(): void {
     this.#rescanRequested = true;
     this.#runIfIdle();
   }
 
-  /**
-   * Analyses the one track next, unless its beats and loudness are stored or this pass took it up already:
-   * the slideshow opened goes ahead of the rest.
-   */
+  /** Puts the opened slideshow's track ahead of the rest. */
   listenFor(musicId: string): void {
     this.#asked.push(musicId);
     this.#runIfIdle();

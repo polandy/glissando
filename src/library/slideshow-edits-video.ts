@@ -6,12 +6,6 @@ import {
 } from "./own-video";
 import type { StoredPicture, StoredSlideshow } from "./stored-slideshow";
 
-/**
- * The editing of a video slide's clip (ADR-0034): excerpt, volume and whether the music ducks.
- * Pure functions over the stored record; the caller stores the result. Each throws for a picture
- * that is not in the slideshow or holds no video.
- */
-
 type MutableVideo = { -readonly [Key in keyof StoredVideo]: StoredVideo[Key] };
 
 /** Plays the clip from `startMs` to `endMs`, which is then the slide's duration. */

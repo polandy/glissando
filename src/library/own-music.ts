@@ -1,12 +1,6 @@
 import { MILLISECONDS_PER_SECOND } from "../player/slideshow";
 import type { StoredMusic } from "./stored-slideshow";
 
-/**
- * The music's own excerpt, fades and picture changes, set in the music editor. Absent fields mean
- * the whole track, automatic fades and picture changes on the beat; the music file itself is
- * never changed. See ADR-0009 and ADR-0021.
- */
-
 /** The part of the track that plays, in whole ms of the track. */
 export interface MusicTrim {
   readonly startMs: number;
@@ -139,11 +133,7 @@ export function checkMusicVolumeDb(value: unknown, where: string): number {
   return value;
 }
 
-/**
- * `value` as a sample track's id — lowercase letters, digits and hyphens, never checked against
- * the sample-music catalogue, so a file stays readable when the catalogue changes (SAMPLE_MUSIC.md);
- * throws `InvalidOwnMusicError` naming `where`.
- */
+/** Never checked against the catalogue, so files outlive catalogue changes (SAMPLE_MUSIC.md). */
 export function checkSampleTrack(value: unknown, where: string): string {
   if (
     typeof value !== "string" ||
@@ -161,10 +151,7 @@ export function checkSampleTrack(value: unknown, where: string): string {
   return value;
 }
 
-/**
- * Checks a song's own fields as `checkMusicTrim`, `checkMusicFadeMs`, `checkPictureChanges`,
- * `checkMusicVolumeDb` and `checkSampleTrack` do; throws `InvalidOwnMusicError` naming `where`.
- */
+/** Throws `InvalidOwnMusicError` naming `where`. */
 export function checkOwnMusicFields(song: StoredMusic, where: string): void {
   if (song.trim !== undefined) checkMusicTrim(song.trim, song.durationMs, where);
   if (song.fadeInMs !== undefined) checkMusicFadeMs(song.fadeInMs, "fadeInMs", where);

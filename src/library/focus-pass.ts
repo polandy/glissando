@@ -20,14 +20,7 @@ export type {
 } from "./focus-pass-types";
 export { FocusDetectionFailedError } from "./focus-pass-types";
 
-/**
- * Looks, in the background, for the focus of every stored picture whose record is missing or
- * outdated (ADR-0012, ADR-0041): one picture at a time, so the device stays responsive, its
- * thumbnail through the detector into the store, with the detector version that found it. A
- * picture whose media is gone meanwhile is skipped; one whose detection fails is logged and left
- * for the next pass. A detector gone ends the pass, the rest left for the next. `lookAgain` asks
- * for specific pictures regardless of their record, ahead of the background scan.
- */
+/** One picture at a time so the device stays responsive (ADR-0012, ADR-0041). */
 export class FocusPass {
   readonly #ports: FocusPassPorts;
   readonly #listeners = new Set<(state: FocusPassState) => void>();
@@ -51,20 +44,13 @@ export class FocusPass {
     return () => this.#listeners.delete(listener);
   }
 
-  /**
-   * Starts a pass over every stored slideshow; while one runs, it takes up the slideshows
-   * created since it started instead, so two never run at once.
-   */
+  /** While one runs, it takes up slideshows created since, so two never run at once. */
   start(): void {
     this.#queue.requestRescan();
     this.#launch();
   }
 
-  /**
-   * Looks again at these pictures regardless of their record, ahead of the background queue. One
-   * already queued moves to the front instead of being queued twice; a slideshow-wide look-again
-   * is the caller passing all its picture ids.
-   */
+  /** A picture already queued moves to the front instead of being queued twice. */
   lookAgain(pictureIds: readonly string[]): void {
     if (pictureIds.length === 0) {
       return;
@@ -136,10 +122,7 @@ export class FocusPass {
     }
   }
 
-  /**
-   * Runs `step` (a scan or a forced-lookup fetch); resolves true when a `pausesOn` error paused
-   * the pass, having first restored the request `step` was serving so nothing it asked for is lost.
-   */
+  /** Resolves true when paused, having restored the request `step` served so nothing is lost. */
   async #guarded(step: () => Promise<void>, restore: () => void): Promise<boolean> {
     try {
       await step();
@@ -223,10 +206,7 @@ export class FocusPass {
     return false;
   }
 
-  /**
-   * What to look at: the store's own input, a focus Immich's faces gave with the picture as shown,
-   * else its thumbnail and the picture as shown.
-   */
+  /** Immich's faces when given, else the thumbnail; the picture as shown beside either. */
   async #readInput(pictureId: string): Promise<DetectionInput> {
     const { store } = this.#ports;
     if (this.#queue.isMeasureOnly(pictureId) && store.playbackPictureBlob !== undefined) {

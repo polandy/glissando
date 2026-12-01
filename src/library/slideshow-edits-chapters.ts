@@ -1,13 +1,6 @@
 import { chaptersWithoutPictures, checkChapterText, InvalidChapterError } from "./stored-chapters";
 import type { AddedChapter, ChapterEdit, StoredPicture, StoredSlideshow } from "./stored-slideshow";
 
-/**
- * The editing of a slideshow's chapters (Rule E, `TRIP_CHAPTERS.md`): turn automatic chapters on
- * or off, edit or reset an automatic chapter's own text, hide or unhide one, and insert, edit or
- * remove an added chapter; move one off a picture that leaves the slideshow. Pure functions over
- * the stored record; the caller stores the result.
- */
-
 type MutableSlideshow = { -readonly [Key in keyof StoredSlideshow]: StoredSlideshow[Key] };
 
 function pictureIdsOf(slideshow: StoredSlideshow): ReadonlySet<string> {
@@ -42,8 +35,7 @@ export function setAutomaticChaptersOff(slideshow: StoredSlideshow, off: boolean
   return off ? { ...next, automaticChaptersOff: true } : next;
 }
 
-/** `pictureId`, `title`, `subtitle` and `hidden`, dropping any left `undefined`; `undefined` once
- *  all three are, since an edit with nothing overridden is no edit at all. */
+/** `undefined` once all are, since an edit with nothing overridden is no edit. */
 function chapterEditFrom(
   pictureId: string,
   title: string | undefined,
@@ -210,10 +202,7 @@ export function setAddedChapterSubtitle(
   }));
 }
 
-/**
- * `slideshow` with `pictures` in place of its own, dropping a chapter edit or added chapter
- * anchored to one of `removedPictureIds` outright — a chapter has no fallback picture to move to.
- */
+/** A chapter on a removed picture is dropped: it has no fallback picture to move to. */
 export function withPicturesAfterChapterRemoval(
   slideshow: StoredSlideshow,
   pictures: readonly StoredPicture[],

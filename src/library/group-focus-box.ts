@@ -5,10 +5,7 @@ export const MIN_RELATIVE_FACE_EDGE = 0.35;
 
 const edgeOf = (box: FocusBox): number => Math.sqrt(box.width * box.height);
 
-/**
- * The box around the people a motion should frame together: the `anchor` face and every other
- * face that is not much smaller than it (ADR-0029).
- */
+/** Includes every other face not much smaller than `anchor` (ADR-0029). */
 export function groupFocusBox(anchor: FocusBox, others: readonly FocusBox[]): FocusBox {
   const minEdge = edgeOf(anchor) * MIN_RELATIVE_FACE_EDGE;
   const members = [anchor, ...others.filter((other) => edgeOf(other) >= minEdge)];

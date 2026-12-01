@@ -1,12 +1,6 @@
 import { checkBetweenSongs, checkOwnMusicFields, type BetweenSongs } from "./own-music";
 import type { StoredMusic, StoredSlideshow } from "./stored-slideshow";
 
-/**
- * The editing of the slideshow's playlist (ADR-0023): which songs play, in which order, and how
- * one hands over to the next. Pure functions over the stored record; the caller stores the result.
- * A removed song's media goes with the clean-up of unreferenced media.
- */
-
 /** Appends `songs` to the playlist in the order given; refuses a song it already has. */
 export function addSongs(
   slideshow: StoredSlideshow,
@@ -64,11 +58,7 @@ export function setBetweenSongs(
       };
 }
 
-/**
- * Repeats the playlist from its first song, joined like any two songs, for as long as the
- * slideshow lasts, instead of the automatic pictures shrinking to fit a shorter one; `undefined`
- * plays it once through (ADR-0047).
- */
+/** `undefined` plays it once through (ADR-0047). */
 export function setRepeatMusic(
   slideshow: StoredSlideshow,
   repeatMusic: true | undefined,

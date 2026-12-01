@@ -9,11 +9,6 @@ import {
 import { songIndex } from "./slideshow-edits-songs";
 import type { StoredMusic, StoredSlideshow } from "./stored-slideshow";
 
-/**
- * The editing of a song of the slideshow's playlist, addressed by its id: its excerpt, fades and
- * picture changes. Pure functions over the stored record; the caller stores the result.
- */
-
 /** Plays only `trim` of the music; `undefined` or the whole track deletes the field (ADR-0009). */
 export function setMusicTrim(
   slideshow: StoredSlideshow,
@@ -97,10 +92,7 @@ export function setMusicPictureChanges(
   });
 }
 
-/**
- * Gives the music its own volume in whole dB off the levelled default; `undefined` or `0`, the
- * levelled default itself, deletes the field (ADR-0040) so it is never stored as a literal 0.
- */
+/** `undefined` or 0 deletes the field, so it is never stored as a literal 0 (ADR-0040). */
 export function setMusicVolume(
   slideshow: StoredSlideshow,
   songId: string,

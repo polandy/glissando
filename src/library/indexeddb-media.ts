@@ -15,10 +15,7 @@ import {
 /** The stores `deleteUnreferenced` reads and writes in its one transaction. */
 export const CLEAN_UP_STORES: StoreName[] = [SLIDESHOWS, IMPORTS, ...MEDIA_KEYED_STORES];
 
-/**
- * Adds up the stored bytes of a slideshow's media inside `transaction` (over `PICTURES`,
- * `MUSIC` and `VIDEOS`); `total` is complete once the transaction is.
- */
+/** `total` is complete once `transaction` is. */
 export function measureMediaBytes(
   transaction: IDBTransaction,
   slideshow: StoredSlideshow,
@@ -45,10 +42,7 @@ export function measureMediaBytes(
   return bytes;
 }
 
-/**
- * Deletes, inside `transaction` (over `CLEAN_UP_STORES`), the media no slideshow references and
- * no live claim spares, and the stale claims.
- */
+/** Spares media a live claim holds, and deletes the stale claims. */
 export function deleteUnreferenced(transaction: IDBTransaction, now: Date): void {
   const slideshows = transaction.objectStore(SLIDESHOWS).getAll();
   const importStore = transaction.objectStore(IMPORTS);
