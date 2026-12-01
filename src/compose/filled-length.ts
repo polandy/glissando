@@ -10,7 +10,7 @@ import {
 /** ⅔ keeps a mood recognisable where the floor alone would pace every mood alike (ADR-0047). */
 const FIT_SHRINK_FACTOR = 2 / 3;
 
-/** The playlist length if shrunk pictures fit it, else `undefined`; cards excluded (ADR-0047). */
+/** Fill mode: the playlist length; repeat or a too-small squeeze: `undefined` (ADR-0047). */
 export function picturesFillMs(
   playlistLengthMs: number | undefined,
   pictures: readonly TimedPicture[],

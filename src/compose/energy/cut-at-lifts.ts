@@ -1,7 +1,7 @@
 import type { InsertedTime } from "../inserted-time";
 import { spansOf, type SlideSpan } from "./slide-spans";
 
-/** Never an own boundary; a lift is skipped if a slide would drop below `minSlideMs` (ADR-0046). */
+/** Lifts in order, no fallback boundary, `inserted` real time; never an own boundary (ADR-0046). */
 export function cutAtLifts(
   durationsMs: readonly number[],
   automatic: readonly boolean[],

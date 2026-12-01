@@ -8,7 +8,7 @@ export const ENERGY_PASSES = 3;
 /** How strongly a quiet or loud span stretches or compresses an automatic slide's weight. */
 const ENERGY_SPREAD = 2;
 
-/** Own durations never move; usual ones kept only if the minimum cannot be met (ADR-0046). */
+/** A share under `minSlideMs` is raised, the rest re-shared; `inserted` is real time (ADR-0046). */
 export function paceByEnergy(
   usualMs: readonly number[],
   automatic: readonly boolean[],

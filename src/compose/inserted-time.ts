@@ -5,7 +5,7 @@ import { CHAPTER_SLIDE_MS, type ComposedChapter } from "./compose-chapters";
 import { openingLeadMs } from "./opening-lead";
 import { slideOfPicture, type SlideUnit } from "./slide-units";
 
-/** Beats and energy include it, so boundary checks must add it back (ADR-0021, ADR-0046). */
+/** `beforeMs[i]`: a dedicated slide ahead of unit i; `ownMs[i]`: a merged card widening it. */
 export interface InsertedTime {
   readonly beforeMs: readonly number[];
   readonly ownMs: readonly number[];

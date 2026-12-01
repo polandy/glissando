@@ -106,7 +106,7 @@ export function playlistMs(playlist: Playlist): number | undefined {
   return last === undefined ? undefined : last.atMs + musicExcerptMs(last.song);
 }
 
-/** The incoming song's beats win an overlap; absent when no song gives any (ADR-0023). */
+/** Incoming song wins overlaps; `slideshowMs` reaches into repeats; absent with none (ADR-0023). */
 export function playlistBeatsMs(
   playlist: Playlist,
   beats: SongBeats,

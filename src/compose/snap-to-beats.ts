@@ -5,7 +5,7 @@ export { snapToNextBeat } from "./snap-to-next-beat";
 /** Beats per phrase: a bar of four, so a change on a phrase start sits where the music turns. */
 const BEATS_PER_PHRASE = 4;
 
-/** Own durations snap within their slack; the next automatic slide absorbs the rest (ADR-0021). */
+/** Bounds shifted by `inserted`, results nominal; the sum holds unless `endOnBeat` (ADR-0021). */
 export function snapToBeats(
   durationsMs: readonly number[],
   /** Per slide: whether its duration is automatic, and so may change without a slack limit. */

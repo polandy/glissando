@@ -6,7 +6,7 @@ import { NO_SONG_BEATS, playlistMs, type SongBeats } from "./playlist";
 import { slideDurationsMs } from "./slide-durations-ms";
 import { slideUnits, timedUnit } from "./slide-units";
 
-/** Display only; energy pacing keeps the total (ADR-0046), and no beats paces by target seconds. */
+/** Display only, not an export's real length; energy pacing keeps the total (ADR-0046). */
 export function slideshowDurationMs(
   stored: StoredSlideshow,
   beats: SongBeats = NO_SONG_BEATS,

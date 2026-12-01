@@ -9,7 +9,7 @@ export interface SlideUnit {
   readonly pictureIndices: readonly [number] | readonly [number, number];
 }
 
-/** Pairs two plain consecutive portrait pictures, unless `portraitPictures` is set (ADR-0028). */
+/** Pairs portraits without caption, motion, duration, transition, video or `alone` (ADR-0028). */
 export function slideUnits(
   pictures: readonly StoredPicture[],
   portraitPictures: PortraitPictures | undefined,

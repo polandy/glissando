@@ -58,7 +58,7 @@ describe("cutAtLifts", () => {
     const durationsMs = [1000, 1000, 1000, 1000];
     const automatic = [true, true, true, true];
 
-    // A stale recompute would measure the second lift against the moved boundary's old place.
+    // Stale: lift 1400 vs old 1000 is 400 ms, beating 2000 at 600 ms; vs new 700 it is 700 ms.
     const result = cutAtLifts(durationsMs, automatic, [700, 1400], MIN_SLIDE_MS);
 
     expect(result).toEqual([700, 700, 1600, 1000]);

@@ -36,7 +36,7 @@ type SongSpan =
       readonly range: SongEnergyRange;
     };
 
-/** The incoming song wins an overlap; even, unmeasured or flat songs read `NEUTRAL_ENERGY`. */
+/** Incoming song wins overlaps; `slideshowMs` reaches into repeats; else `NEUTRAL_ENERGY`. */
 export function playlistEnergy(
   playlist: Playlist,
   loudness: SongLoudness,

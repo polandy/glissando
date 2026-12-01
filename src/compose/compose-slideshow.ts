@@ -46,7 +46,7 @@ const PERCENT = 100;
 /** `Slide.fit`, written for every slide while the layout gives every picture the crop (ADR-0028). */
 const COVER_FIT = "cover";
 
-/** Applies the automatic choices wherever the user made none (ADR-0021, -0023, -0028, -0040). */
+/** `focus`, `beats`, `loudness` keyed by id; `locale` picks chapter text (ADR-0021, -0040). */
 export function composeSlideshow(
   stored: StoredSlideshow,
   sources: SlideshowSources,

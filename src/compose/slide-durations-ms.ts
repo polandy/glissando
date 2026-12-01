@@ -19,7 +19,7 @@ export interface TimedPicture extends Pick<StoredPicture, "durationMs"> {
   readonly weight?: number;
 }
 
-/** Fill or fixed shares, paced by energy, cut at lifts, then snapped to beats (ADR-0008, -0046). */
+/** `inserted` is card time in the beats; the end moves unless pictures fill music (ADR-0021). */
 export function slideDurationsMs(
   pictures: readonly TimedPicture[],
   /** The length the pictures fill or fit (`picturesFillMs`); absent: they last their seconds. */

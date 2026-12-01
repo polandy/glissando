@@ -31,7 +31,7 @@ describe("slideDurationsMs on the music's beats", () => {
   });
 
   it("never leaves a slide below the minimum: it takes the nearest beat that keeps both above", () => {
-    // Beat 5010 would leave the last slide at 1990 ms, so 4310 keeps both at 2000 or more.
+    // Even shares end at 2334/4667; beat 5010 would leave 1990 ms, so 4310 keeps both at 2000+.
     const durations = slideDurationsMs(automatic(3), 7000, 5, [2300, 4310, 5010]);
 
     expect(durations).toEqual([2300, 2010, 2690]);
@@ -43,6 +43,7 @@ describe("slideDurationsMs on the music's beats", () => {
   });
 
   it("moves the boundary after a picture with a chosen duration too, within its slack, absorbing the difference ahead", () => {
+    // Own 3000 first, the automatic ones share 10 000, meeting at 8000; own slack 2000–4000.
     // The own picture's slack holds beat 2800; the next slide absorbs 200 ms and takes 7900.
     const pictures = [{ durationMs: 3000 }, {}, {}];
 
@@ -50,7 +51,7 @@ describe("slideDurationsMs on the music's beats", () => {
   });
 
   it("moves the boundary ending an automatic slide onto the beat, so the chosen-duration picture after it starts there, and snaps the next automatic boundaries again", () => {
-    // The own picture's slack cannot reach 9500, so the slide after it takes the beat instead.
+    // Shares 3334/3000/3333/3333 end at 3334/6334/9667/13 000; own slack cannot reach 9500.
     const pictures = [{}, { durationMs: 3000 }, {}, {}];
 
     expect(slideDurationsMs(pictures, 13_000, 5, [3000, 9500])).toEqual([3000, 3000, 3500, 3500]);
