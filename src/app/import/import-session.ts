@@ -138,6 +138,7 @@ export class ImportSession {
     return isSampleTrackAddedRow(this.#songRowHost, trackId);
   }
 
+  /** Reuses a track already on the device, else downloads it; a listed track is left alone. */
   addSampleTrack(track: SampleTrack): Promise<void> {
     return addSampleTrackRow(this.#songRowHost, track, this.#ports.sampleMusic);
   }
@@ -171,7 +172,7 @@ export class ImportSession {
     this.#publish(repeatMusic === undefined ? rest : { ...rest, repeatMusic });
   }
 
-  /** A failure keeps the session as it was. */
+  /** Writes the slideshow record last, so a failure keeps the session as it was. */
   async create(locale: string, title?: string): Promise<StoredSlideshow> {
     // A link still reading colours is waited for; one that failed is reported already.
     await this.intake.linked();

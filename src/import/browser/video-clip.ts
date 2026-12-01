@@ -4,7 +4,7 @@ import type { OpenedClip } from "../video-read";
 import { loadClipMetadata } from "./clip-metadata";
 import { decodedFrameAt, posterFile, seekedFrameAt } from "./clip-poster";
 
-/** `canPlayType` is no verdict; the length ends with the picture, not a longer sound track. */
+/** Not `canPlayType` (Chrome says "" for a playable .mov); the length ends with the picture. */
 export async function openClipInVideoElement(
   file: File,
   log: (error: unknown) => void,

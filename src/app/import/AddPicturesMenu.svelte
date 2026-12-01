@@ -36,7 +36,7 @@
     action();
   }
 
-  /** Fixed to the viewport so the strip cannot clip it; opens upwards in the lower half. */
+  /** Focuses the first item; fixed clear of the strip and right edge; opens up in lower half. */
   function openMenu(menu: HTMLElement): void {
     menu.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
     const anchor = toggle?.getBoundingClientRect();
