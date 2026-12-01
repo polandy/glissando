@@ -21,13 +21,7 @@ function toFontSpec(spec: CardTextSpec): FontSpec {
   };
 }
 
-/**
- * One texture per `Card`, holding its title and subtitle (see `rasterizeCard`), premultiplied for
- * the shaders. Drawn once that style's fonts have loaded; again when the viewport or the card
- * changes. Transparent before the fonts load, as captions are (ADR-0032). A slideshow carries at
- * most an opening and a closing card (`docs/dev/player/TITLE_CARDS.md`), so entries are kept for
- * the renderer's lifetime rather than released per slide.
- */
+/** Kept for the renderer's lifetime: a show has at most an opening and a closing card. */
 export class CardTextures {
   readonly #gl: WebGL2RenderingContext;
   readonly #canvas = document.createElement("canvas");
@@ -47,10 +41,7 @@ export class CardTextures {
     this.#transparent = this.#createTransparent();
   }
 
-  /**
-   * Settles once `style`'s title and subtitle fonts can be drawn. Starts loading them on first
-   * call, not sooner: most slideshows never show a card, let alone every style.
-   */
+  /** Loads lazily: most slideshows never show a card. */
   fontLoaded(style: CardStyle): Promise<void> {
     return this.#ensureLoading(style);
   }
@@ -81,11 +72,7 @@ export class CardTextures {
     return texture;
   }
 
-  /**
-   * `card`'s cross-fade copy for `focus` (ADR-0032, `docs/dev/player/TITLE_CARDS.md` §
-   * Entrances): rasterised once with a static blur of `CARD_FOCUS_BLUR_SHARE` of the viewport's
-   * height, never re-blurred per frame. Transparent before its style's fonts have loaded.
-   */
+  /** Blurred once, never per frame (ADR-0032). */
   blurredTexture(card: Card, viewport: Size): WebGLTexture {
     void this.#ensureLoading(card.style);
     if (!this.#loadedStyles.has(card.style)) {

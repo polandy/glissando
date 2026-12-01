@@ -54,8 +54,7 @@ async function setUp() {
   if (context === null) {
     throw new Error("this browser has no WebGL2");
   }
-  // A non-null-typed alias: TypeScript does not carry the null check above into the nested
-  // functions below, which close over this variable rather than being called immediately.
+  // TypeScript does not carry the null check into the closures below.
   const gl: WebGL2RenderingContext = context;
   const fonts = new ControlledFonts();
   const renderer = new WebGlRenderer(canvas, gl, () => undefined, { pixelRatio: () => 1, fonts });

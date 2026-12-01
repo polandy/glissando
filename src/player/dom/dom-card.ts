@@ -29,12 +29,7 @@ interface CachedLayout {
   readonly pivot: { readonly x: number; readonly y: number };
 }
 
-/**
- * The DOM elements a title card draws beyond its slide's own picture or ground (ADR-0032,
- * `docs/dev/player/TITLE_CARDS.md`): the ground colour, the veil's filter and tint, and the
- * title/subtitle lines, each kept across frames and keyed by the stored `Card` so a slide's
- * elements are created once and released with it, as captions are keyed by their picture.
- */
+/** Keyed by the stored `Card`, so elements are created once and released with the slide. */
 export class CardOverlay {
   readonly #host: HTMLElement;
   readonly #cardItemLayouts: CardItemLayouts;
@@ -71,11 +66,7 @@ export class CardOverlay {
     return element;
   }
 
-  /**
-   * The veil over a picture layer's own node (`anchor`): a CSS filter on `anchor` itself, after
-   * `lookFilter` (ADR-0044), plus a tint overlay, returned so the caller orders it on screen.
-   * The veil clears at amount 0, when this returns `undefined`, but `lookFilter` still applies.
-   */
+  /** The veil clears at amount 0, but `lookFilter` still applies. */
   placeVeil<Picture extends Size>(
     anchor: HTMLElement,
     layer: PictureSlideLayer<Picture>,
@@ -104,10 +95,7 @@ export class CardOverlay {
     return tintElement;
   }
 
-  /**
-   * The card's text, faded, drifted and (for `words`/`letters`) staggered per item, for the
-   * caller to order on screen (ADR-0032, `docs/dev/player/TITLE_CARDS.md` § Entrances).
-   */
+  /** Returned for the caller to order on screen. */
   placeText(cardVisual: CardVisual, layerOpacity: number, stage: Size): HTMLElement {
     const container = this.#elementFor(this.#cardNodes, cardVisual.card, CARD_ATTRIBUTE);
     Object.assign(container.style, { position: "absolute", inset: "0", pointerEvents: "none" });
@@ -119,11 +107,7 @@ export class CardOverlay {
     return container;
   }
 
-  /**
-   * `rise`/`focus`/`slow-fade`'s single item: the existing per-line nodes, scaled about the
-   * text's own tight box, plus (`focus` only) a second copy with a static blur filter, cross-
-   * faded in as the sharp copy fades out.
-   */
+  /** `focus` cross-fades a statically blurred copy in as the sharp one fades out. */
   #placeBlockText(
     container: HTMLElement,
     cardVisual: CardVisual,

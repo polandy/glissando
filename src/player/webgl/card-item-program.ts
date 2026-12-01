@@ -3,13 +3,6 @@ import type { Size } from "../ken-burns";
 import { linkProgram } from "./link-program";
 import { WebGlSetupError } from "./webgl-setup-error";
 
-/**
- * Draws a card's title/subtitle texture one slice at a time, each its own quad with its own
- * opacity and drift (ADR-0032, `docs/dev/player/TITLE_CARDS.md` § Entrances): the WebGL
- * counterpart of the DOM renderer's per-item spans, sampling the same texture `card-raster.ts`
- * rasterised once instead of drawing its own text.
- */
-
 const VERTEX_SHADER = `#version 300 es
 in vec2 position;
 in vec2 uv;
@@ -100,8 +93,7 @@ export class CardItemProgram {
     );
   }
 
-  /** One item's quad: its slice drifted and scaled about its own centre, sampling that slice of
-   * `texture` (rasterised at `viewport`'s size, so the slice's own pixels are its texture coordinates). */
+  /** The texture is viewport-sized, so a slice's pixels are its texture coordinates. */
   draw(texture: WebGLTexture, unit: number, viewport: Size, item: CardItemDraw): void {
     const gl = this.#gl;
     gl.activeTexture(gl.TEXTURE0 + unit);

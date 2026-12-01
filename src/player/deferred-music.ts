@@ -1,10 +1,6 @@
 import type { MusicPlayback } from "./ports";
 
-/**
- * Music that opens only when first played. A screen that may never play (the music editor
- * until "Listen") then loads no audio, and starts no media pipeline, just by showing a song:
- * WebKit can hang the whole page when a routed audio element starts loading while it is busy.
- */
+/** Opens only when played: WebKit can hang when a routed audio element loads while busy. */
 export class DeferredMusic implements MusicPlayback {
   readonly #open: () => MusicPlayback;
   #music: MusicPlayback | null = null;

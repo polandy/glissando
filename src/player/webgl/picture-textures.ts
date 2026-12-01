@@ -9,8 +9,7 @@ export const UPLOAD_PIXELS_PER_FRAME = 1_048_576;
 
 const BYTES_PER_PIXEL = 4;
 
-/** A ground layer's colour comes from a uniform, not a texture; its sampler units still need a
- * complete texture bound, so every layer binds one of these (ADR-0032). */
+/** Ground layers still need a complete texture bound on every sampler unit (ADR-0032). */
 const PLACEHOLDER_PIXEL = new Uint8Array([0, 0, 0, 255]);
 
 interface PictureTexture {
@@ -30,15 +29,7 @@ interface LiveTexture {
   version: string | null;
 }
 
-/**
- * One texture per picture, with mipmaps so a 4K picture shrinks to the screen smoothly, and a
- * small blurred backdrop texture for the blurred fill (`backdrop-texture.ts`). They are uploaded
- * in steps (`prepareStep`): the storage with a first slice of rows, one slice per later step,
- * the mipmaps in a step of their own, then the backdrop. `texture` and `backdrop` finish
- * whatever their texture still lacks at once. A video slide's clip frame has a texture of its
- * own, keyed by the slide's poster picture and uploaded anew whenever the clip shows a new
- * picture (`live`): without mipmaps, which a texture replaced 30 times a second cannot afford.
- */
+/** Uploaded in slices across `prepareStep`s; a clip's live texture has no mipmaps at 30 fps. */
 export class PictureTextures {
   readonly #gl: WebGL2RenderingContext;
   readonly #textures = new Map<PixelPicture, PictureTexture>();

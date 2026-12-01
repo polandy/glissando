@@ -1,10 +1,7 @@
 import { graphemes } from "./caption.ts";
 import type { Size } from "./ken-burns.ts";
 
-/**
- * Where a caption sits and how it breaks, in the pixels it is drawn in; the same numbers style
- * the DOM fallback and the picture editor's preview. See ADR-0007.
- */
+/** Shared by the drawn caption, the DOM fallback and the editor preview (ADR-0007). */
 
 /** The caption font's family name; the app and an exported page load it as a web font. */
 export const CAPTION_FONT_NAME = "Instrument Sans";
@@ -51,10 +48,7 @@ export interface CaptionMetrics {
   readonly bandHeight: number;
 }
 
-/**
- * `pixelsPerCssPixel` turns the CSS-pixel minimum type size into the viewport's pixels; a small
- * preview of the screen passes a smaller minimum to keep the player's proportions.
- */
+/** A small preview passes a smaller minimum to keep the player's proportions. */
 export function captionMetrics(
   viewport: Size,
   pixelsPerCssPixel: number,
@@ -83,11 +77,7 @@ export function captionFont(fontSize: number): string {
   return `${CAPTION_FONT_WEIGHT} ${fontSize}px ${CAPTION_FONT_FAMILY}`;
 }
 
-/**
- * Breaks `text` between words into at most two lines no wider than `maxWidth`, as `measure`
- * reports widths; a word too long for a line breaks between characters, and a second line that
- * cannot hold the rest ends in an ellipsis.
- */
+/** Breaks into at most two lines; overflow ends in an ellipsis. */
 export function breakCaption(
   text: string,
   maxWidth: number,

@@ -18,10 +18,7 @@ function cssFontShorthand(spec: FontSpec): string {
   return `${italic}${spec.weight} ${FONT_LOAD_SIZE_PX}px ${spec.family}`;
 }
 
-/**
- * Loads every face in `specs` through `fonts`, so text set in any of them draws without first
- * flashing a fallback font. Settles once all have settled; rejects if any does.
- */
+/** Avoids a fallback-font flash; rejects if any face fails. */
 export function loadFonts(fonts: Fonts, specs: readonly FontSpec[]): Promise<unknown> {
   return Promise.all(specs.map((spec) => fonts.load(cssFontShorthand(spec))));
 }

@@ -18,11 +18,7 @@ interface CaptionTexture {
   readonly pixelRatio: number;
 }
 
-/**
- * One texture per slide with a caption, holding its band (see `rasterizeCaption`), premultiplied
- * for the shaders. Drawn once the caption font has loaded; again when the viewport, the
- * pixel ratio or the caption changes. A slide without a caption, or before the font loaded, gets a transparent one.
- */
+/** Transparent until the caption font has loaded. */
 export class CaptionTextures {
   readonly #gl: WebGL2RenderingContext;
   readonly #pixelRatio: () => number;
@@ -114,8 +110,7 @@ export class CaptionTextures {
   }
 }
 
-/** Linear filtering, clamped edges: used by every texture rasterised from a canvas or kept as a
- * 1x1 placeholder (shared with `card-textures.ts`). */
+/** Shared with `card-textures.ts`. */
 export function setLinearClamped(gl: WebGL2RenderingContext): void {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);

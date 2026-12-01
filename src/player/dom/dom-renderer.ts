@@ -28,17 +28,11 @@ interface PlacedLayer {
 }
 
 export interface DomRendererOptions {
-  /** Memoises a card's item slices per card and stage; a fresh one, backed by a throwaway Canvas
-   * 2D context, without it. */
+  /** Defaults to a fresh memo backed by a throwaway Canvas 2D context. */
   readonly cardItemLayouts?: CardItemLayouts;
 }
 
-/**
- * The fallback without WebGL2: each slide is its picture element (or, paired or blurred-filled,
- * a few, see `dom-layer-placement.ts`) or, for a ground slide, a solid colour element, framed by
- * a CSS transform, with its caption and its title card (ADR-0032) right after it, outside that
- * transform. Every transition effect becomes a crossfade (ADR-0028).
- */
+/** The fallback without WebGL2; every transition becomes a crossfade (ADR-0028). */
 export class DomRenderer implements SlideRenderer<BrowserPicture> {
   readonly #host: HTMLElement;
   readonly #resizeObserver: ResizeObserver;
@@ -145,12 +139,7 @@ export class DomRenderer implements SlideRenderer<BrowserPicture> {
     );
   }
 
-  /**
-   * `anchor` is the picture itself only for a "cover" layout; a pair's or a blurred fill's
-   * picture(s) already carry the look filter directly (`dom-layer-placement.ts`), so `anchor`
-   * (their wrapper or group) must not grade a second time — only "cover" combines it with the
-   * veil here, on the one node both share.
-   */
+  /** Only "cover" grades here; pairs and blurred fills already carry the look filter. */
   #veilFor(
     anchor: HTMLElement,
     layer: SlideLayer<BrowserPicture>,

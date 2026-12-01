@@ -16,10 +16,7 @@ const CATCH_UP_WINDOW_MS = 1000;
 const MS_PER_SECOND = 1000;
 /** Closer than this, the clip already is at the requested time. */
 const SAME_TIME_MS = 1;
-/**
- * A clip at most this far from its place when `play` starts it is not seeked: a start a frame or
- * two behind the clock is caught up by `follow`, but a seek right at the start is a visible hitch.
- */
+/** `follow` catches up a small lag; a seek right at the start is a visible hitch. */
 const VIDEO_START_TOLERANCE_MS = 250;
 const READY_EVENTS = ["seeked", "loadeddata", "canplay", "playing"] as const;
 
@@ -50,13 +47,7 @@ export type VideoElementPort = Pick<
   | "addEventListener"
 >;
 
-/**
- * One clip played by an `HTMLVideoElement`, which also is the frame the renderers draw. The
- * element is always muted — iOS and iPadOS let only one media element with sound play at a time,
- * so an audible `<video>` would pause the music for the rest of the show (ADR-0035). The clip's
- * own sound, if any, plays through a `ClipSoundTrack` on the music's Web Audio context instead.
- * `frame` hands out the element itself, so with an `HTMLVideoElement` this is a `VideoPlayback`.
- */
+/** Always muted: iOS would pause the music for an audible `<video>` (ADR-0035). */
 export class VideoElementPlayback<Element extends VideoElementPort> {
   readonly #element: Element;
   readonly #sound: ClipSoundTrack | null;
@@ -70,11 +61,7 @@ export class VideoElementPlayback<Element extends VideoElementPort> {
   #disposed = false;
   readonly #abort = new AbortController();
 
-  /**
-   * `sourceReady` settles when the element has its `src`; `release` frees what that took (an
-   * object URL) on `dispose`. `decoded` is the clip's sound, if any, as `open-video.ts` starts
-   * decoding it; `endMs` is the clip's own file-time clamp, past which its sound never plays.
-   */
+  /** `release` frees the object URL; no sound plays past `endMs`. */
   constructor(
     element: Element,
     volume: number,
@@ -144,8 +131,7 @@ export class VideoElementPlayback<Element extends VideoElementPort> {
 
   follow(clipMs: number): void {
     this.#sound?.follow(clipMs);
-    // Until it really plays, a clip lags the clock only by its start-up; a seek then would restart
-    // that start-up and make the clip stutter.
+    // Seeking before it really plays would restart the start-up and stutter.
     const playingSeconds = playingSecondsOf(this.#element);
     if (playingSeconds === null) {
       return;

@@ -71,11 +71,7 @@ describe("the clip plan", () => {
   });
 });
 
-/**
- * clip's video.startMs (1000) is inside the lead-in (3000): the file has 1000 ms of footage
- * before the excerpt, 2000 ms too little to fill the transition into the clip's slide, which
- * starts at 7000; the slide itself runs 10_000–14_000.
- */
+/** The file has 1000 ms before the excerpt, 2000 ms too little for the 3000 ms lead-in. */
 describe("a clip whose file's start falls inside the lead-in", () => {
   const slides = [picture(10_000, 3000), clip(1000, 5000)];
   const plan = createClipPlan(slides);

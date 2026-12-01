@@ -1,10 +1,6 @@
 import type { PixelPicture } from "./pixel-loader";
 
-/**
- * `bitmap`'s RGBA bytes, read from a canvas it is drawn on; `bitmap` is closed. The canvas copy
- * also keeps WebKit from handing concurrent decodes of equally sized pictures each other's bitmaps.
- * The canvas is CPU-backed: reading a GPU canvas back stalls the frames the page draws meanwhile.
- */
+/** Closes `bitmap`; a CPU canvas, as WebKit mixes up same-size bitmaps and GPU readback stalls. */
 export function pixelsOf(bitmap: ImageBitmap): PixelPicture {
   const { width, height } = bitmap;
   const context = new OffscreenCanvas(width, height).getContext("2d", { willReadFrequently: true });

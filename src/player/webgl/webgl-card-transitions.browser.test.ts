@@ -33,10 +33,7 @@ describe("WebGlRenderer title cards under a transition", () => {
     const from = groundLayer(
       cardVisual(card, { textOpacity: 1, slideTimeMs: 1000, reducedMotion: true }),
     );
-    // The two words' own slices (as the stagger test in `webgl-cards.browser.test.ts`), each
-    // clipped clear of the wipe's own moving (soft) edge at the stage's centre, so a sampled
-    // column sits squarely inside one word's ink regardless of exactly where the font breaks
-    // lines between letters.
+    // Each word's slice, clipped clear of the wipe's soft edge, so a column lands inside one word.
     const measureTitle = canvasCardMeasure(CARD_STYLE_SPECS.modern.title, VIEWPORT);
     const measureSubtitle = canvasCardMeasure(CARD_STYLE_SPECS.modern.subtitle, VIEWPORT);
     const layout = layoutCard(card, VIEWPORT, measureTitle, measureSubtitle);
@@ -85,9 +82,7 @@ describe("WebGlRenderer title cards under a transition", () => {
       outgoingEnd,
     );
 
-    // "wipe-right" has already revealed the incoming (to) slide's plain blue there at progress
-    // 0.5: the outgoing slide's card must not still show through (ADR-0032 — a card is carried
-    // by its own slide's transition, not an overlay independent of it).
+    // A card moves with its own slide's transition, never as an overlay (ADR-0032).
     expect(incomingBrightness).toBeLessThanOrEqual(BLUE[2] + 8);
     // The outgoing (from) slide's own half still shows its card, bright against the dark ground.
     expect(outgoingBrightness).toBeGreaterThan(400);

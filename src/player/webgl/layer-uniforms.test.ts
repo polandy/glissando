@@ -61,8 +61,7 @@ describe("layerUniformRects", () => {
 
 describe("glScreenRect", () => {
   it("flips a top-left-origin screen rect to the shader's bottom-left origin", () => {
-    // A rect across the top quarter of the screen (top-left origin) sits at the top in
-    // bottom-left terms: y = 1 - (0 + 0.25) = 0.75.
+    // Top-left y 0..0.25 is bottom-left y 0.75.
     expect(glScreenRect({ x: 0, y: 0, width: 1, height: 0.25 })).toEqual({
       x: 0,
       y: 0.75,

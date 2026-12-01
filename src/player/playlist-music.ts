@@ -17,11 +17,7 @@ interface PlacedTrack {
   seekLagMs: number;
 }
 
-/**
- * Plays a playlist along slideshow time: each track from its place, at its start, at its own
- * `gain` (ADR-0040) times its own fade envelope, and only while it is heard; two at once in a
- * crossfade. See ADR-0023.
- */
+/** Each track plays at its own gain and envelope, only while heard (ADR-0023, ADR-0040). */
 export class PlaylistMusic {
   readonly #tracks: readonly PlacedTrack[];
   readonly #duckAt: (timeMs: number) => number;
@@ -45,11 +41,7 @@ export class PlaylistMusic {
     }));
   }
 
-  /**
-   * Plays every track heard at slideshow time `timeMs` and primes every other one at its start.
-   * Call it in the user's play gesture: iOS lets an element play outside a gesture (a track
-   * reaching its place on a frame) only once it has played inside one.
-   */
+  /** Call it in the play gesture: iOS lets an element play later only once it played in one. */
   play(timeMs: number): Promise<void> {
     const starts: Promise<void>[] = [];
     for (const placed of this.#tracks) {
@@ -62,10 +54,7 @@ export class PlaylistMusic {
     return Promise.all(starts).then(() => undefined);
   }
 
-  /**
-   * Follows every envelope to slideshow time `timeMs`: starts a track reaching its place, pauses
-   * one that is over.
-   */
+  /** Starts tracks reaching their place and pauses those that are over. */
   follow(timeMs: number): Promise<void> {
     const starts: Promise<void>[] = [];
     for (const placed of this.#tracks) {

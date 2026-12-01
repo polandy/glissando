@@ -3,13 +3,6 @@ import type { CardTextSpec } from "./card-style-table";
 import type { Size } from "./ken-burns";
 import type { Card, CardInk } from "./slideshow";
 
-/**
- * A card's title and subtitle as CSS declarations, one per broken line (ADR-0032,
- * `docs/dev/player/TITLE_CARDS.md` § Look): pure, built on `layoutCard`'s numbers. The DOM
- * renderer and the app's editor preview both call this so a card looks the same place drawn,
- * like `captionStyles` for captions.
- */
-
 /** CSS declarations, by their `CSSStyleDeclaration` property names. */
 export type CardDeclarations = Readonly<Record<string, string>>;
 
@@ -27,12 +20,7 @@ export interface CardStyles {
 /** A line's width at a shrink `scale` (1 is the style's own size), as `layoutCard` needs. */
 export type MeasureLine = (text: string, scale: number) => number;
 
-/**
- * `card`'s title and subtitle laid out for a `stage` of this pixel size and styled per its
- * `style` and `ink`, measured through `measureTitle`/`measureSubtitle` (see `layoutCard`). Each
- * line is its own absolutely positioned element: `x`/`y` come straight from `layoutCard`, `left`
- * aligned lines sit at their `x`, `center` ones are shifted back by half their own width.
- */
+/** Center-aligned lines are shifted back by half their own width. */
 export function cardStyles(
   card: Card,
   stage: Size,

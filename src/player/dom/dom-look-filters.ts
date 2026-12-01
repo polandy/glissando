@@ -8,11 +8,7 @@ import {
 const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
 const FILTER_ID_PREFIX = "glissando-look";
 
-/**
- * One inline SVG `<filter>` per graded look (ADR-0044, `docs/dev/player/LOOKS.md` § Renderers),
- * built once from `lookFilterValues` and referenced by a picture or video element's CSS
- * `filter: url(#id)`. Present in the DOM for that lookup only, never shown itself.
- */
+/** Referenced by `filter: url(#id)`; never shown itself (ADR-0044). */
 export class DomLookFilters {
   readonly #svg: SVGSVGElement;
   readonly #ids: ReadonlyMap<SlideshowLook, string>;
@@ -45,9 +41,7 @@ export class DomLookFilters {
   }
 }
 
-/** `id`'s `<filter>`: `feColorMatrix` then `feComponentTransfer`, matching `gradeColour` exactly
- * (LOOKS.md § The grade). `look` is always graded here — `GRADED_SLIDESHOW_LOOKS` excludes
- * "none", the only look `lookFilterValues` returns null for. */
+/** Matches `gradeColour` exactly (LOOKS.md § The grade). */
 function buildFilter(id: string, look: SlideshowLook): SVGFilterElement {
   const values = lookFilterValues(look);
   if (values === null) {

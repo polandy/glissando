@@ -1,11 +1,6 @@
 import { type CardStyle, type Slideshow } from "./slideshow.ts";
 
-/**
- * A card font beyond Instrument Sans, which every export already embeds for captions (ADR-0007)
- * and so also covers the `modern`/`quiet` styles' Instrument Sans text (ADR-0032). `assetPath` is
- * relative to the project root, matching the file `src/styles/tokens.css`'s `@font-face` for the
- * same family declares.
- */
+/** Instrument Sans is excluded: every export already embeds it for captions (ADR-0007). */
 export interface CardFontFile {
   readonly assetPath: string;
   readonly family: string;
@@ -39,11 +34,7 @@ const INSTRUMENT_SERIF_ITALIC: CardFontFile = {
   style: "italic",
 };
 
-/**
- * Every card font file beyond Instrument Sans. The share and TV page (`build/share-page-plugin.ts`)
- * embeds all of these, since it is built once for every slideshow it may ever show; the HTML
- * export (`cardFontFilesUsedBy`) embeds only the ones its own cards use.
- */
+/** The share page embeds all of these; the HTML export only those its cards use. */
 export const CARD_FONT_FILES: readonly CardFontFile[] = [
   BRICOLAGE,
   GEIST_MONO,
@@ -61,12 +52,7 @@ const STYLE_FONT_FILES: Readonly<
   classic: { title: INSTRUMENT_SERIF, subtitle: INSTRUMENT_SERIF_ITALIC },
 };
 
-/**
- * The card font files `slideshow`'s cards use, beyond Instrument Sans (every export already
- * embeds that one for captions). Pure, deduplicated by asset path: a slideshow without a card
- * needs none of these, so its export's fonts stay exactly as they are without this feature
- * (ADR-0032).
- */
+/** Pure; a slideshow without a card needs none of these (ADR-0032). */
 export function cardFontFilesUsedBy(slideshow: Slideshow): readonly CardFontFile[] {
   return cardFontFilesOf(slideshow.slides.flatMap((slide) => slide.card ?? []));
 }
@@ -77,10 +63,7 @@ export interface CardFontNeeds {
   readonly subtitle?: string | undefined;
 }
 
-/**
- * The card font files `cards` use, beyond Instrument Sans, each once: for a page built from a
- * stored slideshow, before it is composed (`index.html` in a `.glissando` file).
- */
+/** For a page built from a stored, not yet composed slideshow. */
 export function cardFontFilesOf(cards: readonly CardFontNeeds[]): readonly CardFontFile[] {
   const files = new Map<string, CardFontFile>();
   for (const card of cards) {
@@ -95,10 +78,7 @@ export function cardFontFilesOf(cards: readonly CardFontNeeds[]): readonly CardF
   return [...files.values()];
 }
 
-/**
- * The distinct card styles `slideshow`'s cards use. The video export waits for each one's fonts
- * to load before it renders a frame, so none ever draws with a fallback font.
- */
+/** The video export waits on these so no frame draws with a fallback font. */
 export function cardStylesUsedBy(slideshow: Slideshow): readonly CardStyle[] {
   const styles = new Set<CardStyle>();
   for (const slide of slideshow.slides) {

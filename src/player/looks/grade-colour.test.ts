@@ -15,12 +15,7 @@ describe("gradeColour: none", () => {
 });
 
 describe("gradeColour: warm", () => {
-  // Matrix row R: 1.08 0.02 0, offset 0.015 — matrix(1,0,0) = 1.08*1+0.015 = 1.095, clamped to 1.
-  // Row G: 0.01 1.01 0, offset 0.008 — matrix(1,0,0) = 0.01+0.008 = 0.018.
-  // Row B: 0 0 0.86, offset 0 — matrix(1,0,0) = 0.
-  // Curve R at c=1 (last knot) = 1; curve G at c=0.018 (< knot 1 at 0.25): knots 0,.25 -> linear
-  // between 0 and .25: out = v0 + (c*4-0)*(v1-v0) = 0 + 0.072*0.25 = 0.018.
-  // Curve B at c=0 (first knot) = 0.
+  // R: 1.08 + 0.015 clamps to 1; G: 0.01 + 0.008 = 0.018 on the linear first curve segment; B: 0.
   it("grades pure red", () => {
     const [r, g, b] = gradeColour("warm", [1, 0, 0]);
     expect(r).toBeCloseTo(1, CLOSE);

@@ -1,9 +1,6 @@
 import type { Clock } from "./ports";
 
-/**
- * The slideshow time of a player: held while paused, advancing with the clock while playing.
- * The frame time is that of the frame on screen; the live time runs ahead of it between frames.
- */
+/** The live time runs ahead of the frame time between frames. */
 export class PlaybackTime {
   readonly #clock: Clock;
   readonly durationMs: number;

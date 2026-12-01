@@ -23,12 +23,7 @@ export interface OpenVideoOptions<Element extends VideoElementPort> {
 
 const warnInConsole = (error: unknown): void => console.warn(error);
 
-/**
- * Opens a clip in a `<video>` element, always muted (ADR-0035): its picture only, drawn frame by
- * frame; its sound, if any, is decoded and played separately (`VideoElementPlayback`). With a
- * `VideoSource` its bytes are read only when the clip is first needed and the object URL lives
- * until `dispose`; `endMs` is the clip's own file-time clamp, for the sound decoded up to it.
- */
+/** Always muted (ADR-0035): the clip's sound is decoded and played separately. */
 export function openVideoElement<Element extends VideoElementPort>(
   src: string,
   volume: number,
@@ -80,11 +75,7 @@ export function openVideoElement<Element extends VideoElementPort>(
   });
 }
 
-/**
- * The clip's sound as a decoded buffer, starting as soon as `blobOf` has it; null at once for a
- * silent clip or without a decoder, so nothing is decoded for nothing. A decode that
- * fails is logged and the clip stays silent — it never fails or blocks the show.
- */
+/** Null for a silent clip; a failed decode is logged and leaves the clip silent. */
 function decodedSound(
   volume: number,
   decodeClipSound: DecodeClipSound | undefined,

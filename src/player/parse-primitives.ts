@@ -1,10 +1,5 @@
 import { CAPTION_RULE, isCaption } from "./caption";
 
-/**
- * The small, reusable readers `parse-slideshow.ts` and `parse-card.ts` both need: JSON shape
- * checks and `SlideshowFormatError`, the format's one failure type.
- */
-
 /** The slideshow JSON broke the format at `path`; the message says what to set instead. */
 export class SlideshowFormatError extends Error {
   constructor(

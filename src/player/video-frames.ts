@@ -2,11 +2,7 @@ import type { LiveFrame, VideoFrameSource } from "./ports";
 import type { Slide } from "./slideshow";
 import { createClipPlan, type ClipTarget } from "./video-clip-plan";
 
-/**
- * The frames of the video slides on screen for the video export: asks an injected
- * `VideoFrameSource` per clip for the exact frame of each requested show time, so the export
- * never waits on, or races, a playing element (ADR-0035).
- */
+/** Asks for exact frames so the export never waits on or races a playing element (ADR-0035). */
 export class VideoFrames {
   readonly #plan: (timeMs: number) => readonly ClipTarget[];
   readonly #open: (src: string) => VideoFrameSource;

@@ -59,8 +59,7 @@ describe("DomRenderer: pairs and the blurred fill (ADR-0028)", () => {
   });
 
   it("wraps the front picture in a blurred fill and draws a second, filtered element behind it", async () => {
-    // A square picture on a 16:9 screen hides more than a third of itself covering, so it is
-    // drawn whole over a blurred, darkened backdrop (ADR-0028).
+    // A square picture on 16:9 hides over a third covering, so it gets a blurred fill (ADR-0028).
     const { renderer, first } = await setUp({ width: 1920, height: 1080 });
 
     renderer.render({

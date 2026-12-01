@@ -13,10 +13,7 @@ export interface LiveSlideFrames {
   frameAt(index: number): LiveFrame | undefined;
 }
 
-/**
- * The pictures around the player's current frame: loads those on screen and the next ones, draws
- * the frame, and spreads the work to draw the next ones over the frames before they come on screen.
- */
+/** Spreads the work for the next pictures over the frames before they come on screen. */
 export class FramePictures<Picture extends Size> {
   readonly #slideshow: Slideshow;
   readonly #currentFrame: () => TimelineFrame;
@@ -77,10 +74,7 @@ export class FramePictures<Picture extends Size> {
     await this.#live?.whenReady(this.#currentFrame().showTimeMs);
   }
 
-  /**
-   * Calls `onLoaded` once the pictures on screen are loaded, or `onError` if one of them fails;
-   * neither once `isWanted` turned false meanwhile.
-   */
+  /** Neither callback fires once `isWanted` turned false meanwhile. */
   whenOnScreenLoaded(callbacks: {
     readonly isWanted: () => boolean;
     readonly onLoaded: () => void;

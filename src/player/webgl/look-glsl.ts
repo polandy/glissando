@@ -1,9 +1,4 @@
-/**
- * The slideshow's colour grade (ADR-0044): a 3×3 matrix and offset, clamped, then each channel's
- * own 5-knot tone curve — the same two steps `gradeColour` runs in JS (`grade-colour.ts`), so a
- * picture or video layer reads back identically in WebGL and the DOM fallback's SVG filter.
- * Shared by every transition's fragment shader (`transition-shaders.ts`).
- */
+/** The same two steps as `gradeColour`, so WebGL and the SVG filter agree (ADR-0044). */
 export const LOOK_GLSL = `
 uniform int lookOn;
 uniform mat3 lookMatrix;
