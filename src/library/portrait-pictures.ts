@@ -1,3 +1,4 @@
+/** Absent is automatic; both choices compose no pairs, fill-screen also crops (ADR-0028). */
 export const ONE_AT_A_TIME_PORTRAIT_PICTURES = "one-at-a-time";
 export const FILL_SCREEN_PORTRAIT_PICTURES = "fill-screen";
 export const PORTRAIT_PICTURES_CHOICES = [

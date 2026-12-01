@@ -21,7 +21,7 @@ export interface LibraryStore {
   saveSlideshow(slideshow: StoredSlideshow): Promise<void>;
   /** Throws `SlideshowNotFoundError` when gone, so an edit never revives a deleted slideshow. */
   updateSlideshow(slideshow: StoredSlideshow): Promise<void>;
-  /** Read and written in one transaction; throws `SlideshowNotFoundError` when gone. */
+  /** One transaction; `SlideshowNotFoundError` when gone; an `edit` error keeps the record. */
   updateSlideshowWith(
     id: string,
     edit: (current: StoredSlideshow) => StoredSlideshow,
@@ -56,7 +56,7 @@ export interface LibraryStore {
   musicLoudness(musicId: string): Promise<MusicLoudness | undefined>;
   /** The bytes the slideshow's pictures (both renditions), music and videos take; missing media counts 0. */
   mediaBytes(slideshow: StoredSlideshow): Promise<number>;
-  /** Spares an unreferenced media id from clean-up in any tab: imports and undoable removals. */
+  /** Spares unreferenced media from clean-up in any tab; the first claim sets `startedAt`. */
   claimMedia(claimId: string, startedAt: Date, mediaId: string): Promise<void>;
   /** The import was created or discarded, the removal undone or final: its media is spared no longer. */
   releaseClaim(claimId: string): Promise<void>;

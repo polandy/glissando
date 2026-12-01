@@ -5,6 +5,7 @@ export interface RgbPixel {
   readonly b: number;
 }
 
+/** `veil` tints a card's veil, dark and muted; `accent` is a lighter colour ground (ADR-0033). */
 export interface PictureColours {
   readonly veil: string;
   readonly accent: string;

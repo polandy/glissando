@@ -12,7 +12,7 @@ import {
 /** The next picture follows without a transition. */
 export const CUT_TRANSITION = "cut";
 
-/** The choices for a picture's chosen transition: the player's effects plus the cut. */
+/** The player's effects plus the cut; a transition's length is always derived (ADR-0008). */
 export const TRANSITION_CHOICES = [...TRANSITION_EFFECTS, CUT_TRANSITION] as const;
 export type TransitionChoice = TransitionEffect | typeof CUT_TRANSITION;
 
