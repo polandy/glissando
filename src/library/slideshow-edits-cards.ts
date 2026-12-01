@@ -2,12 +2,6 @@ import { cardWithoutPicture } from "./default-cards";
 import { checkStoredCard, type CardInput } from "./stored-card";
 import type { StoredPicture, StoredSlideshow } from "./stored-slideshow";
 
-/**
- * The editing of the slideshow's title slide and closing slide (ADR-0032, TITLE_SLIDES.md): set,
- * update or remove a card; move one off a picture that leaves the slideshow. Pure functions over
- * the stored record; the caller stores the result.
- */
-
 /** Sets the slideshow's title slide; `undefined` removes it. */
 export function setOpeningCard(
   slideshow: StoredSlideshow,
@@ -55,11 +49,7 @@ function withoutCard(
   return next;
 }
 
-/**
- * `slideshow` with `pictures` in place of its own, moving a card whose background picture is one
- * of `removedPictureIds` to the first or last remaining picture, or to the fallback swatch when
- * none is left (TITLE_SLIDES.md).
- */
+/** A card on a removed picture moves to the first or last remaining one, or the swatch. */
 export function withPicturesAfterCardRemoval(
   slideshow: StoredSlideshow,
   pictures: readonly StoredPicture[],

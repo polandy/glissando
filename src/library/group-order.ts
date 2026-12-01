@@ -1,9 +1,3 @@
-/**
- * Moving several pictures together over the play order as an array of ids (docs/dev/app/slideshow-editing/REMOVE_SELECT_REORDER.md,
- * Select and reorder; ADR-0019). Pure functions over ids and index numbers; the wrappers over a
- * stored slideshow are in `group-edits.ts`.
- */
-
 function checkGroup(order: readonly string[], group: ReadonlySet<string>): void {
   if (group.size === 0) {
     throw new Error("group: expected at least one picture id, got none");
@@ -27,11 +21,7 @@ export function isContiguous(group: ReadonlySet<string>, order: readonly string[
   return last - first + 1 === indices.length;
 }
 
-/**
- * The group's pictures contiguous before the tile currently at `insertion` (0..order.length,
- * counted in the order as it is now, group members included), the rest in their order. Returns
- * `order` itself when nothing changes.
- */
+/** `insertion` counts the order as it is now, group included; returns `order` when unchanged. */
 export function orderWithGroupAt(
   order: readonly string[],
   group: ReadonlySet<string>,
@@ -54,12 +44,7 @@ export function orderWithGroupAt(
   return sameSequence(result, order) ? order : result;
 }
 
-/**
- * Moves the group by `offset` steps (±1 for Earlier/Later, ±columns for a row). A scattered
- * group first gathers as one block where its first picture is (`offset < 0`) or its last
- * (`offset > 0`), the size of `offset` not mattering for that gather; a contiguous group's block
- * moves by `offset`, clamped to the order's ends. Returns `order` itself when nothing changes.
- */
+/** A scattered group gathers at its first (offset < 0) or last picture first; clamped. */
 export function orderWithGroupShifted(
   order: readonly string[],
   group: ReadonlySet<string>,

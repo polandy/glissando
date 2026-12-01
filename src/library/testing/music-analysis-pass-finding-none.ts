@@ -4,11 +4,7 @@ import { MusicAnalysisPass, type MusicAnalysisPassPorts } from "../music-analysi
 import { FakeMusicAnalyser } from "./fake-music-analyser";
 import { SILENT } from "./music-analysis-pass-fixtures";
 
-/**
- * A music analysis pass over `store` that finds no clear beat in any music and measures every
- * track as silent, for screens whose test is not about the analysis; any error it meets fails
- * the test.
- */
+/** Finds no beat and measures silence, for screens whose test is not about analysis. */
 export function analysisPassFindingNone(
   store: Pick<LibraryStore, keyof MusicAnalysisPassPorts["store"]>,
 ): MusicAnalysisPass {

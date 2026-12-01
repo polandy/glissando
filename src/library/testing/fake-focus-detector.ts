@@ -9,12 +9,7 @@ export interface HeldDetection {
   fail(error: Error): void;
 }
 
-/**
- * An in-memory `FocusDetector` for tests. Answers from a function of the thumbnail (throwing in it
- * rejects the detection); `holdNext` keeps one detection pending so a test can observe the state
- * while a search runs, without any timing. A measurement answers `SHARPNESS` unless `checkDisplay`
- * throws.
- */
+/** `holdNext` keeps one detection pending so a test can observe it without timing. */
 export class FakeFocusDetector implements FocusDetector {
   static readonly SHARPNESS = 42;
   /** The display handed to each detection, absent ones included. */

@@ -1,19 +1,12 @@
 import { MIN_KEN_BURNS_ZOOM, type Framing } from "../player/slideshow";
 
-/**
- * A picture's own Ken Burns motion, set in the picture editor: where it starts and ends, both in
- * the player's framing (zoom + centre in picture coordinates). Its easing is the automatic
- * motion's, so it is not stored. See ADR-0006.
- */
+/** Both ends in the player's framing; the easing is automatic, so not stored (ADR-0006). */
 export interface OwnKenBurns {
   readonly from: Framing;
   readonly to: Framing;
 }
 
-/**
- * The largest zoom a chosen motion may reach: the pictures are stored at display resolution, so
- * further in they would turn visibly soft.
- */
+/** Pictures are stored at display resolution, so further in they would turn visibly soft. */
 export const MAX_OWN_KEN_BURNS_ZOOM = 3;
 
 const MOTION_KEYS = ["from", "to"] as const;

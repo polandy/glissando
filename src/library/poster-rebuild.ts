@@ -40,12 +40,7 @@ export interface PosterRebuildPorts {
 /** What a rebuilt poster changes in the picture's record. */
 type PosterRecord = Pick<StoredPicture, "width" | "height" | "colours">;
 
-/**
- * Rebuilds, from the stored clip, the poster of every video slide whose stored poster is black
- * (WebKit paints an unseeked `<video>` into a canvas black, see `clip-poster.ts`). Only a poster
- * with the grey colours of an all-black picture is read; one whose clip starts black too is kept.
- * A picture that fails is logged and left for the next start.
- */
+/** WebKit paints an unseeked `<video>` black (`clip-poster.ts`); a black-starting clip is kept. */
 export async function rebuildBlackPosters(ports: PosterRebuildPorts): Promise<void> {
   const slideshows = await ports.store.listSlideshows();
   const rebuilt = new Map<string, PosterRecord>();

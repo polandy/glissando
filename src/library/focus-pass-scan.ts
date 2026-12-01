@@ -8,11 +8,7 @@ function measuresKnownFocus(ports: FocusPassPorts): boolean {
   return store.detectionInput === undefined && store.playbackPictureBlob !== undefined;
 }
 
-/**
- * Queues every picture with no current focus that the pass has not taken up yet; a slideshow
- * gone by the time its own focus is read (`isGone`) is skipped, the scan carrying on with the
- * rest.
- */
+/** A slideshow gone by the time its focus is read (`isGone`) is skipped. */
 export async function scanForOutdatedFocus(
   ports: FocusPassPorts,
   queue: FocusPassQueue,

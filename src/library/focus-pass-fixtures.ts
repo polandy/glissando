@@ -23,10 +23,7 @@ export const thumbnail = (id: string): Blob =>
 
 const display = (id: string): Blob => new Blob([`${id} display`], { type: "image/jpeg" });
 
-/**
- * A store holding a slideshow per entry, each created a day after the one before (the pass takes
- * the newest first); each picture's thumbnail and display rendition are the ones returned.
- */
+/** Slideshows created a day apart, since the pass takes the newest first. */
 export async function storeWith(shows: Record<string, readonly string[]>): Promise<{
   store: MemoryLibraryStore;
   thumbnails: Map<string, Blob>;

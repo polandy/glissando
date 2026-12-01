@@ -23,10 +23,7 @@ export const SILENT: MusicLoudness = {
 export const LOUD_DRUMS: MusicAnalysis = { beats: DRUMS, loudness: MEASURED };
 export const QUIET_AMBIENT: MusicAnalysis = { beats: NO_CLEAR_BEAT, loudness: QUIET };
 
-/**
- * A store holding a slideshow per entry with the songs named, each created a day after the one
- * before; each music file is the blob returned.
- */
+/** Slideshows created a day apart. */
 export async function storeWith(
   shows: Record<string, string | readonly string[]>,
 ): Promise<{ store: MemoryLibraryStore; files: Map<string, Blob> }> {
