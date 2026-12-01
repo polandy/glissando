@@ -17,11 +17,7 @@ export interface ClipMetadata {
   readonly width: number;
 }
 
-/**
- * Loads only a clip's metadata into `video` (buffering a whole clip fails at random in
- * WebKit-GTK) and settles at `loadedmetadata`: Safari fires no `loadeddata` under
- * `preload="metadata"` before a play or seek. Null when the element reports an error.
- */
+/** Metadata only: whole-clip buffering fails randomly in WebKit-GTK; Safari skips `loadeddata`. */
 export function loadClipMetadata(
   video: ClipMetadataElement,
   url: string,

@@ -10,10 +10,7 @@ import type { StoredPicture } from "../../library/stored-slideshow";
 export interface PictureCullingPorts {
   readonly checker: PictureChecker;
   readonly pictures: Pick<PictureImport, "state" | "subscribe" | "remove" | "restore">;
-  /**
-   * A picture the check could not measure; it simply stays in. A gone checker is logged once,
-   * and every picture from then on stays in unchecked.
-   */
+  /** Logs a gone checker once; every picture after stays in unchecked. */
   log(error: unknown): void;
   /** An unexpected error of the cull, which runs without a caller to throw to. */
   onError(error: unknown): void;
@@ -39,12 +36,7 @@ export interface CullingState {
 
 const EMPTY: CullingState = { checking: null, groups: [], setAsideCount: 0 };
 
-/**
- * Checks each picture an import stores and, once every one is checked and the import is idle,
- * sets aside all but the sharpest of each similar group and the blurry ones (ADR-0024). A set-aside
- * picture leaves the import's pictures, so it is neither in the slideshow nor kept; taken in, it
- * is an ordinary picture from then on and never set aside again.
- */
+/** Set-aside pictures leave the import; one taken in is never set aside again (ADR-0024). */
 export class PictureCulling {
   readonly #ports: PictureCullingPorts;
   readonly #listeners = new Set<(state: CullingState) => void>();

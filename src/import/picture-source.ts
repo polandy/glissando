@@ -20,14 +20,7 @@ export interface ReadVideo {
   readonly sourceMs: number;
 }
 
-/**
- * Where the picture import takes a picture from: a local file or a photo on Immich.
- * `identify()` is cheap, so a duplicate is known before the picture is read (ADR-0016). Both
- * reject with `UnreadablePictureError` for a picture the browser cannot read or decode,
- * and with `PictureNotDownloadedError` for one whose bytes could not be fetched. A video this
- * browser cannot take in rejects with `VideoRefusedError`. An abort of `read()`'s `signal` cancels
- * its downloads; it then rejects with the signal's reason.
- */
+/** `identify()` is cheap, so a duplicate is known before the picture is read (ADR-0016). */
 export interface PictureSource {
   readonly fileName: string;
   readonly mimeType: string;

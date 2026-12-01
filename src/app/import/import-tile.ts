@@ -1,11 +1,7 @@
 import type { StoredPicture } from "../../library/stored-slideshow";
 import type { PictureTile } from "../screens/view-models";
 
-/**
- * A stored picture as the reused picture strip can show it while importing
- * (IMPORT_ARRANGING.md, Arranging): always alone, with no motion, chosen duration, chosen transition or
- * pairing of its own, since those belong to the picture editor the pictures step never opens.
- */
+/** Always alone and motionless: those choices belong to the picture editor. */
 export function importPictureTile(picture: StoredPicture, thumbnailUrl: string): PictureTile {
   return {
     id: picture.id,

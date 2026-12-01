@@ -1,10 +1,4 @@
-/**
- * The queue panel's rows while an import runs (`docs/dev/app/IMPORT_ARRANGING.md`, Picking while
- * an import runs): one row per pick, the last few shown, older finished picks collapsed into a
- * count. Picks drain strictly in the order they were made — one pick's files are fully read
- * before the next pick's first file starts — so any pick before the shown window is guaranteed
- * already finished or stopped; no extra check is needed to say so.
- */
+/** Picks drain strictly in order, so every pick before the shown window is already finished. */
 
 import type { ImportPick } from "../../import/picture-import";
 import type { Translator } from "../i18n/translator";

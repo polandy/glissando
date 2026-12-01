@@ -8,10 +8,7 @@
   import type { SetAsideGroup } from "./picture-culling";
   import { byCaptureTime, latestCaptured } from "./set-aside-view";
 
-  /**
-   * The pictures the check set aside, below the strip: per similar group with its kept picture, then the
-   * blurry ones. Each + takes one in; "Take all in" undoes the whole cull.
-   */
+  /** "Take all in" undoes the whole cull. */
   let {
     groups,
     count,
@@ -44,10 +41,7 @@
 
   const WHEN_MARK = "\u{E000}";
 
-  /**
-   * A similar group's heading around its time range, which is set in the mono face: the message
-   * places `{when}`, so the text before and after it follow each language's word order.
-   */
+  /** Split around `{when}` so each language keeps its own word order. */
   function headingParts(
     sharpestKept: boolean,
     first: StoredPicture,

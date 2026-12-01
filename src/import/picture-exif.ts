@@ -11,11 +11,7 @@ export interface PictureExif {
   readonly gps: ExifGps | null;
 }
 
-/**
- * The capture date and GPS coordinate from one read of the file's head; the date falls back to
- * the file's modification time. A file the browser cannot read rejects with
- * `UnreadablePictureError`; a picture without EXIF does not.
- */
+/** The date falls back to the file's modification time. */
 export async function readPictureExif(file: File): Promise<PictureExif> {
   const head = await readPictureHead(file, EXIF_SEARCH_BYTES);
   return {

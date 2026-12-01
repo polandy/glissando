@@ -1,8 +1,3 @@
-/**
- * The first bytes of music files, built by hand: enough of each format's header for format
- * recognition, without any real audio.
- */
-
 const encoder = new TextEncoder();
 
 export function ascii(text: string): Uint8Array<ArrayBuffer> {

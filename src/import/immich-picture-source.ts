@@ -39,10 +39,7 @@ export interface ImmichPictureReaders {
   log(error: unknown): void;
 }
 
-/**
- * A photo's original decoded like a local file; Immich's preview where the browser cannot decode
- * the original (e.g. HEIC). Rejects with the client's errors.
- */
+/** Falls back to Immich's preview where the browser cannot decode the original (e.g. HEIC). */
 export async function decodeImmichPhoto(
   photo: Pick<ImmichPhoto, "id" | "fileName">,
   {
@@ -71,11 +68,7 @@ export function immichPhotoIdentity(photo: ImmichPhoto): PictureIdentity {
   return { fileName: photo.fileName, capturedAt: photo.takenAt, immichAssetId: photo.id };
 }
 
-/**
- * A video on Immich: its playable version downloaded whole, then read like a local video file. One
- * Immich announces as over `MAX_VIDEO_BYTES` is refused unread; a download that fails is a
- * `PictureNotDownloadedError`.
- */
+/** One Immich announces as over `MAX_VIDEO_BYTES` is refused unread. */
 function immichVideoSource(video: ImmichPhoto, readers: ImmichPictureReaders): PictureSource {
   const { reportUnavailable, videos } = readers;
   return {
@@ -105,11 +98,7 @@ function immichVideoSource(video: ImmichPhoto, readers: ImmichPictureReaders): P
   };
 }
 
-/**
- * A photo on Immich, downloaded and decoded like a local file; one the browser cannot decode
- * (e.g. HEIC) falls back to Immich's preview. Its faces give its focus (ADR-0013); without them
- * the on-device pass looks for it later.
- */
+/** Without faces (ADR-0013), the on-device pass looks for the focus later. */
 export function immichPictureSource(
   photo: ImmichPhoto,
   readers: ImmichPictureReaders,

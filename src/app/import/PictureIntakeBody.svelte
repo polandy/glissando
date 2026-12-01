@@ -24,10 +24,7 @@
   } from "./import-view";
   import VideoNotices from "./VideoNotices.svelte";
 
-  /**
-   * The pictures step's body, for a new slideshow and for adding to one: the drop zone with the
-   * sources below it, the progress, the notices and the tiles of what is taken in.
-   */
+  /** For a new slideshow and for adding to one. */
   let {
     intake,
     loadThumbnail,
@@ -55,10 +52,7 @@
     onOpenImmich: () => void;
     /** The boxes below the drop zone. */
     sources: Snippet;
-    /**
-     * A server slideshow's pictures: linked from Immich, whose box comes first, none from the
-     * device (`docs/dev/server_library/IN_THE_APP.md`).
-     */
+    /** Server slideshows link Immich photos only, none from the device. */
     linking?: boolean;
     /** While linking, files from this device are taken for a device copy (`PictureIntakeEmpty`). */
     copyToAdd?: boolean;

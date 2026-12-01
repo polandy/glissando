@@ -7,11 +7,6 @@
   import type { ImportTiming } from "./music-fit";
   import MusicFit from "./MusicFit.svelte";
 
-  /**
-   * Step 2's pace line, the mood the new slideshow starts on, and the row "n pictures | x s per
-   * picture | m:ss total" (import-wizard/MUSIC.md): with a chosen song, the pictures against it
-   * to one scale.
-   */
   let {
     mood,
     moodSeconds,

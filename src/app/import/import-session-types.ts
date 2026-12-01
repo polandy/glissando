@@ -8,10 +8,7 @@ import type { PictureIntakePorts } from "./picture-intake";
 /** What `ImportSession` needs from its host: storage, the server and picking music and pictures. */
 export interface ImportSessionPorts extends PictureIntakePorts, MusicPickPorts {
   readonly store: LibraryStore;
-  /**
-   * Creates a server slideshow with its songs' audio, one blob per song in playlist order
-   * (`ServerLibrary.createSlideshow`).
-   */
+  /** One audio blob per song, in playlist order. */
   createOnServer(slideshow: StoredSlideshow, songsAudio: readonly Blob[]): Promise<StoredSlideshow>;
   /** Uniform in [0, 1); what Shuffle draws the pictures step's order from. */
   readonly random: () => number;

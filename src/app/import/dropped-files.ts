@@ -13,10 +13,7 @@ export interface DroppedEntry {
   };
 }
 
-/**
- * The files of a drop, folders read recursively. The entries must be taken while the drop event
- * runs; the browser empties the transfer after it.
- */
+/** Entries must be taken while the drop event runs; the browser empties the transfer after. */
 export function droppedFiles(transfer: DataTransfer): Promise<File[]> {
   const entries = [...transfer.items]
     .map((item) => item.webkitGetAsEntry())

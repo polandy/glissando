@@ -4,11 +4,7 @@
   import { getTranslator } from "../i18n/context";
   import DropZone from "./DropZone.svelte";
 
-  /**
-   * The pictures step before anything is picked: the drop zone and its sources, or, while adding
-   * to a server slideshow, the sources alone (`docs/dev/server_library/IN_THE_APP.md`: no device
-   * pictures for a server slideshow, unless `copyToAdd` turns them into a device copy's).
-   */
+  /** A server slideshow takes no device pictures unless `copyToAdd` makes a device copy. */
   let {
     linking,
     copyToAdd = false,

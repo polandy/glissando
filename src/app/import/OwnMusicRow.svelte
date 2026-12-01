@@ -3,10 +3,7 @@
   import { getTranslator } from "../i18n/context";
   import DropZone from "./DropZone.svelte";
 
-  /**
-   * "Your own music" (SAMPLE_MUSIC.md, "Where it shows"): the file-format hint and "Choose
-   * files", shared by the import step and the music editor's sheet; the row is also the drop zone.
-   */
+  /** Shared by the import step and the music editor's sheet; the row is also the drop zone. */
   let {
     onFiles,
     onError,

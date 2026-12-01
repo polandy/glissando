@@ -1,7 +1,4 @@
-/**
- * An APP1 segment whose EXIF says "rotate 90° clockwise to view" (Orientation 6): big-endian
- * TIFF header, one IFD with the single Orientation tag.
- */
+/** EXIF Orientation 6 ("rotate 90° clockwise to view") in a big-endian TIFF header. */
 // prettier-ignore
 const EXIF_ORIENTATION_6 = new Uint8Array([
   0xff, 0xe1, 0x00, 0x22,

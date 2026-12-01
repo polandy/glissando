@@ -72,8 +72,7 @@ describe("MUSIC_FILE_PICKER_ACCEPT, what the file picker offers", () => {
     expect(accepted).toContain("audio/*");
   });
 
-  // iPadOS greys out a file whose type it cannot tell from its location (SMB, cloud providers)
-  // unless the picker names its extension.
+  // iPadOS greys out a file whose type it cannot tell unless the picker names its extension.
   it.each([
     ".mp3",
     ".m4a",

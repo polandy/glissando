@@ -45,10 +45,7 @@ export function fitsWithin(size: Size, bound: Bound): boolean {
   return longEdge <= bound.longEdge && shortEdge <= bound.shortEdge;
 }
 
-/**
- * Decodes a picture file, upright per its EXIF orientation, into its two stored renditions; a
- * picture over `limits` rejects with `UnreadablePictureError` before it is decoded.
- */
+/** Rejects a picture over `limits` before decoding it. */
 export async function decodePicture(
   file: File,
   limits: PictureLimits = PICTURE_LIMITS,
@@ -80,10 +77,7 @@ export function encodeThumbnail(bitmap: ImageBitmap): Promise<Blob> {
 /** What a blob without a name is called in the errors for it. */
 const UNNAMED_IMAGE = "picture";
 
-/**
- * Downscales an already-upright image to the thumbnail bound (ADR-0041's server focus pass); an
- * image over `limits` or one the browser cannot decode rejects with `UnreadablePictureError`.
- */
+/** For ADR-0041's server focus pass; rejects with `UnreadablePictureError`. */
 export async function thumbnailFromImage(
   image: Blob,
   limits: PictureLimits = PICTURE_LIMITS,
