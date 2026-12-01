@@ -10,10 +10,7 @@ const SAMPLE_RATE = 8000;
 const SHORT_MS = 2000;
 const JUST_OVER_MS = MAX_MUSIC_DURATION_MS + 1000;
 
-/**
- * What a decode came to, as a label: a failing assertion would otherwise print the decoded
- * samples, hundreds of megabytes for a song over the cap.
- */
+/** A label, so a failing assertion never prints hundreds of megabytes of samples. */
 async function outcome(decoding: Promise<unknown>): Promise<string> {
   try {
     await decoding;

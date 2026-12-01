@@ -14,10 +14,7 @@ const readPicture = (fileName: string): ReadPicture => ({
   focus: null,
 });
 
-/**
- * A source whose download runs until `finish()` or its signal aborts (then rejecting with the
- * signal's reason, as `fetch` does); `started` settles once the import reads it.
- */
+/** Aborting rejects with the signal's reason, as `fetch` does. */
 function downloadingSource(fileName: string) {
   const download: { signal: AbortSignal | null; finish: () => void } = {
     signal: null,

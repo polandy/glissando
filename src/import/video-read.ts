@@ -21,10 +21,7 @@ export interface VideoReaders {
 /** An import's clip starts at the clip's start, so its poster is the first frame. */
 const POSTER_AT_MS = 0;
 
-/**
- * A video file read for the import: refused when it is too big, cannot be played or is too short,
- * else its poster decoded like a picture plus the file itself (ADR-0034).
- */
+/** Refused when too big, unplayable or too short (ADR-0034). */
 export async function readVideoFile(file: File, readers: VideoReaders): Promise<ReadPicture> {
   if (file.size > MAX_VIDEO_BYTES) {
     throw new VideoRefusedError(file.name, "videoTooLarge");

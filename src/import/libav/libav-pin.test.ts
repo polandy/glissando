@@ -3,10 +3,7 @@ import loaderUrl from "./libav-6.10.9.0-glissando-audio.mjs?url&inline";
 import factoryUrl from "./libav-6.10.9.0-glissando-audio.wasm.mjs?url&inline";
 import wasmUrl from "./libav-6.10.9.0-glissando-audio.wasm.wasm?url&inline";
 
-/**
- * The music decoder of ADR-0020, as scripts/build-audio-decoder.sh builds it from libav.js
- * v6.10.9.0 and FFmpeg 9.0; a new build changes these together with the script's pins.
- */
+/** Changes together with the pins in scripts/build-audio-decoder.sh (ADR-0020). */
 const PINNED: readonly [string, string, string][] = [
   [
     "libav-6.10.9.0-glissando-audio.mjs",

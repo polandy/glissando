@@ -3,20 +3,13 @@ import type { PictureExif } from "./picture-exif";
 import type { PictureSource } from "./picture-source";
 import { UnreadablePictureError } from "./unreadable-picture";
 
-/**
- * `decode` and `exif` reject with `UnreadablePictureError` for a file they cannot read; each is
- * tried twice, except a picture that is too large.
- */
+/** Each is tried twice, except a picture that is too large. */
 export interface LocalPictureReaders {
   decode(file: File): Promise<DecodedPicture>;
   exif(file: File): Promise<PictureExif>;
 }
 
-/**
- * Android Chrome fails a picked file's read or decode intermittently, so a second try often
- * succeeds. A picture over the size limit would fail the same way again, so it is not retried,
- * nor is any other error.
- */
+/** Android Chrome fails reads intermittently; an over-limit picture would fail again. */
 async function retryOnce<T>(operation: () => Promise<T>): Promise<T> {
   try {
     return await operation();
@@ -28,10 +21,7 @@ async function retryOnce<T>(operation: () => Promise<T>): Promise<T> {
   }
 }
 
-/**
- * A picked or dropped file; a file brings no focus. Its EXIF is read once, for `identify()`, and
- * kept for `read()`: a file that turns unreadable in between keeps its GPS coordinate.
- */
+/** EXIF is read once and kept, so a file that turns unreadable keeps its GPS. */
 export function localPictureSource(file: File, readers: LocalPictureReaders): PictureSource {
   let exif: Promise<PictureExif> | undefined;
   const readExif = (): Promise<PictureExif> => (exif ??= retryOnce(() => readers.exif(file)));

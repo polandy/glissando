@@ -14,10 +14,7 @@ import type { Translator } from "../i18n/translator";
 import type { ChosenSong } from "./import-session";
 import type { CullingState } from "./picture-culling";
 
-/**
- * What step 1 shows: the drop zone, the live progress, the chosen pictures, or a failed import,
- * which takes no more files until it is started over.
- */
+/** A failed import takes no more files until it is started over. */
 export type PicturesPhase = "empty" | "importing" | "done" | "failed";
 
 export function picturesPhase(state: PictureImportState): PicturesPhase {
@@ -35,10 +32,7 @@ export function pendingPictureCount(state: PictureImportState): number {
   return state.busy ? state.total - state.done : 0;
 }
 
-/**
- * "Next" waits until every picture is downscaled and checked for similar shots and blur
- * (docs/dev/SCOPE.md, interaction rules).
- */
+/** Waits until every picture is downscaled and checked (SCOPE.md, interaction rules). */
 export function canContinue(state: PictureImportState, culling: CullingState): boolean {
   return !state.busy && culling.checking === null && !state.failed && state.pictures.length > 0;
 }
@@ -152,10 +146,7 @@ export interface ImportPlaylist {
   readonly playlistMs: number;
 }
 
-/**
- * The chosen songs placed as the composer places them, crossfading (ADR-0023), against a
- * slideshow `slideshowMs` long.
- */
+/** Placed as the composer places them, crossfading (ADR-0023). */
 export function importPlaylist(songs: readonly ChosenSong[], slideshowMs: number): ImportPlaylist {
   const playlist = {
     songs: songs.map((song) => ({

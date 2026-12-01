@@ -12,11 +12,7 @@ async function titlesAndDates(store: Listing): Promise<readonly ExistingSlidesho
   }));
 }
 
-/**
- * The slideshows a new slideshow's automatic title keeps clear of: the device's, and the
- * server's too when the new one goes to the server. A server that is out of reach leaves its
- * slideshows out; the title is then only distinct on the device.
- */
+/** An unreachable server is left out; the title is then only distinct on the device. */
 export async function existingSlideshowsOf(
   stores: { readonly device: Listing; readonly server: Listing },
   onServer: boolean,

@@ -28,11 +28,7 @@ export interface ImportFlowState<Session> {
   readonly persistRefused: boolean;
 }
 
-/**
- * An import from start to end: the session it runs in, the clean-up once it is discarded or
- * created, and the persistence prompt after the first slideshow. The methods' promises settle
- * once their follow-up work is done; they never reject, failures go to `reportError`.
- */
+/** The methods never reject; failures go to `reportError`. */
 export class ImportFlow<Session extends DiscardableSession> {
   readonly #ports: ImportFlowPorts<Session>;
   readonly #listeners = new Set<(state: ImportFlowState<Session>) => void>();
@@ -87,10 +83,7 @@ export class ImportFlow<Session extends DiscardableSession> {
     this.#ports.deleteAbandonedMedia();
   }
 
-  /**
-   * Whether the slideshow was just created and its Play button should pulse once on arrival: true
-   * once for that slideshow, false afterwards and for any other.
-   */
+  /** True once for a just-created slideshow, false afterwards. */
   takePlayPulse(slideshowId: string): boolean {
     const due = this.#playPulseFor === slideshowId;
     if (due) {
@@ -108,10 +101,7 @@ export class ImportFlow<Session extends DiscardableSession> {
     await this.afterCreate();
   }
 
-  /**
-   * A slideshow was created, here or from a file: its pictures' focus and its music's beats and
-   * loudness are looked for, and persistent storage asked for once.
-   */
+  /** Looks for focus, beats and loudness, and asks for persistent storage once. */
   async afterCreate(): Promise<void> {
     this.#ports.focusPass.start();
     this.#ports.analysisPass.start();

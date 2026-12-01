@@ -11,11 +11,7 @@ export interface ClipFrame {
   readonly height: number;
 }
 
-/**
- * The frame at `atMs` decoded by mediabunny (WebCodecs), upright; null when it cannot read the
- * container or decode the track, its error passed to `log`. A `<video>` drawn into a canvas is no
- * substitute: WebKit paints it black whatever the element was waited for.
- */
+/** Not a `<video>` drawn into a canvas: WebKit paints it black. */
 export async function decodedFrameAt(
   file: File,
   atMs: number,
@@ -45,10 +41,7 @@ export async function decodedFrameAt(
   }
 }
 
-/**
- * The element's frame at `atMs`, drawn only once the seek there has completed and its frame has
- * been presented: a completed seek may precede the paint, and a canvas then reads black.
- */
+/** Waits for the frame's presentation too: a completed seek may precede the paint. */
 export async function seekedFrameAt(video: HTMLVideoElement, atMs: number): Promise<ClipFrame> {
   const presented = new Promise<void>((resolve) =>
     video.requestVideoFrameCallback(() => resolve()),

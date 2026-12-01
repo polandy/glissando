@@ -8,11 +8,7 @@
   import type { MessageKey } from "../i18n/messages";
   import { IMPORT_STEPS, type ImportStep } from "../navigation/route";
 
-  /**
-   * The wizard's frame: crumbs with the step, the step bar, the body and the bottom actions.
-   * Adding pictures to a slideshow uses it without a step (and so without the bar), under its own
-   * crumbs.
-   */
+  /** Adding pictures uses it without a step, and so without the step bar. */
   let {
     step,
     crumbs = null,

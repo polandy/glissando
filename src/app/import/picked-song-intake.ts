@@ -6,11 +6,7 @@ export interface SongReadQueue {
   next(step: () => Promise<void>): Promise<void>;
 }
 
-/**
- * Appends the files to the song list, each read in turn: chosen as it is or as its FLAC copy
- * when a target browser cannot decode it (ADR-0020), or found unusable. Resolves once all are
- * read, rejecting with the first unexpected error.
- */
+/** Read in turn; rejects with the first unexpected error (ADR-0020). */
 export function addPickedSongs(
   host: SongRowHost,
   files: readonly File[],

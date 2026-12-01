@@ -3,11 +3,7 @@
   import Icon from "../components/Icon.svelte";
   import { getTranslator } from "../i18n/context";
 
-  /**
-   * The "Add pictures" menu, picking up where the empty step's drop zone left off: files, a
-   * folder, and, where Immich can be opened, "From Immich" (IMPORT_WIZARD.md, Pictures). The
-   * strip head's small button opens it.
-   */
+  /** Opened by the strip head's button; "From Immich" only where Immich can be opened. */
   let {
     onAddMore,
     onOpenImmich,
@@ -40,11 +36,7 @@
     action();
   }
 
-  /**
-   * Focuses the first item and, fixed to the viewport, keeps the popover clear of its right
-   * edge — the strip would otherwise clip it, and the trigger can sit close to a phone's edge.
-   * A trigger in the lower half opens it upwards, clear of the step's bottom bar.
-   */
+  /** Focuses the first item; fixed clear of the strip and right edge; opens up in lower half. */
   function openMenu(menu: HTMLElement): void {
     menu.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
     const anchor = toggle?.getBoundingClientRect();

@@ -1,10 +1,4 @@
-/**
- * Arranging the pictures step's strip for a new slideshow while an import runs
- * (`docs/dev/app/IMPORT_ARRANGING.md`, Order): capture order until the user moves or shuffles a
- * picture, after which it is their own and new pictures join at the end. Pure functions over an
- * order of ids; `PictureIntake`/`ImportSession` hold the state and call `PictureCulling.exempt`
- * for a moved picture.
- */
+/** Capture order until the user moves a picture; then new pictures join at the end. */
 
 import { orderWithGroupAt, orderWithGroupShifted } from "../../library/group-order";
 import { shuffledIds } from "../../library/shuffle-edits";
@@ -20,11 +14,7 @@ export interface ArrangementState {
 
 export const EMPTY_ARRANGEMENT: ArrangementState = { order: [], own: false, moved: new Set() };
 
-/**
- * The order caught up with the ready pictures, `readyIds` already in capture order. Not own: the
- * order becomes exactly `readyIds`. Own: pictures no longer ready leave the order and `moved`;
- * newly ready ones join at the end, in capture order among themselves; nothing placed moves.
- */
+/** Once own, nothing placed moves; newly ready pictures join at the end in capture order. */
 export function reconcile(state: ArrangementState, readyIds: readonly string[]): ArrangementState {
   if (!state.own) {
     return { ...state, order: readyIds };

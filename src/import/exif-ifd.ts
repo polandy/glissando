@@ -1,9 +1,3 @@
-/**
- * TIFF/IFD plumbing shared by every EXIF reader: locating the TIFF block inside a JPEG's APP1
- * segment, and walking an Image File Directory to find a tag's entry. Each reader (capture date,
- * GPS, …) decodes its own tags' values from the entry this module hands back.
- */
-
 const JPEG_START_OF_IMAGE = 0xffd8;
 const MARKER_PREFIX = 0xff;
 const MARKER_APP1 = 0xe1;

@@ -3,10 +3,7 @@
   import { getTranslator } from "../i18n/context";
   import { MOUSE_POINTER_QUERY } from "../screens/slideshow/pointer";
 
-  /**
-   * The new slideshow's title. Under a mouse it is focused with its text selected, so typing
-   * replaces it; on a touch screen it waits for a tap, so the keyboard does not cover the step.
-   */
+  /** Selected with a mouse; on touch it waits for a tap so the keyboard stays off the step. */
   let {
     value = $bindable(),
     onEnter,

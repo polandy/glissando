@@ -22,11 +22,7 @@
 
   const NO_NEW_PICTURES: ReadonlySet<string> = new Set();
 
-  /**
-   * The pictures step's strip while an import runs: the editor's own picture strip and selection
-   * bar, reused on stored pictures (IMPORT_ARRANGING.md, Arranging). `arrangement` is null in
-   * "Add media", which has no arranging: no Earlier, Later, drag, Shift+arrows, Shuffle or Sort by date.
-   */
+  /** `arrangement` is null in "Add media", which has no arranging (IMPORT_ARRANGING.md). */
   let {
     pictures,
     urls,

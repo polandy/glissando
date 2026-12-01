@@ -136,8 +136,7 @@ describe("PicturesStep, where a new slideshow lives", () => {
     const { target, option, session } = mountStep(true, "server");
 
     session.addImmichPhotos([PHOTO]);
-    // Linking reads the photo's colours off its thumbnail (ADR-0033), so it settles later than
-    // the synchronous call above.
+    // Linking reads colours off the thumbnail (ADR-0033), so it settles later.
     await session.intake.settled();
     flushSync();
 

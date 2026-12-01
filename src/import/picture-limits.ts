@@ -21,11 +21,7 @@ export const PICTURE_LIMITS: PictureLimits = {
   pixels: MAX_PICTURE_PIXELS,
 };
 
-/**
- * Rejects with `UnreadablePictureError` ("tooLarge") for a picture over a limit, so a huge file
- * or a small one whose header claims a huge size is never decoded. A format whose header is not
- * read here (AVIF, HEIC, ...) meets only the byte limit.
- */
+/** Checks the header's claimed size too; unparsed formats meet only the byte limit. */
 export async function assertPictureWithinLimits(file: File, limits: PictureLimits): Promise<void> {
   const tooLarge = (): UnreadablePictureError => new UnreadablePictureError(file.name, "tooLarge");
   if (file.size > limits.bytes) throw tooLarge();

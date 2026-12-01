@@ -130,11 +130,7 @@ function webpSize(head: Uint8Array): PictureDimensions | null {
   return null;
 }
 
-/**
- * The size a picture's header claims, read from its first bytes: JPEG, PNG, WebP and GIF. Null
- * for any other format and for a head that is truncated or malformed, so the caller can only
- * rely on it to refuse, never to accept.
- */
+/** Null for other formats or a malformed head, so callers may only use it to refuse. */
 export function readPictureDimensions(head: Uint8Array): PictureDimensions | null {
   if (startsWith(head, JPEG_SOI)) return jpegSize(head);
   if (startsWith(head, PNG_SIGNATURE)) return pngSize(head);

@@ -1,10 +1,5 @@
 import type { ImportSong } from "./import-session";
 
-/**
- * What managing a row of step 2's song list needs from `ImportSession`'s own list and keys,
- * shared by a picked file's read (picked-song-intake.ts) and a sample track's download
- * (sample-track-intake.ts).
- */
 export interface SongRowHost {
   songs(): readonly ImportSong[];
   setSongs(songs: readonly ImportSong[]): void;

@@ -16,11 +16,7 @@ interface RemovalBatch {
   readonly removed: readonly StoredPicture[];
 }
 
-/**
- * Pictures taken out of an import before it is created, never confirmed: one toast undoes every
- * removal made while it is shown. The import's own claim spares the removed pictures' media, so
- * nothing is claimed here.
- */
+/** Nothing is claimed here: the import's own claim spares the removed media. */
 export class PictureRemovals {
   readonly #ports: PictureRemovalsPorts;
   #batch: RemovalBatch | null = null;

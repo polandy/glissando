@@ -6,10 +6,7 @@ export function silentWav(durationMs: number, sampleRate = 8000): Uint8Array<Arr
 /** Largest positive 16-bit sample. */
 const FULL_SCALE = 0x7fff;
 
-/**
- * A mono 16-bit PCM WAV file holding one constant `level` (−1..1) for `durationMs`, so a mix of
- * several reads back as their sum.
- */
+/** A constant level, so a mix of several reads back as their sum. */
 export function levelWav(
   durationMs: number,
   level: number,

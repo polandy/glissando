@@ -36,10 +36,7 @@ const INT16_MAX = 32767;
 const UNSIGNED_8_BIT_ZERO = 128;
 const BITS_FROM_8_TO_16 = 8;
 
-/**
- * Lossless sources keep their depth: a decoder that delivers 32-bit integers carries up to
- * 24 bits (ALAC, 24-bit AIFF). Lossy ones (floats) gain nothing beyond 16 bits.
- */
+/** Lossless 32-bit integer decodes keep up to 24 bits; lossy floats gain nothing beyond 16. */
 export function flacDepthOf(format: number): FlacDepth {
   return DEEP_FORMATS.includes(format) ? 24 : 16;
 }
@@ -64,10 +61,7 @@ export function requirePositiveInteger(name: string, value: number): void {
   }
 }
 
-/**
- * Interleaves decoded frames into the FLAC encoder's sample format and cuts them into the
- * encoder's frame size; only the last frame may be shorter.
- */
+/** Only the last frame may be shorter. */
 export class FlacSampleQueue {
   readonly #channels: number;
   readonly #frameSize: number;

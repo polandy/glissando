@@ -1,8 +1,3 @@
-/**
- * Types shared between `picture-import.ts` and `picture-import-outcome.ts`, kept apart so neither
- * module imports the other just for its types.
- */
-
 import type { StoredPicture } from "../library/stored-slideshow";
 import type { OutcomePorts } from "./picture-import-outcome";
 import type { PictureIdentity } from "../library/picture-identity";
@@ -12,11 +7,7 @@ import type { VideoRefusal } from "./video-refusal";
 /** Why a picture was skipped as a duplicate: one of the known ones, or one this import took in. */
 export type DuplicateReason = "alreadyIn" | "chosenTwice";
 
-/**
- * "unreadable": the bytes could not be read; "undecodable": they could not be decoded into pixels;
- * "tooLarge": the picture is over the byte or pixel limit and was not decoded;
- * a video is refused as "videoUnplayable", "videoTooLarge" or "videoTooShort".
- */
+/** A video is refused as "videoUnplayable", "videoTooLarge" or "videoTooShort". */
 export type SkipReason =
   | "unsupported"
   | "unreadable"

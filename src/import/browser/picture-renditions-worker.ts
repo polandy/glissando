@@ -1,5 +1,4 @@
-// The worker side of `WorkerPictureRenditions`: makes each picture's stored renditions off the
-// main thread. Typed with the DOM lib, whose `self` covers what a dedicated worker uses here.
+// Makes stored renditions off the main thread for `WorkerPictureRenditions`.
 import { decodePicture } from "../downscale";
 import { UnreadablePictureError } from "../unreadable-picture";
 import type { RenditionsReply, RenditionsRequest } from "./worker-picture-renditions";

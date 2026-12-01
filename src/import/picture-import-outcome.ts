@@ -30,10 +30,7 @@ export interface OutcomePorts {
   newId(): string;
   /** Told why a picture was skipped as unreadable, undecodable or too large; absent: no one is told. */
   log?(error: unknown): void;
-  /**
-   * The nearest bundled place to a picture's GPS, or null beyond its reach (ADR-0043); absent, or
-   * the picture has no GPS: it is stored with no place. Never rejects.
-   */
+  /** Null beyond reach (ADR-0043); never rejects. */
   resolvePlace?(gps: ExifGps): Promise<Place | null>;
 }
 
@@ -63,10 +60,7 @@ export function duplicateReason(
   return chosen.some(matches) ? "chosenTwice" : null;
 }
 
-/**
- * Identifies, decodes and stores one queued picture, or reports why it was skipped instead. An
- * abort of `signal` cancels its download and rejects with the signal's reason.
- */
+/** Aborting `signal` cancels the download and rejects with its reason. */
 export async function importOne(
   { source, skipDuplicate }: Queued,
   ports: OutcomePorts,

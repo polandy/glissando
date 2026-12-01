@@ -127,8 +127,7 @@ describe("AddPicturesMenu, the head trigger", () => {
         new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }),
       );
 
-    // `close()` awaits a tick before refocusing the toggle; real browsers schedule that
-    // continuation at their own pace, so the menu's removal is awaited rather than flushed.
+    // Real browsers schedule `close()`'s refocus at their own pace, so the removal is awaited.
     await vi.waitFor(() => expect(target.querySelector('[role="menu"]')).toBeNull());
     expect(picked).toEqual([]);
     expect(document.activeElement).toBe(toggle(target));

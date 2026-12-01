@@ -28,12 +28,7 @@ export interface BrowserIntakePortsDependencies {
   readonly translator: TranslatorState;
 }
 
-/**
- * What every picture intake reads with, for a new slideshow and for adding to one: files
- * downscaled and sampled for colours (ADR-0033), Immich photos the same way, or linked by their
- * colours alone once a slideshow lives on the server. `store` is each session's own, so it is
- * added where this is used, not here.
- */
+/** `store` is each session's own, so callers add it. */
 export function browserIntakePorts(
   deps: BrowserIntakePortsDependencies,
 ): Omit<PictureIntakePorts, "store"> {

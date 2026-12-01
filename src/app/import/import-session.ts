@@ -30,12 +30,7 @@ export type {
 } from "./import-session-types";
 export { chosenSongs } from "./import-session-types";
 
-/**
- * One "new slideshow" in the making: the pictures of step 1, the choices of step 2 and the
- * creation. It lives as long as the tab keeps it, so leaving the wizard by the back gesture
- * keeps the selection. Its media, the songs too, are claimed by the intake until the import is
- * created or discarded.
- */
+/** Lives as long as the tab keeps it, so a back gesture keeps the selection. */
 export class ImportSession {
   readonly intake: PictureIntake;
   readonly pictures: PictureImport;
@@ -143,11 +138,7 @@ export class ImportSession {
     return isSampleTrackAddedRow(this.#songRowHost, trackId);
   }
 
-  /**
-   * Adds a sample track (SAMPLE_MUSIC.md): reused from this device without a download, or
-   * downloaded and checked, its row reporting progress until it is chosen or fails. A track
-   * already in the list, downloading or chosen, is left alone.
-   */
+  /** Reuses a track already on the device, else downloads it; a listed track is left alone. */
   addSampleTrack(track: SampleTrack): Promise<void> {
     return addSampleTrackRow(this.#songRowHost, track, this.#ports.sampleMusic);
   }
@@ -157,10 +148,7 @@ export class ImportSession {
     removeSampleTrackRow(this.#songRowHost, trackId);
   }
 
-  /**
-   * Moves the song to `toIndex` among the chosen songs, the places the list offers; a pending one
-   * keeps its place among the others.
-   */
+  /** A pending song keeps its place among the others. */
   moveSong(key: number, toIndex: number): void {
     const songs = this.#choices.songs;
     const song = songs.find((candidate) => candidate.key === key);
@@ -184,10 +172,7 @@ export class ImportSession {
     this.#publish(repeatMusic === undefined ? rest : { ...rest, repeatMusic });
   }
 
-  /**
-   * Stores every chosen song and the slideshow record, last, or creates it on the server; `locale` writes
-   * the automatic title's month; a given `title` replaces that title. A failure keeps the session as it was.
-   */
+  /** Writes the slideshow record last, so a failure keeps the session as it was. */
   async create(locale: string, title?: string): Promise<StoredSlideshow> {
     // A link still reading colours is waited for; one that failed is reported already.
     await this.intake.linked();
@@ -244,10 +229,7 @@ export class ImportSession {
     return slideshow;
   }
 
-  /**
-   * Forgets the selection and starts a new import; resolves once the store spares the discarded
-   * media no longer, so the clean-up that follows deletes it.
-   */
+  /** Resolves once the store no longer spares the discarded media. */
   discard(): Promise<void> {
     for (const read of this.#songReads.values()) read.abort();
     this.#songReads.clear();

@@ -33,12 +33,7 @@ export {
 
 const PICTURE_TYPE_PREFIXES = ["image/", "video/"];
 
-/**
- * Step 1 of creating a slideshow, or adding to one: pictures from files or Immich in, stored
- * downscaled pictures out, one at a time so memory stays bounded on phones. A picture the known
- * ones or this import already have is skipped as a duplicate before it is read (ADR-0016). Media
- * stored by a cancelled import is left unreferenced for `LibraryStore.deleteUnreferencedMedia`.
- */
+/** One at a time so phone memory stays bounded; duplicates are skipped unread (ADR-0016). */
 export class PictureImport {
   readonly #ports: PictureImportPorts;
   readonly #listeners = new Set<(state: PictureImportState) => void>();
@@ -97,11 +92,7 @@ export class PictureImport {
     );
   }
 
-  /**
-   * Drops the pick's waiting files from the queue and the overall total; its pictures already
-   * stored stay. A file of it already being read has its download aborted and is dropped, as if
-   * it had never been picked (`PICTURE_IMPORT.md`).
-   */
+  /** A file being read has its download aborted, as if never picked. */
   stop(pickId: string): void {
     pickToStop(this.#state.picks, pickId);
     if (this.#inFlight?.pickId === pickId) {
@@ -133,10 +124,7 @@ export class PictureImport {
     );
   }
 
-  /**
-   * Lists pictures that are linked rather than stored, such as Immich photos of a server
-   * slideshow, with those skipped while linking them; nothing is read or written.
-   */
+  /** Nothing is read or written. */
   link(pictures: readonly StoredPicture[], skipped: readonly SkippedFile[]): void {
     const count = pictures.length + skipped.length;
     this.#update({
@@ -147,10 +135,7 @@ export class PictureImport {
     });
   }
 
-  /**
-   * Takes a stored picture out again; it leaves done and total, and no longer counts as a
-   * duplicate. Its media stays for `restore` until the import's media is cleaned up.
-   */
+  /** Its media stays for `restore` until the import's media is cleaned up. */
   remove(pictureId: string): StoredPicture {
     const removed = this.#state.pictures.find((stored) => stored.id === pictureId);
     if (removed === undefined) {
@@ -203,10 +188,7 @@ export class PictureImport {
     this.#update(EMPTY_IMPORT);
   }
 
-  /**
-   * An unexpected error fails the import it belongs to. One of a file cancelled in flight leaves
-   * the fresh import running and rejects `settled()` once the queue is done, so it still surfaces.
-   */
+  /** A cancelled file's error still surfaces through `settled()` once the queue is done. */
   async #drain(): Promise<void> {
     let cancelledFileError: { readonly error: unknown } | null = null;
     try {

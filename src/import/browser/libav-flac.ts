@@ -104,9 +104,7 @@ const READ_LIMIT_BYTES = 1024 * 1024;
 /** Masks of FFmpeg's default layouts, for decoders that leave the layout unset. */
 const DEFAULT_CHANNEL_LAYOUTS: Readonly<Record<number, number>> = { 1: 0x4, 2: 0x3 };
 
-/**
- * Decodes the file with the own libav.js build (ADR-0020) in its worker and encodes it to FLAC.
- */
+/** Decodes with the own libav.js build (ADR-0020) and encodes to FLAC. */
 export async function convertToFlac(
   file: File,
   onProgress: (fraction: number) => void,

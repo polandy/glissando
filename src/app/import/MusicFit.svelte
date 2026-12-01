@@ -6,11 +6,7 @@
   import { songColour } from "../music-editor/song-colour";
   import type { ImportTiming } from "./music-fit";
 
-  /**
-   * The pictures against the chosen songs, both to one scale: each picture's segment by the rule
-   * the slideshow is composed with, the songs under them, dimmed where the slideshow does not
-   * reach them, and how the two meet (ADR-0022, ADR-0023, ADR-0047).
-   */
+  /** Pictures and songs to one scale, songs dimmed past the slideshow's end (ADR-0047). */
   let {
     pictureIds,
     urls,
