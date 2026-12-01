@@ -8,11 +8,6 @@ import { transitionDurationMs } from "./auto-transition";
 import { pictureKenBurns } from "./picture-ken-burns";
 import { automaticTransition } from "./picture-transition";
 
-/**
- * Building blocks shared by `compose-cards.ts` (the opening card) and `compose-closing-card.ts`
- * (the closing card) — see `TITLE_CARD_COMPOSITION.md`.
- */
-
 export const CARD_SLIDE_MS = 4000;
 export const CARD_HOLD_MS = 2500;
 export const CARD_ALONE_MS = 1500;
@@ -90,8 +85,7 @@ export function pictureSlide(
   };
 }
 
-/** Whether `slide`'s reveal, started at `revealAtMs`, ends before it hands over to the next
- * slide — the test a video slide (never lengthened for a card) must pass to merge one on. */
+/** A video slide is never lengthened for a card, so the reveal must end before its transition. */
 export function revealFitsBeforeTransitionOut(slide: PictureSlide, revealAtMs: number): boolean {
   const transitionOutMs = slide.transitionToNext?.durationMs ?? 0;
   return revealAtMs + CARD_REVEAL_MS <= slide.durationMs - transitionOutMs;

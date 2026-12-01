@@ -1,8 +1,3 @@
-/**
- * The automatic choices that turn imported media into a playable slideshow ("good by default"),
- * see `docs/dev/COMPOSITION.md`. Pure, framework-free functions; no I/O.
- */
-
 export { orderByCaptureDate } from "./order-by-capture-date";
 export { slideDurationsMs, type TimedPicture } from "./slide-durations-ms";
 export { pictureDurationsMs } from "./picture-durations-ms";

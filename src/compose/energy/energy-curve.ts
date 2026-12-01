@@ -20,13 +20,7 @@ export interface SongEnergyRange {
   readonly loudLufs: number;
 }
 
-/**
- * The song's own range, from `S` sampled every `LOUDNESS_HOP_MS` over the excerpt
- * (ADR-0046, "Energy curve"): the `ENERGY_QUIET_PERCENTILE`, `LIFT_LEVEL_PERCENTILE` and
- * `ENERGY_LOUD_PERCENTILE` of those samples. `null` when the song is flat: less than
- * `ENERGY_MIN_RANGE_LU` between its quiet and loud percentiles, so it has no audible dynamics.
- * Computed once per song; `songEnergyAt` is called a lot and must not resample.
- */
+/** Computed once per song since `songEnergyAt` is hot; `null` when flat (ADR-0046). */
 export function songEnergyRange(
   loudness: MusicLoudness,
   excerptStartMs: number,
@@ -48,12 +42,7 @@ export function songEnergyRange(
   return { quietLufs, liftLevelLufs, loudLufs };
 }
 
-/**
- * How loud `atMs` of the track sounds within the song's own `range`, `0` (quiet) to `1` (loud):
- * the short-term loudness placed between the range's quiet and loud percentiles and clamped
- * (ADR-0046, "Energy curve"). `range` must not be flat; a flat song reads as `NEUTRAL_ENERGY`
- * before this is called (see `playlistEnergy`).
- */
+/** `range` must not be flat; `playlistEnergy` reads a flat song as `NEUTRAL_ENERGY` beforehand. */
 export function songEnergyAt(
   loudness: MusicLoudness,
   range: SongEnergyRange,

@@ -1,9 +1,6 @@
 import type { StoredPicture } from "../library/stored-slideshow";
 
-/**
- * Ascending by capture date; a tie (same instant, e.g. a burst) breaks by file name, and a tie
- * on both keeps the input order, so the result is reproducible from the same import.
- */
+/** Ties break by file name, then input order, so the same import gives the same order. */
 export function orderByCaptureDate(pictures: readonly StoredPicture[]): StoredPicture[] {
   return pictures
     .map((picture, index) => ({ picture, index }))

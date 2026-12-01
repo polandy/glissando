@@ -1,9 +1,4 @@
-/**
- * Rule D, `TRIP_CHAPTERS.md`: a chapter's localised text (German/English). `Intl`'s own
- * `formatRange` does not reproduce the required punctuation (no spaces around the dash, day
- * before month), so the date range is hand-assembled from individually formatted names plus
- * literal glue characters.
- */
+/** Hand-assembled: `Intl`'s `formatRange` cannot give the required dash and day order (Rule D). */
 
 const DASH = "–";
 const SEPARATOR = " · ";

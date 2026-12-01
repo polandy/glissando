@@ -1,7 +1,4 @@
-/**
- * Synthetic `MusicLoudness` for energy-pacing tests, built directly from LUFS levels instead of a
- * decoded recording. Never a real measurement — see CLAUDE.md memory on real media in tests.
- */
+/** Built from LUFS levels, never a real measurement. */
 import { LOUDNESS_HOP_MS, lufsOf, type MusicLoudness } from "../../../loudness";
 
 /** The mean square whose LUFS, by `lufsOf`'s calibration, is `lufs`. */

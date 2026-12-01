@@ -2,11 +2,7 @@ import { greatCircleDistanceKm, type Place } from "../places/nearest-place";
 import type { StoredPicture } from "../library/stored-slideshow";
 import { showDays, type ShowDay } from "./chapter-days";
 
-/**
- * Rule B, `TRIP_CHAPTERS.md`: a stay is a run of consecutive calendar days whose main place
- * stays within this radius of the stay's own place (its first placed day's main place). A day
- * trip that strays further starts a new stay, even if the show returns to the same place later.
- */
+/** Rule B (TRIP_CHAPTERS.md): a day trip further out starts a new stay, even on return. */
 export const STAY_RADIUS_KM = 25;
 
 export interface Stay {

@@ -8,8 +8,7 @@ const beatsEvery = (periodMs: number, untilMs: number) =>
 
 describe("slideDurationsMs on the music's phrases", () => {
   it("takes the start of a four-beat phrase when it is at most half a beat further than the nearest beat", () => {
-    // Beats every 500 ms, phrases start at 0, 2000, 4000. The even share ends at 2300: the nearest
-    // beat is 2500, 200 ms away; the phrase start 2000 is 300 ms away.
+    // Even share ends at 2300: beat 2500 is 200 ms away, phrase start 2000 is 300 ms away.
     expect(slideDurationsMs(automatic(2), 4600, 2.3, beatsEvery(500, 4600))).toEqual([2000, 2600]);
   });
 

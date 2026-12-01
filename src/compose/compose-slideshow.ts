@@ -46,16 +46,7 @@ const PERCENT = 100;
 /** `Slide.fit`, written for every slide while the layout gives every picture the crop (ADR-0028). */
 const COVER_FIT = "cover";
 
-/**
- * Composes the playable slideshow JSON from a stored slideshow, applying the automatic choices
- * wherever the user made none of their own. Two consecutive portrait pictures become one slide,
- * unless `stored.portraitPictures` turns that off (`slideUnits`, ADR-0028). An automatic motion
- * aims at a picture's `focus`, by picture id; a picture absent from it was not looked at yet. The
- * pictures change on the songs' `beats` found so far, by music id; a song absent from it gives
- * none (ADR-0021, ADR-0023). Each track's `gain` levels its excerpt by the songs' `loudness`
- * measured so far, by music id; a song absent from it plays at its own volume alone (ADR-0040).
- * `locale` picks the language of a trip chapter's automatic text (`TRIP_CHAPTERS.md`).
- */
+/** Applies the automatic choices wherever the user made none (ADR-0021, -0023, -0028, -0040). */
 export function composeSlideshow(
   stored: StoredSlideshow,
   sources: SlideshowSources,
@@ -75,13 +66,10 @@ export function composeSlideshow(
     stored.secondsPerPicture,
     mood?.secondsPerPicture,
   );
-  // The pictures fill the playlist in fill mode, or fit a shorter one at their own or mood
-  // seconds, unless the music repeats instead of them shrinking (ADR-0022, ADR-0045, ADR-0047).
+  // Fill or fit at own or mood seconds, unless the music repeats (ADR-0022, ADR-0045, ADR-0047).
   const filledMs = picturesFillMs(playlistMs(stored), timedPictures, target, stored.repeatMusic);
   const secondsPerPicture = target ?? stored.secondsPerPicture;
-  // Roughly how long the slideshow plays, ahead of the beat snap and the cards below, so a
-  // repeating playlist's beats and energy reach far enough into the repeats (`repeatedPlaylist`);
-  // off by at most what the beat snap and the cards add, well inside a repeat's own margin.
+  // Before the beat snap and cards, so a repeating playlist's beats and energy reach far enough.
   const approxSlideshowMs = slideDurationsMs(timedPictures, filledMs, secondsPerPicture).reduce(
     (sum, durationMs) => sum + durationMs,
     0,
@@ -92,9 +80,7 @@ export function composeSlideshow(
       ? playlistEnergy(stored, loudness, beats, approxSlideshowMs)
       : undefined;
   const chapters = composedChapters(stored, locale);
-  // How much the opening card and the chapters add around a slide unit, before the beat and
-  // energy math below runs — the beats, energy and lifts are already in that real playlist time
-  // (`insertedTimeFor`).
+  // Beats, energy and lifts are already in real playlist time, cards and chapters included.
   const inserted = insertedTimeFor(
     stored.openingCard,
     chapters,
@@ -121,8 +107,7 @@ export function composeSlideshow(
     // durationsMs has exactly one entry per slide unit; the index is always in range.
     const durationMs = durationsMs[index] as number;
     slideEndMs += durationMs;
-    // The slide's real end in playlist ms, counting whatever the opening card or a chapter adds
-    // around it — the lift check and the beat-aligned transition below both read the playlist.
+    // The lift check and the beat-aligned transition below both read real playlist time.
     const realSlideEndMs = slideEndMs + (insertedOffsets.endMs[index] as number);
     const slide = slideFor(
       index,

@@ -50,11 +50,7 @@ function orderedById(
 /** The mood every new slideshow starts on (ADR-0050). */
 export const NEW_SLIDESHOW_MOOD: SlideshowMood = "calm";
 
-/**
- * Applies the automatic choices an import makes: a title from the capture range, without an
- * explicit `order` capture order, and the mood Calm,
- * over the default seconds that "Back to Custom" brings back (ADR-0050).
- */
+/** Title from the capture range, capture order and mood Calm over default seconds (ADR-0050). */
 export function buildStoredSlideshow(input: BuildStoredSlideshowInput): StoredSlideshow {
   const pictures =
     input.order === undefined

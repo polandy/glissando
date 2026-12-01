@@ -1,8 +1,4 @@
-/**
- * `totalMs` shared in proportion to `weights`, in whole ms; each share's fractional remainder,
- * summed, goes to the first slides so the shares add up to `totalMs` exactly. Used wherever a
- * length is re-shared by weight: the usual even split, and energy pacing's re-weighting.
- */
+/** Remainders go to the first slides so the shares add up to `totalMs` exactly. */
 export function shareByWeightMs(weights: readonly number[], totalMs: number): number[] {
   if (weights.length === 0) {
     return [];
@@ -19,13 +15,7 @@ export function shareByWeightMs(weights: readonly number[], totalMs: number): nu
   });
 }
 
-/**
- * `shareByWeightMs`, but no share may fall below `minMs`: a share that would is raised to
- * `minMs` and the rest of `totalMs` is shared again, by weight, among the shares still free to
- * move, repeated until none is below. `null` when `totalMs` cannot give every weight the minimum
- * at all (`weights.length * minMs > totalMs`), so the shares still add up to `totalMs` exactly
- * whenever this does return.
- */
+/** Re-shared until none is below `minMs`; `null` when the minimum cannot be met at all. */
 export function shareByWeightWithMinimumMs(
   weights: readonly number[],
   totalMs: number,

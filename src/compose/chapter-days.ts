@@ -1,12 +1,7 @@
 import type { Place } from "../places/nearest-place";
 import type { StoredPicture } from "../library/stored-slideshow";
 
-/**
- * A picture's calendar day within the show (Rule A, `TRIP_CHAPTERS.md`): the wall-clock date of
- * its `capturedAt` (stored with a fake "Z", read with UTC getters), day 1 being the show's
- * earliest one. A calendar day with no picture still counts, so a gap does not renumber the days
- * after it.
- */
+/** Wall-clock days: `capturedAt`'s fake "Z" read via UTC getters; empty days count (Rule A). */
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
@@ -57,11 +52,7 @@ export interface ShowDay {
   readonly mainPlace: Place | undefined;
 }
 
-/**
- * Every calendar day from 1 to the show's last, in order — a day with no picture still appears,
- * empty (Rule A: gaps count). `pictures` is read in the order given, which the main-place tie
- * break follows as "first appearing".
- */
+/** Empty days still appear (Rule A); input order breaks main-place ties as "first appearing". */
 export function showDays(pictures: readonly StoredPicture[]): readonly ShowDay[] {
   const numbered = dayNumbersOf(pictures);
   const lastDay = numbered.reduce((max, { day }) => Math.max(max, day), 0);

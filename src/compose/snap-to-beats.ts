@@ -5,23 +5,7 @@ export { snapToNextBeat } from "./snap-to-next-beat";
 /** Beats per phrase: a bar of four, so a change on a phrase start sits where the music turns. */
 const BEATS_PER_PHRASE = 4;
 
-/**
- * Moves slide boundaries onto the music's beats (ADR-0021): each one, automatic or an own
- * duration, to the nearest beat (preferring a phrase start, `nearestBeatMs`) that leaves this
- * slide and the next automatic one ahead at least `minSlideMs`. A chosen duration also keeps its
- * slide within its slack of that duration — half its length above the minimum — so it moves to
- * about its set length rather than exactly it. The difference absorbs into the next automatic
- * slide ahead, whose own boundary may then snap again in turn; a slide with a chosen duration in
- * between carries over unaffected, its own boundary decided separately on its own terms. With
- * `endOnBeat`, a slide with no automatic slide ahead to absorb into — the last automatic slide
- * when the pictures do not fill the music, or a chosen duration after it — still moves its own end
- * the same bounded way; otherwise it stays, and the sum of the durations does not change.
- *
- * `inserted` is how much of a title card or chapter plays around each slide unit (`InsertedTime`)
- * — absent with neither. The beats are already in that real playlist time, so every bound and
- * target below is shifted by it; `durationsMs` and the snapped result stay the slides' own,
- * nominal lengths throughout.
- */
+/** Own durations snap within their slack; the next automatic slide absorbs the rest (ADR-0021). */
 export function snapToBeats(
   durationsMs: readonly number[],
   /** Per slide: whether its duration is automatic, and so may change without a slack limit. */
@@ -80,11 +64,7 @@ function sum(durationsMs: readonly number[]): number {
   return durationsMs.reduce((total, durationMs) => total + durationMs, 0);
 }
 
-/**
- * The beat nearest `targetMs` from `earliestMs` to `latestMs`, the earlier one on a tie — but a
- * phrase start (every `BEATS_PER_PHRASE`th beat of the list) when the nearest one of those is at
- * most half a beat further from the target — a beat being the interval after the nearest beat.
- */
+/** Prefers a phrase start at most half a beat further than the nearest beat. */
 function nearestBeatMs(
   beatsMs: readonly number[],
   targetMs: number,

@@ -8,8 +8,7 @@ import { levelMs, syntheticLoudness } from "./testing/synthetic-loudness";
 import { NEUTRAL_ENERGY } from "./energy-curve";
 import { playlistEnergy } from "./playlist-energy";
 
-// Close enough together that the relative gate (10 LU) never excludes the quieter passage from
-// the excerpt's integrated loudness, so both passages still read on either side of neutral.
+// Close enough that the 10 LU relative gate keeps both passages either side of neutral.
 const QUIET_LUFS = -24;
 const LOUD_LUFS = -16;
 
@@ -90,8 +89,7 @@ describe("playlistEnergy", () => {
   it("reads neutral energy and no lifts for a song that is flat, with only a fraction of an LU of swing", () => {
     const a = song("a", 20_000);
     const playlist: Playlist = { songs: [a] };
-    // Under ENERGY_MIN_RANGE_LU (2): no audible dynamics, unlike the few-LU-swing case covered
-    // by songEnergyRange's own tests.
+    // Under ENERGY_MIN_RANGE_LU (2): no audible dynamics.
     const loudness = loudnessOf(["a", [...levelMs(-20.5, 10_000), ...levelMs(-19.8, 10_000)]]);
 
     const energy = playlistEnergy(playlist, loudness, NO_SONG_BEATS);
@@ -111,8 +109,7 @@ describe("playlistEnergy", () => {
 
     const energy = playlistEnergy(playlist, loudness, NO_SONG_BEATS);
 
-    // b starts at 16 000 (20 000 - 4 000 overlap); 16 500 sits in a's loud tail, but b's
-    // uniformly quiet excerpt reads neutral there, proving b is consulted, not a.
+    // b starts at 16 000; its quiet excerpt reads neutral where a is loud, so b is consulted.
     expect(energy.energyAt(16_500)).toBeCloseTo(NEUTRAL_ENERGY, 1);
   });
 

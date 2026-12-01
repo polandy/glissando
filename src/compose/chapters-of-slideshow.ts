@@ -4,10 +4,7 @@ import { dateOfDay, dayNumbersOf, showDays } from "./chapter-days";
 import { staysOf } from "./chapter-stays";
 import { dateOnlySubtitle, dayTitle, multiDaySubtitle, singleDaySubtitle } from "./chapter-text";
 
-/**
- * The listing a chapter strip and the composer both build from (Rule E/F, `TRIP_CHAPTERS.md`):
- * one source of truth, so what the editor shows always matches what plays.
- */
+/** One source for the chapter strip and the composer, so the editor matches what plays. */
 
 export type ChapterKind = "automatic" | "added";
 
@@ -31,11 +28,7 @@ interface AutomaticChapterText {
   readonly subtitle: string;
 }
 
-/**
- * The automatic chapters (Rule C): one before the first picture of each stay except the first,
- * none when the show spans under two calendar days, chapters are off, or the order is the
- * owner's own (ADR for `ownOrder`).
- */
+/** None under two calendar days, with chapters off, or with the owner's own order (Rule C). */
 function automaticChapterTexts(
   slideshow: StoredSlideshow,
   locale: string,
@@ -48,8 +41,7 @@ function automaticChapterTexts(
   }
   const stays = staysOf(slideshow.pictures);
   return stays.slice(1).map((stay) => {
-    // Every stay but the first is created only once a placed day set its reference, so this one
-    // always has a place (see chapter-stays.ts).
+    // Every stay but the first exists only once a placed day set its place (chapter-stays.ts).
     const place = stay.place as Place;
     const startedAt = dateOfDay(slideshow.pictures, stay.startDay);
     const subtitle =

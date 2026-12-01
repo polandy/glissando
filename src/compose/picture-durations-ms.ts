@@ -4,11 +4,7 @@ import type { StoredPicture } from "../library/stored-slideshow";
 import { slideDurationsMs } from "./slide-durations-ms";
 import { slideOfPicture, slideUnits, timedUnit } from "./slide-units";
 
-/**
- * The duration each picture's slide shows, one entry per picture, for UI that shows a picture's
- * own timing (picture editor, "add pictures" note): a picture composed into a pair shows the
- * pair's shared duration, since the two change together (ADR-0028).
- */
+/** A paired picture shows the pair's shared duration, since the two change together (ADR-0028). */
 export function pictureDurationsMs(
   pictures: readonly StoredPicture[],
   portraitPictures: PortraitPictures | undefined,

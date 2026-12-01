@@ -3,11 +3,7 @@ import { EVEN_PICTURE_CHANGES } from "../library/own-music";
 import type { StoredMusic } from "../library/stored-slideshow";
 import { musicExcerpt } from "./music-excerpt";
 
-/**
- * The beats the pictures change on, in ms of the music's excerpt: those strictly inside it.
- * Absent without a clear beat, or when the music's picture changes are even
- * (ADR-0021).
- */
+/** Absent without a clear beat or with even picture changes (ADR-0021). */
 export function excerptBeatsMs(
   music: StoredMusic,
   beats: MusicBeats,

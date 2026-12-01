@@ -7,8 +7,7 @@ import { levelMs, syntheticLoudness } from "./energy/testing/synthetic-loudness"
 import { NO_SONG_BEATS } from "./playlist";
 import { NO_SONG_LOUDNESS, type SongLoudness } from "./song-loudness";
 
-// Close enough together that the relative gate never excludes the quieter passage from the
-// excerpt's integrated loudness (docs/dev/app/slideshow-editing/ENERGY_PACING.md).
+// Close enough that the relative gate never drops the quiet passage from integrated loudness.
 const QUIET_LUFS = -24;
 const LOUD_LUFS = -16;
 
@@ -85,8 +84,7 @@ describe("composeSlideshow with energy pacing", () => {
   });
 
   it("stretches the slides over the quiet half and compresses the ones over the loud half", () => {
-    // Four slides so the first and last stay clear of the lift near the midpoint, cut later
-    // (see the "cuts a slide boundary" case below), and show the pacing alone.
+    // Four slides so the first and last stay clear of the lift near the midpoint.
     const a = song("a", 20_000);
     const stored = storedSlideshow({
       pictures: pictures(4),
@@ -145,8 +143,7 @@ describe("composeSlideshow with energy pacing", () => {
 
     const durationsMs = durationsOf(stored, loudness);
 
-    // The quiet-to-loud rise sits at 15 000 ms (docs/dev ENERGY_PACING.md "Lifts"); a boundary
-    // between two automatic slides lands there exactly.
+    // The quiet-to-loud rise sits at 15 000 ms (ENERGY_PACING.md "Lifts").
     expect(slideEndsMs(durationsMs)).toContain(15_000);
   });
 
@@ -167,8 +164,7 @@ describe("composeSlideshow with energy pacing", () => {
     const cutIndex = slideEndsMs(cutSlides.map((slide) => slide.durationMs)).indexOf(15_000);
     expect(cutSlides[cutIndex]?.transitionToNext).toBeUndefined();
 
-    // The same picture, now with its chosen transition, keeps it even though its end still falls
-    // exactly on the lift.
+    // Its chosen transition stays although its end still falls on the lift.
     const withOwn: StoredSlideshow = {
       ...base,
       pictures: base.pictures.map((p, index) =>

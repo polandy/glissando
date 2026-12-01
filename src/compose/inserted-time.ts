@@ -5,24 +5,13 @@ import { CHAPTER_SLIDE_MS, type ComposedChapter } from "./compose-chapters";
 import { openingLeadMs } from "./opening-lead";
 import { slideOfPicture, type SlideUnit } from "./slide-units";
 
-/**
- * Real time a title card or chapter card adds around a slide unit, before the beat snap: the
- * playlist's beats and the music's energy and lifts already include it (ADR-0021, ADR-0046), so
- * everything that measures a slide boundary against them must add it back in. `beforeMs[i]` is a
- * dedicated slide placed right before unit `i` starts; `ownMs[i]` widens unit `i`'s own displayed
- * duration (a card merged onto it). Both are 0 for a unit nothing is composed onto.
- */
+/** Beats and energy include it, so boundary checks must add it back (ADR-0021, ADR-0046). */
 export interface InsertedTime {
   readonly beforeMs: readonly number[];
   readonly ownMs: readonly number[];
 }
 
-/**
- * `insertedTimeFor` mirrors, ahead of `slideDurationsMs`, the same merge-or-insert choices
- * `composeCards` (the opening card) and `composeChapters` (each trip chapter) make afterwards —
- * see `openingLeadMs` and `TRIP_CHAPTERS.md` Rule F. A paired slide never carries a chapter card
- * itself (`mergeChapterOntoAnchor`), so a chapter anchored there always gets a dedicated slide.
- */
+/** Mirrors the later merge-or-insert of `composeCards` and `composeChapters`; pairs never carry. */
 export function insertedTimeFor(
   openingCard: StoredCard | undefined,
   chapters: readonly ComposedChapter[],
@@ -62,12 +51,7 @@ export function insertedTimeFor(
   return { beforeMs, ownMs };
 }
 
-/**
- * Each unit's real start and end offset from its nominal, cumulative-from-zero position:
- * `startMs[i]` from whatever plays directly before it, `endMs[i]` additionally from what widens
- * its own end. Static — independent of how the beat snap later divides the nominal durations
- * between units, so it is computed once and read throughout.
- */
+/** Independent of the beat snap's split, so computed once. */
 export function realOffsetsMs(
   inserted: InsertedTime | undefined,
   unitCount: number,

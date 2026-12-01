@@ -1,18 +1,7 @@
 import type { InsertedTime } from "../inserted-time";
 import { spansOf, type SlideSpan } from "./slide-spans";
 
-/**
- * The durations with each lift (ADR-0046, "Lifts") cut onto the nearest boundary between two
- * automatic slides, moving that boundary exactly onto the lift. A boundary touching an own
- * duration is never a candidate. A lift is skipped — left as it was — when moving its nearest
- * candidate boundary would take either of the two slides it falls between below `minSlideMs`;
- * there is no fallback to the next-nearest boundary. Lifts are applied in the given order, each
- * onto the boundaries left by the one before.
- *
- * `inserted` is how much of a title card or chapter plays around each slide unit (`InsertedTime`)
- * — absent with neither — so a lift, already in real playlist time, is matched and cut against
- * each slide's real span, not its nominal one.
- */
+/** Never an own boundary; a lift is skipped if a slide would drop below `minSlideMs` (ADR-0046). */
 export function cutAtLifts(
   durationsMs: readonly number[],
   automatic: readonly boolean[],
@@ -40,9 +29,7 @@ function cutAtLift(
     return [...durationsMs];
   }
   const { index, span, nextSpan } = boundary;
-  // The boundary's two nominal, chosen durations: the lift sits in real time, so a card or chapter
-  // widening either slide's own end (`ownMs`), or a dedicated slide played between the two
-  // (`beforeMs` of the next), is backed out before storing the nominal lengths.
+  // Card or chapter time is backed out so the stored lengths stay nominal.
   const ownAtIndexMs = inserted?.ownMs[index] ?? 0;
   const insertedAtNextMs = (inserted?.beforeMs[index + 1] ?? 0) + (inserted?.ownMs[index + 1] ?? 0);
   const firstMs = liftMs - span.startMs - ownAtIndexMs;

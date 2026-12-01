@@ -6,15 +6,7 @@ import { NO_SONG_BEATS, playlistMs, type SongBeats } from "./playlist";
 import { slideDurationsMs } from "./slide-durations-ms";
 import { slideUnits, timedUnit } from "./slide-units";
 
-/**
- * How long the slideshow plays in total, e.g. for a "12 pictures · 1:00" summary. With the
- * playlist's energy (`playlistEnergy`), the total still matches the usual durations' (ADR-0046,
- * "Pacing"), so passing it changes nothing here; absent: the usual durations stand. This is
- * display-only — it does not drive a video or HTML export's real duration, which composes with
- * the beats found by the time the export runs. `beats` defaults to none, so an estimate shown
- * before a beats pass has found any still paces a mood by its target seconds alone, same as
- * `composeSlideshow` would without a tempo either (`slideshowTargetSecondsPerPicture`).
- */
+/** Display only; energy pacing keeps the total (ADR-0046), and no beats paces by target seconds. */
 export function slideshowDurationMs(
   stored: StoredSlideshow,
   beats: SongBeats = NO_SONG_BEATS,

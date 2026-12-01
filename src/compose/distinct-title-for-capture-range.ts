@@ -28,11 +28,7 @@ function numbered(base: string, taken: ReadonlySet<string>): string {
   }
 }
 
-/**
- * The automatic title of a new slideshow that no existing one shares: the month title; else, if
- * a slideshow of the very same capture days has it, the month title numbered; else the day range
- * (numbered when taken too).
- */
+/** Month title; numbered when same-day shows have it; else the day range, numbered if taken. */
 export function distinctTitleForCaptureRange(
   capturedAt: readonly string[],
   locale: string,

@@ -6,16 +6,9 @@ import { MIN_KEN_BURNS_ZOOM, type Easing, type KenBurns } from "../player/slides
 /** Every motion, automatic or the user's own, runs at an even pace. */
 export const KEN_BURNS_EASING: Easing = "linear";
 
-/**
- * Largest zoom the automatic framing reaches for a subject or an unfocused picture;
- * `MIN_KEN_BURNS_ZOOM` is the smallest. Scenery has its own range, below.
- */
 const MAX_ZOOM = 1.2;
 
-/**
- * The end zoom never falls below this, so a picture is never still: a subject as large as the
- * picture still gets a slight push in or pull out, at the cost of cutting its edge a little.
- */
+/** Never still: a subject as large as the picture still gets a slight push, cutting its edge. */
 export const SMALLEST_ZOOM_TRAVEL = 1.05;
 
 /** Centre of an unbiased picture; also the resting point a pan swings around. */
@@ -24,10 +17,7 @@ const BASE_CENTER = 0.5;
 /** How far a pan swings the centre from `BASE_CENTER`, kept small for a "gentle" motion. */
 const PAN_OFFSET = 0.1;
 
-/**
- * Where a portrait picture's centre sits vertically: faces usually sit in the upper part of a
- * portrait photo, so the frame aims there instead of the geometric middle.
- */
+/** Faces usually sit in the upper part of a portrait photo. */
 const PORTRAIT_CENTER_Y = 0.4;
 
 /** Scenery's wide end: the gentlest zoom of its slow zoom-in-or-out while it pans (ADR-0037). */
@@ -42,16 +32,7 @@ const GROUP_MARGIN = 1.15;
 /** Today's unscaled Ken Burns motion: a mood's own strength takes its place (ADR-0045). */
 export const DEFAULT_KEN_BURNS_STRENGTH = 1;
 
-/**
- * A simple framing rule: zoom alternates in/out by slide index and pans gently sideways in a
- * direction that alternates too, swinging around the picture's focus. Without one it swings
- * around the middle, raised on a portrait picture toward where faces usually are. A focus box
- * wider or taller than the frame at the largest zoom lowers that zoom until the box fits
- * (ADR-0029); the frame is taken as 1/zoom of the picture on both axes, and the pan is small
- * enough to leave the box inside it. A measured `focus.sharpness` lowers every zoom to where the
-picture still looks sharp on screen (`maxZoomForSharpness`, ADR-0061). `strength` scales how far the motion travels, `MOOD.md`'s
- * Ken Burns strength bullet; `DEFAULT_KEN_BURNS_STRENGTH` reproduces today's motion exactly.
- */
+/** Alternating zoom and pan; a focus box or sharpness lowers the zoom (ADR-0029, ADR-0061). */
 export function autoKenBurns(
   index: number,
   picture: Size,
@@ -89,14 +70,7 @@ export function autoKenBurns(
   };
 }
 
-/**
- * A slow sweep from one edge of the picture to the other, the zoom moving between
- * `SCENERY_ZOOM_WIDE` and `SCENERY_ZOOM_TIGHT` along the way instead of holding steady
- * (ADR-0037): zooming in while panning right, zooming out while panning left. Each end of the
- * pan sits exactly at the edge its own end of the zoom allows (`sceneryEdge`), which keeps the
- * frame inside the picture for every point of the sweep, not only its ends — the pan moves in a
- * straight line between two points that already account for how far the zoom has moved.
- */
+/** Each pan end sits at its zoom's edge (`sceneryEdge`), so every point stays inside (ADR-0037). */
 function sceneryKenBurns(pansRight: boolean, strength: number, sharpZoom: number): KenBurns {
   const wide = Math.min(scaledZoom(SCENERY_ZOOM_WIDE, strength), sharpZoom);
   const tight = Math.min(scaledZoom(SCENERY_ZOOM_TIGHT, strength), sharpZoom);
@@ -146,10 +120,7 @@ function clampToPicture(coordinate: number): number {
   return Math.min(1, Math.max(0, coordinate));
 }
 
-/**
- * The largest zoom at which a picture of this sharpness, measured on screen at zoom 1, stays above
- * `SOFT_ON_SCREEN_SHARPNESS`; never below `SMALLEST_ZOOM_TRAVEL`.
- */
+/** Stays above `SOFT_ON_SCREEN_SHARPNESS`; never below `SMALLEST_ZOOM_TRAVEL`. */
 export function maxZoomForSharpness(score: number): number {
   if (!Number.isFinite(score)) {
     throw new RangeError(`sharpness must be a finite number, got ${score}`);

@@ -23,11 +23,7 @@ import {
 } from "./card-slide";
 import { composeClosing } from "./compose-closing-card";
 
-/**
- * Inserts the slideshow's title and closing cards into its composed slides (ADR-0032,
- * `TITLE_CARD_COMPOSITION.md`). Runs once `slides` already has every picture slide composed, so
- * it only adds slides or extends the first and last one; nothing else about them changes.
- */
+/** Runs after every picture slide is composed; only adds slides or extends the first or last. */
 
 export { CARD_ALONE_MS, CARD_END_FADE_MS, CARD_HOLD_MS, CARD_SLIDE_MS } from "./card-slide";
 export type { ComposedCards, PictureSource } from "./card-slide";
@@ -107,8 +103,7 @@ function composeOpening(
   const leadMs = revealAtMs + CARD_REVEAL_MS;
   if (mergeable) {
     const first = slides[0] as PictureSlide;
-    // A video slide keeps its own length (VIDEO_SLIDES.md § Composition): the card merges onto
-    // it only if the reveal still finishes before the slide hands over to the next one.
+    // A video slide keeps its length: the card merges only if the reveal ends before the handover.
     if (first.video === undefined || revealFitsBeforeTransitionOut(first, revealAtMs)) {
       const merged: PictureSlide = {
         ...first,

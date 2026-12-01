@@ -13,12 +13,7 @@ import { playlistBeatsMs } from "./playlist";
 import { slideUnits } from "./slide-units";
 import { NO_SONG_LOUDNESS } from "./song-loudness";
 
-/**
- * A title card or a trip chapter adds real playlist time ahead of or inside the first slides
- * (ADR-0032, `TRIP_CHAPTERS.md` Rule F). These tests prove that every picture-to-picture boundary
- * still lands on a beat of `playlistBeatsMs`, measured in that real, composed time — the bug this
- * fix addresses let the inserted time shift every boundary after it off the beat.
- */
+/** Inserted card or chapter time must not shift later picture boundaries off the beat. */
 
 function picture(id: string, overrides: Partial<StoredPicture> = {}): StoredPicture {
   return {
@@ -101,13 +96,7 @@ function composed(stored: StoredSlideshow) {
   );
 }
 
-/**
- * Every slide-unit-to-slide-unit boundary's real end in playlist ms, i.e. a genuine picture
- * change — not the boundary right after a title card's own dedicated (prepended) slide, nor the
- * show's end. With neither a prepended card nor an inserted chapter slide, the composed slides'
- * last `unitCount` entries are exactly the slide units, in order; a card merged onto one widens it
- * in place rather than adding a slide, so this still holds.
- */
+/** The last `unitCount` composed slides are the units, a merged card widening one in place. */
 function pictureBoundariesMs(stored: StoredSlideshow): number[] {
   const slides = composed(stored).slides;
   const unitCount = slideUnits(stored.pictures, stored.portraitPictures).length;
@@ -144,8 +133,7 @@ describe("composeSlideshow keeps picture boundaries on the beat around a title c
   });
 
   it("with a motion picture title card played standalone, the first slide paired", () => {
-    // Two adjacent portrait pictures pair into one slide unit (ADR-0028), so the card cannot merge
-    // onto slide unit 0 (slideOfPicture(units, 0) holds two pictures) and plays alone instead.
+    // Two portrait pictures pair into unit 0, so the card cannot merge and plays alone.
     const stored = storedSlideshow({
       pictures: [
         picture("p0", { width: 300, height: 400 }),

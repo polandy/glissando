@@ -6,11 +6,6 @@ import {
 } from "../library/own-music";
 import type { StoredMusic } from "../library/stored-slideshow";
 
-/**
- * Where the music plays and how it fades, resolved from the stored music and the slideshow's
- * length: the player only receives these numbers. See ADR-0009.
- */
-
 /** An automatic fade-in is the short one, wherever the excerpt starts mid-track. */
 export const AUTOMATIC_MUSIC_FADE_IN_MS = MUSIC_FADE_SHORT_MS;
 
@@ -55,10 +50,7 @@ export function automaticFadeOutMs(music: StoredMusic, slideshowMs: number): num
     : MUSIC_FADE_OFF_MS;
 }
 
-/**
- * The excerpt with its own or automatic fades, ending where it stops being heard. Fades that
- * together outlast what is heard are scaled down in proportion.
- */
+/** Fades that together outlast what is heard are scaled down in proportion. */
 export function resolveMusicTiming(music: StoredMusic, slideshowMs: number): MusicTiming {
   const { startMs } = musicExcerpt(music);
   const endMs = audibleEndMs(music, slideshowMs);
