@@ -2,12 +2,6 @@ import { itemCount } from "./card-items";
 import { ease } from "./easing";
 import type { Card, CardEntrance, Easing } from "./slideshow";
 
-/**
- * How a title card moves over time (ADR-0032, `docs/dev/player/TITLE_CARDS.md` § Timing,
- * § Entrances). Pure: the renderers and the editor's preview all read the same numbers through
- * this module.
- */
-
 /** How long `rise` (the default entrance) takes to fade and drift in, from `enterAtMs`. */
 export const CARD_ENTER_MS = 800;
 /** How long the veil takes to settle to its full amount. */
@@ -143,11 +137,7 @@ interface Presence {
   readonly driftEm: number;
 }
 
-/**
- * The presence (§ Timing) and drift over `windows` with `card`'s entrance easing and drift — the
- * one formula behind the whole card's timing and each item's own. Reduced motion eases linearly
- * and drops the drift.
- */
+/** Reduced motion eases linearly and drops the drift. */
 function presenceAt(
   card: Pick<Card, "entrance">,
   windows: PresenceWindows,
@@ -171,12 +161,7 @@ function presenceAt(
   return { presence: enterProgress * (1 - revealProgress), revealProgress, driftEm };
 }
 
-/**
- * The enter phase's whole length for `card`'s entrance: the last item's stagger offset plus its
- * own enter duration, which is why `rise`/`focus`/`slow-fade` (one item) are just their own
- * duration. Never longer than `CARD_ENTER_MAX_MS`. Needs only `card`'s text and entrance, so the
- * parser can validate `revealAtMs` against it without a layout.
- */
+/** Needs only text and entrance, so the parser can validate `revealAtMs` without a layout. */
 export function cardEnterMs(card: Pick<Card, "title" | "subtitle" | "entrance">): number {
   const spec = ENTRANCE_SPECS[card.entrance];
   const n = itemCount(card);
@@ -184,12 +169,7 @@ export function cardEnterMs(card: Pick<Card, "title" | "subtitle" | "entrance">)
   return Math.min(length, CARD_ENTER_MAX_MS);
 }
 
-/**
- * The card's text opacity, drift and veil amount at slide time `slideTimeMs`: the "presence"
- * (`docs/dev/player/TITLE_CARDS.md` § Timing) over the entrance's whole enter phase and the
- * fixed `CARD_REVEAL_MS` reveal phase, for the caption's opacity and the veil. `revealAtMs` and
- * `veil` are absent on a card that only enters and holds, as on most title and closing slides.
- */
+/** `revealAtMs` and `veil` are absent on a card that only enters and holds. */
 export function cardTimingAt(card: Card, slideTimeMs: number, reducedMotion: boolean): CardTiming {
   const enterMs = reducedMotion ? CARD_REDUCED_FADE_MS : cardEnterMs(card);
   const revealMs = reducedMotion ? CARD_REDUCED_FADE_MS : CARD_REVEAL_MS;
@@ -204,12 +184,7 @@ export function cardTimingAt(card: Card, slideTimeMs: number, reducedMotion: boo
   return { textOpacity: presence, driftEm, veilAmount, captionOpacity: 1 - presence };
 }
 
-/**
- * Item `index` of `itemCount`'s own visual at `slideTimeMs` (§ Entrances): its own staggered
- * enter window, and the reveal's reversed order, each with the entrance's own drift (none for
- * `words`/`letters`/`slow-fade` reveal) and, for `focus`, the cross-fade and scale. Under
- * reduced motion every entrance is a plain `CARD_REDUCED_FADE_MS` fade, no stagger.
- */
+/** Under reduced motion every entrance is a plain fade, no stagger. */
 export function cardItemTimingAt(
   card: Pick<Card, "entrance" | "enterAtMs" | "revealAtMs">,
   itemIndex: number,
@@ -259,8 +234,7 @@ function veilAmountAt(
     return 0;
   }
   const enterAtMs = card.enterAtMs ?? 0;
-  // A card from the slide's start shows its picture veiled from the first frame; one that starts
-  // later veils in with its text.
+  // A card from the slide's start veils its picture from the first frame.
   if (enterAtMs === 0) {
     return card.veil.amount * (1 - revealProgress);
   }
@@ -279,8 +253,7 @@ export function endFadeAmount(
   return ease("ease-in-out", windowProgress(showTimeMs, startMs, endFadeMs));
 }
 
-/** Whether `entrance` cross-fades from a blurred copy of the card (only `focus`, and only in
- * motion), so the renderer builds that costly copy for it alone. */
+/** Only `focus` in motion needs the costly blurred copy. */
 export function drawsBlurredCopy(entrance: CardEntrance, reducedMotion: boolean): boolean {
   return entrance === "focus" && !reducedMotion;
 }

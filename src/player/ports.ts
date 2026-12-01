@@ -2,12 +2,7 @@ import type { Card, TransitionEffect } from "./slideshow";
 import type { KenBurnsAt, Size } from "./ken-burns";
 import type { SlideshowLook } from "./looks/slideshow-look";
 
-/**
- * A card's look at the moment drawn (ADR-0032): the card itself plus `cardTimingAt`'s numbers,
- * so the renderers never recompute the timing. `slideTimeMs` and `reducedMotion` are carried
- * through so a renderer can derive each item's own visual (`cardItemTimingAt`) itself, never the
- * wall clock.
- */
+/** Carries the timing so renderers never recompute it or read the wall clock (ADR-0032). */
 export interface CardVisual {
   readonly card: Card;
   readonly textOpacity: number;
@@ -17,19 +12,10 @@ export interface CardVisual {
   readonly reducedMotion: boolean;
 }
 
-/**
- * The current frame of a video slide's clip, drawn in place of the slide's poster picture:
- * WebGL uploads it, the DOM fallback shows it when it is an `HTMLVideoElement` (ADR-0035).
- */
+/** WebGL uploads it; the DOM fallback shows it when it is an `HTMLVideoElement` (ADR-0035). */
 export type LiveFrame = TexImageSource;
 
-/**
- * A slide's picture with its Ken Burns motion at the moment drawn, its caption if it has one,
- * its partner if it is composed as a pair, `fit` (ADR-0028), and its card if it has one
- * (ADR-0032). `captionOpacity` is the caption's extra fade while a card shares the slide; absent
- * is opaque. `live` is a video slide's clip frame once one is ready, absent before: the poster
- * (`picture`) is drawn then, and always sets the layout and the blurred fill.
- */
+/** The poster still sets the layout and blurred fill while `live` draws over it. */
 export interface PictureSlideLayer<Picture> {
   readonly kind: "picture";
   readonly picture: Picture;
@@ -53,10 +39,7 @@ export interface GroundSlideLayer {
 
 export type SlideLayer<Picture> = PictureSlideLayer<Picture> | GroundSlideLayer;
 
-/**
- * What to prepare ahead of a slide coming on screen: its picture and caption, or a ground
- * slide's card texture alone. A pair prepares each picture on its own call.
- */
+/** A pair prepares each picture on its own call. */
 export type PreparedSlide<Picture> =
   | { readonly picture: Picture; readonly caption?: string; readonly card?: Card }
   | { readonly ground: string; readonly card: Card };
@@ -85,10 +68,7 @@ export type RenderFrame<Picture> =
 /** Draws frames into its viewport; WebGL2 or the DOM fallback. */
 export interface SlideRenderer<Picture extends Size> {
   render(frame: RenderFrame<Picture>): void;
-  /**
-   * Does a bounded part of the work to draw this slide later, e.g. one slice of a texture upload,
-   * so no single frame pays for all of it; drawing it unprepared finishes the rest at once.
-   */
+  /** Bounded work, e.g. one texture slice, so no single frame pays for all of it. */
   prepare(slide: PreparedSlide<Picture>): void;
   /** Lifts every caption by `cssPixels` from the bottom, e.g. above the player's controls. */
   setCaptionInset(cssPixels: number): void;
@@ -119,10 +99,7 @@ export interface MusicPlayback {
   play(atSeconds: number): Promise<void>;
   /** From 0 (silent) to 1 (as recorded). */
   setVolume(volume: number): void;
-  /**
-   * Where the music is in its file while it really plays; null while it is paused, seeking, or
-   * has too little data buffered to play on (starting up or stalled).
-   */
+  /** Null while paused, seeking or stalled. */
   playingSeconds(): number | null;
   /** Moves the music to `atSeconds` without restarting it. */
   seek(atSeconds: number): void;
@@ -138,10 +115,7 @@ export class MusicPlaybackError extends Error {
   }
 }
 
-/**
- * One clip of a video slide, played by the browser (ADR-0035). The slide clock leads: the player
- * tells it where the clip should be and it follows; times are ms of the clip.
- */
+/** The slide clock leads and the clip follows; times are ms of the clip (ADR-0035). */
 export interface VideoPlayback {
   /** Moves to `clipMs` and holds there; `frame` is null until a frame at that time is ready. */
   seek(clipMs: number): void;
@@ -171,10 +145,7 @@ export class VideoPlaybackError extends Error {
   }
 }
 
-/**
- * For the video export: a clip's frames decoded exactly, one per request, in place of a
- * `VideoPlayback` that follows real time.
- */
+/** For the video export: exact frames instead of following real time. */
 export interface VideoFrameSource {
   /** The clip's frame at `clipMs`; valid until the next call or `dispose`. */
   frameAt(clipMs: number): Promise<LiveFrame>;
@@ -188,10 +159,7 @@ export interface PlayerDependencies<Picture extends Size> {
   readonly frames: FrameScheduler;
   /** Opens one playback per track of the slideshow's music. */
   readonly openMusic?: (src: string) => MusicPlayback;
-  /**
-   * Opens one playback per video slide on screen or about to be; `volume` is the clip's own,
-   * `endMs` its file-time clamp, for the sound decoded up to it (`ClipSoundTrack`).
-   */
+  /** `endMs` clamps the decoded sound to the clip's file time. */
   readonly openVideo?: (src: string, volume: number, endMs: number) => VideoPlayback;
   /** `renderAt` takes a video slide's frames from here, never from `openVideo`. */
   readonly openVideoFrames?: (src: string) => VideoFrameSource;

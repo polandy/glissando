@@ -9,29 +9,17 @@ const PICTURE = { width: 600, height: 800 };
 const STRIPES = 8;
 /** The backdrop's left band, left of the front picture (which starts 555 pixels in), in one row. */
 const ROW_PIXELS = 540;
-/** Compares the slope over this many pixels with the next ones: kinks of an upscaled coarse
- * image show as jumps in it, a soft blur changes it gradually. */
+/** Upscaled coarse images show kinks as slope jumps; a soft blur changes it gradually. */
 const SLOPE_STRIDE = 4;
-/**
- * The soft blur changes its slope by at most 2 between strides, 8-bit rounding included; the
- * same backdrop read from one coarse mip level (texels 16 picture pixels wide) jumps by 7 at its
- * texel edges.
- */
+/** A soft blur changes by at most 2; one coarse mip level jumps by 7 at texel edges. */
 const MAX_SLOPE_CHANGE = 3;
 /** A blurred stripe pattern still varies across the row: the blur is not a flat colour. */
 const MIN_RANGE = 10;
-/**
- * A small bright dot left of the front picture, on the row `backdropRow` reads, far enough from
- * the picture's edge that its glow does not reach it.
- */
+/** Far enough from the picture's edge that its glow does not reach it. */
 const DOT = { x: 90, y: PICTURE.height / 2, size: 24 };
 /** The dot still lights its surroundings visibly once blurred and darkened. */
 const MIN_DOT_PEAK = 4;
-/**
- * A round glow is as bright at the same distance either side of its centre, 8-bit rounding
- * aside (1 measured); a disc of blur taps puts ghost copies of the dot off to one side, which
- * show there as a difference of 6 and a second rise.
- */
+/** A round glow measures 1 of asymmetry; a disc of blur taps ghosts the dot and measures 6. */
 const MAX_ASYMMETRY = 2;
 
 let box: HTMLElement;

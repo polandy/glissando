@@ -30,11 +30,7 @@ interface PendingDecode {
   reject(error: Error): void;
 }
 
-/**
- * Decodes in one worker, started on the first picture. Once the worker could not be started, has
- * crashed or sent a reply that cannot be read, or was disposed, it is terminated and every decode
- * rejects with `PictureDecodeError`.
- */
+/** Once the worker fails to start, crashes or is disposed, every decode rejects. */
 export class WorkerPictureDecoder implements PictureDecoder {
   readonly #startWorker: () => PictureDecodeWorker;
   readonly #pending = new Map<number, PendingDecode>();

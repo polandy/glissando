@@ -23,8 +23,6 @@ export function bindCaption(
   gl.uniform1f(opacityUniform, opacity);
 }
 
-/** A picture layer's caption, keyed by its own picture, opaque unless shared with a card; a
- * ground layer has none (ports.ts). */
 function captionTarget(layer: SlideLayer<PixelPicture>): {
   readonly owner: object;
   readonly caption: string | undefined;

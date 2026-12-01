@@ -6,13 +6,6 @@ import type { Size } from "../ken-burns";
 import type { CardVisual } from "../ports";
 import type { CardInk } from "../slideshow";
 
-/**
- * A `words`/`letters` entrance's items as absolutely positioned spans, one per
- * `cardItemSlices` slice (ADR-0032, `docs/dev/player/TITLE_CARDS.md` § Entrances): each carries
- * its own opacity and drift from `cardItemTimingAt`, never the whole card's. Split out of
- * `dom-card.ts` to stay under the line limit.
- */
-
 const ITEM_ATTRIBUTE = "data-card-item";
 
 export function placeItemText(

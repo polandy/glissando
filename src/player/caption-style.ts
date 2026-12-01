@@ -16,11 +16,7 @@ export type CaptionDeclarations = Readonly<Record<string, string>>;
 
 const PERCENT = 100;
 
-/**
- * The caption as two elements, a band holding the text, styled from the numbers the drawn
- * caption uses: for the DOM fallback and the picture editor's preview. `viewport` and
- * `insetCssPixels` are in CSS pixels.
- */
+/** For the DOM fallback and the editor preview, from the drawn caption's numbers. */
 export function captionStyles(
   viewport: Size,
   insetCssPixels: number,

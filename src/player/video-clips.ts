@@ -17,11 +17,7 @@ interface OpenClip {
   placedAtMs: number | null;
 }
 
-/**
- * The playbacks of a slideshow's video slides: opened lazily when a clip is near, driven from
- * the slide clock each frame (the clock leads, the clip follows) and released once its slide is
- * over (ADR-0035, `docs/dev/player/VIDEO_SLIDES.md`).
- */
+/** Opened lazily near their slide, driven by the slide clock, released after (ADR-0035). */
 export class VideoClips {
   readonly #plan: (timeMs: number) => readonly ClipTarget[];
   readonly #openVideo: (src: string, volume: number, endMs: number) => VideoPlayback;
@@ -59,10 +55,7 @@ export class VideoClips {
     }
   }
 
-  /**
-   * Puts the clips at `timeMs` and resolves once those on screen there can play on without
-   * stalling, so a show never starts its clock ahead of a clip that is still loading.
-   */
+  /** Resolves once on-screen clips can play, so the clock never runs ahead of a loading clip. */
   whenReady(timeMs: number): Promise<void> {
     if (this.isReady(timeMs)) {
       return Promise.resolve();
@@ -121,10 +114,7 @@ export class VideoClips {
     this.#readyChecks.clear();
   }
 
-  /**
-   * A refused clip is closed, reported once, however many paths notice it, and never reopened:
-   * its slide shows the poster. A late signal from a clip already closed is ignored.
-   */
+  /** Closed and reported once, never reopened; its slide shows the poster. */
   #fail(index: number, clip: OpenClip, error: Error): void {
     if (this.#open.get(index) !== clip) {
       return;

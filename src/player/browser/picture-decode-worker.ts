@@ -1,6 +1,4 @@
-// The worker side of `WorkerPictureDecoder`: decodes each picture into its RGBA bytes and hands
-// them over, so the main thread never waits for a decode (ADR-0014). Typed with the DOM lib, whose
-// `self` covers what a dedicated worker uses here.
+// Decodes pictures off the main thread for `WorkerPictureDecoder` (ADR-0014).
 import { pixelsOf } from "./bitmap-pixels";
 import type { DecodeReply, DecodeRequest } from "./worker-picture-decoder";
 

@@ -41,11 +41,7 @@ function curveValue([v0, v1, v2, v3, v4]: CurveKnots, c: number): number {
   }
 }
 
-/**
- * `rgb` graded by `look` (ADR-0044, `docs/dev/player/LOOKS.md`): the matrix step then the tone
- * curve, per channel. The identity for "none". The reference the shader and the DOM fallback's
- * SVG filter are tested against.
- */
+/** The JS reference the shader and the SVG filter are tested against (ADR-0044). */
 export function gradeColour(look: SlideshowLook, rgb: Rgb): Rgb {
   if (look === DEFAULT_SLIDESHOW_LOOK) {
     return rgb;

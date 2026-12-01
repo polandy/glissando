@@ -25,12 +25,7 @@ export interface RenderFrameContext {
   readonly reducedMotion: boolean;
 }
 
-/**
- * What the renderer draws for `frame`; `picturesAt` holds the loaded pictures of the slide on
- * it, its own picture first and its partner's second if it is paired (ADR-0028). A card's
- * timing (ADR-0032) is computed here, once, from `cardTimingAt`, so no renderer repeats it.
- * `liveFrameAt` gives a video slide's clip frame once one is ready (ADR-0035).
- */
+/** Card timing is computed here once so no renderer repeats it (ADR-0032). */
 export function renderFrame<Picture>(
   frame: TimelineFrame,
   slideshow: Slideshow,

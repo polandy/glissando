@@ -1,12 +1,4 @@
-/**
- * A slide's caption: one line of text shown with the picture. The same rules hold in the
- * library, the `.glissando` file and the slideshow JSON.
- */
-
-/**
- * Counted in graphemes (user-perceived characters), so an emoji, a flag or a letter with a
- * combining mark is one character as the user sees it.
- */
+/** Counted in graphemes, as the user sees characters. */
 export const MAX_CAPTION_LENGTH = 80;
 
 /** What a stored or parsed caption must be; error messages name it as the fix. */
@@ -32,10 +24,7 @@ export function withinCaptionLimit(text: string): string {
   return all.length <= MAX_CAPTION_LENGTH ? text : all.slice(0, MAX_CAPTION_LENGTH).join("");
 }
 
-/**
- * The caption as stored: whitespace runs (newlines and tabs too) become one space, the ends are
- * trimmed and at most `MAX_CAPTION_LENGTH` characters stay. Nothing left means no caption.
- */
+/** Collapses whitespace, trims and truncates; empty means no caption. */
 export function normalizeCaption(typed: string): string | undefined {
   const collapsed = typed.replace(WHITESPACE_RUN, " ").trim();
   const normal = withinCaptionLimit(collapsed).trimEnd();

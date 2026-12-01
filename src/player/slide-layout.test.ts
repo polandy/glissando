@@ -75,12 +75,9 @@ describe("slideLayout: single picture", () => {
   });
 
   it("covers right up to hiding a third, then switches to the blurred fill just past it", () => {
-    // A picture's aspect ratio relative to the screen's that hides exactly a third of it,
-    // nudged a fraction either way so float rounding at the exact boundary cannot flip the case.
+    // Nudged either way so float rounding at the exact boundary cannot flip the case.
     const screenAspect = LANDSCAPE_SCREEN.width / LANDSCAPE_SCREEN.height;
     const boundaryPictureAspect = (2 / 3) * screenAspect;
-    // A wider picture hides less of itself covering the screen, so cover is just past the
-    // boundary going up, and the blurred fill just before it going down.
     const justInside = { width: boundaryPictureAspect * 1.001, height: 1 };
     const justOutside = { width: boundaryPictureAspect * 0.999, height: 1 };
 
@@ -149,8 +146,7 @@ describe("slideLayout: pair", () => {
       throw new Error("expected a side-by-side pair");
     }
 
-    // Each half is narrower than the full screen, so a 4:3 picture is cropped at the sides more
-    // than it would be covering the whole 16:9 screen by itself.
+    // Each half is narrower than the screen, so a 4:3 picture loses more at the sides.
     expect(layout.firstCrop.width).toBeLessThan(1);
     expect(layout.firstCrop.height).toBe(1);
   });

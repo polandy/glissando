@@ -6,8 +6,7 @@ export interface CountingGl {
   reset(): void;
 }
 
-/** `gl` as it is; each method call also bumps its counter. Methods run bound to `gl`: WebGL's
- * methods and getters refuse any other `this`. */
+/** Methods run bound to `gl`: WebGL refuses any other `this`. */
 export function countingGl(gl: WebGL2RenderingContext): CountingGl {
   let counts: Record<string, number> = {};
   const gl2 = new Proxy(gl, {

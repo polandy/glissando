@@ -12,10 +12,7 @@ export interface GlCall<M extends GlMethod> {
   readonly result: ReturnType<WebGL2RenderingContext[M]>;
 }
 
-/**
- * `gl` as it is, but every call of `method` is also pushed to `calls`. Everything else goes to
- * `gl` itself, bound to it: WebGL's methods and getters refuse any other `this`.
- */
+/** Methods run bound to `gl`: WebGL refuses any other `this`. */
 export function recordingGl<M extends GlMethod>(
   gl: WebGL2RenderingContext,
   method: M,

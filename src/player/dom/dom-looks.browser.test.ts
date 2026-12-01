@@ -25,11 +25,7 @@ function filterElementFor(look: SlideshowLook): Element | null {
   return box.querySelector(`filter[id^="${FILTER_ID_PREFIX}-${look}-"]`);
 }
 
-/**
- * Whether `filter` carries `look`'s own `<filter>` reference. A browser's `style.filter` getter
- * may re-quote the id inside `url(...)` (WebKit always does, Chromium and Firefox too once set
- * through `Object.assign`), so this checks the id's presence rather than the whole string.
- */
+/** Checks the id only: browsers may re-quote it inside `url(...)`. */
 function hasLookFilter(filter: string, look: SlideshowLook): boolean {
   const id = filterElementFor(look)?.id;
   return id !== undefined && filter.includes(`#${id}`);

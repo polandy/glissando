@@ -2,11 +2,7 @@ import type { CardTextSpec } from "./card-style-table";
 import type { Size } from "./ken-burns";
 import type { MeasureLine } from "./card-style";
 
-/**
- * A `MeasureLine` for `cardStyles`, backed by a Canvas 2D context (the I/O edge `card-style.ts`
- * stays pure of): the DOM renderer's and the app's editor preview's own text, not drawn on the
- * canvas itself.
- */
+/** Backed by a Canvas 2D context, for the DOM renderer and the editor preview. */
 export function canvasCardMeasure(spec: CardTextSpec, stage: Size): MeasureLine {
   const context = measuringContext();
   return (text, scale) => {

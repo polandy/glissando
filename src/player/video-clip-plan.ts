@@ -4,10 +4,7 @@ import { slideSpans, type SlideSpan } from "./timeline";
 /** How long before its transition starts a clip is opened and put in place, silent and paused. */
 export const VIDEO_PRELOAD_MS = 2000;
 
-/**
- * `waiting`: opened ahead and held at its lead-in position; `holding`: on screen but still held
- * there, fading in on its first frame; `playing`: on screen, following the clock.
- */
+/** `holding`: on screen but held at its lead-in, fading in on its first frame. */
 export type ClipPhase = "waiting" | "holding" | "playing";
 
 /** Where one video slide's clip should be at a show time. */
@@ -28,10 +25,7 @@ interface PlacedClip {
   readonly isLast: boolean;
 }
 
-/**
- * The video slides of `slides`, placed as the timeline draws them, answering which clips matter
- * at a show time.
- */
+/** Which clips matter at a show time, placed as the timeline draws them. */
 export function createClipPlan(
   slides: readonly Slide[],
 ): (timeMs: number) => readonly ClipTarget[] {
@@ -55,8 +49,7 @@ function targetOf(clip: PlacedClip, timeMs: number): readonly ClipTarget[] {
   }
   const { video, index } = clip;
   const fileMs = video.startMs + slideTimeMs;
-  // A file with less footage before the excerpt than the lead-in waits on its first frame while
-  // the slide fades in, so it still reaches `endMs` exactly when its slide ends.
+  // With too little footage before the excerpt, it holds its first frame so it still ends on time.
   const phase: ClipPhase = timeMs < visibleFromMs ? "waiting" : fileMs < 0 ? "holding" : "playing";
   return [
     {

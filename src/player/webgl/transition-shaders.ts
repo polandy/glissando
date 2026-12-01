@@ -12,16 +12,7 @@ void main() {
   gl_Position = vec4(position, 0.0, 1.0);
 }`;
 
-/**
- * Shared by every effect. Screen coordinates `p` run 0..1 from the bottom left; crops are in
- * picture coordinates from the top left, which is also the texture's row order. Each slide's
- * caption band (premultiplied) lies over its picture in screen space, unmoved by the Ken Burns
- * crop, so every effect carries it with the slide (ADR-0007).
- *
- * A layer's layout (cover, whole picture over a blurred fill, or a pair) is one of
- * `LAYOUT_COVER`/`LAYOUT_BLURRED_FILL`/`LAYOUT_PAIR`; a stacked pair reuses `LAYOUT_PAIR`, since
- * `rect`/`rect2` already place the halves where they belong (`layer-uniforms.ts`, ADR-0028).
- */
+/** `p` runs 0..1 from the bottom left; crops from the top left, the texture's row order. */
 const FRAGMENT_PRELUDE = `#version 300 es
 precision highp float;
 in vec2 uv;

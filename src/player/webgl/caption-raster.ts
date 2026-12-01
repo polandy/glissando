@@ -10,10 +10,7 @@ import {
 
 const BLACK_RGB = "0, 0, 0";
 
-/**
- * Draws a caption's band, its gradient and its text, into `canvas`, sized to the band: as wide as
- * the viewport and `captionMetrics(…).bandHeight` tall, in the viewport's pixels.
- */
+/** The band is viewport-wide and `bandHeight` tall, in viewport pixels. */
 export function rasterizeCaption(
   canvas: HTMLCanvasElement,
   text: string,

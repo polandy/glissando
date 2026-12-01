@@ -1,10 +1,6 @@
 import type { Slide, TransitionEffect } from "./slideshow";
 
-/**
- * A slide on screen: how far its Ken Burns has run (linear, 0..1, over the span it is visible,
- * including an incoming transition's lead-in) and its own elapsed time (0..`durationMs`, from
- * its own start, for a card's timing, ADR-0032).
- */
+/** `progress` spans the visible time including the lead-in; `elapsedMs` feeds card timing. */
 export interface SlideAtTime {
   readonly index: number;
   readonly kenBurnsProgress: number;
@@ -43,10 +39,7 @@ export interface SlideSpan {
   readonly transitionFromMs: number;
 }
 
-/**
- * Lays slides end to end. A transition runs during the last part of the outgoing slide, and
- * the incoming slide is visible from its start, so the total is the sum of slide durations.
- */
+/** Transitions overlap the outgoing slide's end, so the total is the sum of durations. */
 export function slideSpans(slides: readonly Slide[]): readonly SlideSpan[] {
   const spans: SlideSpan[] = [];
   let startMs = 0;
@@ -66,10 +59,7 @@ export function slideSpans(slides: readonly Slide[]): readonly SlideSpan[] {
   return spans;
 }
 
-/**
- * Plays `slides` laid out by `slideSpans`; the incoming slide's Ken Burns starts with its
- * transition.
- */
+/** The incoming slide's Ken Burns starts with its transition. */
 export function createTimeline(slides: readonly Slide[]): Timeline {
   const spans = slideSpans(slides);
   const durationMs = spans.at(-1)?.endMs ?? 0;

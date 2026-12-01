@@ -21,11 +21,7 @@ export interface PictureSource {
   readonly urls: ObjectUrlPort;
 }
 
-/**
- * Loads and decodes pictures off the main thread before they are needed on screen. With a
- * `PictureSource`, each picture's bytes are read only when it is loaded and its object URL lives
- * until it is released, so a long slideshow holds just the buffered pictures.
- */
+/** Reads each picture's bytes only on load, so a long slideshow holds just the buffered ones. */
 export class ImageElementLoader implements PictureLoader<BrowserPicture> {
   readonly #source: PictureSource | null;
   readonly #objectUrls = new WeakMap<HTMLImageElement, string>();

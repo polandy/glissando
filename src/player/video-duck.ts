@@ -13,10 +13,7 @@ export interface VideoSoundSpan {
   readonly endMs: number;
 }
 
-/**
- * The spans, in show time and order, in which a clip with sound plays and the music ducks:
- * volume above 0 and `duckMusic` not `false`. A clip's sound starts with its slide.
- */
+/** A clip's sound starts with its slide. */
 export function videoSoundSpans(slides: readonly Slide[]): readonly VideoSoundSpan[] {
   const spans: VideoSoundSpan[] = [];
   let startMs = 0;
@@ -35,13 +32,7 @@ export function videoSoundSpans(slides: readonly Slide[]): readonly VideoSoundSp
   return spans;
 }
 
-/**
- * The factor the music's volume is multiplied by at show time `timeMs`: 1 outside a span,
- * ramping down to `VIDEO_DUCK_VOLUME` over the `VIDEO_DUCK_RAMP_DOWN_MS` before its start so the
- * music is already low once the clip's own sound starts, held until the span ends, then ramping
- * back up over `VIDEO_DUCK_RAMP_UP_MS`. `spans` are in order; two closer than a ramp up plus a
- * ramp down stay ducked between them. The music's own trim and fades multiply on top.
- */
+/** Ramps finish before the clip's sound starts; spans closer than both ramps stay ducked. */
 export function duckFactorAt(timeMs: number, spans: readonly VideoSoundSpan[]): number {
   let factor = 1;
   for (const span of mergeCloseSpans(spans)) {

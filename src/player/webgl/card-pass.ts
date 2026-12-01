@@ -9,14 +9,7 @@ import { CardItemProgram } from "./card-item-program";
 import type { CardTextures } from "./card-textures";
 import { TEXTURE_UNITS } from "./texture-units";
 
-/**
- * Rasterises `layer`'s card, one quad per item at its own timing (ADR-0032 § Entrances), into
- * `target` at `viewport`'s resolution, and returns the texture to sample. A layer without a
- * visible card costs no pass at all: it gets `empty`, a transparent texel, so a picture
- * slide never pays for a framebuffer switch and a full-viewport clear. The transition shader
- * samples the returned texture exactly as it samples the layer's picture, so the card carries through wipes, pushes and zooms with its own slide rather than
- * fading as an overlay independent of them.
- */
+/** Sampled like the picture, so the card moves with its slide; no card costs no pass. */
 export function renderCardLayer(
   gl: WebGL2RenderingContext,
   cardItems: CardItemProgram,
@@ -41,8 +34,6 @@ export function renderCardLayer(
   return target.texture;
 }
 
-/** Every item of `layer`'s card, each at its own entrance timing and the card's own
- * `textOpacity`; nothing if the layer has none. */
 function drawCardItems(
   cardItems: CardItemProgram,
   cards: CardTextures,

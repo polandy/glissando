@@ -19,8 +19,7 @@ function baseCard(overrides: Partial<Card> = {}): Card {
   };
 }
 
-/** The share of pixels on a partly-covered edge: larger for a blurred raster than a sharp one,
- * whatever size each is drawn at. */
+/** Larger for a blurred raster than a sharp one, whatever its size. */
 function partialAlphaShare(canvas: HTMLCanvasElement): number {
   const context = canvas.getContext("2d");
   if (context === null) {

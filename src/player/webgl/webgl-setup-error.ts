@@ -1,7 +1,4 @@
-/**
- * A GL object the renderer needs could not be created: a context lost at birth, a driver that
- * refuses a shader. The player then draws with the DOM fallback instead.
- */
+/** The player then falls back to the DOM renderer. */
 export class WebGlSetupError extends Error {
   constructor(message: string) {
     super(message);

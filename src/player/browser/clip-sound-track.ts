@@ -1,23 +1,10 @@
 import { MILLISECONDS_PER_SECOND } from "../slideshow";
 import type { AudioBufferSourceNodeLike, ClipSoundOutput, GainNodeLike } from "./music-output";
 
-/**
- * A clip's sound is restarted once it drifts from the slide clock by more than this: small
- * enough that a restart is rare, large enough that ordinary Web Audio scheduling jitter never
- * causes one.
- */
+/** Small enough that a restart is rare, large enough that Web Audio jitter never triggers one. */
 export const CLIP_SOUND_RESYNC_MS = 100;
 
-/**
- * One video clip's sound, decoded ahead into an `AudioBuffer` and played by an
- * `AudioBufferSourceNode` on the music's `AudioContext` clock instead of the muted `<video>`
- * element (ADR-0035): iOS and iPadOS let only one media element with sound play at a time, and
- * would pause the music for good once an audible clip started. `play`/`follow`/`stop` mirror the
- * clip's own lifecycle; the slide clock leads, this track only catches up or restarts.
- *
- * Without Web Audio (`output` null) the clip stays silent for its life: there is nowhere to
- * connect its sound to, and the muted `<video>` already carries the picture on its own.
- */
+/** A clip's sound on the music's AudioContext, as iOS plays only one audible media element. */
 export class ClipSoundTrack {
   readonly #output: ClipSoundOutput | null;
   readonly #endMs: number;
@@ -38,8 +25,7 @@ export class ClipSoundTrack {
     if (output !== null && this.#gain !== null) {
       this.#gain.connect(output.destination);
     }
-    // Only a state flag: the decode settling never starts playback itself, so a clip stopped
-    // before it resolves stays silent instead of starting late (no race on the order of events).
+    // The decode only sets a flag, so a clip stopped before it resolves never starts late.
     void decoded.then((buffer) => {
       if (this.#disposed) {
         return;
@@ -55,11 +41,7 @@ export class ClipSoundTrack {
     this.#startIfNeeded(clipMs);
   }
 
-  /**
-   * Catches the sound up with the slide clock: starts it if it was waiting on its decode, stops
-   * it at `endMs`, and restarts it once its position drifts from `clipMs` by more than
-   * `CLIP_SOUND_RESYNC_MS`.
-   */
+  /** Catches the sound up with the slide clock, restarting it past `CLIP_SOUND_RESYNC_MS`. */
   follow(clipMs: number): void {
     if (!this.#playing) {
       return;
@@ -123,8 +105,7 @@ export class ClipSoundTrack {
       return;
     }
     this.#source = null;
-    // Safe even if the source already reached `endMs` on its own: stopping an ended source is a
-    // no-op, not an error (only starting twice, or stopping before ever starting, throws).
+    // Stopping an already ended source is a no-op, not an error.
     source.stop();
     source.disconnect();
   }

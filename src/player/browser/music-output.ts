@@ -55,11 +55,7 @@ export interface MusicVolume {
 
 const RUNNING = "running";
 
-/**
- * Where the music sounds: through one Web Audio context per page, its volume on a gain node,
- * because iOS and iPadOS ignore a media element's `volume`. Where Web Audio is missing, the
- * element's own volume. See ADR-0009.
- */
+/** Routes volume through Web Audio because iOS ignores a media element's `volume` (ADR-0009). */
 export class MusicOutput<Element extends VolumeElement = HTMLMediaElement> {
   readonly #createContext: CreateMusicAudioContext<Element>;
   readonly #log: (error: unknown) => void;
@@ -74,10 +70,7 @@ export class MusicOutput<Element extends VolumeElement = HTMLMediaElement> {
     this.#log = log;
   }
 
-  /**
-   * Lets the context sound. iOS only allows that synchronously within a user gesture, so it is
-   * called in the gesture that starts playback, before anything awaits.
-   */
+  /** iOS allows this only synchronously within a user gesture, so call it before any await. */
   unlock(): void {
     const context = this.#ensureContext();
     if (context !== null && context.state !== RUNNING) {
@@ -105,11 +98,7 @@ export class MusicOutput<Element extends VolumeElement = HTMLMediaElement> {
     };
   }
 
-  /**
-   * The Web Audio node a video clip's sound connects to, and the context to schedule it on
-   * (`ClipSoundTrack`); the same context and master as the music, so a mute silences both. Null
-   * where Web Audio is unavailable, same as `route`'s fallback.
-   */
+  /** Shares the music's master gain, so a mute silences clips too; null without Web Audio. */
   clipSoundOutput(): ClipSoundOutput | null {
     const context = this.#ensureContext();
     return context === null ? null : { context, destination: context.destination };

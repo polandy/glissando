@@ -1,32 +1,24 @@
 import type { Size } from "../ken-burns";
 
-/** A rectangular RGBA buffer, row-major, four bytes per pixel: the shape `ImageData` already
- * has, kept separate so this module stays pure and testable without a browser. */
+/** Shaped like `ImageData`, kept separate so this module stays pure. */
 export interface PixelBuffer {
   readonly data: Uint8ClampedArray<ArrayBuffer>;
   readonly width: number;
   readonly height: number;
 }
 
-/** Three box blurs in a row approximate a Gaussian closely enough for a card's focus cross-fade
- * (ADR-0032), and run the same way in every engine — unlike `CanvasRenderingContext2D.filter`,
- * which Safari/WebKit (a real PWA target) does not support. */
+/** Our own blur because WebKit lacks `CanvasRenderingContext2D.filter`. */
 const BOX_BLUR_PASSES = 3;
 
-/** A blur wider than this many pixels is computed on a raster scaled down until it is this wide:
- * its cost grows with the raster's area and the box width, and a blur's output has no detail a
- * linearly filtered upscale would lose. */
+/** Wider blurs run on a downscaled raster: their output has no detail an upscale would lose. */
 const WORKING_SIGMA_PX = 3;
 
-/** Where to compute a blur of `sigma` pixels over a raster of `size`: the scaled-down size and
- * the sigma at that size. */
 export interface BlurPlan {
   readonly size: Size;
   readonly sigma: number;
 }
 
-/** `size` and `sigma` scaled down so the blur runs at `WORKING_SIGMA_PX`, or unchanged when it is
- * already that narrow. */
+/** Unchanged when the blur is already that narrow. */
 export function downscaledBlurPlan(size: Size, sigma: number): BlurPlan {
   if (sigma <= WORKING_SIGMA_PX) {
     return { size: { width: size.width, height: size.height }, sigma };
@@ -38,13 +30,7 @@ export function downscaledBlurPlan(size: Size, sigma: number): BlurPlan {
   };
 }
 
-/**
- * `pixels` blurred by a Gaussian of standard deviation `sigma` pixels, approximated by
- * `BOX_BLUR_PASSES` box blurs (the standard sum-of-boxes construction). Colour is blurred
- * premultiplied by alpha, so a fully transparent pixel's colour never bleeds into a visible one;
- * alpha is blurred on its own, which conserves its total up to edge clamping and rounding. Pure:
- * `pixels` is not modified, a new buffer is returned.
- */
+/** Premultiplied, so a transparent pixel's colour never bleeds into a visible one. */
 export function gaussianBlur(pixels: PixelBuffer, sigma: number): PixelBuffer {
   const radius = boxRadiusFor(sigma);
   if (radius <= 0) {
@@ -61,8 +47,7 @@ export function gaussianBlur(pixels: PixelBuffer, sigma: number): PixelBuffer {
   return unpremultiply(current);
 }
 
-/** The box width that, repeated `BOX_BLUR_PASSES` times, approximates a Gaussian of `sigma`:
- * `w ≈ sqrt((12·sigma²/n) + 1)`, the standard n-box construction. */
+/** The standard n-box construction: w ≈ sqrt(12·sigma²/n + 1). */
 function boxRadiusFor(sigma: number): number {
   const width = Math.sqrt((12 * sigma * sigma) / BOX_BLUR_PASSES + 1);
   return Math.max(0, Math.round((width - 1) / 2));
@@ -93,8 +78,7 @@ function unpremultiply(pixels: PixelBuffer): PixelBuffer {
   return { data, width: pixels.width, height: pixels.height };
 }
 
-/** One box blur, horizontal then vertical, over all four channels (colour already premultiplied,
- * so this treats them alike); edges clamp to the nearest real pixel. */
+/** Edges clamp to the nearest real pixel. */
 function boxBlurPass(pixels: PixelBuffer, radius: number): PixelBuffer {
   return boxBlurVertical(boxBlurHorizontal(pixels, radius), radius);
 }

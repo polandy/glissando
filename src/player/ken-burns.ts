@@ -31,13 +31,7 @@ export interface KenBurnsAt {
   readonly progress: number;
 }
 
-/**
- * The part of the picture that fills the viewport `progress` of the way through a Ken Burns
- * motion: from the start frame to the end frame, each first held inside the picture by its edges.
- * No edge is reached on the way between, so none bends the motion: the centre runs straight
- * between the end frames' centres while the width (cover / zoom) stays at or below the straight
- * line between their widths, so a crop that fits at both ends fits all the way.
- */
+/** No edge is reached between the end frames, so a crop that fits at both ends fits throughout. */
 export function cropAt({ kenBurns, progress }: KenBurnsAt, picture: Size, viewport: Size): Rect {
   const from = heldInside(kenBurns.from, picture, viewport);
   const to = heldInside(kenBurns.to, picture, viewport);
@@ -54,10 +48,7 @@ function heldInside(framing: Framing, picture: Size, viewport: Size): Framing {
   };
 }
 
-/**
- * The part of the picture that fills the viewport: crop-to-fit, shrunk by the zoom, moved to
- * the centre as far as the picture's edges allow.
- */
+/** Crop-to-fit, shrunk by the zoom, moved to the centre as far as the edges allow. */
 export function cropRect(framing: Framing, picture: Size, viewport: Size): Rect {
   const pictureAspect = picture.width / picture.height;
   const viewportAspect = viewport.width / viewport.height;

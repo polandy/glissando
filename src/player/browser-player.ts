@@ -32,22 +32,13 @@ const defaultWebGl2Context: WebGl2Context = (canvas) =>
 export interface BrowserPlayerOptions {
   /** Starts the worker that decodes pictures for WebGL2 (ADR-0014). */
   readonly startDecodeWorker: () => PictureDecodeWorker;
-  /**
-   * Decodes on the main thread once the worker fails a picture the main thread can decode, or
-   * cannot run at all: WebKit's worker reads no Blob in a page opened from `file://`.
-   */
+  /** Falls back to main-thread decoding: WebKit's worker reads no Blob on a `file://` page. */
   readonly mainThreadDecodeFallback?: boolean;
   /** The WebGL2 context for the player's canvas; null selects the DOM fallback. */
   readonly webGl2Context?: WebGl2Context;
-  /**
-   * Reads a slide's picture by its `image.src`, which then needs to be no URL; without it, `src`
-   * is loaded as a URL.
-   */
+  /** Reads a slide's picture by `image.src`; without it, `src` is loaded as a URL. */
   readonly openPicture?: OpenPicture;
-  /**
-   * Reads a video slide's clip by its `video.src`, which then needs to be no URL; without it,
-   * `src` is loaded as a URL. Its object URL is revoked when the clip is released.
-   */
+  /** Reads a clip by `video.src`; without it, `src` is loaded as a URL. */
   readonly readVideo?: (src: string) => Promise<Blob>;
   /** Where the music sounds; without it, at the audio element's own volume. */
   readonly musicOutput?: MusicOutput;
@@ -80,10 +71,7 @@ type Drawing =
 /** A player drawing with WebGL2 or with the DOM fallback; they differ only inside. */
 export type BrowserPlayer = SlideshowPlayer<PixelPicture> | SlideshowPlayer<BrowserPicture>;
 
-/**
- * `createPlayer` with the decode worker started by the caller: the exported page starts it from
- * a script inside itself.
- */
+/** `createPlayer` with a caller-started decode worker, as the exported page needs. */
 export function createBrowserPlayer(
   container: HTMLElement,
   slideshow: Slideshow,
@@ -176,9 +164,7 @@ function createDrawing(
     return domDrawing(container, onResize, openPicture);
   }
   container.append(canvas);
-  // Starts a card style's font loading as soon as the renderer exists, rather than leaving it to
-  // begin mid-playback on the first frame that draws it (ADR-0032). Never swallowed silently:
-  // `CardTextures` itself logs a failed load (`#loadStyle`); this merely asks it to start one.
+  // Loads card fonts up front so the first frame that draws a card never waits (ADR-0032).
   cardStylesUsedBy(slideshow).forEach((style) => {
     void renderer.cardFontLoaded(style);
   });

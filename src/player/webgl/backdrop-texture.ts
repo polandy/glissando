@@ -2,17 +2,10 @@ import type { PixelPicture } from "../browser/pixel-loader";
 import { blurBackdrop } from "../backdrop-blur";
 import { shrinkPixels } from "../shrink-pixels";
 
-/**
- * The long side, in pixels, of the small copy a blurred fill's backdrop is made from: small
- * enough to blur on the CPU in a fraction of a frame, and the blur hides its coarseness.
- */
+/** Small enough to blur on the CPU within a frame; the blur hides the coarseness. */
 const BACKDROP_LONG_SIDE = 96;
 
-/**
- * The picture shrunk to `BACKDROP_LONG_SIDE`, blurred once (`blurBackdrop`) and uploaded as a
- * small texture, smoothly magnified (LINEAR) and without mipmaps (ADR-0028). The backdrop never
- * moves on its own, so blurring it once replaces any blur per pixel and frame.
- */
+/** Blurred once on the CPU, since the backdrop never moves on its own (ADR-0028). */
 export function createBackdropTexture(
   gl: WebGL2RenderingContext,
   picture: PixelPicture,

@@ -11,10 +11,7 @@ export const BACKDROP_BLUR_RADIUS_SHARE = 0.03;
 const BOX_PASSES = 3;
 const CHANNELS = 4;
 
-/**
- * A Gaussian-like blur of a small picture: three box passes along the rows, then three along the
- * columns, each reading beyond the picture's edge as its nearest edge pixel.
- */
+/** Gaussian-like blur: three box passes per axis, clamping past the edge to the edge pixel. */
 export function blurBackdrop({ width, height, data }: RgbaPixels): RgbaPixels {
   const radius = Math.max(1, Math.round(Math.max(width, height) * BACKDROP_BLUR_RADIUS_SHARE));
   let values: Float32Array = Float32Array.from(data);
@@ -27,10 +24,6 @@ export function blurBackdrop({ width, height, data }: RgbaPixels): RgbaPixels {
   return { width, height, data: Uint8ClampedArray.from(values, Math.round) };
 }
 
-/**
- * One axis of a pass: `lines` lines of `along` pixels, `step` pixels apart within a line and
- * each line starting `lineStep` pixels after the one before.
- */
 interface Axis {
   readonly along: number;
   readonly step: number;

@@ -95,11 +95,7 @@ export interface LayerTextureUnits {
   readonly backdrop: number;
 }
 
-/**
- * Binds a layer's picture, its layout (cover, blurred fill or pair), the partner picture its
- * pair layout needs and the backdrop its blurred fill needs, to the texture units and uniforms
- * `units` and `uniforms` name (ADR-0028).
- */
+/** Binds a layer's pictures and layout to the named units and uniforms (ADR-0028). */
 export function bindLayer(
   gl: WebGL2RenderingContext,
   pictures: PictureTextures,
@@ -115,8 +111,7 @@ export function bindLayer(
   bindPictureLayer(gl, pictures, units, layer, uniforms, viewport);
 }
 
-/** A picture layer: its own picture, its pair's partner, and the backdrop the veil needs even
- * outside a blurred fill, now that the veil can reuse it for any layout (ADR-0028, ADR-0032). */
+/** The veil needs the backdrop for every layout (ADR-0032). */
 function bindPictureLayer(
   gl: WebGL2RenderingContext,
   pictures: PictureTextures,
@@ -125,8 +120,7 @@ function bindPictureLayer(
   uniforms: LayerUniforms,
   viewport: Size,
 ): void {
-  // A video slide's clip frame stands in for its poster; the poster still sets the layout and
-  // the backdrop (ADR-0035).
+  // The clip frame replaces the poster, which still sets layout and backdrop (ADR-0035).
   const front = (): void => {
     if (layer.live === undefined) {
       pictures.texture(layer.picture);
@@ -137,8 +131,7 @@ function bindPictureLayer(
   gl.activeTexture(gl.TEXTURE0 + units.picture);
   front();
   gl.uniform1i(uniforms.picture, units.picture);
-  // A layer reads only the samplers its layout needs; every other one gets the front picture, so
-  // its unit still holds a complete texture.
+  // Unused samplers get the front picture so every unit holds a complete texture.
   gl.activeTexture(gl.TEXTURE0 + units.partner);
   if (layer.partner === undefined) {
     front();
@@ -162,8 +155,7 @@ function bindPictureLayer(
   setColor(gl, uniforms.veilTint, hexToRgb01(layer.card?.card.veil?.tint ?? CARD_DEFAULT_TINT));
 }
 
-/** A ground layer: no picture at all, just a flat colour behind its card (ADR-0032). Every
- * sampler still gets a complete texture, a 1x1 placeholder the shader never actually reads from. */
+/** Samplers still get a 1x1 placeholder texture the shader never reads. */
 function bindGroundLayer(
   gl: WebGL2RenderingContext,
   pictures: PictureTextures,

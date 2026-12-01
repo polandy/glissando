@@ -19,14 +19,7 @@ interface BlurredFill {
   readonly backdrop: HTMLImageElement;
 }
 
-/**
- * Places a layer's picture(s) in `host` per its `SlideLayout` (ADR-0028): a single picture
- * covering the viewport, a pair's two halves each clipped to their own wrapper, or a blurred
- * fill's front picture over a second, blurred and darkened copy of itself. The blurred fill's
- * backdrop and front share one group node carrying the layer's opacity, so in a crossfade the
- * layer blends as a whole, as in the WebGL renderer, and its backdrop never shows through its
- * half-transparent front.
- */
+/** A blurred fill's one opacity group keeps its backdrop from showing through the front. */
 export class LayerPlacement {
   readonly #host: HTMLElement;
   /** A pair's or a blurred fill's front picture, clipped to its share of the screen. */
@@ -46,13 +39,7 @@ export class LayerPlacement {
     );
   }
 
-  /**
-   * Places the layer's picture(s); returns the top-level node its caption, if any, follows.
-   * `lookFilter` (ADR-0044, `docs/dev/player/LOOKS.md` § Renderers) is the show's look as a CSS
-   * filter fragment, "" for "none": every picture here gets it directly, since the returned
-   * anchor is this layer's own picture only for a "cover" layout, never for a pair's two halves
-   * or a blurred fill's front and backdrop.
-   */
+  /** Each picture gets `lookFilter` itself: the anchor is the picture only for "cover". */
   place(
     layer: PictureSlideLayer<BrowserPicture>,
     opacity: number,
@@ -155,10 +142,6 @@ export class LayerPlacement {
     return picture.element;
   }
 
-  /**
-   * The picture clipped to `rect`'s share of the screen, in `parent`: a pair's half in the host,
-   * or a blurred fill's front in its group.
-   */
   #placeWrapped(
     picture: BrowserPicture,
     crop: Rect,
@@ -200,13 +183,7 @@ export class LayerPlacement {
     return wrapper;
   }
 
-  /**
-   * The blurred fill's group, carrying the layer's opacity, with the backdrop in it: the same
-   * picture as the front, static, blurred and darkened, covering the whole screen. The blur is
-   * set in the backdrop's own pixels, the picture's, which its transform scales with it, so it
-   * is the same share of the picture as the WebGL renderer's. The look's grade comes last, over
-   * the already blurred and darkened result, as it does in the WebGL renderer.
-   */
+  /** Blur is set in the picture's pixels, so it matches the WebGL renderer's share. */
   #placeBlurredFill(
     front: BrowserPicture,
     crop: Rect,
