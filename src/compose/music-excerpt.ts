@@ -50,7 +50,7 @@ export function automaticFadeOutMs(music: StoredMusic, slideshowMs: number): num
     : MUSIC_FADE_OFF_MS;
 }
 
-/** Fades that together outlast what is heard are scaled down in proportion. */
+/** Own or automatic fades, ending where heard; fades outlasting that are scaled in proportion. */
 export function resolveMusicTiming(music: StoredMusic, slideshowMs: number): MusicTiming {
   const { startMs } = musicExcerpt(music);
   const endMs = audibleEndMs(music, slideshowMs);

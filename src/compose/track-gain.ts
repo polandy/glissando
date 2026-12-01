@@ -16,7 +16,7 @@ export interface TrackGainInput {
   readonly ownDb: number;
 }
 
-/** Shared by player and video export; never past the peak ceiling (ADR-0040). */
+/** Linear gain for player and export; unmeasured plays at own volume; peak-capped (ADR-0040). */
 export function trackGain({ loudness, startMs, endMs, ownDb }: TrackGainInput): number {
   const loudnessLufs =
     loudness === undefined ? null : excerptLoudnessLufs(loudness, startMs, endMs);

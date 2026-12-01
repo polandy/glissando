@@ -32,7 +32,7 @@ const GROUP_MARGIN = 1.15;
 /** Today's unscaled Ken Burns motion: a mood's own strength takes its place (ADR-0045). */
 export const DEFAULT_KEN_BURNS_STRENGTH = 1;
 
-/** Alternating zoom and pan; a focus box or sharpness lowers the zoom (ADR-0029, ADR-0061). */
+/** Zoom and pan alternate; `strength` scales travel; focus or sharpness lowers zoom (ADR-0061). */
 export function autoKenBurns(
   index: number,
   picture: Size,
