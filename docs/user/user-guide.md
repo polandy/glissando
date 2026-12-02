@@ -31,7 +31,8 @@ other slideshow. A self-hosted Glissando has no demo.
    ("July 2025"). When another slideshow already has that title, it becomes the day range
    ("12–19 July 2025"), or "July 2025 · 2" for pictures of the same days. Create the slideshow
    and rename it on the slideshow screen. Each card in the library shows when the slideshow was
-   created.
+   created. The **⋯** button on a card renames, duplicates, saves as a file or deletes the slideshow
+   without opening it; a deleted slideshow can be brought back with **Undo** for a few seconds.
 4. **Play.** Motion and transitions are chosen for you — people stay in frame, scenery gets a slow
    sweep, a soft picture is zoomed in less, changes follow the beat.
 

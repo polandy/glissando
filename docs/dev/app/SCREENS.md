@@ -9,16 +9,15 @@
   file". With slideshows: "Library / Your slideshows" with an "Open file" button beside it and a
   card grid —
   a cover of the first three pictures (one large, two small), the title, "12 pictures · 1:00", a
-  music icon and a muted "Created 2 Nov" line (the day in the viewer's time zone, the year only when it is not the current one; a
-  server card remembered offline has no creation date and leaves the line out) — ending in a dashed "New slideshow" card. While the background search for the
+  music icon and a muted "Created 2 Nov" line (the viewer's day, the year only when not the current one; a
+  server card remembered offline leaves the line out) — ending in a dashed "New slideshow" card. Device cards have a ⋯ menu ([LIBRARY_CARD_MENU](LIBRARY_CARD_MENU.md)). While the background search for the
   focus (docs/dev/library/FOCUS_SEARCH.md) has pictures of a slideshow left, its card
   adds the line "Looking for subjects · 12 of 40" (every picture already having a record:
   "Looking again · 12 of 40") over a 2 px mint hairline filling with the
   progress (`screens/FocusSearchLine.svelte`); the line and bar go once the slideshow is done. A
   slideshow done searching with pictures the pass could not look at instead keeps the line, without
   a bar: "3 pictures couldn't be looked at" (singular "1 picture couldn't be looked at"); this, too,
-  goes once a later look succeeds. The card stays fully usable meanwhile; both lines show the same
-  way on a device or a server card. A status bar at the bottom
+  goes once a later look succeeds. Both lines show the same way on a device or a server card. A status bar at the bottom
   (`pwa/StatusBar.svelte`): "Offline · stored on this device", or what
   [Installing and offline](INSTALLING_AND_OFFLINE.md) says. A file dragged over the library shows
   the layer "Drop to open the slideshow"; dropped, it opens (below). With the server library on

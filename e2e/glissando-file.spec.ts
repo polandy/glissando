@@ -81,7 +81,7 @@ test("E2E-016 a file that is no .glissando file is refused in the library and st
   await expect(notice).toContainText("„urlaub.zip“ ist keine Glissando-Diashow.");
   await expect(notice.getByRole("button", { name: "Andere Datei wählen" })).toBeVisible();
   await expect(notice.getByRole("button", { name: "Neue Diashow" })).toBeVisible();
-  await expect(page.getByRole("button", { name: new RegExp(TITLE) })).toHaveCount(1);
+  await expect(page.getByRole("button", { name: new RegExp(`^${TITLE}`) })).toHaveCount(1);
 });
 
 test("E2E-017 the start screen opens a .glissando file from another device", async ({ page }) => {
@@ -156,7 +156,7 @@ test("E2E-159 a file with a clip over the device's memory limit is refused and s
   await expect(notice).toContainText(
     "Datei mit 68 MB, aber dieses Gerät nimmt pro Bild, Song oder Video höchstens 67 MB auf",
   );
-  await expect(page.getByRole("button", { name: new RegExp(TITLE) })).toHaveCount(1);
+  await expect(page.getByRole("button", { name: new RegExp(`^${TITLE}`) })).toHaveCount(1);
 });
 
 test("E2E-024 a .glissando file double-clicked on the desktop opens in the installed app", async ({

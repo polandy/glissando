@@ -32,6 +32,7 @@
     notice,
     onDismissNotice,
     demoSlideshow,
+    onSaveAsFile,
   }: {
     route: Extract<Route, { screen: "start" | "settings" | "frame" | "frameSetup" }>;
     services: AppServices;
@@ -48,6 +49,7 @@
     notice: OpenNotice | null;
     onDismissNotice: () => void;
     demoSlideshow: DemoSlideshowFlow;
+    onSaveAsFile: (slideshowId: string) => void;
   } = $props();
 
   // svelte-ignore state_referenced_locally
@@ -78,6 +80,9 @@
     {frameCardShown}
     {demoSlideshow}
     publicInstall={services.demoSlideshow.config.publicInstall}
+    toaster={services.toaster}
+    newId={services.newId}
+    {onSaveAsFile}
   />
   <FrameRoutes {route} {services} {navigator} />
   {#if route.screen === "settings"}

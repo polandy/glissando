@@ -28,6 +28,6 @@ test("E2E-062 tapping the demo card on an empty library opens the demo slideshow
   await page.getByRole("button", { name: "Zurück" }).click();
 
   await expect(page.getByRole("heading", { name: "Deine Diashows" })).toBeVisible();
-  await expect(page.getByRole("button", { name: new RegExp(DEMO_TITLE) })).toBeVisible();
+  await expect(page.getByRole("button", { name: new RegExp(`^${DEMO_TITLE}`) })).toBeVisible();
   await expect(page.getByRole("button", { name: "Demo-Diashow laden" })).toHaveCount(0);
 });
