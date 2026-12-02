@@ -6,6 +6,7 @@ cd "$(dirname "$0")/.."
 
 steps=(
   "format:npx prettier --check --cache ."
+  "module-boundaries:scripts/module-boundaries.sh"
   "doc-sizes:scripts/doc-sizes.sh"
   "source-sizes:scripts/source-sizes.sh"
   "raw-error-text:scripts/no-raw-error-text.sh"

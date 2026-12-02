@@ -55,6 +55,10 @@ export default tseslint.config(
     },
   },
   {
+    files: [".dependency-cruiser.cjs"],
+    languageOptions: { globals: { module: "writable" } },
+  },
+  {
     // page.evaluate callbacks run in the browser, so both sides' globals are named here.
     files: ["scripts/ux-tour/*.mjs"],
     languageOptions: {
