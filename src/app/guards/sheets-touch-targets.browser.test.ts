@@ -1,5 +1,5 @@
-import "../styles/tokens.css";
-import "../styles/base.css";
+import "../../styles/tokens.css";
+import "../../styles/base.css";
 import { flushSync, type Component } from "svelte";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { page, server } from "vitest/browser";
