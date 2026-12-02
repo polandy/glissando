@@ -38,6 +38,7 @@ describe("slideshowDetails", () => {
       title: "Juli 2025",
       coverUrl: "url:p1",
       durationSeconds: 8,
+      durationApproximate: false,
       songCount: 0,
       musicTitle: null,
       musicSeconds: null,

@@ -13,6 +13,7 @@ export interface TvSlideshowCard {
   readonly title: string;
   readonly pictureCount: number;
   readonly durationSeconds: number;
+  readonly durationApproximate?: boolean | undefined;
 }
 
 /** The calls the sheet makes; each rejects with `ServerLibraryUnavailableError` as `TvClient`. */

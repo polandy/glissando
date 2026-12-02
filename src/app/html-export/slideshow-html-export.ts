@@ -1,4 +1,4 @@
-import { slideshowDurationMs } from "../../compose";
+import { storedDuration } from "../../compose";
 import { exportPage } from "../../html-export/export-page";
 import { playerBundleBytes, type PageWeights } from "../../html-export/plan";
 import type { PictureScaler, PlayerAsset } from "../../html-export/ports";
@@ -35,9 +35,11 @@ export function slideshowHtmlExport(
       stored.pictures.flatMap(({ video }) => (video === undefined ? [] : [video.mediaId])),
     ),
   ];
+  const duration = storedDuration(stored);
   const subject: HtmlExportSubject = {
     title: stored.title,
-    durationMs: slideshowDurationMs(stored),
+    durationMs: duration.ms,
+    durationApproximate: duration.approximate,
     withMusic: stored.songs.length > 0,
     pictureCount: stored.pictures.length,
     picturesFromImmich: home === "server",

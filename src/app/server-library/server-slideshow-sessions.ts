@@ -1,4 +1,4 @@
-import { slideshowDurationMs } from "../../compose";
+import { storedDuration } from "../../compose";
 import type { LibraryStore } from "../../library/library-store";
 import { MILLISECONDS_PER_SECOND } from "../../player";
 import { HttpTvClient } from "../../server-library/http-tv-client";
@@ -43,12 +43,16 @@ function browserTvApi(window: Window, ports: ServerSlideshowSessionPorts): TvApi
     show: (remoteSecret, slideshowId) => client.show(remoteSecret, slideshowId),
     disconnect: (remoteSecret) => client.disconnect(remoteSecret),
     listSlideshows: async () =>
-      (await ports.slideshows.listSlideshows()).map((stored): TvSlideshowCard => ({
-        id: stored.id,
-        title: stored.title,
-        pictureCount: stored.pictures.length,
-        durationSeconds: slideshowDurationMs(stored) / MILLISECONDS_PER_SECOND,
-      })),
+      (await ports.slideshows.listSlideshows()).map((stored): TvSlideshowCard => {
+        const duration = storedDuration(stored);
+        return {
+          id: stored.id,
+          title: stored.title,
+          pictureCount: stored.pictures.length,
+          durationSeconds: duration.ms / MILLISECONDS_PER_SECOND,
+          durationApproximate: duration.approximate,
+        };
+      }),
   };
 }
 

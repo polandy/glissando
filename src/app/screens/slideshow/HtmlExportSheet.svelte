@@ -31,7 +31,7 @@
     onBack?: () => void;
   } = $props();
 
-  const { t, formatDuration } = getTranslator();
+  const { t, formatTotalDuration } = getTranslator();
 
   // The session is fixed for the sheet's lifetime.
   // svelte-ignore state_referenced_locally
@@ -84,7 +84,7 @@
           title: t("htmlExport.title"),
           subtitle: t("htmlExport.subtitle", {
             title: subject.title,
-            duration: formatDuration(durationSeconds),
+            duration: formatTotalDuration(durationSeconds, subject.durationApproximate),
             music: subject.withMusic ? t("htmlExport.withMusic") : t("htmlExport.withoutMusic"),
           }),
         };

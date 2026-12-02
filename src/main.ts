@@ -36,6 +36,7 @@ import { FocusPass } from "./library/focus-pass";
 import { startBlackPosterRebuild } from "./app/black-poster-rebuild";
 import { serializeFocusDetector } from "./library/serialized-focus-detector";
 import type { IndexedDbLibraryStore } from "./library/indexeddb-store";
+import { stampingComposedDuration } from "./app/composed-duration/duration-stamping-store";
 import { isNewerVersionError, openLibraryStore } from "./library/indexeddb-open";
 import { startFocusWorker, WorkerFocusDetector } from "./focus/worker-focus-detector";
 import { requestPersistentStorage } from "./library/persistent-storage";
@@ -118,7 +119,7 @@ async function openLibraryOrShowFailure(appShell: HTMLElement): Promise<IndexedD
     throw error;
   }
 }
-const store = await openLibraryOrShowFailure(shell);
+const store = stampingComposedDuration(await openLibraryOrShowFailure(shell));
 const newId = (): string => randomId(crypto);
 const now = (): Date => new Date();
 const random = (): number => Math.random();

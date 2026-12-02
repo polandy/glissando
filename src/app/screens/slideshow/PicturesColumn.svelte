@@ -92,6 +92,7 @@
   <PlayPreview
     coverUrl={slideshow.coverUrl}
     durationSeconds={slideshow.durationSeconds}
+    durationApproximate={slideshow.durationApproximate}
     {onPlay}
     pulse={pulsePlay}
   />

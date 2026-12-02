@@ -20,6 +20,8 @@ export function getTranslator(): Translator {
     },
     t: (key, ...args) => source.current.t(key, ...args),
     formatDuration: (seconds) => source.current.formatDuration(seconds),
+    formatTotalDuration: (seconds, approximate) =>
+      source.current.formatTotalDuration(seconds, approximate),
     formatSeconds: (seconds) => source.current.formatSeconds(seconds),
     formatTenthSeconds: (seconds) => source.current.formatTenthSeconds(seconds),
     formatDate: (isoDateTime) => source.current.formatDate(isoDateTime),

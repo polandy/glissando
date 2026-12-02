@@ -2,7 +2,7 @@ import {
   pictureLayoutSummaries,
   playlistMs,
   slideUnits,
-  slideshowDurationMs,
+  storedDuration,
   slideshowLook,
   slideshowTransition,
 } from "../compose";
@@ -30,6 +30,7 @@ export function slideshowSummary(
   stored: StoredSlideshow,
   thumbnailUrl: ThumbnailUrl,
 ): SlideshowSummary {
+  const duration = storedDuration(stored);
   return {
     id: stored.id,
     title: stored.title,
@@ -37,7 +38,8 @@ export function slideshowSummary(
       .slice(0, COVER_PICTURE_COUNT)
       .map((picture) => thumbnailUrl(picture.id)),
     pictureCount: stored.pictures.length,
-    durationSeconds: slideshowDurationMs(stored) / MILLISECONDS_PER_SECOND,
+    durationSeconds: duration.ms / MILLISECONDS_PER_SECOND,
+    durationApproximate: duration.approximate,
     hasMusic: stored.songs.length > 0,
     createdAt: stored.createdAt,
   };
@@ -55,6 +57,7 @@ export function slideshowDetails(
   locale: string,
 ): SlideshowDetails {
   const span = captureSpan(stored);
+  const duration = storedDuration(stored);
   const firstSong = stored.songs[0];
   const musicMs = playlistMs(stored);
   const lastIndex = stored.pictures.length - 1;
@@ -80,7 +83,8 @@ export function slideshowDetails(
   return {
     title: stored.title,
     coverUrl: thumbnailUrl(coverId(stored)),
-    durationSeconds: slideshowDurationMs(stored) / MILLISECONDS_PER_SECOND,
+    durationSeconds: duration.ms / MILLISECONDS_PER_SECOND,
+    durationApproximate: duration.approximate,
     songCount: stored.songs.length,
     musicTitle: firstSong?.fileName ?? null,
     musicSeconds: musicMs === undefined ? null : musicMs / MILLISECONDS_PER_SECOND,

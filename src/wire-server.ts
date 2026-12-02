@@ -2,7 +2,7 @@ import type { ImmichAvailability } from "./immich/immich-availability";
 import type { ImmichClient } from "./immich/immich-client";
 import type { ImmichPictureReaders } from "./import/immich-picture-source";
 import type { FocusDetector } from "./library/focus-detector";
-import type { IndexedDbLibraryStore } from "./library/indexeddb-store";
+import type { LibraryStore } from "./library/library-store";
 import type { Navigator } from "./app/navigation/navigator";
 import type { Scheduler } from "./ui-kit/scheduler";
 import { HttpServerLibraryClient } from "./server-library/http-server-library-client";
@@ -16,7 +16,7 @@ import { startServerFocusPass } from "./app/server-focus-pass";
 import type { FocusPass } from "./library/focus-pass";
 
 export interface ServerWiringPorts {
-  readonly deviceStore: IndexedDbLibraryStore;
+  readonly deviceStore: LibraryStore;
   readonly immichClient: ImmichClient;
   readonly immichAvailability: ImmichAvailability;
   readonly immichReaders: ImmichPictureReaders;

@@ -13,8 +13,15 @@ export interface ServerShelfPorts {
   readonly memory: Pick<ServerLibraryMemory, "cards" | "rememberCards">;
 }
 
-function cardOf({ id, title, pictureCount, durationSeconds, hasMusic }: SlideshowSummary) {
-  return { id, title, pictureCount, durationSeconds, hasMusic };
+function cardOf({
+  id,
+  title,
+  pictureCount,
+  durationSeconds,
+  durationApproximate,
+  hasMusic,
+}: SlideshowSummary) {
+  return { id, title, pictureCount, durationSeconds, durationApproximate, hasMusic };
 }
 
 /** No thumbnails offline: a remembered card's cover stays neutral. */

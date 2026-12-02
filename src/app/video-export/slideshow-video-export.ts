@@ -1,4 +1,4 @@
-import { composeSlideshow, slideshowDurationMs } from "../../compose";
+import { composeSlideshow, storedDuration } from "../../compose";
 import { DEFAULT_VIDEO_VOLUME } from "../../library/own-video";
 import type { LibraryStore } from "../../library/library-store";
 import type { StoredSlideshow } from "../../library/stored-slideshow";
@@ -73,10 +73,12 @@ export function slideshowVideoExport(
     const clips = clipsToDecode(await compose());
     return firstUndecodableClip(clips, (clip) => canDecodeClip(clip, (id) => store.videoBlob(id)));
   };
+  const duration = storedDuration(stored);
   return new VideoExportSession(
     {
       title: stored.title,
-      durationMs: slideshowDurationMs(stored),
+      durationMs: duration.ms,
+      durationApproximate: duration.approximate,
       withMusic: stored.songs.length > 0,
       withAudio:
         stored.songs.length > 0 ||

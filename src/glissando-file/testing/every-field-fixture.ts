@@ -103,8 +103,10 @@ const ADDED_CHAPTER: Complete<AddedChapter> = {
   subtitle: "Mit dem Zug",
 };
 
-/** A slideshow with every optional field of the stored types set, nested ones included. */
-export const EVERY_FIELD_SLIDESHOW: Complete<StoredSlideshow> = {
+/** Every optional stored field set, nested ones included, but the derived length (not in files). */
+export const EVERY_FIELD_SLIDESHOW: Complete<
+  Omit<StoredSlideshow, "durationMs" | "durationApproximate">
+> = {
   id: "full-show",
   title: "Alles drin",
   createdAt: "2025-10-01T08:00:00.000Z",

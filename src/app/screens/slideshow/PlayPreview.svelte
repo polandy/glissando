@@ -6,18 +6,25 @@
   let {
     coverUrl,
     durationSeconds,
+    durationApproximate,
     onPlay,
     pulse = false,
-  }: { coverUrl: string; durationSeconds: number; onPlay: () => void; pulse?: boolean } = $props();
+  }: {
+    coverUrl: string;
+    durationSeconds: number;
+    durationApproximate?: boolean | undefined;
+    onPlay: () => void;
+    pulse?: boolean;
+  } = $props();
 
-  const { t, formatDuration } = getTranslator();
+  const { t, formatTotalDuration } = getTranslator();
 </script>
 
 <button class="preview" type="button" aria-label={t("slideshow.play")} onclick={onPlay}>
   <img src={coverUrl} alt="" />
   <span class="pill" class:pulse>
     <Icon name="play" />{t("slideshow.play")}
-    <span class="mono">{` · ${formatDuration(durationSeconds)}`}</span>
+    <span class="mono">{` · ${formatTotalDuration(durationSeconds, durationApproximate)}`}</span>
   </span>
 </button>
 

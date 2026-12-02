@@ -42,6 +42,7 @@ export interface VideoExportPorts<Preview> {
 export interface ExportSubject {
   readonly title: string;
   readonly durationMs: number;
+  readonly durationApproximate?: boolean | undefined;
   readonly withMusic: boolean;
   /** Music or a clip with sound: the file gets an audio track. */
   readonly withAudio: boolean;

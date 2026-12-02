@@ -3,13 +3,13 @@ import type { ShareSubject } from "./share-subject";
 
 /** The line under a share sheet's heading: title, pictures, duration and whether it has music. */
 export function shareSummary(
-  { t, formatDuration }: Pick<Translator, "t" | "formatDuration">,
+  { t, formatTotalDuration }: Pick<Translator, "t" | "formatTotalDuration">,
   subject: ShareSubject,
 ): string {
   return t("share.summary", {
     title: subject.title,
     pictures: t("units.pictures", { count: subject.pictureCount }),
-    duration: formatDuration(subject.durationSeconds),
+    duration: formatTotalDuration(subject.durationSeconds, subject.durationApproximate),
     music: subject.hasMusic ? t("htmlExport.withMusic") : t("htmlExport.withoutMusic"),
   });
 }

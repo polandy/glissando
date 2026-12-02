@@ -45,6 +45,8 @@ export interface Translator {
   t<Key extends MessageKey>(key: Key, ...args: MessageArgs<Key>): string;
   /** `m:ss`, minutes unbounded. */
   formatDuration(seconds: number): string;
+  /** `formatDuration`, prefixed "ca." while the length is only an estimate. */
+  formatTotalDuration(seconds: number, approximate?: boolean): string;
   /** Seconds with at most one decimal in the locale and the unit, e.g. "4,5 s". */
   formatSeconds(seconds: number): string;
   /** Seconds with exactly one decimal in the locale and the unit, e.g. "5,0 s". */
@@ -182,6 +184,10 @@ export function createTranslator(language: Language): Translator {
     language,
     t,
     formatDuration,
+    formatTotalDuration(seconds, approximate) {
+      const duration = formatDuration(seconds);
+      return approximate ? t("units.approximateDuration", { duration }) : duration;
+    },
     formatZoom(zoom) {
       return t("units.zoom", { zoom: zooms.format(zoom) });
     },
