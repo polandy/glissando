@@ -60,7 +60,11 @@ photos, and the albums shared with that user.
 ## 2. Add the service to Immich's compose file
 
 Add Glissando to the `docker-compose.yml` that runs Immich, so both share its Docker network and
-Glissando reaches Immich directly:
+Glissando reaches Immich directly.
+
+**The container has no sign-in.** Whoever can reach its port sees the whole photo library of the
+API key and every slideshow on the server. The example therefore publishes no port: your reverse
+proxy, on the same Docker network, reaches it as `glissando:8080`.
 
 ```yaml
 services:
@@ -75,8 +79,6 @@ services:
       IMMICH_API_KEY_FILE: /run/secrets/immich_api_key
     secrets:
       - immich_api_key
-    ports:
-      - "8080:8080" # or no ports at all, when your reverse proxy is on the same Docker network
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/healthz"]
       interval: 30s
@@ -86,8 +88,19 @@ secrets:
     file: ./glissando-immich-api-key.txt
 ```
 
-Then `docker compose up -d glissando`, and point your reverse proxy at port 8080 of the
-container. The healthcheck asks `/healthz`, which answers 200 and stays out of the container's
+Then `docker compose up -d glissando`, and point your reverse proxy at `glissando:8080`.
+
+If your reverse proxy runs on the host, outside Docker, publish the port on loopback only:
+
+```yaml
+ports:
+  - "127.0.0.1:8080:8080"
+```
+
+Never write `"8080:8080"`: that publishes the port on every interface of the host, past your
+proxy's sign-in.
+
+The healthcheck asks `/healthz`, which answers 200 and stays out of the container's
 log. Pin a version (`ghcr.io/polandy/glissando:0.1.0`) instead of `latest` if you update
 deliberately.
 
