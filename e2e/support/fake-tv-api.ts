@@ -49,7 +49,10 @@ function tvRepositoryOf(server: FakeGlissandoServer): LibraryRepository {
     deleteSlideshow: unsupported("deleteSlideshow"),
     share: unsupported("share"),
     unshare: unsupported("unshare"),
-    shareOf: unsupported("shareOf"),
+    shareOf: (id) => {
+      const share = server.slideshows.find((slideshow) => slideshow.id === id)?.share;
+      return share ? { token: share.token, createdAt: Date.parse(share.createdAt) } : undefined;
+    },
     slideshowByShareToken: (token) => {
       const found = server.slideshows.find((slideshow) => slideshow.share?.token === token);
       return found === undefined ? undefined : toRecord(found.id, found.revision, found.document);
