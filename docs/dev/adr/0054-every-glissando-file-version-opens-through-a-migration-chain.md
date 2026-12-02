@@ -41,3 +41,10 @@ holding newer fields. Each version has one fixture under
   fixture and an open test. Raising `OLDEST_READABLE_FORMAT_VERSION` needs an owner decision.
 - Music of a version 9 or older file sits at `music/track.<ext>`, which the entry-name check
   still allows.
+- One slideshow shape per place keeps its fields in sync by hand: the player slideshow
+  (`src/player/slideshow.ts`), the stored slideshow, the manifest, the server document and the
+  share document. `server/round-trip-all-shapes.test.ts` sets every field of each shape to a
+  non-default value, sends it through and back, and requires equality; a field a shape drops by
+  design is named in the test, and a new field without an entry fails it. A declarative field
+  list that generates the mappings is only worth building once this test has caught a missed
+  mapping three times (owner decision, 2026-12-02); until then the mappings stay hand-written.
