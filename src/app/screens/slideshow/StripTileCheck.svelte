@@ -1,10 +1,7 @@
 <script lang="ts">
   import Icon from "../../components/Icon.svelte";
 
-  /**
-   * A strip tile's check circle (docs/dev/app/slideshow-editing/SELECTING_SEVERAL.md, Selecting several): shown only while selecting
-   * several, filled in the accent once the tile is picked.
-   */
+  /** A strip tile's check circle (SELECTING_SEVERAL.md): shown only while selecting several. */
   let { selecting, selected }: { selecting: boolean; selected: boolean } = $props();
 </script>
 

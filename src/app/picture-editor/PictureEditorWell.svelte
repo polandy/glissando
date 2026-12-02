@@ -9,10 +9,7 @@
   import type { FramingStep } from "./framing-step";
   import ViewSwitch, { type PhoneView } from "./ViewSwitch.svelte";
 
-  /**
-   * The editor's picture column: the frame well, its hint and, on a phone, the switch to the
-   * preview. On a phone the column is hidden while the preview is shown.
-   */
+  /** Picture column: frame well, hint and, on a phone, the preview switch; hidden in preview. */
   let {
     size,
     pictureUrl,

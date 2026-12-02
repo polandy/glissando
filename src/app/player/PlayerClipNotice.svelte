@@ -4,10 +4,7 @@
 
   const CLIP_NOTICE_MS = 6000;
 
-  /**
-   * The hint over the poster a refused clip leaves on screen: shown when the player emits
-   * `clipskipped`, dropped after `CLIP_NOTICE_MS`. Styled by `player-overlay.css`.
-   */
+  /** Hint over a refused clip's poster: shown on `clipskipped`, dropped after `CLIP_NOTICE_MS`. */
   let { player, scheduler }: { player: EventTarget | null; scheduler: Scheduler } = $props();
 
   const { t } = getTranslator();

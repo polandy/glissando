@@ -44,8 +44,7 @@
   onMount(() => {
     const stopAlbums = albums.subscribe((next) => (albumsState = next));
     const stopPrefs = preferences.subscribe((next) => (prefs = next));
-    // Immich problems already surface as `albumsState.failure`; anything else is a bug (see
-    // `FrameAlbums#fetch`), which must reach the log, not vanish as an unhandled rejection.
+    // Immich problems surface as `albumsState.failure`; anything else is a bug for the log.
     albums.load().catch(log);
     return () => {
       stopAlbums();

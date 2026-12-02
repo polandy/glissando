@@ -4,10 +4,7 @@
   import BrowseState from "./BrowseState.svelte";
   import { browseFailureMessages } from "./immich-view";
 
-  /**
-   * A failed request in the Immich browser, named by its problem, with Try again — or Reload when
-   * the owner's proxy wants a new sign-in, which only a reload can bring.
-   */
+  /** Failed Immich request with Try again, or Reload when the proxy needs a new sign-in. */
   let {
     failure,
     onRetry,

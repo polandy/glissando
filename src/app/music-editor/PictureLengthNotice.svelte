@@ -4,12 +4,7 @@
   import { getTranslator } from "../i18n/context";
   import { pictureLengthNotice, type NoticeInput } from "./picture-length-notice";
 
-  /**
-   * The picture-length section's one line: how the pictures meet the music, stated as the outcome.
-   * While the music ends before the pictures and does not repeat, it offers "Repeat the music" as
-   * a text link, and turns to the warning tint only for a large gap (ADR-0023, ADR-0047). "Add a
-   * song" is the song list's alone.
-   */
+  /** One line on how pictures meet the music; warning tint for a large gap (ADR-0023). */
   let {
     playlist,
     onRepeatMusic,

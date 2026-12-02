@@ -2,10 +2,7 @@
   import type { SlideshowLook } from "../../../player";
   import { getTranslator } from "../../i18n/context";
 
-  /**
-   * One choice of the look radiogroup: the preview picture graded with that look, or a plain
-   * swatch while the slideshow has no picture to show.
-   */
+  /** One choice of the look radiogroup: a graded preview, or a plain swatch without a picture. */
   let {
     look,
     checked,

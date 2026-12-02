@@ -5,10 +5,7 @@
   import Icon from "../../components/Icon.svelte";
   import { getTranslator } from "../../i18n/context";
 
-  /**
-   * The slideshow's title, renamed in place: Enter or leaving the field saves, Esc cancels.
-   * `actions` sit at the row's far end while the title is not being edited.
-   */
+  /** The title, renamed in place: Enter or blur saves, Esc cancels; `actions` show when idle. */
   let {
     title,
     onRename,

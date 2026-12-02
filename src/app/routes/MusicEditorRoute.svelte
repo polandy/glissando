@@ -41,8 +41,7 @@
     store: Pick<LibraryStore, "musicBlob" | "musicBeats" | "musicLoudness">;
     stored: StoredSlideshow;
     editor: SlideshowEditor;
-    /** What it finds puts the automatic changes on the music's beats and levels each song as it
-     * goes (ADR-0040, ADR-0051). */
+    /** Puts the automatic changes on the music's beats, levels each song (ADR-0040, 0051). */
     analysisPass: Pick<MusicAnalysisPass, "subscribe" | "listenFor">;
     audio: MusicEditorAudio;
     /** Reads picked songs and stores their audio where the slideshow lives. */
@@ -80,10 +79,7 @@
   let preview: ListenPreview | null = null;
   /** Set as a volume listen's song changes, so the new song picks it straight back up. */
   let resumeVolumeListen: { readonly original: boolean } | null = null;
-  /**
-   * Mirrors `listening`'s "volume" case outside `$state`, so the song-loading effect's cleanup
-   * reads it reliably even within the same flush that set it (its own `listening` read is not).
-   */
+  /** Mirrors `listening`'s "volume" case outside `$state` so effect cleanup reads it reliably. */
   let activeVolumeListen: { readonly original: boolean } | null = null;
 
   // The ports are fixed for the route's lifetime.
@@ -113,8 +109,7 @@
     playlistLoudness.follow(songIds).catch(onError);
   });
 
-  // The selected song's audio, for listening; let go of when another is chosen. The pass analyses
-  // the selected song first, as its waveform waits for the measurement.
+  // The pass analyses the selected song first, as its waveform waits for the measurement.
   $effect(() => {
     const songId = song?.id;
     if (songId === undefined) return;

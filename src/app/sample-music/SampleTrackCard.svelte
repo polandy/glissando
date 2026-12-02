@@ -11,10 +11,7 @@
   const PERCENT = 100;
   const FULL_TURN_DEGREES = 360;
 
-  /**
-   * One card of the sample-music grid (SAMPLE_MUSIC.md, "The grid"): cover with play/pause and
-   * add/added, a progress ring while it downloads; below it its title, mood, length and status.
-   */
+  /** One card of the sample-music grid (SAMPLE_MUSIC.md, "The grid"). */
   let {
     track,
     disabled,

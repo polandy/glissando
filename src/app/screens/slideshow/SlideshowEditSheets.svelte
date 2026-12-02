@@ -13,11 +13,7 @@
   import PortraitPicturesSheet from "./PortraitPicturesSheet.svelte";
   import TransitionsSheet from "./TransitionsSheet.svelte";
 
-  /**
-   * The slideshow screen's setting sheets (default transition, look, mood, portrait pictures,
-   * title slide, closing slide, chapter): the one `sheets` names opens over the screen, and its
-   * picks go to the edit commands the screen provides.
-   */
+  /** The screen's setting sheets: the one `sheets` names opens; picks go to its edit commands. */
   let {
     sheets,
     slideshow,

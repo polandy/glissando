@@ -46,8 +46,7 @@
     focusPass: Pick<FocusPass, "lookAgain">;
     /** The pass ended on a `pausesOn` error: the focus line says so, not "waiting". */
     passPaused: boolean;
-    /** What it finds puts the automatic changes on the music's beats and paces them by the
-     * music's energy, while that is on (ADR-0051). */
+    /** Puts the automatic changes on the music's beats, paced by its energy (ADR-0051). */
     analysisPass: Pick<MusicAnalysisPass, "subscribe" | "listenFor">;
     editor: SlideshowEditor;
     pictureId: string;

@@ -12,10 +12,7 @@
   import LookPreview from "./LookPreview.svelte";
   import LookTile from "./LookTile.svelte";
 
-  /**
-   * The slideshow's colour grade (ADR-0044). A pick is stored at once; the preview and the tiles
-   * show it applied with the same SVG filter the player uses.
-   */
+  /** The slideshow's colour grade (ADR-0044); a pick is stored at once. */
   let {
     slideshow,
     onLook,
@@ -114,8 +111,7 @@
     justify-content: space-between;
     gap: 10px;
   }
-  /* The tile grid's own breakpoint, narrower than the dialog's: four tiles per row still fit the
-     720 px bottom sheet; only a narrow phone needs three. */
+  /* The tile grid's own breakpoint: four tiles fit the 720 px sheet, a narrow phone needs three. */
   @media (max-width: 480px) {
     .tiles {
       grid-template-columns: repeat(3, 1fr);

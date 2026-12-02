@@ -6,10 +6,7 @@
   } from "../../../../player/caption";
   import { getTranslator } from "../../../i18n/context";
 
-  /**
-   * The card sheet's Title field, and its Subtitle field for the title slide (TITLE_SLIDES.md):
-   * each is capped at the caption limit as typed, with a counter out of 80.
-   */
+  /** Title and Subtitle fields (TITLE_SLIDES.md), capped at the caption limit, counter /80. */
   let {
     kind,
     title,

@@ -13,11 +13,7 @@
   import FocusSheet from "./FocusSheet.svelte";
   import DeleteDialog from "./DeleteDialog.svelte";
 
-  /**
-   * The slideshow screen's modal overlays that are not part of its editing sheets: share, focus
-   * and delete, the one `sheets` names. Grouped apart from `SlideshowEditSheets` only to keep
-   * `SlideshowScreen` under its line limit.
-   */
+  /** Share, focus and delete overlays, split off to keep `SlideshowScreen` under its line limit. */
   let {
     sheets,
     slideshow,

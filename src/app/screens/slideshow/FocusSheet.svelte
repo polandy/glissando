@@ -10,10 +10,7 @@
   import FocusSheetStatus from "./FocusSheetStatus.svelte";
   import { focusSheetStatus, type FocusSheetFilter } from "./focus-sheet-view";
 
-  /**
-   * The Focus sheet: one slideshow's search summed up, filterable by result, and "Look again"
-   * (ADR-0041, mockup "Variant A · grid"). A bottom sheet on phone, a right panel at desktop width.
-   */
+  /** The Focus sheet: one slideshow's search summed up, with "Look again" (ADR-0041). */
   let {
     focus,
     pictures,

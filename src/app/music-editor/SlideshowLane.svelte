@@ -5,12 +5,7 @@
   import type { MusicEditorView } from "./music-editor-view";
   import { percentOf } from "./waveform-scale";
 
-  /**
-   * Under the waveform: where the pictures play against the song's track, a tick per slide change
-   * (one off the beat stands out while the pictures change on the beat), and, past the last song's
-   * excerpt, the time they play on in silence. A song the slideshow never reaches has none. While
-   * `listeningPositionMs` falls in the song, the picture showing there lights up.
-   */
+  /** Slide-change ticks against the song's track; lights the picture at `listeningPositionMs`. */
   let {
     music,
     listeningPositionMs,

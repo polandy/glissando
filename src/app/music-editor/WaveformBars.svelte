@@ -7,10 +7,7 @@
   import WaveBars from "./WaveBars.svelte";
   import WaveReading from "./WaveReading.svelte";
 
-  /**
-   * The whole track's peaks as bars. With the details, the bars shrink by the fade envelope
-   * inside the excerpt and the envelope is drawn as a line over them.
-   */
+  /** Track peaks as bars; with details, bars shrink by the fade envelope, drawn as a line. */
   let {
     music,
     peaks,

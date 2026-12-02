@@ -1,10 +1,7 @@
 <script lang="ts">
   import Icon from "../components/Icon.svelte";
 
-  /**
-   * A song on its way into the playlist, or one that failed: reading, converting or downloading
-   * (dashed, a pulsing dot) or unusable or failed (coral, a × that takes the row away).
-   */
+  /** A song being read, converted or downloaded, or one that failed (its × removes the row). */
   let {
     title,
     status,

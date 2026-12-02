@@ -20,11 +20,7 @@
   /** The sheet's three tiles, in the mockup's order: Calm, Lively, then Custom (`undefined`). */
   const MOOD_CHOICES: readonly (SlideshowMood | undefined)[] = [...SLIDESHOW_MOODS, undefined];
 
-  /**
-   * The slideshow's mood (ADR-0045): modal like the Look sheet, with a live preview, a radiogroup
-   * of three tiles and what the chosen mood sets. A tap stores at once; "Back to Custom" asks
-   * nothing and offers an undo toast.
-   */
+  /** The slideshow's mood (ADR-0045); a tap stores at once, "Back to Custom" offers undo. */
   let {
     slideshow,
     previewPorts,
@@ -40,8 +36,7 @@
     previewPorts: MoodPreviewPorts;
     /** The slideshow's tempo, for "What it sets"; `undefined` without a clear beat. */
     moodBpm: number | undefined;
-    /** The pass-aware beats the preview composes and paces to (MOOD.md); also this sheet's energy
-     * pacing rows and strip, once the preview's loudness analysis has loaded too. */
+    /** The pass-aware beats the preview composes and paces to (MOOD.md); feed the energy rows. */
     moodBeats: SongBeats;
     onMood: (mood: SlideshowMood | undefined) => void;
     /** "Back to Custom"; offered while a mood is chosen. */
@@ -57,8 +52,7 @@
 
   const hasPictures = $derived(previewPorts.stored.pictures.length > 0);
 
-  // The preview (`MoodPreview.svelte`) loads the loudness anyway; the energy pacing rows and
-  // strip reuse it, combined with `moodBeats`, instead of loading it again.
+  // The preview loads the loudness anyway; the energy rows and strip reuse it.
   let loudness = $state.raw<SongLoudness | null>(null);
   const moodAnalysis = $derived(loudness === null ? null : { beats: moodBeats, loudness });
 

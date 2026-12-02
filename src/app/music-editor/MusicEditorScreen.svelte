@@ -18,12 +18,7 @@
   import SelectedSong from "./SelectedSong.svelte";
   import SongList from "./SongList.svelte";
 
-  /**
-   * The music editor: the playlist's songs and how they meet the slideshow; the selected song's
-   * excerpt on its waveform, its fades and how the pictures meet it, on its beats or evenly. Every
-   * change goes to its callback and is stored at once. Without songs, it offers to add one and
-   * still sets the picture length, the only place a slideshow without music does so.
-   */
+  /** Music editor; changes go to the callback; without songs it still sets the picture length. */
   let {
     slideshow,
     selectedSongId,

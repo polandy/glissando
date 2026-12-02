@@ -6,11 +6,7 @@
   import { moodPictureTimesRowText } from "./mood-picture-times-text";
   import type { MoodPictureLengthView } from "./music-editor-view";
 
-  /**
-   * The picture-length section while the slideshow's mood sets it, instead of the own-seconds
-   * choice (MOOD.md): its text, and a button that leaves the mood for the single settings, then
-   * `notice`, the one line on how the pictures meet the music (ADR-0047).
-   */
+  /** Picture-length section while the mood sets it (MOOD.md); a button leaves the mood. */
   let {
     moodPictureLength,
     notice,

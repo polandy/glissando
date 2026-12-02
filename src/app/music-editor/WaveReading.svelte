@@ -1,8 +1,5 @@
 <script lang="ts">
-  /**
-   * What a waveform shows while its peaks are still being read: the text, shimmering, filling
-   * the space the bars will take. Reduced motion stops the shimmer.
-   */
+  /** Shimmering placeholder while peaks are read; reduced motion stops the shimmer. */
   let { text }: { text: string } = $props();
 </script>
 

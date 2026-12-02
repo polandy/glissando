@@ -3,10 +3,7 @@
   import type { PlayerFailure } from "./player-failure";
   import { getTranslator } from "../i18n/context";
 
-  /**
-   * The card over the player once it failed (the reason and "Schließen") or ended ("Nochmal" and
-   * "Schließen"); nothing while it plays. Styled by `player-overlay.css`.
-   */
+  /** Card over the player once it failed or ended; nothing while it plays. */
   let {
     failure,
     ended,

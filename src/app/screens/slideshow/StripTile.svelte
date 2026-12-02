@@ -160,8 +160,7 @@
   .tile.dragging {
     opacity: 0.35;
   }
-  /* A pair's two tiles (ADR-0028): one plate behind both, each drawing its half up to the middle
-     of the gap; open (dashed) where a row break or a chapter cuts the pair (`pair-cuts.ts`). */
+  /* A pair's tiles (ADR-0028): one plate behind both; dashed where a break cuts it. */
   .tile.paired-first::after,
   .tile.paired-second::after {
     content: "";

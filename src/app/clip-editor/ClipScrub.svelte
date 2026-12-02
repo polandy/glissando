@@ -1,10 +1,7 @@
 <script lang="ts">
   import { getTranslator } from "../i18n/context";
 
-  /**
-   * The scrub slider under the clip preview: an ink-line thumb at `valueMs` of `maxMs`,
-   * reporting a drag or click as the place relative to the excerpt's start.
-   */
+  /** Scrub slider; reports a drag or click as the place relative to the excerpt's start. */
   let {
     valueMs,
     maxMs,

@@ -3,10 +3,7 @@
 
   export interface DialogAction {
     readonly label: string;
-    /**
-     * Plain outline by default; `primary` for the expected answer, `danger` for the irreversible
-     * one, `ghost` for the dismissal next to a better answer.
-     */
+    /** Button tone: `primary` expected answer, `danger` irreversible, `ghost` dismissal. */
     readonly tone?: "default" | "primary" | "danger" | "ghost";
     readonly icon?: IconName;
     readonly onSelect: () => void;

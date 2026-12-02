@@ -9,11 +9,7 @@
   import FineSettings from "./FineSettings.svelte";
   import TitleEditor from "./TitleEditor.svelte";
 
-  /**
-   * Beside the pictures: the title (renamed in place), the Music/Mood/Look tiles
-   * (`DetailsTiles`, never folded) and "Fine settings" (`FineSettings`, folded by default,
-   * ADR-0048).
-   */
+  /** Beside the pictures: title, Music/Mood/Look tiles and "Fine settings" (ADR-0048). */
   let {
     slideshow,
     storage = null,

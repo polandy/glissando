@@ -11,11 +11,7 @@
   import ClipSoundPanel from "./ClipSoundPanel.svelte";
   import ExcerptStrip from "./ExcerptStrip.svelte";
 
-  /**
-   * The clip editor of a video slide (ADR-0034): a preview, the excerpt between two handles, how
-   * long it lasts in the film, and the clip's sound. Every change goes to its callback and is
-   * stored at once; a drag is stored on release.
-   */
+  /** Video slide's clip editor (ADR-0034); changes go to the callback, a drag on release. */
   let {
     slide,
     video,

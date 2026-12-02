@@ -6,10 +6,7 @@
   import type { PictureEditorView } from "./picture-editor-view";
   import TimingSection from "./TimingSection.svelte";
 
-  /**
-   * The editor panel's timing and layout sections. A timing change shows the preview, where
-   * the change plays.
-   */
+  /** Timing and layout sections; a timing change shows the preview, where it plays. */
   let {
     picture,
     pictureUrl,

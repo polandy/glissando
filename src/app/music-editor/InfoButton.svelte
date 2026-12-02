@@ -2,11 +2,7 @@
   import type { Snippet } from "svelte";
   import Icon from "../components/Icon.svelte";
 
-  /**
-   * A small ⓘ button that opens the mechanics behind a control in a popover (the platform's
-   * `popover`: a tap outside or Esc closes it). The popover is fixed under its button and kept
-   * inside the viewport, which the section it sits in would otherwise clip.
-   */
+  /** ⓘ button opening a popover kept in the viewport, which the section would clip. */
   let { label, children }: { label: string; children: Snippet } = $props();
 
   const id = $props.id();

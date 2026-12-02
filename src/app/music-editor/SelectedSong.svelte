@@ -11,10 +11,7 @@
   import SlideshowLane from "./SlideshowLane.svelte";
   import { percentOf } from "./waveform-scale";
 
-  /**
-   * The selected song, headed by its place and name: its excerpt on the waveform with the
-   * pictures under it when `details` are shown, and its start and end to listen to.
-   */
+  /** Selected song's excerpt on the waveform, with the pictures under it given `details`. */
   let {
     music,
     peaks,

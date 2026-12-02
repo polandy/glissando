@@ -2,8 +2,7 @@
   import { isGradedLook, lookFilterValues, SLIDESHOW_LOOKS } from "../../../player";
   import { lookFilterId } from "./look-filter-id";
 
-  /** Hidden SVG `<filter>` defs for every graded look, scoped by `prefix` so several instances
-   * (the strip, an open sheet) can coexist in one document without id collisions. */
+  /** Hidden SVG filter defs per look; `prefix` keeps ids unique across instances. */
   let { prefix }: { prefix: string } = $props();
 
   const gradedLooks = SLIDESHOW_LOOKS.filter(isGradedLook);

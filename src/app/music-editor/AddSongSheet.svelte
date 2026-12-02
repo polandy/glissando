@@ -10,11 +10,7 @@
   import type { Toaster } from "../toast/toaster";
   import type { PlaylistSongView } from "./playlist-view";
 
-  /**
-   * "Add a song" (app/MUSIC_EDITOR.md): the sample-music block, unfolded, above "Your own music".
-   * A sample track already in the playlist is told apart from one still downloading or failed,
-   * so toggling it off takes the right row away either way.
-   */
+  /** "Add a song" sheet (MUSIC_EDITOR.md); tells a sample already in from a pending one. */
   let {
     songs,
     samplePreview,

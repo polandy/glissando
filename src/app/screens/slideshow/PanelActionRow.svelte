@@ -3,10 +3,7 @@
   import Separated from "../../components/Separated.svelte";
   import { SEPARATOR } from "../../components/separator";
 
-  /**
-   * A row of the info panel that opens an editor: a button spanning the row with its label, the
-   * current value over a summary, and a chevron.
-   */
+  /** A row of the info panel that opens an editor. */
   let {
     name,
     label,

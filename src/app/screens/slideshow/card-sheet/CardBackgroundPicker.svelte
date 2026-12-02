@@ -17,11 +17,7 @@
   import CardFadeSlider from "./CardFadeSlider.svelte";
   import CardTintPicker from "./CardTintPicker.svelte";
 
-  /**
-   * The card sheet's Background section (TITLE_SLIDES.md): Colour | Picture, the six swatches or
-   * the slideshow's pictures, the Fade slider over a picture, and the Reveal (opening card) or
-   * Fade in (closing card) toggle, also only over a picture.
-   */
+  /** The Background section (TITLE_SLIDES.md); Reveal/Fade in shows only over a picture. */
   let {
     background,
     motion,
@@ -81,8 +77,7 @@
     kind === "opening" ? t("cards.revealLabel") : t("cards.fadeInLabel"),
   );
 
-  // The two picture swatches (TITLE_SLIDES.md): the veil and accent of the first picture for the
-  // title slide, the last picture for the closing slide; absent with no picture in the show.
+  // The picture swatches (TITLE_SLIDES.md): first picture for the title slide, last for closing.
   const edgePicture = $derived(kind === "opening" ? pictures[0] : pictures.at(-1));
   const pictureSwatches = $derived(
     edgePicture === undefined

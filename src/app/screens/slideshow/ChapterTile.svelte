@@ -2,13 +2,7 @@
   import type { SlideshowChapter } from "../../../compose/chapters-of-slideshow";
   import { getTranslator } from "../../i18n/context";
 
-  /**
-   * A trip chapter's strip tile (TRIP_CHAPTERS.md): a slim chip before its anchor picture, title
-   * over subtitle like a picture tile's one grid cell; a full-row bar with both side by side on
-   * the phone (PictureStrip.svelte's narrow grid, `@container (max-width: 720px)`). Deliberately
-   * without the `.pick` class or `data-picture-id` (PictureStrip.svelte's `hitTest`/`pointerDown`
-   * gate drag, select and reorder on those), so it takes no part in them.
-   */
+  /** A trip chapter's tile (TRIP_CHAPTERS.md); no `.pick`/`data-picture-id`: no drag or select. */
   let { chapter, onOpen }: { chapter: SlideshowChapter; onOpen: () => void } = $props();
 
   const { t } = getTranslator();

@@ -11,15 +11,7 @@
     type Handle,
   } from "./clip-excerpt";
 
-  /**
-   * The whole clip as a strip with the excerpt between two handles, the clip's sound as a
-   * waveform underneath. A handle is dragged or moved with the arrow keys (Shift: a second; Home
-   * and End: to its limit). A drag reports every position as a draft and the release as the
-   * final one, naming which handle moved so the caller never has to guess it from the excerpt
-   * alone. The player's place is drawn as a line over the track with a time chip below, shown as
-   * soon as that place is known; the line itself is draggable, clamped into the excerpt, and
-   * reports every place it is dragged across to `onSeek`.
-   */
+  /** Clip strip with two excerpt handles; drags report drafts, release the final. */
   let {
     sourceMs,
     excerpt,

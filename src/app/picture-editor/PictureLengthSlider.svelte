@@ -7,10 +7,7 @@
   import { MILLISECONDS_PER_SECOND } from "../../player";
   import { getTranslator } from "../i18n/context";
 
-  /**
-   * How long the picture shows, as a slider on the half-second grid. The value beside the title
-   * follows the thumb while it moves; the duration is stored on release or on a key's step.
-   */
+  /** Half-second slider; the value follows the thumb, stored on release or a key's step. */
   let {
     durationMs,
     automaticMs,

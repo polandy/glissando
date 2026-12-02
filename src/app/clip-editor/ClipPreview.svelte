@@ -5,13 +5,7 @@
   import { getTranslator } from "../i18n/context";
   import ClipScrub from "./ClipScrub.svelte";
 
-  /**
-   * The clip's excerpt in a 16:9 screen, played in a loop with the sound at `volume` and a
-   * slider to move within it. `peekMs` set pauses and shows that frame instead, leaving the
-   * player's own place (the slider, the time badge, `onPosition`) exactly where it was, clamped
-   * into the excerpt; `peekMs` back to null returns the clip itself to that place, resuming play
-   * if it was playing there.
-   */
+  /** Loops the excerpt; `peekMs` shows that frame without moving the player's own place. */
   let {
     posterUrl,
     videoUrl,
@@ -57,8 +51,7 @@
     onPosition(Math.min(Math.max(ms, startMs), endMs));
   }
 
-  /** Moves only the video element's displayed frame, deferring to the latest ask if a seek is
-      already under way; used while peeking so the player's own place is left untouched. */
+  /** Moves only the video's displayed frame; a seek under way defers to the latest ask. */
   function seekVideoOnly(ms: number): void {
     if (video === undefined) return;
     if (video.seeking) {
@@ -87,11 +80,7 @@
     video.currentTime = ms / MS_PER_SECOND;
   }
 
-  // Where the clip belongs: peeking at a dragged handle (only the video's shown frame moves to
-  // it; the player's own place stays remembered, reported clamped to the current excerpt so it
-  // at most rides along a shrinking edge), settling back after a peek (clamped into the
-  // now-current excerpt, resuming play if it was playing), or, with no peek, pulled inside an
-  // excerpt a keyboard move just changed.
+  // Peek moves only the shown frame; settling back or a keyboard edit clamps to the excerpt.
   $effect(() => {
     const peek = peekMs;
     const low = startMs;

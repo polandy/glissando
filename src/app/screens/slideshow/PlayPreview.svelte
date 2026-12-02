@@ -2,10 +2,7 @@
   import Icon from "../../components/Icon.svelte";
   import { getTranslator } from "../../i18n/context";
 
-  /**
-   * The slideshow's cover with a "Play · running time" pill; a tap anywhere plays it. `pulse`
-   * runs the pill's one-shot attention ring, for the arrival right after creating the slideshow.
-   */
+  /** The cover with a "Play · running time" pill; `pulse` runs a one-shot ring on arrival. */
   let {
     coverUrl,
     durationSeconds,

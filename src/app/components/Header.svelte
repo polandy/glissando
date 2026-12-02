@@ -16,10 +16,7 @@
     backDisabled = false,
     actions,
   }: {
-    /**
-     * From the root; the last one is the current place, those before it link to their screens
-     * (see `Crumb`). None on the start screen: the brand.
-     */
+    /** Breadcrumbs from the root; the last is the current place; none on the start screen. */
     crumbs: readonly Crumb[];
     /** Shows the back arrow; it should go back through history (see docs/dev/app/NAVIGATION.md). */
     onBack?: () => void;

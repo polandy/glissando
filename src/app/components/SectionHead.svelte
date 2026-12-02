@@ -3,10 +3,7 @@
   import type { IconName } from "../../ui-kit/icons";
   import Icon from "./Icon.svelte";
 
-  /**
-   * A panel section's eyebrow title and its state chip, accent-tinted when the user's own; no chip
-   * without a state.
-   */
+  /** Panel section eyebrow title and state chip, accent-tinted when the user's own. */
   let {
     id,
     title,

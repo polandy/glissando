@@ -8,11 +8,7 @@
     type Slideshow,
   } from "../../../player";
 
-  /**
-   * Plays one composed preview `Slideshow` on loop (MOOD.md): restarting it on a new mood or a
-   * "Sound" toggle is the parent's job, by remounting this component in a `{#key}` block keyed on
-   * a newly composed `Slideshow`, since Svelte then destroys and recreates it.
-   */
+  /** Loops one composed preview (MOOD.md); the parent restarts it by remounting in `{#key}`. */
   let {
     slideshow,
     openPicture,

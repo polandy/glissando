@@ -116,8 +116,7 @@
     onSuppressClick: () => (suppressNextClick = true),
   });
 
-  // A selected tile stays in view, clear of the selection bar (the tiles' scroll margin), also
-  // when a move changes the order and carries it away.
+  // A selected tile stays in view, clear of the selection bar, also when a move reorders it.
   $effect(() => {
     void order;
     if (selection.ids.size === 1) {
@@ -160,8 +159,7 @@
   }
 
   function openOnDoubleClick(pictureId: string): void {
-    // A double tap on a touch screen is two taps: it selects and deselects, not opening anything.
-    // Selecting several has its own use for every tap, so a double-click opens nothing there.
+    // A double tap on touch is two taps (select, deselect); with several selected it has no use.
     if (mousePointer && !selection.several) {
       onOpen(pictureId);
     }
@@ -172,8 +170,7 @@
       return;
     }
     lastPointerWasTouch = event.pointerType !== "mouse";
-    // A drop over another tile, or a lifted touch, may send no click to a tile at all: a stale
-    // suppression must not swallow this new gesture's click.
+    // A drop or lifted touch may send no click; a stale suppression must not eat the next one.
     suppressNextClick = false;
     const pictureId = (event.target as HTMLElement).closest<HTMLElement>(".pick")?.dataset
       .pictureId;

@@ -2,10 +2,7 @@
   import Separated from "../../components/Separated.svelte";
   import { getTranslator } from "../../i18n/context";
 
-  /**
-   * What is selected, announced on every change (SELECTING_SEVERAL.md, Selecting several): "Picture
-   * 3 of 12" for one, a count chip for several.
-   */
+  /** What is selected, announced on every change (SELECTING_SEVERAL.md). */
   let {
     several,
     count,

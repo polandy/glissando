@@ -12,9 +12,7 @@
   import PanelActionRow from "./PanelActionRow.svelte";
   import StorageRow from "./StorageRow.svelte";
 
-  /** The info panel's "Fine settings" fold (ADR-0048): folded by default, remembered per device
-   * for every slideshow; holds Transitions, Portrait pictures and the Trip chapters switch, then where the
-   * slideshow lives and its TV row. */
+  /** The info panel's "Fine settings" fold (ADR-0048): folded by default, remembered per device. */
   let {
     slideshow,
     fineSettingsFold,
@@ -51,8 +49,7 @@
 
   const { t } = getTranslator();
 
-  // The fold's starting state is read once, when the panel mounts; `toggle` keeps it and the
-  // store in step from then on.
+  // The fold's starting state is read once on mount; `toggle` keeps it and the store in step.
   // svelte-ignore state_referenced_locally
   let open = $state(fineSettingsFold.read() === "open");
   const foldId = "slideshow-fine-settings";

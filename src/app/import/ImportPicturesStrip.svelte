@@ -56,8 +56,7 @@
 
   const mousePointer = new MediaQuery(MOUSE_POINTER_QUERY);
   let root: HTMLDivElement | undefined = $state();
-  // Not a plain $derived below: pruning a removed id reads the selection's own current value,
-  // which a derived may not depend on itself.
+  // Not a plain $derived: pruning a removed id reads the selection's own value.
   // eslint-disable-next-line svelte/prefer-writable-derived -- see comment above
   let selection = $state<StripSelection>(NO_SELECTION);
   // svelte-ignore state_referenced_locally

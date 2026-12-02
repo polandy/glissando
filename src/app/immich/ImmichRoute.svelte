@@ -21,10 +21,7 @@
   import PhotosTab from "./PhotosTab.svelte";
   import SourceView from "./SourceView.svelte";
 
-  /**
-   * The Immich browser: All pictures, Albums, People and Folders, or one album or person; picks
-   * join the pictures being taken in on Add.
-   */
+  /** Immich browser (pictures, albums, people, folders); picks join the intake on Add. */
   let {
     browser,
     parentCrumbs,

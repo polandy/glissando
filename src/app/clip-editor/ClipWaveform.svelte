@@ -8,13 +8,7 @@
   import type { ClipSoundWave } from "./clip-sound-wave";
   import type { Excerpt } from "./clip-excerpt";
 
-  /**
-   * The excerpt strip's sound: bars inside the chosen excerpt in the ink colour, outside in the
-   * faint one, growing left to right while the sound is still being read (its peaks arrive with
-   * zeros for the unread part); every bar faint while the clip's sound is off; a caption instead
-   * of bars when the clip carries no sound track, and one with a warning icon when its sound
-   * cannot be read, so neither looks like a strip still reading.
-   */
+  /** Ink bars inside the excerpt, faint outside; captions for no sound or unreadable sound. */
   let {
     wave,
     excerpt,

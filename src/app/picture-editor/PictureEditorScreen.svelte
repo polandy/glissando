@@ -21,11 +21,7 @@
   import type { Scheduler } from "../../ui-kit/scheduler";
   import type { PictureEditorView } from "./picture-editor-view";
 
-  /**
-   * The picture editor: a picture's Ken Burns motion as two frames on the picture, with a
-   * preview of what the player will show, its caption, duration and transition into the next
-   * picture. Every change goes to its callback and is stored at once.
-   */
+  /** Picture editor: Ken Burns motion as two frames, preview, caption, timing; stored at once. */
   let {
     picture,
     pictureUrl,
@@ -60,8 +56,7 @@
     onOpen: (pictureId: string) => void;
     /** Plays the slideshow from this picture. */
     onPlayFrom: (pictureId: string) => void;
-    /** Carries the screen's own picture: a waiting wheel zoom is stored on leaving, when the
-     * route may already show the next picture. */
+    /** Carries the screen's own picture: a waiting wheel zoom is stored on leaving. */
     onChange: (pictureId: string, motion: OwnKenBurns) => void;
     onSwap: () => void;
     onReset: () => void;

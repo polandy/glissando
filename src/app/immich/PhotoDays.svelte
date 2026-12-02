@@ -7,11 +7,7 @@
   import HiddenNote from "./HiddenNote.svelte";
   import { dayToggle, type AlreadyIn } from "./immich-view";
 
-  /**
-   * Photos by day: a heading with Select day, then square tiles that toggle on a tap; a
-   * shift-click hands over every photo shown, for a range from the last tapped one. A photo
-   * already in is dimmed, marked and cannot be selected.
-   */
+  /** Photos by day; tap toggles, shift-click selects a range; photos already in are locked. */
   let {
     days,
     selectedIds,

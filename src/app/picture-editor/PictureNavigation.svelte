@@ -3,10 +3,7 @@
   import { getTranslator } from "../i18n/context";
   import type { PictureEditorView } from "./picture-editor-view";
 
-  /**
-   * The picture editor's header actions: play the slideshow from this picture, and the way to the
-   * previous and next picture with where this one is.
-   */
+  /** Header actions: play from this picture, previous and next with the position. */
   let {
     picture,
     onOpen,

@@ -12,11 +12,7 @@
   import { alreadyInAmong } from "./immich-view";
   import ImmichRoute from "./ImmichRoute.svelte";
 
-  /**
-   * The Immich browser feeding a picture intake: what the intake already has (the slideshow's
-   * pictures, those taken in) shows as already in; Add hands the picks to `addPhotos`, which
-   * downloads or links them into the intake.
-   */
+  /** Immich browser for an intake; pictures already in show as in, Add calls `addPhotos`. */
   let {
     intake,
     browser,

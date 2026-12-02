@@ -2,11 +2,7 @@
   import { captionStyles, type Size } from "../../../player";
   import { getTranslator } from "../../i18n/context";
 
-  /**
-   * One picture of the slideshow, large, graded with the look under preview; its caption, if
-   * any, is shown ungraded over it, as the player draws it. A "Hold to compare" button shows the
-   * original while pressed; left out while the look is None, which has nothing to compare.
-   */
+  /** One large graded picture; the caption stays ungraded; "Hold to compare" shows the original. */
   let {
     pictureUrl,
     caption,

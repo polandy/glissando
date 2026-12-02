@@ -6,14 +6,7 @@
   import { songColour } from "./song-colour";
   import { percentOf } from "./waveform-scale";
 
-  /**
-   * The playlist and the slideshow on one time scale: each song a block from where it starts (a
-   * repeated one marked "↻", ADR-0047), the crossfades hatched including at a repeat's loop
-   * boundary (with the details; otherwise the blocks meet at the middle of each overlap), the
-   * slideshow's end marked where it comes before the playlist's; under it, the pictures' changes
-   * and, while the pictures outlast the playlist and it does not repeat, the time they would play
-   * on in silence (ADR-0023, ADR-0047). What to do about that is the picture-length notice's.
-   */
+  /** Playlist and slideshow on one time scale, with silent overrun (ADR-0023, ADR-0047). */
   let { playlist }: { playlist: PlaylistView } = $props();
 
   const { t, formatDuration } = getTranslator();

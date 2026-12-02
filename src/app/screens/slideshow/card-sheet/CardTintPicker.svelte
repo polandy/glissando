@@ -4,11 +4,7 @@
   import ChipRow from "../../../components/ChipRow.svelte";
   import { getTranslator } from "../../../i18n/context";
 
-  /**
-   * The Background section's Tint chips, over a picture only (TITLE_SLIDES.md): From picture ·
-   * Light · Dark. Changing the picture or the fade keeps the tint; this component only reports
-   * the pick.
-   */
+  /** The Tint chips, over a picture only (TITLE_SLIDES.md); only reports the pick. */
   let {
     tint,
     onChange,

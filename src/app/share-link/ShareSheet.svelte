@@ -11,10 +11,7 @@
   import SharedLinkBody from "./SharedLinkBody.svelte";
   import type { ShareLinkRequest, ShareLinkSession, ShareLinkState } from "./share-link-session";
 
-  /**
-   * "Share by link" (share_link/IN_THE_APP.md): a dialog on desktop, a bottom sheet on a phone,
-   * from not shared through shared to "Turn off the link?".
-   */
+  /** "Share by link" (share_link/IN_THE_APP.md): not shared, shared, "Turn off the link?". */
   let {
     session,
     subject,
@@ -22,8 +19,7 @@
   }: {
     session: ShareLinkSession;
     subject: ShareSubject;
-    /** Closes the whole Share flow. Back closes only the session's sheet, which the flow reads
-     * as returning to the chooser. */
+    /** Closes the whole Share flow; Back closes only the session's sheet (back to chooser). */
     onClose: () => void;
   } = $props();
 

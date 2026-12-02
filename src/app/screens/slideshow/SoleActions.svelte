@@ -2,10 +2,7 @@
   import { getTranslator } from "../../i18n/context";
   import BarAction from "./BarAction.svelte";
 
-  /**
-   * The selection bar's actions for exactly one picture (SELECTING_SEVERAL.md): play from it, view
-   * it full screen, edit it. Each is left out where the caller offers no way to do it.
-   */
+  /** Selection bar actions for one picture (SELECTING_SEVERAL.md); each needs a caller handler. */
   let {
     onPlayFrom,
     onView,

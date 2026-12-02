@@ -13,8 +13,7 @@
   let settled = $state(false);
   const phase: Phase = $derived(play && !settled ? "playing" : "settled");
 
-  // data-phase is the completion signal. It follows each part's own animationend rather than a
-  // snapshot of running animations, which is empty while the stylesheet is still being applied.
+  // data-phase follows each part's `animationend`; a running-animations snapshot is empty early.
   const endedParts = new SvelteSet<EventTarget>();
 
   function recordAnimationEnd(event: AnimationEvent): void {

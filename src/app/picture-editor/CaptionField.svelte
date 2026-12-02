@@ -9,10 +9,7 @@
   import Icon from "../components/Icon.svelte";
   import { getTranslator } from "../i18n/context";
 
-  /**
-   * The picture's caption, one line: every keystroke goes to `onInput` and is stored at once;
-   * leaving the field tidies the text to what is stored. Enter leaves it.
-   */
+  /** One-line caption; keystrokes go to `onInput`, blur tidies to the stored text. */
   let {
     pictureId,
     stored,
@@ -36,8 +33,7 @@
   const countId = $derived(`${fieldId}-count`);
   let field = $state<HTMLInputElement>();
 
-  // Typed text stays as typed while it normalises to what is stored; any other stored text
-  // (an undone clearing) replaces it.
+  // Typed text stays as typed while it normalises; other stored text replaces it.
   $effect(() => {
     if ((normalizeCaption(untrack(() => value)) ?? "") !== stored) {
       value = stored;
@@ -49,10 +45,7 @@
     onInput(text);
   }
 
-  /**
-   * Caps the text at the limit the counter counts (graphemes); `maxlength` would count UTF-16
-   * units. A cut keeps the caret where it was, or at the new end.
-   */
+  /** Caps at the grapheme limit the counter uses (`maxlength` counts UTF-16 units). */
   function input(target: HTMLInputElement): void {
     const capped = withinCaptionLimit(target.value);
     if (capped !== target.value) {

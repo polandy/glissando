@@ -84,15 +84,11 @@
   const viewerUrls = $derived(
     new Map(slideshow.pictures.map((picture) => [picture.id, picture.thumbnailUrl])),
   );
-  // A selected picture that was removed meanwhile leaves no selection (and, unless "Select"
-  // started it, leaves selecting several too), whatever removed it.
+  // A removed picture leaves no selection, whatever removed it.
   const selection = $derived(withoutRemoved(storedSelection, order));
   const showBar = $derived(selection.ids.size > 0 || selection.several);
 
-  /**
-   * Removing every picture is refused (a toast explains why), keeping the selection; otherwise
-   * the removed ids leave it at once, ahead of the pictures prop making the same trip back down.
-   */
+  /** Removing every picture is refused with a toast; else ids leave the selection at once. */
   function removeGroup(pictureIds: readonly string[]): void {
     onRemoveGroup(pictureIds);
     if (pictureIds.length < order.length) {
@@ -277,8 +273,7 @@
     gap: 24px;
     align-items: start;
   }
-  /* Below a desktop the info panel stacks under the play preview instead of squeezing the
-     pictures (PicturesColumn dissolves its wrapper to order its parts around the panel). */
+  /* Below a desktop the info panel stacks under the play preview. */
   @container (max-width: 1024px) {
     .detail {
       grid-template-columns: 1fr;

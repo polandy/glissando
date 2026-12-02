@@ -12,10 +12,7 @@
   import { SongDrag, songIndexAfterKey, type SongDragState } from "./song-drag";
   import type { PendingSong } from "./song-intake";
 
-  /**
-   * The playlist's songs in play order, then pending picks and sample downloads. A row selects
-   * its song, its grip reorders it (dragged or by arrow key), its × removes it.
-   */
+  /** Songs in play order, then pending picks; a row selects, its grip reorders, its × removes. */
   let {
     songs,
     selectedSongId,
