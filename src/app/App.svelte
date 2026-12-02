@@ -124,7 +124,11 @@
         },
         setPwaState: (next) => (pwaState = next),
         setImmichState: (next) => (immichState = next),
-        setServerState: (next) => (serverState = next),
+        setServerState: (next) => {
+          serverState = next;
+          if (next.kind === "incompatible")
+            toaster.show({ text: t(`server.${next.mismatch}`), tone: "error" });
+        },
         setFrameCardShown: (next) => (frameCardShown = next),
       },
       () => route,

@@ -1,12 +1,21 @@
 import type { ImmichAvailabilityState } from "../immich/immich-availability";
-import { ServerLibraryUnavailableError, type ServerLibraryClient } from "./server-library-client";
+import type { ApiMismatch } from "./library-api-version";
+import {
+  ServerLibraryIncompatibleError,
+  ServerLibraryUnavailableError,
+  type ServerLibraryClient,
+} from "./server-library-client";
 import type { ServerLibraryMemory } from "./server-library-memory";
 
-/** `on`: both answer; `offline`: offline but was on; `off`: otherwise; `checking` meanwhile. */
+/**
+ * `on`: both answer; `offline`: offline but was on; `incompatible`: the server answers but app
+ * and server do not fit; `off`: otherwise; `checking` meanwhile.
+ */
 export type ServerLibraryState =
   | { readonly kind: "checking" }
   | { readonly kind: "on" }
   | { readonly kind: "offline" }
+  | { readonly kind: "incompatible"; readonly mismatch: ApiMismatch }
   | { readonly kind: "off" };
 
 /** Immich's availability, replayed on subscribe (`ImmichAvailability`). */
@@ -46,6 +55,8 @@ export class ServerLibraryAvailability {
   readonly #stopFollowingImmich: () => void;
   #immich: ImmichAvailabilityState = { kind: "checking" };
   #discovery: Discovery = "unknown";
+  /** Set while the server's last answer did not fit this app. */
+  #mismatch: ApiMismatch | undefined;
   #state: ServerLibraryState = { kind: "checking" };
   /** Bumped by every discovery started, so only the latest one's answer counts. */
   #generation = 0;
@@ -85,7 +96,11 @@ export class ServerLibraryAvailability {
     const generation = ++this.#generation;
     const asking = this.#discover().then((answer) => {
       if (generation !== this.#generation) return;
-      if (answer === UNREACHABLE) {
+      if (answer !== UNREACHABLE) this.#mismatch = undefined;
+      if (typeof answer === "string") {
+        this.#mismatch = answer;
+        this.#discovery = "absent";
+      } else if (answer === UNREACHABLE) {
         if (this.#discovery === "unknown") this.#discovery = "absent";
       } else if (answer === FAILED) {
         this.#discovery = "absent";
@@ -100,10 +115,11 @@ export class ServerLibraryAvailability {
   }
 
   /** Whether the server answered the discovery, or why it did not answer. */
-  async #discover(): Promise<boolean | typeof UNREACHABLE | typeof FAILED> {
+  async #discover(): Promise<boolean | ApiMismatch | typeof UNREACHABLE | typeof FAILED> {
     try {
       return await this.#client.discover();
     } catch (error) {
+      if (error instanceof ServerLibraryIncompatibleError) return error.mismatch;
       if (error instanceof ServerLibraryUnavailableError) return UNREACHABLE;
       this.#log(error);
       return FAILED;
@@ -125,6 +141,7 @@ export class ServerLibraryAvailability {
     if (immich === "offline" && this.#discovery === "unknown") {
       return this.#remembered === "discovered" ? { kind: "offline" } : { kind: "off" };
     }
+    if (this.#mismatch !== undefined) return { kind: "incompatible", mismatch: this.#mismatch };
     if (this.#discovery !== "discovered") return { kind: "off" };
     if (immich === "available") return { kind: "on" };
     return immich === "offline" ? { kind: "offline" } : { kind: "off" };

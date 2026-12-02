@@ -1,21 +1,27 @@
-/** The tables' shape version, kept in `PRAGMA user_version` (ADR-0059). */
-export const SQLITE_SCHEMA_VERSION = 1;
+import type { DatabaseSync } from "node:sqlite";
+
+/** Per connection, outside any step: neither pragma can change inside a transaction. */
+export const SQLITE_CONNECTION_SETUP = `
+  PRAGMA journal_mode = WAL;
+  PRAGMA foreign_keys = ON;
+`;
+
+/** Takes a database from the version before it to its own; runs inside a transaction. */
+type SchemaStep = (database: DatabaseSync) => void;
 
 /** A database a newer Glissando server wrote; it is left as it was. */
 export class NewerSqliteSchemaError extends Error {
-  constructor(version: number) {
+  constructor(version: number, newest: number) {
     super(
-      `The library database is at schema version ${version}, newer than ${SQLITE_SCHEMA_VERSION}, ` +
+      `The library database is at schema version ${version}, newer than ${newest}, ` +
         `the newest this server reads; it left the database untouched. Run a newer Glissando server.`,
     );
     this.name = "NewerSqliteSchemaError";
   }
 }
 
-/** Each created when missing; foreign keys are on per connection for share_links' cascade. */
-export const SQLITE_SCHEMA = `
-  PRAGMA journal_mode = WAL;
-  PRAGMA foreign_keys = ON;
+/** Version 1's tables, each created when missing: a database from before the stamp holds them. */
+const SQLITE_SCHEMA_V1 = `
   CREATE TABLE IF NOT EXISTS slideshows (
     id TEXT PRIMARY KEY,
     revision INTEGER NOT NULL,
@@ -56,3 +62,31 @@ export const SQLITE_SCHEMA = `
     SELECT json_extract(je.value, '$.immichAssetId') AS asset_id
     FROM slideshows, json_each(slideshows.document, '$.slideshow.pictures') AS je;
 `;
+
+/** Step n + 1 takes version n to n + 1 and never drops stored data (ADR-0059). */
+const SQLITE_STEPS: readonly SchemaStep[] = [(database) => database.exec(SQLITE_SCHEMA_V1)];
+
+/** The tables' shape version, kept in `PRAGMA user_version`. */
+export const SQLITE_SCHEMA_VERSION = SQLITE_STEPS.length;
+
+/** Runs the steps after the database's version, each with its stamp in one transaction. */
+export function migrateSqliteSchema(
+  database: DatabaseSync,
+  steps: readonly SchemaStep[] = SQLITE_STEPS,
+): void {
+  const version = Number(database.prepare("PRAGMA user_version").get()?.user_version);
+  if (version > steps.length) {
+    throw new NewerSqliteSchemaError(version, steps.length);
+  }
+  steps.slice(version).forEach((step, index) => {
+    database.exec("BEGIN");
+    try {
+      step(database);
+      database.exec(`PRAGMA user_version = ${version + index + 1}`);
+      database.exec("COMMIT");
+    } catch (error) {
+      database.exec("ROLLBACK");
+      throw error;
+    }
+  });
+}

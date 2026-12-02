@@ -9,6 +9,9 @@ export const enServer: Pick<Catalogue, keyof typeof deServer> = {
   "server.sectionLead": "Pictures stay in Immich. Shared by everyone who opens this Glissando.",
   "server.sectionOffline":
     "Offline. Server slideshows play again once this device reaches your Glissando server. To take one along, open it and choose “Keep a copy on this device”.",
+  "server.clientTooOld": "Please update Glissando. Your Glissando server needs a newer version.",
+  "server.serverTooOld":
+    "Your Glissando server is older than this Glissando. Please update the Glissando server.",
   "server.chip": "Server",
   "server.needsServer": "Needs your Glissando server",
   "server.whereTitle": "Where should it live?",

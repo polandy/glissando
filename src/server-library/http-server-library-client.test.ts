@@ -23,6 +23,34 @@ describe("HttpServerLibraryClient", () => {
     expect(await client.discover()).toBe(true);
   });
 
+  it("discovers a server from before the handshake, which counts as API version 1", async () => {
+    const { client, control } = libraryServiceFetch();
+    control.answerWith = () => Response.json({ service: "glissando-library", version: 1 });
+
+    expect(await client.discover()).toBe(true);
+  });
+
+  it.each([
+    ["clientTooOld", { apiVersion: 9, minClient: 9 }],
+    ["serverTooOld", { apiVersion: 0, minClient: 0 }],
+  ])("rejects the discovery as %s when the API versions do not fit", async (mismatch, versions) => {
+    const { client, control } = libraryServiceFetch();
+    control.answerWith = () => Response.json({ service: "glissando-library", ...versions });
+
+    expect(await rejection(client.discover())).toMatchObject({
+      name: "ServerLibraryIncompatibleError",
+      mismatch,
+    });
+  });
+
+  it("does not discover a library whose API version is not a whole number", async () => {
+    const { client, control } = libraryServiceFetch();
+    control.answerWith = () =>
+      Response.json({ service: "glissando-library", apiVersion: "1", minClient: 1 });
+
+    expect(await client.discover()).toBe(false);
+  });
+
   it.each([
     ["a 404 (no library route)", () => new Response("", { status: 404 })],
     [

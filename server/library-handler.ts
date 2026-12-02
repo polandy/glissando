@@ -1,3 +1,7 @@
+import {
+  LIBRARY_API_VERSION,
+  OLDEST_CLIENT_API_VERSION,
+} from "../src/server-library/library-api-version";
 import { focusRoutes } from "./focus-routes";
 import type { LibraryRepository } from "./library-repository";
 import {
@@ -36,7 +40,11 @@ export type LibraryHandler = (request: LibraryRequest) => LibraryResponse;
 /** The handler of each method a path answers. */
 type MethodRoutes = Readonly<Partial<Record<string, LibraryHandler>>>;
 
-const DISCOVERY = { service: "glissando-library", version: 1 } as const;
+const DISCOVERY = {
+  service: "glissando-library",
+  apiVersion: LIBRARY_API_VERSION,
+  minClient: OLDEST_CLIENT_API_VERSION,
+} as const;
 
 /** The library service: a request in, its response out (`docs/dev/SERVER_LIBRARY.md`). */
 export function createLibraryHandler(dependencies: LibraryHandlerDependencies): LibraryHandler {

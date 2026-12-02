@@ -1,11 +1,12 @@
 import type { MusicBeats } from "../beats";
 import type { MusicLoudness } from "../loudness";
 import type { StoredFocus } from "../library/picture-focus";
+import type { ApiMismatch } from "./library-api-version";
 import type { ServerDocument } from "./server-document";
 
 /** Rejects with `ServerLibraryUnavailableError`, `…NotFoundError` or `…RefusedError`. */
 export interface ServerLibraryClient {
-  /** Whether `./api/library` answers the library service's discovery. */
+  /** Whether `./api/library` answers the library service's discovery; rejects with `ServerLibraryIncompatibleError` when the API versions do not fit. */
   discover(): Promise<boolean>;
   /** Newest first. */
   listSlideshows(): Promise<readonly ServerSlideshowRecord[]>;
@@ -54,6 +55,18 @@ export interface ShareLink {
 export interface ServerSlideshowCreated {
   readonly id: string;
   readonly revision: number;
+}
+
+/** The discovery answered, but the app and the server speak API versions that do not fit. */
+export class ServerLibraryIncompatibleError extends Error {
+  constructor(readonly mismatch: ApiMismatch) {
+    super(
+      mismatch === "clientTooOld"
+        ? "the Glissando server needs a newer app"
+        : "the Glissando server is older than this app works with",
+    );
+    this.name = "ServerLibraryIncompatibleError";
+  }
 }
 
 /** The server cannot be reached, or failed (5xx). */

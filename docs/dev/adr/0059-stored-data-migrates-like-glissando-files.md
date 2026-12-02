@@ -28,9 +28,11 @@ Option 3, for both stores.
   untouched, and the app shows that its storage is unavailable. `SCHEMA_VERSION` is the oldest
   version plus the number of steps, so a bump is a step.
 - **SQLite** (`server/sqlite-schema.ts`): the schema version lives in `PRAGMA user_version`
-  (`SQLITE_SCHEMA_VERSION`, 1). A database from before the stamp holds version 1's tables and is
-  stamped on open; a newer version is refused with `NewerSqliteSchemaError`, untouched. A
-  change to the tables adds a step from the previous version and raises the constant.
+  (`SQLITE_SCHEMA_VERSION`, the length of `SQLITE_STEPS`). Open runs the steps after the
+  database's version, each with its stamp in one transaction; step 1 creates version 1's tables
+  when missing, so a database from before the stamp is stamped. A newer version is refused with
+  `NewerSqliteSchemaError`, untouched. A change to the tables adds a step and a fixture of the
+  version before it (`server/testing/sqlite-version-N.sql`) that an open test upgrades.
 
 ## Consequences
 
