@@ -36,13 +36,15 @@ plain HTTP on port 8080 and leaves TLS to the proxy; installing Glissando as an 
 
 The Glissando server knows no users. Trust sits with your reverse proxy: **everyone who gets past
 the sign-in sees and edits every slideshow, music file and share link** on the server, and can
-delete them. There are no accounts, roles or per-person libraries, and none is planned; run one
-Glissando per household or group that trusts each other.
+delete them. There are no accounts, roles or per-person libraries; run one Glissando per
+household or group that trusts each other.
 
 Share links and TV codes live in URLs, so they appear in your proxy's access logs. Keep those
 logs as private as the library. If your proxy sends a `Remote-User` header (Authelia does), the
 server notes the name in its log on every write (`POST /api/library/slideshows by "alice"`), so you
-can tell who changed what. Nothing else uses it.
+can tell who changed what. Nothing else uses it. The server believes any `Remote-User` it receives, so the name is only
+trustworthy when the container is reachable solely through your proxy, which sets or strips the
+header.
 
 ## 1. Create an Immich API key
 
