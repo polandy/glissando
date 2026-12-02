@@ -91,22 +91,22 @@ The info panel (ADR-0048, mockup option A:
 `https://polandy.github.io/glissando-assets/mockups/details-panel/`) holds, top to bottom:
 
 - **Header**: title and "date range" (stacked card: no date range). Play is the cover's alone, bar "Play from here".
-- **Three tiles**, never folded: a row of three on a stacked card, a column of three rows
-  (label left, value right) in the desktop panel. Each tile is one button
-  with a small label and a chevron, the value and a summary, and opens its sheet:
-  - **Music**: "3 songs" (or the song's name, its middle cut with "…" past 24 characters at every
-    width, so the ending stays readable and no word breaks), with "11:20 of music" underneath when the music's
-    length differs from the slideshow's. Without music: "None" and "Add music".
+- **Three tiles**, never folded: a row of three on a stacked card, three rows (label left, value
+  right) in the desktop panel. Each is one button with a small label and a chevron, the value and
+  a summary, and opens its sheet:
+  - **Music**: "3 songs" or the song's name (middle cut with "…" past 24 characters at every
+    width), with "11:20 of music" underneath when it differs from the slideshow's length.
+    Without music: "None" and "Add music".
   - **Mood**: the mood's name, with one short phrase underneath ("Slow, soft", "Quick, on the
     beat", "Your settings" under Custom). The derived numbers (picture times, beats, motion,
-    "follows the energy") are in the Mood sheet's summary box only.
-  - **Look**: the look's name beside a swatch of it.
-- **"Fine settings"**: a toggle (`aria-expanded`) at every width, folded until opened. Its state
-  is remembered on the device for every slideshow. It opens Transitions and Portrait pictures as
+    energy) are in the Mood sheet only.
+  - **Look**: its name beside a swatch.
+- **"Fine settings"**: a toggle (`aria-expanded`), folded until opened; its state is remembered
+  on the device for every slideshow. It opens Transitions and Portrait pictures as
   rows (label, value, summary, chevron; the whole row opens the sheet) and Trip chapters as an
   inline switch row with a one-line helper (the slideshow-wide automatic-chapters switch), then
-  storage and "Show on TV". E2E-083 shows the three tiles up front, folds Fine
-  settings away by default, and checks its open or closed state survives a reload.
+  storage and "Show on TV". E2E-083: tiles up front, Fine settings folded by default, its state
+  survives a reload.
 
 Up to 1024 px wide (a container query on `.screen`) the layout stacks: the play preview, then
 the panel as a compact card, then the strip's header and the strip, so Play and the first row of
