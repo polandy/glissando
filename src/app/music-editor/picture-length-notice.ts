@@ -1,9 +1,6 @@
 import type { PlaylistView } from "./playlist-view";
 
-/**
- * The gap between the music's end and the pictures' that turns the notice from neutral to a
- * warning, as a share of the slideshow: above a third, much of the slideshow plays in silence.
- */
+/** A gap over a third of the slideshow turns the notice into a warning. */
 const WARNING_GAP_DIVISOR = 3;
 
 /** What the picture-length section's one line says about how the music meets the pictures. */

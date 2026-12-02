@@ -9,13 +9,7 @@ export interface PictureFit {
   readonly overMs?: number;
 }
 
-/**
- * Whether the pictures end with the music (`fittedShareMs`, ADR-0047) or outlast it (`overMs`).
- * `moodSecondsPerPicture`, under a mood, is what every automatic picture would otherwise last
- * (`moodSettings` resolved against the tempo); it always wins over the single settings, which a
- * mood ignores (MOOD.md). `picturesFit` (`SlideshowTimes.picturesFit`) says whether own seconds
- * or the mood shrink to end with the music instead.
- */
+/** Fitted (`fittedShareMs`, ADR-0047) or over (`overMs`); a mood wins over single settings. */
 export function pictureFit(
   stored: StoredSlideshow,
   durationsMs: readonly number[],
@@ -23,9 +17,7 @@ export function pictureFit(
   picturesFit: boolean,
   moodSecondsPerPicture?: number,
 ): PictureFit {
-  // One entry per picture without a chosen duration, `durationsMs` indexed by slide: a paired
-  // picture's slide holds two pictures sharing its one duration (ADR-0028), so counting by
-  // picture index into `durationsMs` would miss one of every pair once pairs are composed.
+  // `durationsMs` is per slide and a pair shares one (ADR-0028), so index by slide, not picture.
   const units = slideUnits(stored.pictures, stored.portraitPictures);
   const automaticMs = units.flatMap((unit, slideIndex) =>
     unit.pictureIndices

@@ -44,21 +44,14 @@ export interface PlacementPreview {
 export interface AfterAdding {
   readonly pictures: BeforeAfter;
   readonly durationSeconds: BeforeAfter;
-  /**
-   * A single automatic slide's share of the music, filled or fitted (a pair gets `PAIR_WEIGHT`
-   * times it); null when the pictures neither fill nor fit it.
-   */
+  /** A single automatic slide's share, filled or fitted (a pair gets `PAIR_WEIGHT` times it). */
   readonly perPictureSeconds: BeforeAfter | null;
   readonly note: AfterAddingNote;
   /** Null for a slideshow sorted by capture date, where the new pictures take their places. */
   readonly placement: PlacementPreview | null;
 }
 
-/**
- * The slideshow before and after `added` join it, by the composition rules (ADR-0008). The add
- * screen has no beats pass of its own, so a mood paces by its target seconds alone, same as
- * `composeSlideshow` would without a tempo either (`slideshowTargetSecondsPerPicture`).
- */
+/** The add screen has no beats pass, so a mood paces by its target seconds alone (ADR-0008). */
 export function afterAdding(
   slideshow: StoredSlideshow,
   added: readonly StoredPicture[],
@@ -71,8 +64,7 @@ export function afterAdding(
   const before = timing(slideshow, playlistLengthMs, target);
   const after = timing(withAdded, playlistLengthMs, target);
   const toSeconds = (ms: number) => ms / MILLISECONDS_PER_SECOND;
-  // The share is worth showing whenever either side actually fills or fits the music
-  // (ADR-0047); otherwise every automatic slide just stands at its plain target length.
+  // Worth showing when either side fills or fits the music (ADR-0047), else the plain target.
   const sharing = before.filledMs !== undefined || after.filledMs !== undefined;
   return {
     pictures: {
@@ -113,8 +105,7 @@ function noteFor(
   after: Timing,
 ): AfterAddingNote {
   if (target !== undefined) {
-    // Own seconds or a mood: picturesFillMs already decided whether the pictures fit a
-    // shorter playlist or keep target, ending in silence (ADR-0047).
+    // Own seconds or a mood: `picturesFillMs` already decided fitting or silence (ADR-0047).
     return after.filledMs === undefined || after.shareMs === null
       ? { kind: "ownSeconds", secondsPerPicture: target }
       : { kind: "fitted", shareSeconds: after.shareMs / MILLISECONDS_PER_SECOND };
@@ -135,12 +126,7 @@ interface Timing {
   readonly shareAtFloor: boolean;
 }
 
-/**
- * The total and a single automatic slide's share (a pair weighs `PAIR_WEIGHT`), null when every
- * slide has its chosen duration; the length the pictures fill or fit, and whether a fill-mode share
- * fell below the floor the automatic slides are kept at regardless (`picturesFillMs` already
- * settles the own-seconds/mood case, so `shareAtFloor` does not apply there).
- */
+/** `shareAtFloor` applies to fill mode only; `picturesFillMs` settles own seconds and moods. */
 function timing(
   slideshow: StoredSlideshow,
   playlistLengthMs: number | undefined,

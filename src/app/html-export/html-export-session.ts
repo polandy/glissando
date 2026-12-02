@@ -20,11 +20,7 @@ import { deliverFile } from "../video-export/deliver-file";
 /** The video the choose state compares the page with. */
 const COMPARED_VIDEO_PRESET: PresetId = "1080p";
 
-/**
- * The web page export sheet's flow, from choosing a size to the finished file
- * (html_export/SHEET.md). Closing it cancels a running export, which aborts and so empties a
- * picked file.
- */
+/** The sheet's flow (html_export/SHEET.md); closing aborts a running export, emptying the file. */
 export class HtmlExportSession {
   readonly #subject: HtmlExportSubject;
   readonly #ports: HtmlExportPorts;
@@ -67,10 +63,7 @@ export class HtmlExportSession {
     return () => this.#listeners.delete(listener);
   }
 
-  /**
-   * Reads the stored sizes for the estimates; pictures from Immich are not measured, as that
-   * would download them all.
-   */
+  /** Immich pictures are not measured, as that would download them all. */
   async open(): Promise<void> {
     if (this.#subject.picturesFromImmich) return;
     let weights: PageWeights;
@@ -152,10 +145,7 @@ export class HtmlExportSession {
     }
   }
 
-  /**
-   * Cancels a running export before its next picture. The URLs of opened pages are released;
-   * a tab that has loaded its page keeps it.
-   */
+  /** Cancels before the next picture and releases page URLs; a loaded tab keeps its page. */
   close(): void {
     if (this.#closed.signal.aborted) {
       return;

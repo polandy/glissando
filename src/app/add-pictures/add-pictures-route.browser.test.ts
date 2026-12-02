@@ -25,11 +25,7 @@ async function choosePicture(session: AddPicturesSession): Promise<void> {
   flushSync();
 }
 
-/**
- * The footer's primary action, found by its class rather than its label: while busy it reads
- * "Add" too, the same as the strip head's button (AddPicturesMenu), so a label lookup is
- * ambiguous.
- */
+/** By class: while busy it reads "Add" like the strip head's button, so a label is ambiguous. */
 function primaryButton(target: HTMLElement): HTMLButtonElement {
   const found = target.querySelector<HTMLButtonElement>(".btn.primary");
   if (found === null) {

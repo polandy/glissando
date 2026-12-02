@@ -1,7 +1,6 @@
 import type { SlideshowEditor } from "../editing/slideshow-editor";
 
-/** The picture-list edits `SlideshowScreen` triggers directly on the editor, grouped so
- * `SlideshowRoute` passes them to it as one prop. */
+/** The picture-list edits `SlideshowScreen` triggers on the editor, passed as one prop. */
 export interface SlideshowRoutePictureActions {
   readonly onRemove: (pictureId: string) => void;
   readonly onShiftGroup: (pictureIds: readonly string[], offset: number) => void;
@@ -16,10 +15,7 @@ export interface SlideshowRoutePictureActions {
   readonly onRejoinPair: (pictureId: string) => void;
 }
 
-/**
- * Builds `SlideshowRoutePictureActions` against whichever editor `current` returns at the time
- * one is called, so the actions keep working once the editor loads in behind them.
- */
+/** Calls whichever editor `current` returns, so the actions work once the editor loads. */
 export function slideshowRoutePictureActions(
   current: () => SlideshowEditor | null,
 ): SlideshowRoutePictureActions {

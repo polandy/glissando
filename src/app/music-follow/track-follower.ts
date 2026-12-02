@@ -15,11 +15,7 @@ export interface TrackFollowerPorts<Stored, Status> {
   ): Status;
 }
 
-/**
- * One track followed while an editor is open: its stored result, read once, and what the
- * background pass finds meanwhile. Tells every change to `onChange`, none before the pass has
- * told its state.
- */
+/** The stored result, read once, and the pass's finds; tells nothing before the pass's state. */
 export class TrackFollower<Stored, Status> {
   /** Resolves once the stored value is read, or its failure logged. */
   readonly read: Promise<void>;

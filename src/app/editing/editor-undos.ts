@@ -18,10 +18,7 @@ interface EditedSlideshow {
   track(work: Promise<void>): void;
 }
 
-/**
- * The editor's undo toasts: of removals, of a song's removal, of resets, of an order change and of an adding. Taking added pictures out
- * ends a pending batch of removals, as any other edit does.
- */
+/** The editor's undo toasts; taking added pictures out ends a pending batch of removals. */
 export class EditorUndos {
   readonly removal: RemovalUndo;
   readonly reset: ResetUndo;

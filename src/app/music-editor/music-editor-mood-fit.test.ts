@@ -27,8 +27,7 @@ function slideshow(own: Partial<StoredSlideshow> = {}): StoredSlideshow {
     title: "Summer",
     createdAt: "2025-07-02T00:00:00Z",
     pictures,
-    // A leftover single-settings value from before the mood was chosen (MOOD.md: "the single
-    // settings are not touched"), which must not leak into the mood's own explanation text.
+    // A leftover single setting (MOOD.md) that must not leak into the mood's own text.
     secondsPerPicture: 5,
     mood: "calm",
     songs: [{ id: "m1", fileName: "generated.wav", durationMs: 120_000, mimeType: "audio/wav" }],
@@ -38,8 +37,7 @@ function slideshow(own: Partial<StoredSlideshow> = {}): StoredSlideshow {
 
 describe("the picture-length notice under a mood (MOOD.md)", () => {
   it("shrinks the mood's pace to end with a shorter song instead of outlasting it (ADR-0047)", () => {
-    // 4 pictures at calm's ~6.857 s would outlast a 20 s song, but the share stays at or above
-    // the floor (2/3 of ~6.857 s, ~4.571 s), so they shrink to it instead of ending in silence.
+    // Calm's ~6.857 s outlasts 20 s, but ~4.571 s stays at the 2/3 floor, so they shrink to it.
     const show = slideshow({
       songs: [{ id: "m1", fileName: "generated.wav", durationMs: 20_000, mimeType: "audio/wav" }],
     });

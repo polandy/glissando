@@ -1,9 +1,6 @@
 import type { Message } from "./messages.ts";
 
-/**
- * German copy of the page a shared slideshow's link opens (docs/dev/SHARE_LINK.md), built into
- * that page with the export page's `htmlPage.*` words.
- */
+/** German copy of a share link's page, built in with the export page's `htmlPage.*` words. */
 export const deSharePage = {
   "sharePage.eyebrow": "Geteilte Diashow",
   "sharePage.madeWith": "Geteilt mit Glissando",

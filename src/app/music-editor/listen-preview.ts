@@ -60,10 +60,7 @@ export function listenRange(kind: "start" | "end", timing: ListenTiming): Listen
     : { fromMs: Math.max(timing.startMs, timing.endMs - LISTEN_PREVIEW_MS), toMs: timing.endMs };
 }
 
-/**
- * What the Volume section's "Listen" plays (docs/dev/app/music-editor/SELECTED_SONG.md "Volume"): the excerpt's
- * loudest {@link LISTEN_PREVIEW_MS}, at the song's resolved gain.
- */
+/** The Volume section's "Listen": the excerpt's loudest {@link LISTEN_PREVIEW_MS}, at its gain. */
 export function volumeListenPlan({
   startMs,
   endMs,
@@ -96,12 +93,7 @@ type Playing =
       readonly startedAtMs: number;
     };
 
-/**
- * Plays a listen through the music port, with a playhead from the injected clock. One listen at
- * a time; it stops by itself at its end. "Start" and "end" follow the fade envelope, as the
- * player will; "volume" plays at a fixed gain, which {@link ListenPreview.setOriginal} can swap
- * for gain 1 without losing its place.
- */
+/** One listen at a time; "start" and "end" follow the fade envelope as the player will. */
 export class ListenPreview {
   readonly #ports: ListenPorts;
   readonly #onChange: (state: ListenState | null) => void;

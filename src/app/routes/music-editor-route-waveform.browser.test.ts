@@ -20,10 +20,7 @@ const QUIET_THEN_LOUD: MusicLoudness = {
 const READING_TEXT = "Song wird gelesen …";
 const UNDECODABLE_HINT = "die Lautheit dieses Songs nicht heraushören";
 
-/**
- * The route's store reads of stored loudness, so a test can wait for them instead of a timer;
- * the stored loudness `m1` has meanwhile, if any, is set before the route reads it.
- */
+/** Records the route's loudness reads, so a test waits on them instead of a timer. */
 function watchLoudnessReads(store: MemoryLibraryStore, stored?: MusicLoudness) {
   const reads: Promise<unknown>[] = [];
   const read = store.musicLoudness.bind(store);

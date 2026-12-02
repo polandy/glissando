@@ -1,10 +1,6 @@
 import type { Size, TransitionEffect } from "../../../player";
 
-/**
- * The player's transition effects (its WebGL shaders) as CSS on two stacked layers, for the
- * picture editor's small previews. Crossfade, push, wipe, circle and zoom follow the shaders'
- * geometry; dissolve reveals a coarse grid of cells where the player reveals 4-pixel cells.
- */
+/** The player's shader transitions as CSS; dissolve uses coarse cells, not the player's 4 px. */
 
 /** Every property is always set, so a layer drops what an earlier effect left on it. */
 export interface LayerStyle {

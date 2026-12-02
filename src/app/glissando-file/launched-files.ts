@@ -26,10 +26,7 @@ export interface LaunchedFiles {
   settled(): Promise<void>;
 }
 
-/**
- * Opens the `.glissando` files the installed app was launched with (a double-click on the
- * desktop), one after another, as if each were picked in the library (docs/dev/app/SCREENS.md).
- */
+/** Files the installed app was launched with, opened one by one as if picked in the library. */
 export function openLaunchedFiles(
   queue: LaunchQueue | null,
   ports: LaunchedFilesPorts,

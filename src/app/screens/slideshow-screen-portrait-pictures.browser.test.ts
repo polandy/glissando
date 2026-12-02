@@ -33,8 +33,7 @@ const tile = (choice: string) => {
 const pill = () => text(sheet()?.querySelector(".state") ?? null);
 const resetButton = () => buttonNamed("Zurück auf Automatisch");
 
-/** Portrait pictures lives inside the "More settings" fold, closed by default (ADR-0048); open
- * it so the row is rendered and can take focus back once its sheet closes. */
+/** The row sits in the closed fold (ADR-0048), so open it to render the row and take focus. */
 function openFineSettings(): void {
   const toggle = document.querySelector<HTMLButtonElement>(".toggle");
   if (toggle?.getAttribute("aria-expanded") === "false") {

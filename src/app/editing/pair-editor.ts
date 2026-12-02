@@ -15,10 +15,7 @@ export interface PairPorts {
   readonly pairSplitText: (first: number, second: number) => string;
   /** The undo toast's text after `first` and `second` were made a pair again. */
   readonly pairRejoinedText: (first: number, second: number) => string;
-  /**
-   * The undo toast's text when making `rejoined` a pair again took the later pair `split` apart;
-   * `chain` when more pairs after it came apart too.
-   */
+  /** The undo toast's text when rejoining took the later pair `split` apart; `chain` for more. */
   readonly pairRejoinedSplitText: (
     rejoined: PictureNumberPair,
     split: PictureNumberPair,
@@ -26,12 +23,7 @@ export interface PairPorts {
   ) => string;
 }
 
-/**
- * A picture's "alone" mark (ADR-0028), set by the picture editor's switch or by splitting a pair
- * in the strip. A split marks the pair's second picture: pairing runs greedily from the start, so
- * no other pair changes. Clearing the mark can take a later pair apart, which the toast names.
- * Split and rejoin ask nothing; their toast's undo reverses them.
- */
+/** The "alone" mark (ADR-0028); a split marks the second picture, since pairing is greedy. */
 export class PairEditor {
   readonly #ports: PairPorts;
   readonly #reset: ResetUndo;

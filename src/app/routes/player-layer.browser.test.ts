@@ -214,10 +214,7 @@ describe("the player layer of a server slideshow", () => {
   });
 });
 
-/**
- * A store recording the pictures the player asks for; a playback rendition is never answered, so
- * only the pictures the player loads ahead at first are ever asked for.
- */
+/** A playback rendition is never answered, so only the first look-ahead pictures are asked. */
 class PlaybackRecordingStore extends MemoryLibraryStore {
   readonly played: string[] = [];
   readonly #firstStep: number;

@@ -12,12 +12,7 @@ const KEY_ACTIONS: Readonly<Record<string, "remove" | "deselect">> = {
   Escape: "deselect",
 };
 
-/**
- * Arrows walk the grid (up and down by one row of `columns`); Shift+arrows carry the group by
- * that step instead (ADR-0019, `group-order.ts` clamps it, so this needs no range check). Space
- * and Enter toggle the tile; Ctrl/⌘+Space and Shift+Space start or extend selecting several.
- * Plain F (no modifiers, so Ctrl/⌘+F still finds) opens the tile in the full-screen viewer.
- */
+/** Keys to strip actions (ADR-0019); plain F only, so Ctrl/⌘+F still finds. */
 export function stripKeyAction(
   event: {
     readonly key: string;

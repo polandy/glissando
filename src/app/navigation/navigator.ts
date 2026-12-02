@@ -19,11 +19,7 @@ export type LeaveGuard = (to: Route) => boolean;
 
 const BACK_ONE = -1;
 
-/**
- * One history entry per screen, so the back arrow and the browser's back gesture do the same.
- * A route history cannot restore (see `isRestorable`) is left again for its nearest restorable
- * ancestor. The current screen may guard against being left by a history move it did not start.
- */
+/** One entry per screen; an unrestorable route falls back to its nearest restorable ancestor. */
 export class Navigator {
   readonly #history: HistoryPort;
   readonly #listeners = new Set<(route: Route) => void>();
@@ -52,10 +48,7 @@ export class Navigator {
     return () => this.#listeners.delete(listener);
   }
 
-  /**
-   * Sets the current screen's guard, asked on every history move away that `open` did not make;
-   * returns the function that removes this guard, which leaves a newer one alone.
-   */
+  /** Asked on every history move `open` did not make; the remover leaves a newer guard alone. */
   guardLeave(guard: LeaveGuard): () => void {
     this.#leaveGuard = guard;
     return () => {
@@ -65,10 +58,7 @@ export class Navigator {
     };
   }
 
-  /**
-   * Goes to `target`: a push from its parent, or back down to its parent first, so the history
-   * holds only the path to `target` (e.g. the created slideshow replaces the import steps).
-   */
+  /** Pushes from its parent or goes back to it first, so history holds only the way to `target`. */
   open(target: Route): void {
     const pending = this.#pendingMove;
     const queued = pending?.then.at(-1);

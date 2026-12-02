@@ -20,10 +20,7 @@ export type ExportPreview = CanvasImageSource;
 /** Everything the sheet needs of the browser; the run itself depends on the slideshow. */
 export type VideoExportDevice = Omit<VideoExportPorts<ExportPreview>, "run" | "undecodableClip">;
 
-/**
- * A sheet session exporting `stored` as it is now. The run reads the focus and beats found so
- * far, each song and each picture by media id, as the player does.
- */
+/** Reads focus, beats, songs and pictures by media id, as the player does. */
 export function slideshowVideoExport(
   device: VideoExportDevice,
   store: Pick<

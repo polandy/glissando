@@ -26,18 +26,11 @@ export interface ServerFocusPassOptions {
 
 export interface ServerFocusPassResult {
   readonly serverFocusPass: FocusPass;
-  /**
-   * `options.serverLibrary`, its `createSlideshow` and `saveOnServer` also starting the pass at
-   * once on success, instead of waiting for the next availability change.
-   */
+  /** Its `createSlideshow` and `saveOnServer` also start the pass at once on success. */
   readonly serverLibrary: ServerLibrary;
 }
 
-/**
- * The server's own background focus pass (ADR-0041, `docs/dev/server_library/FOCUS.md`): starts
- * as `followServerFocusStart` says, and again right after a slideshow is created or saved on the
- * server; never on the frame route, a kiosk showing one album having no library to search.
- */
+/** Server focus pass (ADR-0041); never on the frame route, which has no library to search. */
 export function startServerFocusPass(options: ServerFocusPassOptions): ServerFocusPassResult {
   const { serverLibrary, detector, navigator, immich, reportUnavailable, log, reportError } =
     options;

@@ -14,10 +14,7 @@ export interface MotionPreviewPorts {
   readonly frames: FrameScheduler;
 }
 
-/**
- * The picture editor's preview clock: runs over the slide's real duration and a short hold on
- * what follows, then loops. Time comes from the injected clock, one step per animation frame.
- */
+/** Runs the slide's real duration plus a short hold, then loops; one step per animation frame. */
 export class MotionPreview {
   #durationMs: number;
   readonly #ports: MotionPreviewPorts;

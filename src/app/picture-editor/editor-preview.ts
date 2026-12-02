@@ -34,11 +34,7 @@ export class EditorPreview {
     this.replay();
   }
 
-  /**
-   * A transition picked (or reset) plays from a moment before it, or rests half-way through.
-   * Built from `choice` explicitly, not the picture: right after the pick it may not carry the
-   * new transition yet.
-   */
+  /** Built from `choice`, not the picture, which may not carry the new transition yet. */
   showTransition(
     choice: TransitionChoice,
     picture: { readonly durationMs: number; readonly next: { readonly durationMs: number } | null },

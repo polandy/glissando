@@ -7,9 +7,7 @@ export type MusicEditorDetailsStore = StoredChoice<MusicEditorDetails>;
 
 const MUSIC_EDITOR_DETAILS_KEY = "glissando.musicEditorDetails";
 
-/** Whether the music editor's "Details" switch is on (the volume line, beat ticks, the
- * slideshow lane under the waveform, crossfade hatching), remembered per device for every
- * slideshow. Starts hidden: the editor shows simple first (MUSIC_EDITOR.md). */
+/** The "Details" switch, remembered per device; starts hidden (MUSIC_EDITOR.md). */
 export function createStorageMusicEditorDetailsStore(
   storage: KeyValueStorage,
 ): MusicEditorDetailsStore {

@@ -6,15 +6,7 @@ export interface FrameDeepLinkAvailability {
   subscribe(listener: (state: ServerLibraryState) => void): () => void;
 }
 
-/**
- * Opens `#frame=<albumId>` straight to the running frame (`docs/dev/app/FRAME.md`), once the
- * server library is on: availability answers asynchronously, so this waits for its state rather
- * than racing the app's own startup. Resolves at most once, and only opens the frame while the
- * app is still on the start screen (a user who already navigated elsewhere keeps what they
- * chose). Either way, the hash is cleared once resolved: it is not part of `history.state`
- * (`docs/dev/app/NAVIGATION.md`), so left in place it would replay the same deep link on a later
- * reload, overriding a user who has since exited the frame or navigated elsewhere.
- */
+/** Waits for the server library, opens only from start, clears the hash so reloads don't replay. */
 export function openDeepLinkedFrame(
   albumId: string,
   availability: FrameDeepLinkAvailability,

@@ -1,12 +1,6 @@
 export { isContiguous } from "../../../library/group-order";
 
-/**
- * The strip's selection (docs/dev/app/slideshow-editing/:
- * REMOVE_SELECT_REORDER.md, Select and reorder; SELECTING_SEVERAL.md, Selecting several): a single
- * picture, or, while `several`, any number of them. `anchor` is the last tile a plain or toggling
- * pick landed on, the start a range pick extends from. `startedBySelect` is set only
- * by the "Select" toggle, which keeps several going with nothing selected.
- */
+/** One picture, or any while `several`; `startedBySelect` keeps several going with none picked. */
 export interface StripSelection {
   readonly ids: ReadonlySet<string>;
   readonly several: boolean;
@@ -63,12 +57,7 @@ function several(
   return { ids: new Set(ids), several: true, startedBySelect, anchor };
 }
 
-/**
- * A tile picked by tap, click, Space or Enter. Outside several, a plain pick selects only `id`
- * (deselecting it if it was the sole selection); `toggleKey` or `rangeKey` enters several,
- * keeping a single prior selection in it. Inside several, a plain pick toggles `id`'s
- * membership; `rangeKey` adds the range from `anchor` instead, without moving the anchor.
- */
+/** Outside several a plain pick selects only `id`; inside, it toggles; `rangeKey` adds a range. */
 export function pick(
   selection: StripSelection,
   id: string,

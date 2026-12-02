@@ -65,8 +65,7 @@ describe("moodEnergyPacing", () => {
 
     const result = moodEnergyPacing(stored, undefined, NO_SONG_BEATS, loudness);
 
-    // With ENERGY_SPREAD now 2, the quiet half stretches enough that a single slide's cumulative
-    // duration already reaches the lift at 15 s.
+    // ENERGY_SPREAD 2 stretches the quiet half so one slide already reaches the lift at 15 s.
     expect(result.firstLiftUnitIndex).toBe(1);
   });
 

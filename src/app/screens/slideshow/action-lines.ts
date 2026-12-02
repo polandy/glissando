@@ -13,11 +13,7 @@ function twoLineColumns(count: number): number {
   return Math.ceil(count / 2);
 }
 
-/**
- * Lays the phone bar's action row out on one line where every action fits at its narrowest,
- * otherwise on two even lines, so no action ever hides off-screen. A row shown inline (a wide
- * screen, `display: contents`) stays as it is.
- */
+/** One line where every action fits at its narrowest, else two even lines; inline rows stay. */
 function balanceActionLines(row: HTMLElement): void {
   row.removeAttribute(ACTION_LINES_ATTRIBUTE);
   row.style.removeProperty(ACTION_COLUMNS_PROPERTY);
@@ -27,13 +23,7 @@ function balanceActionLines(row: HTMLElement): void {
   row.style.setProperty(ACTION_COLUMNS_PROPERTY, String(twoLineColumns(row.childElementCount)));
 }
 
-/**
- * Attachment for the action row: balances it now, again whenever the bar's width changes, and
- * again whenever the actions shown change: a new `actionKeys` array re-creates the attachment.
- * Balancing changes the bar's height, so it waits for the next frame rather than running inside
- * the resize observation, which the browser would report as a resize loop; a change of height
- * alone never rebalances.
- */
+/** Balances now and on width change, a frame late to avoid a resize loop; new keys re-create it. */
 export function actionLines(actionKeys: readonly string[]): Attachment<HTMLElement> {
   // Only the template's passing of the keys matters: it makes Svelte re-create the attachment.
   void actionKeys;

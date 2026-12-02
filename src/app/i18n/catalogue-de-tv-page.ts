@@ -1,9 +1,6 @@
 import type { Message } from "./messages.ts";
 
-/**
- * German copy of the share page as the TV page (docs/dev/tv_remote/TV_PAGE.md), built into
- * that page with the share page's words.
- */
+/** German copy of the share page as the TV page, built in with the share page's words. */
 export const deTvPage = {
   "tvPage.pairTitle": "Hier eine Diashow zeigen",
   "tvPage.pairText":

@@ -8,10 +8,7 @@ export interface TranslatorSource {
   readonly current: Translator;
 }
 
-/**
- * A translator that always speaks the current language: each call reads the source, so copy
- * rendered from it follows a language switch. Call during component initialisation.
- */
+/** Each call reads the source, so copy follows a language switch; call during initialisation. */
 export function getTranslator(): Translator {
   const source = getContext<TranslatorSource | undefined>(TRANSLATOR_CONTEXT);
   if (source === undefined) {

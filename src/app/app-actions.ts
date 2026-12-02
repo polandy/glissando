@@ -21,10 +21,7 @@ export interface AppActions {
   hideFrameCard(): void;
 }
 
-/**
- * The status bar's install/update actions, the toast offering a retry after a failed
- * server create, and hiding the picture frame card.
- */
+/** Install/update actions, a failed server create's retry, and hiding the frame card. */
 export function createAppActions(
   ports: AppActionPorts,
   t: Translator["t"],

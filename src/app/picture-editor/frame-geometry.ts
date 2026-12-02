@@ -9,10 +9,7 @@ import {
   type Size,
 } from "../../player";
 
-/**
- * Where the picture editor's frames sit on the picture. A frame is exactly what the player crops
- * for a 16:9 screen (`cropRect`), so the editor and the player share one geometry.
- */
+/** A frame is exactly the player's 16:9 crop (`cropRect`), so editor and player share geometry. */
 
 /** The editor frames for a 16:9 screen, the shape of a television and of the preview. */
 const EDITOR_SCREEN: Size = { width: 16, height: 9 };
@@ -78,10 +75,7 @@ export function wheelZoomedFraming(framing: Framing, deltaY: number, picture: Si
   return zoomedFraming(framing, framing.zoom * Math.exp(-deltaY * WHEEL_ZOOM_RATE), picture);
 }
 
-/**
- * A corner of `start`'s frame dragged to `pointer`: the opposite corner stays put and the frame
- * keeps its shape, sized by the larger of the two drag directions.
- */
+/** The opposite corner stays and the shape is kept, sized by the larger drag direction. */
 export function resizedFraming(
   start: Framing,
   corner: Corner,

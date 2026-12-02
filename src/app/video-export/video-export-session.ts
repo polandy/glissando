@@ -24,10 +24,7 @@ const SMALLEST_PRESET: PresetId = "720p";
 
 type ChooseState = Extract<ExportSheetState, { readonly kind: "choose" }>;
 
-/**
- * The video export sheet's flow, from probing to the finished file (video_export/SHEET.md).
- * Closing it cancels a running export and discards a private file.
- */
+/** The sheet's flow (video_export/SHEET.md); closing cancels and discards a private file. */
 export class VideoExportSession<Preview> {
   /** The latest frame the export drew, for the running sheet's preview. */
   onPreview: ((preview: Preview) => void) | null = null;

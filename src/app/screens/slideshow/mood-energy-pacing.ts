@@ -40,11 +40,7 @@ interface Pacing {
   readonly liftsMs: readonly number[];
 }
 
-/**
- * Composes the slideshow's slide durations and energy curve under `shownMood`, the same way
- * `composeSlideshow` does with the energy pacing on (ADR-0046); shared by `moodEnergyPacing` and
- * `moodEnergyStripData` so the pipeline is not duplicated. Pure: `stored` is read, never changed.
- */
+/** Composes as `composeSlideshow` does with energy pacing (ADR-0046); `stored` is only read. */
 function composePacing(
   stored: StoredSlideshow,
   shownMood: SlideshowMood | undefined,
@@ -90,11 +86,7 @@ export function moodEnergyPacing(
   };
 }
 
-/**
- * `EnergyStrip.svelte`'s data: the whole slideshow's curve and picture-change ticks in ms, the
- * lifts in ms, and the ms stretch the Mood sheet's preview plays — around the first lift, or the
- * first `PREVIEW_PICTURE_COUNT` units without one.
- */
+/** The curve, ticks, lifts and the preview's stretch in ms, for `EnergyStrip.svelte`. */
 export function moodEnergyStripData(
   stored: StoredSlideshow,
   shownMood: SlideshowMood | undefined,

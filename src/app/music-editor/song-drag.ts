@@ -1,8 +1,4 @@
-/**
- * Reordering the playlist by a song's grip, for mouse and touch alike (ADR-0019's pattern): pure
- * and driven with plain pointer data; the rows' places come in as a port. The grip takes the
- * pointer at once (`touch-action: none`), so no hold is needed.
- */
+/** Playlist reorder by grip, pure (ADR-0019); `touch-action: none` takes the pointer at once. */
 
 /** A row's vertical extent in viewport px. */
 export interface RowBand {

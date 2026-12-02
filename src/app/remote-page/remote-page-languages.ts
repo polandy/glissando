@@ -3,10 +3,7 @@ import { de } from "../i18n/catalogue-de.ts";
 import { en } from "../i18n/catalogue-en.ts";
 import type { Catalogue } from "../i18n/messages.ts";
 
-/**
- * The remote page's words in both languages, from the catalogue; the build writes them into the
- * page (build/remote-page-plugin.ts).
- */
+/** The remote page's words in both languages, for the build (build/remote-page-plugin.ts). */
 export function remotePageLanguages(): RemotePageLanguages {
   return { de: remotePageWords(de), en: remotePageWords(en) };
 }

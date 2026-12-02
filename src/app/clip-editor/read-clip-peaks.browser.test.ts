@@ -12,10 +12,7 @@ import { readClipPeaksWithMediabunny } from "./read-clip-peaks";
 const GENERATION_CEILING_MS = 60_000;
 const CLIP_MS = 1500;
 const TONE_AMPLITUDE = 0.5;
-/**
- * The Opus encoder's priming (RFC 7845 pre-skip: 312 samples at 48 kHz), which the reader drops,
- * so the clip's first few milliseconds carry no sound.
- */
+/** Opus priming (RFC 7845 pre-skip, 312 samples at 48 kHz) is dropped, so the start is silent. */
 const ENCODER_PRIMING_MS = 6.5;
 const CAPTURED_AT = "2026-07-01T10:00:00Z";
 const STILL_MOTION = {

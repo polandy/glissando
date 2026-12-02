@@ -6,11 +6,7 @@ import type { StoredSlideshow } from "../../library/stored-slideshow";
 import { storedSongBeats } from "../beats/music-beats-known";
 import { composedSongBeats, slideshowMoodBpm } from "../screens/slideshow/mood-tempo";
 
-/**
- * The slideshow's tempo for its mood (ADR-0045), under Custom too: each song's beats as already
- * stored, reread once `load` is called with changed songs, overtaken by whatever the background
- * pass finds this session.
- */
+/** The mood's tempo (ADR-0045), under Custom too, overtaken by what the pass finds. */
 export class ScreenMoodBpm {
   #storedBeats = $state.raw<SongBeats>(NO_SONG_BEATS);
   #passState: MusicAnalysisPassState;
@@ -41,11 +37,7 @@ export class ScreenMoodBpm {
     return slideshowMoodBpm(stored, this.#storedBeats, this.#passState);
   }
 
-  /**
-   * The same pass-aware beats the Mood sheet's tempo row (`of`) is paced to, for its live preview
-   * to compose and restart on (MOOD.md). Reuses the last map while `stored.songs`, the stored
-   * beats and the pass have not changed, so an unrelated re-render does not restart the preview.
-   */
+  /** Reuses the last map while nothing changed, so an unrelated render keeps the preview going. */
   beatsOf(stored: StoredSlideshow): SongBeats {
     const cache = this.#beatsCache;
     if (

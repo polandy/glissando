@@ -157,8 +157,7 @@ describe("FrameSetupRoute", () => {
     destroy = mounted.destroy;
 
     await albumsCall.promise?.catch(() => undefined);
-    // `FrameAlbums#fetch`'s rethrow reaches this route's own catch through its `finally` and the
-    // `load()` promise it returns: a couple of microtask hops past the rejection above.
+    // The rethrow reaches the route's catch through `finally` and `load()`: a few microtasks later.
     await settleMicrotasks();
 
     expect(logged).toEqual([bug]);

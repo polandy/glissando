@@ -109,8 +109,7 @@ describe("MoodPreview", () => {
     probe.style.background = "var(--gl-photo-badge)";
     target.append(probe);
 
-    // Over a light picture a transparent toggle disappears; the toggle takes the same token a
-    // photo badge would (MOOD.md), not the player's glass tint.
+    // A transparent toggle vanishes over a light picture, so it takes the photo badge's token.
     expect(getComputedStyle(sound).backgroundColor).toBe(getComputedStyle(probe).backgroundColor);
   });
 

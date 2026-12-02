@@ -3,10 +3,7 @@ import { de } from "../i18n/catalogue-de.ts";
 import { en } from "../i18n/catalogue-en.ts";
 import type { Catalogue } from "../i18n/messages.ts";
 
-/**
- * `index.html`'s words in both languages, from the catalogue; the build hands them to the page
- * builder (build/file-page-plugin.ts), and the page fills in the slideshow's own numbers.
- */
+/** `index.html`'s words in both languages, for the page builder (build/file-page-plugin.ts). */
 export function filePageLanguages(): FilePageLanguages {
   return { de: filePageWords(de), en: filePageWords(en) };
 }

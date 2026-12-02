@@ -103,10 +103,7 @@ export interface SlideChange {
   readonly offBeat: boolean;
 }
 
-/**
- * What the music editor shows of the song `songId` of `stored`, with what is known of the songs'
- * beats and loudness; the pictures' times are the whole playlist's (ADR-0023).
- */
+/** The pictures' times are the whole playlist's (ADR-0023). */
 export function musicEditorView(
   stored: StoredSlideshow,
   beats: SongsBeatsStatus,

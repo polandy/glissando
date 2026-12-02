@@ -16,12 +16,7 @@ export interface ServerFocusStartOptions {
 
 const isFrame = (route: Route): boolean => route.screen === "frame";
 
-/**
- * Starts the server focus pass whenever the server library turns on — app open included, as the
- * availability replays — and when the app leaves the frame for its own screens, since a frame
- * opened first held the pass back: a kiosk showing one album has no library to search. Returns
- * the same allow check, for a start the caller triggers itself.
- */
+/** Starts as the server library turns on and when leaving the frame, which held the pass back. */
 export function followServerFocusStart(options: ServerFocusStartOptions): () => void {
   const { availability, navigator, start } = options;
   const startIfAllowed = (): void => {

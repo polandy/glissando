@@ -217,8 +217,7 @@ describe("PrepareFlow", () => {
 
     await round(30);
 
-    // 30 s a picture, two at a time, ten slides of 5 s left: 30 + (4 · 30 − 8 · 5) · 1.2 = 126 s,
-    // five rounds: every picture left.
+    // 30 + (4 · 30 − 8 · 5) · 1.2 = 126 s, five rounds: every picture left.
     expect(requested()).toEqual(["p20", "p21", "p22", "p23"]);
     expect(flow.view).toMatchObject({
       stage: "preparing",

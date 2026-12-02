@@ -41,11 +41,7 @@ export function songLoudnessStatus(loudness: SongsLoudnessStatus, songId: string
   return loudness.get(songId) ?? LISTENING_FOR_LOUDNESS;
 }
 
-/**
- * The slides' times over the whole playlist, with what is known of the songs' beats; one entry
- * per slide, a composed pair counting as one (ADR-0028), which is what the timeline's slide
- * changes are positioned on.
- */
+/** One entry per slide, a pair counting as one (ADR-0028), as the timeline places changes. */
 export interface SlideshowTimes {
   /** In ms of the playlist; absent while no song gives beats to change on. */
   readonly beatsMs: readonly number[] | undefined;
@@ -55,12 +51,7 @@ export interface SlideshowTimes {
   readonly picturesFit: boolean;
 }
 
-/**
- * `loudness`, with what is known of it, re-paces the automatic slides by the playlist's energy
- * while `stored.energyPacing` is set (ADR-0046), so the editor's times match the player's. Own
- * seconds or a mood shrink to fit a shorter excerpt instead of outlasting it where they can
- * (ADR-0047).
- */
+/** Energy pacing (ADR-0046) and fitting (ADR-0047) as the player does, so the times match. */
 export function slideshowTimes(
   stored: StoredSlideshow,
   beats: SongsBeatsStatus,

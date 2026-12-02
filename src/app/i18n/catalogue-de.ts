@@ -29,10 +29,7 @@ import { deSampleMusicCredit } from "./catalogue-de-sample-music-credit.ts";
 import { deSampleMusicPicker } from "./catalogue-de-sample-music-picker.ts";
 import type { Message } from "./messages.ts";
 
-/**
- * German UI copy. Its keys are the key set of every catalogue; `{name}` is a placeholder and a
- * `{ one, other }` pair a plural form on `{count}`. Glyphs are not copy: they come from `ICONS`.
- */
+/** German UI copy, every catalogue's key set; `{name}` placeholders, `{ one, other }` plurals. */
 export const de = {
   "app.name": "Glissando",
   "common.back": "Zurück",

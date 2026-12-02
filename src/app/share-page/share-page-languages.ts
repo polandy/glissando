@@ -3,10 +3,7 @@ import { de } from "../i18n/catalogue-de.ts";
 import { en } from "../i18n/catalogue-en.ts";
 import type { Catalogue } from "../i18n/messages.ts";
 
-/**
- * The share page's words in both languages, from the catalogue; the build writes them into the
- * page (build/share-page-plugin.ts), which fills in the slideshow's own numbers.
- */
+/** The share page's words in both languages, for the build (build/share-page-plugin.ts). */
 export function sharePageLanguages(): SharePageLanguages {
   return { de: sharePageWords(de), en: sharePageWords(en) };
 }

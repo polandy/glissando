@@ -22,11 +22,7 @@ export interface MoodSheetEnergyView {
   readonly stripGeometry: EnergyStripGeometry | null;
 }
 
-/**
- * What the Mood sheet's "Picture times"/"At a drop or chorus" rows, hint and energy strip show,
- * given whether the switch is on and the analysis `MoodPreview.svelte` has loaded so far (`null`
- * while it has not, or the switch is off: every row then falls back to its usual text).
- */
+/** `null` analysis (unloaded or switch off) falls every row back to its usual text. */
 export function moodSheetEnergyView(
   translator: Translator,
   stored: StoredSlideshow,

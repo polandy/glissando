@@ -17,8 +17,7 @@ import type { PicturesFocus } from "../focus/pictures-focus";
 import type { ChapterSettingsEditor } from "../editing/chapter-settings-editor";
 import type { FineSettingsFoldStore } from "./slideshow/fine-settings-fold";
 
-/** `SlideshowScreen`'s props: the slideshow's own screen, its pictures strip, the title slide
- * and closing slide sheets, and the export and delete flows reached from it. */
+/** The slideshow screen, its strip, the card sheets, and the export and delete flows. */
 export interface SlideshowScreenProps {
   slideshow: SlideshowDetails;
   onBack: () => void;
@@ -55,11 +54,9 @@ export interface SlideshowScreenProps {
   onError: (error: unknown) => void;
   /** Opens the music editor; only offered with music. */
   onEditMusic: () => void;
-  /** The slideshow's tempo under its mood, for the Mood sheet's "What it
-   * sets" (ADR-0045); undefined without a mood, or without a clear beat to pace to. */
+  /** The tempo under the mood (ADR-0045); undefined without a mood or a clear beat. */
   moodBpm: number | undefined;
-  /** The pass-aware beats the Mood sheet's live preview composes and paces to (MOOD.md); a new
-   * map once the background pass finds a song's beats restarts the preview on them. */
+  /** A new map once the pass finds a song's beats restarts the preview on them (MOOD.md). */
   moodBeats: SongBeats;
   /** The Mood sheet's live preview data ports; left out while it has no pictures. */
   moodPreviewPorts: MoodPreviewPorts;

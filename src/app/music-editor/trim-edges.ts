@@ -15,10 +15,7 @@ const STEPPER_STEP_MS = MILLISECONDS_PER_SECOND / 2;
 
 const SIGN: Readonly<Record<TrimStepDirection, number>> = { earlier: -1, later: 1 };
 
-/**
- * `trim` with `edge` moved to `atMs`, snapped, within the track and keeping the excerpt at least
- * `MIN_MUSIC_EXCERPT_MS` long; the other edge stays. A track shorter than that stays whole.
- */
+/** Snapped, inside the track, at least `MIN_MUSIC_EXCERPT_MS`; a shorter track stays whole. */
 export function moveTrimEdge(
   trim: MusicTrim,
   edge: TrimEdge,

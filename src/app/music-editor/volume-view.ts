@@ -50,11 +50,7 @@ export interface VolumeViewInput {
   readonly ownDb: number;
 }
 
-/**
- * The "Volume" section's view: own volume atop the level that brings the excerpt to the target
- * loudness, never past the peak ceiling (docs/dev/library/MUSIC.md "Loudness levelling and song
- * volume"). Pure: everything it needs is passed in.
- */
+/** Own volume atop levelling to the target, never past the peak ceiling (library/MUSIC.md). */
 export function volumeView({ status, loudnessLufs, peakDbfs, ownDb }: VolumeViewInput): VolumeView {
   const measured = status === "known";
   const { levelDb, gainDb, maxOwnDb } = levelSong({ loudnessLufs, peakDbfs, ownDb });

@@ -63,11 +63,7 @@ export interface OpenFlowPorts {
 /** Checking reads every media file once, writing once more and stores it: the larger share. */
 const CHECKING_SHARE = 0.3;
 
-/**
- * Opening a .glissando file: checked whole first, then written as a new slideshow under a
- * blocking overlay with Cancel. A refused file is a notice on the screen it was opened from;
- * a cancel or a failure leaves nothing behind. `open` never rejects.
- */
+/** Checked whole, then written behind a cancellable overlay; a cancel or failure leaves nothing. */
 export class OpenFlow {
   readonly #ports: OpenFlowPorts;
   readonly #listeners = new Set<(state: OpenFlowState) => void>();

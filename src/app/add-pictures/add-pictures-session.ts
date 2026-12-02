@@ -10,10 +10,7 @@ export interface AddPicturesSessionPorts extends PictureIntakePorts {
   readonly store: PictureIntakePorts["store"] & Pick<LibraryStore, "updateSlideshowWith">;
 }
 
-/**
- * The store adding to a server slideshow: edits go to the server; its photos are linked, so no
- * media is written or claimed.
- */
+/** Edits go to the server; its photos are linked, so no media is written or claimed. */
 export function serverAddingStore(
   server: Pick<SlideshowStore, "updateSlideshowWith">,
 ): AddPicturesSessionPorts["store"] {
@@ -29,11 +26,7 @@ export function serverAddingStore(
   };
 }
 
-/**
- * Pictures being added to one slideshow: its pictures are the known ones, so they are skipped as
- * duplicates. A server slideshow only links Immich photos (ADR-0018). Nothing changes in the
- * slideshow before `commit()`.
- */
+/** Known pictures are skipped as duplicates; a server slideshow links Immich photos (ADR-0018). */
 export class AddPicturesSession {
   readonly intake: PictureIntake;
   readonly home: SlideshowHome;
@@ -85,12 +78,7 @@ export class AddPicturesSession {
     return this.slideshow.id;
   }
 
-  /**
-   * Stores the new pictures into the slideshow as stored now, read and written in one edit, then
-   * ends the claim on their media; resolves with their ids. Rejects with `SlideshowNotFoundError`
-   * when the slideshow was deleted meanwhile. Once the pictures are stored, a claim that fails to
-   * end is reported, not thrown: it only spares their media, which the slideshow now keeps.
-   */
+  /** Stores in one edit, resolves the ids; rejects `SlideshowNotFoundError`; claim end reported. */
   async commit(): Promise<readonly string[]> {
     // A link still reading colours is waited for; one that failed is reported already.
     await this.intake.linked();

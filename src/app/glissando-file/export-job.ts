@@ -38,11 +38,7 @@ export interface ExportJobPorts {
 /** How an export ended: the file was handed to the downloads, or it failed. */
 export type ExportOutcome = "saved" | "failed";
 
-/**
- * Exports one slideshow at a time in the background while the app stays usable; the header
- * shows its progress. It ends in a download and a toast; a device out of storage or memory
- * offers to try again, any other failure is reported as unexpected.
- */
+/** One export at a time in the background; out of storage or memory offers to try again. */
 export class ExportJob {
   readonly #ports: ExportJobPorts;
   readonly #listeners = new Set<(progress: ExportProgress | null) => void>();
@@ -70,11 +66,7 @@ export class ExportJob {
     await this.#settled;
   }
 
-  /**
-   * Exports from `store` where given (a server slideshow's), else from the job's own. Never
-   * rejects; resolves with how the export ended. A start while an export runs starts nothing
-   * and resolves with the running one's outcome.
-   */
+  /** Never rejects; a start while one runs resolves with the running one's outcome. */
   start(
     slideshowId: string,
     store: ExportJobPorts["store"] = this.#ports.store,

@@ -21,12 +21,7 @@ export interface EnergyStripGeometry {
   readonly previewStretch: StripStretch;
 }
 
-/**
- * Lays the whole slideshow's energy curve out as fractions of the strip's width: `energyAt` is
- * sampled `STRIP_SAMPLE_COUNT + 1` times evenly across `[0, totalMs]`; `tickMs` (every picture
- * change) and `liftsMs` become fractions the same way. `totalMs` of `0` (no music to pace by)
- * gives an empty, safe geometry rather than dividing by it.
- */
+/** The energy curve as fractions of the strip's width; `totalMs` 0 gives an empty geometry. */
 export function energyStripGeometry(input: {
   readonly totalMs: number;
   readonly energyAt: (ms: number) => number;

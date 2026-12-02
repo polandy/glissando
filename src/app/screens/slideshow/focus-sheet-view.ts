@@ -65,8 +65,7 @@ export function visibleFocusStatuses(
   return FOCUS_SHEET_STATUS_ORDER.filter((status) => counts[status] > 0);
 }
 
-/** The dot/stacked-bar/legend colour for each status, as in the approved mockup: accent for a
- * subject, mint for scenery and looking, lemon for outdated, coral for failed, faint for waiting. */
+/** Each status's colour, as in the approved mockup. */
 export const FOCUS_STATUS_COLOR: Readonly<Record<FocusDisplayStatus, string>> = {
   face: "var(--gl-accent)",
   subject: "var(--gl-accent)",

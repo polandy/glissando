@@ -1,7 +1,4 @@
-/**
- * Whether the app is open at an address only the home network reaches (share_link/IN_THE_APP.md):
- * a link made there would not work for someone elsewhere.
- */
+/** An address only the home network reaches, where a link would not work for anyone elsewhere. */
 export function isHomeNetworkOrigin(origin: string): boolean {
   const url = parseOrigin(origin);
   if (url.protocol === PLAIN_HTTP) return true;

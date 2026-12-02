@@ -18,12 +18,7 @@ import type { SlideshowEditorPorts } from "./slideshow-editor-ports";
 import { createSubEditors } from "./slideshow-sub-editors";
 import type { VideoSettingsEditor } from "./video-settings-editor";
 
-/**
- * The slideshow screen's edits: each applies at once and is stored. Removing needs no confirmation;
- * its toast undoes every removal made while it is shown, and any other edit ends that batch, so an
- * undo never puts pictures back at positions that shifted meanwhile. While the toast is shown, the
- * removed pictures' media is claimed, so a clean-up in any tab spares it.
- */
+/** The slideshow screen's edits, each stored at once; any other edit ends the removal batch. */
 export class SlideshowEditor extends MusicAndCardEdits {
   readonly #listeners = new Set<(slideshow: StoredSlideshow) => void>();
   #slideshow: StoredSlideshow;
@@ -101,10 +96,7 @@ export class SlideshowEditor extends MusicAndCardEdits {
     this.#pictureList.remove(pictureId);
   }
 
-  /**
-   * Removes the whole selection; at least one picture stays, so removing every picture is
-   * refused with a toast instead. A single id keeps `remove`'s own text for that case.
-   */
+  /** At least one picture stays, so removing all is refused; a single id keeps `remove`'s text. */
   removeGroup(pictureIds: readonly string[]): void {
     this.#pictureList.removeGroup(pictureIds);
   }

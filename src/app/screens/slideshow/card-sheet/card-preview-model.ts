@@ -5,11 +5,7 @@ import { CARD_ENTER_MS, CARD_REVEAL_MS, CARD_VEIL_MS } from "../../../../player/
 import type { Card, CardInk } from "../../../../player/slideshow";
 import type { PictureTile } from "../../view-models";
 
-/**
- * Turns a stored title/closing card into the player's own `Card`, and the moments the editor's
- * preview and tile still read it at (TITLE_SLIDES.md, "A change updates the preview in place").
- * Pure: no DOM, no canvas, so it is unit-tested directly.
- */
+/** A stored card as the player's `Card`, and the moments the preview reads it at. */
 
 /** The card has fully entered and its veil has fully settled, before any reveal starts. */
 export const CARD_PREVIEW_SETTLED_MS = Math.max(CARD_ENTER_MS, CARD_VEIL_MS);
@@ -52,11 +48,7 @@ function isCardSwatchId(colour: CardColour): colour is CardSwatchId {
   return colour in CARD_SWATCHES;
 }
 
-/**
- * A picture background's veil tint (TITLE_CARD_COMPOSITION.md). The card sheet only ever
- * previews a card whose pictures are already loaded, so a `picture` tint whose `pictureId` is
- * not among `pictures` is an impossible state, not a style to fall back from.
- */
+/** The card sheet previews only loaded pictures, so a missing `pictureId` is impossible. */
 function veilColourFor(
   tint: CardTint,
   pictures: readonly PictureTile[],

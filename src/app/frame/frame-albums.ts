@@ -18,10 +18,7 @@ export interface FrameAlbumsOptions {
   readonly reportUnavailable: ReportUnavailable;
 }
 
-/**
- * The set-up screen's album grid (`docs/dev/app/FRAME.md`), published with the Svelte store
- * contract; an Immich problem is shown as the failure, not thrown.
- */
+/** The set-up screen's album grid as a Svelte store; an Immich problem is shown, not thrown. */
 export class FrameAlbums {
   readonly #client: Pick<ImmichClient, "albums">;
   readonly #reportUnavailable: ReportUnavailable;

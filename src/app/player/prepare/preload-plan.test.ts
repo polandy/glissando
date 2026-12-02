@@ -27,8 +27,7 @@ describe("planPreload", () => {
   });
 
   it("waits for a run of short slides the average slide length would hide", () => {
-    // 4 s a picture; slides of 2, 8 and 2 s average 4 s, but the second starts after only 2 s:
-    // 4 + (4 − 2) · 1.2 = 6.4 s.
+    // Slides of 2, 8, 2 s; the second starts after 2 s: 4 + (4 − 2) · 1.2 = 6.4 s.
     const plan = planPreload(4, [0, 2, 10, 12]);
 
     expect(plan.startDelaySeconds).toBeCloseTo(6.4);
@@ -80,8 +79,7 @@ describe("planPreload", () => {
     });
 
     it("waits for the first round only when two at a time keep up with the slides", () => {
-      // 6 s a picture, two at a time, 5 s a slide: picture i is ready after (⌊i/2⌋ + 1) · 6 s,
-      // never after its slide starts, so the first two pictures are enough.
+      // Picture i is ready after (⌊i/2⌋ + 1) · 6 s, never after its slide, so two are enough.
       expect(planPreload(6, evenStarts(30, 5), 0, 2)).toEqual<PreloadPlan>({
         startDelaySeconds: 6,
         preloadCount: 2,
@@ -89,8 +87,7 @@ describe("planPreload", () => {
     });
 
     it("waits for whole rounds by the safety-padded shortfall of two at a time", () => {
-      // 12 s a picture, two at a time, 5 s a slide, 30 slides: the shortfall peaks at picture 28,
-      // ⌊28/2⌋ · 12 − 28 · 5 = 28 s: 12 + 28 · 1.2 = 45.6 s, four rounds of two.
+      // The shortfall peaks at picture 28, ⌊28/2⌋ · 12 − 28 · 5 = 28 s: 12 + 28 · 1.2 = 45.6 s.
       const plan = planPreload(12, evenStarts(30, 5), 0, 2);
 
       expect(plan.startDelaySeconds).toBeCloseTo(45.6);

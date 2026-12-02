@@ -4,11 +4,7 @@ import { FINE_PEAK_COUNT } from "../music-editor/waveform-peaks";
 /** Report once filled by this many slices (1 % of `FINE_PEAK_COUNT`), so the bars visibly grow. */
 const REPORT_STEP_SLICES = FINE_PEAK_COUNT / 100;
 
-/**
- * Collects the loudest absolute sample across all channels in each of `FINE_PEAK_COUNT` even time
- * slices of a clip `sourceMs` long, as buffers decoded from it arrive. Raw amplitudes: the bars
- * normalise them (`waveformPeaks`).
- */
+/** The loudest absolute sample per slice, as buffers arrive; raw, as `waveformPeaks` normalises. */
 export class FinePeaks {
   readonly #peaks = new Float32Array(FINE_PEAK_COUNT);
   readonly #sourceSeconds: number;
@@ -22,11 +18,7 @@ export class FinePeaks {
     this.#sliceSeconds = this.#sourceSeconds / FINE_PEAK_COUNT;
   }
 
-  /**
-   * Folds one decoded buffer's samples, starting `startSeconds` into the clip, into their slices.
-   * Looped per overlapping slice, never per sample, so a long clip stays cheap to fold. Samples
-   * before 0 or past the clip's end are ignored.
-   */
+  /** Folds a buffer from `startSeconds` per slice, not per sample; off-clip samples are dropped. */
   add(startSeconds: number, sampleRate: number, channels: readonly Float32Array[]): void {
     const sampleCount = channels[0]?.length ?? 0;
     if (sampleCount === 0 || this.#sliceSeconds <= 0) return;
@@ -54,10 +46,7 @@ export class FinePeaks {
     this.#furthestSlice = Math.max(this.#furthestSlice, lastSlice + 1);
   }
 
-  /**
-   * True once per `REPORT_STEP_SLICES` filled since it last was, so a caller copies the peaks
-   * only that often.
-   */
+  /** True once per `REPORT_STEP_SLICES` filled, so a caller copies the peaks only that often. */
   reachedStep(): boolean {
     const reached = this.#furthestSlice - this.#lastReportedSlice >= REPORT_STEP_SLICES;
     if (reached) this.#lastReportedSlice = this.#furthestSlice;

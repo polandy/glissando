@@ -1,10 +1,7 @@
 import type { Scheduler } from "../../ui-kit/scheduler";
 import type { ObjectUrlPorts } from "../media/object-urls";
 
-/**
- * How long a download's object URL stays valid: the browser starts reading it after the click
- * returns, so it is revoked later, not at once.
- */
+/** The browser reads the URL after the click returns, so it is revoked later, not at once. */
 const DOWNLOAD_URL_KEPT_MS = 60_000;
 
 export interface DownloadPorts {

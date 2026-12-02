@@ -39,8 +39,7 @@ describe("PreviewPlayer", () => {
 
     player.play({ clock, frames }, 1000, () => {});
     after(1600);
-    // The ticker schedules one more frame right after the tick that reached the target;
-    // stopping it happens a microtask later, once that frame actually exists to cancel.
+    // The ticker schedules one more frame; it is cancelled a microtask later, once it exists.
     await settleMicrotasks();
 
     expect(frames.hasPendingFrame).toBe(false);

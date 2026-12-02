@@ -1,9 +1,4 @@
-/**
- * The app's places: start → (settings | import steps → Immich browser → album | slideshow →
- * (picture editor | music editor | player | add pictures → Immich browser → album)). The player
- * and the settings sheet are modal layers over their parent, yet each has a history entry so
- * back closes it.
- */
+/** The player and the settings sheet are modal layers, yet each has a history entry for back. */
 export const IMPORT_STEPS = ["pictures", "music"] as const;
 export type ImportStep = (typeof IMPORT_STEPS)[number];
 
@@ -12,10 +7,7 @@ export type Route =
   | { readonly screen: "settings" }
   | { readonly screen: "slideshow"; readonly slideshowId: string }
   | { readonly screen: "import"; readonly step: ImportStep }
-  /**
-   * The Immich browser opened from the import's pictures step (slideshow id null) or from adding
-   * pictures to that slideshow; with `opened`, that album or person.
-   */
+  /** From the import (slideshow id null) or from adding; `opened` is an album or person. */
   | {
       readonly screen: "immich";
       readonly opened: OpenedSource | null;
@@ -75,11 +67,7 @@ export function isSelectingScreen(route: Route): boolean {
   return SELECTING_SCREENS.has(route.screen);
 }
 
-/**
- * Whether history may bring the route back: a selection of pictures lives in memory only, so
- * only its own screens bring each other back; the player's music needs a user gesture to start,
- * and a closed overlay stays closed.
- */
+/** Whether history may restore it: selections are memory-only, music needs a gesture. */
 export function isRestorable(route: Route, from: Route | null): boolean {
   switch (route.screen) {
     case "player":

@@ -32,10 +32,7 @@ import type { DemoSlideshowServices } from "./start/demo-slideshow-services";
 import type { MusicEditorDetailsStore } from "./music-editor/music-editor-details";
 import type { FineSettingsFoldStore } from "./screens/slideshow/fine-settings-fold";
 
-/**
- * What the composition root (`main.ts`) wires into the app; a server slideshow's share link and
- * "Show on TV" sheets come from `ServerSlideshowSessions` (share_link/ and tv_remote/IN_THE_APP.md).
- */
+/** What `main.ts` wires into the app; share link and "Show on TV" come from the sessions. */
 export interface AppServices extends ServerSlideshowSessions {
   readonly store: LibraryStore;
   readonly navigator: Navigator;
@@ -63,10 +60,7 @@ export interface AppServices extends ServerSlideshowSessions {
   readonly serverAnalysisPass: MusicAnalysisPass;
   /** Immich through the self-hosted Glissando (ADR-0013); checked as the app opens. */
   readonly immich: { readonly client: ImmichClient; readonly availability: ImmichAvailability };
-  /**
-   * Slideshows on the Glissando server (docs/dev/SERVER_LIBRARY.md); its availability is asked
-   * whenever Immich's answers.
-   */
+  /** Its availability is asked whenever Immich's answers. */
   readonly serverLibrary: ServerLibrary;
   /** Files the installed app was launched with; null where the browser has none. */
   readonly launchQueue: LaunchQueue | null;

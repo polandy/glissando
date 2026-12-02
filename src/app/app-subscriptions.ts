@@ -39,11 +39,7 @@ export interface AppStateSetters {
   setFrameCardShown(shown: boolean): void;
 }
 
-/**
- * Subscribes every long-running flow and service to the app's state, and reacts to a route
- * change: ensuring the import session, following the add flow, checking Immich, and clearing a
- * stale open notice. Returns the cleanup for `onMount`.
- */
+/** Subscribes the long-running flows to the app's state and route; returns the cleanup. */
 export function subscribeAppState(
   services: AppServices,
   flows: AppFlows,

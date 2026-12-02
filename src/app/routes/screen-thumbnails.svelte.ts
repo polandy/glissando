@@ -5,10 +5,7 @@ import { slideshowDetails } from "../library-views";
 import { browserObjectUrls, ObjectUrls } from "../media/object-urls";
 import type { SlideshowDetails } from "../screens/view-models";
 
-/**
- * The slideshow screen's thumbnails, loaded once for every picture, so an undo brings back ones
- * already loaded. Pictures Immich answered 404 for are kept as missing: their tiles are dashed.
- */
+/** Loaded once for all pictures, so an undo reuses them; Immich 404s show as dashed tiles. */
 export class ScreenThumbnails {
   /** Read reactively. */
   readonly missing = new SvelteSet<string>();

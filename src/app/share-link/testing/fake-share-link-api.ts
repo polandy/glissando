@@ -4,10 +4,7 @@ import {
 } from "../../../server-library/server-library-client";
 import type { ShareLinkApi } from "../share-link-session";
 
-/**
- * One slideshow's link as the server keeps it, in memory. `down` makes every call fail as a
- * server that does not answer does; `failWith` rejects every call with that error.
- */
+/** `down` fails every call as a silent server does; `failWith` rejects every call with it. */
 export class FakeShareLinkApi implements ShareLinkApi {
   shared: ShareLink | null;
   down = false;

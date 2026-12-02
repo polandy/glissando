@@ -11,10 +11,7 @@ export interface AddUndoPorts {
   readonly takeOut: (pictureIds: readonly string[]) => void;
 }
 
-/**
- * The undo of pictures just added: its toast takes them out again. Their media is not claimed,
- * so once taken out the next clean-up deletes it.
- */
+/** Its toast takes just-added pictures out; their unclaimed media goes in the next clean-up. */
 export class AddUndo {
   readonly #ports: AddUndoPorts;
   #pending: ToastMessage | null = null;

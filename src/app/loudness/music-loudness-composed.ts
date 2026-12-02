@@ -3,11 +3,7 @@ import type { LibraryStore } from "../../library/library-store";
 import type { StoredSlideshow } from "../../library/stored-slideshow";
 import type { MusicLoudness } from "../../loudness";
 
-/**
- * The loudness found so far for each song of the slideshow, which the player and the exports
- * level each track's gain with (ADR-0040). A song not measured yet is absent; loudness that
- * cannot be read is logged and that song plays at its own volume alone.
- */
+/** A song not measured yet is absent; unreadable loudness is logged and it plays unlevelled. */
 export async function storedSongLoudness(
   store: Pick<LibraryStore, "musicLoudness">,
   stored: StoredSlideshow,

@@ -5,10 +5,7 @@ const STEP_KEYS: Readonly<Record<string, number>> = {
   ArrowLeft: -1,
 };
 
-/**
- * The option a radio group's key moves to (WAI-ARIA radio group: arrows wrap around, Home and
- * End jump to the ends), or null for a key the group leaves to the browser.
- */
+/** WAI-ARIA radio group: arrows wrap, Home and End jump; null for a key left to the browser. */
 export function radioIndexForKey(key: string, current: number, count: number): number | null {
   if (key === "Home") {
     return 0;

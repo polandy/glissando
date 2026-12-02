@@ -19,11 +19,7 @@ export type HtmlExportDevice = Omit<HtmlExportPorts, "weights" | "run"> & {
   readonly playerAsset: PlayerAsset;
 };
 
-/**
- * A sheet session exporting `stored` as it is now, in the translator's language at the time of
- * the run. The estimate takes each stored display picture's and song's byte count from its Blob,
- * which storage knows without reading the bytes.
- */
+/** The estimate reads byte counts from the stored Blobs, which storage knows without reading. */
 export function slideshowHtmlExport(
   device: HtmlExportDevice,
   store: Pick<

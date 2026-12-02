@@ -35,17 +35,11 @@ export interface PlaylistSongView {
   /** The slideshow plays it; one starting after the slideshow's end is not heard (ADR-0023). */
   readonly reached: boolean;
   readonly volumeBadge: SongVolumeBadge;
-  /**
-   * Set when this song is a sample track (SAMPLE_MUSIC.md), for its row's badge. Its shape is
-   * checked where it is stored, never against the current catalogue (own-music.ts).
-   */
+  /** A sample track's id (SAMPLE_MUSIC.md), checked where stored, never against the catalogue. */
   readonly sampleTrack?: string;
   /** Set from the second time through the playlist on (`repeatMusic`, ADR-0047), for its "↻". */
   readonly repeated?: true;
-  /**
-   * Where its lane block starts and how long it is: the song's own span with the details, else
-   * cut at the middle of each overlap, so neighbours meet where they would crossfade.
-   */
+  /** With details its own span, else cut mid-overlap so neighbours meet where they crossfade. */
   readonly laneAtMs: number;
   readonly laneMs: number;
 }
@@ -74,11 +68,7 @@ export interface PlaylistView {
   readonly slideChangesMs: readonly number[];
   /** `StoredSlideshow.repeatMusic`: the playlist above plays again for as long as pictures remain. */
   readonly repeatMusic: boolean;
-  /**
-   * Set when the automatic pictures shrink to end with the playlist instead of outlasting it
-   * (ADR-0047): the mean shrunk share, for the lane's note. Absent while the playlist repeats,
-   * since there is then nothing to fit against.
-   */
+  /** Mean shrunk share while pictures fit the playlist (ADR-0047); absent while it repeats. */
   readonly fittedShareMs?: number;
   /** Set when the pictures outlast the playlist and it does not repeat: by how much. */
   readonly overMs?: number;

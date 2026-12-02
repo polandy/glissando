@@ -1,8 +1,4 @@
-/**
- * Watches the end of an endless list: calls `onVisible` when `element` comes near the viewport,
- * and once at the start if it already is. Returns the stop. Injected, so a test can say when the
- * end is in view instead of scrolling.
- */
+/** Injected so a test says when the list's end is in view, not scrolling; returns the stop. */
 export type EndObserver = (element: Element, onVisible: () => void) => () => void;
 
 /** How far below the viewport the next page is asked for, so it is there before it is needed. */

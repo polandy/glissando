@@ -5,10 +5,7 @@ import {
 } from "../../focus/pictures-focus";
 import type { SlideshowSearch } from "../../../library/focus-pass";
 
-/**
- * How many pictures the More menu's faces-and-subjects entry names as not looked at (ADR-0041).
- * Only a finished search counts: progress is background work, not the menu's to show.
- */
+/** Only a finished search counts; progress is background work, not the menu's (ADR-0041). */
 export function focusMenuFailedCount(summary: FocusSlideshowSummary): number {
   return summary.done < summary.total ? 0 : summary.failedCount;
 }

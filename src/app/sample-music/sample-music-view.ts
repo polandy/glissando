@@ -18,11 +18,7 @@ export const SAMPLE_TRACK_MOOD_KEYS: Readonly<Record<SampleTrackId, MessageKey>>
   "the-view-from-the-summit": "sampleMusicPicker.moodTheViewFromTheSummit",
 };
 
-/**
- * A card's status line (SAMPLE_MUSIC.md, On this device & Offline): "On this device" once its
- * media is stored, else "Needs a connection" while offline; no line once online with nothing
- * stored yet.
- */
+/** "On this device" once stored, else "Needs a connection" offline; none online and unstored. */
 export function sampleCardStatusKey(online: boolean, onDevice: boolean): MessageKey | undefined {
   if (onDevice) return "sampleMusicPicker.onDevice";
   return online ? undefined : "sampleMusicPicker.needsConnection";
@@ -33,10 +29,7 @@ export function sampleCardDisabled(online: boolean, onDevice: boolean): boolean 
   return !online && !onDevice;
 }
 
-/**
- * `trackId`'s download fraction (0 to 1) while its row is still downloading; `undefined` once
- * it has failed or has no row at all (SAMPLE_MUSIC.md, "Downloaded once").
- */
+/** Download fraction (0 to 1) while downloading; `undefined` once failed or without a row. */
 export function sampleCardDownloadProgress(
   sampleRows: readonly SampleSongRow[],
   trackId: SampleTrackId,

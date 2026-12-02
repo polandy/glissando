@@ -9,10 +9,7 @@ const REQUESTS = {
   disconnect: "POST /api/tv/remote/command",
 } as const;
 
-/**
- * The server's TV sessions in memory: `codes` maps the codes TVs show to their remote secrets.
- * `down` makes every call fail as a server that does not answer does.
- */
+/** `codes` maps TV codes to remote secrets; `down` fails every call as a silent server does. */
 export class FakeTvApi implements TvApi {
   readonly codes = new Map<string, string>();
   slideshows: readonly TvSlideshowCard[];
@@ -30,10 +27,7 @@ export class FakeTvApi implements TvApi {
     this.slideshows = slideshows;
   }
 
-  /**
-   * The next `request` is decided when it is made but answered only once the returned function is
-   * called, as an answer that is still on its way; `settled` does not wait for it.
-   */
+  /** Decided when made, answered once the returned function is called; `settled` won't wait. */
   hold(request: "claim" | "show" | "list"): () => void {
     let release = () => {};
     this.#held.set(

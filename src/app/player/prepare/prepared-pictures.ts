@@ -15,10 +15,7 @@ export interface PreparedPicturesOptions {
   readonly prepare: PrepareRendition;
   /** Monotonic milliseconds. */
   readonly clock: () => number;
-  /**
-   * Prepared pictures held at most, the ones under way counted; preparing ahead pauses until a
-   * slide has passed.
-   */
+  /** Under-way ones count; preparing ahead pauses until a slide has passed. */
   readonly capacity: number;
   /** Pictures prepared at once. */
   readonly concurrency: number;
@@ -36,12 +33,7 @@ interface Waiter {
   reject(error: unknown): void;
 }
 
-/**
- * Server pictures prepared a few at a time, asked for in play order, and kept as encoded
- * renditions, bounded and released once their slide has passed (ADR-0027, ADR-0058). The player
- * opens its pictures here; one asked for out of order is prepared next. Every preparation is
- * timed.
- */
+/** Prepared in play order a few at a time, released once their slide passed (ADR-0027/0058). */
 export class PreparedPictures {
   readonly #options: PreparedPicturesOptions;
   readonly #entries = new Map<string, Entry>();

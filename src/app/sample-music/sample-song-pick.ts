@@ -78,12 +78,7 @@ export function sampleTrackRow<Song extends SampleRowLike>(
   );
 }
 
-/**
- * Reuses the device's copy of `track` without a download, or downloads and checks it
- * (ADR-0042); either way the result is a `File` named and typed as a picked MP3 would be, so it
- * takes the same path into a playlist as one. `onProgress` reports a download's fraction from 0
- * to 1; an on-device track never calls it.
- */
+/** A `File` like a picked MP3, taking the same path (ADR-0042); on-device skips `onProgress`. */
 export async function pickSampleTrack(
   track: SampleTrack,
   ports: SampleSongPickPorts,

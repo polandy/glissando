@@ -123,8 +123,7 @@ describe("musicEditorView", () => {
     });
 
     it("levels the excerpt it plays, atop its own volume", () => {
-      // One 400 ms gating block and the four 100 ms hops it spans, all one loudness, so the
-      // whole-track excerpt [0, 400) feeds exactly these into excerptLoudnessLufs/excerptPeakDbfs.
+      // One 400 ms block over four 100 ms hops, all one loudness: the excerpt [0, 400) reads these.
       const loudness = {
         blockMeanSquares: new Float32Array([0.02]),
         hopPeaks: new Float32Array([0.6, 0.6, 0.6, 0.6]),
@@ -153,8 +152,7 @@ describe("musicEditorView", () => {
 
       const boundaries = [0, ...view.slideChanges.map((change) => change.atMs), view.audibleEndMs];
       const gaps = boundaries.slice(1).map((atMs, index) => atMs - (boundaries[index] as number));
-      // The first slide sits in the quiet half, the last in the loud half: quiet stretches, loud
-      // compresses (ADR-0046, "Pacing").
+      // The first slide is quiet, the last loud: quiet stretches, loud compresses (ADR-0046).
       expect(gaps[0]).toBeGreaterThan(gaps[3] as number);
     });
 

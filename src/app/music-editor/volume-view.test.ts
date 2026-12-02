@@ -13,8 +13,7 @@ const QUIET_SONG: VolumeViewInput = {
   peakDbfs: -10,
   ownDb: -4,
 };
-// Quiet in LUFS but close to its own peak: levelling alone already wants more gain than the
-// ceiling allows (mirrors the mockup's "Rain Walk.m4a").
+// Quiet but close to its peak: levelling alone wants more gain than the ceiling allows.
 const PEAKY_SONG: VolumeViewInput = {
   status: "known",
   loudnessLufs: -19,

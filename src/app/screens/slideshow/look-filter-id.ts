@@ -1,7 +1,6 @@
 import type { SlideshowLook } from "../../../player";
 
-/** The SVG filter id for `look` under `prefix` (lets several `LookFilterDefs` instances coexist
- * in one document without id collisions); null for "none", which needs no filter. */
+/** Prefixed so several `LookFilterDefs` share a document; null for "none", which needs none. */
 export function lookFilterId(prefix: string, look: SlideshowLook): string | null {
   return look === "none" ? null : `look-filter-${prefix}-${look}`;
 }

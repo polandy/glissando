@@ -8,10 +8,7 @@ export interface OpenedSlideshow {
   readonly store: RouteStore;
 }
 
-/**
- * Opens a slideshow by id for its route. A failed lookup is reported and leaves to the parent
- * screen, so the user is never left on a blank one.
- */
+/** A failed lookup is reported and goes back to the parent, never to a blank screen. */
 export function openedSlideshowOf(ports: {
   readonly device: RouteStore & Pick<LibraryStore, "getSlideshow">;
   readonly server: RouteStore;

@@ -48,12 +48,7 @@ export interface PrepareFlowOptions {
   readonly onMissing: (id: string) => void;
 }
 
-/**
- * Prepares a server slideshow's pictures before it plays, a few at a time: times the first ones,
- * works out from the slides how many must be ready to never fall behind (`planPreload`, at
- * least the pre-roll), and plays once they are, or when asked. Preparing goes on behind the
- * slides; the player opens its pictures here.
- */
+/** Times the first pictures, plays once `planPreload` says enough are ready, or when asked. */
 export class PrepareFlow {
   readonly #options: PrepareFlowOptions;
   readonly #listeners = new Set<(view: PrepareView) => void>();
@@ -87,10 +82,7 @@ export class PrepareFlow {
     return () => this.#listeners.delete(listener);
   }
 
-  /**
-   * The played slides, once composed, the slide playing begins with and that slide's first
-   * picture; again when a missing picture left the slideshow.
-   */
+  /** Again when a missing picture left the slideshow. */
   setSlides(slides: SlideBoundaries, startSlide = 0, firstPicture?: string): void {
     this.#slides = slides;
     this.#startSlide = startSlide;

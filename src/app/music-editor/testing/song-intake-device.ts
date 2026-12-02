@@ -4,10 +4,7 @@ import { deviceSongStorage, type SongIntakeDevice } from "../song-intake";
 /** Every picked song this long. */
 export const PICKED_SONG_MS = 90_000;
 
-/**
- * A song intake storing into `store` under `song-1`, `song-2`, …: every file reads as a song
- * `PICKED_SONG_MS` long, none needs converting; what goes wrong lands in `log`.
- */
+/** Stores as `song-1`, `song-2`, …; each file reads as `PICKED_SONG_MS`; failures land in `log`. */
 export function songIntakeStoringIn(
   store: Pick<LibraryStore, "claimMedia" | "releaseClaim" | "putMusic">,
   log: (error: unknown) => void,
