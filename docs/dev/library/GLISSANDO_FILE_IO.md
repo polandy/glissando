@@ -28,7 +28,9 @@ read and write path.
   manifest names that of its own kind (no `../`, no absolute path, no directory entry); the
   manifest may hold 8 MiB, a picture 64 MiB, a thumbnail 4 MiB, a clip 1 GiB and all entries
   together under 4 GiB (else _damaged_), each by the unpacked size the ZIP directory declares; a
-  skipped entry counts in the total too. `README.txt`, `index.html` and the schema are never read.
+  skipped entry counts in the total too. A medium over the device limit (`deviceMediaLimitBytes`, one eighth of
+  `navigator.deviceMemory`, 64 MiB to 1 GiB, 512 MiB where unknown) is refused as _deviceLimit_ with
+  both sizes, before the free-storage check and before any media is read. E2E-159 opens such a file. `README.txt`, `index.html` and the schema are never read.
   Last, one media file at a time, read as a blob of the type the manifest names it (the type it
   is stored and played with; a media element in WebKit plays a blob by its type): unpacked when
   deflated, stopping as soon as it passes its

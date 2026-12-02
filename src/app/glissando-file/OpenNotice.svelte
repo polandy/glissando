@@ -35,6 +35,12 @@
   {:else if problem.kind === "newer"}
     <b>{t("glissandoFile.newerTitle", { name })}</b>
     {t("glissandoFile.newerText")}
+  {:else if problem.kind === "deviceLimit"}
+    <b>{t("glissandoFile.deviceLimitTitle", { name })}</b>
+    {t("glissandoFile.deviceLimitText", {
+      largest: formatBytes(problem.largestBytes),
+      limit: formatBytes(problem.limitBytes),
+    })}
   {:else}
     <b>{t("glissandoFile.fullTitle")}</b>
     {problem.freeBytes === null

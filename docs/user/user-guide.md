@@ -123,6 +123,10 @@ groups; choose a row and its sheet opens, with **Back** (or Esc) to the list and
 
 ## Good to know
 
+- How big one video, or one file inside a `.glissando` file, may be depends on the device's
+  memory: up to 1 GiB on a device with 8 GB or more, 512 MiB where the browser does not tell (Safari,
+  Firefox), less on a small phone. A larger one is skipped or refused with a message naming the
+  limit; nothing is saved.
 - The path at the top (Library / your slideshow / …) is tappable: **Library** brings you home from
   any screen.
 - If the music is a little shorter than the pictures, they shrink to fit it on their own. If it

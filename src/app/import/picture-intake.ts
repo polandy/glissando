@@ -17,6 +17,7 @@ import type { Place } from "../../places/nearest-place";
 import { linkImmichPhotos } from "../../server-library/link-immich-photos";
 import type { PictureChecker } from "../../culling/picture-checker";
 import { PictureCulling } from "./picture-culling";
+import { MAX_VIDEO_BYTES } from "../../library/own-video";
 import { PictureRemovals, type PictureRemovalsPorts } from "./picture-removals";
 
 export interface PictureIntakePorts
@@ -26,7 +27,7 @@ export interface PictureIntakePorts
     "putPicture" | "putPictureFocus" | "putVideo" | "claimMedia" | "releaseClaim"
   >;
   /** What a video file is opened and dated with; its poster is decoded by `decode`. */
-  readonly videoClips: Pick<LocalVideoReaders, "openClip" | "captureDate">;
+  readonly videoClips: Pick<LocalVideoReaders, "openClip" | "captureDate" | "maxBytes">;
   /** Measures each stored picture's thumbnail for culling (ADR-0024). */
   readonly checker: PictureChecker;
   /** A photo picked in the Immich browser, read through the composition root's client. */
@@ -114,6 +115,11 @@ export class PictureIntake {
     return file.type.startsWith(VIDEO_TYPE_PREFIX)
       ? localVideoSource(file, { ...this.#ports.videoClips, decode: this.#ports.decode })
       : localPictureSource(file, this.#ports);
+  }
+
+  /** The largest video this device takes in, for the refusal notice. */
+  get maxVideoBytes(): number {
+    return this.#ports.videoClips.maxBytes ?? MAX_VIDEO_BYTES;
   }
 
   /** The pictures already there, such as the slideshow's being added to. */

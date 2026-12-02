@@ -13,7 +13,8 @@ export const deClip = {
   },
   "clip.refusedUnplayable":
     "„{fileName}“ lässt sich auf diesem Gerät nicht abspielen. Das Format wird hier nicht unterstützt.",
-  "clip.refusedTooLarge": "„{fileName}“ ist größer als {max} und wird nicht übernommen.",
+  "clip.refusedTooLarge":
+    "„{fileName}“ ist größer als die {max}, die dieses Gerät aufnehmen kann, und wird übersprungen.",
   "clip.refusedTooShort": "„{fileName}“ ist kürzer als {min} und wird nicht übernommen.",
   "clip.crumb": "Clip {number}",
   "clip.previewLabel": "Vorschau des Ausschnitts",

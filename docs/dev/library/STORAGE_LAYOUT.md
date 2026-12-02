@@ -59,7 +59,8 @@ found; both are derived, stamped on every save and again when a song's beats or 
 slide, its picture the poster; the file lives in `videos` under `mediaId` (`putVideo`, `videoBlob`).
 `setVideoExcerpt`, `setVideoVolume` and `setVideoDuckMusic` validate (`checkVideoExcerpt`,
 `checkVideoVolume`, failing loud with the field and value); `MAX_VIDEO_BYTES` (1 GiB) bounds a
-source at import. `mediaBytes`
+source at import, lowered on a device with less memory by `deviceMediaLimitBytes`
+(docs/dev/library/GLISSANDO_FILE_IO.md). `mediaBytes`
 measures what a slideshow's pictures (both renditions), videos and songs take, in one read-only
 transaction, for the export's size estimate. `deleteSlideshow` deletes the
 record and, in the same transaction, the media (videos included) no other slideshow references, those pictures'

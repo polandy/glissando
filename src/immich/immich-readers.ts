@@ -11,6 +11,7 @@ export function createImmichReaders(
   client: ImmichClient,
   availability: ImmichAvailability,
   log: (error: unknown) => void,
+  maxVideoBytes?: number,
 ): ImmichPictureReaders {
   const renditions = new WorkerPictureRenditions(startPictureRenditionsWorker, decodePicture);
   return {
@@ -18,6 +19,10 @@ export function createImmichReaders(
     decode: (file) => renditions.decode(file),
     reportUnavailable: (kind: ImmichUnavailableKind) => availability.report(kind),
     log,
-    videos: { client, openClip: (file) => openClipInVideoElement(file, log) },
+    videos: {
+      client,
+      openClip: (file) => openClipInVideoElement(file, log),
+      ...(maxVideoBytes === undefined ? {} : { maxBytes: maxVideoBytes }),
+    },
   };
 }
