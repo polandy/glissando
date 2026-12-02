@@ -2,7 +2,7 @@ import type { ClipToDecode } from "../clip-check";
 import type { OpenVideo } from "./clip-frames";
 import { openClipFile } from "./open-clip";
 
-/** A clip without a sound track needs no audio decoder. */
+/** Video decodable, plus audio if the clip has a sound track (it needs no decoder otherwise). */
 export async function canDecodeClip(
   { src, withSound }: ClipToDecode,
   openVideo: OpenVideo,

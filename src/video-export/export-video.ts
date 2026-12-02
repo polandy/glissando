@@ -140,7 +140,7 @@ async function cleanUp<Frame extends Closable, Block extends Closable>({
   await sink.discard();
 }
 
-/** A frame or block arriving after the abort is closed, since nothing will encode it. */
+/** Rejects with the abort reason at once; a frame or block arriving late is closed. */
 function abortable<T>(work: Promise<T>, signal: AbortSignal): Promise<T> {
   return new Promise<T>((resolve, reject) => {
     const onAbort = () => reject(signal.reason);

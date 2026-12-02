@@ -34,7 +34,7 @@ interface DecodedTrack {
   readonly audio: AudioBuffer;
 }
 
-/** One segment per `OfflineAudioContext`: only decoded songs and a segment held (ADR-0035). */
+/** Mixes tracks, clip sound on top, music ducked, per segment so little is held (ADR-0023/35). */
 export class AudioMixer implements AudioSource<AudioData> {
   readonly #tracks: readonly DecodedTrack[];
   readonly #clips: ClipAudio | null;
