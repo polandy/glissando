@@ -2,14 +2,7 @@ import type { ImmichAvailabilityState } from "../immich/immich-availability";
 import { ServerLibraryUnavailableError, type ServerLibraryClient } from "./server-library-client";
 import type { ServerLibraryMemory } from "./server-library-memory";
 
-/**
- * Whether the app offers server slideshows (`docs/dev/server_library/IN_THE_APP.md`):
- * - `on`: the server answers the library's discovery and Immich is available;
- * - `offline`: the device is offline, and the last answer was the discovery — this session's, or
- *   before it, the one this device remembers;
- * - `off`: otherwise; the app is as without server slideshows;
- * - `checking`: until Immich and the first discovery have answered.
- */
+/** `on`: both answer; `offline`: offline but was on; `off`: otherwise; `checking` meanwhile. */
 export type ServerLibraryState =
   | { readonly kind: "checking" }
   | { readonly kind: "on" }
@@ -41,10 +34,7 @@ const FAILED = Symbol("failed");
 /** Immich states that need no discovery: no answer yet, or the server out of reach. */
 const NOT_ASKING: ReadonlySet<ImmichAvailabilityState["kind"]> = new Set(["checking", "offline"]);
 
-/**
- * Asks the discovery whenever Immich's availability answers, and publishes the server library's
- * state with the Svelte store contract.
- */
+/** Asks the discovery whenever Immich's availability answers; a Svelte store. */
 export class ServerLibraryAvailability {
   readonly #client: Pick<ServerLibraryClient, "discover">;
   readonly #log: (error: unknown) => void;

@@ -20,13 +20,7 @@ export interface ServerFocusDetectionOptions {
   reportUnavailable(kind: ImmichUnavailableKind): void;
 }
 
-/**
- * What the server's focus pass looks at for an asset: Immich's faces as a known focus where it
- * has some, else Immich's preview downscaled to the same bound an import's thumbnail is
- * (ADR-0041); beside either, the preview itself, the picture as the player shows it, to measure
- * its sharpness on (ADR-0061). A 404 from Immich is a `MediaNotFoundError`, so the pass skips the
- * picture without fuss.
- */
+/** Immich faces, else its preview, plus the preview for sharpness; 404 is `MediaNotFoundError`. */
 export function serverDetectionInput(
   options: ServerFocusDetectionOptions,
 ): (assetId: string) => Promise<DetectionInput> {

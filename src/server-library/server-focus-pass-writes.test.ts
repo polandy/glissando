@@ -10,11 +10,7 @@ const OWN_MOTION = {
   to: { zoom: 1, centerX: 0.5, centerY: 0.5 },
 };
 
-/**
- * As the server pass sees the store (`wire-server.ts`): `pictureFocusForPass`, `FACES` found directly
- * without a real detection. `puts` names every picture a focus was actually PUT for, so a test can
- * tell a `lookAgain` that did nothing from one that put a focus again.
- */
+/** `puts` names every picture a focus was PUT for, so a no-op `lookAgain` is told apart. */
 function serverPassStore(store: ServerSlideshowStore, puts: string[]): FocusPassPorts["store"] {
   return {
     listSlideshows: () => store.listSlideshows(),
@@ -64,8 +60,7 @@ describe("the server focus pass, what it writes (ADR-0041)", () => {
     const seeded = await seed(
       serverSlideshow({ pictures: [{ ...linkedPicture("asset-1"), kenBurns: OWN_MOTION }] }),
     );
-    // Lets a pass confirm an initial focus first, as production code would before any
-    // "look again" is asked for; its own put is not what this test is about.
+    // Confirms an initial focus first, as production would before any "look again".
     await (() => {
       const firstPass = passOverServer(store);
       firstPass.start();

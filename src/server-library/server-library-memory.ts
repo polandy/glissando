@@ -14,11 +14,7 @@ export interface ServerSlideshowCard {
   readonly hasMusic: boolean;
 }
 
-/**
- * What this device remembers of the server library between app starts
- * (`docs/dev/server_library/IN_THE_APP.md`): whether it was on, and the last list's cards.
- * Fail-soft: a device whose storage refuses remembers nothing.
- */
+/** Whether it was on and the last list's cards; fail-soft, refused storage remembers nothing. */
 export interface ServerLibraryMemory {
   wasOn(): boolean;
   rememberOn(on: boolean): void;

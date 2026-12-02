@@ -6,11 +6,7 @@ import type { ServerLibraryClient } from "./server-library-client";
 type CreatingClient = Pick<ServerLibraryClient, "uploadMusic" | "createSlideshow">;
 type FocusPuttingClient = Pick<ServerLibraryClient, "putPictureFocus">;
 
-/**
- * Creates `slideshow` on the server (its id and its songs' ids are ignored): uploads every
- * song's audio first, in play order, then the document. Answers the slideshow as the server
- * keeps it.
- */
+/** Ids are ignored; every song uploads first, in play order; answers the server's slideshow. */
 export async function createServerSlideshow(
   slideshow: StoredSlideshow,
   songsAudio: readonly Blob[],
@@ -49,10 +45,7 @@ async function uploadedSongs(
 export interface ServerPartition {
   /** Pictures from Immich, which a server slideshow links. */
   readonly linked: readonly StoredPicture[];
-  /**
-   * Pictures only on this device, which a server slideshow cannot hold (ADR-0018): a video
-   * slide too, whatever its poster's origin, since the server keeps no clip.
-   */
+  /** Video slides too, whatever their poster's origin: the server keeps no clip (ADR-0018). */
   readonly deviceOnly: readonly StoredPicture[];
 }
 
@@ -75,13 +68,7 @@ export interface SaveOnServerPorts {
   log(error: unknown): void;
 }
 
-/**
- * "Save on the server": an independent copy of a device slideshow with its pictures from Immich,
- * those only on this device left out (`partitionForServer`), and its playlist uploaded. Once the
- * copy exists on the server, a picture's focus already stored on this device is put there too, so
- * the server's own focus pass need not find it again; a picture with none is left for that pass.
- * A focus PUT that cannot reach the server is logged, not thrown: the save has already succeeded.
- */
+/** Device-only pictures left out; a stored focus is put after, its failure logged, not thrown. */
 export async function saveOnServer(
   slideshow: StoredSlideshow,
   { client, store, log }: SaveOnServerPorts,

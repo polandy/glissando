@@ -14,10 +14,7 @@ export const UNDECODABLE = "undecodable";
 
 const HTTP_NOT_FOUND = 404;
 
-/**
- * Immich's media of the assets a test adds: an original holding "original <id>", a thumbnail
- * and a preview likewise; an asset never added answers 404 as a deleted one does.
- */
+/** Each medium holds e.g. "original <id>"; an asset never added answers 404 as a deleted one. */
 export class FakeImmichMedia implements Pick<ImmichClient, "original" | "thumbnail" | "faces"> {
   readonly calls: string[] = [];
   /** The signal each download was asked with, by call. */

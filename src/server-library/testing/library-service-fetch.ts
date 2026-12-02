@@ -6,12 +6,7 @@ const APP_URL = "https://glissando.example/";
 
 const NO_BODY_STATUSES: ReadonlySet<number> = new Set([204, 304]);
 
-/**
- * The real library service in-process: `fetch` hands each request to its handler (on an
- * in-memory repository). `down` makes every request fail as a network failure does, and
- * `answerWith` replaces the service's answers, e.g. with a proxy's 502. `holdNextAnswer` lets the
- * service answer the next request at once but delivers that answer only on `release`.
- */
+/** In-process service; `down`, `answerWith` and `holdNextAnswer`/`release` fake the network. */
 export function libraryServiceFetch() {
   const service = libraryHarness();
   const control = {

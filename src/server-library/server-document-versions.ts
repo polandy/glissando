@@ -12,10 +12,7 @@ import { DocumentFormatError, isObject, type JsonObject } from "../glissando-fil
 import { slideshowKeys } from "../glissando-file/slideshow-fields";
 import { musicKeys, pictureKeys } from "../glissando-file/slideshow-fields-media";
 
-/**
- * The newest manifest format version whose slideshow fields each server document version
- * carries, from version 1 on (`docs/dev/server_library/SERVER_DOCUMENT.md`, Versions).
- */
+/** The newest manifest version each server document version carries (SERVER_DOCUMENT.md). */
 const MANIFEST_FIELDS_BY_VERSION = [
   PORTRAIT_PICTURES_FROM_VERSION,
   TITLE_CARDS_FROM_VERSION,

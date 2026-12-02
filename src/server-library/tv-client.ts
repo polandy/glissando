@@ -1,8 +1,4 @@
-/**
- * Showing a server slideshow on a TV (docs/dev/tv_remote/HTTP_API.md). Every method rejects
- * with `ServerLibraryUnavailableError` when the server cannot be reached or fails, and with
- * `TvRefusedError` for a refusal the app acts on.
- */
+/** Rejects with `ServerLibraryUnavailableError` or `TvRefusedError` (tv_remote/HTTP_API.md). */
 export interface TvClient {
   /** Claims the code a TV shows and answers the remote's secret. */
   claim(code: string): Promise<string>;
@@ -12,10 +8,7 @@ export interface TvClient {
   disconnect(remoteSecret: string): Promise<void>;
 }
 
-/**
- * `noSuchCode`: no TV shows that code; `noSuchTv`: the session ended; `notFound`: no such
- * slideshow; `boundToLink`: the session plays a shared link and shows nothing else.
- */
+/** `noSuchTv`: the session ended; `boundToLink`: it plays a shared link and nothing else. */
 export type TvRefusal = "noSuchCode" | "noSuchTv" | "notFound" | "boundToLink";
 
 export class TvRefusedError extends Error {

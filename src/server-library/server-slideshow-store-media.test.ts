@@ -13,10 +13,7 @@ const MEASURED: MusicLoudness = {
   hopPeaks: new Float32Array([0.5, 0.6, 0.7, 0.8, 0.9]),
 };
 
-/**
- * Compares through the compact dB/dBFS wire form, since the server round trip rounds to 0.01 dB
- * for compactness (docs/dev/library/MUSIC.md); the exact linear values put are not the point.
- */
+/** Compares the wire form: the server round trip rounds to 0.01 dB (docs/dev/library/MUSIC.md). */
 function expectSameLoudness(actual: MusicLoudness | undefined, expected: MusicLoudness): void {
   expect(actual).toBeDefined();
   expect(musicLoudnessToJson(actual as MusicLoudness)).toEqual(musicLoudnessToJson(expected));
