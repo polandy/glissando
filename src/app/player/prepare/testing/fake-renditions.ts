@@ -6,10 +6,7 @@ export interface RenditionRequest {
   fail(error: unknown): void;
 }
 
-/**
- * A rendition source the test answers one request at a time; `request(n)` settles once the n-th
- * request (from 0) has been made, so a test waits on the preparing itself, never on time.
- */
+/** `request(n)` settles once the n-th request (from 0) is made, so tests never wait on time. */
 export class FakeRenditions {
   readonly requests: RenditionRequest[] = [];
   readonly #arrivals: ((request: RenditionRequest) => void)[] = [];

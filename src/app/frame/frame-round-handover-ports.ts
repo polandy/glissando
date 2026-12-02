@@ -18,23 +18,13 @@ export interface FrameRoundHandoverDeps {
   readonly createContainer: () => HTMLElement;
   /** A picture that failed to load; the round plays on without it. */
   readonly onPhotoFailed: (error: unknown) => void;
-  /**
-   * A round's player and its container, as soon as both exist: the preparing round renders into
-   * its container hidden, ahead of the hand-over that reveals it (`docs/dev/app/FRAME.md`).
-   */
+  /** The preparing round renders hidden into its container, ahead of the hand-over revealing it. */
   readonly onRoundReady: (player: FrameRoundPlayer, container: HTMLElement) => void;
-  /**
-   * The picture a round's player shows: once the round exists (its first picture) and again each
-   * time its playback moves on to the next. Hidden rounds report too; the caller picks the shown one.
-   */
+  /** Once per picture shown, hidden rounds too; the caller picks the shown one. */
   readonly onPictureShown: (player: FrameRoundPlayer, picture: RoundPicture) => void;
 }
 
-/**
- * Builds the `RoundHandover` ports that compose and play one round at a time
- * (`docs/dev/app/FRAME.md`, ADR-0030): each round gets its own DOM container, torn down with its
- * player once the hand-over moves past it.
- */
+/** One container per round (ADR-0030), torn down with its player once the hand-over moves on. */
 export function createFrameRoundHandoverPorts(deps: FrameRoundHandoverDeps): RoundHandoverPorts {
   return {
     createNextRound(): RoundOutcome {

@@ -2,10 +2,7 @@ import { DISPLAY_BOUND } from "../../import/downscale.ts";
 import type { KeyValueStorage } from "../storage/storage-port.ts";
 import { createStoredChoice, type StoredChoice } from "./stored-choice.ts";
 
-/**
- * The rendition a server slideshow plays its pictures in (ADR-0027): Immich's preview, or the
- * original made into the display rendition on this device.
- */
+/** Immich's preview, or the original made into the display rendition on this device (ADR-0027). */
 const PLAYBACK_QUALITIES = ["1440", "4k"] as const;
 export type PlaybackQuality = (typeof PLAYBACK_QUALITIES)[number];
 
@@ -46,10 +43,7 @@ export function browserScreenShortEdge(window: Window): number {
   return screenShortEdge({ width, height, devicePixelRatio: window.devicePixelRatio });
 }
 
-/**
- * "auto" plays 4K only on a screen whose short edge holds the whole 4K rendition: below it, the
- * gain over the preview does not pay for decoding each original during playback (ADR-0027).
- */
+/** 4K only where the short edge holds it: below, decoding originals does not pay (ADR-0027). */
 export function effectivePlaybackQuality(
   preference: PlaybackQualityPreference,
   shortEdge: number,

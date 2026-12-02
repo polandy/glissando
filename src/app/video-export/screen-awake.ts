@@ -7,10 +7,7 @@ export interface ScreenAwakePorts {
   log(error: unknown): void;
 }
 
-/**
- * Keeps the screen on until released. The browser drops the lock whenever the page is hidden, so
- * it is asked for again each time the page becomes visible.
- */
+/** The browser drops the lock while the page is hidden, so it is asked for again on show. */
 export function keepScreenAwake(ports: ScreenAwakePorts): { release(): void } {
   const log = (error: unknown): void => ports.log(error);
   let released = false;

@@ -14,10 +14,7 @@ export interface BlackPosterRebuildDependencies {
   log(error: unknown): void;
 }
 
-/**
- * Rebuilds, in the background, the black posters of the device's video slides from their stored
- * clips, the way an import makes a poster (`rebuildBlackPosters`).
- */
+/** Rebuilds black video-slide posters from their stored clips in the background, as imports do. */
 export function startBlackPosterRebuild(deps: BlackPosterRebuildDependencies): Promise<void> {
   const { store, decode, onRebuilt, log } = deps;
   return rebuildBlackPosters({

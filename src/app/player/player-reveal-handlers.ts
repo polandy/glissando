@@ -3,13 +3,9 @@ import type { ControlsVisibility } from "../../ui-kit/controls-visibility";
 
 const FOCUSABLE = "button:not(:disabled), input:not(:disabled)";
 
-/**
- * Handlers that show the player's controls on a mouse move or Tab, and hold them while keyboard
- * focus (`:focus-visible`, not a mouse click on a button) is inside the player.
- */
+/** Mouse move or Tab shows the controls; keyboard focus (`:focus-visible`) inside holds them. */
 export function playerRevealHandlers(controls: ControlsVisibility, root: () => HTMLElement) {
-  // Hidden controls are inert, and the page behind would take a Tab from outside: show the
-  // controls and put focus on their first (Shift+Tab: last) one.
+  // Hidden controls are inert and the page would take the Tab, so focus their first (or last).
   const onTab = (event: KeyboardEvent): void => {
     if (event.key !== "Tab") {
       return;

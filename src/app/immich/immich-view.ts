@@ -22,10 +22,7 @@ export const PROBLEM_MESSAGES: Readonly<Record<ImmichProblem, MessageKey>> = {
   signInExpired: "immich.problemSignInExpired",
 };
 
-/**
- * How the browser tells a failed request: a whole view's title and text, and the one line an
- * album card has room for.
- */
+/** A whole view's title and text, and the one line an album card has room for. */
 export interface BrowseFailureMessages {
   readonly title: MessageKey;
   readonly text: MessageKey;
@@ -146,11 +143,7 @@ export type AlreadyIn = (photo: ImmichPhoto) => boolean;
 
 export const NOTHING_ALREADY_IN: AlreadyIn = () => false;
 
-/**
- * A photo is already in when it is the same picture (ADR-0016) as one of `pictures`: one from
- * the same Immich asset, or one of no known asset with the same name and capture date. The
- * pictures are indexed once, so asking per photo stays cheap.
- */
+/** Same Immich asset, or no asset with the same name and date (ADR-0016); indexed once. */
 export function alreadyInAmong(pictures: readonly PictureIdentity[]): AlreadyIn {
   const assetIds = new Set<string>();
   const namesAndDates = new Set<string>();

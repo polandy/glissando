@@ -10,10 +10,7 @@ export interface PlayStart {
 
 export const FROM_THE_START: PlayStart = { slide: 0, seconds: 0 };
 
-/**
- * Where playing from `pictureId` begins: the start of the slide that plays it — a pair's slide
- * for either of its pictures. From the start for no picture and for one not played.
- */
+/** The start of the slide playing it (a pair's for either half); 0 for none or one not played. */
 export function playStart(
   slideshow: Pick<Slideshow, "slides">,
   ids: readonly string[],

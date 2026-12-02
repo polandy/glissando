@@ -16,10 +16,7 @@ export function isCompleteTvCode(code: string): boolean {
   return code.length === TV_CODE_LENGTH && normaliseTvCode(code) === code;
 }
 
-/**
- * The code a `?tv=` query carries (null when it is no complete code) and the search without it;
- * null when there is no such query.
- */
+/** Null when there is no `?tv=`; `code` null when it is no complete code. */
 export function readTvCodeQuery(search: string): { code: string | null; search: string } | null {
   const parameters = new URLSearchParams(search);
   const typed = parameters.get(TV_CODE_PARAMETER);

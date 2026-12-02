@@ -12,11 +12,7 @@ interface ChipPlacement {
   readonly alignRight: boolean;
 }
 
-/**
- * What the picture editor shows of the focus its automatic motion aims at: a marker on the
- * subject box (`foundBy` picks its chip and aria-label), a quiet note that there is none or that
- * it is being searched for, or nothing.
- */
+/** A marker on the subject box (`foundBy` picks chip and label), a quiet note, or nothing. */
 export type FocusIndication =
   | {
       readonly kind: "marker";
@@ -76,10 +72,7 @@ export function focusResultKind(found: PictureFocus): FocusResultKind {
   return found.kind === "none" ? "none" : "scenery";
 }
 
-/**
- * The picture editor's focus line: the 10-state status (`pictureFocusDisplay`) and, when it is
- * about a result (face/subject/immich/scenery/none, fresh or outdated), what that result is.
- */
+/** The status (`pictureFocusDisplay`) and, for a result, what that result is. */
 export interface FocusLineView {
   readonly status: FocusDisplayStatus;
   readonly ownMotion: boolean;
@@ -97,8 +90,7 @@ export function focusLineView(
   };
 }
 
-/** The message the focus line shows, the action beside it (none while it is still being found) and
- * whether it is the pulsing "looking" pill rather than a plain line. */
+/** The message, its action (none while still finding) and whether it is the "looking" pill. */
 export interface FocusLineText {
   readonly textKey: MessageKey;
   readonly actionKey: MessageKey | null;
@@ -135,20 +127,14 @@ const ACTION_KEY: Record<FocusDisplayStatus, MessageKey | null> = {
   waitingForServer: null,
 };
 
-/**
- * Resolves a `FocusLineView` into the message to show. A found result's chosen motion replaces the
- * result sentence (ADR-0041: chosen motion ignores whatever the pass finds); a status with no result
- * yet (waiting, looking, failed, waiting for the server) is unaffected by chosen motion, as it has no
- * result to replace.
- */
+/** A chosen motion replaces a found result's sentence (ADR-0041); statuses without one stay. */
 export function focusLineText({ status, ownMotion, resultKind }: FocusLineView): FocusLineText {
   const actionKey = ACTION_KEY[status];
   if (ownMotion && resultKind !== null) {
     return { textKey: "editor.ownMotion", actionKey, pending: false };
   }
   if (status === "outdated") {
-    // `resultKind` is always set alongside "outdated" (pictureFocusDisplay only returns it once a
-    // focus was found); "none" is an inert fallback type-checking requires but never shows.
+    // "outdated" always comes with `resultKind`; "none" is a type-checking fallback never shown.
     return { textKey: OUTDATED_TEXT[resultKind ?? "none"], actionKey, pending: false };
   }
   if (status === "looking") {

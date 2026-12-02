@@ -55,10 +55,7 @@ export function addDeviceFilesSheet(
   };
 }
 
-/**
- * "Save on the server?", or, with pictures only on this device, the sheet listing them that offers
- * to save without them; `musicBytes` is the music's size, null without music.
- */
+/** With device-only pictures, the sheet offers to save without them; `musicBytes` null if none. */
 export function saveOnServerSheet(
   { t, formatBytes }: Pick<Translator, "t" | "formatBytes">,
   deviceSlideshow: StoredSlideshow,

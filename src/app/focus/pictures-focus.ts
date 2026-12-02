@@ -36,18 +36,11 @@ export function outdatedIds(stored: ReadonlyMap<string, StoredFocus>): ReadonlyS
   );
 }
 
-/**
- * What the picture editor shows of one picture's focus: the subject box or none, being searched
- * for, or not looked at (its detection failed; the next pass tries again).
- */
+/** The subject box or none, being searched for, or not looked at (the next pass tries again). */
 export type PictureFocusStatus =
   PictureFocus | { readonly kind: "searching" } | { readonly kind: "not-looked-at" };
 
-/**
- * The pass stores before it publishes, so what it found since is never older than `stored`.
- * `outdated` is `stored`'s ids from an older detector (`outdatedIds`, computed once at load: the
- * pass always writes the current detector, so a picture it found since is never outdated).
- */
+/** The pass stores before publishing, so its finds are never older than `stored` or outdated. */
 export function picturesFocus(
   stored: ReadonlyMap<string, PictureFocus>,
   pass: FocusPassState,
@@ -104,10 +97,7 @@ function subjectDisplayStatus(
   }
 }
 
-/**
- * A pause only ever waits on the server or Immich (`FocusPassPorts.pausesOn`, ADR-0041): a
- * not-yet-looked-at picture then says so, rather than a plain, open-ended "waiting".
- */
+/** A pause only waits on the server or Immich (ADR-0041), so the picture says so, not "waiting". */
 export function pictureFocusDisplay(
   focus: PicturesFocus,
   pictureId: string,

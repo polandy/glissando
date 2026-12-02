@@ -5,11 +5,7 @@ import { READING_STORED } from "../music-follow/track-follower";
 import type { LibraryStore } from "../../library/library-store";
 import type { StoredSlideshow } from "../../library/stored-slideshow";
 
-/**
- * The beats found so far for each song of the slideshow, which the player and the exports compose
- * with (ADR-0021, ADR-0023). A song not listened to yet is absent; beats that cannot be read are
- * logged and that song plays evenly, as the beats only place the automatic changes.
- */
+/** A song not yet listened to is absent; unreadable beats are logged; plays evenly (ADR-0021). */
 export async function storedSongBeats(
   store: Pick<LibraryStore, "musicBeats">,
   stored: StoredSlideshow,
@@ -29,11 +25,7 @@ export async function storedSongBeats(
   return new Map(found.filter((entry) => entry !== undefined));
 }
 
-/**
- * What the music editor knows of a track's beats: found (beats or none), undecodable on this
- * device, or still being listened for — also when a detection failed otherwise, as the next pass
- * tries again.
- */
+/** Found, undecodable here, or still listened for, also after a failure: the next pass retries. */
 export type BeatsStatus =
   | { readonly kind: "known"; readonly beats: MusicBeats }
   | { readonly kind: "listening" }

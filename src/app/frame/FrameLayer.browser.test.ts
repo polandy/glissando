@@ -103,8 +103,7 @@ describe("FrameLayer", () => {
     });
     destroy = mounted.destroy;
 
-    // The round's player container is the positive signal that the picture is on its way; the
-    // caption would render in the same flush.
+    // The round's container is the positive signal; the caption renders in the same flush.
     await whenRendered(mounted.target, ".stage > div");
     flushSync();
 

@@ -29,11 +29,7 @@ function isUnavailable(error: unknown): boolean {
   return error instanceof ServerLibraryUnavailableError || error instanceof ImmichUnavailableError;
 }
 
-/**
- * "Keep a copy on this device" and "Save on the server" (`docs/dev/SERVER_LIBRARY.md`), run in
- * the background: each running copy's progress (`ExportProgress`, `copying`) is published, keyed
- * by its slideshow; the end shows in a toast with "Open". Never rejects.
- */
+/** Copies run in the background, progress keyed by slideshow; ends in a toast. Never rejects. */
 export class ServerCopyFlows {
   readonly #ports: ServerCopyFlowsPorts;
   readonly #listeners = new Set<(copies: readonly ExportProgress[]) => void>();
@@ -65,10 +61,7 @@ export class ServerCopyFlows {
     return this.#settled;
   }
 
-  /**
-   * Files from this device for a server slideshow: copies it to this device, or joins its copy
-   * already running, then takes the files into the copy's add screen. A failed copy drops them.
-   */
+  /** Joins a copy already running; a failed copy drops the files. */
   keepCopyAndAdd(serverSlideshow: StoredSlideshow, files: readonly File[]): Promise<void> {
     this.#settled = this.#keepCopyAndAdd(serverSlideshow, files);
     return this.#settled;

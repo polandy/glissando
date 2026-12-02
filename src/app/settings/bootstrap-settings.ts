@@ -5,11 +5,7 @@ import { createStorageLanguagePreferenceStore } from "./language";
 import { createStoragePlaybackQualityStore } from "./playback-quality";
 import { applyThemePreference, createStorageThemePreferenceStore } from "./theme";
 
-/**
- * The device's settings and the translator that follows their language. The theme and the
- * language apply to `root` now, so a pinned choice is in place for the first paint, and again on
- * every later choice in the settings sheet.
- */
+/** Theme and language apply to `root` now, so a pinned choice is in place for the first paint. */
 export function bootstrapSettings(
   window: Window,
   root: HTMLElement,

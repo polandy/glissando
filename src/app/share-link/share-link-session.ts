@@ -12,10 +12,7 @@ export const COPIED_FEEDBACK_MS = 2000;
 /** Where a link opens: the recipient's page, under the origin the app is open at. */
 const SHARE_PATH = "/s/";
 
-/**
- * The private API's calls about one slideshow's link. Each rejects with
- * `ServerLibraryUnavailableError` when the server does not answer.
- */
+/** Each rejects with `ServerLibraryUnavailableError` when the server does not answer. */
 export interface ShareLinkApi {
   /** The slideshow's link; null while it is not shared. */
   shareOf(slideshowId: string): Promise<ShareLink | null>;
@@ -78,10 +75,7 @@ const INITIAL_STATE: ShareLinkState = {
   qrCodeShown: false,
 };
 
-/**
- * A server slideshow's link (share_link/IN_THE_APP.md): the share row's state and its sheet's,
- * with the calls to the private API behind them.
- */
+/** The share row's and sheet's state, with the private API calls behind them. */
 export class ShareLinkSession {
   readonly #slideshowId: string;
   readonly #ports: ShareLinkSessionPorts;

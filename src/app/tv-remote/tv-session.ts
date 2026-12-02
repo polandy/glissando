@@ -65,10 +65,7 @@ const CLOSED: TvSessionState = {
   tvClosed: false,
 };
 
-/**
- * "Show on TV" (tv_remote/IN_THE_APP.md): the sheet's steps from the TV's code through choosing
- * a slideshow to the remote page, with the calls to the server behind them.
- */
+/** "Show on TV": from the TV's code through choosing a slideshow to the remote page. */
 export class TvSession {
   readonly #openedFrom: string | null;
   readonly #ports: TvSessionPorts;
@@ -76,10 +73,7 @@ export class TvSession {
   #state: TvSessionState = CLOSED;
   /** The claimed session's secret until it is shown, disconnected or forgotten. */
   #remoteSecret: string | null = null;
-  /**
-   * Counts the sheet's closings: an answer that lands after one changes nothing, and a claim
-   * is disconnected.
-   */
+  /** An answer landing after a closing changes nothing, and a claim is disconnected. */
   #closings = 0;
 
   /** `openedFrom`: the slideshow whose screen opened the sheet; null from the start screen. */
@@ -181,10 +175,7 @@ export class TvSession {
     });
   }
 
-  /**
-   * ✕ and "Disconnect": closing before a slideshow was shown disconnects the TV, since nothing
-   * could control it after; the TV goes back to its code.
-   */
+  /** Closing before a slideshow was shown disconnects the TV, which nothing could control after. */
   close(): void {
     this.#closings += 1;
     const secret = this.#remoteSecret;
@@ -230,11 +221,7 @@ export class TvSession {
     this.#ports.api.disconnect(secret).catch((error: unknown) => this.#ports.log(error));
   }
 
-  /**
-   * Runs `call` as the one request on its way. `call` asks `closedSince` after each await: once
-   * the sheet closed, the request's answer changes nothing, so it cannot undo the close or touch
-   * a request of the reopened sheet.
-   */
+  /** `closedSince` is asked after each await, so a late answer cannot undo the close. */
   async #request(request: TvRequest, call: (closedSince: () => boolean) => Promise<void>) {
     if (this.#state.pending !== null) return;
     const closings = this.#closings;

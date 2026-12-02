@@ -11,10 +11,7 @@ export interface PlaylistFollowerPorts<Status> {
   startTrack(songId: string, onChange: (status: Status) => void): StartedTrack;
 }
 
-/**
- * Follows every song of the playlist as it changes: each song added is listened for once and its
- * track kept until the song leaves the playlist. Tells the status of all followed songs.
- */
+/** Each added song is listened for once and its track kept until it leaves the playlist. */
 export class PlaylistFollower<Status> {
   readonly #ports: PlaylistFollowerPorts<Status>;
   readonly #onChange: (status: ReadonlyMap<string, Status>) => void;

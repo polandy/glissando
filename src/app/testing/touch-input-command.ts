@@ -20,11 +20,7 @@ interface CdpSession {
 /** The page's open touch session; its emulation stays on until `endTouchInput`. */
 let session: CdpSession | null = null;
 
-/**
- * Browser command (run by Vitest in Node): one genuine touch event from the browser's input
- * pipeline, as a finger on a phone sends it, so the page's native pan, `touch-action`, pointer
- * cancelling and long-press handling all take part. Chromium only.
- */
+/** A genuine input-pipeline touch, so native pan, `touch-action` and long-press take part. */
 export const dispatchTouch: BrowserCommand<
   [phase: TouchPhase, points: readonly TouchPoint[]]
 > = async (context, phase, points) => {

@@ -11,12 +11,7 @@ export interface PictureDistance {
   readonly y: number;
 }
 
-/**
- * The frame a tap at `point` picks, or null when the tap is ambiguous. A tap picks the inactive
- * frame where it lies inside that one alone; otherwise the one frame whose border lies within
- * `tolerance` of it, unless the other frame's border does too. Point, rects and tolerance in
- * picture coordinates; edges count as inside.
- */
+/** The inactive frame a tap lies inside alone, else the one border in `tolerance`; null if both. */
 export function tappedFrame(
   point: PicturePoint,
   rects: Readonly<Record<FrameKey, Rect>>,

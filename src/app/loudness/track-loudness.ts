@@ -10,11 +10,7 @@ export interface TrackLoudnessPorts {
   log(error: unknown): void;
 }
 
-/**
- * What an editor knows of one track's loudness while it is open: the stored result, read once,
- * and what the background pass finds meanwhile (ADR-0040). Tells every change to `onChange`.
- * Unread, the loudness is what the pass finds; until then the song plays unlevelled.
- */
+/** The stored result, read once, and the pass's finds meanwhile (ADR-0040); unread, the pass's. */
 export class TrackLoudness extends TrackFollower<MusicLoudness, LoudnessStatus> {
   constructor(
     musicId: string,

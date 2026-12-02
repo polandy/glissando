@@ -58,10 +58,7 @@ export interface StartAddress {
   readonly history: Pick<History, "state" | "replaceState">;
 }
 
-/**
- * Reads `?tv=` once and takes it out of the address, so neither a reload nor a shared address
- * pairs again; a code that is not four letters opens the sheet on empty boxes.
- */
+/** Taken out of the address so neither reload nor sharing pairs again; a bad code opens empty. */
 export function openTvAtStart(
   { location, history }: StartAddress,
   newSession: () => TvSession,

@@ -1,7 +1,4 @@
-/**
- * Resolves with the first element matching `selector` in `target`, once it is rendered and
- * `matches` it, such as once it shows a given text or carries a given attribute.
- */
+/** Resolves with the first match in `target` once rendered and `matches` holds. */
 export function whenRendered(
   target: HTMLElement,
   selector: string,

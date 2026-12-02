@@ -17,10 +17,7 @@ export function createStorageRefusalNoticeStore(storage: KeyValueStorage): Refus
   };
 }
 
-/**
- * Asks the browser to keep the library once a tab has created a slideshow, when there is
- * something worth keeping. A refusal is told once; the app works on either way.
- */
+/** Asked once a tab created a slideshow; a refusal is told once and the app works on either way. */
 export class PersistencePrompt {
   readonly #request: () => Promise<PersistentStorageResult>;
   readonly #notice: RefusalNoticeStore;

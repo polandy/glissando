@@ -142,8 +142,7 @@ describe("scrubbing a clip in the editor", () => {
     await vi.waitFor(() => expect(clip.currentTime).toBeCloseTo(grabbedAtMs / 1000, 1));
   });
 
-  // WebKit's AAC encoder stamps every packet 0, so a seek in a clip it wrote never completes;
-  // the deferred peek seek this test drives right after the first one would then never settle.
+  // WebKit's AAC encoder stamps every packet 0, so the deferred peek seek would never settle.
   it.skipIf(server.browser === "webkit")(
     "keeps the scrub slider and the strip's mark at the clip's own place while a handle is dragged",
     async () => {

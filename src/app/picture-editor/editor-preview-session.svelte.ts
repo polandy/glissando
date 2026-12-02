@@ -1,10 +1,7 @@
 import { EditorPreview } from "./editor-preview";
 import { MotionPreview, type MotionPreviewPorts, type MotionPreviewState } from "./motion-preview";
 
-/**
- * The picture editor's running preview: its clock, what it shows in answer to edits, and the
- * clock's state as reactive data. A new duration restarts it; the rest is fixed for its lifetime.
- */
+/** The running preview and its clock as reactive data; a new duration restarts it. */
 export class EditorPreviewSession {
   readonly clock: MotionPreview;
   readonly answers: EditorPreview;

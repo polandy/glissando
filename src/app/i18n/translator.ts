@@ -53,10 +53,7 @@ export interface Translator {
   formatDate(isoDateTime: string): string;
   /** The time of a date-time with its seconds, read in UTC: "14:02:11". */
   formatTime(isoDateTime: string): string;
-  /**
-   * Hours and minutes from one date-time to another, read in UTC: "14:02–14:03", or "14:02"
-   * when both fall in one minute.
-   */
+  /** In UTC: "14:02–14:03", or "14:02" when both fall in one minute. */
   formatMinuteRange(fromIsoDateTime: string, toIsoDateTime: string): string;
   /** A day heading from `YYYY-MM-DD`, with the weekday: "Sat, 12 July 2025". */
   formatDay(day: string): string;

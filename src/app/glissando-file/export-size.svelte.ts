@@ -2,10 +2,7 @@ import type { LibraryStore } from "../../library/library-store";
 import type { StoredSlideshow } from "../../library/stored-slideshow";
 import { exportMediaKey } from "./export-menu";
 
-/**
- * The .glissando file's size for the ⋯ menu: measured when the menu opens and the media changed
- * since the last measure, since measuring reads every media record.
- */
+/** Measured when the menu opens and the media changed, as measuring reads every record. */
 export class ExportSize {
   bytes = $state<number | null>(null);
   readonly #store: Pick<LibraryStore, "mediaBytes">;

@@ -1,10 +1,6 @@
 import { radioIndexForKey } from "./radio-keys";
 
-/**
- * Svelte action for a `role="radiogroup"` of buttons: arrows, Home and End move to an enabled
- * radio, select it (by clicking it, as selection follows focus) and focus it. The group's own
- * radios carry the roving tabindex.
- */
+/** Arrows, Home and End move to, select and focus an enabled radio; radios carry the tabindex. */
 export function radioGroupKeys(group: HTMLElement): { destroy: () => void } {
   function onkeydown(event: KeyboardEvent): void {
     const radios = [...group.querySelectorAll<HTMLButtonElement>('[role="radio"]:not(:disabled)')];

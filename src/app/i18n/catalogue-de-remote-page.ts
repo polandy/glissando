@@ -1,9 +1,6 @@
 import type { Message } from "./messages.ts";
 
-/**
- * German copy of the phone's remote for a slideshow on the TV (docs/dev/tv_remote/REMOTE_PAGE.md),
- * built into that page with the export page's play words.
- */
+/** German copy of the phone's TV remote page, built in with the export page's play words. */
 export const deRemotePage = {
   "remotePage.showing": "Läuft auf dem Fernseher",
   "remotePage.connecting": "Verbinde …",

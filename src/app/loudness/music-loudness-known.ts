@@ -3,10 +3,7 @@ import type { MusicLoudness } from "../../loudness";
 import type { MusicAnalysisPassState } from "../../library/music-analysis-pass";
 import { READING_STORED } from "../music-follow/track-follower";
 
-/**
- * What the music editor knows of a track's loudness: found, undecodable on this device, or still
- * being measured — also when a measurement failed otherwise, as the next pass tries again.
- */
+/** Found, undecodable here, or still measured, also after a failure, as the next pass retries. */
 export type LoudnessStatus =
   | { readonly kind: "known"; readonly loudness: MusicLoudness }
   | { readonly kind: "listening" }

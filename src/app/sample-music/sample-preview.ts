@@ -49,12 +49,7 @@ const SILENCE =
   "data:audio/wav;base64,UklGRnQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YVAAAACAgICAgICAgICAgICAgICA" +
   "gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==";
 
-/**
- * One track previewed at a time, through one shared `<audio>` element (SAMPLE_MUSIC.md,
- * Listening): a track on this device plays from its stored blob, any other streams from
- * `baseUrl`. Tapping the playing track pauses it; tapping it again resumes. A streamed preview
- * stops when the device goes offline; one playing from this device does not.
- */
+/** One track at a time through one `<audio>`; streamed previews stop offline, stored ones don't. */
 export class SamplePreview {
   readonly #ports: SamplePreviewPorts;
   readonly #audio: SamplePreviewAudio;
@@ -186,10 +181,7 @@ export class SamplePreview {
     this.#publish({ kind: "playing", trackId: track.id, progress: this.#progress(track) });
   }
 
-  /**
-   * iOS lets an element sound later only once it was played synchronously within a user gesture,
-   * and the track's source is known only after the awaits below; so the element plays silence now.
-   */
+  /** iOS sounds an element later only if played inside a gesture, so play silence now. */
   #unlockWithinTap(): void {
     this.#audio.src = SILENCE;
     // The pause right after interrupts this play; what counts is that it was called in the tap.

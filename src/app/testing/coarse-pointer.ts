@@ -10,11 +10,7 @@ declare module "vitest/browser" {
 /** True when the page's primary pointer is coarse, as the CSS sees it. */
 export const pointerIsCoarse = () => matchMedia("(pointer: coarse)").matches;
 
-/**
- * Turns touch emulation on for the test (the caller turns it off again in `afterEach`) and
- * returns once the page's media query matches: the renderer applies the change a moment after
- * the browser acknowledges, and the query's own `change` event says when.
- */
+/** Returns once the media query matches, which the renderer applies a moment after acking. */
 export async function emulateCoarsePointer(coarse: boolean): Promise<void> {
   const query = matchMedia("(pointer: coarse)");
   const followed = new Promise<void>((resolve) => {

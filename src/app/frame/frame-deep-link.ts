@@ -1,7 +1,4 @@
-/**
- * `#frame=<albumId>` starts a picture frame straight away (`docs/dev/app/FRAME.md`): read once at
- * startup from an injected location, before the navigator exists.
- */
+/** Read once at startup from an injected location, before the navigator exists. */
 const FRAME_HASH_PREFIX = "frame=";
 
 /** The album id a frame deep link names, or null for any other hash (including an empty one). */

@@ -13,11 +13,7 @@ export interface BrowserHtmlExportOptions {
   readonly log: (error: unknown) => void;
 }
 
-/**
- * The web page export sheet's browser: the save picker, a Blob in memory elsewhere, the share
- * sheet and new tabs. A picked file is read back from disk to open it, so the page is never held
- * in memory whole. Its `blob:` URL has the app's origin, so a new tab shows it only sandboxed.
- */
+/** A picked file is read back from disk, never held whole; its `blob:` tab opens only sandboxed. */
 export function browserHtmlExportDevice({
   window,
   download,

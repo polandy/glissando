@@ -1,10 +1,6 @@
 import { isGroundSlide, type Slide } from "../../../player/slideshow";
 
-/**
- * The pictures each slide plays in their own place; `ids` are the pictures in order, a slide's
- * `src` is its media id. A ground card owns none, and so does a card over a picture that plays
- * before or after it; a portrait pair owns both of its pictures.
- */
+/** A ground card owns none, nor a card over a picture playing elsewhere; a pair owns both. */
 function picturesOwnedBySlide(
   slides: readonly Slide[],
   ids: readonly string[],
@@ -18,10 +14,7 @@ function picturesOwnedBySlide(
   });
 }
 
-/**
- * The picture each slide passes as it comes on screen, null for none: its first own picture, so
- * a card does not release the renditions before a picture early and a pair's partner stays held.
- */
+/** Its first own picture, so a card releases nothing early and a pair's partner stays held. */
 export function picturePassedBySlide(
   slides: readonly Slide[],
   ids: readonly string[],

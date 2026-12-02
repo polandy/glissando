@@ -6,10 +6,7 @@ import type { NavigatorSource } from "../navigation/context";
 import { Navigator } from "../navigation/navigator";
 import { FakeHistory } from "./fake-history";
 
-/**
- * Mounts `component` into a fresh element, in German unless `translator` says otherwise, with a
- * navigator over a fake history unless `navigator` is given; returns the element and an unmount.
- */
+/** In German and over a fake history unless given otherwise; returns the element and an unmount. */
 export function mountWithTranslator<Props extends Record<string, unknown>>(
   component: Component<Props>,
   props: Props,

@@ -15,12 +15,7 @@ export interface BackgroundMusicPassesPorts {
   reportError(error: unknown): void;
 }
 
-/**
- * Starts the device's music analysis pass at boot (ADR-0021, ADR-0040, ADR-0051). The first
- * device to open a server slideshow analyses its music's beats and loudness and keeps them on
- * the server for the others; a server out of reach ends the pass without a message: the pictures
- * share the music evenly and it plays unlevelled until the next opening tries again.
- */
+/** The first device analyses a server slideshow's music for all; out of reach, it ends quietly. */
 export function startBackgroundMusicPasses(
   ports: BackgroundMusicPassesPorts,
 ): BackgroundMusicPasses {

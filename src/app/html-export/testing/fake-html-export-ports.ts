@@ -69,10 +69,7 @@ export class FakeHtmlExportPorts implements HtmlExportPorts {
     this.#runStarted = Promise.withResolvers();
     return outcome.promise;
   }
-  /**
-   * Settles once the session has started an export not claimed yet (it may already have); the
-   * run's job, to report progress on.
-   */
+  /** Settles once the session has started an unclaimed export; the run's job reports progress. */
   nextRun(): Promise<PageRun> {
     const started = this.runs[this.#runsClaimed];
     if (started !== undefined) {

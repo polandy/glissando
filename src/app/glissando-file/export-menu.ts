@@ -20,10 +20,7 @@ export function exportMenuState(
     : { kind: "other" };
 }
 
-/**
- * What the export's size depends on: the slideshow's media ids. The size is measured again only
- * when this changes, since measuring reads every media record.
- */
+/** The size is measured again only when the media ids change, as measuring reads every record. */
 export function exportMediaKey(slideshow: StoredSlideshow): string {
   return JSON.stringify([
     slideshow.pictures.map((picture) => picture.id),

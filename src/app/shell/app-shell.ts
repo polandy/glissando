@@ -15,10 +15,7 @@ function fadesOut(shell: HTMLElement): boolean {
     .some((duration) => Number.parseFloat(duration) > 0);
 }
 
-/**
- * Hands the screen from index.html's app shell to the rendered app: the shell fades out over the
- * app and is removed once the fade ends, or at once where it has none (reduced motion).
- */
+/** The shell fades out over the app and is removed after, or at once with reduced motion. */
 export function handOverFromShell(shell: HTMLElement): Promise<void> {
   shell.setAttribute(LEAVING_ATTRIBUTE, "");
   if (!fadesOut(shell)) {
@@ -71,10 +68,7 @@ function alertWithAction(document: Document, message: string, action?: ReloadAct
   return alert;
 }
 
-/**
- * Replaces the running app in `target` with a message and a button, e.g. when a newer version
- * took over the library. The caller unmounts the app first.
- */
+/** E.g. when a newer version took over the library; the caller unmounts the app first. */
 export function showInPlaceOfApp(target: HTMLElement, message: string, action: ReloadAction): void {
   const screen = target.ownerDocument.createElement("div");
   screen.className = "app-in-place-message";
@@ -82,11 +76,7 @@ export function showInPlaceOfApp(target: HTMLElement, message: string, action: R
   target.replaceChildren(screen);
 }
 
-/**
- * Turns the app shell into the app's last word when it cannot start: the message appears under
- * the logo as an alert, with a button when `action` is given, and the shell, decoration until
- * now, is exposed to assistive technology.
- */
+/** The message appears as an alert under the logo, and the shell is exposed to assistive tech. */
 export function showStartupFailure(
   shell: HTMLElement,
   message: string,

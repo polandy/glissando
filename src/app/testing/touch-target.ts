@@ -1,10 +1,6 @@
 /** Measuring what a finger actually reaches: hit-testing, not the size of a box. */
 
-/**
- * One line per element under `root` whose minimum square is not its own, for an assertion on
- * `[]`. Self-contained, every helper inside, so an e2e case can hand it to Playwright's
- * `evaluate` and measure the running app.
- */
+/** Self-contained, so an e2e case can hand it to Playwright's `evaluate`. */
 export function touchTargetViolations(root: ParentNode): string[] {
   /** The platform guideline for a touch target (44 pt), in CSS px. */
   const MIN_TOUCH_TARGET = 44;
@@ -58,10 +54,7 @@ export function touchTargetViolations(root: ParentNode): string[] {
     return `${element.tagName.toLowerCase()}${classes}`;
   };
 
-  /**
-   * The probe points of the element's minimum square at which a tap lands elsewhere, or none when
-   * the whole square is the element's own. A visually hidden input stands for the label around it.
-   */
+  /** A visually hidden input stands for the label around it. */
   const missedProbes = (element: HTMLElement): { x: number; y: number; hit: string }[] => {
     const target = isHiddenInput(element) ? (element.closest("label") ?? element) : element;
     target.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });

@@ -42,10 +42,7 @@ export interface TransitionView {
   /** What the slideshow's default gives the picture's position. */
   readonly automatic: TransitionChoice;
   readonly slideshowTransition: SlideshowTransition;
-  /**
-   * How long it runs at the end of the picture's slide; 0 for a cut and at the last slide. Both
-   * halves of a pair show the slide's one transition (ADR-0028).
-   */
+  /** 0 for a cut and the last slide; both halves of a pair show its one transition (ADR-0028). */
   readonly durationMs: number;
 }
 
@@ -61,10 +58,7 @@ export interface PictureLayoutView {
   readonly settingOverride: PortraitPictures | null;
 }
 
-/**
- * The slide after this picture's, as the preview shows it after the transition: its first
- * picture, so for either half of a pair the picture after the pair (ADR-0028).
- */
+/** The next slide's first picture, so either half of a pair sees the one after it (ADR-0028). */
 export interface NextPictureView {
   /** Its position in play order, from 1. */
   readonly number: number;
@@ -107,12 +101,7 @@ export interface PictureEditorView {
   readonly layout: PictureLayoutView;
 }
 
-/**
- * `focus`: the automatic motions aim at it; `beats`: each song's beats found so far, which the
- * automatic changes land on (ADR-0021, ADR-0023); `loudness`: each song's loudness found so far,
- * which paces the automatic changes further while `stored.energyPacing` is set (ADR-0046). So
- * the preview plays what the player will.
- */
+/** Focus, beats and loudness found so far, so the preview plays what the player will. */
 export function pictureEditorView(
   stored: StoredSlideshow,
   pictureId: string,
@@ -130,8 +119,7 @@ export function pictureEditorView(
   }
   const beatsMs = playlistBeatsMs(stored, beats);
   const energy = stored.energyPacing === true ? playlistEnergy(stored, loudness, beats) : undefined;
-  // The preview plays the picture's slide as composed (ADR-0028): a pair is one slide, timed
-  // once, with one transition and the pair's motion.
+  // A pair is one slide, timed once, with one transition and motion (ADR-0028).
   const units = slideUnits(pictures, stored.portraitPictures);
   const timedPictures = units.map((unit) => timedUnit(pictures, unit));
   const target = slideshowTargetSecondsPerPicture(stored, beats);

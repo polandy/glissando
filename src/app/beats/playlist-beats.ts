@@ -7,11 +7,7 @@ export interface PlaylistBeatsPorts extends TrackBeatsPorts {
   readonly pass: Pick<MusicAnalysisPass, "subscribe" | "listenFor">;
 }
 
-/**
- * What the music editor knows of the beats of every song of the playlist as it changes: each song
- * followed is listened for once (a song not listened to yet, e.g. a server slideshow's or one just
- * added, now) and its `TrackBeats` kept until it leaves the playlist (ADR-0021, ADR-0023).
- */
+/** Each followed song is listened for once and its `TrackBeats` kept while in the playlist. */
 export class PlaylistBeats extends PlaylistFollower<BeatsStatus> {
   constructor(
     ports: PlaylistBeatsPorts,

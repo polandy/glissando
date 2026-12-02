@@ -48,10 +48,7 @@ export function isDemoSlideshowVisible(options: {
   return options.publicInstall && options.libraryEmpty;
 }
 
-/**
- * Downloads the demo slideshow and opens it through the existing .glissando import, so the
- * result is an ordinary slideshow with nothing about it special-cased.
- */
+/** Opened through the .glissando import, so nothing about the demo is special-cased. */
 export class DemoSlideshowFlow {
   readonly #ports: DemoSlideshowFlowPorts;
   readonly #listeners = new Set<(state: DemoSlideshowState) => void>();

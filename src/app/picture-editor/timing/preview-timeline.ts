@@ -6,10 +6,7 @@ import {
 } from "../../../library/own-timing";
 import { easeTransition, type TransitionEffect } from "../../../player";
 
-/**
- * The picture editor's preview, laid out as the player lays out slides (ADR-0002): the picture
- * over its duration, its transition in the last part of it, then a moment of what follows.
- */
+/** Laid out as the player lays out slides (ADR-0002): duration, transition, then what follows. */
 
 /** After the picture, the preview holds on the next picture (or the end card) this long. */
 export const NEXT_HOLD_MS = 900;

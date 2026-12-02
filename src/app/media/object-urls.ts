@@ -12,11 +12,7 @@ export const browserObjectUrls: Pick<ObjectUrlPorts, "create" | "revoke"> = {
   revoke: (url) => URL.revokeObjectURL(url),
 };
 
-/**
- * Object URLs for stored media, kept in step with the ids a screen shows: new ids are loaded,
- * dropped ids revoked, so a blob is held only while it is on screen. The Svelte store contract
- * publishes the id → URL map.
- */
+/** Kept in step with the ids shown, so a blob is held only while on screen; a Svelte store. */
 export class ObjectUrls {
   readonly #ports: ObjectUrlPorts;
   readonly #listeners = new Set<(urls: ReadonlyMap<string, string>) => void>();

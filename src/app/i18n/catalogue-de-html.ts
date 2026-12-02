@@ -1,9 +1,6 @@
 import type { Message } from "./messages.ts";
 
-/**
- * German copy of the web page export (docs/dev/HTML_EXPORT.md): the sheet, and the exported
- * page's own words (`htmlPage.*`), written into the page at export time.
- */
+/** German copy of the web page export's sheet and of the exported page (`htmlPage.*`). */
 export const deHtml = {
   "htmlExport.title": "Webseite",
   "htmlExport.subtitle": "{title} · {duration} · {music}",

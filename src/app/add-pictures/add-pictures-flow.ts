@@ -56,11 +56,7 @@ export interface AddPicturesFlowState<Session> {
   readonly committing: boolean;
 }
 
-/**
- * Adding pictures to a slideshow from start to end: one session per tab, for one slideshow at a
- * time, the clean-up once it is discarded, and the way back to the slideshow once added. The
- * methods' promises never reject; failures go to `reportError`.
- */
+/** One adding session per tab, one slideshow at a time; never rejects, `reportError` gets it. */
 export class AddPicturesFlow<Session extends AddingSession> {
   readonly #ports: AddPicturesFlowPorts<Session>;
   readonly #listeners = new Set<(state: AddPicturesFlowState<Session>) => void>();
@@ -90,10 +86,7 @@ export class AddPicturesFlow<Session extends AddingSession> {
     return () => this.#listeners.delete(listener);
   }
 
-  /**
-   * Opens the add screen for `slideshow`, which lives at `home`, taking in `files` there; its session is kept and takes the record as stored now,
-   * a selection for another slideshow is discarded.
-   */
+  /** Keeps the session, taking the record as stored now; another slideshow's selection goes. */
   open(slideshow: StoredSlideshow, home: SlideshowHome, files: readonly File[] = []): void {
     const previous = this.#state.session;
     if (previous?.slideshowId === slideshow.id) {
@@ -113,11 +106,7 @@ export class AddPicturesFlow<Session extends AddingSession> {
     return this.#replaced;
   }
 
-  /**
-   * Follows the app to `route`. The add screen or its Immich browser shown without that
-   * slideshow's selection (e.g. from history) has nothing to show, so it goes back; leaving the
-   * slideshow the pictures were added to, they are new no more.
-   */
+  /** The add screen without its selection (e.g. from history) goes back; leaving, none is new. */
   follow(route: Route): void {
     const adding =
       route.screen === "add" || (route.screen === "immich" && route.slideshowId !== null);

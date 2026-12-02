@@ -1,9 +1,6 @@
 import { PictureMissingFromImmichError } from "../../server-library/server-slideshow-store";
 
-/**
- * Reports a failed thumbnail load unless the picture is only gone from Immich: the slideshow
- * screen marks that one as missing, so here its thumbnail just stays blank.
- */
+/** A picture gone from Immich is marked missing by the slideshow screen, so it stays blank here. */
 export function reportUnlessMissingFromImmich(
   onError: (error: unknown) => void,
 ): (error: unknown) => void {

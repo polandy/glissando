@@ -12,21 +12,13 @@ export interface BrowserSampleMusicDependencies {
   readonly onError: (error: unknown) => void;
 }
 
-/**
- * What main.ts spreads into `ImportSession`'s and `SongIntake`'s ports, and into `AppServices`:
- * both keys are left out together where the build turns sample music off (SAMPLE_MUSIC.md), so a
- * spread of this at every one of those three places needs no further check.
- */
+/** Both keys are left out together when sample music is off, so every spread needs no check. */
 export interface BrowserSampleMusic {
   readonly sampleMusic?: SampleSongPickPorts;
   readonly samplePreview?: SamplePreview;
 }
 
-/**
- * Wires a real download, the device's library store and the network status into the sample-music
- * ports and preview controller every other module takes; `main.ts` is the only reader of
- * `__GLISSANDO_SAMPLE_MUSIC__` and passes it in here as `config`.
- */
+/** `main.ts` alone reads `__GLISSANDO_SAMPLE_MUSIC__` and passes it in as `config`. */
 export function browserSampleMusic(
   config: SampleMusicConfig,
   deps: BrowserSampleMusicDependencies,

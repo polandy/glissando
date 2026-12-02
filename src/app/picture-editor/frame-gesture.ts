@@ -38,12 +38,7 @@ type Gesture =
     }
   | { readonly kind: "pinch"; readonly start: Framing; readonly distance: number };
 
-/**
- * The active frame's pointer gestures: one pointer anywhere on the picture moves it by the
- * pointer's travel, one on a corner resizes it, two pointers pinch its zoom. A single pointer
- * changes nothing until it has travelled `DRAG_THRESHOLD_PX`; one that goes up before is a tap.
- * Pure: page points in, framings out.
- */
+/** Move, corner resize or pinch; a pointer up before `DRAG_THRESHOLD_PX` is a tap. Pure. */
 export class FrameGesture {
   readonly #size: Size;
   readonly #pointers = new Map<number, PagePoint>();
