@@ -11,7 +11,7 @@
   `"share": { "token", "createdAt", "expiresAt" }` or `"share": null`. `createdAt` and
   `expiresAt` are ISO 8601 date-times in UTC; `expiresAt` is `null` for a link that never
   expires, which is what a request without `expiresInSeconds` makes.
-- **`expiresInSeconds`** is a positive whole number or `null`; anything else is 400
+- **`expiresInSeconds`** is a whole number of seconds from 1 to ten years (315 360 000), or `null`; anything else is 400
   `invalidExpiry`. The server adds it to its own clock, so a phone's clock never matters. An
   expired link stays in the owner's `share` (the sheet shows "expired") until it is turned off.
 - `POST` needs `Content-Type: application/json`, like every other write, so another site can't

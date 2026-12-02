@@ -20,6 +20,8 @@ const DOCUMENT_CACHE_CONTROL = "no-store";
 const CACHE_CONTROL = "cache-control";
 const CONTENT_TYPE = "content-type";
 const MS_PER_SECOND = 1000;
+/** The longest expiry a request may ask for: ten years. */
+const MAX_EXPIRY_SECONDS = 10 * 365 * 24 * 60 * 60;
 /** The header Caddy copies from the picture check into its request to Immich. */
 const IMMICH_ASSET_HEADER = "x-glissando-immich-asset";
 /** An Immich asset id, as immich-proxy.caddy allows it; nothing else may land in Immich's path. */
@@ -62,13 +64,16 @@ function requestedExpiry(
   const asked =
     typeof body === "object" && body !== null ? Reflect.get(body, "expiresInSeconds") : null;
   if (asked === undefined || asked === null) return {};
-  return typeof asked === "number" && Number.isSafeInteger(asked) && asked > 0
+  return typeof asked === "number" &&
+    Number.isSafeInteger(asked) &&
+    asked > 0 &&
+    asked <= MAX_EXPIRY_SECONDS
     ? { expiresAt: nowMs + asked * MS_PER_SECOND }
     : {
         refusal: errorResponse(
           HTTP_STATUS.badRequest,
           "invalidExpiry",
-          "expiresInSeconds is a positive whole number, or null",
+          "expiresInSeconds is a whole number of seconds, from 1 to ten years, or null",
         ),
       };
 }

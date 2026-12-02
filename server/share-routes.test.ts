@@ -145,6 +145,7 @@ describe("a share link with an expiry", () => {
     ["a negative time", -5],
     ["a fraction", 1.5],
     ["a string", "tomorrow"],
+    ["more than ten years", 9e15],
   ])("refuses %s with 400 invalidExpiry, sharing nothing", (_name, expiresInSeconds) => {
     const library = libraryHarness();
     const id = library.create();
