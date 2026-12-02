@@ -3,10 +3,7 @@
   import { getTranslator } from "../i18n/context";
   import { TV_CODE_LENGTH } from "./tv-code";
 
-  /**
-   * The TV's code as four single-letter boxes (tv_remote/IN_THE_APP.md). Whatever lands in a box,
-   * a letter or a pasted code, replaces the code from that box on; the session keeps it normalised.
-   */
+  /** The TV's code as four boxes (tv_remote/IN_THE_APP.md); input replaces the code from there. */
   let {
     code,
     disabled,

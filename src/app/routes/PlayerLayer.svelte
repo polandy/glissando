@@ -25,14 +25,7 @@
   } from "./server-playing";
   import type { SlideshowHome } from "./slideshow-storage";
 
-  /**
-   * The player over its slideshow. Pictures are read by media id, in their playback rendition, as
-   * the player buffers them, a server slideshow's further ahead (ADR-0018);
-   * the music's object URL lives exactly as long as the layer. A server slideshow is prepared in
-   * `playbackQuality` before it plays (ADR-0027) and plays without the pictures Immich no longer
-   * has: one found missing while playing restarts the player without it, where its slide would
-   * have begun. Music that cannot be read stops it with the failure card.
-   */
+  /** Player over its slideshow; a picture Immich lost restarts it without (ADR-0018, 0027). */
   let {
     store,
     stored,

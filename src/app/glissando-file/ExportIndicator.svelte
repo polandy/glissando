@@ -2,10 +2,7 @@
   import { getTranslator } from "../i18n/context";
   import type { ExportProgress } from "./export-job";
 
-  /**
-   * The background export's, or a server slideshow's copy's, place in the header: a progress
-   * ring, its label and, with `drawsLine`, a line below the bar.
-   */
+  /** Header indicator of the background export or server copy; `drawsLine` adds a line below. */
   let { progress, drawsLine }: { progress: ExportProgress; drawsLine: boolean } = $props();
 
   const PERCENT = 100;

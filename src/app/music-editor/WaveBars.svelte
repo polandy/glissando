@@ -2,12 +2,7 @@
   import type { Snippet } from "svelte";
   import { BAR_FILL, MIN_BAR_HEIGHT, VIEW_HEIGHT, VIEW_WIDTH } from "./wave-view";
 
-  /**
-   * A row of bars in a shared SVG box, from each bar's height share (0..1, a silent bar still a
-   * thin line) and whether it lies inside the caller's selection. `muted` draws every bar in the
-   * outside style, e.g. a clip with its sound switched off. `children`, when given, draws more
-   * shapes over the bars in the same SVG (the music editor's fade envelope).
-   */
+  /** Bars from height shares (0..1) in one SVG; `muted` uses the outside style. */
   let {
     bars,
     muted = false,

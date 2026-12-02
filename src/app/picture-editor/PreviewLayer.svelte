@@ -2,11 +2,7 @@
   import { captionStyles, cropAt, layerTransform, type KenBurnsAt, type Size } from "../../player";
   import type { LayerStyle } from "./timing/transition-styles";
 
-  /**
-   * One picture of the preview as the player shows it: the same crop (`cropAt`) and the DOM
-   * renderer's transform (`layerTransform`), and the caption as the player lays it over the
-   * screen. The layer itself carries a transition's styles, so the caption moves with it.
-   */
+  /** One preview picture as the player shows it (`cropAt`, `layerTransform`). */
   let {
     size,
     url,

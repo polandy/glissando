@@ -6,11 +6,7 @@
   import type { PreparingView } from "./prepare/prepare-flow";
   import "./player-overlay.css";
 
-  /**
-   * The black screen before a server slideshow plays (`docs/dev/app/PREPARING.md`): measuring
-   * the first pictures, then preparing as many as playing needs, with "Start now" and, for 4K,
-   * "Play in 1440". ✕ and Esc close.
-   */
+  /** Black screen before a server slideshow plays (PREPARING.md); ✕ and Esc close. */
   let {
     title,
     view,

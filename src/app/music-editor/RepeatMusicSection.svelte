@@ -3,12 +3,7 @@
   import { getTranslator } from "../i18n/context";
   import InfoButton from "./InfoButton.svelte";
 
-  /**
-   * The slideshow's row, in the music editor's panel, for playing the playlist again while
-   * pictures remain (ADR-0047): on while `StoredSlideshow`'s `repeatMusic` is set. Always
-   * enabled: repeating is a choice even where the pictures would fit the music by themselves.
-   * What it does sits behind the ⓘ button; the picture-length notice states the outcome.
-   */
+  /** Row for repeating the playlist (ADR-0047); always enabled, since repeating is a choice. */
   let {
     on,
     onRepeatMusic,

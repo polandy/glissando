@@ -4,10 +4,7 @@
   import Separated from "./Separated.svelte";
   import { SEPARATOR } from "./separator";
 
-  /**
-   * The background faces-and-subjects search's place in the header, in the export indicator's
-   * form: a lilac ring, its label and a thin line below.
-   */
+  /** Header indicator of the background faces-and-subjects search, like the export one. */
   let { search, besideExport }: { search: RunningSearch; besideExport: boolean } = $props();
 
   const PERCENT = 100;

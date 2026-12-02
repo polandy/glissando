@@ -18,10 +18,7 @@
   } from "./chapter-sheet-edits";
   import { chapterPreviewFace } from "./chapter-preview-model";
 
-  /**
-   * A trip chapter's sheet (TRIP_CHAPTERS.md): a bottom sheet on the phone, a dialog from 720 px.
-   * Every field change is stored as it is made, like the card sheet's.
-   */
+  /** A trip chapter's sheet (TRIP_CHAPTERS.md); every field change is stored as it is made. */
   let {
     slideshow,
     chapterEditor,

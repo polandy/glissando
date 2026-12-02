@@ -1,9 +1,5 @@
 <script lang="ts">
-  /**
-   * A picture still being imported: shimmers in the tiles' place, with a running mint bar for the
-   * one file being read now (IMPORT_ARRANGING.md, Placeholders). Not focusable, never selectable,
-   * carries no number.
-   */
+  /** A picture being imported (IMPORT_ARRANGING.md); not focusable, not selectable, no number. */
   let { active = false }: { active?: boolean } = $props();
 </script>
 

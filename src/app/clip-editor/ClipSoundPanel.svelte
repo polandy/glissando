@@ -10,10 +10,7 @@
 
   type Sound = "on" | "off";
 
-  /**
-   * A clip's sound: on or off, how loud, and whether the music gives way meanwhile. Off is
-   * volume 0; switching on again returns to the volume it had.
-   */
+  /** Sound on/off, volume and music ducking; off is volume 0, on restores the prior volume. */
   let {
     volume,
     duckMusic,

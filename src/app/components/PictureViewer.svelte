@@ -8,10 +8,7 @@
   import ViewerRoundButton from "./ViewerRoundButton.svelte";
   import ViewerTopBar from "./ViewerTopBar.svelte";
 
-  /**
-   * One picture shown full screen: its date, a way to browse the pictures in order, and the
-   * decision the tile has too, each left out by the caller when it does not apply.
-   */
+  /** One picture full screen with date, browsing and decisions; each omitted when n/a. */
   let {
     entries,
     pictureId,

@@ -9,11 +9,7 @@
   import type { FramingStep } from "./framing-step";
   import FrameOverlays from "./FrameOverlays.svelte";
 
-  /**
-   * The picture with the motion's two frames on it. A drag anywhere on the picture moves the
-   * active frame, its corners resize it, wheel, pinch and + / − zoom it, arrow keys move it; it
-   * never leaves the picture. A tap picks the frame it unambiguously lies on.
-   */
+  /** Picture with the motion's two frames; drag, resize, zoom and arrows edit them. */
   let {
     size,
     pictureUrl,
@@ -75,8 +71,7 @@
   }
 
   function pointerDown(event: PointerEvent): void {
-    // A mouse's other buttons open menus or scroll; only the main one edits. Touch and pen
-    // report their contact as the main button too.
+    // A mouse's other buttons open menus or scroll; only the main one edits.
     if (event.pointerType === "mouse" && event.button !== MAIN_BUTTON) {
       return;
     }

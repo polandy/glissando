@@ -2,10 +2,7 @@
   import Icon from "../../components/Icon.svelte";
   import { getTranslator } from "../../i18n/context";
 
-  /**
-   * The adding bar's actions (IMPORT_ARRANGING.md, Add media): Earlier and Later as icons named by
-   * their tooltip, View and Remove in words beside their icons.
-   */
+  /** The adding bar's actions (IMPORT_ARRANGING.md, Add media). */
   let {
     arranging,
     single,

@@ -5,10 +5,7 @@
   import InfoHead from "./InfoHead.svelte";
   import type { PictureChangesView } from "./picture-changes-view";
 
-  /**
-   * Whether the automatic picture changes land on the music's beats or share it evenly; while the
-   * beats are listened for, or the music has none, it says so and offers no choice (ADR-0021).
-   */
+  /** Pictures change on beats or evenly; no choice if beats are absent (ADR-0021). */
   let {
     view,
     onPictureChanges,

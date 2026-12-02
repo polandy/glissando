@@ -2,10 +2,7 @@
   import type { BeatTick } from "./picture-changes-view";
   import { percentOf } from "./waveform-scale";
 
-  /**
-   * The beats the pictures change on, hanging from the waveform's foot into the gap above the
-   * ruler; every fourth one longer.
-   */
+  /** Beat ticks hanging from the waveform's foot; every fourth one longer. */
   let { ticks, durationMs }: { ticks: readonly BeatTick[]; durationMs: number } = $props();
 </script>
 

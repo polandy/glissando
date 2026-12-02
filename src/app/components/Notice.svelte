@@ -3,14 +3,7 @@
   import { getTranslator } from "../i18n/context";
   import Icon from "./Icon.svelte";
 
-  /**
-   * Lemon for a warning, coral for an error, mint for what is done as asked; it stays where its
-   * cause is (docs/dev/app/WAITING_AND_ERRORS.md).
-   * `actions` are buttons below the text; `onDismiss` adds a ✕. `live` announces the notice to
-   * assistive tech as it appears; off for one that merely describes the current state alongside
-   * other, unannounced notes (ADR-0047's "fitted"), so it never doubles up with a toast's own
-   * announcement.
-   */
+  /** Tone by severity; stays at its cause (WAITING_AND_ERRORS.md); `live` off beside a toast. */
   let {
     tone,
     children,

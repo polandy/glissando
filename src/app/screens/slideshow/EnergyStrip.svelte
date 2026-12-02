@@ -7,13 +7,7 @@
   const PLAYHEAD_RADIUS = 1.6;
   const PLAYHEAD_SWEEP_SECONDS = 3;
 
-  /**
-   * The Mood sheet's energy strip (ADR-0046), under the preview while "Follow the music's energy"
-   * is on: the whole slideshow's energy curve as an area, a tick at every picture change, a dashed
-   * line at every lift, the preview's stretch shaded with a sweeping playhead, and the "quiet →
-   * longer"/"loud → quicker" legend. Decorative (`aria-hidden`): the "What it sets" rows next to it
-   * say the same in words.
-   */
+  /** The Mood sheet's energy strip (ADR-0046); decorative, the rows beside it say it in words. */
   let { geometry }: { geometry: EnergyStripGeometry } = $props();
 
   function toX(fraction: number): number {

@@ -13,10 +13,7 @@
   import PageDone from "./html-export/PageDone.svelte";
   import PageRunning from "./html-export/PageRunning.svelte";
 
-  /**
-   * "Save as web page" (docs/dev/html_export/SHEET.md): a dialog on desktop, a bottom sheet on
-   * a phone. Closing it, Esc included, cancels a running export.
-   */
+  /** "Save as web page" (html_export/SHEET.md); closing it cancels a running export. */
   let {
     session,
     coverUrl,

@@ -4,11 +4,7 @@
   import SectionHead from "../../../components/SectionHead.svelte";
   import { getTranslator } from "../../../i18n/context";
 
-  /**
-   * The card sheet's Entrance section (TITLE_SLIDES.md): a wrapping row of chips, two rows on a
-   * phone, one row from desktop. Picking a chip plays its enter phase once in the preview; the
-   * sheet drives that replay, this component only reports the pick.
-   */
+  /** The Entrance chips (TITLE_SLIDES.md); only reports the pick, the sheet drives the replay. */
   let {
     entrance,
     onChange,

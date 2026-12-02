@@ -5,10 +5,7 @@
   import { getTranslator } from "../../i18n/context";
   import { insertionFor, stepPictureNumber, type MoveTarget } from "./move-target";
 
-  /**
-   * "Move to…" (REMOVE_SELECT_REORDER.md, Select and reorder): the selected pictures go to the
-   * start, the end, or before a picture by its number, for when dragging is too far to reach.
-   */
+  /** "Move to…" (REMOVE_SELECT_REORDER.md): start, end, or before a picture number. */
   let {
     orderLength,
     startNumber,

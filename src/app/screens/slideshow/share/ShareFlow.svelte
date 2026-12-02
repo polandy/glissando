@@ -13,11 +13,7 @@
   import GlissandoFileSheet from "./GlissandoFileSheet.svelte";
   import ShareChooser, { type ShareChooserLink } from "./ShareChooser.svelte";
 
-  /**
-   * Everything the Share button opens, mounted while it is open: the chooser and, in place of
-   * it, the sheet of the row chosen, each with Back to the chooser. Each sheet keeps its own
-   * logic; this only decides which one is on screen. Closing any of them calls `onClose`.
-   */
+  /** Everything the Share button opens; picks the sheet on screen, any close calls `onClose`. */
   let {
     slideshow,
     storage,

@@ -15,12 +15,7 @@
   import TrimSection from "./TrimSection.svelte";
   import VolumeSection from "./VolumeSection.svelte";
 
-  /**
-   * The music editor's panel: what is the slideshow's (the picture length, repeating, and with
-   * the details the hand-over between songs), then, with the details, what is the selected
-   * song's own (its excerpt, volume, picture changes and fades). On a phone the two groups are
-   * grid items of the screen, ordered around the lane and waveform (`MusicEditorScreen`).
-   */
+  /** Slideshow-wide settings, then the selected song's; phone grid items ordered by the screen. */
   let {
     music,
     playlist,

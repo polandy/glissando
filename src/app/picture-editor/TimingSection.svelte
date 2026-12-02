@@ -9,10 +9,7 @@
   import PictureLengthSlider from "./PictureLengthSlider.svelte";
   import TransitionPicker from "./TransitionPicker.svelte";
 
-  /**
-   * How long the picture shows and how it hands over to the next: each automatic until the user
-   * picks a value, with one way back for both.
-   */
+  /** Duration and transition, each automatic until picked, with one way back for both. */
   let {
     picture,
     pictureUrl,

@@ -3,10 +3,7 @@
   import { getTranslator } from "../../i18n/context";
   import type { PictureTile } from "../view-models";
 
-  /**
-   * The small marks on a strip tile: just added, chosen motion, chosen duration, chosen transition, always
-   * alone and shown over a blurred fill (ADR-0028).
-   */
+  /** Small marks on a strip tile: added, motion, duration, transition (ADR-0028). */
   let {
     picture,
     isNew,

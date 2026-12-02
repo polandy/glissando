@@ -3,11 +3,7 @@
   import Icon from "../../../components/Icon.svelte";
   import type { IconName } from "../../../../ui-kit/icons";
 
-  /**
-   * One row of the Share chooser: an icon tile, a title, a one-line text and a chevron. A row
-   * that cannot be chosen is a dashed `div`; one that is only waiting is a button that stays
-   * `aria-disabled`.
-   */
+  /** One Share row; unchoosable is a dashed `div`, waiting is a button kept `aria-disabled`. */
   let {
     icon,
     title,

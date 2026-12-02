@@ -2,11 +2,7 @@
   import type { IconName } from "../../../ui-kit/icons";
   import Icon from "../../components/Icon.svelte";
 
-  /**
-   * One of the selection bar's actions (REMOVE_SELECT_REORDER.md, Select and reorder): the icon over
-   * its short label on a narrow screen, beside it on a wide one. `name` is the accessible name when
-   * it says more than the label.
-   */
+  /** A selection bar action (REMOVE_SELECT_REORDER.md); `name` overrides the label for a11y. */
   let {
     icon,
     label,

@@ -2,10 +2,7 @@
   import Icon from "../../components/Icon.svelte";
   import { getTranslator } from "../../i18n/context";
 
-  /**
-   * The scissors on the bridge between a portrait pair's two tiles (ADR-0028): shown while a
-   * mouse hovers the pair and while either picture is selected; one click splits the pair.
-   */
+  /** Scissors between a portrait pair's tiles (ADR-0028); shown on mouse hover or selection. */
   let {
     first,
     second,

@@ -13,12 +13,7 @@
     "immich-faces": { chip: "editor.focusChipImmich", aria: "editor.focusMarkerImmich" },
   } as const satisfies Record<SubjectFinder, { chip: MessageKey; aria: MessageKey }>;
 
-  /**
-   * Accent corner brackets around the subject box the automatic motion aims at, with a small
-   * "Focus" chip; over the frames, never in the way of a drag. It fades in when the focus is
-   * found while the editor is open, not when the editor opens on it or the automatic motion
-   * returns.
-   */
+  /** Corner brackets around the focus box, never blocking a drag; fades in when found live. */
   let {
     indication,
     reducedMotion,

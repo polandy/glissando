@@ -2,9 +2,7 @@
   import Icon from "../../components/Icon.svelte";
   import type { IconName } from "../../../ui-kit/icons";
 
-  /** One of the info panel's Music, Mood or Look tiles (ADR-0048): a button with its label and a
-   * chevron over its value and summary, never folded. On a stacked layout it shrinks to a chip:
-   * the icon beside the label over a two-line value, and only the mood keeps its summary. */
+  /** A Music, Mood or Look tile (ADR-0048); stacked, it shrinks to a chip. */
   let {
     name,
     icon,

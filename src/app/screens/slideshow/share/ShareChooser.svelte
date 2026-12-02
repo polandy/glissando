@@ -19,10 +19,7 @@
   import ExportDialog from "../export-sheet/ExportDialog.svelte";
   import ShareOption from "./ShareOption.svelte";
 
-  /**
-   * "Share" (share_link/IN_THE_APP.md): one place for the link and for the copies — video, web
-   * page and Glissando file. Choosing a row opens that row's sheet in place of this one.
-   */
+  /** "Share" (share_link/IN_THE_APP.md): link, video, web page, file; a row opens its sheet. */
   let {
     subject,
     link,

@@ -9,11 +9,7 @@
   import ExportDialog from "../export-sheet/ExportDialog.svelte";
   import SavedNote from "../export-sheet/SavedNote.svelte";
 
-  /**
-   * "Glissando file" (library/GLISSANDO_FILE.md): what the file is, then Save file, which
-   * starts the background export. The sheet shows its progress and how it ended; closing it
-   * leaves the export running.
-   */
+  /** "Glissando file" (GLISSANDO_FILE.md); closing the sheet leaves the export running. */
   let {
     subject,
     exportState,

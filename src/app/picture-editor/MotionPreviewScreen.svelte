@@ -11,11 +11,7 @@
   import { previewPlan, previewSceneAt, type PreviewScene } from "./timing/preview-timeline";
   import { transitionStyles, type LayerStyle } from "./timing/transition-styles";
 
-  /**
-   * A 16:9 screen playing the picture as the player plays it, over its real duration, then its
-   * transition into the next picture (or the end of the slideshow); a track marking the
-   * transition's zone, the time, and a line naming what plays.
-   */
+  /** 16:9 preview as the player plays it over its real duration, then the transition onward. */
   let {
     picture,
     motion,

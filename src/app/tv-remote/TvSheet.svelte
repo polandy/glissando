@@ -10,10 +10,7 @@
   import { TV_CODE_LENGTH, isCompleteTvCode } from "./tv-code";
   import type { TvRequest, TvSession, TvSessionState } from "./tv-session";
 
-  /**
-   * "Show on TV" (tv_remote/IN_THE_APP.md): a dialog on desktop, a bottom sheet on a phone, from
-   * the TV's code to the choice of slideshow.
-   */
+  /** "Show on TV" (tv_remote/IN_THE_APP.md): a dialog on desktop, a bottom sheet on a phone. */
   let { session }: { session: TvSession } = $props();
 
   const { t } = getTranslator();

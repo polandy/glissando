@@ -106,8 +106,7 @@
                 container.style.position = "absolute";
                 container.style.inset = "0";
                 container.style.visibility = "hidden";
-                // The player engine is framework-free and owns this subtree entirely (ADR-0001);
-                // `stage` itself never has template children, so this cannot desync Svelte's tree.
+                // The engine owns this subtree (ADR-0001); `stage` has no template children.
                 // eslint-disable-next-line svelte/no-dom-manipulating
                 stage?.appendChild(container);
                 return container;

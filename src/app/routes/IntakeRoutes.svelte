@@ -12,10 +12,7 @@
   import type { Route } from "../navigation/route";
   import type { AppServices } from "../services";
 
-  /**
-   * The add screen and the Immich browser, which feeds the intake of whichever screen opened it:
-   * the import's pictures step (no slideshow id) or the add screen of that slideshow.
-   */
+  /** The add screen and Immich browser; feeds the intake of the screen that opened it. */
   let {
     route,
     importSession,

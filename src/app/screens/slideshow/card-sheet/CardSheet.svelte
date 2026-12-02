@@ -13,11 +13,7 @@
   import CardStylePicker from "./CardStylePicker.svelte";
   import CardTitleFields from "./CardTitleFields.svelte";
 
-  /**
-   * The title slide / closing slide sheet (TITLE_SLIDES.md): a bottom sheet on the phone, a
-   * dialog from 720 px. Opening an absent card creates it with its defaults at once. Every field
-   * change is stored as it is made; the preview shows the settled state without replaying.
-   */
+  /** The title/closing slide sheet (TITLE_SLIDES.md); an absent card is created on open. */
   let {
     kind,
     card: initialCard,
@@ -58,8 +54,7 @@
     onChange(next);
   }
 
-  // Picking an entrance is the one edit that replays the preview's enter phase (TITLE_SLIDES.md);
-  // bumping this token tells CardPreview to play instead of jumping straight to settled.
+  // Picking an entrance is the one edit that replays; this token tells CardPreview.
   let entranceReplayToken = $state(0);
 
   function updateEntrance(entrance: CardEntrance): void {

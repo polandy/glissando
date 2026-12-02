@@ -14,10 +14,7 @@
   import ExportDialog from "./export-sheet/ExportDialog.svelte";
   import ExportFailure from "./export-sheet/ExportFailure.svelte";
 
-  /**
-   * "Save as video" (docs/dev/video_export/SHEET.md): a dialog on desktop, a bottom sheet on a
-   * phone. Closing it, Esc included, cancels a running export and discards a private file.
-   */
+  /** "Save as video" (video_export/SHEET.md); closing it cancels and discards a private file. */
   let {
     session,
     coverUrl,

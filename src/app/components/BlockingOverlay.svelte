@@ -1,11 +1,7 @@
 <script lang="ts">
   import { getTranslator } from "../i18n/context";
 
-  /**
-   * Only while the next screen cannot exist without the result; title and line are required.
-   * With `progress` (0 to 1) a bar replaces the spinner, `note` names what is being worked on
-   * and `onCancel` offers Cancel.
-   */
+  /** Only while the next screen needs the result; `progress` shows a bar, `onCancel` Cancel. */
   let {
     title,
     detail,

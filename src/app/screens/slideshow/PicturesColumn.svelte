@@ -142,8 +142,7 @@
     display: grid;
     gap: 20px;
   }
-  /* Stacked: the preview first, the settings card (a sibling of this column) next, then the
-     strip, so Play and the first tiles meet on one phone screen. */
+  /* Stacked: preview, settings card, strip, so Play and the first tiles fit one phone screen. */
   @container (max-width: 1024px) {
     .pictures {
       display: contents;

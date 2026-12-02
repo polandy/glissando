@@ -14,13 +14,7 @@
   } from "./card-preview-model";
   import { PreviewPlayer } from "./preview-play";
 
-  /**
-   * The card sheet's sticky 16:9 preview (TITLE_SLIDES.md): its enter phase plays once when the
-   * sheet opens; afterwards an edit shows the settled state at once, never replayed, except for
-   * picking an entrance, which plays the enter phase once more. The sheet reports that one case
-   * by bumping `entranceReplayToken`. Play alone runs the full timing again. `fonts` defaults to
-   * the real `document.fonts`; a test passes a fake it settles on its own terms.
-   */
+  /** Sticky 16:9 preview (TITLE_SLIDES.md): enter phase plays on open and on token bump. */
   let {
     card,
     pictures,
@@ -44,9 +38,7 @@
   // Fixed for the sheet's lifetime; a test passes its own fake ports once, at mount.
   const player = new PreviewPlayer();
   let firstCardEffect = true;
-  // Plain bookkeeping, not $state: writing it from inside the effect that reads it must not
-  // retrigger that same effect, which a reactive variable here would do. Only the initial value
-  // matters: the effect below keeps it in step with entranceReplayToken on every later run.
+  // Plain, not $state: the effect writes it (no retrigger); only the initial value matters.
   // svelte-ignore state_referenced_locally
   let lastEntranceReplayToken = entranceReplayToken;
 
@@ -67,9 +59,7 @@
   onMount(() => playTo(CARD_PREVIEW_SETTLED_MS));
   onDestroy(() => player.stop());
 
-  // An edit to the card jumps the preview straight back to its settled look, never replayed;
-  // the very first run (the sheet opening) is the mount's own job, played above instead. Picking
-  // an entrance is the one exception: the sheet bumps entranceReplayToken, and this plays again.
+  // An edit jumps to the settled look; only opening and an entrance pick (token bump) replay.
   $effect(() => {
     void card;
     if (firstCardEffect) {

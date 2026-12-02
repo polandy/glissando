@@ -2,10 +2,7 @@
   import { MUSIC_FILE_PICKER_ACCEPT } from "../../import/music-format";
   import Icon from "../components/Icon.svelte";
 
-  /**
-   * Opens the file picker and reports what was picked, raw, for the playlist to take or refuse.
-   * With sample music on, `onOpenSheet` opens the "Add a song" sheet instead (MUSIC_EDITOR.md).
-   */
+  /** Opens the file picker, reports raw picks; with sample music opens the sheet instead. */
   let {
     primary = false,
     label,

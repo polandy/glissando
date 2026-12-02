@@ -12,11 +12,7 @@
     jumpCaptionInset(cssPixels: number): void;
   }
 
-  /**
-   * The current slide's caption for the player overlay: tells screen readers the caption (it is
-   * drawn into the picture) and keeps the drawn caption above the bottom controls while they
-   * show and above the screen's safe area always.
-   */
+  /** Announces the drawn caption to screen readers; keeps it above controls and safe area. */
   let {
     player,
     caption,

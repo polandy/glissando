@@ -4,10 +4,7 @@
   import TvSheet from "./TvSheet.svelte";
   import type { TvSessionState, TvSession } from "./tv-session";
 
-  /**
-   * "Show on TV" (tv_remote/IN_THE_APP.md): the row and the sheet it opens, or the sheet alone
-   * where the TV's QR code opened the app. Whoever made the session ends it.
-   */
+  /** "Show on TV" (tv_remote/IN_THE_APP.md): row and sheet, or sheet alone; creator ends it. */
   let { session, withRow = true }: { session: TvSession; withRow?: boolean } = $props();
 
   // svelte-ignore state_referenced_locally

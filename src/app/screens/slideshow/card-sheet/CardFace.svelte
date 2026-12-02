@@ -10,14 +10,7 @@
   import type { Card } from "../../../../player/slideshow";
   import { styleAttr, withDrift } from "./card-preview-model";
 
-  /**
-   * One title/closing card at `elapsedMs` into its timing (TITLE_SLIDES.md): the ground or
-   * picture background, the veil, and the title/subtitle text, laid out and styled exactly as
-   * `card-style.ts`/`card-timing.ts` draw it for the player. Pure presentation: the sheet's
-   * sticky preview and the strip's tile still both mount this at their own size. `fonts` is the
-   * style's face loader, injected so a test can settle it on its own terms instead of waiting
-   * on a real font fetch.
-   */
+  /** One card at `elapsedMs` (TITLE_SLIDES.md), drawn as `card-style.ts`; `fonts` is injected. */
   let {
     card,
     ground,
@@ -47,11 +40,9 @@
     return () => observer.disconnect();
   });
 
-  // The style's fonts load once per style, not on every edit: a title/subtitle change still
-  // reassigns `card`, but must not hide the text while an already-loaded font "reloads".
+  // Fonts load once per style, so a title edit must not hide text while a loaded font "reloads".
   let fontsReady = $state(false);
-  // A load that outlives its style must not mark the next style's fonts ready, so only the
-  // latest run may set `fontsReady`.
+  // A load that outlives its style must not mark the next style's fonts ready.
   let loadedStyle: Card["style"] | undefined;
   let loadRun = 0;
   $effect(() => {

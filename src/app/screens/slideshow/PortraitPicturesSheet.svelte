@@ -13,10 +13,7 @@
   import type { SlideshowDetails } from "../view-models";
   import PortraitPictureTile from "./PortraitPictureTile.svelte";
 
-  /**
-   * The slideshow's portrait pictures setting (ADR-0028): automatic pairs and blurs by default;
-   * a pick is stored at once. Picking automatic resets the setting rather than storing a choice.
-   */
+  /** The portrait pictures setting (ADR-0028); picking automatic resets it, not stores it. */
   let {
     slideshow,
     onPortraitPictures,

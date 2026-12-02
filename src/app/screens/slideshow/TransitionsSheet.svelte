@@ -20,10 +20,7 @@
   import { moodName } from "./mood-text";
   import type { SlideshowDetails } from "../view-models";
 
-  /**
-   * The slideshow's default transition, which every picture without its own plays. A pick is
-   * stored at once; the tiles loop from the first picture into the second.
-   */
+  /** The default transition for every picture without its own; a pick is stored at once. */
   let {
     slideshow,
     ports,
@@ -52,8 +49,7 @@
   const ticker = reducedMotion ? null : new FrameTicker(ports, (elapsed) => (elapsedMs = elapsed));
   onDestroy(() => ticker?.stop());
 
-  // Under a mood the default transition is the mood's, not the stored field (ADR-0045): the
-  // single settings stay untouched until a change leaves the mood.
+  // Under a mood the default transition is the mood's; the stored field stays untouched (ADR-0045).
   const moodTransition = $derived(
     slideshow.mood === undefined ? null : MOOD_PROFILES[slideshow.mood].transition,
   );

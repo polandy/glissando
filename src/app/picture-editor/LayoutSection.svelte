@@ -3,11 +3,7 @@
   import SectionHead from "../components/SectionHead.svelte";
   import type { PictureEditorView } from "./picture-editor-view";
 
-  /**
-   * Whether the picture ever shares a slide with another one (ADR-0028): "Always alone" keeps
-   * it single; the status line says what actually happens, including while the slideshow's
-   * portrait pictures setting overrides the switch.
-   */
+  /** Whether the picture ever shares a slide (ADR-0028); status shows the portrait override. */
   let {
     picture,
     onAlone,

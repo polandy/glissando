@@ -23,11 +23,7 @@
   const rest = SAMPLE_TRACKS.slice(SAMPLE_MUSIC_VISIBLE_COUNT);
   const restTrackIds = new Set(rest.map((track) => track.id));
 
-  /**
-   * The accordion block every "Add a song" picker shares (SAMPLE_MUSIC.md, "The block"): three
-   * cards, then "Show all" unfolds the rest and the credit footer in place. The caller decides
-   * what "added" means for its own list and what toggling it does.
-   */
+  /** Accordion block shared by every "Add a song" picker (SAMPLE_MUSIC.md, "The block"). */
   let {
     preview,
     isAdded,

@@ -6,14 +6,7 @@
   import CardFace from "./CardFace.svelte";
   import { CARD_PREVIEW_SETTLED_MS, pictureUrlFor, previewFace } from "./card-preview-model";
 
-  /**
-   * The strip's title slide / closing slide tile (TITLE_SLIDES.md): a dashed "+" placeholder for
-   * an absent card or one with no title, otherwise a still of the card at the end of its enter
-   * phase. Deliberately without the `.pick` class or `data-picture-id` (PictureStrip.svelte's
-   * `hitTest`/`pointerDown` gate drag, select and reorder on those), so it takes no part in them.
-   * `fonts` defaults to the real `document.fonts`; a test passes a fake it settles on its own
-   * terms.
-   */
+  /** Strip tile for the title/closing slide (TITLE_SLIDES.md); no `.pick`: no drag or select. */
   let {
     card,
     pictures,

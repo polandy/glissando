@@ -15,11 +15,7 @@
   import { TILE_STILL_MS } from "./timing/preview-timeline";
   import TransitionTile from "./TransitionTile.svelte";
 
-  /**
-   * How the picture hands over to the next: automatic until a tile is picked. The last picture
-   * has none; an own one stored there stays, and applies again once a picture follows. Its
-   * reset belongs to the timing section around it.
-   */
+  /** Transition to the next picture, automatic until picked; the last keeps an own one stored. */
   let {
     picture,
     pictureUrl,

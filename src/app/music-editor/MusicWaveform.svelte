@@ -14,10 +14,7 @@
   import BeatTicks from "./BeatTicks.svelte";
   import WaveformBars from "./WaveformBars.svelte";
 
-  /**
-   * The whole track as a waveform with the excerpt's two handles and the time ruler below; with the
-   * details, the volume's fade envelope over it and the beat ticks. A grab anywhere moves the nearer handle.
-   */
+  /** Whole-track waveform with excerpt handles and ruler; a grab moves the nearer handle. */
   let {
     music,
     peaks,
@@ -74,8 +71,7 @@
     return edge === "start" ? of.startMs : of.endMs;
   }
 
-  // The drag follows the pointer on the window, as the picture editor's frames do: a move
-  // outside the waveform, or over a handle that moved, still reaches it.
+  // The drag follows the pointer on the window, so moves outside the waveform still reach it.
   function onpointerdown(event: PointerEvent): void {
     if (event.button > 0 || wave === undefined) {
       return;

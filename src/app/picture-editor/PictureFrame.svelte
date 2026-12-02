@@ -4,10 +4,7 @@
   import { CORNERS, frameStyle } from "./frame-geometry";
   import type { FrameKey } from "./frame-keys";
 
-  /**
-   * One of the motion's frames on the picture. The active one is solid with four corner handles
-   * and veils the rest of the picture; the other is dashed, and its label chip makes it active.
-   */
+  /** One motion frame: the active one is solid with handles; the other is dashed. */
   let {
     key,
     framing,

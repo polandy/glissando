@@ -12,11 +12,7 @@
   import { selectionBarView } from "./selection-bar-view";
   import type { StripSelection } from "./strip-selection";
 
-  /**
-   * What the selection offers, fixed to the bottom of the viewport (docs/dev/app/slideshow-editing/:
-   * REMOVE_SELECT_REORDER.md, Select and reorder; SELECTING_SEVERAL.md, Selecting several). Its height
-   * and inset come from the screen, which keeps that much room below its content.
-   */
+  /** The selection bar, fixed to the viewport bottom (SELECTING_SEVERAL.md). */
   let {
     selection,
     order,
@@ -47,11 +43,7 @@
     onDone: () => void;
     /** False hides Earlier/Later and Move to… (IMPORT_ARRANGING.md, Add media): no moving while adding. */
     arranging?: boolean;
-    /**
-     * The adding bar (IMPORT_ARRANGING.md): View (full-screen) instead of Edit, as words, for no
-     * picture editor while importing. Otherwise every action is labelled; a narrow screen shows
-     * them all in a second row under the count and Done.
-     */
+    /** The adding bar (IMPORT_ARRANGING.md): View instead of Edit; no editor while importing. */
     viewMode?: boolean;
     /** Inserts a trip chapter before the selected picture (TRIP_CHAPTERS.md); omitted while importing. */
     onInsertChapter?: (pictureId: string) => void;
@@ -243,9 +235,7 @@
       gap: 2px;
       padding: 2px;
     }
-    /* Row 1: the count and Done; below: every action on one line where all fit, otherwise on two
-       even lines (`action-lines.ts`), so none hides off-screen. The adding bar keeps its one row
-       of words. */
+    /* Row 1: count and Done; actions on one line if they fit, else two even lines. */
     .labelled {
       display: grid;
       grid-template-columns: 1fr auto;

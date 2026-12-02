@@ -7,8 +7,7 @@
   import { musicTileValue } from "./music-tile-summary";
   import PanelTile from "./PanelTile.svelte";
 
-  /** The info panel's Music, Mood and Look tiles (ADR-0048): never folded, one row of three at
-   * every width. */
+  /** The info panel's Music, Mood and Look tiles (ADR-0048): never folded. */
   let {
     slideshow,
     onEditMusic,

@@ -3,10 +3,7 @@
   import { getTranslator } from "../../../i18n/context";
   import type { ExportFailureDescription } from "../../../export-errors/describe-export-failure";
 
-  /**
-   * An export that cannot go on: the sentence with its way out, the raw error one press away
-   * (docs/dev/app/WAITING_AND_ERRORS.md). The session already reported the error.
-   */
+  /** An export that cannot go on: sentence, way out, raw error one press away; already reported. */
   let {
     description,
     onClose,

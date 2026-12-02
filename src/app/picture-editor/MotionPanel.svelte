@@ -11,11 +11,7 @@
   import ResetButton from "../components/ResetButton.svelte";
   import SectionHead from "../components/SectionHead.svelte";
 
-  /**
-   * Beside the picture (below it on a phone): the preview, staying in view while the panel
-   * scrolls; which frame is edited, the motion's actions and its focus status; the caption; then the timing.
-   * A phone shows the preview only in place of the picture.
-   */
+  /** Sticky preview, frame choice, motion actions, focus status, caption, timing. */
   let {
     picture,
     active,
