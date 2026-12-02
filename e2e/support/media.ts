@@ -5,10 +5,7 @@ import { clickTrack } from "../../src/beats/testing/synthetic-music";
 import { silentWav } from "../../src/import/testing/silent-wav";
 import { syntheticJpeg } from "../../src/import/testing/synthetic-jpeg";
 
-/**
- * Node's Buffer, which Playwright's file payloads are. The project's types describe the browser
- * only, so the cases declare the part of it they use rather than pull in all of Node's types.
- */
+/** Node's Buffer, declared in part since the project's types describe the browser only. */
 declare const Buffer: {
   from(bytes: Uint8Array): Uint8Array;
   from(text: string, encoding: "base64" | "utf8"): Uint8Array;
@@ -37,11 +34,7 @@ const NOON = "12:00:00";
 const SCENE_LINE_WIDTH = 2;
 const SCENE_LINE_PERIOD = 6;
 
-/**
- * A plain-coloured canvas JPEG's own bytes, base64-encoded, with no EXIF segment at all yet:
- * shared by `pictureTakenOn` here and `pictureTakenOnAt` (`gps-media.ts`), which each splice in
- * their own EXIF segment after this.
- */
+/** A plain-coloured canvas JPEG without EXIF, base64; callers splice in their own EXIF. */
 export async function plainCanvasJpegBase64(
   page: Page,
   colour: string,
@@ -79,10 +72,7 @@ export async function pictureTakenOn(
   };
 }
 
-/**
- * Like `pictureTakenOn`, but in stripes of `colour` and white: sharp edges and no face, a picture
- * the culling check keeps next to a sharp one, where a plain-coloured one counts as blurry.
- */
+/** Stripes of `colour` and white: sharp, so culling keeps it where a plain one is blurry. */
 export async function stripedPictureTakenOn(
   page: Page,
   name: string,
@@ -113,11 +103,7 @@ export async function stripedPictureTakenOn(
   };
 }
 
-/**
- * A scene taken on `day` at `time` ("HH:MM:SS"): a fade from `colour` at the left edge to white at
- * the right, crossed by sharp white lines. Two scenes differing in colour only are similar shots for
- * the culling check, and the one with the darker colour has the more contrast, so it is the sharper.
- */
+/** Scenes differing only in colour are similar shots; the darker one is the sharper. */
 export async function sceneTakenAt(
   page: Page,
   name: string,
@@ -158,10 +144,7 @@ export async function sceneTakenAt(
   };
 }
 
-/**
- * A JPEG `width` × `height` running from black at its left edge to white at its right, the same
- * down every column: the brightness of a pixel says where across the picture it was taken from.
- */
+/** Black at the left to white at the right: a pixel's brightness says where across it is. */
 export async function horizontalGradientJpeg(
   page: Page,
   width: number,
@@ -188,10 +171,7 @@ export async function horizontalGradientJpeg(
   return Buffer.from(encoded, "base64");
 }
 
-/**
- * The public-domain NASA portrait of Eileen Collins that the face detector's own tests use, with
- * EXIF saying it was taken on `day`: a picture with a face to find.
- */
+/** The public-domain NASA portrait the face detector's tests use, taken on `day`. */
 export function portraitTakenOn(name: string, day: string): TestFile {
   const portrait = readFileSync(
     new URL("../../src/focus/testing/astronaut-128.jpg", import.meta.url),
@@ -208,10 +188,7 @@ function withCaptureDay(jpeg: Uint8Array, day: string, time = NOON): Uint8Array 
   return withExifApp1(jpeg, exifSource);
 }
 
-/**
- * Splices `exifSource`'s one APP1/EXIF segment right after `jpeg`'s start-of-image marker: shared
- * by `withCaptureDay` here and `gps-media.ts`'s `withCaptureDayAndGps`.
- */
+/** Splices `exifSource`'s APP1/EXIF segment right after `jpeg`'s start-of-image marker. */
 export function withExifApp1(jpeg: Uint8Array, exifSource: Uint8Array): Uint8Array {
   const app1Start = JPEG_START_OF_IMAGE_LENGTH;
   const app1Length = SEGMENT_MARKER_LENGTH + ((exifSource[4] ?? 0) << 8) + (exifSource[5] ?? 0);
@@ -244,10 +221,7 @@ export function clickTrackWav(name: string, seconds: number, beatsPerMinute: num
   return { name, mimeType: "audio/wav", buffer: Buffer.from(pcmWav(samples, sampleRate)) };
 }
 
-/**
- * A generated sine tone in a format some browser cannot play, from the conversion's fixtures
- * (scripts/make-audio-fixtures.sh), e.g. `alac.m4a`.
- */
+/** A sine tone in a format some browser cannot play (scripts/make-audio-fixtures.sh). */
 export function toneTrack(name: string, fixture: string): TestFile {
   return { name, mimeType: "audio/mp4", buffer: Buffer.from(toneFixture(fixture)) };
 }

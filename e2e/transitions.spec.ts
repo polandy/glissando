@@ -22,8 +22,7 @@ test("E2E-025 the slideshow's default transition is chosen in the info panel, st
   const timingSection = page.locator('section[aria-labelledby="timing-label"]');
   await openApp(page);
   await createSlideshow(page, ["2025-07-12", "2025-07-14", "2025-07-20"]);
-  // A new slideshow opens on Calm (ADR-0050); this case is
-  // about the slideshow's own default transition, so it switches back to Custom.
+  // New slideshows open on Calm (ADR-0050); this case needs the slideshow's own transition.
   await chooseCustomMood(page);
   // The Transitions row lives behind the Fine settings fold (ADR-0048).
   await page.getByRole("button", { name: "Weitere Einstellungen" }).click();

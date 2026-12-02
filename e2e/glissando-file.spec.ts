@@ -93,8 +93,7 @@ test("E2E-017 the start screen opens a .glissando file from another device", asy
   await expect(status(page, "„Herbst in Wien“ geöffnet")).toBeVisible();
 });
 
-// A constant-bitrate MP3 without a Xing/Info header: WebKit's audio element reports no length for
-// it, while Web Audio decodes it. Glissando's bundled sample track is one.
+// A CBR MP3 without a Xing header: WebKit's audio element reports no length for it.
 const MP3_WITHOUT_LENGTH_HEADER = "cbr-no-xing.mp3";
 
 test("E2E-133 a file whose song's length the audio element cannot read opens again", async ({

@@ -11,10 +11,7 @@ const CLIP_SECONDS = 3;
 const CLIP_MS = CLIP_SECONDS * 1000;
 /** Any fixed start for the page's clock; the case only counts time from it. */
 const CLOCK_START = new Date("2026-01-01T12:00:00Z").getTime();
-/**
- * How far the page's clock is moved on when it is held: past the moment it was installed, which
- * holding it at an earlier time would refuse.
- */
+/** Moved past the install moment, since holding the clock at an earlier time is refused. */
 const CLOCK_HOLD_MS = 60_000;
 const CLIP_COLOUR = "#4db6ac";
 const CLIP_RGB = [0x4d, 0xb6, 0xac] as const;
@@ -61,8 +58,7 @@ test("E2E-059 a clip imported as a slide shows its length, opens in the clip edi
   await page.getByRole("button", { name: "Fertig", exact: true }).click();
   await expect(page.getByText("Clip 1", { exact: true })).toBeHidden();
 
-  // The show runs on the page's clock, held still here and moved only by the case: what is drawn
-  // depends on the show's time, never on how fast a loaded machine plays it.
+  // Held clock, moved only by the case: what is drawn never depends on machine speed.
   await page.clock.install({ time: CLOCK_START });
   await page.clock.pauseAt(CLOCK_START + CLOCK_HOLD_MS);
   await page.getByRole("button", { name: "Abspielen" }).last().click();
@@ -134,8 +130,7 @@ test("E2E-063 the clip editor's strip shows the player's place as a draggable ma
   await scrub.fill("4000");
   await expect(chip).toHaveText("0:04,0");
 
-  // Dragging the mark's own line on the strip moves the player's place the same way, and the
-  // scrub slider follows it back.
+  // Dragging the mark's line moves the player's place, and the scrub slider follows.
   await drag(
     page,
     await centreOf(track.getByTestId("excerpt-playhead-zone")),
@@ -144,8 +139,7 @@ test("E2E-063 the clip editor's strip shows the player's place as a draggable ma
   await expect(chip).toHaveText("0:06,0");
   await expect(scrub).toHaveValue("6000");
 
-  // Dragging the end handle shows only its own frame; the mark and chip keep the player's own
-  // place during the drag, and stay there once it is released.
+  // The end handle drag shows only its frame; mark and chip keep the player's place.
   const handleCentre = await centreOf(endHandle);
   await page.mouse.move(handleCentre.x, handleCentre.y);
   await page.mouse.down();

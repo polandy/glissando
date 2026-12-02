@@ -91,11 +91,7 @@ function pictureLengthSection(page: Page): Locator {
   return page.locator('section[aria-labelledby="music-picture-length"]');
 }
 
-/**
- * Leaves the slideshow's mood from the music editor's picture-length section ("Selbst
- * festlegen", MoodPictureTimesSection.svelte): the toast confirms it, and the section turns into
- * `PictureLengthSection`'s radios and stepper, starting at the mood's own seconds (ADR-0045).
- */
+/** Leaves the mood via "Selbst festlegen"; the section turns into own radios (ADR-0045). */
 async function leaveMoodForOwnPictureTimes(page: Page): Promise<Locator> {
   const lengthSection = pictureLengthSection(page);
   await lengthSection.getByRole("button", { name: "Selbst festlegen" }).click();
@@ -118,11 +114,7 @@ async function stepOwnPictureSeconds(
   }
 }
 
-/**
- * Sets `secondsPerPicture` on a just-created, music-less slideshow: "Eigene" in the Mood sheet,
- * which keeps the stored own seconds and transitions, then the music editor's stepper, which its
- * empty state shows under Custom.
- */
+/** Sets `secondsPerPicture` via "Eigene" in the Mood sheet, then the music editor's stepper. */
 async function setPictureLengthWithoutMusic(page: Page, secondsPerPicture: number): Promise<void> {
   await chooseCustomMood(page);
   await openMusicEditor(page);
@@ -136,11 +128,7 @@ async function setPictureLengthWithoutMusic(page: Page, secondsPerPicture: numbe
   await expect(page.getByRole("button", { name: "Musik Keine Musik hinzufügen" })).toBeVisible();
 }
 
-/**
- * Imports `files` without music and waits on the created slideshow's screen, left on Calm
- * (ADR-0050); with `secondsPerPicture`, sets it afterwards in the music editor instead
- * (`setPictureLengthWithoutMusic`).
- */
+/** Imports `files` without music, left on Calm (ADR-0050); sets `secondsPerPicture` after. */
 export async function createSlideshowFromFiles(
   page: Page,
   files: TestFile[],
@@ -156,10 +144,7 @@ export async function createSlideshowFromFiles(
   }
 }
 
-/**
- * Imports pictures taken on `days` without music and waits on the created slideshow's screen,
- * left on Calm; with `secondsPerPicture`, sets it afterwards (`createSlideshowFromFiles`).
- */
+/** Imports pictures taken on `days` without music, left on Calm; see `createSlideshowFromFiles`. */
 export async function createSlideshow(
   page: Page,
   days: readonly string[],
@@ -168,10 +153,7 @@ export async function createSlideshow(
   await createSlideshowFromFiles(page, await picturesTakenOn(page, days), secondsPerPicture);
 }
 
-/**
- * Waits until every edit is stored: the screen is busy from an edit until then, and that edit's
- * own result is asserted first, so the busy mark has been set by the time this checks it.
- */
+/** The screen is busy from an edit until stored; assert the edit's own result first. */
 export async function editsStored(page: Page): Promise<void> {
   await expect(page.getByTestId("editing-screen")).toHaveAttribute("aria-busy", "false");
 }
@@ -196,10 +178,7 @@ export async function editPicture(page: Page, tile: string): Promise<void> {
   await expect(captionField(page)).toBeVisible();
 }
 
-/**
- * Goes back from the picture editor, which leaves the edited picture selected, and ends the
- * selection, so the next `editPicture` starts with none.
- */
+/** Goes back from the picture editor and ends the selection, so `editPicture` starts clean. */
 export async function leaveEditor(page: Page): Promise<void> {
   await page.getByRole("button", { name: "Zurück", exact: true }).click();
   await selectionBar(page).getByRole("button", { name: "Fertig" }).click();
@@ -215,10 +194,7 @@ export async function captionPicture(page: Page, tile: string, caption: string):
   await leaveEditor(page);
 }
 
-/**
- * Switches the slideshow's mood to Custom from the Mood sheet, so its own pacing (seconds per
- * picture, transitions) applies instead of a mood's (ADR-0045).
- */
+/** Switches to Custom so the slideshow's own pacing applies, not a mood's (ADR-0045). */
 export async function chooseCustomMood(page: Page): Promise<void> {
   await page.getByRole("button", { name: /^Stimmung/ }).click();
   const sheet = page.getByRole("dialog", { name: "Stimmung" });
@@ -230,11 +206,7 @@ export async function chooseCustomMood(page: Page): Promise<void> {
 /** The capture days `createSlideshowWithMusic` imports unless told otherwise. */
 const THREE_JULY_DAYS = ["2025-07-12", "2025-07-14", "2025-07-20"] as const;
 
-/**
- * Imports pictures taken on `days` (three July days by default) with `track` and waits on the
- * created slideshow's screen, left on Calm (ADR-0050); with `fill`, afterwards leaves the mood in
- * the music editor and sets the pictures to fill the music there.
- */
+/** Imports with `track`, left on Calm (ADR-0050); `fill` leaves the mood to fill the music. */
 export async function createSlideshowWithMusic(
   page: Page,
   track: TestFile,

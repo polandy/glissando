@@ -9,13 +9,7 @@ export interface FramePoint {
 /** Side of the square of pixels around a point whose colour is read. */
 const SAMPLE_SIZE = 4;
 
-/**
- * Keeps what the player's WebGL canvas drew until it draws again, so a case reads the last drawn
- * frame from the canvas itself rather than from the screen: headless WebKit puts a frame drawn
- * while paused on screen only once the canvas draws again, when the context has
- * `antialias: false`. Safari on a real device shows that frame on time, antialiased or not, so
- * this is a quirk of the test browser, not of the player.
- */
+/** Keeps the last drawn frame: headless WebKit shows a paused frame late with antialias off. */
 export async function keepDrawnFrames(page: Page): Promise<void> {
   await page.addInitScript(() => {
     const getContext = HTMLCanvasElement.prototype.getContext;
@@ -31,10 +25,7 @@ export async function keepDrawnFrames(page: Page): Promise<void> {
   });
 }
 
-/**
- * The RGBA pixels around `point` of the player's last frame: read from its WebGL canvas (kept by
- * `keepDrawnFrames`), or from the screen when the DOM fallback player (no WebGL2) shows it.
- */
+/** RGBA around `point` of the last frame, from the WebGL canvas or the DOM fallback's screen. */
 export async function framePixels(
   page: Page,
   player: Locator,

@@ -61,8 +61,7 @@ test("E2E-005 importing pictures and music creates a slideshow ordered by captur
   ]);
   await expect(page.getByText("Sommerwind.wav", { exact: true })).toBeVisible();
   await expect(page.getByText("0:09 · WAV")).toBeVisible();
-  // The 9 s song is too short to shrink the pictures down to (ADR-0047's floor keeps each one at
-  // least ⅔ of Calm's 7 s), so they keep their own pace and the music just ends before they do.
+  // The 9 s song is under ADR-0047's floor, so the pictures keep their pace and outlast it.
   await expect(
     page.getByText(
       "Stimmung Ruhig · etwa 7 s je Bild, passend zur Musik. Ändern lässt sie sich in der Diashow.",

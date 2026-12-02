@@ -12,11 +12,7 @@ export async function chooseShareRow(page: Page, name: RegExp): Promise<void> {
   await chooser.getByRole("button", { name }).click();
 }
 
-/**
- * Makes every engine deliver a finished export as a download: without a save picker (Chromium's
- * picker is a native dialog a case cannot answer; a video export then writes privately first) and
- * without a share sheet for files, the done state offers "Herunterladen".
- */
+/** Without a save picker or share sheet, every engine offers "Herunterladen" when done. */
 export async function deliverByDownload(page: Page): Promise<void> {
   await page.addInitScript(() => {
     Reflect.deleteProperty(Window.prototype, "showSaveFilePicker");

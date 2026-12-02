@@ -4,10 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
 /** The built app's script; held back, it leaves index.html's app shell on screen. */
 const APP_SCRIPT = "**/assets/index-*.js";
 
-/**
- * Holds the app's script until the returned release is called. The page's load waits on it, so
- * a held page is opened with `goto(…, { waitUntil: "commit" })`.
- */
+/** Holds the app's script until released; open a held page with `waitUntil: "commit"`. */
 async function holdAppScript(page: Page): Promise<() => void> {
   let release = (): void => {};
   const released = new Promise<void>((resolve) => {

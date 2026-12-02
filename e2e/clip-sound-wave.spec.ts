@@ -12,11 +12,7 @@ const TONE_SECONDS = 2;
 const CLIP_COLOUR = "#4db6ac";
 const SILENT_CLIP_SECONDS = 2;
 const SILENT_CLIP_COLOUR = "#9575cd";
-/**
- * A loud bar's view-box height is near 100 (`VIEW_HEIGHT`); a silent one floors at 1.5
- * (`MIN_BAR_HEIGHT`). A margin well below the loud share and well above the silent floor tells
- * the tone's half from the silent one without depending on the exact peak-detection numbers.
- */
+/** Between a loud bar's ~100 and a silent one's 1.5, independent of the exact peak numbers. */
 const CLEARLY_TALLER_MARGIN = 20;
 
 /** The track inside the clip editor's excerpt strip. */
@@ -39,10 +35,7 @@ function meanHeight(bars: readonly { height: number }[]): number {
   return bars.reduce((sum, bar) => sum + bar.height, 0) / bars.length;
 }
 
-/**
- * Imports one video clip without music and opens its one slide's clip editor; `beforeOpening`
- * runs between the two, once the slideshow is stored.
- */
+/** Imports one clip without music, opens its clip editor; `beforeOpening` runs once stored. */
 async function openClipEditor(
   page: Page,
   clip: TestFile,

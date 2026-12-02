@@ -1,9 +1,4 @@
-/**
- * The parts of Node's fs, fs/promises, path and zlib the cases use to read a shared test picture
- * or a downloaded file, unpack a .glissando file onto disk, or compress a fixture picture's
- * pixels. The project's types describe the browser only, so the cases declare what they use
- * rather than pull in all of Node's types.
- */
+/** Node's fs, path and zlib parts the cases use; the project's types describe the browser only. */
 declare module "node:fs" {
   export function readFileSync(path: URL | string): Uint8Array<ArrayBuffer>;
 }

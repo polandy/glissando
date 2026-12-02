@@ -9,12 +9,7 @@ interface HoldingWindow {
   releasePictureStore?: () => void;
 }
 
-/**
- * Holds the library's picture store with a read-write transaction kept alive until released.
- * IndexedDB starts a later transaction on that store only after this one ends, so the app's
- * reads and writes of picture files wait: a pause that lets a case see the progress of a flow
- * that would otherwise end before it could look. Returns the release.
- */
+/** Keeps a read-write transaction on the picture store open, so the app's picture I/O waits. */
 export async function holdPictureStore(page: Page): Promise<() => Promise<void>> {
   await page.evaluate(
     ({ database, store }) =>

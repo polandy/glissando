@@ -106,8 +106,7 @@ test("E2E-078 inserting a chapter from the selection bar adds it right before th
   await expect(lisbon).toHaveCount(0);
   await expect(porto).toHaveCount(1);
 
-  // Inserting and deleting a chapter never touched the selection: the picture is still picked,
-  // so a plain click on it now would deselect it rather than re-select it (strip-selection.ts).
+  // Chapter edits keep the selection, so a click now would deselect the picture.
   await expect(secondPicture).toHaveAttribute("aria-pressed", "true");
 
   // Added again, so turning automatic chapters off can be shown to keep this one.

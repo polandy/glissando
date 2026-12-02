@@ -19,12 +19,7 @@ const TONE_AMPLITUDE = 0.8;
 /** A generated clip's sound: a loud sine tone for its first `toneSeconds`, silence after. */
 export type ClipAudio = { toneSeconds: number };
 
-/**
- * A real MP4 clip of `colour` lasting `seconds`, encoded in the page by the browser's own
- * WebCodecs through mediabunny's bundle, so the app's importer reads what an encoder wrote.
- * Only an engine that encodes H.264 can make it. With `audio`, an Opus sound track is added too
- * (Chromium's test build has no AAC encoder); without it the clip keeps having no sound track.
- */
+/** A real H.264 MP4 encoded in the page by WebCodecs; `audio` adds an Opus track. */
 export async function generatedClip(
   page: Page,
   name: string,

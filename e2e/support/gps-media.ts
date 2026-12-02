@@ -12,10 +12,7 @@ import {
 } from "../../src/import/testing/synthetic-gps-jpeg";
 import { LANDSCAPE_PICTURE, plainCanvasJpegBase64, type TestFile, withExifApp1 } from "./media";
 
-/**
- * Node's Buffer, which Playwright's file payloads are (as `media.ts` declares it — see there for
- * why only the part used here is declared).
- */
+/** Node's Buffer, as `media.ts` declares it. */
 declare const Buffer: {
   from(bytes: Uint8Array): Uint8Array;
   from(text: string, encoding: "base64" | "utf8"): Uint8Array;
@@ -26,11 +23,7 @@ const NOON = "12:00:00";
 /** Degrees are written as a single rational to this many decimal places, no minutes or seconds. */
 const GPS_COORDINATE_PRECISION = 1_000_000;
 
-/**
- * Like `pictureTakenOn` (`media.ts`), but its EXIF also carries `place`'s GPS coordinate, for a
- * trip chapter's place to resolve from (`TRIP_CHAPTERS.md`, Rule B) — made-up coordinates only,
- * never a real one.
- */
+/** Like `pictureTakenOn`, with `place`'s GPS in EXIF; made-up coordinates only. */
 export async function pictureTakenOnAt(
   page: Page,
   name: string,

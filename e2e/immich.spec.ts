@@ -37,10 +37,7 @@ const FACES_ALBUM_ID = "2652da63-9fe6-4c6d-b527-fc2b01107d00";
 const FACE = fixture<{ boundingBoxX1: number; imageWidth: number }[]>("faces-one");
 const FACE_LEFT = (FACE[0]?.boundingBoxX1 ?? 0) / (FACE[0]?.imageWidth ?? 1);
 
-/**
- * The library's "All pictures": the recorded first page (a face photo and two landscapes) and one
- * more landscape a day earlier, so a range has a photo between its ends.
- */
+/** The recorded first page plus a landscape a day earlier, so a range has a photo between. */
 function libraryPage(): ImmichSearch {
   const page = fixture<ImmichSearch>("search-all-page-1");
   const [, , landscape] = page.assets.items;
@@ -60,10 +57,7 @@ interface ImmichTraffic {
   readonly facesAsked: Set<string>;
 }
 
-/**
- * Answers the self-hosted Glissando's `/immich/` route like a real Immich behind it, from the
- * recorded fixtures; every photo is `photo()`. Only the faces album's photos have a face.
- */
+/** A fake Immich behind `/immich/` from the recorded fixtures; only the faces album has faces. */
 async function fakeImmich(page: Page, photo: () => Uint8Array): Promise<ImmichTraffic> {
   const albumPhotos = fixture<ImmichSearch>("search-album");
   const faceIds = new Set(albumPhotos.assets.items.map(({ id }) => id));
@@ -187,8 +181,7 @@ test("E2E-029 photos picked in Immich by day, by range and by whole album are im
   const next = page.getByRole("button", { name: "Weiter" });
   await expect(next).toBeEnabled();
 
-  // No slideshow exists yet, so the on-device focus pass has not looked at these pictures: every
-  // focus stored is the one Immich's faces gave, and the landscapes have none.
+  // No slideshow yet, so every stored focus is Immich's faces; the landscapes have none.
   const stored = await storedFocus(page);
   expect(stored.pictures).toBe(9);
   expect(stored.focus).toHaveLength(6);

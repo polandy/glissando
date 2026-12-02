@@ -117,10 +117,7 @@ async function expectRunningNextBuild(
   await expect(version).toBeHidden();
 }
 
-/**
- * Waits for the first load's service worker, which controls the page from the next load on, and
- * reloads into it; returns the worker's scope.
- */
+/** Waits for the first service worker and reloads into it; returns the worker's scope. */
 async function installServiceWorker(page: Page): Promise<string> {
   const scope = await page.evaluate(async () => (await navigator.serviceWorker.ready).scope);
   await page.reload();

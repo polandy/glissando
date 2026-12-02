@@ -40,8 +40,7 @@ test("E2E-028 the automatic motion's focus is found in the background: a face is
   await editPicture(page, "Bild 1, aufgenommen am 12.07.2025, über einer unscharfen Füllung");
   await expect(picture).toBeVisible();
   await expect(stateIs("Automatisch")).toBeVisible();
-  // The background focus pass detects pictures one at a time; no fixed bound on how long
-  // picture 1's turn in the queue takes under load, so wait for it rather than guess.
+  // The focus pass has no fixed bound under load, so wait for it rather than guess.
   await expect(marker).toBeVisible({ timeout: 0 });
   await expect(marker).toContainText("Gesicht");
 
@@ -91,8 +90,7 @@ test("E2E-074 the More menu's faces-and-subjects sheet sums a face and a faceles
   const sheet = page.getByRole("dialog", { name: "Gesichter und Motive" });
   await expect(sheet).toBeVisible();
 
-  // The background focus pass detects pictures one at a time; no fixed bound on how long two
-  // pictures take under load, so wait for it rather than guess.
+  // The focus pass has no fixed bound under load, so wait for it rather than guess.
   await expect(sheet.getByText("Alle Bilder angesehen.", { exact: true })).toBeVisible({
     timeout: 0,
   });
@@ -144,8 +142,7 @@ test("E2E-096 the header shows the running faces-and-subjects search with its co
   await page.getByRole("button", { name: "Mehr" }).click();
   await page.getByRole("menuitem", { name: /^Gesichter und Motive/ }).click();
   const sheet = page.getByRole("dialog", { name: "Gesichter und Motive" });
-  // The background focus pass detects pictures one at a time; no fixed bound on how long two
-  // pictures take under load, so wait for it rather than guess.
+  // The focus pass has no fixed bound under load, so wait for it rather than guess.
   await expect(sheet.getByText("Alle Bilder angesehen.", { exact: true })).toBeVisible({
     timeout: 0,
   });

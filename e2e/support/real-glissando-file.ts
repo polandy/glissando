@@ -9,12 +9,7 @@ import { silentWav } from "../../src/import/testing/silent-wav";
 import { MemoryLibraryStore } from "../../src/library/testing/memory-store";
 import { blobFile, type TestFile } from "./media";
 
-/**
- * `glissando-fixtures.ts`'s `exportedFile` stands in for a picture or a song with a header-only
- * fake, which a unit test's `fakeMediaDecoders` never actually decodes. Opening the file for real
- * (ADR-0038) decodes every medium with the browser's own codecs, which a fake fails, so an e2e
- * case needs a .glissando file whose media truly decode.
- */
+/** Opening a file decodes every medium for real (ADR-0038), which header-only fakes fail. */
 
 const PNG_SIGNATURE = Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 const BIT_DEPTH_EIGHT = 8;
@@ -68,11 +63,7 @@ export function tinyPng(width: number, height: number): Uint8Array<ArrayBuffer> 
   ]);
 }
 
-/**
- * `exportedFile`'s slideshow ("Herbst in Wien"), exported with real, decodable media in place of
- * the unit-test fixture's header-only pictures and text standing in for music; `song` replaces
- * the silent WAV the slideshow plays by default.
- */
+/** `exportedFile`'s slideshow with decodable media; `song` replaces the default silent WAV. */
 export async function exportedFileWithRealMedia(
   song: Blob = new Blob([silentWav(SILENT_MUSIC_MS)], { type: "audio/wav" }),
 ): Promise<TestFile> {

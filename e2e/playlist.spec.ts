@@ -56,8 +56,7 @@ test("E2E-041 several songs chosen in the import play as a playlist, reordered, 
   await expect(songRows).toHaveText([new RegExp(MORNING), new RegExp(EVENING)]);
   await page.getByRole("button", { name: "Diashow erstellen" }).click();
   await expectSlideshowScreen(page);
-  // A new slideshow opens on Calm (ADR-0050); this case is
-  // about the playlist against the pictures' own pace, which a mood would override.
+  // New slideshows open on Calm (ADR-0050); this case needs the pictures' own pace.
   await chooseCustomMood(page);
 
   // Two songs of 8 s and 6 s crossfade for 3 s: the playlist lasts 0:11.
