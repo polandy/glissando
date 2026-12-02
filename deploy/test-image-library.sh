@@ -5,7 +5,7 @@
 # /api/share/ and its picture comes from Immich's preview through Caddy (ADR-0025); the TV remote's
 # checks are in deploy/test-image-tv.sh.
 
-readonly DISCOVERY='{"service":"glissando-library","version":1}'
+readonly DISCOVERY='{"service":"glissando-library","apiVersion":1,"minClient":1}'
 readonly TITLE="Image test slideshow"
 # One byte past the library's 2 MiB document limit (MAX_DOCUMENT_BYTES).
 readonly OVERSIZED_DOCUMENT_BYTES=$((2 * 1024 * 1024 + 1))
