@@ -1,8 +1,5 @@
 #!/usr/bin/env node
-// Reduces a GeoNames "cities15000.txt" dump to the three columns trip chapters need: name,
-// latitude, longitude (ADR-0043). Columns per GeoNames' documented dump format: 1 geonameid,
-// 2 name, 3 asciiname, 4 alternatenames, 5 latitude, 6 longitude, 7+ feature/admin/population.
-// Node's globals; the lint config knows none of them for .mjs.
+// Reduces GeoNames' cities15000.txt to name, latitude, longitude (ADR-0043).
 /* global process, console */
 
 import { readFileSync, writeFileSync } from "node:fs";

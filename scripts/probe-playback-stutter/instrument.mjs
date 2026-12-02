@@ -1,5 +1,4 @@
-// Page side of scripts/probe-playback-stutter/probe.mjs: injected before the app, collects
-// everything in window.__probe. The probe reads it out once the run is over.
+// Page side of probe.mjs: injected before the app, collects everything in window.__probe.
 /* global window, performance, setTimeout, requestAnimationFrame, HTMLImageElement, HTMLMediaElement, HTMLAudioElement, WebGL2RenderingContext, PerformanceObserver, ImageBitmap, HTMLVideoElement */
 
 export const instrument = () => {

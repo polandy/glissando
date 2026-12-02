@@ -19,8 +19,7 @@ export default tseslint.config(
   ...tseslint.configs.strict,
   ...svelte.configs.recommended,
   {
-    // Type information is what lets these two rules see a promise that is dropped or passed
-    // where a void callback is expected; the strict preset runs without it.
+    // Type information lets these rules see a dropped promise; the strict preset runs without it.
     files: ["**/*.ts", "**/*.svelte"],
     languageOptions: {
       parserOptions: { projectService: true, extraFileExtensions: [".svelte"] },
@@ -56,8 +55,7 @@ export default tseslint.config(
     },
   },
   {
-    // The UX screenshot tour is a Node script whose page.evaluate callbacks run in the browser;
-    // no-undef only knows a fixed list, so both sides' globals are named here.
+    // page.evaluate callbacks run in the browser, so both sides' globals are named here.
     files: ["scripts/ux-tour/*.mjs"],
     languageOptions: {
       globals: {
@@ -75,8 +73,7 @@ export default tseslint.config(
     },
   },
   {
-    // Raw HTML insertion bypasses Svelte's escaping; a .glissando file's own README.txt or
-    // index.html (ADR-0038) must never reach the DOM through it.
+    // A .glissando file's own README.txt or index.html (ADR-0038) must never reach the DOM.
     rules: {
       "no-restricted-properties": [
         "error",

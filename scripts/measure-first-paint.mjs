@@ -1,14 +1,5 @@
 #!/usr/bin/env node
-// Measures where the time goes between navigation and the app's first screen, per step:
-// bytes per resource kind, first paint, first contentful paint, IndexedDB open, service
-// worker registration and the app's first render (the first child of #app).
-//
-//   node scripts/measure-first-paint.mjs <url> [--phone] [--runs N] [--warm]
-//
-// --phone emulates a mid-range phone on Wi-Fi: 4x CPU slowdown, 30 Mbit/s, 20 ms latency.
-// --warm measures a repeat visit (HTTP cache and service worker in place) instead of a first.
-// Prints the median of N runs (default 5) as one table.
-// Node's and, inside page.evaluate, the page's globals; the lint config knows neither for .mjs.
+// Times navigation to the app's first screen per step: `node <this> <url> [--phone] [--warm]`.
 /* global process, console, window, document, navigator, performance, IDBFactory, MutationObserver, PerformanceObserver */
 import { chromium } from "@playwright/test";
 

@@ -1,31 +1,5 @@
 #!/usr/bin/env node
-// Probes a .glissando file or a server slideshow for picture and music stutter while it plays.
-// Drives the built app in a real browser, opens the file through "Datei öffnen" (or the server
-// slideshow from the start screen), presses play and records for a while: long tasks and
-// main-thread blocks, animation-frame gaps, the music element's clock (gaps where it stops
-// advancing while playing), its pause/stall/seek events, every texture upload and
-// createImageBitmap on the main thread with its size, each frame's draw, program, framebuffer and
-// texture-delete calls and its GPU time (where the browser has a timer query), and a CDP CPU profile.
-// Instrumentation is injected from outside; src/ is untouched. Pass your own file; nothing of
-// it is written anywhere. See docs/dev/player/TIMING.md (Measuring stutter).
-//
-//   npx vite build --minify false && npx vite preview --port 4211 &
-//   node scripts/probe-playback-stutter/probe.mjs <url> <file.glissando> [--seconds 60] [--cpu-slowdown N]
-//        [--gpu amd|nvidia|swiftshader|default] [--viewport phone|tv|4k|mac]
-//        [--browser host|chromium|firefox|webkit] [--cpus 0-3] [--headed] [--out file.json]
-//        [--server <title>]  plays the server slideshow of that title at <url> instead of a file
-//        [--network-kbps N]  throttles the network once the show is on (Chromium)
-//        [--picture-delay-ms N]  once the show is on, every Immich picture answers N ms later
-//                                than the preparation measured, so pictures are late
-//        [--software-video-decode]  decodes clips in software (Chromium)
-//        [--allow-software-gl]  measures on a software renderer instead of stopping
-// --browser host is the host's Chrome on its GPU; the others are Playwright's own builds (in the
-// CI image: scripts/ci-image.sh). The CPU slowdown and the profile need a Chromium. --cpus pins
-// the whole browser to those cores with taskset, so the workers are throttled too.
-// The probe stops before playing when the page's WebGL2 renderer is software or missing, and
-// warns when the show did not play: neither run measures Glissando.
-//
-// Prints one JSON summary line and the top self-time functions of the CPU profile.
+// Probes playback stutter in a real browser, on your own file; docs/dev/player/TIMING.md.
 /* global process, console, window, document, setTimeout, StorageManager, Element */
 import { chromium, devices, firefox, webkit } from "@playwright/test";
 import { chmodSync, mkdtempSync, writeFileSync } from "node:fs";
@@ -144,8 +118,7 @@ page.on("console", (m) => {
 });
 const cdp = isChromium ? await context.newCDPSession(page) : null;
 
-// Once the show is on, every Immich picture (through the server's proxy) answers this much
-// later than the ones the preparation measured: the pictures still to come are late.
+// Once the show is on, Immich pictures answer later than the preparation measured.
 let delayingPictures = false;
 if (pictureDelayMs > 0) {
   await page.route("**/immich/**", async (route) => {

@@ -1,5 +1,3 @@
-// Turns what scripts/probe-playback-stutter/instrument.mjs collected into the summary line and
-// the top self-time functions of the CPU profile.
 /* global console */
 
 /** Summarises the run from the show's start (playStart, in performance.now() ms) on; run names its settings. */
@@ -38,8 +36,7 @@ export const summarize = (data, playStart, run) => {
   const tex = data.tex.filter((x) => since(x.t));
   const bitmaps = data.bitmaps.filter((x) => since(x.t));
 
-  // The music clock: while playing and not seeking, currentTime must advance between two frames
-  // more than ~30 ms apart. A frame pair where it stands still is an audible gap or an underrun.
+  // Music clock standing still between frames >30 ms apart is an audible gap or underrun.
   const ticks = data.audioTicks.filter((x) => since(x.t) && !x.paused && !x.seeking && x.rs >= 3);
   let musicStalls = 0;
   let musicStallMs = 0;
@@ -64,8 +61,7 @@ export const summarize = (data, playStart, run) => {
   const events = data.audioEvents.filter((e) => since(e.t));
   const count = (type) => events.filter((e) => e.type === type).length;
 
-  // The audio output clock: between two frames it must advance as much as the wall clock. Where it
-  // advances less, the output ran dry for that long (an audible gap).
+  // Output clock advancing less than the wall clock means the output ran dry for that long.
   const stamps = data.outputTimestamps.filter((x) => since(x.t));
   let audioDryMs = 0;
   let audioDryEvents = 0;
