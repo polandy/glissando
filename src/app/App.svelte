@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { inBackground } from "./errors/background";
   import { initialOf } from "./components/initial-of";
   import { onMount } from "svelte";
   import { statusBarView, type PwaState } from "../pwa/status-bar-view";
@@ -37,6 +36,7 @@
   import { ServerCopyFlows } from "./server-library/server-copy-flows";
   import type { ServerLibraryState } from "../server-library/server-library-availability";
   import type { RunningSearch } from "../library/running-search";
+  import { inBackground } from "./errors/background";
 
   let { services, playStartAnimation }: { services: AppServices; playStartAnimation: boolean } =
     $props();

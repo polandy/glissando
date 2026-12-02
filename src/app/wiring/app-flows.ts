@@ -1,4 +1,3 @@
-import { inBackground } from "../errors/background";
 import type { AddPicturesSession } from "../add-pictures/add-pictures-session";
 import { AddPicturesFlow } from "../add-pictures/add-pictures-flow";
 import { isWholeZip } from "../../glissando-file/zip-reader";
@@ -11,6 +10,7 @@ import { ImportFlow } from "../import/import-flow";
 import type { ImportSession } from "../import/import-session";
 import type { AppServices } from "./services";
 import { DemoSlideshowFlow } from "../start/demo-slideshow-flow";
+import { inBackground } from "../errors/background";
 
 /** The app's long-running flows, wired to the services and worded by the translator. */
 export function createAppFlows(

@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { inBackground } from "../../../errors/background";
   import { onMount } from "svelte";
   import type { ExportOutcome } from "../../../glissando-file/export-job";
   import type { ExportMenuState } from "../../../glissando-file/export-menu";
@@ -13,6 +12,7 @@
   import VideoExportSheet from "../VideoExportSheet.svelte";
   import GlissandoFileSheet from "./GlissandoFileSheet.svelte";
   import ShareChooser, { type ShareChooserLink } from "./ShareChooser.svelte";
+  import { inBackground } from "../../../errors/background";
 
   /** Everything the Share button opens; picks the sheet on screen, any close calls `onClose`. */
   let {

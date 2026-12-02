@@ -1,4 +1,3 @@
-import { inBackground } from "../errors/background";
 import {
   exportSlideshow,
   glissandoFileName,
@@ -9,6 +8,7 @@ import type { LibraryStore } from "../../library/library-store";
 import type { StoredSlideshow } from "../../library/stored-slideshow";
 import type { Toaster } from "../toast/toaster";
 import { isStorageShortage } from "./storage-shortage";
+import { inBackground } from "../errors/background";
 
 /** The export running in the background: which slideshow and how far it got. */
 export interface ExportProgress {

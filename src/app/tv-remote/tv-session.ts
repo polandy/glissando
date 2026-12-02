@@ -1,7 +1,7 @@
-import { inBackground } from "../errors/background";
 import { ServerLibraryUnavailableError } from "../../server-library/server-library-client";
 import { TvRefusedError, type TvClient } from "../../server-library/tv-client";
 import { isCompleteTvCode, normaliseTvCode } from "./tv-code";
+import { inBackground } from "../errors/background";
 
 /** Where the remote page opens (tv_remote/REMOTE_PAGE.md). */
 const REMOTE_PATH = "/r/";
@@ -187,6 +187,10 @@ export class TvSession {
   }
 
   /** "Try again": repeats the request the server did not answer. */
+  log(error: unknown): void {
+    this.#ports.log(error);
+  }
+
   retry(): Promise<void> {
     switch (this.#state.unanswered) {
       case "claim":

@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { inBackground } from "../errors/background";
   import type { Snippet } from "svelte";
   import type { ImmichAvailabilityState } from "../../immich/immich-availability";
   import type { ServerLibraryState } from "../../server-library/server-library-availability";
@@ -15,6 +14,7 @@
   import type { DemoSlideshowFlow } from "../start/demo-slideshow-flow";
   import SettingsSheet from "../settings/SettingsSheet.svelte";
   import StartRoute from "./StartRoute.svelte";
+  import { inBackground } from "../errors/background";
 
   /** The start screen, its settings sheet and the picture-frame set-up, by `route.screen`. */
   let {

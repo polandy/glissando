@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { inBackground } from "../../errors/background";
   import Separated from "../../components/Separated.svelte";
   import { tick, type Snippet } from "svelte";
   import { MAX_TITLE_LENGTH } from "../../../library/slideshow-edits";
   import Icon from "../../components/Icon.svelte";
   import { getTranslator } from "../../i18n/context";
+  import { inBackground } from "../../errors/background";
 
   /** The title, renamed in place: Enter or blur saves, Esc cancels; `actions` show when idle. */
   let {

@@ -1,4 +1,3 @@
-import { inBackground } from "../errors/background";
 import {
   estimatedBytes,
   exportFileName,
@@ -19,6 +18,7 @@ import {
   outcomeState,
   probeBrowser,
 } from "./sheet-states";
+import { inBackground } from "../errors/background";
 
 /** The preset "Andere Größe wählen" offers after the storage ran out: the smallest. */
 const SMALLEST_PRESET: PresetId = "720p";

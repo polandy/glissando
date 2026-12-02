@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { inBackground } from "../errors/background";
   import { onDestroy, onMount, type Snippet } from "svelte";
   import type { FocusPass, FocusPassState } from "../../library/focus-pass";
   import type { LibraryStore } from "../../library/library-store";
@@ -23,6 +22,7 @@
     type DemoSlideshowFlow,
     type DemoSlideshowState,
   } from "../start/demo-slideshow-flow";
+  import { inBackground } from "../errors/background";
 
   let {
     store,

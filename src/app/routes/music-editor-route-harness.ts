@@ -1,4 +1,3 @@
-import { inBackground } from "../errors/background";
 import type { MusicAnalysisPass, MusicAnalysisPassState } from "../../library/music-analysis-pass";
 import { analysisPassFindingNone } from "../../library/testing/music-analysis-pass-finding-none";
 import type { StoredSlideshow } from "../../library/stored-slideshow";
@@ -12,6 +11,7 @@ import { Toaster } from "../toast/toaster";
 import MusicEditorRoute from "./MusicEditorRoute.svelte";
 import { songIntakeStoringIn } from "../music-editor/testing/song-intake-device";
 import { shownDetailsStore } from "../music-editor/music-editor-harness";
+import { inBackground } from "../errors/background";
 
 const SHOW: StoredSlideshow = {
   id: "show",

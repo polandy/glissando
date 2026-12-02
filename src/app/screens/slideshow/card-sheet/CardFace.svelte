@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { inBackground } from "../../../errors/background";
   import { onMount } from "svelte";
   import { BACKDROP_BLUR_RADIUS_SHARE } from "../../../../player/backdrop-blur";
   import { canvasCardMeasure } from "../../../../player/card-measure";
@@ -10,6 +9,7 @@
   import { loadFonts, type FontSpec, type Fonts } from "../../../../player/fonts";
   import type { Card } from "../../../../player/slideshow";
   import { styleAttr, withDrift } from "./card-preview-model";
+  import { inBackground } from "../../../errors/background";
 
   /** One card at `elapsedMs` (TITLE_SLIDES.md), drawn as `card-style.ts`; `fonts` is injected. */
   let {

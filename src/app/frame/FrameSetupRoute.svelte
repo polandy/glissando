@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { inBackground } from "../errors/background";
   import { onDestroy, onMount } from "svelte";
   import type { ImmichAvailability } from "../../immich/immich-availability";
   import type { ImmichClient } from "../../immich/immich-client";
@@ -10,6 +9,7 @@
   import type { FramePreferences, FramePreferencesState } from "./frame-preferences";
   import FrameSetupScreen from "./FrameSetupScreen.svelte";
   import type { FrameOrder } from "../../frame/frame-deck";
+  import { inBackground } from "../errors/background";
 
   let {
     immich,

@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { inBackground } from "../errors/background";
   import Icon from "../components/Icon.svelte";
   import { getTranslator } from "../i18n/context";
   import QrCodeFigure from "./QrCodeFigure.svelte";
   import type { SharedLink, ShareLinkSession } from "./share-link-session";
+  import { inBackground } from "../errors/background";
 
   /** The share sheet with its link: copy it, hand it on, watch it, scan it. */
   let {

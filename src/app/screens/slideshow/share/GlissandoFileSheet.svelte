@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { inBackground } from "../../../errors/background";
   import Notice from "../../../components/Notice.svelte";
   import Separated from "../../../components/Separated.svelte";
   import { getTranslator } from "../../../i18n/context";
@@ -9,6 +8,7 @@
   import type { ShareSubject } from "../../../share-link/share-subject";
   import ExportDialog from "../export-sheet/ExportDialog.svelte";
   import SavedNote from "../export-sheet/SavedNote.svelte";
+  import { inBackground } from "../../../errors/background";
 
   /** "Glissando file" (GLISSANDO_FILE.md); closing the sheet leaves the export running. */
   let {

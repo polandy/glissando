@@ -1,10 +1,10 @@
-import { inBackground } from "../errors/background";
 import type { LibraryStore } from "../../library/library-store";
 import { SlideshowNotFoundError } from "../../library/library-store";
 import { copyOfSlideshow } from "../../library/slideshow-copy";
 import { renameSlideshow } from "../../library/slideshow-edits";
 import type { StoredSlideshow } from "../../library/stored-slideshow";
 import type { Toaster } from "../toast/toaster";
+import { inBackground } from "../errors/background";
 
 export interface LibraryCardActionsPorts {
   readonly store: Pick<

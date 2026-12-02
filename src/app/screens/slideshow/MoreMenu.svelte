@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { inBackground } from "../../errors/background";
   import { tick } from "svelte";
   import Icon from "../../components/Icon.svelte";
   import { getTranslator } from "../../i18n/context";
   import type { SlideshowStorage, StorageAction } from "../view-models";
+  import { inBackground } from "../../errors/background";
 
   /** The header's ⋯ button and its menu: focus, storage and delete. */
   let {

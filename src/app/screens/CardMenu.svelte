@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { inBackground } from "../errors/background";
   import { tick } from "svelte";
   import Icon from "../components/Icon.svelte";
   import { getTranslator } from "../i18n/context";
+  import { inBackground } from "../errors/background";
 
   /** The card's ⋯ button and its menu: a popover on wide screens, a bottom sheet on narrow ones. */
   let {

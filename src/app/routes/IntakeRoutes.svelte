@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { inBackground } from "../errors/background";
   import type { ImmichAvailabilityState } from "../../immich/immich-availability";
   import type { ImmichPhoto } from "../../immich/immich-client";
   import type { StoredSlideshow } from "../../library/stored-slideshow";
@@ -12,6 +11,7 @@
   import type { ImportSession } from "../import/import-session";
   import type { Route } from "../navigation/route";
   import type { AppServices } from "../wiring/services";
+  import { inBackground } from "../errors/background";
 
   /** The add screen and Immich browser; feeds the intake of the screen that opened it. */
   let {

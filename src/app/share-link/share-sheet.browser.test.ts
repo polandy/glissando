@@ -44,6 +44,7 @@ async function mountControl({
     shareSheet: withShareSheet ? () => Promise.resolve() : null,
     openTab: () => {},
     onTurnedOff: () => toasts.push("Link ausgeschaltet"),
+    log: () => {},
     onError: (error) => {
       throw error;
     },

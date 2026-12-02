@@ -54,8 +54,7 @@
   let online = $state(preview.network.isOnline());
   let onDevice = $state.raw<ReadonlySet<SampleTrackId>>(new Set());
 
-  function onPreviewFailed(error: unknown): void {
-    console.error(error);
+  function onPreviewFailed(): void {
     toaster.show({ text: t("sampleMusicPicker.previewError"), tone: "error" });
   }
 

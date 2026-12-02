@@ -27,7 +27,7 @@
 
   const translator = getTranslator();
   const { t } = translator;
-  const background = new BackgroundAction(console.error);
+  const background = new BackgroundAction((error) => session.log(error));
 
   // svelte-ignore state_referenced_locally
   let view = $state.raw<ShareLinkState>(session.state);

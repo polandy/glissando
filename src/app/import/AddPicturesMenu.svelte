@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { inBackground } from "../errors/background";
   import { tick } from "svelte";
   import Icon from "../components/Icon.svelte";
   import { getTranslator } from "../i18n/context";
+  import { inBackground } from "../errors/background";
 
   /** Opened by the strip head's button; "From Immich" only where Immich can be opened. */
   let {

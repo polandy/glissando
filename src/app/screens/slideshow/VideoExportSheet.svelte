@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { inBackground } from "../../errors/background";
   import { onMount } from "svelte";
   import { MILLISECONDS_PER_SECOND } from "../../../player";
   import { presetById } from "../../../video-export";
@@ -14,6 +13,7 @@
   import ExportRunning from "./video-export/ExportRunning.svelte";
   import ExportDialog from "./export-sheet/ExportDialog.svelte";
   import ExportFailure from "./export-sheet/ExportFailure.svelte";
+  import { inBackground } from "../../errors/background";
 
   /** "Save as video" (video_export/SHEET.md); closing it cancels and discards a private file. */
   let {

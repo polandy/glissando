@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { inBackground } from "../errors/background";
   import { onMount, tick } from "svelte";
   import { getTranslator } from "../i18n/context";
   import { TV_CODE_LENGTH } from "./tv-code";
+  import { inBackground } from "../errors/background";
 
   /** The TV's code as four boxes (tv_remote/IN_THE_APP.md); input replaces the code from there. */
   let {

@@ -1,5 +1,5 @@
-import { inBackground } from "../../errors/background";
 import { PictureMissingFromImmichError } from "../../../server-library/server-slideshow-store";
+import { inBackground } from "../../errors/background";
 
 /** Reads a picture's rendition as the player shows it; `signal` cancels it. */
 export type PrepareRendition = (id: string, signal: AbortSignal) => Promise<Blob>;

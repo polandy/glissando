@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { inBackground } from "../errors/background";
   import { onMount, tick } from "svelte";
   import TvRow from "./TvRow.svelte";
   import TvSheet from "./TvSheet.svelte";
   import type { TvSessionState, TvSession } from "./tv-session";
+  import { inBackground } from "../errors/background";
 
   /** "Show on TV" (tv_remote/IN_THE_APP.md): row and sheet, or sheet alone; creator ends it. */
   let { session, withRow = true }: { session: TvSession; withRow?: boolean } = $props();

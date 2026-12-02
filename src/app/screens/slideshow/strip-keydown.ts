@@ -1,4 +1,3 @@
-import { inBackground } from "../../errors/background";
 import { tick } from "svelte";
 import { stripKeyAction } from "./strip-keys";
 import {
@@ -8,6 +7,7 @@ import {
   soleSelection,
   type StripSelection,
 } from "./strip-selection";
+import { inBackground } from "../../errors/background";
 
 /** What `StripKeydown` needs from `PictureStrip.svelte`, read fresh on every key. */
 export interface StripKeydownPorts {

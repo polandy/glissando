@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { inBackground } from "../errors/background";
   import type { ImmichAvailabilityState } from "../../immich/immich-availability";
   import type { AddedPlacement } from "../../library/added-placement";
   import Dialog from "../components/Dialog.svelte";
@@ -21,6 +20,7 @@
   import { afterAdding } from "./after-adding";
   import AfterAddingBox from "./AfterAddingBox.svelte";
   import PlacementPreview from "./PlacementPreview.svelte";
+  import { inBackground } from "../errors/background";
 
   /** Adding pictures to a slideshow: the import's pictures step without its steps and music. */
   let {

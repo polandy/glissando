@@ -45,6 +45,7 @@ async function mountShare({
     shareSheet: null,
     openTab: () => {},
     onTurnedOff: () => {},
+    log: () => {},
     onError: (error) => {
       throw error;
     },

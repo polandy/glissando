@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { inBackground } from "../errors/background";
   import { onDestroy } from "svelte";
   import type { MusicAnalysisPass } from "../../library/music-analysis-pass";
   import type { LibraryStore } from "../../library/library-store";
@@ -22,6 +21,7 @@
   import type { MusicEditorDetailsStore } from "../music-editor/music-editor-details";
   import type { SamplePreview } from "../sample-music/sample-preview";
   import type { Toaster } from "../toast/toaster";
+  import { inBackground } from "../errors/background";
 
   /** The music editor over the slideshow screen's editor: its edits are stored the same way. */
   let {

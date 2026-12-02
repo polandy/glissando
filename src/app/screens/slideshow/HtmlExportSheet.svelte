@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { inBackground } from "../../errors/background";
   import { onMount } from "svelte";
   import { MILLISECONDS_PER_SECOND } from "../../../player";
   import { pageSizeById } from "../../../html-export/plan";
@@ -13,6 +12,7 @@
   import PageChoose from "./html-export/PageChoose.svelte";
   import PageDone from "./html-export/PageDone.svelte";
   import PageRunning from "./html-export/PageRunning.svelte";
+  import { inBackground } from "../../errors/background";
 
   /** "Save as web page" (html_export/SHEET.md); closing it cancels a running export. */
   let {
