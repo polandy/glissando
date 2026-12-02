@@ -24,3 +24,20 @@ the stored slideshow for the run) and `browser-video-export-device.ts` (the brow
   system. E2E-142 exports a clip with an opening title card and checks the MP4 is at least as long
   as the clip plus the card's slide (Chromium only: the clip is H.264).
   All test pictures are generated or public domain.
+
+## The sheet's call order
+
+`src/video-export/index.ts` is the public API the app uses. The sheet calls it in this order:
+
+1. `probeVideoExport({ withAudio })` when it opens: unsupported (with a reason), or the available
+   presets, the default one and the audio codec ("opus" warrants the Apple note).
+2. `estimatedBytes(presetById(id), durationMs, withAudio)` beside each preset; with a private
+   target, compared with `navigator.storage.estimate()` for the space note.
+3. On "Create video" (in the click's gesture): `canPickSaveFile()` ? `pickSaveTarget(name)`
+   (null: dismissed, back to choose) : `privateExportTarget(storage, name)`, with
+   `exportFileName(title, presetId)`.
+4. `runVideoExport({...})` resolves with "done" (and the `File`), "cancelled", "storage-full"
+   (`frameReached`; the file is discarded) or "failed".
+5. A private target lives in its own folder under a Web Lock held until `target.discard()` removes
+   it when the sheet closes. `sweepPrivateExports(storage)` runs once at app start and removes only
+   the runs no tab holds a lock for, so another tab's export survives.

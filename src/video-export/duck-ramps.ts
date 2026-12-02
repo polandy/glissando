@@ -6,11 +6,7 @@ import {
 } from "../player";
 import type { GainPoint } from "./music-ramps";
 
-/**
- * `duckFactorAt` over show time `fromMs` to `toMs` as the linear pieces it is made of: its bends
- * lie only at the spans' ramp boundaries, so ramps between them reproduce it exactly. Chained
- * after the music's own gain, the product is what the player plays.
- */
+/** Bends lie only at ramp boundaries, so ramps reproduce `duckFactorAt` exactly. */
 export function duckGainRamps(
   spans: readonly VideoSoundSpan[],
   fromMs: number,

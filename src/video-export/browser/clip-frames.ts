@@ -15,11 +15,7 @@ interface Decoder {
   readonly firstSeconds: number;
 }
 
-/**
- * A clip's frames by time, decoded with WebCodecs through mediabunny straight from the file's
- * `Blob`: only the frame asked for is decoded, never the whole clip, and its canvas comes from a
- * small pool (ADR-0035). The file is opened at the first request.
- */
+/** Only the frame asked for is decoded, its canvas from a small pool; opened lazily (ADR-0035). */
 export class ClipFrames implements VideoFrameSource {
   readonly #src: string;
   readonly #openVideo: OpenVideo;

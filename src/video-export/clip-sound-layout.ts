@@ -14,11 +14,7 @@ export interface ClipSoundChunkPlacement {
   readonly framesToCopy: number;
 }
 
-/**
- * Where `chunk` lands in a buffer of `lengthFrames` whose frame 0 is file time 0. A chunk
- * timestamped before 0 (a clip's first chunk can start early) has its early frames cut, and one
- * running past the buffer's end its late frames, rather than placed off-buffer.
- */
+/** Frame 0 is file time 0; frames before 0 or past the buffer's end are cut, not placed. */
 export function placeChunkFrames(
   chunk: ClipSoundChunkTiming,
   sampleRate: number,

@@ -49,10 +49,7 @@ export function canPickSaveFile(): boolean {
   return saveFilePicker() !== null;
 }
 
-/**
- * Asks where to save; call it in the click's user gesture. Null when the user dismissed the
- * picker. A cancelled or failed export leaves the file as it was before.
- */
+/** Call in the click's gesture; null when dismissed; a failed export leaves the file as it was. */
 export async function pickSaveTarget(
   suggestedName: string,
   fileType: SaveFileType = MP4_FILE_TYPE,
@@ -83,8 +80,7 @@ export async function pickSaveTarget(
     fileName: handle.name,
     open: () => handle.createWritable(),
     file: () => handle.getFile(),
-    // An aborted writer has already left the file as it was: File System Access writes into a
-    // swap file that only `close()` commits. A browser cannot delete the file the picker created.
+    // File System Access commits its swap file only on `close()`; a browser cannot delete the file.
     discard: () => Promise.resolve(),
   };
 }
@@ -100,10 +96,7 @@ function lockName(runId: string): string {
   return `${PRIVATE_EXPORT_LOCK_PREFIX}${runId}`;
 }
 
-/**
- * Holds the exclusive lock of one run until `release()`; resolves once it is granted. Other tabs
- * see a held lock as "this run is in use".
- */
+/** Resolves once granted; other tabs see a held lock as "this run is in use". */
 async function holdRunLock(locks: LockManager, runId: string): Promise<{ release: () => void }> {
   let release: () => void = () => undefined;
   const released = new Promise<void>((resolve) => {
@@ -120,11 +113,7 @@ async function holdRunLock(locks: LockManager, runId: string): Promise<{ release
   return { release };
 }
 
-/**
- * A file in the origin private file system under `video-export/<run>/`. The run's lock is held
- * until `discard()`, and taken before the folder exists, so a sweep never finds a folder in use
- * without its lock.
- */
+/** The lock is taken before the folder exists, so a sweep never finds a folder in use unlocked. */
 export async function privateExportTarget(
   storage: PrivateExportStorage,
   fileName: string,
@@ -159,11 +148,7 @@ function isNotFound(error: unknown): boolean {
   return isDomException(error, DOM_EXCEPTION.notFound);
 }
 
-/**
- * Removes the runs of `video-export/` no tab holds a lock for: what a crash left behind. A run
- * in use by this or another tab is left alone. Without Web Locks nothing can be told apart, so
- * nothing is removed.
- */
+/** Removes runs no tab holds a lock for; without Web Locks nothing is removed. */
 export async function sweepPrivateExports(
   storage: Pick<PrivateExportStorage, "root" | "locks">,
 ): Promise<void> {

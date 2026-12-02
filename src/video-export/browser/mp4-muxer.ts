@@ -18,10 +18,7 @@ export interface Mp4Muxer {
   readonly addAudio: AudioChunkOutput | null;
 }
 
-/**
- * A progressive MP4 with its `moov` up front, streamed to `writable` (ADR-0015). mediabunny is
- * loaded here, on the first export, never with the player.
- */
+/** `moov` up front, streamed (ADR-0015); mediabunny loads on first export, not with the player. */
 export async function createMp4Muxer({
   writable,
   audioCodec,
@@ -70,11 +67,7 @@ export async function createMp4Muxer({
   };
 }
 
-/**
- * Passes mediabunny's writes through to `writable`, except that a cancelled output aborts it
- * rather than closing it: mediabunny closes its target on cancel, and a `close()` would commit a
- * half-written file over the one the user picked.
- */
+/** Aborts on cancel: mediabunny closes its target, and `close()` would commit a half file. */
 function cancellableWritable(writable: WritableStream): {
   readonly writable: WritableStream;
   /** Runs mediabunny's own cancel, which closes its target, then aborts `writable`. */

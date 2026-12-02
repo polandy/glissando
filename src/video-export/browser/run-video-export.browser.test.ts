@@ -15,10 +15,7 @@ import { PRIVATE_EXPORT_FOLDER } from "./file-targets";
 
 /** Two 1.5 s slides: 90 frames at 30 per second. */
 const EXPECTED_FRAMES = 90;
-/**
- * A ceiling, not a wait: a real software encode of 90 frames on a shared CI runner takes up to
- * about 20 s, past vitest's default of 15 s.
- */
+/** A ceiling, not a wait: a software encode on a shared CI runner takes up to about 20 s. */
 const REAL_EXPORT_CEILING_MS = 60_000;
 
 /** Runs the export of `GENERATED_SLIDESHOW` at 720p into a fresh target. */

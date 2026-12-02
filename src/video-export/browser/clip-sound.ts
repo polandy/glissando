@@ -10,11 +10,7 @@ interface ClipAudioReader {
   readonly sink: AudioBufferSink | null;
 }
 
-/**
- * The sound of the video slides' clips, decoded a window at a time from the file's `Blob` as the
- * mix is rendered, so no clip's whole sound is held (ADR-0035). Each distinct clip file is opened
- * once.
- */
+/** Decoded a window at a time as the mix renders, so no clip's whole sound is held (ADR-0035). */
 export class ClipSound implements ClipSoundMix {
   readonly #slides: readonly ClipAudioSlide[];
   readonly #openVideo: OpenVideo;
