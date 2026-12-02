@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 
-/** Storage granted, fullscreen refused in every engine; `path` may carry a `#frame=` link. */
+/** Grants storage (else a dialog), refuses fullscreen (Esc); `path` may carry a `#frame=` link. */
 export async function openApp(page: Page, path = "/"): Promise<void> {
   await page.addInitScript(() => {
     StorageManager.prototype.persisted = () => Promise.resolve(true);

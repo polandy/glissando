@@ -9,7 +9,7 @@ export interface FramePoint {
 /** Side of the square of pixels around a point whose colour is read. */
 const SAMPLE_SIZE = 4;
 
-/** Keeps the last drawn frame: headless WebKit shows a paused frame late with antialias off. */
+/** Keeps the last frame: headless WebKit (not Safari) shows a paused one late, antialias off. */
 export async function keepDrawnFrames(page: Page): Promise<void> {
   await page.addInitScript(() => {
     const getContext = HTMLCanvasElement.prototype.getContext;

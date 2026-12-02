@@ -9,7 +9,7 @@ interface HoldingWindow {
   releasePictureStore?: () => void;
 }
 
-/** Keeps a read-write transaction on the picture store open, so the app's picture I/O waits. */
+/** An open read-write transaction on the picture store: later ones queue. Returns the release. */
 export async function holdPictureStore(page: Page): Promise<() => Promise<void>> {
   await page.evaluate(
     ({ database, store }) =>

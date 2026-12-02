@@ -8,7 +8,7 @@ import { createTvHandler, isStreamAnswer } from "../../server/tv/tv-routes";
 import type { FakeGlissandoServer } from "./fake-glissando-server";
 import { TV_STREAM_PUSH_PATH, TV_STREAM_QUERY } from "./tv-stream-plugin";
 
-/** The real hub and routes; streams are held open by `tv-stream-plugin.ts`, same origin. */
+/** The real hub and routes; fulfill() closes streams, so `tv-stream-plugin.ts` holds them open. */
 
 /** Requests under these paths go to the TV handler, in the same context as `fakeGlissandoServer`. */
 const TV_API_ROUTE = /\/api\/(tv\/.*|library\/tv\/.*|share\/[^/]+\/tv)$/;

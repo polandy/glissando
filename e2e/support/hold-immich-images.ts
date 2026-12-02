@@ -11,7 +11,7 @@ export interface ImmichImageHold {
   release: () => void;
 }
 
-/** Holds Immich `image` requests from `arm()` to `release()`; register after the fake server. */
+/** Holds `image` requests from `arm()` to `release()`; register after the fake (newest wins). */
 export async function holdImmichImages(page: Page, image: ImmichImage): Promise<ImmichImageHold> {
   let armed = false;
   let announceFirst: () => void = () => undefined;

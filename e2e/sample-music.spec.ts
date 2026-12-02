@@ -43,7 +43,7 @@ test("E2E-075 the sample-music block offers 9 tracks behind Show all, and a fail
 }) => {
   const toggle = page.getByRole("button", { name: "Show all 9" });
   const soundtrack = page.getByRole("region", { name: "Music", exact: true });
-  // Six cards sit in ".more", whose box is the one the accordion truly collapses.
+  // The first three cards stay rendered; the six in ".more" are collapsed by the accordion's box.
   const sampleBlock = page.getByRole("region", { name: "Glissando music" });
   const topCards = sampleBlock.getByRole("list").first().getByRole("listitem");
   const more = page.getByTestId("sample-more");
@@ -104,7 +104,7 @@ test.describe("on a phone, in the music editor's Add song sheet", () => {
     const addSongSheet = page.getByRole("dialog", { name: "Add a song" });
     await expect(addSongSheet).toBeVisible();
 
-    // The download fails fast, so the song joining the list is the one stable signal.
+    // Unforced tap; "Remove" flips back fast, so the song joining the list is the stable signal.
     await addSongSheet.getByRole("button", { name: `Add ${FIRST_TRACK_TITLE}` }).tap();
     await addSongSheet.getByRole("button", { name: "Done" }).click();
     await expect(

@@ -12,7 +12,7 @@ export async function chooseShareRow(page: Page, name: RegExp): Promise<void> {
   await chooser.getByRole("button", { name }).click();
 }
 
-/** Without a save picker or share sheet, every engine offers "Herunterladen" when done. */
+/** Forces a download in every engine (no save picker/share sheet): done offers "Herunterladen". */
 export async function deliverByDownload(page: Page): Promise<void> {
   await page.addInitScript(() => {
     Reflect.deleteProperty(Window.prototype, "showSaveFilePicker");
