@@ -10,6 +10,7 @@ export function stampingComposedDuration(store: LibraryStore): LibraryStore {
     withComposedDuration(stored, await storedSongsAnalysis(store, songIds(stored)));
 
   const updateSlideshowWith: LibraryStore["updateSlideshowWith"] = async (id, edit) => {
+    // Read before the transaction: beats arriving meanwhile restamp through `putMusicBeats`.
     const analysis = await storedSongsAnalysis(store, songIds(await store.getSlideshow(id)));
     return store.updateSlideshowWith(id, (current) =>
       withComposedDuration(edit(current), analysis),
@@ -40,7 +41,7 @@ export function stampingComposedDuration(store: LibraryStore): LibraryStore {
   };
   return new Proxy(store, {
     get(target, property) {
-      if (property in overrides) return overrides[property as keyof LibraryStore];
+      if (Object.hasOwn(overrides, property)) return overrides[property as keyof LibraryStore];
       const member: unknown = Reflect.get(target, property, target);
       return typeof member === "function" ? member.bind(target) : member;
     },
