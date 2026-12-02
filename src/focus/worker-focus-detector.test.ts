@@ -186,18 +186,21 @@ describe("WorkerFocusDetector", () => {
     await expect(second).rejects.toThrow(FocusDetectorGoneError);
   });
 
-  it("rejects later detections at once after a crash, without asking the dead worker", async () => {
+  it("serves a detection after a crash with a fresh worker, never asking the dead one", async () => {
     const { detector, workers } = detectorWithFakeWorker();
     const before = detector.detect(new Blob(["a"]));
     workers[0]?.crash();
     await expect(before).rejects.toThrow(FocusDetectorGoneError);
 
-    await expect(detector.detect(new Blob(["b"]))).rejects.toThrow(FocusDetectorGoneError);
-    expect(workers).toHaveLength(1);
+    const after = detector.detect(new Blob(["b"]));
+    workers[1]?.answer(0, FACE);
+
+    await expect(after).resolves.toEqual(FACE);
+    expect(workers[0]?.terminated).toBe(true);
     expect(workers[0]?.requests).toHaveLength(1);
   });
 
-  it("rejects every pending detection, and later ones at once, when a reply cannot be read", async () => {
+  it("rejects every pending detection and starts a fresh worker when a reply cannot be read", async () => {
     const { detector, workers } = detectorWithFakeWorker();
     const first = detector.detect(new Blob(["a"]));
     const second = detector.detect(new Blob(["b"]));
@@ -206,7 +209,9 @@ describe("WorkerFocusDetector", () => {
 
     await expect(first).rejects.toThrow(FocusDetectorGoneError);
     await expect(second).rejects.toThrow(FocusDetectorGoneError);
-    await expect(detector.detect(new Blob(["c"]))).rejects.toThrow(FocusDetectorGoneError);
+    const third = detector.detect(new Blob(["c"]));
+    workers[1]?.answer(0, FACE);
+    await expect(third).resolves.toEqual(FACE);
     expect(workers[0]?.requests).toHaveLength(2);
   });
 

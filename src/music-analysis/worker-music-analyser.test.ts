@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { FakeScheduler } from "../ui-kit/testing/fake-scheduler";
 import {
   MusicAnalyserGoneError,
   MusicUndecodableError,
@@ -9,6 +10,7 @@ import type { DecodedMusic } from "./decode-music-full-rate";
 import {
   MusicAnalysisError,
   WorkerMusicAnalyser,
+  MUSIC_ANALYSIS_WORKER_IDLE_END_MS,
   type AnalysisWorker,
 } from "./worker-music-analyser";
 
@@ -29,7 +31,12 @@ class FakeAnalysisWorker implements AnalysisWorker {
   onmessage: ((event: MessageEvent<AnalysisReply>) => void) | null = null;
   onerror: ((event: ErrorEvent) => void) | null = null;
   onmessageerror: ((event: MessageEvent) => void) | null = null;
-  terminate(): void {}
+  terminated = false;
+
+  terminate(): void {
+    this.terminated = true;
+  }
+
   #waiting: (() => void)[] = [];
 
   postMessage(request: AnalysisRequest, transfer: Transferable[]): void {
@@ -83,17 +90,33 @@ async function decodeFake(music: Blob): Promise<DecodedMusic> {
 function analyserWithFakeWorker(): {
   analyser: WorkerMusicAnalyser;
   workers: FakeAnalysisWorker[];
+  scheduler: FakeScheduler;
   firstWorker: Promise<FakeAnalysisWorker>;
+  /** Resolves with the worker started `index`-th (from 0), once it is. */
+  workerAt(index: number): Promise<FakeAnalysisWorker>;
 } {
   const workers: FakeAnalysisWorker[] = [];
-  const first = Promise.withResolvers<FakeAnalysisWorker>();
-  const analyser = new WorkerMusicAnalyser(decodeFake, () => {
-    const worker = new FakeAnalysisWorker();
-    workers.push(worker);
-    first.resolve(worker);
-    return worker;
-  });
-  return { analyser, workers, firstWorker: first.promise };
+  const started: PromiseWithResolvers<FakeAnalysisWorker>[] = [];
+  const startedAt = (index: number) =>
+    (started[index] ??= Promise.withResolvers<FakeAnalysisWorker>());
+  const scheduler = new FakeScheduler();
+  const analyser = new WorkerMusicAnalyser(
+    decodeFake,
+    () => {
+      const worker = new FakeAnalysisWorker();
+      workers.push(worker);
+      startedAt(workers.length - 1).resolve(worker);
+      return worker;
+    },
+    scheduler,
+  );
+  return {
+    analyser,
+    workers,
+    scheduler,
+    firstWorker: startedAt(0).promise,
+    workerAt: (index) => startedAt(index).promise,
+  };
 }
 
 describe("WorkerMusicAnalyser", () => {
@@ -166,8 +189,8 @@ describe("WorkerMusicAnalyser", () => {
     await expect(broken).rejects.toThrow("no samples");
   });
 
-  it("rejects every pending analysis when the worker crashes, and later ones at once", async () => {
-    const { analyser, firstWorker } = analyserWithFakeWorker();
+  it("rejects every pending analysis when the worker crashes, and serves the next with a fresh one", async () => {
+    const { analyser, firstWorker, workerAt } = analyserWithFakeWorker();
     const first = analyser.analyse(new Blob(["1"]));
     const worker = await firstWorker;
     await worker.received(1);
@@ -175,11 +198,15 @@ describe("WorkerMusicAnalyser", () => {
     worker.crash();
 
     await expect(first).rejects.toThrow(MusicAnalyserGoneError);
-    await expect(analyser.analyse(new Blob(["2"]))).rejects.toThrow(MusicAnalyserGoneError);
-    expect(worker.requests).toHaveLength(1);
+    expect(worker.terminated).toBe(true);
+    const second = analyser.analyse(new Blob(["2"]));
+    const fresh = await workerAt(1);
+    await fresh.received(1);
+    fresh.answer(0, DRUMS);
+    await expect(second).resolves.toEqual(DRUMS);
   });
 
-  it("is gone for good once a reply of the worker cannot be read", async () => {
+  it("rejects pending analyses when a reply of the worker cannot be read", async () => {
     const { analyser, firstWorker } = analyserWithFakeWorker();
     const first = analyser.analyse(new Blob(["1"]));
     const worker = await firstWorker;
@@ -188,7 +215,19 @@ describe("WorkerMusicAnalyser", () => {
     worker.unreadableReply();
 
     await expect(first).rejects.toThrow(MusicAnalyserGoneError);
-    await expect(analyser.analyse(new Blob(["2"]))).rejects.toThrow(MusicAnalyserGoneError);
-    expect(worker.requests).toHaveLength(1);
+    expect(worker.terminated).toBe(true);
+  });
+
+  it("ends the worker once it has been idle", async () => {
+    const { analyser, scheduler, firstWorker } = analyserWithFakeWorker();
+    const analysis = analyser.analyse(new Blob(["1"]));
+    const worker = await firstWorker;
+    await worker.received(1);
+    worker.answer(0, DRUMS);
+    await analysis;
+
+    scheduler.advance(MUSIC_ANALYSIS_WORKER_IDLE_END_MS);
+
+    expect(worker.terminated).toBe(true);
   });
 });

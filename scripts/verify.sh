@@ -13,6 +13,7 @@ steps=(
   "unused-exports:scripts/unused-exports.sh"
   "pins:scripts/pins.sh"
   "e2e-ids:scripts/e2e-ids.sh"
+  "e2e-absences:scripts/e2e-absences.sh"
   "lint:npx eslint --concurrency auto ."
   "typecheck:npx svelte-check --fail-on-warnings"
   "typecheck-sw:npx tsc -p src/sw/tsconfig.json"

@@ -233,6 +233,7 @@ test("E2E-058 the picture frame card's undo toast brings the card back at once",
 }) => {
   await openAppWithServer(page);
 
+  await expect(setUpCard(page)).toBeVisible();
   await page.getByRole("button", { name: "Bilderrahmen-Karte ausblenden" }).click();
   await expect(setUpCard(page)).toHaveCount(0);
   await page.getByRole("button", { name: "Rückgängig" }).click();

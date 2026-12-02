@@ -17,10 +17,11 @@ player asks it for that one track (`listenFor`), which goes ahead of the queue u
 are stored. Music deleted meanwhile is skipped; a failed analysis is logged
 (`MusicAnalysisFailedError`), keeps no result and is tried again on the next pass; music the device
 cannot decode (`MusicUndecodableError`) is marked `undecodable` until it is analysed after all; a
-crashed worker (`MusicAnalyserGoneError`) ends the pass and is reported once; later passes meeting
-it only log it. The analyser talks to its worker through `WorkerRequestClient`
+crashed worker (`MusicAnalyserGoneError`) ends the pass and is reported once; the crashed worker is
+terminated and the next pass starts a fresh one. The analyser talks to its worker through `WorkerRequestClient`
 (`src/worker-requests/`), the same id-tagged request client the focus detector uses: started on
-the first request, and once crashed or sent an unreadable reply, gone for good. Its state: `running`; `listening`, the tracks still to come; `found`, every
+the first request and ended after 30 s without one; a crash or an unreadable reply ends the worker
+and rejects what was pending, and the next request starts a fresh one. Its state: `running`; `listening`, the tracks still to come; `found`, every
 analysis stored since the app opened; and `undecodable`.
 
 A second `MusicAnalysisPass` over the server store (`serverAnalysisPass`) does the same for server

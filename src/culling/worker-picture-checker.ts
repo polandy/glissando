@@ -5,67 +5,47 @@ import {
   type PictureChecker,
   type PictureMeasure,
 } from "./picture-checker";
+import type { Scheduler } from "../ui-kit/scheduler";
+import {
+  WorkerRequestClient,
+  type ReplyReading,
+  type RequestWorker,
+} from "../worker-requests/worker-request-client";
 
 /** The part of a `Worker` running `check-worker.ts` that the checker talks to. */
-export interface CheckWorker {
-  postMessage(request: CheckRequest): void;
-  onmessage: ((event: MessageEvent<CheckReply>) => void) | null;
-  onerror: ((event: ErrorEvent) => void) | null;
-  onmessageerror: ((event: MessageEvent) => void) | null;
-}
+export type CheckWorker = RequestWorker<CheckRequest, CheckReply>;
 
-interface PendingCheck {
-  resolve(measure: PictureMeasure): void;
-  reject(error: Error): void;
-}
+/** How long the worker may sit without a request before it ends and frees its memory. */
+export const CHECK_WORKER_IDLE_END_MS = 30_000;
 
 /** Starts the worker that measures thumbnails off the main thread (ADR-0024). */
 export function startCheckWorker(): Worker {
   return new Worker(new URL("./check-worker.ts", import.meta.url), { type: "module" });
 }
 
-/** Lazy, one worker; after a crash or bad reply every measure rejects `PictureCheckerGoneError`. */
+/** Lazy, idle-ended; a crash or bad reply rejects the pending measures `PictureCheckerGoneError`. */
 export class WorkerPictureChecker implements PictureChecker {
-  readonly #startWorker: () => CheckWorker;
-  readonly #pending = new Map<number, PendingCheck>();
-  #worker: CheckWorker | undefined;
-  #gone: PictureCheckerGoneError | undefined;
-  #nextId = 0;
+  readonly #client: WorkerRequestClient<CheckRequest, CheckReply, PictureMeasure>;
 
-  constructor(startWorker: () => CheckWorker) {
-    this.#startWorker = startWorker;
+  constructor(startWorker: () => CheckWorker, scheduler: Scheduler) {
+    this.#client = new WorkerRequestClient({
+      startWorker,
+      readReply: readCheckReply,
+      goneError: (message) => new PictureCheckerGoneError(message),
+      crashMessage: "The check worker crashed; no picture can be checked",
+      unreadableReplyMessage:
+        "A reply of the check worker could not be read; no picture can be checked",
+      idleEnd: { afterMs: CHECK_WORKER_IDLE_END_MS, scheduler },
+    });
   }
 
   measure(thumbnail: Blob): Promise<PictureMeasure> {
-    if (this.#gone) return Promise.reject(this.#gone);
-    const id = this.#nextId++;
-    const { promise, resolve, reject } = Promise.withResolvers<PictureMeasure>();
-    this.#pending.set(id, { resolve, reject });
-    this.#workerStarted().postMessage({ id, thumbnail });
-    return promise;
+    return this.#client.request((id) => ({ id, thumbnail }));
   }
+}
 
-  #workerStarted(): CheckWorker {
-    if (this.#worker) return this.#worker;
-    const worker = this.#startWorker();
-    worker.onmessage = (event) => this.#settle(event.data);
-    worker.onerror = () => this.#goneWith("The check worker crashed; no picture can be checked");
-    worker.onmessageerror = () =>
-      this.#goneWith("A reply of the check worker could not be read; no picture can be checked");
-    this.#worker = worker;
-    return worker;
-  }
-
-  #settle(reply: CheckReply): void {
-    const pending = this.#pending.get(reply.id);
-    this.#pending.delete(reply.id);
-    if (reply.kind === "measured") pending?.resolve(reply.measure);
-    else pending?.reject(new PictureCheckError(reply.message));
-  }
-
-  #goneWith(message: string): void {
-    this.#gone ??= new PictureCheckerGoneError(message);
-    for (const pending of this.#pending.values()) pending.reject(this.#gone);
-    this.#pending.clear();
-  }
+function readCheckReply(reply: CheckReply): ReplyReading<PictureMeasure> {
+  return reply.kind === "measured"
+    ? { kind: "settled", id: reply.id, result: reply.measure }
+    : { kind: "failed", id: reply.id, error: new PictureCheckError(reply.message) };
 }

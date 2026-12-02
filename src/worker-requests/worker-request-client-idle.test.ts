@@ -107,4 +107,21 @@ describe("WorkerRequestClient, ending an idle worker", () => {
 
     expect(workers[0]?.terminated).toBe(false);
   });
+
+  it("does not end the fresh worker that replaced a crashed one when the old idle time runs out", async () => {
+    const { client, scheduler, workers } = clientEndingIdleWorkers();
+    const first = ask(client, "a");
+    workers[0]?.answer(0, "A");
+    await first;
+    const crashing = ask(client, "b");
+    workers[0]?.crash();
+    await crashing.catch(() => undefined);
+    const fresh = ask(client, "c");
+
+    scheduler.advance(IDLE_MS);
+
+    expect(workers[1]?.terminated).toBe(false);
+    workers[1]?.answer(0, "C");
+    await expect(fresh).resolves.toBe("C");
+  });
 });

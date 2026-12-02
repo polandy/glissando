@@ -35,7 +35,11 @@ interface Pending<Result> {
   reject(error: Error): void;
 }
 
-/** Lazy worker, replies by id; once gone all requests reject alike; `idleEnd` ends an idle one. */
+/**
+ * Lazy worker, replies by id. A crash or unreadable reply ends the worker and rejects what was
+ * pending; the next request starts a fresh one. A worker that says it cannot work at all leaves
+ * the client gone for good. `idleEnd` ends an idle worker.
+ */
 export class WorkerRequestClient<Request, Reply, Result> {
   readonly #options: WorkerRequestClientOptions<Request, Reply, Result>;
   readonly #pending = new Map<number, Pending<Result>>();
@@ -48,7 +52,7 @@ export class WorkerRequestClient<Request, Reply, Result> {
     this.#options = options;
   }
 
-  /** Set once the worker can serve no request any more. */
+  /** Set once the worker said it can serve no request at all. */
   get gone(): Error | undefined {
     return this.#gone;
   }
@@ -67,16 +71,22 @@ export class WorkerRequestClient<Request, Reply, Result> {
   #workerStarted(): RequestWorker<Request, Reply> {
     if (this.#worker) return this.#worker;
     const worker = this.#options.startWorker();
-    worker.onmessage = (event) => this.#settle(this.#options.readReply(event.data));
-    worker.onerror = () => this.#goneWith(this.#options.crashMessage);
-    worker.onmessageerror = () => this.#goneWith(this.#options.unreadableReplyMessage);
+    // Events of a worker already ended must not touch its successor.
+    const current = (act: () => void) => () => {
+      if (this.#worker === worker) act();
+    };
+    worker.onmessage = (event) =>
+      current(() => this.#settle(this.#options.readReply(event.data)))();
+    worker.onerror = current(() => this.#endWorker(this.#options.crashMessage));
+    worker.onmessageerror = current(() => this.#endWorker(this.#options.unreadableReplyMessage));
     this.#worker = worker;
     return worker;
   }
 
   #settle(reading: ReplyReading<Result>): void {
     if (reading.kind === "gone") {
-      this.#goneWith(reading.message);
+      this.#gone ??= this.#options.goneError(reading.message);
+      this.#endWorker(reading.message);
       return;
     }
     const pending = this.#pending.get(reading.id);
@@ -92,14 +102,21 @@ export class WorkerRequestClient<Request, Reply, Result> {
     if (idleEnd === undefined) return;
     this.#cancelIdleEnd = idleEnd.scheduler.after(idleEnd.afterMs, () => {
       this.#cancelIdleEnd = undefined;
-      this.#worker?.terminate();
-      this.#worker = undefined;
+      this.#terminateWorker();
     });
   }
 
-  #goneWith(message: string): void {
-    this.#gone ??= this.#options.goneError(message);
-    for (const pending of this.#pending.values()) pending.reject(this.#gone);
+  #terminateWorker(): void {
+    this.#cancelIdleEnd?.();
+    this.#cancelIdleEnd = undefined;
+    this.#worker?.terminate();
+    this.#worker = undefined;
+  }
+
+  #endWorker(message: string): void {
+    this.#terminateWorker();
+    const error = this.#gone ?? this.#options.goneError(message);
+    for (const pending of this.#pending.values()) pending.reject(error);
     this.#pending.clear();
   }
 }

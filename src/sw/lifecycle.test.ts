@@ -14,6 +14,7 @@ function store(names: string[], record: unknown) {
       state.record = versions;
       return Promise.resolve();
     },
+    reportInvalidRecord: () => undefined,
     cacheNames: () => Promise.resolve([...state.names]),
     deleteCache: (name) => {
       state.names = state.names.filter((kept) => kept !== name);
@@ -53,12 +54,28 @@ describe("forgetOldVersions", () => {
   it.each([
     { what: "not a list", record: { versions: ["v1"] } },
     { what: "a list holding something else", record: ["v1", 2] },
-  ])("fails on a stored record that is $what and deletes nothing", async ({ record }) => {
-    const names = [cacheNameFor(SCOPE, "v1"), cacheNameFor(SCOPE, "v2")];
-    const { state, ports } = store(names, record);
-    await expect(forgetOldVersions(ports, SCOPE, "v2")).rejects.toThrow(/versions are invalid/);
-    expect(state.names).toEqual(names);
-    expect(state.record).toBe(record);
+  ])(
+    "treats a stored record that is $what as empty, rewrites it and says so once",
+    async ({ record }) => {
+      const names = [cacheNameFor(SCOPE, "v1"), cacheNameFor(SCOPE, "v2")];
+      const { state, ports } = store(names, record);
+      const invalid: unknown[] = [];
+      await forgetOldVersions(
+        { ...ports, reportInvalidRecord: (r) => invalid.push(r) },
+        SCOPE,
+        "v2",
+      );
+      expect(state.record).toEqual(["v2"]);
+      expect(state.names).toEqual([cacheNameFor(SCOPE, "v2")]);
+      expect(invalid).toEqual([record]);
+    },
+  );
+
+  it("reports nothing for a valid record", async () => {
+    const { ports } = store([cacheNameFor(SCOPE, "v1")], ["v1"]);
+    const invalid: unknown[] = [];
+    await forgetOldVersions({ ...ports, reportInvalidRecord: (r) => invalid.push(r) }, SCOPE, "v2");
+    expect(invalid).toEqual([]);
   });
 });
 
