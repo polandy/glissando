@@ -46,3 +46,13 @@ export function withComposedDuration(
   }
   return next;
 }
+
+/** `stored` showing the length `stamped` carries. */
+export function withDurationOf(stored: StoredSlideshow, stamped: StoredSlideshow): StoredSlideshow {
+  const next: { -readonly [K in keyof StoredSlideshow]: StoredSlideshow[K] } = { ...stored };
+  if (stamped.durationMs === undefined) delete next.durationMs;
+  else next.durationMs = stamped.durationMs;
+  if (stamped.durationApproximate === undefined) delete next.durationApproximate;
+  else next.durationApproximate = stamped.durationApproximate;
+  return next;
+}

@@ -158,6 +158,11 @@
   });
   const moodBpm = $derived(stored === null ? undefined : screenMoodBpm.of(stored));
   const moodBeats = $derived(stored === null ? NO_SONG_BEATS : screenMoodBpm.beatsOf(stored));
+  // Beats found restamp the stored length; the card and button read it.
+  $effect(() => {
+    void moodBeats;
+    untrack(() => screenSlideshow.refreshDuration());
+  });
 </script>
 
 {#if editingPictureId !== null && stored !== null && editor !== null}

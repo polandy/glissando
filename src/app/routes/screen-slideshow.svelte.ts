@@ -65,6 +65,19 @@ export class ScreenSlideshow {
     );
   }
 
+  /** Rereads the stamped length, which the store restamps when a song's beats are found. */
+  refreshDuration(): void {
+    const { store, slideshowId, left } = this.#ports;
+    store.getSlideshow(slideshowId).then(
+      (stored) => {
+        if (!left.aborted) this.editor?.adoptDurationStamp(stored);
+      },
+      (error: unknown) => {
+        if (!(error instanceof SlideshowNotFoundError)) this.#ports.onError(error);
+      },
+    );
+  }
+
   dispose(): void {
     this.editor?.dispose();
   }

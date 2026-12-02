@@ -157,6 +157,27 @@ describe("SlideshowEditor", () => {
     ]);
   });
 
+  it("adopts a restamped length without saving, and drops the approximate marker", async () => {
+    const { editor } = await setUp();
+    const shown: (number | undefined)[] = [];
+    editor.subscribe((slideshow) => shown.push(slideshow.durationMs));
+    editor.adoptDurationStamp({
+      ...editor.slideshow,
+      durationMs: 98000,
+      durationApproximate: true,
+    });
+    editor.adoptDurationStamp({
+      ...editor.slideshow,
+      durationApproximate: undefined as never,
+      durationMs: 111000,
+    });
+
+    expect(editor.slideshow.durationMs).toBe(111000);
+    expect(editor.slideshow.durationApproximate).toBeUndefined();
+    editor.adoptDurationStamp(editor.slideshow);
+    expect(shown).toEqual([98000, 111000]);
+  });
+
   it("reports saving from the first edit until every edit made so far is stored", async () => {
     const { editor } = await setUp();
     const saving: boolean[] = [];

@@ -49,6 +49,10 @@ stay longer where the music is quiet and change quicker where it is loud; when t
 next picture cuts in on the beat. The slideshow stays as long as before, and pictures with a chosen
 picture length keep it.
 
+The length beside Play and on the slideshow's card is the length the slideshow really plays, with the
+picture changes fitted to the beat. Until the music's beat is found it reads "ca." (for example
+"ca. 1:38") and then settles on the final length by itself.
+
 Tap Look on the slideshow's screen to give it a look — Warm, Cool, Vivid, Film, Black & white or
 Faded — if you want one. It colours every picture and video, in the video and web page you share
 too; the title and closing slides and the captions stay as they are.

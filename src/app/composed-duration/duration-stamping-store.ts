@@ -43,6 +43,7 @@ export function stampingComposedDuration(store: LibraryStore): LibraryStore {
       await restampUsing(musicId);
     },
   };
+  // The store binds its methods to itself: only these overrides stamp, so a new duration-relevant write must be listed here.
   return new Proxy(store, {
     get(target, property) {
       if (Object.hasOwn(overrides, property)) return overrides[property as keyof LibraryStore];
