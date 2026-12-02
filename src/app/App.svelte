@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { initialOf } from "./components/initial-of";
   import { onMount } from "svelte";
   import { statusBarView, type PwaState } from "../pwa/status-bar-view";
   import type { ImmichAvailabilityState } from "../immich/immich-availability";
@@ -40,38 +41,38 @@
     $props();
 
   // The services are wired once, by the composition root.
-  // svelte-ignore state_referenced_locally
   const { store, navigator, toaster, reportError, settings, newId, now, random, pwa, immich } =
-    services;
+    initialOf(() => services);
   const translator = getTranslator();
   const { t } = translator;
-  // svelte-ignore state_referenced_locally
-  const { importFlow, addFlow, exportJob, openFlow, immichBrowsers, demoSlideshowFlow } =
-    createAppFlows(services, translator);
+  const { importFlow, addFlow, exportJob, openFlow, immichBrowsers, demoSlideshowFlow } = initialOf(
+    () => createAppFlows(services, translator),
+  );
 
-  // svelte-ignore state_referenced_locally
-  const serverCopies = new ServerCopyFlows({
-    serverLibrary: services.serverLibrary,
-    deviceStore: store,
-    toaster,
-    open: (slideshowId) => navigator.open({ screen: "slideshow", slideshowId }),
-    addFiles: (copy, files) => addFlow.open(copy, "device", files),
-    reportError,
-    log: services.log,
-    translator,
-  });
-  // svelte-ignore state_referenced_locally
-  const serverRoute = serverRouteStore(services.serverLibrary.store);
+  const serverCopies = initialOf(
+    () =>
+      new ServerCopyFlows({
+        serverLibrary: services.serverLibrary,
+        deviceStore: store,
+        toaster,
+        open: (slideshowId) => navigator.open({ screen: "slideshow", slideshowId }),
+        addFiles: (copy, files) => addFlow.open(copy, "device", files),
+        reportError,
+        log: services.log,
+        translator,
+      }),
+  );
+  const serverRoute = initialOf(() => serverRouteStore(services.serverLibrary.store));
   const openedSlideshow = openedSlideshowOf({
     device: store,
     server: serverRoute,
     reportError,
     leave: () => navigator.back(),
   });
-  // svelte-ignore state_referenced_locally
-  let serverState = $state.raw<ServerLibraryState>(services.serverLibrary.availability.state);
-  // svelte-ignore state_referenced_locally
-  let frameCardShown = $state(services.frameCardPreference.shown);
+  let serverState = $state.raw<ServerLibraryState>(
+    initialOf(() => services.serverLibrary.availability.state),
+  );
+  let frameCardShown = $state(initialOf(() => services.frameCardPreference.shown));
 
   let route = $state.raw<Route>(navigator.route);
   let exportProgress = $state.raw<ExportProgress | null>(null);
@@ -97,8 +98,7 @@
   let pwaState = $state.raw<PwaState>(pwa.state);
   let pwaSheet = $state.raw<PwaSheetContent | null>(null);
   // The logo animates on the first launch only, not on every return to the start screen.
-  // svelte-ignore state_referenced_locally
-  let logoPlays = $state(playStartAnimation);
+  let logoPlays = $state(initialOf(() => playStartAnimation));
 
   onMount(() =>
     subscribeAppState(
@@ -134,10 +134,8 @@
   const noticeFor = (origin: OpenOrigin) =>
     openState.notice?.origin === origin ? openState.notice : null;
 
-  // svelte-ignore state_referenced_locally
-  const actions = createAppActions(services, t, (sheet) => (pwaSheet = sheet));
-  // svelte-ignore state_referenced_locally
-  const serverMemory = services.serverLibrary.memory;
+  const actions = initialOf(() => createAppActions(services, t, (sheet) => (pwaSheet = sheet)));
+  const serverMemory = initialOf(() => services.serverLibrary.memory);
   let rememberedHome = $state<SlideshowHome>(serverMemory.newSlideshowHome());
 
   function homeChosen(home: SlideshowHome): void {

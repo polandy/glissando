@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { initialOf } from "../components/initial-of";
   import Separated from "../components/Separated.svelte";
   import { onDestroy } from "svelte";
   import {
@@ -55,23 +56,24 @@
   const moodSeconds = moodSettings(NEW_SLIDESHOW_MOOD, undefined).secondsPerPicture;
 
   // The session and the loader are fixed for the step's lifetime.
-  // svelte-ignore state_referenced_locally
-  let choices = $state.raw(session.choices.current());
-  // svelte-ignore state_referenced_locally
-  let pictureIds = $state.raw(session.pictures.state.pictures.map((picture) => picture.id));
-  // svelte-ignore state_referenced_locally
-  let ownMs = $state.raw(ownDurationsMs(session.pictures.state.pictures));
-  // svelte-ignore state_referenced_locally
-  const automaticTitle = distinctTitleForCaptureRange(
-    session.pictures.state.pictures.map((picture) => picture.capturedAt),
-    language,
-    existingSlideshows,
+  let choices = $state.raw(initialOf(() => session.choices.current()));
+  let pictureIds = $state.raw(
+    initialOf(() => session.pictures.state.pictures.map((picture) => picture.id)),
+  );
+  let ownMs = $state.raw(initialOf(() => ownDurationsMs(session.pictures.state.pictures)));
+  const automaticTitle = initialOf(() =>
+    distinctTitleForCaptureRange(
+      session.pictures.state.pictures.map((picture) => picture.capturedAt),
+      language,
+      existingSlideshows,
+    ),
   );
   let urls = $state<ReadonlyMap<string, string>>(new Map());
   let pickMusic: HTMLInputElement;
 
-  // svelte-ignore state_referenced_locally
-  const thumbnails = new ObjectUrls({ ...browserObjectUrls, load: loadThumbnail, onError });
+  const thumbnails = initialOf(
+    () => new ObjectUrls({ ...browserObjectUrls, load: loadThumbnail, onError }),
+  );
   onDestroy(() => thumbnails.dispose());
 
   $effect(() => session.choices.subscribe((next) => (choices = next)));
