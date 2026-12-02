@@ -93,11 +93,15 @@ describe("SlideshowScreen, the stacked layout at phone width", () => {
 });
 
 describe("SlideshowScreen, the side panel on a desktop", () => {
-  it("gives the Music, Mood and Look tiles equal heights", async () => {
+  it("lays the Music, Mood and Look tiles out as rows, the label left of the value", async () => {
     await page.viewport(DESKTOP.width, DESKTOP.height);
     mountScreen(details(["a", "b", "c"], { mood: "lively", songCount: 1, musicTitle: "Song" }));
 
-    const heights = [".tile.music", ".tile.mood", ".tile.look"].map((s) => box(s).height);
-    expect(new Set(heights).size).toBe(1);
+    const tiles = [".tile.music", ".tile.mood", ".tile.look"];
+    expect(new Set(tiles.map((s) => box(s).width)).size).toBe(1);
+    expect(box(".tile.mood").top).toBeGreaterThanOrEqual(box(".tile.music").bottom);
+    for (const tile of tiles) {
+      expect(box(`${tile} .label`).right).toBeLessThanOrEqual(box(`${tile} .value`).left);
+    }
   });
 });

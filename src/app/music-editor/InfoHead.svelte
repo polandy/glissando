@@ -37,6 +37,7 @@
 <style>
   .head {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 4px;
   }
@@ -49,7 +50,7 @@
     color: var(--gl-muted);
     font-size: var(--gl-size-small);
     font-weight: var(--gl-weight-semibold);
-    white-space: nowrap;
+    min-width: 0;
   }
   .state.own {
     border-color: transparent;
