@@ -23,7 +23,7 @@ function balanceActionLines(row: HTMLElement): void {
   row.style.setProperty(ACTION_COLUMNS_PROPERTY, String(twoLineColumns(row.childElementCount)));
 }
 
-/** Waits a frame after a resize, since rebalancing inside the observer reports a resize loop. */
+/** Balances now and on width change, a frame late to avoid a resize loop; new keys re-create it. */
 export function actionLines(actionKeys: readonly string[]): Attachment<HTMLElement> {
   // Only the template's passing of the keys matters: it makes Svelte re-create the attachment.
   void actionKeys;

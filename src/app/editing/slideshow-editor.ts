@@ -18,7 +18,7 @@ import type { SlideshowEditorPorts } from "./slideshow-editor-ports";
 import { createSubEditors } from "./slideshow-sub-editors";
 import type { VideoSettingsEditor } from "./video-settings-editor";
 
-/** Any other edit ends the removal batch, so its undo never restores to shifted positions. */
+/** The slideshow screen's edits, each stored at once; any other edit ends the removal batch. */
 export class SlideshowEditor extends MusicAndCardEdits {
   readonly #listeners = new Set<(slideshow: StoredSlideshow) => void>();
   #slideshow: StoredSlideshow;

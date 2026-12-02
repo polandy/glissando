@@ -78,7 +78,7 @@ export class AddPicturesSession {
     return this.slideshow.id;
   }
 
-  /** Rejects `SlideshowNotFoundError` if deleted meanwhile; a claim failing to end is reported. */
+  /** Stores in one edit, resolves the ids; rejects `SlideshowNotFoundError`; claim end reported. */
   async commit(): Promise<readonly string[]> {
     // A link still reading colours is waited for; one that failed is reported already.
     await this.intake.linked();

@@ -1,4 +1,4 @@
-/** Window touchmove is passive by default, so a lifted touch needs this to stop page scrolling. */
+/** Stops page scroll under a lifted touch (window touchmove is passive); returns its removal. */
 export function holdTouchScroll(lifted: () => boolean): () => void {
   const preventWhileLifted = (event: TouchEvent): void => {
     if (lifted()) {

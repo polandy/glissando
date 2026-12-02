@@ -18,7 +18,7 @@ export class FinePeaks {
     this.#sliceSeconds = this.#sourceSeconds / FINE_PEAK_COUNT;
   }
 
-  /** Loops per overlapping slice, not per sample, so long clips stay cheap; outside ones drop. */
+  /** Folds a buffer from `startSeconds` per slice, not per sample; off-clip samples are dropped. */
   add(startSeconds: number, sampleRate: number, channels: readonly Float32Array[]): void {
     const sampleCount = channels[0]?.length ?? 0;
     if (sampleCount === 0 || this.#sliceSeconds <= 0) return;

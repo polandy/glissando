@@ -47,7 +47,7 @@ export interface PictureListUndos {
   readonly reset: ResetUndo;
 }
 
-/** Any other edit ends the removal batch, so its undo never restores to shifted positions. */
+/** Pictures, order, captions, title; another edit ends the removal batch, so undo can't shift. */
 export class PictureListEditor {
   readonly #ports: PictureListPorts;
   readonly #undos: PictureListUndos;

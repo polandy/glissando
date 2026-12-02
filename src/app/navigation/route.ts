@@ -67,7 +67,7 @@ export function isSelectingScreen(route: Route): boolean {
   return SELECTING_SCREENS.has(route.screen);
 }
 
-/** A selection lives in memory only, the player's music needs a gesture, a closed overlay stays. */
+/** Whether history may restore it: selections are memory-only, music needs a gesture. */
 export function isRestorable(route: Route, from: Route | null): boolean {
   switch (route.screen) {
     case "player":

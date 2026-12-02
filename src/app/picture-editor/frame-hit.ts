@@ -11,7 +11,7 @@ export interface PictureDistance {
   readonly y: number;
 }
 
-/** The inactive frame a tap lies inside alone, else the one border in `tolerance`; null if both. */
+/** Inactive frame a tap lies inside alone, else the sole border in `tolerance`; null if unclear. */
 export function tappedFrame(
   point: PicturePoint,
   rects: Readonly<Record<FrameKey, Rect>>,
