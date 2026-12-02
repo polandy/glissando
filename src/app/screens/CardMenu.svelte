@@ -107,20 +107,30 @@
     right: 8px;
   }
   .more {
+    position: relative;
+    isolation: isolate;
     display: grid;
     place-items: center;
     width: 44px;
     height: 44px;
     padding: 0;
     border: 0;
-    border-radius: 50%;
-    background: var(--gl-cover-button-bg);
+    background: none;
     color: var(--gl-cover-button-ink);
     cursor: pointer;
+  }
+  /* The round look is a layer, so a tap in the square's corners still hits the button. */
+  .more::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: 50%;
+    background: var(--gl-cover-button-bg);
     backdrop-filter: blur(4px);
   }
-  .more:hover,
-  .more[aria-expanded="true"] {
+  .more:hover::before,
+  .more[aria-expanded="true"]::before {
     background: var(--gl-cover-button-bg-active);
   }
   /* Catches the click outside the menu that closes it. */
