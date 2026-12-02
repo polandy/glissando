@@ -7,6 +7,8 @@ import { pictureTakenOn } from "./support/media";
 import { chooseShareRow, openShare } from "./support/share";
 import { createServerSlideshow } from "./support/server-slideshow";
 
+const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+
 test.use(GERMAN_BROWSER);
 
 test("E2E-043 a server slideshow shared from its info panel plays from its link in another page, and the link shows as gone once turned off, and sharing again makes a new link", async ({
@@ -65,4 +67,36 @@ test("E2E-043 a server slideshow shared from its info panel plays from its link 
   await expect(link).not.toHaveText(url);
   await recipient.reload();
   await expect(recipient.locator("html")).toHaveAttribute("data-state", "gone");
+});
+
+test("E2E-159 a link made with an end date plays until then, and the recipient sees the expired card after it", async ({
+  page,
+}) => {
+  let jpeg: Uint8Array | null = null;
+  const server = await fakeGlissandoServer(page, () => {
+    if (jpeg === null) throw new Error("a photo was asked for before the case made one");
+    return jpeg;
+  });
+  await openApp(page);
+  jpeg = (await pictureTakenOn(page, "photo.jpg", "2019-07-02", "#4db6ac")).buffer;
+  await createServerSlideshow(page);
+
+  await chooseShareRow(page, /^Link teilen/);
+  const sheet = page.getByRole("dialog", { name: "Per Link teilen" });
+  await sheet.getByRole("radio", { name: /^7 Tage lang/ }).click();
+  await sheet.getByRole("button", { name: "Link erstellen" }).click();
+  const link = sheet.getByRole("status", { name: "Link" });
+  await expect(link).toHaveText(/\/s\/[\w-]{22}$/);
+  const url = (await link.textContent()) ?? "";
+
+  const recipient = await page.context().newPage();
+  server.attachPage(recipient);
+  await recipient.goto(url);
+  await expect(recipient.locator("html")).toHaveAttribute("data-state", "start");
+
+  server.advanceShareTime(SEVEN_DAYS_MS);
+  await recipient.reload();
+  await expect(recipient.locator("html")).toHaveAttribute("data-state", "expired");
+  await expect(recipient.getByText("Dieser Link ist abgelaufen")).toBeVisible();
+  await expect(recipient.getByRole("button", { name: "Abspielen" })).toHaveCount(0);
 });

@@ -1,8 +1,8 @@
 import type { Page, Route } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { shareDocumentOf } from "../../server/share-document";
 import type { StoredFocus } from "../../src/library/picture-focus";
 import type { ServerDocument } from "../../src/server-library/server-document";
+import { FAKE_SHARE_CREATED_AT, answerShare, answerShareApi } from "./fake-glissando-share";
 import { attachTvApi } from "./fake-tv-api";
 
 /** A recorded answer of a real Immich (`src/immich/fixtures`). */
@@ -29,12 +29,16 @@ export const LIBRARY_PAGE: ImmichSearch = {
 };
 
 /** A server slideshow as the fake library service keeps it. */
-interface LibraryRecord {
+export interface LibraryRecord {
   readonly id: string;
   revision: number;
   document: ServerDocument;
   /** Its link (share_link/HTTP_API.md, Private); null while it is not shared. */
-  share: { readonly token: string; readonly createdAt: string } | null;
+  share: {
+    readonly token: string;
+    readonly createdAt: string;
+    readonly expiresAt: string | null;
+  } | null;
   /** Each picture's focus the library service holds (ADR-0041), by Immich asset id. */
   readonly focus: Map<string, StoredFocus>;
 }
@@ -51,12 +55,16 @@ export interface FakeGlissandoServer {
   readonly goneFromImmich: Set<string>;
   /** Links made so far; each one's token ends in its count, so sharing again makes a new link. */
   linksMade: number;
+  /** The instant the links expire by; `advanceShareTime` moves it. */
+  shareNowMs: number;
   /** What `GET /api/library` answers; a case changes it to play another server version. */
   discovery: Record<string, unknown>;
   /** Call on each page the case opens, before it navigates: context routes miss early requests. */
   attachPage(page: Page): void;
   /** Moves the TV hub's clock on, so a TV session idles out without the case waiting for it. */
   advanceTvTime(ms: number): void;
+  /** Moves the clock the share links expire by on, so a link ends without the case waiting. */
+  advanceShareTime(ms: number): void;
   /** Closes a TV page so the TV hub sees the TV go, as the real server does when it leaves. */
   closeTvPage(page: Page): Promise<void>;
 }
@@ -68,12 +76,7 @@ const SLIDESHOW_PATH = /^\/slideshows\/([^/]+)(\/share|\/focus(?:\/([^/]+))?)?$/
 /** The recipient's page and the public share API (share_link/HTTP_API.md, Public). */
 const SHARE_PAGE_ROUTE = /\/s\/[^/]+$/;
 const SHARE_API_ROUTE = /\/api\/share\/.*$/;
-const SHARE_API_PATH = /^\/api\/share\/([^/]+)(?:\/(\d+)\/pictures\/(\d+))?$/;
 /** Every link the fake makes, as a real token looks: 22 characters of base64url. */
-const FAKE_SHARE_TOKEN_PREFIX = "fakeShareToken";
-const FAKE_SHARE_TOKEN_COUNT_DIGITS = 8;
-/** When the fake made every link: a fixed instant, so nothing reads the clock. */
-const FAKE_SHARE_CREATED_AT = "2026-10-11T09:30:00.000Z";
 const HTTP_OK = 200;
 const HTTP_NO_CONTENT = 204;
 const HTTP_CREATED = 201;
@@ -92,6 +95,10 @@ export async function fakeGlissandoServer(
     previewsAsked: [],
     goneFromImmich: new Set(),
     linksMade: 0,
+    shareNowMs: Date.parse(FAKE_SHARE_CREATED_AT),
+    advanceShareTime: (ms) => {
+      server.shareNowMs += ms;
+    },
     discovery: { service: "glissando-library", apiVersion: 1, minClient: 1 },
     attachPage: () => {
       throw new Error("fakeGlissandoServer has not finished setting itself up yet");
@@ -204,32 +211,6 @@ function answerLibrary(route: Route, server: FakeGlissandoServer) {
   return route.fulfill({ status: HTTP_NOT_FOUND, json: { error: "notFound", detail: path } });
 }
 
-function answerShare(
-  route: Route,
-  server: FakeGlissandoServer,
-  record: LibraryRecord,
-  path: string,
-) {
-  const method = route.request().method();
-  if (method === "POST") {
-    const created = record.share === null;
-    if (created) {
-      server.linksMade += 1;
-      const count = String(server.linksMade).padStart(FAKE_SHARE_TOKEN_COUNT_DIGITS, "0");
-      record.share = { token: FAKE_SHARE_TOKEN_PREFIX + count, createdAt: FAKE_SHARE_CREATED_AT };
-    }
-    return route.fulfill({ status: created ? HTTP_CREATED : HTTP_OK, json: record.share });
-  }
-  if (method === "DELETE") {
-    if (record.share === null) {
-      return route.fulfill({ status: HTTP_NOT_FOUND, json: { error: "notShared", detail: path } });
-    }
-    record.share = null;
-    return route.fulfill({ status: HTTP_NO_CONTENT });
-  }
-  return route.fulfill({ status: HTTP_NOT_FOUND, json: { error: "notFound", detail: path } });
-}
-
 /** Every picture's focus the fake holds for the slideshow (ADR-0041, GET .../focus). */
 function answerFocusList(route: Route, record: LibraryRecord) {
   const focus: Record<string, StoredFocus> = {};
@@ -250,33 +231,4 @@ function answerFocusPut(route: Route, record: LibraryRecord, encodedAssetId: str
   }
   record.focus.set(assetId, stored);
   return route.fulfill({ status: HTTP_NO_CONTENT });
-}
-
-/** The document and the pictures; no songs, as no case shares a slideshow with music. */
-function answerShareApi(route: Route, server: FakeGlissandoServer, photo: () => Uint8Array) {
-  const path = new URL(route.request().url()).pathname;
-  const notFound = (error: string) =>
-    route.fulfill({ status: HTTP_NOT_FOUND, json: { error, detail: path } });
-  const match = path.match(SHARE_API_PATH);
-  if (match === null) return notFound("notFound");
-  const [, token, revision, position] = match;
-  const record = server.slideshows.find((slideshow) => slideshow.share?.token === token);
-  if (route.request().method() !== "GET" || record === undefined) return notFound("notShared");
-  const { slideshow } = record.document;
-  if (revision === undefined) {
-    return route.fulfill({
-      json: {
-        revision: record.revision,
-        slideshow: shareDocumentOf(slideshow),
-        beats: slideshow.songs.map(() => null),
-        loudness: slideshow.songs.map(() => null),
-      },
-    });
-  }
-  const picture = slideshow.pictures[Number(position)];
-  if (picture === undefined) return notFound("noSuchPicture");
-  if (server.goneFromImmich.has(picture.immichAssetId)) {
-    return route.fulfill({ status: HTTP_NOT_FOUND });
-  }
-  return route.fulfill({ contentType: "image/jpeg", body: photo() });
 }
