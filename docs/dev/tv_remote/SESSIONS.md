@@ -29,7 +29,16 @@ database never sees them, and a restart of the service ends them all.
   the oldest one whose TV is there: TV streams held open without a remote cannot lock the hub.
   While every session is a pairing in use, `create`/`createBound` make none (503 `tvFull`) until
   one ends.
-- **What the hub does**: `create`/`createBound(token)`, `claim(code)`,
+- **Per origin**: a session records its origin, the client address Caddy sends as
+  `X-Glissando-Origin` (the owner's proxy must be on a private network, else every client shares
+  the proxy's address). An origin holds at most `MAX_SESSIONS_PER_ORIGIN` (10); one more, or any
+  more while the hub is full, replaces only that origin's own best candidate (the rule above, among
+  its sessions) and never another origin's; with none to replace, 503 `tvFull`.
+- **Wrong codes**: an origin that claims `MAX_WRONG_CLAIMS` (5) codes no TV shows within
+  `CLAIM_LOCKOUT_MS` (15 min) of its first is refused every claim, right code or not, until that
+  window ends (429 `tooManyAttempts`).
+- **What the hub does**: `create(origin)`/`createBound(token, origin)`, `claim(code, origin)`,
+  `claimLocked(origin)`,
   `show(secret, slideshowId)`, `connectTv(tvKey, sink)` (replays a `snapshot` first),
   `connectRemote(secret, sink)` (replays a `snapshot` first; past the cap it closes the oldest),
   `command(secret, command)`,

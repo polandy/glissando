@@ -21,7 +21,23 @@ import {
 const UNREFERENCED_MUSIC_GRACE_MS = 60 * 60 * 1000;
 
 const CONTENT_TYPE = "content-type";
-const AUDIO_MEDIA_TYPE = /^audio\/[^\s;/]+$/;
+/** What a browser names a song file; anything else is refused rather than stored and served. */
+const AUDIO_MEDIA_TYPES: ReadonlySet<string> = new Set([
+  "audio/aac",
+  "audio/flac",
+  "audio/m4a",
+  "audio/mp3",
+  "audio/mp4",
+  "audio/mpeg",
+  "audio/ogg",
+  "audio/opus",
+  "audio/wav",
+  "audio/wave",
+  "audio/webm",
+  "audio/x-flac",
+  "audio/x-m4a",
+  "audio/x-wav",
+]);
 
 /** The routes under `/api/library/music`. */
 export function musicRoutes({ repository, now, newId }: LibraryHandlerDependencies) {
@@ -39,7 +55,7 @@ export function musicRoutes({ repository, now, newId }: LibraryHandlerDependenci
         return errorResponse(
           HTTP_STATUS.unsupportedMediaType,
           "notAudio",
-          `Content-Type ${JSON.stringify(contentType ?? null)} is no audio/* type`,
+          `Content-Type ${JSON.stringify(contentType ?? null)} is no supported audio type`,
         );
       }
       const { bytes } = request.body;
@@ -140,5 +156,5 @@ export function musicRoutes({ repository, now, newId }: LibraryHandlerDependenci
 
 function isAudio(contentType: string): boolean {
   const mediaType = contentType.split(";")[0]?.trim().toLowerCase() ?? "";
-  return AUDIO_MEDIA_TYPE.test(mediaType);
+  return AUDIO_MEDIA_TYPES.has(mediaType);
 }

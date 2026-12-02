@@ -23,17 +23,35 @@ describe("uploading music", () => {
     expect(read.body).toEqual(bytes);
   });
 
-  it.each([["text/plain"], ["image/jpeg"], [undefined]])(
-    "refuses content type %s with 415 notAudio",
-    (contentType) => {
-      const response = libraryHarness().send("POST", MUSIC, {
-        body: new Uint8Array([1]),
-        headers: contentType === undefined ? {} : { "content-type": contentType },
-      });
-      expect(response.status).toBe(415);
-      expect(response.json["error"]).toBe("notAudio");
-    },
-  );
+  it.each([
+    ["audio/mpeg"],
+    ["audio/mp4"],
+    ["audio/x-m4a"],
+    ["audio/ogg; codecs=opus"],
+    ["AUDIO/WAV"],
+  ])("accepts the audio type %s", (contentType) => {
+    const response = libraryHarness().send("POST", MUSIC, {
+      body: new Uint8Array([1]),
+      headers: { "content-type": contentType },
+    });
+    expect(response.status).toBe(201);
+  });
+
+  it.each([
+    ["text/plain"],
+    ["image/jpeg"],
+    ["audio/x-evil"],
+    ["audio/mpeg/../html"],
+    ["audio/"],
+    [undefined],
+  ])("refuses content type %s with 415 notAudio", (contentType) => {
+    const response = libraryHarness().send("POST", MUSIC, {
+      body: new Uint8Array([1]),
+      headers: contentType === undefined ? {} : { "content-type": contentType },
+    });
+    expect(response.status).toBe(415);
+    expect(response.json["error"]).toBe("notAudio");
+  });
 
   it("refuses a body over MAX_MUSIC_BYTES with 413", () => {
     const response = libraryHarness().handle({

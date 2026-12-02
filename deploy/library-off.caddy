@@ -1,3 +1,9 @@
+# Docker's healthcheck, kept out of every log; no service to ask.
+handle /healthz {
+	log_skip
+	respond 200
+}
+
 # No GLISSANDO_DATA_DIR: the app reads a 404 as "no slideshows on the server" (ADR-0018). A
 # TV path carries a key or secret, so it logs through the share logger, which redacts it.
 @libraryTv path /api/library/tv/*

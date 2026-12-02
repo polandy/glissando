@@ -47,6 +47,23 @@
 	}
 }
 
+# Every response: no content sniffing, no framing, and scripts, media and connections only from
+# this origin (blob: for the player's media and workers; wasm-unsafe-eval for the WebAssembly
+# kernels; the sample music's published host for connect-src, ADR-0042). No share page is
+# meant to be embedded.
+(security_headers) {
+	header {
+		X-Content-Type-Options nosniff
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://polandy.github.io; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+	}
+}
+
+# A TV request names its origin, the client address, for the service's per-origin limits
+# (library-on.caddy); header_up replaces any header a caller sent.
+(tv_origin) {
+	header_up X-Glissando-Origin {client_ip}
+}
+
 # A shared picture: the library service names its Immich asset (forward_auth to the check at
 # args[0]), and Caddy fetches the preview with the server's key (ADR-0025). Used for share links
 # and for a TV's session (library-on.caddy).
@@ -103,6 +120,11 @@
 
 {
 	admin off
+	# The owner's reverse proxy is on a private network: its X-Forwarded-For names the client,
+	# which library-on.caddy hands the service as the origin of a TV request.
+	servers {
+		trusted_proxies static private_ranges
+	}
 	persist_config off
 	auto_https off
 	log {
@@ -131,11 +153,7 @@
 		import credential_log_filters
 	}
 
-	# Docker's healthcheck, kept out of every log.
-	handle /healthz {
-		log_skip
-		respond 200
-	}
+	import security_headers
 
 	# A share or TV path whose raw URI holds an escape or a dot segment could, once Caddy unescaped
 	# and cleaned it, match another route than the public path the owner's sign-in let through: it

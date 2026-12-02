@@ -14,8 +14,8 @@ readonly KILLED_STATUS=137
 # A token no slideshow has: 22 base64url characters, like a real one.
 readonly UNKNOWN_TOKEN=AAAAAAAAAAAAAAAAAAAAAA
 # What the recipient may learn of a picture: its content headers, the cache rule and the
-# referrer rule; Date is the HTTP server's own.
-readonly PICTURE_HEADERS="cache-control content-length content-type date etag referrer-policy"
+# referrer rule; Date is the HTTP server's own, the other two are Caddy's security headers.
+readonly PICTURE_HEADERS="cache-control content-length content-security-policy content-type date etag referrer-policy x-content-type-options"
 # The fixture's own version, from the server document's (SERVER_DOCUMENT_FORMAT_VERSION), so it
 # never drifts from what the image actually reads.
 SERVER_DOCUMENT_FORMAT_VERSION=$(

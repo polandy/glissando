@@ -66,6 +66,7 @@ declare module "node:process" {
     readonly stderr: { write(text: string): void };
     exit(code: number): never;
     on(signal: "SIGTERM" | "SIGINT", handler: () => void): void;
+    on(event: "uncaughtException" | "unhandledRejection", handler: (reason: unknown) => void): void;
   };
   export default process;
 }

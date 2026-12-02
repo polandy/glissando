@@ -7,7 +7,15 @@
   library route `deploy/library-on.caddy`), else the route `deploy/library-off.caddy` answers 404.
   `GLISSANDO_DATA_DIR` without `IMMICH_URL` stops the start with a message naming both. It waits
   on both processes and exits when either exits, with that process's status; `docker stop`
-  (SIGTERM) ends both and exits 0.
+  (SIGTERM) ends both and exits 0. On SIGTERM or SIGINT the service ends every open event
+  stream, closes the database and exits 0; a stop not finished after 5 s (`FORCED_EXIT_AFTER_MS`)
+  exits 1. An `uncaughtException` or `unhandledRejection` is logged and exits 1.
+- `/healthz`: the service answers it (200, or 503 when `SELECT 1` fails) through
+  `library-on.caddy`; `library-off.caddy` answers 200. The Dockerfile's `HEALTHCHECK` asks it.
+- Every response from the Caddyfile's site carries `X-Content-Type-Options: nosniff` and a
+  Content-Security-Policy (`security_headers`; `frame-ancestors 'none'`, `wasm-unsafe-eval`, `blob:`
+  media and workers); `deploy/test-image.sh` checks both on `/`. Music uploads are accepted only
+  with an allowlisted audio `Content-Type` (`music-routes.ts`).
 - `deploy/test-image-library.sh`, run by `deploy/test-image.sh`, checks: the discovery answers
   with a data volume and 404 without; a slideshow created survives a container restart on the
   same volume; a `PUT` with a stale revision gets 412, one not `application/json` 415; a body over

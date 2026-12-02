@@ -23,6 +23,9 @@ export const LIBRARY_TV_PATH = `${LIBRARY_PATH}/tv`;
 /** Asked by Caddy's forward_auth on loopback only; Caddy routes no outside request here. */
 export const SHARE_PICTURE_CHECK_PATH = "/internal/share-picture";
 
+/** The caller's address as Caddy names it (deploy/library-on.caddy). */
+export const ORIGIN_HEADER = "x-glissando-origin";
+
 export const HTTP_STATUS = {
   ok: 200,
   created: 201,
@@ -34,6 +37,7 @@ export const HTTP_STATUS = {
   tooLarge: 413,
   unsupportedMediaType: 415,
   preconditionRequired: 428,
+  tooManyRequests: 429,
   internalError: 500,
   serviceUnavailable: 503,
 } as const;
@@ -116,6 +120,7 @@ export type ErrorCode =
   | "invalidState"
   | "invalidCommand"
   | "tvFull"
+  | "tooManyAttempts"
   | "internalError";
 
 export function errorResponse(
