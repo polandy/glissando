@@ -64,7 +64,7 @@
 
   onMount(() => {
     onOpened();
-    // A throwaway session only asks the browser which sound codec the video would get.
+    // A throwaway session asks which sound codec the video would get; the note is advisory, so a failed probe shows none.
     const probe = newVideoExport();
     const stopProbe = probe.subscribe((next) => {
       videoNoApple = next.kind === "choose" && next.audioCodec === "opus";

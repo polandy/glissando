@@ -33,7 +33,7 @@ async function mountShare({
   storage = SERVER as SlideshowStorage | null,
   shared = null as ShareLink | null,
   exportState = { kind: "idle", sizeBytes: THIRTY_MB } as ExportState,
-  audioCodec = "aac" as "aac" | "opus",
+  audioCodec = "aac" as "aac" | "opus" | null,
 } = {}) {
   const api = new FakeShareLinkApi("show", shared);
   const session = new ShareLinkSession("show", {
@@ -132,6 +132,15 @@ describe("The Share chooser", () => {
 
   it("has no warning on the Video row when the sound is AAC", async () => {
     const { option } = await mountShare({ audioCodec: "aac" });
+    await tick();
+    await new Promise<void>((resolve) => setTimeout(resolve));
+    flushSync();
+
+    expect(option("Video").textContent).not.toContain("Apple TV");
+  });
+
+  it("has no warning on the Video row for a slideshow without sound", async () => {
+    const { option } = await mountShare({ audioCodec: null });
     await tick();
     await new Promise<void>((resolve) => setTimeout(resolve));
     flushSync();
