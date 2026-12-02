@@ -128,6 +128,7 @@
 <style>
   .panel {
     display: grid;
+    min-width: 0;
     align-content: start;
     gap: 18px;
     min-height: 0;
@@ -138,6 +139,7 @@
   }
   .group {
     display: grid;
+    min-width: 0;
     gap: 18px;
   }
   .group > :global(section + section) {

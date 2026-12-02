@@ -90,17 +90,18 @@
   }
   .edges {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 10px;
   }
   .edge {
     display: grid;
+    min-width: 0;
     gap: 5px;
     font-size: var(--gl-size-meta);
   }
   .stepper {
     display: grid;
-    grid-template-columns: 34px 1fr 34px;
+    grid-template-columns: 34px minmax(0, 1fr) 34px;
     align-items: center;
     gap: 4px;
     padding: 3px;

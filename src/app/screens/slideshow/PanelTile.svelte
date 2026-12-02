@@ -121,6 +121,25 @@
     -webkit-line-clamp: 2;
     line-clamp: 2;
   }
+  @container (min-width: 1025px) {
+    .tile {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      column-gap: 10px;
+    }
+    .head {
+      display: contents;
+    }
+    .value {
+      text-align: right;
+    }
+    .value b {
+      justify-content: flex-end;
+    }
+    .value b .text {
+      overflow-wrap: normal;
+    }
+  }
   @container (max-width: 1024px) {
     .tile {
       gap: 2px;
