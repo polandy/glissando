@@ -75,7 +75,7 @@ export class MusicOutput<Element extends VolumeElement = HTMLMediaElement> {
     const context = this.#ensureContext();
     if (context !== null && context.state !== RUNNING) {
       // A refused resume leaves the context suspended; the next gesture tries again.
-      context.resume().catch(() => undefined);
+      context.resume().catch(this.#log);
     }
   }
 

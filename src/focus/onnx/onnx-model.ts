@@ -180,6 +180,9 @@ function fields(bytes: Uint8Array): Field[] {
       at = read.next;
     } else if (wire === WIRE_LENGTH_DELIMITED) {
       const length = readVarint(bytes, at);
+      if (length.next + length.value > bytes.length) {
+        throw new Error("The ONNX data ends inside a field");
+      }
       found.push({
         number,
         wire,
@@ -189,6 +192,7 @@ function fields(bytes: Uint8Array): Field[] {
       at = length.next + length.value;
     } else if (wire === WIRE_FIXED32 || wire === WIRE_FIXED64) {
       const size = wire === WIRE_FIXED32 ? 4 : 8;
+      if (at + size > bytes.length) throw new Error("The ONNX data ends inside a field");
       found.push({ number, wire, varint: 0, bytes: bytes.subarray(at, at + size) });
       at += size;
     } else {

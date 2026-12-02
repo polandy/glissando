@@ -88,7 +88,11 @@ export function openSqliteRepository(
         database.exec("COMMIT");
         return result;
       } catch (error) {
-        database.exec("ROLLBACK");
+        try {
+          database.exec("ROLLBACK");
+        } catch (rollbackError) {
+          log(`rollback failed: ${(rollbackError as Error).message}`);
+        }
         throw error;
       }
     },
