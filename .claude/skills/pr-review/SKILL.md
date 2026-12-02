@@ -1,13 +1,20 @@
 ---
 name: pr-review
 description: Quality review of a pull request — docs/ADR sync, conformance to CLAUDE.md and docs/dev/CODING_PRINCIPLES.md, implementation quality, test coverage against the diff, the UI delivery loop, CI status (fix failures) and branch freshness. Posts the verdict as a PR comment. Use when asked to review a PR by number or branch, and unasked right after opening your own PR.
-argument-hint: <PR number or branch>
+argument-hint: <PR number, branch or "local diff">
+context: fork
+agent: general-purpose
 ---
 
 # PR quality review
 
-Review the PR in `$ARGUMENTS` (a number or a branch; if omitted, the current branch's PR via
-`gh pr view`). Work through every section in order, fix what the instructions say to fix, hunt
+This skill runs in a forked agent that sees `CLAUDE.md` and the repository, never the author's
+conversation. It judges the pull request as it stands, not the session's intentions; the caller
+gets the verdict back as the result. Everything it needs comes from the arguments and the repo.
+
+Review the PR in `$ARGUMENTS` (a number or a branch; `local diff` reviews the uncommitted and
+unpushed changes of the working tree against `origin/main` and skips the PR-only steps: CI,
+freshness and posting; with no argument, the current branch's PR via `gh pr view`). Work through every section in order, fix what the instructions say to fix, hunt
 for real findings rather than rubber-stamping, and finish with a verdict.
 
 ## 0. Gather context
@@ -97,6 +104,7 @@ baselines — regenerate those once with both changes present).
 3. **Blockers** — what must change before merge that you could not fix (missing owner OK,
    design questions).
 4. **Merge readiness** — ready / not ready. **Never merge** — that waits for the owner's go-ahead.
+   Return the verdict as the final message so the caller sees it.
 
 ## 9. Post the verdict
 
