@@ -17,7 +17,7 @@ test("E2E-062 tapping the demo card on an empty library opens the demo slideshow
   });
   await openApp(page);
 
-  const demoCard = page.getByRole("button", { name: "Demo-Slideshow laden" });
+  const demoCard = page.getByRole("button", { name: "Demo-Diashow laden" });
   await expect(demoCard).toBeVisible();
 
   await demoCard.click();
@@ -29,5 +29,5 @@ test("E2E-062 tapping the demo card on an empty library opens the demo slideshow
 
   await expect(page.getByRole("heading", { name: "Deine Diashows" })).toBeVisible();
   await expect(page.getByRole("button", { name: new RegExp(DEMO_TITLE) })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Demo-Slideshow laden" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Demo-Diashow laden" })).toHaveCount(0);
 });
