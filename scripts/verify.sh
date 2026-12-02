@@ -19,6 +19,7 @@ add_step module-boundaries scripts/module-boundaries.sh
 add_step doc-sizes scripts/doc-sizes.sh
 add_step source-sizes scripts/source-sizes.sh
 add_step raw-error-text scripts/no-raw-error-text.sh
+add_step svelte-ignore-cap scripts/svelte-ignore-cap.sh
 add_step unused-exports scripts/unused-exports.sh
 add_step pins scripts/pins.sh
 add_step e2e-ids scripts/e2e-ids.sh

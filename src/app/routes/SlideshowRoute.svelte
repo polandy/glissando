@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { initialOf } from "../components/initial-of";
   import { onDestroy, onMount, untrack } from "svelte";
   import { MediaQuery } from "svelte/reactivity";
   import { NO_SONG_BEATS } from "../../compose/playlist";
@@ -87,39 +88,41 @@
   );
   const left = new AbortController();
   // The pass, the store and the export ports are fixed for the screen's lifetime.
-  // svelte-ignore state_referenced_locally
-  const screenFocus = new ScreenFocus(focusPass, store, onError, left.signal);
+  const screenFocus = initialOf(() => new ScreenFocus(focusPass, store, onError, left.signal));
   const focus = $derived(screenFocus.current);
   // The ports are fixed for the screen's lifetime.
-  // svelte-ignore state_referenced_locally
-  const screenSlideshow = new ScreenSlideshow({
-    store,
-    slideshowId,
-    translator,
-    thumbnails,
-    focus: screenFocus,
-    editorPorts: { toaster, newId, now, random, onError, onGone },
-    addedPictureIds,
-    onBack,
-    onError,
-    left: left.signal,
-  });
+  const screenSlideshow = initialOf(
+    () =>
+      new ScreenSlideshow({
+        store,
+        slideshowId,
+        translator,
+        thumbnails,
+        focus: screenFocus,
+        editorPorts: { toaster, newId, now, random, onError, onGone },
+        addedPictureIds,
+        onBack,
+        onError,
+        left: left.signal,
+      }),
+  );
   const stored = $derived(screenSlideshow.stored);
   const editor = $derived(screenSlideshow.editor);
   const saving = $derived(screenSlideshow.saving);
-  // svelte-ignore state_referenced_locally
-  const exports = new ScreenExports({
-    store,
-    home,
-    videoExport,
-    htmlExport,
-    translator,
-    shown: () => stored,
-    onError,
-    left: left.signal,
-  });
-  // svelte-ignore state_referenced_locally
-  const screenMoodBpm = new ScreenMoodBpm(analysisPass, store, log);
+  const exports = initialOf(
+    () =>
+      new ScreenExports({
+        store,
+        home,
+        videoExport,
+        htmlExport,
+        translator,
+        shown: () => stored,
+        onError,
+        left: left.signal,
+      }),
+  );
+  const screenMoodBpm = initialOf(() => new ScreenMoodBpm(analysisPass, store, log));
   onMount(() => {
     const stops = [screenFocus.follow(), screenMoodBpm.follow()];
     screenSlideshow.load();
@@ -132,17 +135,18 @@
     screenStorage.dispose();
   });
   // The slideshow and where it lives are fixed for the screen's lifetime.
-  // svelte-ignore state_referenced_locally
-  const screenStorage = new ScreenStorage({
-    home,
-    slideshowId,
-    sessions: serverSessions,
-    thumbnails,
-    editor: () => editor,
-  });
+  const screenStorage = initialOf(
+    () =>
+      new ScreenStorage({
+        home,
+        slideshowId,
+        sessions: serverSessions,
+        thumbnails,
+        editor: () => editor,
+      }),
+  );
   // The ids are handed over once, when the screen opens after adding.
-  // svelte-ignore state_referenced_locally
-  const newPictureIds: ReadonlySet<string> = new Set(addedPictureIds);
+  const newPictureIds: ReadonlySet<string> = initialOf(() => new Set(addedPictureIds));
   const pictureActions = slideshowRoutePictureActions(() => editor);
   const editorActions = slideshowRouteEditorActions(() => editor);
   const details = $derived(

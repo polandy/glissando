@@ -137,6 +137,10 @@ as a fallback.
 - **Tooling**: Prettier formats, ESLint (typescript-eslint strict + eslint-plugin-svelte, with `no-floating-promises` and
   `no-misused-promises` type-aware) lints, a dropped promise is `await`ed or marked `void`,
   `svelte-check` type-checks, Vitest runs unit tests next to the code as `*.test.ts`.
+- **Read once**: a prop or state read only at creation (a seed for local state, a fixed service) goes
+  through `initialOf(() => value)` (`src/app/components/initial-of.ts`), never a
+  `svelte-ignore state_referenced_locally`. Where the prop can change, rebuild the component with `{#key}`.
+  `scripts/svelte-ignore-cap.sh` caps the remaining ignores so the count only goes down.
 - **npm** with `package-lock.json` (integrity hashes) and `npm ci`; Node pinned in `.node-version`.
 - **UI copy** comes from the message catalogue (German and English), never a literal in a
   component.
