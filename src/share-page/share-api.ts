@@ -13,7 +13,12 @@ export interface ShareApi {
 
 /** The link is unknown or turned off (404 `notShared`). */
 export class ShareGoneError extends Error {
-  override readonly name = "ShareGoneError";
+  override readonly name: string = "ShareGoneError";
+}
+
+/** The link ran out (404 `expired`); a kind of gone, told apart for its own card. */
+export class ShareExpiredError extends ShareGoneError {
+  override readonly name = "ShareExpiredError";
 }
 
 /** The server isn't answering: no network, or a 5xx from the service or a proxy. */
@@ -34,6 +39,7 @@ class ShareAnswerError extends Error {
 const SHARE_API_PATH = "/api/share/";
 const NOT_FOUND = 404;
 const FIRST_SERVER_ERROR = 500;
+const EXPIRED_CODE = "expired";
 const MISSING_MEDIUM_CODES: readonly string[] = ["noSuchPicture", "noSuchSong"];
 
 export function createShareApi(fetch: FetchPort, token: string): ShareApi {
@@ -76,6 +82,7 @@ async function get(fetch: FetchPort, url: string): Promise<Response> {
   if (code !== null && MISSING_MEDIUM_CODES.includes(code)) {
     throw new ShareMediumMissingError(`${url} answered 404 ${code}`);
   }
+  if (code === EXPIRED_CODE) throw new ShareExpiredError(`${url} answered 404 ${code}`);
   // `notShared`, and a 404 from anything in front of the service: the link doesn't work.
   throw new ShareGoneError(`${url} answered 404 ${code ?? "without an error code"}`);
 }

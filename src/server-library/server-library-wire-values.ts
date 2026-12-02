@@ -56,7 +56,15 @@ export function readShareLink(value: unknown, path: string): ShareLink {
   if (Number.isNaN(Date.parse(createdAt))) {
     throw mismatch(path, "createdAt", "an ISO 8601 date-time", createdAt);
   }
-  return { token, createdAt };
+  // A server from before expiries sends none: its links never expire.
+  const expiresAt = field(value, "expiresAt", path) ?? null;
+  if (
+    expiresAt !== null &&
+    (typeof expiresAt !== "string" || Number.isNaN(Date.parse(expiresAt)))
+  ) {
+    throw mismatch(path, "expiresAt", "an ISO 8601 date-time or null", expiresAt);
+  }
+  return { token, createdAt, expiresAt };
 }
 
 /** The `error` code and `detail` a refusal names; reads the body. */

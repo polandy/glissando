@@ -69,6 +69,16 @@ describe("the share page, once the link is gone or the server is unreachable", (
     expect(shareDocument.body.textContent).not.toContain("Generated <test>");
   });
 
+  it("says the link has expired, without the slideshow's title, once its end date passed", async () => {
+    const fake = { ...(await sharedSlideshow("expired")), mode: "expired" } as const;
+    const { shareDocument, seen } = await opened(fake);
+
+    await stateReached(shareDocument, "expired", seen);
+
+    expect(shareDocument.body.textContent).toContain("This link has expired");
+    expect(shareDocument.body.textContent).not.toContain("Generated <test>");
+  });
+
   it("offers to try again while the server isn't answering, and then plays", async () => {
     const shared = await sharedSlideshow("unreachable");
     const { frame, shareDocument, seen } = await opened({ ...shared, mode: "unreachable" });

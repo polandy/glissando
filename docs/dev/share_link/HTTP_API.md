@@ -2,24 +2,28 @@
 
 ## Private (under `/api/library/`, behind the owner's sign-in)
 
-| Request                                                            | Answer                                                                                               |
-| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
-| `POST /api/library/slideshows/{id}/share`, any JSON body (ignored) | 201 `{ "token", "createdAt" }`; 200 with the same when already shared; 404 `notFound`; 415 `notJson` |
-| `DELETE /api/library/slideshows/{id}/share`                        | 204; 404 `notFound` (no such slideshow) or `notShared`                                               |
+| Request                                                                                     | Answer                                                                                                                                                            |
+| ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /api/library/slideshows/{id}/share`, a JSON body, optionally `{ "expiresInSeconds" }` | 201 `{ "token", "createdAt", "expiresAt" }`; 200 with the same when already shared (the body is then ignored); 400 `invalidExpiry`; 404 `notFound`; 415 `notJson` |
+| `DELETE /api/library/slideshows/{id}/share`                                                 | 204; 404 `notFound` (no such slideshow) or `notShared`                                                                                                            |
 
 - `GET /api/library/slideshows` (each entry) and `GET /api/library/slideshows/{id}` also carry
-  `"share": { "token", "createdAt" }` or `"share": null`. `createdAt` is an ISO 8601 date-time
-  in UTC.
+  `"share": { "token", "createdAt", "expiresAt" }` or `"share": null`. `createdAt` and
+  `expiresAt` are ISO 8601 date-times in UTC; `expiresAt` is `null` for a link that never
+  expires, which is what a request without `expiresInSeconds` makes.
+- **`expiresInSeconds`** is a positive whole number or `null`; anything else is 400
+  `invalidExpiry`. The server adds it to its own clock, so a phone's clock never matters. An
+  expired link stays in the owner's `share` (the sheet shows "expired") until it is turned off.
 - `POST` needs `Content-Type: application/json`, like every other write, so another site can't
   turn a link on through the owner's browser (server_library/HTTP_API.md).
 
 ## Public (under `/api/share/<token>/`, no sign-in)
 
-| Request                                          | Answer                                                                                                                                                             |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `GET /api/share/{token}`                         | 200 `{ "revision", "slideshow": <share document>, "beats": [ <MusicBeats> or null per song ], "loudness": [ <MusicLoudness> or null per song ] }`; 404 `notShared` |
-| `GET /api/share/{token}/{revision}/pictures/{n}` | 200 the picture (JPEG, Immich's preview, through Caddy); 404 `notShared` or `noSuchPicture`                                                                        |
-| `GET /api/share/{token}/songs/{n}`               | 200 the song's bytes with their `Content-Type`; 404 `notShared` or `noSuchSong`                                                                                    |
+| Request                                          | Answer                                                                                                                                                                          |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/share/{token}`                         | 200 `{ "revision", "slideshow": <share document>, "beats": [ <MusicBeats> or null per song ], "loudness": [ <MusicLoudness> or null per song ] }`; 404 `notShared` or `expired` |
+| `GET /api/share/{token}/{revision}/pictures/{n}` | 200 the picture (JPEG, Immich's preview, through Caddy); 404 `notShared`, `expired` or `noSuchPicture`                                                                          |
+| `GET /api/share/{token}/songs/{n}`               | 200 the song's bytes with their `Content-Type`; 404 `notShared`, `expired` or `noSuchSong`                                                                                      |
 
 - **The share document** is the server document's `slideshow` with the following changes, made
   by a pure function (`server/share-document.ts`). It keeps only the keys it names (an allow-list
@@ -38,6 +42,9 @@
   document answers with `no-store`.
 - **Unknown token** and a turned-off link answer the same 404 `notShared`, so the API never
   says whether a token ever existed.
+- **An expired link** (the server's clock is at or past `expiresAt`) answers 404 `expired` on
+  every public route, the picture check and `POST /api/share/{token}/tv` included. It says the
+  link once worked, which only someone who holds the token learns.
 - Every other method or path under `/api/share/` and `/s/` answers 404. Caddy routes only `GET`
   and `HEAD` of the exact shapes above, the token being 22 base64url characters, and answers 404
   to a request whose raw URI under `/s/` or `/api/share/` holds `%` or `..`: unescaped and

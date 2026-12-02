@@ -9,6 +9,9 @@ export const deSharePage = {
   "sharePage.goneTitle": "Dieser Link funktioniert nicht mehr",
   "sharePage.goneText":
     "Wer die Diashow geteilt hat, hat den Link ausgeschaltet. Frag nach einem neuen.",
+  "sharePage.expiredTitle": "Dieser Link ist abgelaufen",
+  "sharePage.expiredText":
+    "Wer die Diashow geteilt hat, hat dem Link ein Ablaufdatum gegeben, und das ist vorbei. Frag nach einem neuen.",
   "sharePage.unreachableTitle": "Die Diashow ist gerade nicht erreichbar",
   "sharePage.unreachableText":
     "Der Server, auf dem sie liegt, antwortet nicht. Vielleicht startet er gerade neu; versuch es gleich noch einmal.",

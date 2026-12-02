@@ -217,10 +217,11 @@ export class HttpServerLibraryClient implements ServerLibraryClient {
     return share === null ? null : readShareLink(share, path);
   }
 
-  /** Makes the slideshow's link, or answers the one it has. */
-  async share(id: string): Promise<ShareLink> {
+  /** Makes the slideshow's link, ending after `expiresInSeconds` if given, or answers the one it has. */
+  async share(id: string, expiresInSeconds: number | null = null): Promise<ShareLink> {
     const path = `${slideshowPath(id)}${SHARE_SUFFIX}`;
-    return readShareLink(await this.#json("POST", path, jsonBody({})), path);
+    const body = expiresInSeconds === null ? {} : { expiresInSeconds };
+    return readShareLink(await this.#json("POST", path, jsonBody(body)), path);
   }
 
   /** Deletes the slideshow's link; a link already off stays off. */
@@ -264,7 +265,7 @@ function slideshowPath(id: string): string {
   return `${SLIDESHOWS_PATH}/${encodeURIComponent(id)}`;
 }
 
-function jsonBody(document: ServerDocument | Record<string, never>): RequestInit {
+function jsonBody(document: ServerDocument | { readonly expiresInSeconds?: number }): RequestInit {
   return { body: JSON.stringify(document), headers: { "content-type": JSON_MEDIA_TYPE } };
 }
 

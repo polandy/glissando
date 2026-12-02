@@ -17,7 +17,7 @@
 - **Live**: Play and "Play again" fetch the document again first. The same revision plays on
   as loaded; a new one is composed and its songs fetched before it plays.
 - **States** (`<html data-state>`): those of the export page, plus `starting` (after Play, until
-  the player plays), `gone` (404 `notShared`, also from a picture or song) and `unreachable` (no
+  the player plays), `gone` (404 `notShared`, also from a picture or song), `expired` (404 `expired`) and `unreachable` (no
   network, or a 5xx). Any other answer is a fault and shows as `error`.
   - **Start card**: the first picture behind the veil, eyebrow "Shared slideshow", the title,
     "50 pictures · 4:10 · with music", Play, and "Shared with Glissando" at the bottom — with
@@ -32,6 +32,10 @@
     A picture answering `notShared` while the slideshow plays stops the player and shows this
     card. Songs are fetched before playing, so a song's `notShared` shows it on Play or "Play
     again".
+  - **Expired**: "This link has expired" and "Whoever shared the slideshow gave the link an end
+    date, and it has passed. Ask them for a new one." Like Gone, with no title and no picture;
+    an expired link is a kind of gone (`ShareExpiredError` extends `ShareGoneError`), so the TV
+    pairing treats both alike.
   - **Unreachable**: "Can't reach the slideshow right now", "The server it lives on isn't
     answering. It may be restarting; try again in a moment." and "Try again", which reloads the
     page.
@@ -43,7 +47,7 @@
 - **Code**: `src/share-page/` holds the page's script (`main.ts`, which picks this page,
   `share-link-page.ts`, or the TV page), the API client (`share-api.ts`: `createShareApi` for a
   token, `createShowApi` for any base the same routes hang under; its failures as
-  `ShareGoneError`, `ShareUnreachableError`, `ShareMediumMissingError`), the answer's reader (`share-answer.ts`, failing loud on any field
+  `ShareGoneError`, `ShareExpiredError`, `ShareUnreachableError`, `ShareMediumMissingError`), the answer's reader (`share-answer.ts`, failing loud on any field
   the share document doesn't have; pictures and songs become `pictureKey(n)` and `songKey(n)`),
   the loaded slideshow with its skips (`shared-show.ts`), the words (`share-page-words.ts`) and
   the page's own parts (`share-parts.ts`, `share-page.css`). It imports nothing from `src/app/` (a lint rule

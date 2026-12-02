@@ -44,6 +44,7 @@ export function libraryHarness() {
     logged,
     send,
     handle: (request: LibraryRequest) => asTestResponse(handle(request)),
+    now: () => now,
     advanceClock(milliseconds: number) {
       now += milliseconds;
     },

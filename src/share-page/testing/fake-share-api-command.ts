@@ -38,6 +38,7 @@ export const serveFakeShareApi: BrowserCommand<[fake: FakeShareApi]> = async (co
     const notFound = (error: string) =>
       route.fulfill({ status: NOT_FOUND, json: { error, detail: path } });
     if (fake.mode === "gone") return notFound("notShared");
+    if (fake.mode === "expired") return notFound("expired");
     if (path === base) return route.fulfill({ json: fake.answer });
     const picture = /\/\d+\/pictures\/(\d+)$/.exec(path);
     const song = /\/songs\/(\d+)$/.exec(path);

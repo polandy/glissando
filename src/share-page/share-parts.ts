@@ -48,13 +48,14 @@ export function createShareParts(document: Document, words: SharePageWords): Sha
   const tryAgain = make("button", "again", iconSvg(document, "replay"), words.tryAgain);
   tryAgain.type = "button";
   const gone = notice("linkOff", words.goneTitle, words.goneText);
+  const expired = notice("linkOff", words.expiredTitle, words.expiredText);
   const unreachable = notice("cloudOff", words.unreachableTitle, words.unreachableText, tryAgain);
   const status = make("span", "", words.loadingFirst);
   status.setAttribute("role", "status");
   const starting = make("div", "card starting", ring(), status);
   const late = make("div", "late", ring(), words.loadingLate);
   late.setAttribute("role", "status");
-  document.body.append(starting, late, gone, unreachable);
+  document.body.append(starting, late, gone, expired, unreachable);
 
   let state: PageState = "loading";
   let waiting = false;
@@ -65,6 +66,7 @@ export function createShareParts(document: Document, words: SharePageWords): Sha
     state = shown;
     document.documentElement.setAttribute(PAGE_STATE_ATTRIBUTE, state);
     gone.hidden = state !== "gone";
+    expired.hidden = state !== "expired";
     unreachable.hidden = state !== "unreachable";
     starting.hidden = state !== "starting";
     showLate();

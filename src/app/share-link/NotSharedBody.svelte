@@ -1,9 +1,21 @@
 <script lang="ts">
   import Icon from "../components/Icon.svelte";
+  import RadioGroup from "../components/RadioGroup.svelte";
   import { getTranslator } from "../i18n/context";
+  import { SHARE_EXPIRY_CHOICES, type ShareExpiryId } from "./share-expiry";
 
   /** The share sheet before there is a link: what a recipient gets, and for how long. */
+  let { expiry, onExpiry }: { expiry: ShareExpiryId; onExpiry: (chosen: ShareExpiryId) => void } =
+    $props();
+
   const { t } = getTranslator();
+  const options = $derived(
+    SHARE_EXPIRY_CHOICES.map(({ id, label, hint }) => ({
+      value: id,
+      label: t(label),
+      ...(hint === undefined ? {} : { hint: t(hint) }),
+    })),
+  );
 </script>
 
 <ul class="about">
@@ -22,6 +34,7 @@
     <span>{t("share.liveBefore")}<b>{t("share.liveStrong")}</b></span>
   </li>
 </ul>
+<RadioGroup label={t("share.expiryLabel")} {options} value={expiry} onSelect={onExpiry} />
 
 <style>
   .about {

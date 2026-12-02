@@ -204,8 +204,14 @@ export function attachTvApi(
   photo: () => Uint8Array,
 ): TvApi {
   let advancedMs = 0;
-  const hub = createTvHub({ now: () => Date.now() + advancedMs, randomBytes });
-  const handle = createTvHandler({ repository: tvRepositoryOf(server), hub, log: () => undefined });
+  const now = () => Date.now() + advancedMs;
+  const hub = createTvHub({ now, randomBytes });
+  const handle = createTvHandler({
+    repository: tvRepositoryOf(server),
+    hub,
+    now,
+    log: () => undefined,
+  });
   const push = streamPusher(page.context().request);
   const openStreams = new Map<Page, (() => void)[]>();
   const onOpen = (target: Page, close: () => void) => {

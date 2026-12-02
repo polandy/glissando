@@ -22,7 +22,7 @@ import {
   type LibraryResponse,
 } from "../library-http";
 import {
-  notShared,
+  liveShare,
   sharePictureCheckAnswer,
   shareDocumentAnswer,
   shareSongAnswer,
@@ -57,6 +57,7 @@ export type TvHandler = (request: LibraryRequest) => TvAnswer;
 export interface TvHandlerDependencies {
   readonly repository: LibraryRepository;
   readonly hub: TvHub;
+  readonly now: () => number;
   /** One line per request, never with a key, secret, code or share token. */
   readonly log: (line: string) => void;
 }
@@ -144,7 +145,7 @@ function endedStream(sink: EventSink<StreamEvent>): CloseStream {
 const originOf = (request: LibraryRequest): string =>
   request.headers[ORIGIN_HEADER] ?? UNKNOWN_ORIGIN;
 
-export function createTvHandler({ repository, hub, log }: TvHandlerDependencies): TvHandler {
+export function createTvHandler({ repository, hub, now, log }: TvHandlerDependencies): TvHandler {
   /** The slideshow a way A TV shows, or the 404 it answers before one is chosen. */
   const shownTo = (tvKey: string, answer: (record: SlideshowRecord) => LibraryResponse) => {
     const source = hub.sourceOf(tvKey);
@@ -197,7 +198,8 @@ export function createTvHandler({ repository, hub, log }: TvHandlerDependencies)
     (request) => {
       const body = readBody(request, anyJson, "invalidDocument");
       if (body.kind === "refused") return body.response;
-      if (repository.slideshowByShareToken(token) === undefined) return notShared();
+      const live = liveShare(repository, now(), token);
+      if ("refusal" in live) return live.refusal;
       const made = hub.createBound(token, originOf(request));
       return made === undefined
         ? tvFull()

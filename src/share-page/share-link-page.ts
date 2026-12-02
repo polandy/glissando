@@ -5,7 +5,12 @@ import { createPagePlayer } from "../export-player/page-player";
 import { loadCaptionFont, showStartFailure } from "../export-player/page-start";
 import { createPageView } from "../export-player/page-view";
 import { canFullscreen } from "../ui-kit/fullscreen";
-import { createShareApi, ShareGoneError, ShareUnreachableError } from "./share-api";
+import {
+  createShareApi,
+  ShareExpiredError,
+  ShareGoneError,
+  ShareUnreachableError,
+} from "./share-api";
 import { shareToken } from "./share-page-contract";
 import { pageCopyFor, type SharePageLanguage, type SharePageWords } from "./share-page-words";
 import { createShareParts, withShareParts } from "./share-parts";
@@ -31,7 +36,8 @@ export async function startShareLinkPage(
   /** The link's own failures are states of the page; anything else is a bug and fails loud. */
   let showState = parts.showState;
   const failed = (error: unknown) => {
-    if (error instanceof ShareGoneError) showState("gone");
+    if (error instanceof ShareExpiredError) showState("expired");
+    else if (error instanceof ShareGoneError) showState("gone");
     else if (error instanceof ShareUnreachableError) showState("unreachable");
     else showStartFailure(error);
   };

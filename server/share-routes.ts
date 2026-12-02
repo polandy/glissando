@@ -3,8 +3,8 @@ import type { LibraryRepository, ShareLink, SlideshowRecord } from "./library-re
 import {
   errorResponse,
   HTTP_STATUS,
-  isJsonContentType,
   jsonResponse,
+  readJsonBody,
   MAX_DOCUMENT_BYTES,
   notFound,
   type LibraryRequest,
@@ -19,6 +19,7 @@ const MEDIA_CACHE_CONTROL = "private, max-age=86400";
 const DOCUMENT_CACHE_CONTROL = "no-store";
 const CACHE_CONTROL = "cache-control";
 const CONTENT_TYPE = "content-type";
+const MS_PER_SECOND = 1000;
 /** The header Caddy copies from the picture check into its request to Immich. */
 const IMMICH_ASSET_HEADER = "x-glissando-immich-asset";
 /** An Immich asset id, as immich-proxy.caddy allows it; nothing else may land in Immich's path. */
@@ -30,10 +31,47 @@ const POSITION = /^(0|[1-9][0-9]*)$/;
 export const shareLinkJson = (link: ShareLink | undefined) =>
   link === undefined
     ? null
-    : { token: link.token, createdAt: new Date(link.createdAt).toISOString() };
+    : {
+        token: link.token,
+        createdAt: new Date(link.createdAt).toISOString(),
+        expiresAt: link.expiresAt === undefined ? null : new Date(link.expiresAt).toISOString(),
+      };
 
-export const notShared = () =>
+const notShared = () =>
   errorResponse(HTTP_STATUS.notFound, "notShared", "no slideshow is shared by this link");
+
+const expired = () => errorResponse(HTTP_STATUS.notFound, "expired", "this link has expired");
+
+/** The slideshow shared by `token`, or the 404 an unknown, turned-off or expired token answers. */
+export function liveShare(
+  repository: LibraryRepository,
+  nowMs: number,
+  token: string,
+): { readonly record: SlideshowRecord } | { readonly refusal: LibraryResponse } {
+  const record = repository.slideshowByShareToken(token);
+  if (record === undefined) return { refusal: notShared() };
+  const expiresAt = repository.shareOf(record.id)?.expiresAt;
+  return expiresAt !== undefined && nowMs >= expiresAt ? { refusal: expired() } : { record };
+}
+
+/** The expiry a share request asks for: none, or seconds from now; else the response refusing it. */
+function requestedExpiry(
+  body: unknown,
+  nowMs: number,
+): { readonly expiresAt?: number } | { readonly refusal: LibraryResponse } {
+  const asked =
+    typeof body === "object" && body !== null ? Reflect.get(body, "expiresInSeconds") : null;
+  if (asked === undefined || asked === null) return {};
+  return typeof asked === "number" && Number.isSafeInteger(asked) && asked > 0
+    ? { expiresAt: nowMs + asked * MS_PER_SECOND }
+    : {
+        refusal: errorResponse(
+          HTTP_STATUS.badRequest,
+          "invalidExpiry",
+          "expiresInSeconds is a positive whole number, or null",
+        ),
+      };
+}
 
 /** The item at `position` of `items`, if `position` names one. */
 function at<Item>(items: readonly Item[], position: string): Item | undefined {
@@ -42,29 +80,21 @@ function at<Item>(items: readonly Item[], position: string): Item | undefined {
 
 /** The private routes under `/api/library/slideshows/{id}/share` and the public `/api/share/`. */
 export function shareRoutes({ repository, now, randomBytes }: LibraryHandlerDependencies) {
-  /** The slideshow shared by `token`, or the 404 every unknown or turned-off token answers. */
   const sharedBy = (token: string, answer: (record: SlideshowRecord) => LibraryResponse) => {
-    const record = repository.slideshowByShareToken(token);
-    return record === undefined ? notShared() : answer(record);
+    const live = liveShare(repository, now(), token);
+    return "refusal" in live ? live.refusal : answer(live.record);
   };
 
   return {
     share(id: string, request: LibraryRequest): LibraryResponse {
-      if (request.body.kind === "tooLarge") {
-        return errorResponse(
-          HTTP_STATUS.tooLarge,
-          "tooLarge",
-          `a share request is at most ${MAX_DOCUMENT_BYTES} bytes`,
-        );
-      }
-      const contentType = request.headers[CONTENT_TYPE];
-      if (!isJsonContentType(contentType)) {
-        return errorResponse(
-          HTTP_STATUS.unsupportedMediaType,
-          "notJson",
-          `Content-Type ${JSON.stringify(contentType ?? null)} is no application/json`,
-        );
-      }
+      const body = readJsonBody(
+        request,
+        `a share request is at most ${MAX_DOCUMENT_BYTES} bytes`,
+        "invalidExpiry",
+      );
+      if (body.kind === "refused") return body.response;
+      const expiry = requestedExpiry(body.value, now());
+      if ("refusal" in expiry) return expiry.refusal;
       return repository.inTransaction(() => {
         if (repository.findSlideshow(id) === undefined) {
           return notFound();
@@ -73,7 +103,7 @@ export function shareRoutes({ repository, now, randomBytes }: LibraryHandlerDepe
         if (existing !== undefined) {
           return jsonResponse(HTTP_STATUS.ok, shareLinkJson(existing));
         }
-        const link = { token: newShareToken(randomBytes), createdAt: now() };
+        const link = { token: newShareToken(randomBytes), createdAt: now(), ...expiry };
         repository.share(id, link);
         return jsonResponse(HTTP_STATUS.created, shareLinkJson(link));
       });

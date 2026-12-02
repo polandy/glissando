@@ -21,6 +21,8 @@ const WORDS: SharePageWords = {
   loadingLate: "Loading",
   goneTitle: "This link doesn't work any more",
   goneText: "Ask them for a new one.",
+  expiredTitle: "This link has expired",
+  expiredText: "Ask them for a new one.",
   unreachableTitle: "Can't reach the slideshow right now",
   unreachableText: "Try again in a moment.",
   tryAgain: "Try again",

@@ -16,6 +16,7 @@ export function tvHarness() {
   const handle = createTvHandler({
     repository: library.repository,
     hub,
+    now: library.now,
     log: (line) => logged.push(line),
   });
   const answer = (

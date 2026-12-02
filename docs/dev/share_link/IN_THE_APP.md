@@ -21,12 +21,15 @@
   - **Not shared**: "Share by link", the summary "<title> · 50 pictures · 4:10 · with music", three
     lines (anyone with the link can watch in a browser, without signing in or installing
     anything; they see the slideshow in 4K with its music and captions, and nothing else; edits
-    show up, and it works until you turn it off), then "Cancel" and "Create link".
+    show up, and it works until it expires or you turn it off), a "Link works" choice (until I
+    turn it off, the default; 1 day; 7 days; 30 days; `share-expiry.ts`), then "Cancel" and
+    "Create link". The choice is sent as `expiresInSeconds`, so the server's clock decides.
   - **Shared**: the link (read-only, mono; a tap or click selects all of it) with "Copy" where
     the browser offers the clipboard, so not over plain `http:` (then "Copied" for 2 s, from the
     injected scheduler), "Share …" where `navigator.share` exists, "Open as viewer" (a new tab), and
-    "QR code", which shows or hides the link's QR code. Below that, "Created <date> · works until
-    you turn it off", the date in the app's date format (`formatDate`, "11.10.2026" in German),
+    "QR code", which shows or hides the link's QR code. Below that, "Active since <date> · works
+    until you turn it off" or, for a link with an end date, "works until <date>" ("expired
+    <date>" once it has passed), the dates in the app's date format (`formatDate`, "11.10.2026" in German),
     then "Turn off link" (destructive text button) and "Done".
   - **Turn off?**: "Turn off the link?", "Anyone who has it can no longer watch “<title>”. If you
     share it again, it gets a new link and this one stays off.", then "Cancel" and "Turn off

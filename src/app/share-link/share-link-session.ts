@@ -16,8 +16,8 @@ const SHARE_PATH = "/s/";
 export interface ShareLinkApi {
   /** The slideshow's link; null while it is not shared. */
   shareOf(slideshowId: string): Promise<ShareLink | null>;
-  /** Makes the link, or answers the one there is. */
-  share(slideshowId: string): Promise<ShareLink>;
+  /** Makes the link, ending after `expiresInSeconds` if given, or answers the one there is. */
+  share(slideshowId: string, expiresInSeconds: number | null): Promise<ShareLink>;
   /** Deletes the link; a link already off stays off. */
   unshare(slideshowId: string): Promise<void>;
 }
@@ -28,6 +28,8 @@ export interface ShareLinkDevice {
   /** The origin the app is open at, e.g. `https://photos.example.org`. */
   readonly origin: string;
   readonly scheduler: Scheduler;
+  /** The time now, in ms since the epoch. */
+  now(): number;
   /** Null where the browser offers none, e.g. over plain http: the link stays selectable. */
   readonly clipboard: { writeText(text: string): Promise<void> } | null;
   /** The browser's share sheet (`navigator.share`); null where it has none. */
@@ -47,6 +49,10 @@ export interface SharedLink {
   readonly url: string;
   /** ISO 8601 date-time. */
   readonly createdAt: string;
+  /** ISO 8601 date-time the link stops working at; null for a link that never does. */
+  readonly expiresAt: string | null;
+  /** Whether `expiresAt` has passed: the link answers recipients with "expired". */
+  readonly expired: boolean;
 }
 
 export type ShareLinkRequest = "load" | "create" | "turnOff";
@@ -81,6 +87,8 @@ export class ShareLinkSession {
   readonly #ports: ShareLinkSessionPorts;
   readonly #listeners = new Set<(state: ShareLinkState) => void>();
   #state: ShareLinkState = INITIAL_STATE;
+  /** The expiry the last create asked for, repeated by "Try again". */
+  #askedExpiry: number | null = null;
   #cancelCopied: (() => void) | null = null;
   /** Counts the sheet's closings, so a copy that lands after one says nothing. */
   #closings = 0;
@@ -133,9 +141,11 @@ export class ShareLinkSession {
     this.#set({ sheet: "closed", qrCodeShown: false, unanswered: null });
   }
 
-  create(): Promise<void> {
+  /** Makes the link; it ends after `expiresInSeconds`, or never when that is null. */
+  create(expiresInSeconds: number | null): Promise<void> {
+    this.#askedExpiry = expiresInSeconds;
     return this.#request("create", async () => {
-      const link = await this.#ports.api.share(this.#slideshowId);
+      const link = await this.#ports.api.share(this.#slideshowId, expiresInSeconds);
       this.#set({ link: this.#shown(link) });
     });
   }
@@ -204,7 +214,7 @@ export class ShareLinkSession {
       case "load":
         return this.load();
       case "create":
-        return this.create();
+        return this.create(this.#askedExpiry);
       case "turnOff":
         return this.turnOff();
       case null:
@@ -237,7 +247,12 @@ export class ShareLinkSession {
 
   #shown(link: ShareLink | null): SharedLink | null {
     if (link === null) return null;
-    return { url: `${this.#ports.origin}${SHARE_PATH}${link.token}`, createdAt: link.createdAt };
+    return {
+      url: `${this.#ports.origin}${SHARE_PATH}${link.token}`,
+      createdAt: link.createdAt,
+      expiresAt: link.expiresAt,
+      expired: link.expiresAt !== null && Date.parse(link.expiresAt) <= this.#ports.now(),
+    };
   }
 
   #url(): string {

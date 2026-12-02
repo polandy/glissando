@@ -25,6 +25,8 @@ function words(noscript: string): SharePageWords {
     loadingLate: word,
     goneTitle: "</script><b>",
     goneText: word,
+    expiredTitle: word,
+    expiredText: word,
     unreachableTitle: word,
     unreachableText: word,
     tryAgain: word,

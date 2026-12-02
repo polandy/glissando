@@ -26,6 +26,8 @@ export interface MusicRecord {
 export interface ShareLink {
   readonly token: string;
   readonly createdAt: number;
+  /** When the link stops working, in ms; none when it never does. */
+  readonly expiresAt?: number;
 }
 
 export interface LibraryRepository {

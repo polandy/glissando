@@ -8,6 +8,7 @@
   import { shareSummary } from "./share-summary";
   import type { ShareSubject } from "./share-subject";
   import NotSharedBody from "./NotSharedBody.svelte";
+  import { DEFAULT_SHARE_EXPIRY, secondsOfExpiry, type ShareExpiryId } from "./share-expiry";
   import SharedLinkBody from "./SharedLinkBody.svelte";
   import type { ShareLinkRequest, ShareLinkSession, ShareLinkState } from "./share-link-session";
 
@@ -36,6 +37,8 @@
     turnOff: "share.turnOffFailed",
   };
 
+  let expiry = $state<ShareExpiryId>(DEFAULT_SHARE_EXPIRY);
+
   const confirming = $derived(view.sheet === "confirmTurnOff");
   function close(): void {
     session.close();
@@ -60,7 +63,7 @@
   {:else if view.link === undefined}
     {#if view.pending !== null}<p class="hint">{t("share.loading")}</p>{/if}
   {:else if view.link === null}
-    <NotSharedBody />
+    <NotSharedBody {expiry} onExpiry={(chosen) => (expiry = chosen)} />
   {:else}
     <SharedLinkBody
       {session}
@@ -108,7 +111,7 @@
         class="btn primary"
         type="button"
         disabled={view.pending !== null}
-        onclick={() => void session.create()}
+        onclick={() => void session.create(secondsOfExpiry(expiry))}
       >
         <Icon name="link" />{t("share.create")}
       </button>

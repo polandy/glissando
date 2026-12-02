@@ -32,9 +32,10 @@ export type PageState =
   | "paused"
   | "ended"
   | "error"
-  // Share page only (docs/dev/SHARE_LINK.md): after Play until playing, link off, server silent.
+  // Share page only (docs/dev/SHARE_LINK.md): after Play until playing, link off or expired, server silent.
   | "starting"
   | "gone"
+  | "expired"
   | "unreachable";
 
 /** The page's words, in the app's language at export time; keys are the wire contract. */
