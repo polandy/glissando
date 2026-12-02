@@ -24,7 +24,7 @@ export function startFocusWorker(): Worker {
   return new Worker(new URL("./focus-worker.ts", import.meta.url), { type: "module" });
 }
 
-/** Lazy, ends when idle; once crashed or unable, detections reject `FocusDetectorGoneError`. */
+/** Lazy, idle-ended; after a crash, bad reply or unable: rejects `FocusDetectorGoneError`. */
 export class WorkerFocusDetector implements FocusDetector {
   readonly #client: WorkerRequestClient<FocusRequest, FocusReply, PictureFocus>;
 

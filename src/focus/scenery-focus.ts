@@ -26,7 +26,7 @@ const DEGREES_PER_SECTOR = 60;
 const SCENERY_NATURE_SHARE = 0.6;
 const BRIGHT_SKY_GROUND_NATURE_SHARE = 0.25;
 
-/** Wide and nature-coloured, or a calm sky over a busier ground (ADR-0037); no box, swept whole. */
+/** Wide and nature-coloured, or a calm blue/bright sky over busier ground (ADR-0037); else none. */
 export function sceneryFocus(image: RgbaImage): PictureFocus {
   if (image.width < image.height * MIN_ASPECT) return { kind: "none" };
   const skyRows = Math.max(1, Math.floor(image.height * SKY_SHARE));

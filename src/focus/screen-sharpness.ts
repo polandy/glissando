@@ -44,7 +44,7 @@ export function screenSize(picture: { readonly width: number; readonly height: n
   };
 }
 
-/** `display` drawn at its `screenSize`, measured inside `focus`'s box or the whole picture. */
+/** Sharpness score of `display` at `screenSize`: inside a subject's box, else its sharpest tile. */
 export async function screenSharpness(display: Blob, focus: PictureFocus): Promise<number> {
   const bitmap = await createImageBitmap(display);
   let grey: GreyImage;
