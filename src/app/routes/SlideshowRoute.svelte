@@ -158,10 +158,11 @@
   });
   const moodBpm = $derived(stored === null ? undefined : screenMoodBpm.of(stored));
   const moodBeats = $derived(stored === null ? NO_SONG_BEATS : screenMoodBpm.beatsOf(stored));
-  // Beats found restamp the stored length; the card and button read it.
+  // Beats found restamp the stored length; the card and button read it. A new record would
+  // recompose the player, so it waits until the player is closed.
   $effect(() => {
     void moodBeats;
-    untrack(() => screenSlideshow.refreshDuration());
+    if (playing === null) untrack(() => screenSlideshow.refreshDuration());
   });
 </script>
 
