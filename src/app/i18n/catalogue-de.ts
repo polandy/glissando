@@ -127,6 +127,13 @@ export const de = {
   "slideshow.keep": "Behalten",
   "slideshow.deleteConfirm": "Löschen",
   "slideshow.deleted": "Diashow gelöscht",
+  "card.actions": "Aktionen für „{title}“",
+  "card.rename": "Umbenennen",
+  "card.duplicate": "Duplizieren",
+  "card.saveAsFile": "Als Datei speichern",
+  "card.delete": "Löschen",
+  "card.copyTitle": "{title} Kopie",
+  "card.duplicated": "Dupliziert als „{title}“",
   "slideshow.gone": "Diese Diashow gibt es nicht mehr.",
 
   "focusSheet.title": "Gesichter und Motive",

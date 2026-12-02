@@ -9,10 +9,11 @@
   import GlissandoFilePicker from "../glissando-file/GlissandoFilePicker.svelte";
   import type { OpenNotice as OpenNoticeModel } from "../glissando-file/open-flow";
   import OpenNotice from "../glissando-file/OpenNotice.svelte";
+  import RenameDialog from "./RenameDialog.svelte";
   import { getTranslator } from "../i18n/context";
   import NewSlideshowCard from "./NewSlideshowCard.svelte";
   import SlideshowCard from "./SlideshowCard.svelte";
-  import type { ServerShelf, SlideshowSummary } from "./view-models";
+  import type { CardActions, ServerShelf, SlideshowSummary, StartCardActions } from "./view-models";
   import type { DemoSlideshowState } from "../start/demo-slideshow-flow";
   import StartHero from "../start/StartHero.svelte";
 
@@ -36,6 +37,7 @@
     onSetUpFrame,
     onHideFrameCard,
     frameCardShown = true,
+    cardActions,
     demo = { visible: false, state: { kind: "idle", online: true }, onLoad: () => {} },
   }: {
     /** Newest first. */
@@ -68,6 +70,8 @@
     onHideFrameCard: () => void;
     /** The owner can hide the picture frame card; Settings brings it back. */
     frameCardShown?: boolean;
+    /** What the device cards' ⋯ menu does; without it the cards have no menu. */
+    cardActions?: StartCardActions | undefined;
     /** The "Load demo slideshow" button (docs/dev/app/INSTALLING_AND_OFFLINE.md). */
     demo?: { visible: boolean; state: DemoSlideshowState; onLoad: () => void };
   } = $props();
@@ -75,6 +79,13 @@
   const { t } = getTranslator();
   let picker: GlissandoFilePicker;
   let dragging = $state(false);
+  let renaming = $state.raw<SlideshowSummary | null>(null);
+  const cardMenu = $derived<CardActions | undefined>(
+    cardActions && {
+      ...cardActions,
+      onRename: (id) => (renaming = slideshows.find((show) => show.id === id) ?? null),
+    },
+  );
   const gearLabel = $derived(updateWaiting ? "settings.openUpdateReady" : "settings.open");
 </script>
 
@@ -147,6 +158,7 @@
                 {slideshow}
                 {today}
                 search={focusSearches.get(slideshow.id)}
+                menu={cardMenu}
                 {onOpen}
               />
             </li>
@@ -192,6 +204,17 @@
     {/if}
     {#if dragging}
       <DropLayer />
+    {/if}
+    {#if renaming !== null && cardActions}
+      {@const shown = renaming}
+      <RenameDialog
+        title={shown.title}
+        onRename={(typed) => {
+          cardActions.onRename(shown.id, typed);
+          renaming = null;
+        }}
+        onCancel={() => (renaming = null)}
+      />
     {/if}
   </main>
   {@render statusBar()}

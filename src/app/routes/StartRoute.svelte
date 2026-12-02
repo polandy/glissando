@@ -5,11 +5,16 @@
   import { browserObjectUrls, ObjectUrls } from "../media/object-urls";
   import type { OpenNotice } from "../glissando-file/open-flow";
   import StartScreen from "../screens/StartScreen.svelte";
-  import type { ServerShelf, SlideshowSummary } from "../screens/view-models";
+  import type { ServerShelf, SlideshowSummary, StartCardActions } from "../screens/view-models";
   import type { ServerLibrary } from "../../server-library/server-library";
   import { PictureMissingFromImmichError } from "../../server-library/server-slideshow-store";
   import { loadServerShelf } from "./server-shelf-loading";
   import StartLogo from "../start/StartLogo.svelte";
+  import { titleForCaptureRange } from "../../compose";
+  import { initialOf } from "../components/initial-of";
+  import { getTranslator } from "../i18n/context";
+  import type { Toaster } from "../toast/toaster";
+  import { LibraryCardActions } from "./library-card-actions";
   import { loadStartSlideshows } from "./route-loading";
   import RouteSkeleton from "./RouteSkeleton.svelte";
   import {
@@ -41,6 +46,9 @@
     frameCardShown,
     demoSlideshow,
     publicInstall,
+    toaster,
+    newId,
+    onSaveAsFile,
   }: {
     store: LibraryStore;
     /** Its slideshows show in their own section while it is on or offline. */
@@ -70,7 +78,13 @@
     /** The "Load demo slideshow" button (docs/dev/app/INSTALLING_AND_OFFLINE.md). */
     demoSlideshow: Pick<DemoSlideshowFlow, "state" | "subscribe" | "start">;
     publicInstall: boolean;
+    toaster: Toaster;
+    newId: () => string;
+    /** Starts the save of a device slideshow as a `.glissando` file. */
+    onSaveAsFile: (slideshowId: string) => void;
   } = $props();
+
+  const translator = getTranslator();
 
   let slideshows = $state.raw<readonly SlideshowSummary[] | null>(null);
   // The pass is fixed for the screen's lifetime.
@@ -88,13 +102,17 @@
 
   let server = $state.raw<ServerShelf | null>(null);
 
+  /** Cards deleted while their undo toast shows; they stay stored until it leaves. */
+  let hidden = $state.raw<ReadonlySet<string>>(new Set());
+  const shown = $derived(slideshows?.filter((show) => !hidden.has(show.id)) ?? null);
+
   // The flow is fixed for the screen's lifetime.
   // svelte-ignore state_referenced_locally
   let demoState = $state.raw<DemoSlideshowState>(demoSlideshow.state);
   const demoVisible = $derived(
     isDemoSlideshowVisible({
       publicInstall,
-      libraryEmpty: (slideshows?.length ?? 0) === 0 && server === null,
+      libraryEmpty: (shown?.length ?? 0) === 0 && server === null,
     }),
   );
 
@@ -112,15 +130,43 @@
 
   const left = new AbortController();
 
-  onMount(() => {
-    const stopFocus = focusPass.subscribe((next) => (passState = next));
-    const stopDemo = demoSlideshow.subscribe((next) => (demoState = next));
-    const stopServerFocus = serverFocusPass.subscribe((next) => (serverPassState = next));
+  function reload(): void {
     loadStartSlideshows(store, covers, left.signal).then((loaded) => {
       if (loaded !== null) {
         slideshows = loaded;
       }
     }, onError);
+  }
+
+  const cards = new LibraryCardActions({
+    ...initialOf(() => ({ store, toaster, newId, now, onError })),
+    automaticTitle: (slideshow) =>
+      titleForCaptureRange(
+        slideshow.pictures.map((picture) => picture.capturedAt),
+        translator.language,
+      ),
+    copyTitle: (title) => translator.t("card.copyTitle", { title }),
+    duplicatedText: (title) => translator.t("card.duplicated", { title }),
+    deletedText: () => translator.t("slideshow.deleted"),
+    undoLabel: () => translator.t("slideshow.undo"),
+    onChanged: reload,
+  });
+  const cardActions: StartCardActions = {
+    onRename: (id, typed) => void cards.rename(id, typed).catch(onError),
+    onDuplicate: (id) => void cards.duplicate(id).catch(onError),
+    onSaveAsFile: (id) => onSaveAsFile(id),
+    onDelete: (id) =>
+      cards.remove(id, {
+        hide: (hiding) => (hidden = new Set([...hidden, hiding])),
+        restore: (restoring) => (hidden = new Set([...hidden].filter((id) => id !== restoring))),
+      }),
+  };
+
+  onMount(() => {
+    const stopFocus = focusPass.subscribe((next) => (passState = next));
+    const stopDemo = demoSlideshow.subscribe((next) => (demoState = next));
+    const stopServerFocus = serverFocusPass.subscribe((next) => (serverPassState = next));
+    reload();
     const stopServer = serverLibrary.availability.subscribe(({ kind }) => {
       const load = ++shelfLoads;
       if (kind !== "on" && kind !== "offline") {
@@ -149,13 +195,14 @@
   <StartLogo play={playStartAnimation} />
 {/snippet}
 
-{#if slideshows === null}
+{#if shown === null}
   <RouteSkeleton variant="start" />
 {:else}
   <!-- The header carries the brand; the large logo greets an empty library and plays the
        first-launch animation even over a filled one. -->
   <StartScreen
-    {slideshows}
+    slideshows={shown}
+    {cardActions}
     {server}
     focusSearches={passState.slideshows}
     serverFocusSearches={serverPassState.slideshows}
@@ -174,6 +221,6 @@
     {onHideFrameCard}
     {frameCardShown}
     demo={{ visible: demoVisible, state: demoState, onLoad: () => void demoSlideshow.start() }}
-    logo={slideshows.length === 0 || playStartAnimation ? startLogo : undefined}
+    logo={shown.length === 0 || playStartAnimation ? startLogo : undefined}
   />
 {/if}

@@ -61,7 +61,7 @@ test("E2E-154 once the music's beat is found, the play button and the library ca
   await expect(length).toHaveText(/^ · \d+:\d\d$/);
   const final = ((await length.textContent()) ?? "").replace(" · ", "");
   await page.getByRole("button", { name: "Bibliothek" }).click();
-  const card = page.getByRole("button", { name: /Juli 2025/ });
+  const card = page.getByRole("button", { name: /^Juli 2025/ });
   await expect(card).toContainText(final);
   await expect(card).not.toContainText("ca.");
 });

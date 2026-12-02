@@ -128,6 +128,13 @@ export const en: Catalogue = {
   "slideshow.keep": "Keep",
   "slideshow.deleteConfirm": "Delete",
   "slideshow.deleted": "Slideshow deleted",
+  "card.actions": "Actions for “{title}”",
+  "card.rename": "Rename",
+  "card.duplicate": "Duplicate",
+  "card.saveAsFile": "Save as file",
+  "card.delete": "Delete",
+  "card.copyTitle": "{title} copy",
+  "card.duplicated": "Duplicated as “{title}”",
   "slideshow.gone": "This slideshow no longer exists.",
 
   "focusSheet.title": "Faces and subjects",

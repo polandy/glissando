@@ -179,6 +179,7 @@
     notice={noticeFor("library")}
     onDismissNotice={() => openFlow.dismissNotice()}
     demoSlideshow={demoSlideshowFlow}
+    onSaveAsFile={(slideshowId) => void exportJob.start(slideshowId)}
   />
 {:else if route.screen === "import" && importSession !== null}
   <ImportRoute
