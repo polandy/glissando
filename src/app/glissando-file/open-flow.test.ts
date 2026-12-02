@@ -157,6 +157,16 @@ describe("OpenFlow", () => {
     });
   });
 
+  it("refuses a file with a medium over the device's limit, naming both sizes, and writes nothing", async () => {
+    const { flow, store, opened } = await setUp({ maxMediaBytes: 1 });
+
+    await flow.open(await glissando(), "library");
+
+    expect(flow.state.notice?.problem).toMatchObject({ kind: "deviceLimit", limitBytes: 1 });
+    expect(await store.listSlideshows()).toEqual([]);
+    expect(opened).toEqual([]);
+  });
+
   it("when storage runs full while writing, removes what it wrote and shows the sizes", async () => {
     const store = new MemoryLibraryStore();
     const quota = new DOMException("full", "QuotaExceededError");

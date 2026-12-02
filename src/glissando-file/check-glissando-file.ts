@@ -29,13 +29,17 @@ export type GlissandoFileCheck =
   | { readonly kind: "foreign" }
   | { readonly kind: "newer" }
   | { readonly kind: "damaged"; readonly reason: string }
-  | { readonly kind: "tooLarge"; readonly neededBytes: number; readonly freeBytes: number };
+  | { readonly kind: "tooLarge"; readonly neededBytes: number; readonly freeBytes: number }
+  /** A medium bigger than `maxMediaBytes`: this device cannot hold it in memory. */
+  | { readonly kind: "deviceLimit"; readonly largestBytes: number; readonly limitBytes: number };
 
 export interface CheckOptions {
   /** Free storage on the device in bytes; null where the browser cannot tell. */
   freeBytes(): Promise<number | null>;
   /** Decodes each medium before it is stored, so a file that is not what it says is refused. */
   readonly mediaDecoders: MediaDecoders;
+  /** The largest single medium this device can hold in memory; absent: only the format's bounds. */
+  readonly maxMediaBytes?: number;
   /** The share of the media checked, from 0 to 1. */
   readonly onProgress?: (fraction: number) => void;
   /** Cancels the check between media files; it then rejects with the signal's reason. */
@@ -119,6 +123,11 @@ export async function checkGlissandoFile(
     if (limit !== undefined && entry.size > limit) {
       return damaged(`"${entry.name}" is ${entry.size} bytes, over the ${limit} limit`);
     }
+  }
+
+  const largestBytes = Math.max(0, ...mediaEntries.map(([entry]) => entry.size));
+  if (options.maxMediaBytes !== undefined && largestBytes > options.maxMediaBytes) {
+    return { kind: "deviceLimit", largestBytes, limitBytes: options.maxMediaBytes };
   }
 
   const mediaBytes = mediaEntries.reduce((sum, [entry]) => sum + entry.size, 0);

@@ -31,6 +31,7 @@ import { browserSampleMusic } from "./app/sample-music/browser-sample-music";
 import { freeStorageBytes } from "./library/free-storage";
 import { browserIntakePorts } from "./app/import/browser-intake-ports";
 import { browserImmich } from "./immich/browser-immich";
+import { deviceMediaLimitBytes } from "./library/device-media-limit";
 import { createImmichReaders } from "./immich/immich-readers";
 import { FocusPass } from "./library/focus-pass";
 import { startBlackPosterRebuild } from "./app/black-poster-rebuild";
@@ -151,13 +152,21 @@ const focusPass = new FocusPass({
 });
 focusPass.start();
 const freeBytes = (): Promise<number | null> => freeStorageBytes(window.navigator.storage);
+const maxMediaBytes = deviceMediaLimitBytes(
+  (window.navigator as { deviceMemory?: number }).deviceMemory,
+);
 const download = createDownloader({
   document,
   urls: browserObjectUrls,
   scheduler: browserScheduler,
 });
 
-const immichReaders = createImmichReaders(immichClient, immichAvailability, logError);
+const immichReaders = createImmichReaders(
+  immichClient,
+  immichAvailability,
+  logError,
+  maxMediaBytes,
+);
 startBlackPosterRebuild({
   store,
   decode: immichReaders.decode,
@@ -204,6 +213,7 @@ const music = wireMusic(
 );
 
 const intakePorts = browserIntakePorts({
+  maxVideoBytes: maxMediaBytes,
   immichClient,
   immichReaders,
   newId,
@@ -259,6 +269,7 @@ const services = {
   deleteAbandonedMedia,
   log: logError,
   freeBytes,
+  maxMediaBytes,
   mediaDecoders: browserMediaDecoders(logError),
   download,
   videoExport: browserVideoExportDevice({

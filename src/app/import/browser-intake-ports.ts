@@ -23,6 +23,8 @@ export interface BrowserIntakePortsDependencies {
   readonly immichReaders: ImmichPictureReaders;
   readonly newId: () => string;
   readonly now: () => Date;
+  /** The largest video this device takes in (`deviceMediaLimitBytes`). */
+  readonly maxVideoBytes: number;
   readonly onError: (error: unknown) => void;
   readonly log: (error: unknown) => void;
   readonly toaster: Toaster;
@@ -34,7 +36,17 @@ export interface BrowserIntakePortsDependencies {
 export function browserIntakePorts(
   deps: BrowserIntakePortsDependencies,
 ): Omit<PictureIntakePorts, "store"> {
-  const { immichClient, immichReaders, newId, now, onError, log, toaster, translator } = deps;
+  const {
+    immichClient,
+    immichReaders,
+    maxVideoBytes,
+    newId,
+    now,
+    onError,
+    log,
+    toaster,
+    translator,
+  } = deps;
   // A fresh, independently memoised loader per call, never a module-level singleton.
   const placeData = createPlaceDataLoader(() => fetchPlaceText(fetch, PLACE_DATA_URL));
   const resolvePlace = createPlaceResolver(() => placeData.load(), log);
@@ -45,6 +57,7 @@ export function browserIntakePorts(
     videoClips: {
       openClip: (file) => openClipInVideoElement(file, log),
       captureDate: (file) => videoCaptureDate(file, log),
+      maxBytes: maxVideoBytes,
     },
     immichSource: (photo: ImmichPhoto) => immichPictureSource(photo, immichReaders),
     pixels: samplePictureColourPixels,

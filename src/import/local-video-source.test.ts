@@ -81,4 +81,13 @@ describe("localVideoSource", () => {
     expect((failure as VideoRefusedError).reason).toBe(reason);
     expect(fake.calls.closed).toBe(clip === null || size > MAX_VIDEO_BYTES ? 0 : 1);
   });
+
+  it("refuses a clip over the limit the device sets, below the format's bound", async () => {
+    const fake = { ...readers({ durationMs: 8000 }), maxBytes: 10 };
+
+    await expect(localVideoSource(video(11), fake).read()).rejects.toMatchObject({
+      reason: "videoTooLarge",
+    });
+    await expect(localVideoSource(video(10), fake).read()).resolves.toBeDefined();
+  });
 });

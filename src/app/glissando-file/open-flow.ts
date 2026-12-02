@@ -14,7 +14,8 @@ export type OpenProblem =
   | { readonly kind: "damaged" }
   | { readonly kind: "newer" }
   /** `freeBytes` is null where the browser cannot tell. */
-  | { readonly kind: "tooLarge"; readonly neededBytes: number; readonly freeBytes: number | null };
+  | { readonly kind: "tooLarge"; readonly neededBytes: number; readonly freeBytes: number | null }
+  | { readonly kind: "deviceLimit"; readonly largestBytes: number; readonly limitBytes: number };
 
 export interface OpenNotice {
   readonly origin: OpenOrigin;
@@ -47,6 +48,8 @@ export interface OpenFlowPorts {
   now(): Date;
   /** Free storage on the device in bytes; null where the browser cannot tell. */
   freeBytes(): Promise<number | null>;
+  /** The largest single medium this device can hold in memory; absent: the format's bounds only. */
+  readonly maxMediaBytes?: number;
   /** Decodes each medium before it is stored, so a file that is not what it says is refused. */
   readonly mediaDecoders: MediaDecoders;
   readonly navigator: Pick<Navigator, "open">;
@@ -110,6 +113,9 @@ export class OpenFlow {
       const check = await checkGlissandoFile(file, {
         freeBytes: () => this.#ports.freeBytes(),
         mediaDecoders: this.#ports.mediaDecoders,
+        ...(this.#ports.maxMediaBytes === undefined
+          ? {}
+          : { maxMediaBytes: this.#ports.maxMediaBytes }),
         signal: cancel.signal,
         onProgress: (fraction) => show({ kind: "checking" }, fraction * CHECKING_SHARE),
       });

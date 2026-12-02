@@ -26,6 +26,8 @@ const FALLBACK_SIZE = "preview";
 /** What reading a video needs beyond a photo's; only a device import brings it. */
 export interface ImmichVideoReaders extends Pick<VideoReaders, "openClip"> {
   readonly client: Pick<ImmichClient, "video">;
+  /** The most bytes a clip may have on this device; absent: `MAX_VIDEO_BYTES`. */
+  readonly maxBytes?: number;
 }
 
 export interface ImmichPictureReaders {
@@ -68,7 +70,7 @@ export function immichPhotoIdentity(photo: ImmichPhoto): PictureIdentity {
   return { fileName: photo.fileName, capturedAt: photo.takenAt, immichAssetId: photo.id };
 }
 
-/** One Immich announces as over `MAX_VIDEO_BYTES` is refused unread. */
+/** One Immich announces as over the device's video limit is refused unread. */
 function immichVideoSource(video: ImmichPhoto, readers: ImmichPictureReaders): PictureSource {
   const { reportUnavailable, videos } = readers;
   return {
@@ -79,7 +81,7 @@ function immichVideoSource(video: ImmichPhoto, readers: ImmichPictureReaders): P
       if (videos === undefined) throw new VideoRefusedError(video.fileName, "videoUnplayable");
       let blob: Blob;
       try {
-        blob = await videos.client.video(video.id, MAX_VIDEO_BYTES, signal);
+        blob = await videos.client.video(video.id, videos.maxBytes ?? MAX_VIDEO_BYTES, signal);
       } catch (error) {
         if (error instanceof ImmichDownloadTooLargeError) {
           throw new VideoRefusedError(video.fileName, "videoTooLarge", { cause: error });
@@ -92,6 +94,7 @@ function immichVideoSource(video: ImmichPhoto, readers: ImmichPictureReaders): P
       }
       return readVideoFile(new File([blob], video.fileName, { type: blob.type }), {
         openClip: videos.openClip,
+        ...(videos.maxBytes === undefined ? {} : { maxBytes: videos.maxBytes }),
         decode: readers.decode,
       });
     },
