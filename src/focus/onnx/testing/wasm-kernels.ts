@@ -1,5 +1,4 @@
-// The Rust kernels of ADR-0060 behind the operators of `tensor-ops.ts`, one call at a time:
-// each call copies its tensors into the module's arena and frees them before it returns.
+// Each call copies its tensors into the arena and frees them before it returns (ADR-0060).
 import type { Operators } from "../run-onnx";
 import type { Tensor } from "../tensor-ops";
 import { instantiateKernels } from "../wasm-module";

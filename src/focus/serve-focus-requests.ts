@@ -1,6 +1,4 @@
-// The worker side of `WorkerFocusDetector`: decodes each thumbnail and runs the face and object
-// detectors on it, off the main thread (ADR-0012, ADR-0036). Typed with the DOM lib, whose `self` covers what a
-// dedicated worker uses here.
+// Worker side of `WorkerFocusDetector`, off the main thread; DOM lib's `self` covers what it uses.
 import type { PictureFocus } from "../library/picture-focus";
 import { detectFocus, type FocusModels } from "./detect-focus";
 import cascadeUrl from "./facefinder.bin?url";

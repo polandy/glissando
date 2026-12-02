@@ -5,10 +5,7 @@ import { greyFromRgba, type GreyImage } from "./grey-image";
 /** The screen a picture's sharpness is judged on: Full HD, turned to the picture's orientation. */
 const SCREEN = { longEdge: 1920, shortEdge: 1080 } as const;
 
-/**
- * At or below this sharpness on screen a picture looks soft: about a sharp picture's score zoomed
- * twofold. Calibrated in `screen-sharpness.browser.test.ts` (ADR-0061).
- */
+/** At or below, soft on screen: a sharp picture zoomed twofold; calibrated in the browser test. */
 export const SOFT_ON_SCREEN_SHARPNESS = 20;
 
 /** Zooming by z divides the score by about z to this power, measured in `screen-sharpness.browser.test.ts`. */
@@ -47,10 +44,7 @@ export function screenSize(picture: { readonly width: number; readonly height: n
   };
 }
 
-/**
- * How sharp `focus`'s subject, or the whole picture without one, looks on screen: `display`
- * drawn at its `screenSize`, then measured inside the box.
- */
+/** `display` drawn at its `screenSize`, measured inside `focus`'s box or the whole picture. */
 export async function screenSharpness(display: Blob, focus: PictureFocus): Promise<number> {
   const bitmap = await createImageBitmap(display);
   let grey: GreyImage;

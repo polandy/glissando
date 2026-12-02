@@ -135,10 +135,7 @@ export function runCascade(
   return detections;
 }
 
-/**
- * Merges overlapping detections (non-maximum suppression): each cluster is the mean region of
- * its members, scored by their summed score, so a face found many times outweighs a stray hit.
- */
+/** Non-maximum suppression: mean region, summed score, so a face found often beats a stray hit. */
 export function clusterDetections(
   detections: readonly Detection[],
   overlapThreshold: number,

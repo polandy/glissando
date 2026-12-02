@@ -1,5 +1,4 @@
-// The exports of the Rust kernels (wasm/object-kernels/, ADR-0060) and the copies in and out of
-// the module's linear memory.
+// Exports of wasm/object-kernels/ (ADR-0060) and the copies in and out of its linear memory.
 
 const KERNEL_EXPORTS = [
   "arena_alloc",

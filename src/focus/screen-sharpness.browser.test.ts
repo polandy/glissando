@@ -4,9 +4,7 @@ import { sceneDisplay } from "../culling/testing/generated-scenes";
 import type { PictureFocus } from "../library/picture-focus";
 import { SHARPNESS_FALL_EXPONENT, screenSharpness } from "./screen-sharpness";
 
-// Generated scenes (no photo involved), stored as the import stores a display rendition. Drawn
-// 2880 px wide they show at 1920 px on screen: softness 1.5 is sharp on screen, 3 is as soft as
-// that picture zoomed twofold.
+// Generated scenes; 2880 px wide shows at 1920 px: softness 1.5 is sharp, 3 is zoomed twofold.
 const DISPLAY_WIDTH = 2880;
 const SHARP_ON_SCREEN = 1.5;
 const SOFT_BY_TWO = 3;

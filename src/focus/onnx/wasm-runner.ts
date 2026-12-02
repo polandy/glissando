@@ -1,5 +1,4 @@
-// The object network on the Rust kernels (ADR-0060): the weights are copied into the module
-// once, and every run allocates its activations above them, each released after its last reader.
+// Weights copied into the module once; each run's activations sit above, freed after last read.
 import { fuseSilu } from "./fuse-silu";
 import type { OnnxGraph } from "./onnx-model";
 import { walkGraph } from "./run-onnx";

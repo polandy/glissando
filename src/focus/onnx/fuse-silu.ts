@@ -1,5 +1,4 @@
-// The network's SiLU is a Sigmoid and a Mul of its input with its output; the WASM runner does
-// both in one pass (ADR-0060).
+// SiLU is x * sigmoid(x): the WASM runner does the Sigmoid and the Mul in one pass (ADR-0060).
 import { item } from "./item";
 import type { OnnxNode } from "./onnx-model";
 import { SILU } from "./run-onnx";

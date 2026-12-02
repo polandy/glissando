@@ -22,16 +22,11 @@ const NATURE_HUE_MAX = 250;
 const NATURE_MIN_SATURATION = 0.2;
 const NATURE_MIN_VALUE = 0.15;
 const DEGREES_PER_SECTOR = 60;
-// A picture this much nature-coloured is scenery with or without a sky; a bright sky needs
-// this much of the ground to be nature-coloured.
+// Scenery at this nature share with or without a sky; a bright sky needs this much of the ground.
 const SCENERY_NATURE_SHARE = 0.6;
 const BRIGHT_SKY_GROUND_NATURE_SHARE = 0.25;
 
-/**
- * Whether a picture is scenery: a wide picture that is mostly the colours of nature, or has a
- * calm blue upper third above a busier remainder, or a calm bright one above a ground partly of
- * those colours (ADR-0037). Scenery has no box to aim at, it is swept as a whole.
- */
+/** Wide and nature-coloured, or a calm sky over a busier ground (ADR-0037); no box, swept whole. */
 export function sceneryFocus(image: RgbaImage): PictureFocus {
   if (image.width < image.height * MIN_ASPECT) return { kind: "none" };
   const skyRows = Math.max(1, Math.floor(image.height * SKY_SHARE));

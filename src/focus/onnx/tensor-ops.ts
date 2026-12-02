@@ -14,8 +14,7 @@ import {
   type SliceAttributes,
 } from "./tensor-layout";
 
-// The few tensor operators the YOLOX-nano network needs (ADR-0036), on float32 data in NCHW
-// layout. Each one fails loud on a shape or attribute it does not handle.
+// YOLOX-nano's operators (ADR-0036), float32 NCHW; each fails loud on a shape it doesn't handle.
 
 export type { ConvAttributes, PoolAttributes, SliceAttributes };
 
@@ -94,8 +93,7 @@ function accumulate(
     if (iy < 0 || iy >= height) continue;
     const row = source + iy * width - pads[1] + kx;
     const target = oy * outWidth;
-    // Plain typed-array indexing: this loop runs billions of times, and the checked helpers
-    // cost an order of magnitude here.
+    // Plain indexing: this loop runs billions of times and the checked helpers cost 10× here.
     const strideX = strides[1];
     for (let ox = firstX; ox <= lastX; ox++) {
       plane[target + ox] = (plane[target + ox] ?? 0) + weight * (input[row + ox * strideX] ?? 0);

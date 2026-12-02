@@ -1,5 +1,4 @@
-// Runs a parsed ONNX graph one node after the other on the CPU. Only the operators of
-// `tensor-ops.ts` exist; a graph with another one fails loud (ADR-0036).
+// Only the operators of `tensor-ops.ts` exist; a graph with another one fails loud (ADR-0036).
 import { item } from "./item";
 import type { OnnxGraph, OnnxNode } from "./onnx-model";
 import * as reference from "./tensor-ops";

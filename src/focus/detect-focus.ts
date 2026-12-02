@@ -11,11 +11,7 @@ export interface FocusModels {
   readonly objects: ObjectNetwork;
 }
 
-/**
- * Where to aim in a picture: at its people when there is a face, else at its main object
- * (an animal, a vehicle, a thing), else at scenery (ADR-0037), else nothing. The object network
- * is the costlier of the two, so it only looks at pictures without a face.
- */
+/** Faces, else the main object, else scenery (ADR-0037), else nothing; objects only if no face. */
 export function detectFocus(image: RgbaImage, { cascade, objects }: FocusModels): PictureFocus {
   const faces = findFocus(greyFromRgba(image.data, image.width, image.height), cascade);
   if (faces.kind === "subject") return faces;
