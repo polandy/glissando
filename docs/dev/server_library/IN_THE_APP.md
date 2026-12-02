@@ -12,7 +12,7 @@ A discovery that cannot reach the server, or that the server answers 5xx or with
 the later one counts. The discovery also carries `apiVersion` and `minClient`
 (`library-api-version.ts`; a server from before them is version 1):
 an app older than `minClient`, or a server older than the app's oldest supported one, makes the
-state **incompatible** with a toast: "Please update Glissando" or "…server is older". Off, nothing below shows; the app is as without this feature.
+state **incompatible** with a toast: "Please update Glissando" or "Your Glissando server is older…". Off, nothing below shows; the app is as without this feature.
 
 ## What this device remembers
 

@@ -12,3 +12,6 @@ E2E-118 holds the Immich thumbnails the link reads for its colours
 (`e2e/support/hold-immich-images.ts`). While the link is pending and no picture is in the
 slideshow yet, both options of "Where should it live?" are disabled and the lock note shows; once
 released, the photos are linked.
+
+E2E-155 answers a discovery whose `minClient` is newer than the app: the update toast shows and
+there is no server shelf.

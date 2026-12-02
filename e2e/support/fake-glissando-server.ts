@@ -51,6 +51,8 @@ export interface FakeGlissandoServer {
   readonly goneFromImmich: Set<string>;
   /** Links made so far; each one's token ends in its count, so sharing again makes a new link. */
   linksMade: number;
+  /** What `GET /api/library` answers; a case changes it to play another server version. */
+  discovery: Record<string, unknown>;
   /** Call on each page the case opens, before it navigates: context routes miss early requests. */
   attachPage(page: Page): void;
   /** Moves the TV hub's clock on, so a TV session idles out without the case waiting for it. */
@@ -90,6 +92,7 @@ export async function fakeGlissandoServer(
     previewsAsked: [],
     goneFromImmich: new Set(),
     linksMade: 0,
+    discovery: { service: "glissando-library", apiVersion: 1, minClient: 1 },
     attachPage: () => {
       throw new Error("fakeGlissandoServer has not finished setting itself up yet");
     },
@@ -159,7 +162,7 @@ function answerLibrary(route: Route, server: FakeGlissandoServer) {
   // The TV remote's private routes (docs/dev/tv_remote/HTTP_API.md); fakeTvApi answers them.
   if (path.startsWith("/tv/")) return route.fallback();
   if (path === "" && method === "GET") {
-    return route.fulfill({ json: { service: "glissando-library", version: 1 } });
+    return route.fulfill({ json: server.discovery });
   }
   if (path === "/slideshows" && method === "GET") {
     return route.fulfill({ json: { slideshows: [...server.slideshows].reverse() } });
