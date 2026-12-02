@@ -64,14 +64,10 @@ last picture." (with a song not reached "…; the dimmed songs are not reached."
 The row "n pictures | x s per picture | m:ss total" follows the composition rules
 (`src/compose/`) at Calm's seconds.
 
-Above the actions sits a labelled **Title** field (44 px, `TitleField.svelte`), prefilled with the
-distinct automatic title (`docs/dev/composition/ORDER_AND_TITLE.md`), focused with its text
-selected when the step opens under a mouse or trackpad (`MOUSE_POINTER_QUERY`; on a touch screen
-it waits for a tap, so the keyboard does not cover the step), and the hint "You can change it later on the slideshow screen."
-Enter creates the slideshow like "Create slideshow" does (not while a song is still being read);
-a blank field falls back to the automatic title. `ImportRoute` lists the library's titles and
-capture dates (`existing-slideshows.ts`) before showing the step. E2E-109 imports a second July
-and replaces its day-range title.
+The step has no title field: the slideshow is created with the distinct automatic title
+(`docs/dev/composition/ORDER_AND_TITLE.md`), and renaming happens on the slideshow screen right
+afterwards. `ImportRoute` lists the library's titles and capture dates (`existing-slideshows.ts`)
+before showing the step. E2E-109 imports a second July and gets its day-range title.
 
 "Pictures" goes back; while a song is read the primary button is disabled as "Converting …";
 otherwise "Create slideshow" (or "Create without music") stores every chosen song in the list's

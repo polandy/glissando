@@ -38,7 +38,7 @@ describe("SlideshowScreen, the mood tile", () => {
     mountScreen();
 
     expect(moodValue()).toBe("Keine Stimmung");
-    expect(moodSummary()).toBe("Ihre Einstellungen");
+    expect(moodSummary()).toBe("Deine Einstellungen");
   });
 
   it("names the stored mood with its short phrase", () => {
@@ -101,7 +101,7 @@ describe("SlideshowScreen, the mood sheet", () => {
     expect(resetButton().getAttribute("aria-disabled")).toBe("true");
     expect(resetButton().title).toBe("Keine Stimmung ist an");
     expect(moodValue()).toBe("Keine Stimmung");
-    expect(moodSummary()).toBe("Ihre Einstellungen");
+    expect(moodSummary()).toBe("Deine Einstellungen");
   });
 
   it("closes with Done, focus back on the tile", () => {

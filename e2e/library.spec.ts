@@ -41,7 +41,7 @@ test("E2E-097 the Bibliothek crumb takes the picture editor back to the library"
   await expect(page.getByRole("heading", { name: "Juli 2025" })).toBeHidden();
 });
 
-test("E2E-109 a second slideshow from the same month gets its day range as a title, which the Title field can replace", async ({
+test("E2E-109 a second slideshow from the same month gets its day range as a title", async ({
   page,
 }) => {
   await openApp(page);
@@ -51,15 +51,10 @@ test("E2E-109 a second slideshow from the same month gets its day range as a tit
   await openImport(page);
   await choosePictures(page, await picturesTakenOn(page, ["2025-07-20", "2025-07-22"]), 2);
   await page.getByRole("button", { name: "Weiter" }).click();
-  const title = page.getByRole("textbox", { name: "Titel" });
-  await expect(title).toHaveValue("20.–22. Juli 2025");
-  await title.fill("Sommerfest");
-  await title.press("Enter");
+  await page.getByRole("button", { name: "Ohne Musik erstellen" }).click();
 
-  await expect(page.getByRole("heading", { name: "Sommerfest" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "20.–22. Juli 2025" })).toBeVisible();
   await page.getByRole("button", { name: "Bibliothek" }).click();
-  const july = page.getByRole("button", { name: /Juli 2025/ });
-  const summer = page.getByRole("button", { name: /Sommerfest/ });
-  await expect(july).toContainText(/Erstellt am \d{1,2}\. /);
-  await expect(summer).toContainText(/Erstellt am \d{1,2}\. /);
+  const range = page.getByRole("button", { name: /20\.–22\. Juli 2025/ });
+  await expect(range).toContainText(/Erstellt am \d{1,2}\. /);
 });
