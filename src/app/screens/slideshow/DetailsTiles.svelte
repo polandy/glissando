@@ -5,6 +5,7 @@
   import { lookSwatchColour } from "./look-swatch-colour";
   import { moodName, moodSubtitle } from "./mood-text";
   import { musicTileValue } from "./music-tile-summary";
+  import { middleEllipsis } from "./middle-ellipsis";
   import PanelTile from "./PanelTile.svelte";
 
   /** The info panel's Music, Mood and Look tiles (ADR-0048): never folded. */
@@ -19,6 +20,9 @@
     onEditMood: () => void;
     onEditLook: () => void;
   } = $props();
+
+  /** A file name longer than this loses its middle, so the tile never breaks inside a word. */
+  const MUSIC_VALUE_MAX_CHARACTERS = 24;
 
   let moodTile: PanelTile;
   let lookTile: PanelTile;
@@ -37,6 +41,7 @@
   const { t } = translator;
 
   const music = $derived(musicTileValue(t, translator.formatDuration, slideshow));
+  const musicValue = $derived(middleEllipsis(music.value, MUSIC_VALUE_MAX_CHARACTERS));
   const lookSummary = $derived(
     slideshow.look === DEFAULT_SLIDESHOW_LOOK ? t("slideshow.lookDefault") : "",
   );
@@ -48,7 +53,7 @@
     name="music"
     icon="music"
     label={t("slideshow.music")}
-    value={music.value}
+    value={musicValue}
     summary={music.summary}
     onclick={onEditMusic}
   />
@@ -79,5 +84,11 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     align-items: stretch;
     gap: 8px;
+  }
+  /* A desktop panel is narrow: the tiles become rows (label left, value right). */
+  @container (min-width: 1025px) {
+    .tiles {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 </style>
