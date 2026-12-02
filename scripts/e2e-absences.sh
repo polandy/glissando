@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Heuristic: a positive assertion earlier in the case, not proof it concerns the absent element.
 # Lists every `toHaveCount(0)` in e2e/ and whether a positive assertion precedes it in its case.
 # An absence that passes before the page rendered proves nothing: the case must have asserted
 # something present first (WORKFLOW.md, Testing). Exits 1 when an absence has no such signal.

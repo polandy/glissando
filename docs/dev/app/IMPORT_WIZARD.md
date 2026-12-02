@@ -58,8 +58,8 @@ Immich photos, and is created on the server
   last (for "Take all in", the latest of them). Set-aside pictures are not kept: the slideshow never references them, so the clean-up
   after Next deletes their media. Exact duplicates are skipped before the check, and neither
   duplicates taken in by "Add anyway" nor pictures the user moved are ever set aside. A picture the check cannot measure stays in;
-  once the check worker is gone (crashed, or a reply it cannot read) every picture from then on
-  stays in unchecked, the error logged once, and "Next" is not held. Linked photos of a server
+  when the check worker crashes or a reply is unreadable, the pictures in flight stay in unchecked,
+  the error is logged once, "Next" is not held, and the next picture starts a fresh worker. Linked photos of a server
   slideshow are not downloaded, so they are not checked. Above that box, when this Glissando offers Immich ([IMMICH.md](IMMICH.md)), a box "From
   Immich" with "Open Immich" opens the Immich browser; offline it is greyed out ("Offline — Immich
   needs a connection to your Glissando server …"), with an Immich problem it names it and offers
