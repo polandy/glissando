@@ -1,14 +1,14 @@
 import { mount, unmount } from "svelte";
 import App from "./app/App.svelte";
 import { createErrorReporter, errorEventCause } from "./app/errors/error-reporter";
-import { appContext } from "./app/app-context";
+import { appContext } from "./app/wiring/app-context";
 import { createWindowHistory, Navigator } from "./app/navigation/navigator";
 import { parseFrameDeepLink } from "./app/frame/frame-deep-link";
 import { browserClearDeepLinkHash, openDeepLinkedFrame } from "./app/frame/frame-startup-deep-link";
-import { randomId } from "./app/random-id";
+import { randomId } from "./app/wiring/random-id";
 import { browserScreenShortEdge } from "./app/settings/playback-quality";
 import { bootstrapSettings } from "./app/settings/bootstrap-settings";
-import { createDeviceSettingsStores } from "./app/device-settings-stores";
+import { createDeviceSettingsStores } from "./app/wiring/device-settings-stores";
 import { browserScheduler } from "./ui-kit/scheduler";
 import {
   handOverFromShell,
@@ -26,7 +26,7 @@ import { createDownloader } from "./app/glissando-file/download-file";
 import { browserLaunchQueue } from "./app/glissando-file/launched-files";
 import { browserObjectUrls } from "./app/media/object-urls";
 import { readClipPeaksWithMediabunny } from "./app/clip-editor/read-clip-peaks";
-import { createSessionFactories } from "./app/session-factories";
+import { createSessionFactories } from "./app/wiring/session-factories";
 import { browserSampleMusic } from "./app/sample-music/browser-sample-music";
 import { freeStorageBytes } from "./library/free-storage";
 import { browserIntakePorts } from "./app/import/browser-intake-ports";
@@ -34,7 +34,7 @@ import { browserImmich } from "./immich/browser-immich";
 import { deviceMediaLimitBytes, navigatorDeviceMemory } from "./library/device-media-limit";
 import { createImmichReaders } from "./immich/immich-readers";
 import { FocusPass } from "./library/focus-pass";
-import { startBlackPosterRebuild } from "./app/black-poster-rebuild";
+import { startBlackPosterRebuild } from "./app/wiring/black-poster-rebuild";
 import { serializeFocusDetector } from "./library/serialized-focus-detector";
 import type { IndexedDbLibraryStore } from "./library/indexeddb-store";
 import { stampingComposedDuration } from "./app/composed-duration/duration-stamping-store";

@@ -12,7 +12,7 @@ import {
   serverSlideshowSessions,
   type ServerSlideshowSessions,
 } from "./app/server-library/server-slideshow-sessions";
-import { startServerFocusPass } from "./app/server-focus-pass";
+import { startServerFocusPass } from "./app/focus/server-focus-pass";
 import type { FocusPass } from "./library/focus-pass";
 
 export interface ServerWiringPorts {

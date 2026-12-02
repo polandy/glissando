@@ -7,7 +7,7 @@ import { ChapterSettingsEditor } from "../../../editing/chapter-settings-editor"
 import { ResetUndo } from "../../../editing/reset-undo";
 import { Toaster } from "../../../toast/toaster";
 import { FakeScheduler } from "../../../../ui-kit/testing/fake-scheduler";
-import { slideshowDetails } from "../../../library-views";
+import { slideshowDetails } from "../../../library-views/library-views";
 import { mountWithTranslator } from "../../../testing/mount-with-translator";
 import { reactiveProps } from "../../../testing/reactive-props.svelte";
 import ChapterSheet from "./ChapterSheet.svelte";

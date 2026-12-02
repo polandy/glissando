@@ -2,7 +2,7 @@
   import type { Snippet } from "svelte";
   import ExportIndicator from "../glissando-file/ExportIndicator.svelte";
   import { getExportStatus } from "../glissando-file/export-status";
-  import { getFocusSearchStatus } from "../focus-search-status";
+  import { getFocusSearchStatus } from "../focus/focus-search-status";
   import { getTranslator } from "../i18n/context";
   import { getNavigator } from "../navigation/context";
   import { crumbLabel, crumbTarget, isCrumbLink, type Crumb } from "./crumbs";

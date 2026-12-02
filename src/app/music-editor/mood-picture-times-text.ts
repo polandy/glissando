@@ -1,4 +1,4 @@
-import { moodPictureTimesValueText } from "../mood-picture-times-value";
+import { moodPictureTimesValueText } from "../mood/mood-picture-times-value";
 import type { SlideshowMood } from "../../library/slideshow-mood";
 import type { Translator } from "../i18n/translator";
 

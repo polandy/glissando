@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { de } from "./catalogue-de";
 import { en } from "./catalogue-en";
-import { enFilePage } from "./catalogue-en-file-page";
-import { enHtml } from "./catalogue-en-html";
-import { enSharePage } from "./catalogue-en-share-page";
-import { enVideo } from "./catalogue-en-video";
 
 /** Banned variants from the "Not" column of docs/dev/COPY.md, with the glossary word to use. */
 const BANNED: ReadonlyArray<readonly [RegExp, string]> = [
@@ -38,12 +34,8 @@ const BANNED: ReadonlyArray<readonly [RegExp, string]> = [
 ];
 
 // The Video, Web page, Share page and file page sheets and the settings keys belong to package P4.
-const OWNED_BY_P4 = new Set<string>([
-  ...Object.keys(enVideo),
-  ...Object.keys(enHtml),
-  ...Object.keys(enSharePage),
-  ...Object.keys(enFilePage),
-]);
+const OWNED_BY_P4 = ["videoExport.", "htmlExport.", "htmlPage.", "sharePage.", "filePage."];
+const isOwnedByP4 = (key: string): boolean => OWNED_BY_P4.some((prefix) => key.startsWith(prefix));
 
 /** Keys a pattern may not judge: "Film" is a look's name, and the two decibel keys show a measured number with its unit. */
 const EXEMPT = new Set<string>(["look.film", "units.decibels", "music.volumeHintCappedShort"]);
@@ -57,7 +49,7 @@ const strings = (value: unknown): string[] =>
 describe("English catalogue against the glossary", () => {
   const hits: string[] = [];
   for (const [key, value] of Object.entries(en)) {
-    if (OWNED_BY_P4.has(key) || key.startsWith("settings.") || EXEMPT.has(key)) continue;
+    if (isOwnedByP4(key) || key.startsWith("settings.") || EXEMPT.has(key)) continue;
     for (const text of strings(value)) {
       for (const [pattern, use] of BANNED) {
         if (pattern.test(text)) hits.push(`${key}: ${pattern} (use ${use}) in "${text}"`);

@@ -7,8 +7,9 @@ cd "$(dirname "$0")/.."
 limit_lines=300
 failed=0
 
-# Excluded: src/app/i18n/catalogue-*.ts is pure translation data, one entry per line;
-# src/import/libav/ is vendored third-party code we do not edit.
+# Excluded, by explicit path pattern: pure data is not logic and gains nothing from a split —
+# the i18n catalogues (one entry per line), test fixtures (*-fixture.ts, *-fixtures.ts), and
+# src/import/libav/ (vendored third-party code we do not edit). Logic files keep the limit.
 while IFS= read -r -d '' file; do
   lines="$(wc -l <"$file")"
   if ((lines > limit_lines)); then
@@ -17,6 +18,7 @@ while IFS= read -r -d '' file; do
   fi
 done < <(find src e2e scripts server build deploy -type f \
   \( -name '*.ts' -o -name '*.svelte' -o -name '*.js' -o -name '*.mjs' -o -name '*.sh' \) \
-  -not -path 'src/app/i18n/catalogue-*.ts' -not -path 'src/import/libav/*' -print0)
+  -not -path 'src/app/i18n/catalogue-*.ts' -not -path 'src/*-fixture.ts' -not -path 'src/*-fixtures.ts' \
+  -not -path 'src/import/libav/*' -print0)
 
 exit "$failed"

@@ -25,7 +25,11 @@ export {
   type BuildStoredSlideshowInput,
 } from "./build-stored-slideshow";
 export { composeSlideshow, type SlideshowSources } from "./compose-slideshow";
-export { slideshowDurationMs } from "./slideshow-duration-ms";
+export {
+  slideshowDurationMs,
+  slideshowSlideDurations,
+  type SlideshowSlideDurations,
+} from "./slideshow-duration-ms";
 export { storedDuration, type TotalDuration } from "./stored-duration";
 export { beatTransitionDurationMs } from "./beat-transition";
 export { NO_SONG_LOUDNESS, type SongLoudness } from "./song-loudness";

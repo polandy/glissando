@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { slideshowDurationMs } from "./slideshow-duration-ms";
+import { slideshowDurationMs, slideshowSlideDurations } from "./slideshow-duration-ms";
 import type { StoredPicture, StoredSlideshow } from "../library/stored-slideshow";
 import type { SongBeats } from "./playlist";
 
@@ -134,5 +134,23 @@ describe("slideshowDurationMs", () => {
 
     // calm at 128 BPM paces to 7.5 s (mood-settings.test.ts), not the no-tempo 7 s.
     expect(slideshowDurationMs(stored, beats)).toBe(15_000);
+  });
+});
+
+describe("slideshowSlideDurations", () => {
+  it("gives one duration per slide and no fit without music", () => {
+    const stored: StoredSlideshow = {
+      id: "s1",
+      title: "July 2025",
+      createdAt: "2025-07-21T00:00:00Z",
+      pictures: [picture("a", "2025-07-01T10:00:00Z"), picture("b", "2025-07-02T10:00:00Z")],
+      songs: [],
+      secondsPerPicture: 5,
+    };
+
+    expect(slideshowSlideDurations(stored)).toEqual({
+      durationsMs: [5000, 5000],
+      picturesFit: false,
+    });
   });
 });

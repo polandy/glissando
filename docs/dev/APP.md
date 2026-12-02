@@ -4,6 +4,9 @@ The Svelte UI in `src/app/`: screens, navigation, feedback and the player overla
 are in [SCOPE.md](SCOPE.md) (MVP, interaction rules); the engine the overlay drives is in
 [PLAYER.md](PLAYER.md). Screens are presentational: data in via props, events out via callback
 props; `App.svelte` and the route components in `routes/` load data and wire the callbacks.
+The `src/app/` root holds only `App.svelte` and `AppOverlays.svelte`; wiring (`wiring/`), view
+models of the library (`library-views/`) and cross-cutting guard tests (`guards/`) have folders.
+Domain rules shared by app code live in `src/compose`, not here.
 
 One file per section in `app/`; open only the one a change touches.
 

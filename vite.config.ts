@@ -42,9 +42,9 @@ const BROWSER_TESTS = "src/**/*.browser.test.ts";
 const TOUCH_EMULATION_TESTS = [
   "src/styles/touch-targets.browser.test.ts",
   "src/app/screens/slideshow-screen-touch-targets.browser.test.ts",
-  "src/app/editors-touch-targets.browser.test.ts",
-  "src/app/surfaces-touch-targets.browser.test.ts",
-  "src/app/sheets-touch-targets.browser.test.ts",
+  "src/app/guards/editors-touch-targets.browser.test.ts",
+  "src/app/guards/surfaces-touch-targets.browser.test.ts",
+  "src/app/guards/sheets-touch-targets.browser.test.ts",
   "src/app/screens/slideshow/PictureStrip.touch.browser.test.ts",
   "src/app/import/music-step-title.touch.browser.test.ts",
 ];
