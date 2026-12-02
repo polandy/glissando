@@ -1,6 +1,4 @@
-// The operators of `tensor-ops.ts` on tensors that live in the Rust kernels' arena (ADR-0060):
-// each one allocates its output there; the graph walk releases it after its last reader, and
-// whoever holds the arena's mark frees the rest.
+// Outputs live in the arena, freed after their last reader or by the mark's holder (ADR-0060).
 import { item } from "./item";
 import type { Operators } from "./run-onnx";
 import type { Tensor } from "./tensor-ops";

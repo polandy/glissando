@@ -6,10 +6,7 @@ export function item<T>(list: ArrayLike<T>, index: number): T {
   return value;
 }
 
-/**
- * The float at `index` of tensor data. A separate, monomorphic function: the generic `item` is
- * too slow inside the convolution loops, and a shape-checked index cannot miss.
- */
+/** Monomorphic: generic `item` is too slow in convolution loops; a checked shape cannot miss. */
 export function read(data: ArrayLike<number>, index: number): number {
   return data[index] ?? 0;
 }

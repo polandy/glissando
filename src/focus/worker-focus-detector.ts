@@ -24,11 +24,7 @@ export function startFocusWorker(): Worker {
   return new Worker(new URL("./focus-worker.ts", import.meta.url), { type: "module" });
 }
 
-/**
- * Detects in one worker, started on the first detection, so a phone's slow search never blocks
- * playback, and ended after `FOCUS_WORKER_IDLE_END_MS` without a request. Once the worker has crashed, sent a reply that cannot be read or said it can detect
- * in no picture, every detection rejects with `FocusDetectorGoneError`.
- */
+/** Lazy, idle-ended; after a crash, bad reply or unable: rejects `FocusDetectorGoneError`. */
 export class WorkerFocusDetector implements FocusDetector {
   readonly #client: WorkerRequestClient<FocusRequest, FocusReply, PictureFocus>;
 

@@ -40,11 +40,7 @@ const CLASS_COUNT = 80;
 const MIN_OBJECT_SCORE = 0.35;
 const NMS_OVERLAP = 0.45;
 
-/**
- * Where to aim in a picture of objects: the one with the largest score-weighted area together
- * with every one not much smaller than it, as one box in picture coordinates; nothing when no
- * object scores high enough (ADR-0036, ADR-0029).
- */
+/** Largest score-weighted object and those not much smaller, one box; else nothing (ADR-0036). */
 export function objectFocus(image: RgbaImage, network: ObjectNetwork): PictureFocus {
   const { input, letterbox } = letterboxed(image);
   const objects = decodeObjects(network(input), letterbox);
@@ -61,10 +57,7 @@ export function objectFocus(image: RgbaImage, network: ObjectNetwork): PictureFo
   };
 }
 
-/**
- * The objects the network found, best first, each place found once. `output` is the raw
- * network output: per grid cell the box offset and size (log scale), objectness and class scores.
- */
+/** Best first, each place once; `output` per cell: box offset, log size, objectness, classes. */
 export function decodeObjects(output: Tensor, { ratio }: Letterbox): ObjectDetection[] {
   const found: ObjectDetection[] = [];
   let anchor = 0;

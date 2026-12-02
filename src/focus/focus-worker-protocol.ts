@@ -1,9 +1,6 @@
 import type { PictureFocus } from "../library/picture-focus";
 
-/**
- * Asks the focus worker to look at one thumbnail, to measure a focus found elsewhere on the
- * picture as shown, or to say which runner it chose; the id pairs it with its reply.
- */
+/** Detect in a thumbnail, measure a focus found elsewhere, or name the runner; `id` pairs it. */
 export type FocusRequest =
   | {
       readonly id: number;
@@ -24,10 +21,7 @@ export type FocusRequest =
 /** What runs the object network in the worker (ADR-0060). */
 export type FocusRunnerKind = "wasm" | "js";
 
-/**
- * The focus worker's answer to the request with the same id: `failed` for this thumbnail alone,
- * `unavailable` when the worker can detect in none (its face cascade did not load).
- */
+/** `failed` for this thumbnail alone; `unavailable` when the face cascade did not load. */
 export type FocusReply =
   | { readonly id: number; readonly kind: "found"; readonly focus: PictureFocus }
   | { readonly id: number; readonly kind: "runner"; readonly runner: FocusRunnerKind }

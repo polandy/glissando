@@ -3,10 +3,7 @@ import type { OnnxGraph } from "./onnx-model";
 import { messageOf } from "../post-reply";
 import { runOnnx } from "./run-onnx";
 
-/**
- * What runs the object network: the Rust kernels (ADR-0060), or the TypeScript interpreter with
- * the reason it was the fallback.
- */
+/** The Rust kernels (ADR-0060), or the TypeScript interpreter with the reason for the fallback. */
 export type ObjectRunner =
   | { readonly kind: "wasm"; readonly network: ObjectNetwork }
   | { readonly kind: "js"; readonly network: ObjectNetwork; readonly reason: string };

@@ -1,5 +1,4 @@
-// A reader for the part of the ONNX protobuf format that a network's graph needs: its nodes,
-// their attributes and the weight tensors. Field numbers are those of onnx.proto (ONNX 1.x).
+// Reads only the ONNX protobuf a graph needs; field numbers as in onnx.proto (ONNX 1.x).
 import { item } from "./item";
 import type { Tensor } from "./tensor-ops";
 

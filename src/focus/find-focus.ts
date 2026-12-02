@@ -15,11 +15,7 @@ const CLUSTER_OVERLAP = 0.2;
 // Clusters scoring at most this are mostly not faces (ADR-0012).
 const MIN_FACE_SCORE = 5;
 
-/**
- * Where to aim in a picture: the face with the largest score-weighted area together with every
- * face not much smaller than it, as one box in picture coordinates; nothing when no face scores
- * high enough (ADR-0012, ADR-0029).
- */
+/** Largest score-weighted face and those not much smaller, one box; nothing if none (ADR-0029). */
 export function findFocus(image: GreyImage, cascade: Cascade): PictureFocus {
   const faces = clusterDetections(runCascade(image, cascade, SCAN), CLUSTER_OVERLAP).filter(
     (face) => face.score > MIN_FACE_SCORE,
