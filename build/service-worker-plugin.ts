@@ -10,10 +10,7 @@ const SERVICE_WORKER_SOURCE = "src/sw/service-worker.ts";
 const OBJECT_KERNELS_FILE = /^assets\/object-kernels-[\w-]+\.wasm$/;
 const ASSET_FILE_NAMES = "assets/[name]-[hash].js";
 
-/**
- * Builds `src/sw/` as `sw.js` at the app root and writes the list of every built file and
- * every `public/` file into it (ADR-0005).
- */
+/** Builds `src/sw/` as `sw.js` with every built and `public/` file listed (ADR-0005). */
 export function serviceWorkerPlugin(): Plugin {
   let publicDir = "";
   return {

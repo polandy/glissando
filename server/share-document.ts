@@ -4,12 +4,7 @@ import type {
   ServerSlideshow,
 } from "../src/server-library/server-document";
 
-/**
- * The slideshow as a share link's recipient gets it (`docs/dev/share_link/HTTP_API.md`):
- * only the keys named here are shared, so a field added to the format stays on the server until
- * it is named. Pictures and songs are addressed by their position, so no Immich asset id, music
- * id or file name leaves the server, and no exact date either.
- */
+/** Only the keys named here are shared; no asset id, music id, file name or exact date leaves. */
 
 const SHARED_SLIDESHOW_KEYS = [
   "title",

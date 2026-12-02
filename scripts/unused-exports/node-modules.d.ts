@@ -1,7 +1,4 @@
-/**
- * The parts of Node's modules the unused-exports check uses; the project's types describe the
- * browser only (see server/node-modules.d.ts, which also declares node:process).
- */
+/** Node's modules the unused-exports check uses; the project's types describe the browser only. */
 
 declare module "node:fs" {
   interface DirectoryEntry {

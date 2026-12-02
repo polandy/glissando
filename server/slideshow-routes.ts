@@ -37,10 +37,7 @@ export function slideshowRoutes({ repository, now, newId }: LibraryHandlerDepend
         );
   };
 
-  /**
-   * Restarts the grace period of every song's music `before` named that no slideshow names any
-   * more: the upload sweep deletes it later, so an undo naming it again still finds it.
-   */
+  /** Restarts grace of music no slideshow names; the sweep deletes it later, so undo finds it. */
   const releaseUnreferencedMusic = (before: ServerDocument, after?: ServerDocument): void => {
     const afterIds = new Set(after?.slideshow.songs.map((song) => song.musicId) ?? []);
     for (const { musicId } of before.slideshow.songs) {
@@ -50,11 +47,7 @@ export function slideshowRoutes({ repository, now, newId }: LibraryHandlerDepend
     }
   };
 
-  /**
-   * Deletes the stored focus of every picture `before` named that no slideshow names any more
-   * (ADR-0041): unlike music, a dropped picture's asset id is gone for good, so its focus goes
-   * with it, no grace period.
-   */
+  /** Deletes the focus of pictures no slideshow names any more (ADR-0041); no grace period. */
   const releaseUnreferencedPictureFocus = (
     before: ServerDocument,
     after?: ServerDocument,

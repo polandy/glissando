@@ -1,7 +1,4 @@
-/**
- * The parts of Node's modules the build plugins use; the project's types describe the browser
- * only (see server/node-modules.d.ts).
- */
+/** Node's modules the build plugins use; the project's types describe the browser only. */
 
 declare module "node:child_process" {
   export function execFileSync(

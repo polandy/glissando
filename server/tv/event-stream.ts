@@ -1,10 +1,7 @@
 import { HTTP_STATUS } from "../library-http";
 import type { CloseStream, EventSink } from "./tv-hub";
 
-/**
- * A TV or remote stream as a plain value the routes answer, and its mapping onto a
- * `text/event-stream` response at the edge (docs/dev/tv_remote/HTTP_API.md, Streams).
- */
+/** A TV or remote stream as a plain value, mapped onto `text/event-stream` at the edge. */
 
 /** Below the idle timeouts of common proxies, so they keep a quiet stream open. */
 export const KEEP_ALIVE_MS = 25_000;
@@ -47,11 +44,7 @@ export interface StreamResponse {
 /** Calls `action` every `everyMs` until the answer is called. */
 export type Repeat = (everyMs: number, action: () => void) => () => void;
 
-/**
- * Writes `answer`'s stream to `response`; answers how to end it, as at shutdown. A client that
- * left while its request was read never opens the stream, so it is never counted as present,
- * and the answer is `null`: there is nothing to end.
- */
+/** Answers how to end the stream, or `null` when the client left before it opened. */
 export function pipeEventStream(
   answer: StreamAnswer,
   response: StreamResponse,

@@ -13,11 +13,7 @@ export interface DemoSlideshowConfigSources {
   readonly env: Readonly<Record<string, string | undefined>>;
 }
 
-/**
- * The flag is set only by the `pages` job in `.github/workflows/release-please.yml`; a
- * self-hosted build (`deploy/Dockerfile`) never sets it. The URL defaults to the published demo
- * but can be overridden, e.g. to a LAN address for a preview build.
- */
+/** Set only by the release `pages` job; the URL can be overridden, e.g. for a LAN preview. */
 export function resolveDemoSlideshowConfig(
   sources: DemoSlideshowConfigSources,
 ): DemoSlideshowConfig {

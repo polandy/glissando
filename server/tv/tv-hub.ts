@@ -3,11 +3,7 @@ import { newShareToken, type RandomBytes } from "../share-token";
 import { drawCode } from "./tv-code";
 import { evictionCandidate, type Session } from "./tv-session";
 
-/**
- * The TV sessions, in memory only (docs/dev/tv_remote/SESSIONS.md): who may control which TV,
- * and the streams each side holds open. No timer and no socket: expiry is checked on each call,
- * and a stream is a sink the HTTP layer maps onto `text/event-stream`.
- */
+/** TV sessions in memory only: no timer, no socket; expiry is checked on each call. */
 
 export const SESSION_IDLE_MS = 15 * 60 * 1000;
 /** A session ends this long after it was made, even with its TV and remote there. */

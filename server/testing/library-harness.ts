@@ -6,10 +6,7 @@ import { createLibraryHandler } from "../library-handler";
 import type { LibraryRequest, LibraryResponse } from "../library-http";
 import { createMemoryRepository } from "../memory-repository";
 
-/**
- * The handler on an in-memory repository, a clock the test moves, and ids and random bytes made
- * in sequence.
- */
+/** The handler on an in-memory repository, a test-moved clock, sequential ids and bytes. */
 export function libraryHarness() {
   const repository = createMemoryRepository();
   const logged: string[] = [];

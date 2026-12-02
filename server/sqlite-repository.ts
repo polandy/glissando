@@ -13,10 +13,7 @@ const SLIDESHOW_COLUMNS = "id, revision, created_at, document";
 
 type Row = Record<string, SQLOutputValue>;
 
-/**
- * A `LibraryRepository` in `database`, its tables created when missing. `log` reports each
- * slideshow the list leaves out because its document cannot be read.
- */
+/** Tables created when missing; `log` reports each slideshow left out as unreadable. */
 export function openSqliteRepository(
   database: DatabaseSync,
   log: (line: string) => void,

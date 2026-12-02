@@ -8,10 +8,7 @@ export interface TestResponse extends LibraryResponse {
   readonly json: Record<string, unknown>;
 }
 
-/**
- * The TV layer on the library's in-memory repository and a hub on a clock the test moves. Every
- * request carries a JSON body of `{}` unless it names another.
- */
+/** The TV layer on in-memory repository and hub; every request's body is `{}` unless named. */
 export function tvHarness() {
   const library = libraryHarness();
   const { hub, advanceClock } = hubHarness();

@@ -18,11 +18,7 @@ export interface Session {
 const isPairedInUse = (session: Session) =>
   session.remoteSecret !== undefined && session.remotes.size > 0;
 
-/**
- * The session to drop for one more: never a claimed one with a remote connected, since the route
- * that makes sessions is public and must never end a pairing in use. Of the rest, the one whose TV
- * has been away the longest, else the oldest one whose TV is there.
- */
+/** Never a claimed session with a remote connected; else the longest-away TV, else the oldest. */
 export function evictionCandidate(sessions: readonly Session[]): Session | undefined {
   const rank = (session: Session): readonly [number, number] =>
     session.tv === undefined ? [0, session.tvLeftAt] : [1, session.createdAt];

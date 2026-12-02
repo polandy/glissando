@@ -8,10 +8,7 @@ import {
 
 const PINNED_THEMES = THEME_PREFERENCES.filter((theme) => theme !== DEFAULT_THEME_PREFERENCE);
 
-/**
- * An inline script for index.html's head that puts a pinned theme on `<html>` before the first
- * paint, so the app shell already shows it; `main.ts` keeps it in sync from then on.
- */
+/** Puts a pinned theme on `<html>` before the first paint; `main.ts` keeps it in sync after. */
 export function pinnedThemeScript(): string {
   return [
     `var theme = localStorage.getItem(${JSON.stringify(THEME_KEY)});`,

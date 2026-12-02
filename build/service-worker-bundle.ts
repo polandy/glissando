@@ -30,11 +30,7 @@ export interface PublicDirPort {
   readFile(path: string): Promise<Uint8Array>;
 }
 
-/**
- * Writes the list of every built file and every public file into `sw.js` (ADR-0005), and fails
- * the build when `sw.js` is missing, could not run as a classic script, or a `required` file
- * (a name, or a pattern for a hashed name) has not been emitted yet.
- */
+/** Fails when `sw.js` is missing, not a classic script, or a `required` file is not emitted. */
 export async function writeServiceWorker(
   bundle: Readonly<Record<string, BundleFile>>,
   publicFiles: readonly BuiltFile[],

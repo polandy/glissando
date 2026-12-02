@@ -61,10 +61,7 @@ export function loudnessOf(blockMeanSquares: number[], hopPeaks: number[]): Musi
   };
 }
 
-/**
- * Compares through the compact dB/dBFS wire form (ADR-0021 style), since the sqlite adapter
- * rounds to 0.01 dB on the way in; the exact linear values an adapter kept are not the point.
- */
+/** Compares the dB wire form, since the sqlite adapter rounds to 0.01 dB on the way in. */
 export function expectSameLoudness(
   actual: MusicLoudness | undefined,
   expected: MusicLoudness,

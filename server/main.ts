@@ -11,11 +11,7 @@ import type { Repeat } from "./tv/event-stream";
 import { createTvHub } from "./tv/tv-hub";
 import { createTvHandler } from "./tv/tv-routes";
 
-/**
- * The library service's composition root: the handler on SQLite in the data volume, served on
- * loopback, where Caddy forwards `/api/library` to it (`docs/dev/SERVER_LIBRARY.md`), and the
- * TV remote's sessions in memory beside it (`docs/dev/TV_REMOTE.md`).
- */
+/** Composition root: the library on SQLite on loopback behind Caddy, TV sessions in memory. */
 
 const LOOPBACK = "127.0.0.1";
 const DATABASE_FILE = "library.sqlite";

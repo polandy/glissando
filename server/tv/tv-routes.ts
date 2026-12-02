@@ -31,10 +31,7 @@ import { streamAnswer, type StreamAnswer, type StreamEvent } from "./event-strea
 import type { CloseStream, EventSink, TvHub } from "./tv-hub";
 import { redactTvSecrets } from "./tv-redaction";
 
-/**
- * The TV remote's HTTP layer (docs/dev/tv_remote/HTTP_API.md): a request in, a plain response or
- * a stream out, so it is tested without sockets.
- */
+/** The TV remote's HTTP layer: plain responses or streams, so it is tested without sockets. */
 
 /** Asked by Caddy's forward_auth on loopback only, as the share picture check is. */
 const TV_PICTURE_CHECK_PATH = "/internal/tv-picture";
