@@ -21,6 +21,10 @@ here; this file is the full text.
 - **A value read once to compare** is read only after what changes it has landed — e.g. the
   found beat, which re-times the pictures (E2E-124).
 - **An absence needs a positive signal** — assert what must still be there before what is gone.
+- `scripts/e2e-absences.sh` (in the verify target) lists every `toHaveCount(0)` in `e2e/` and
+  fails when a case has no positive assertion before it.
+- **Coverage is measured, not gated**: `npm run coverage` runs the unit project with V8 coverage
+  and prints a summary; no threshold exists yet.
 - **Prove it can fail**: break the behaviour and watch exactly that case go red.
 - **Every e2e file opens with `// Spec: docs/dev/<section>.md`** — the spec section its cases
   verify, so a spec change finds its cases.

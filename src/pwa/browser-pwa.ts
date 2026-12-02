@@ -54,6 +54,7 @@ export function browserPwaPorts(
             container: navigator.serviceWorker,
             reload: () => window.location.reload(),
             onError,
+            every: (check, intervalMs) => window.setInterval(check, intervalMs),
           })
         : NO_UPDATES,
   };

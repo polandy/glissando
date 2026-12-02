@@ -20,8 +20,12 @@ const versionStore: VersionStorePorts = {
     if (stored === undefined) {
       return undefined;
     }
-    const record: unknown = await stored.json();
+    // An unparsable body is as invalid as a wrong shape.
+    const record: unknown = await stored.json().catch(() => null);
     return record;
+  },
+  reportInvalidRecord(stored) {
+    console.warn("glissando: replacing an invalid versions record", stored);
   },
   async writeRecord(versions) {
     const record = new Response(JSON.stringify(versions));

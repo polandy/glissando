@@ -11,6 +11,7 @@ export interface WorkerPort extends Pick<EventTarget, "addEventListener"> {
 export interface RegistrationPort extends Pick<EventTarget, "addEventListener"> {
   readonly waiting: WorkerPort | null;
   readonly installing: WorkerPort | null;
+  update(): Promise<unknown>;
 }
 
 export interface ContainerPort extends Pick<EventTarget, "addEventListener"> {
@@ -25,17 +26,24 @@ export interface ServiceWorkerUpdates {
   apply(): void;
 }
 
+/** A tab left open for days (TV, kiosk) never navigates, so it asks for a new version itself. */
+export const UPDATE_CHECK_INTERVAL_MS = 60 * 60 * 1000;
+
 const SKIP_WAITING: SkipWaitingMessage = { type: "SKIP_WAITING" };
 const INSTALLED: ServiceWorkerState = "installed";
+const REDUNDANT: ServiceWorkerState = "redundant";
 
 /** Reports a waiting new version; only the tab that applies it reloads (ADR-0005). */
 export function registerServiceWorker({
   container,
   reload,
   onError,
+  every,
 }: {
   container: ContainerPort;
   reload: () => void;
+  /** Runs `check` repeatedly, every `intervalMs`. */
+  every: (check: () => void, intervalMs: number) => void;
   onError: (error: unknown) => void;
 }): ServiceWorkerUpdates {
   const listeners: (() => void)[] = [];
@@ -56,7 +64,14 @@ export function registerServiceWorker({
       return;
     }
     tracked.add(installing);
+    let installed = false;
     installing.addEventListener("statechange", () => {
+      if (installing.state === REDUNDANT && !installed) {
+        onError(new Error(`the new version of ${SERVICE_WORKER_URL} failed to install`));
+      }
+      if (installing.state === INSTALLED) {
+        installed = true;
+      }
       if (installing.state === INSTALLED && container.controller !== null) {
         reportWaiting(installing);
       }
@@ -86,6 +101,9 @@ export function registerServiceWorker({
       registration.addEventListener("updatefound", () => {
         trackInstalling(registration.installing);
       });
+      every(() => {
+        registration.update().catch(onError);
+      }, UPDATE_CHECK_INTERVAL_MS);
     })
     .catch(onError);
 

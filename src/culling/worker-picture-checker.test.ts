@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
+import { FakeScheduler } from "../ui-kit/testing/fake-scheduler";
 import type { CheckReply, CheckRequest } from "./check-worker-protocol";
 import { PictureCheckError, PictureCheckerGoneError, type PictureMeasure } from "./picture-checker";
-import { WorkerPictureChecker, type CheckWorker } from "./worker-picture-checker";
+import {
+  CHECK_WORKER_IDLE_END_MS,
+  WorkerPictureChecker,
+  type CheckWorker,
+} from "./worker-picture-checker";
 
 const MEASURE: PictureMeasure = { sharpness: 420, hash: 0xf0f0n };
 
@@ -12,8 +17,14 @@ class FakeCheckWorker implements CheckWorker {
   onerror: ((event: ErrorEvent) => void) | null = null;
   onmessageerror: ((event: MessageEvent) => void) | null = null;
 
+  terminated = false;
+
   postMessage(request: CheckRequest): void {
     this.requests.push(request);
+  }
+
+  terminate(): void {
+    this.terminated = true;
   }
 
   reply(reply: CheckReply): void {
@@ -27,14 +38,19 @@ class FakeCheckWorker implements CheckWorker {
   }
 }
 
-function checkerWithFakeWorker(): { checker: WorkerPictureChecker; workers: FakeCheckWorker[] } {
+function checkerWithFakeWorker(): {
+  checker: WorkerPictureChecker;
+  workers: FakeCheckWorker[];
+  scheduler: FakeScheduler;
+} {
   const workers: FakeCheckWorker[] = [];
+  const scheduler = new FakeScheduler();
   const checker = new WorkerPictureChecker(() => {
     const worker = new FakeCheckWorker();
     workers.push(worker);
     return worker;
-  });
-  return { checker, workers };
+  }, scheduler);
+  return { checker, workers, scheduler };
 }
 
 function onlyWorker(workers: readonly FakeCheckWorker[]): FakeCheckWorker {
@@ -76,23 +92,37 @@ describe("WorkerPictureChecker", () => {
     await expect(next).resolves.toEqual(MEASURE);
   });
 
-  it("rejects every pending and later measurement once the worker crashed", async () => {
+  it("rejects the pending measurement when the worker crashes and measures on with a fresh one", async () => {
     const { checker, workers } = checkerWithFakeWorker();
     const pending = checker.measure(new Blob(["picture"]));
 
-    onlyWorker(workers).onerror?.(new ErrorEvent("error"));
+    workers[0]?.onerror?.(new ErrorEvent("error"));
 
     await expect(pending).rejects.toThrow(PictureCheckerGoneError);
-    await expect(checker.measure(new Blob(["later"]))).rejects.toThrow(PictureCheckerGoneError);
-    expect(workers).toHaveLength(1);
+    expect(workers[0]?.terminated).toBe(true);
+    const later = checker.measure(new Blob(["later"]));
+    workers[1]?.reply({ id: workers[1].idAt(0), kind: "measured", measure: MEASURE });
+    await expect(later).resolves.toEqual(MEASURE);
   });
 
-  it("is gone once a reply cannot be read", async () => {
+  it("rejects the pending measurement when a reply cannot be read", async () => {
     const { checker, workers } = checkerWithFakeWorker();
     const pending = checker.measure(new Blob(["picture"]));
 
     onlyWorker(workers).onmessageerror?.(new MessageEvent("messageerror"));
 
     await expect(pending).rejects.toThrow(PictureCheckerGoneError);
+  });
+
+  it("ends the worker once it has been idle", async () => {
+    const { checker, workers, scheduler } = checkerWithFakeWorker();
+    const measured = checker.measure(new Blob(["picture"]));
+    const worker = onlyWorker(workers);
+    worker.reply({ id: worker.idAt(0), kind: "measured", measure: MEASURE });
+    await measured;
+
+    scheduler.advance(CHECK_WORKER_IDLE_END_MS);
+
+    expect(worker.terminated).toBe(true);
   });
 });

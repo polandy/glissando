@@ -10,10 +10,14 @@ import {
   type ReplyReading,
   type RequestWorker,
 } from "../worker-requests/worker-request-client";
+import type { Scheduler } from "../ui-kit/scheduler";
 import type { DecodeMusic } from "./decode-music-full-rate";
 
 /** The part of a `Worker` running `analysis-worker.ts` that the analyser talks to. */
 export type AnalysisWorker = RequestWorker<AnalysisRequest, AnalysisReply>;
+
+/** How long the worker may sit without a request before it ends and frees its memory. */
+export const MUSIC_ANALYSIS_WORKER_IDLE_END_MS = 30_000;
 
 /** An analysis the worker could not finish. */
 export class MusicAnalysisError extends Error {
@@ -25,12 +29,12 @@ export function startAnalysisWorker(): Worker {
   return new Worker(new URL("./analysis-worker.ts", import.meta.url), { type: "module" });
 }
 
-/** Decodes on the main thread; after a crash or bad reply, rejects `MusicAnalyserGoneError`. */
+/** Decodes on the main thread; a crash or bad reply rejects the pending `MusicAnalyserGoneError`. */
 export class WorkerMusicAnalyser implements MusicAnalyser {
   readonly #decode: DecodeMusic;
   readonly #client: WorkerRequestClient<AnalysisRequest, AnalysisReply, MusicAnalysis>;
 
-  constructor(decode: DecodeMusic, startWorker: () => AnalysisWorker) {
+  constructor(decode: DecodeMusic, startWorker: () => AnalysisWorker, scheduler: Scheduler) {
     this.#decode = decode;
     this.#client = new WorkerRequestClient({
       startWorker,
@@ -39,6 +43,7 @@ export class WorkerMusicAnalyser implements MusicAnalyser {
       crashMessage: "The analysis worker crashed; no music can be analysed",
       unreadableReplyMessage:
         "A reply of the analysis worker could not be read; no music can be analysed",
+      idleEnd: { afterMs: MUSIC_ANALYSIS_WORKER_IDLE_END_MS, scheduler },
     });
   }
 

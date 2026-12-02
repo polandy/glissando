@@ -72,6 +72,13 @@ export default defineConfig({
     ...nextBuildPluginsFor(env),
   ],
   test: {
+    // Measured only, no threshold yet; `npm run coverage` writes coverage/.
+    coverage: {
+      provider: "v8",
+      include: ["src/**/*.{ts,svelte}", "server/**/*.ts", "build/**/*.ts"],
+      exclude: ["**/*.test.ts", "**/*.browser.test.ts", "**/testing/**", "**/*.d.ts"],
+      reporter: ["text-summary", "json-summary"],
+    },
     // e2e/ belongs to Playwright.
     projects: [
       {

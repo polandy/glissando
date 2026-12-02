@@ -1,3 +1,4 @@
+import { FakeScheduler } from "../ui-kit/testing/fake-scheduler";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   asStereo,
@@ -129,11 +130,15 @@ describe.each([44_100, 48_000])("the analysis worker, given stereo at %i Hz", (r
 describe("the music analyser over the real worker and decoder", () => {
   const decode = createFullRateDecoder(probeDeviceSampleRate);
   const analyser = () =>
-    new WorkerMusicAnalyser(decode, () => {
-      const worker = startAnalysisWorker();
-      workers.push(worker);
-      return worker;
-    });
+    new WorkerMusicAnalyser(
+      decode,
+      () => {
+        const worker = startAnalysisWorker();
+        workers.push(worker);
+        return worker;
+      },
+      new FakeScheduler(),
+    );
 
   it("finds the beats of a generated stereo file and rejects a file that is no music, in turn", async () => {
     const track = drumPattern(SECONDS, 96, SEED, 44_100);

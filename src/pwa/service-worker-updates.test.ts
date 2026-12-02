@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   registerServiceWorker,
   SERVICE_WORKER_URL,
+  UPDATE_CHECK_INTERVAL_MS,
   type ContainerPort,
   type RegistrationPort,
   type WorkerPort,
@@ -24,6 +25,13 @@ class FakeWorker extends EventTarget implements WorkerPort {
 class FakeRegistration extends EventTarget implements RegistrationPort {
   waiting: FakeWorker | null = null;
   installing: FakeWorker | null = null;
+  updateChecks = 0;
+  updateFailure: Error | null = null;
+
+  update(): Promise<void> {
+    this.updateChecks += 1;
+    return this.updateFailure === null ? Promise.resolve() : Promise.reject(this.updateFailure);
+  }
 
   findUpdate(): FakeWorker {
     const worker = new FakeWorker();
@@ -63,13 +71,19 @@ function setUp(controlled = true) {
   const container = new FakeContainer(controlled ? {} : null);
   const reloads: string[] = [];
   const errors: unknown[] = [];
+  const ticks: (() => void)[] = [];
+  const intervals: number[] = [];
   const start = () =>
     registerServiceWorker({
       container,
+      every: (check, intervalMs) => {
+        ticks.push(check);
+        intervals.push(intervalMs);
+      },
       reload: () => reloads.push("reload"),
       onError: (error) => errors.push(error),
     });
-  return { container, reloads, errors, start };
+  return { container, reloads, errors, start, ticks, intervals };
 }
 
 function waitingCount(updates: { onWaiting(listener: () => void): void }): () => number {
@@ -79,6 +93,45 @@ function waitingCount(updates: { onWaiting(listener: () => void): void }): () =>
 }
 
 describe("registerServiceWorker", () => {
+  it("reports an install that fails before it finishes", async () => {
+    const { container, errors, start } = setUp();
+    const updates = start();
+    await updates.registered;
+    container.registration.findUpdate().become("redundant");
+    expect(errors).toHaveLength(1);
+    expect(String(errors[0])).toMatch(/failed to install/);
+  });
+
+  it("does not report a version that became redundant after installing", async () => {
+    const { container, errors, start } = setUp();
+    const updates = start();
+    await updates.registered;
+    const worker = container.registration.findUpdate();
+    worker.become("installed");
+    worker.become("redundant");
+    expect(errors).toEqual([]);
+  });
+
+  it("checks for a new version on every tick of the update interval", async () => {
+    const { container, ticks, intervals, start } = setUp();
+    await start().registered;
+    expect(ticks).toHaveLength(1);
+    expect(intervals).toEqual([UPDATE_CHECK_INTERVAL_MS]);
+    ticks[0]?.();
+    ticks[0]?.();
+    expect(container.registration.updateChecks).toBe(2);
+  });
+
+  it("reports a failing update check", async () => {
+    const { container, errors, ticks, start } = setUp();
+    await start().registered;
+    container.registration.updateFailure = new Error("offline");
+    ticks[0]?.();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(errors).toHaveLength(1);
+  });
+
   it("registers the worker next to the app", async () => {
     const { container, start } = setUp();
     await start().registered;

@@ -3,6 +3,7 @@ import { BLURRY_SHARPNESS_FLOOR, cull, SAME_SCENE_MAX_HASH_DISTANCE } from "./cu
 import { hashDistance } from "./difference-hash";
 import { PictureCheckError, type PictureMeasure } from "./picture-checker";
 import { sceneThumbnail, type SceneOptions } from "./testing/generated-scenes";
+import { FakeScheduler } from "../ui-kit/testing/fake-scheduler";
 import { startCheckWorker, WorkerPictureChecker } from "./worker-picture-checker";
 
 /** Calibrates the cull's constants on generated 480 px JPEG thumbnails, in every engine. */
@@ -21,7 +22,7 @@ function checker(): WorkerPictureChecker {
     const worker = startCheckWorker();
     workers.push(worker);
     return worker;
-  });
+  }, new FakeScheduler());
 }
 
 async function measured(

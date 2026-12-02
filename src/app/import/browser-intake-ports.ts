@@ -9,6 +9,7 @@ import { createPlaceDataLoader } from "../../places/place-data-loader";
 import { fetchPlaceText } from "../../places/fetch-place-text";
 import { createPlaceResolver } from "../../places/place-resolver";
 import { WorkerPictureChecker, startCheckWorker } from "../../culling/worker-picture-checker";
+import type { Scheduler } from "../../ui-kit/scheduler";
 import type { Toaster } from "../toast/toaster";
 import type { TranslatorState } from "../i18n/translator-state.svelte";
 import type { PictureIntakePorts } from "./picture-intake";
@@ -25,6 +26,7 @@ export interface BrowserIntakePortsDependencies {
   readonly onError: (error: unknown) => void;
   readonly log: (error: unknown) => void;
   readonly toaster: Toaster;
+  readonly scheduler: Scheduler;
   readonly translator: TranslatorState;
 }
 
@@ -51,7 +53,7 @@ export function browserIntakePorts(
         .thumbnail(photo.id, "thumbnail")
         .then(samplePictureColourPixels)
         .then(pictureColours),
-    checker: new WorkerPictureChecker(startCheckWorker),
+    checker: new WorkerPictureChecker(startCheckWorker, deps.scheduler),
     newId,
     now,
     onError,

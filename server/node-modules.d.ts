@@ -43,6 +43,14 @@ declare module "node:http" {
   export interface Server {
     listen(port: number, host: string, listening: () => void): void;
     close(closed: () => void): void;
+    readonly listening: boolean;
+    address(): { readonly port: number } | string | null;
+    once(event: "connection", listener: (socket: ClosingSocket) => void): void;
+    closeAllConnections(): void;
+  }
+
+  export interface ClosingSocket {
+    once(event: "close", listener: () => void): void;
   }
 
   export function createServer(
@@ -69,4 +77,13 @@ declare module "node:process" {
     on(event: "uncaughtException" | "unhandledRejection", handler: (reason: unknown) => void): void;
   };
   export default process;
+}
+
+declare module "node:net" {
+  export interface Socket {
+    once(event: "connect", listener: () => void): void;
+    write(chunk: string): boolean;
+    destroy(): void;
+  }
+  export function connect(port: number, host: string): Socket;
 }

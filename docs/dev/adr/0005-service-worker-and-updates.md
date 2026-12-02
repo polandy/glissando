@@ -24,7 +24,12 @@ tab or in another one. Every dependency is pinned and weighed (`CODING_PRINCIPLE
   same GitHub Pages host) and every request under the app's `immich/`, `api/` and `s/`
   routes, which are never cached (ADR-0013, ADR-0018, ADR-0025). Activating deletes every cache except the current and the
   previous version. Cache names carry the worker's scope, so installs below different paths of
-  one host never touch each other's caches.
+  one host never touch each other's caches. A stored versions record that is not a list of
+  version strings counts as empty, is rewritten and logged once, so one broken record never blocks
+  an activation.
+- **Failures and long-open tabs.** A new version that turns redundant before it installed is
+  reported through the app's error path. A tab open for days (TV, kiosk) calls
+  `registration.update()` every hour, since it never navigates.
 - **No automatic takeover.** A new version installs in the background and waits (no
   `skipWaiting` on install). It takes over by itself once every Glissando window is closed, so
   the next launch runs it. Meanwhile the start screen's footer turns into a "New version ready"

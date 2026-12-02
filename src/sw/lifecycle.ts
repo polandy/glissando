@@ -6,6 +6,8 @@ export interface VersionStorePorts {
   /** The stored record of activated versions, parsed; `undefined` before the first one. */
   readRecord(): Promise<unknown>;
   writeRecord(versions: readonly string[]): Promise<void>;
+  /** Called once with a stored record that is not a list of versions; it is then replaced. */
+  reportInvalidRecord(stored: unknown): void;
   cacheNames(): Promise<string[]>;
   deleteCache(name: string): Promise<unknown>;
 }
@@ -18,18 +20,21 @@ export async function forgetOldVersions(
   scope: string,
   current: string,
 ): Promise<void> {
-  const kept = versionsAfterActivating(parseVersionsRecord(await ports.readRecord()), current);
+  const previous = parseVersionsRecord(await ports.readRecord(), ports);
+  const kept = versionsAfterActivating(previous, current);
   await ports.writeRecord(kept);
   const stale = cachesToDelete(await ports.cacheNames(), scope, kept);
   await Promise.all(stale.map((name) => ports.deleteCache(name)));
 }
 
-function parseVersionsRecord(stored: unknown): string[] {
+function parseVersionsRecord(stored: unknown, ports: VersionStorePorts): string[] {
   if (stored === undefined) {
     return [];
   }
   if (!Array.isArray(stored) || !stored.every((version) => typeof version === "string")) {
-    throw new Error(`the stored versions are invalid: ${JSON.stringify(stored)}`);
+    // One broken record must not block every later activation.
+    ports.reportInvalidRecord(stored);
+    return [];
   }
   return stored;
 }

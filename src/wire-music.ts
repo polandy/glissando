@@ -12,6 +12,7 @@ import {
   createFullRateDecoder,
   probeDeviceSampleRate,
 } from "./music-analysis/decode-music-full-rate";
+import type { Scheduler } from "./ui-kit/scheduler";
 import { startAnalysisWorker, WorkerMusicAnalyser } from "./music-analysis/worker-music-analyser";
 
 export interface MusicWiring extends BackgroundMusicPasses {
@@ -20,13 +21,17 @@ export interface MusicWiring extends BackgroundMusicPasses {
 }
 
 /** Wires the shared music output and starts the background music analysis passes. */
-export function wireMusic(ports: Omit<BackgroundMusicPassesPorts, "analyser">): MusicWiring {
+export function wireMusic(
+  ports: Omit<BackgroundMusicPassesPorts, "analyser">,
+  scheduler: Scheduler,
+): MusicWiring {
   const musicOutput = new MusicOutput(createMusicAudioContext);
   const passes = startBackgroundMusicPasses({
     ...ports,
     analyser: new WorkerMusicAnalyser(
       createFullRateDecoder(probeDeviceSampleRate),
       startAnalysisWorker,
+      scheduler,
     ),
   });
   return { ...passes, musicOutput, musicAudio: browserMusicEditorAudio(musicOutput) };

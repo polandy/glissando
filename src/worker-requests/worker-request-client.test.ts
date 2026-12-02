@@ -102,22 +102,25 @@ describe("WorkerRequestClient", () => {
     await expect(first).rejects.toThrow(TestGoneError);
     await expect(first).rejects.toThrow(CRASH_MESSAGE);
     await expect(second).rejects.toThrow(CRASH_MESSAGE);
-    expect(client.gone).toBeInstanceOf(TestGoneError);
+    expect(client.gone).toBeUndefined();
   });
 
-  it("rejects later requests at once after a crash with the same error, without a new worker", async () => {
+  it("ends a crashed worker and serves the next request with a fresh one", async () => {
     const { client, workers } = clientWithFakeWorker();
     const before = ask(client, "a");
     workers[0]?.crash();
-    const error = await before.catch((caught: unknown) => caught);
+    await expect(before).rejects.toThrow(TestGoneError);
 
-    await expect(ask(client, "b")).rejects.toBe(error);
-    expect(client.gone).toBe(error);
-    expect(workers).toHaveLength(1);
+    const after = ask(client, "b");
+    workers[1]?.answer(0, "B");
+
+    await expect(after).resolves.toBe("B");
+    expect(workers[0]?.terminated).toBe(true);
+    expect(workers).toHaveLength(2);
     expect(workers[0]?.requests).toHaveLength(1);
   });
 
-  it("rejects pending and later requests when a reply cannot be read", async () => {
+  it("ends a worker whose reply cannot be read and starts a fresh one for the next request", async () => {
     const { client, workers } = clientWithFakeWorker();
     const first = ask(client, "a");
     const second = ask(client, "b");
@@ -126,9 +129,23 @@ describe("WorkerRequestClient", () => {
 
     await expect(first).rejects.toThrow(UNREADABLE_MESSAGE);
     await expect(second).rejects.toThrow(UNREADABLE_MESSAGE);
-    await expect(ask(client, "c")).rejects.toThrow(TestGoneError);
-    expect(workers).toHaveLength(1);
-    expect(workers[0]?.requests).toHaveLength(2);
+    expect(workers[0]?.terminated).toBe(true);
+    const third = ask(client, "c");
+    workers[1]?.answer(0, "C");
+    await expect(third).resolves.toBe("C");
+  });
+
+  it("ignores events of a worker it has already ended", async () => {
+    const { client, workers } = clientWithFakeWorker();
+    const before = ask(client, "a");
+    workers[0]?.crash();
+    await before.catch(() => undefined);
+    const after = ask(client, "b");
+
+    workers[0]?.crash();
+    workers[1]?.answer(0, "B");
+
+    await expect(after).resolves.toBe("B");
   });
 
   it("is gone with the worker's own message when a reply says so", async () => {
@@ -145,14 +162,14 @@ describe("WorkerRequestClient", () => {
     expect(worker?.requests).toHaveLength(2);
   });
 
-  it("keeps the first gone error when the worker goes wrong again", async () => {
+  it("ends the worker that says it cannot work at all, and stays gone", async () => {
     const { client, workers } = clientWithFakeWorker();
-    const before = ask(client, "a");
-    workers[0]?.crash();
-    const error = await before.catch((caught: unknown) => caught);
+    const first = ask(client, "a");
+    workers[0]?.reply({ id: workers[0].idAt(0), kind: "gone", message: "cannot work at all" });
+    await first.catch(() => undefined);
 
-    workers[0]?.unreadableReply();
-
-    expect(client.gone).toBe(error);
+    expect(workers[0]?.terminated).toBe(true);
+    await expect(ask(client, "b")).rejects.toThrow("cannot work at all");
+    expect(workers).toHaveLength(1);
   });
 });

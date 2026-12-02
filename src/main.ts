@@ -193,12 +193,15 @@ if (deepLinkedFrameAlbumId !== null) {
   );
 }
 
-const music = wireMusic({
-  store,
-  serverStore: server.serverLibrary.store,
-  log: logError,
-  reportError,
-});
+const music = wireMusic(
+  {
+    store,
+    serverStore: server.serverLibrary.store,
+    log: logError,
+    reportError,
+  },
+  browserScheduler,
+);
 
 const intakePorts = browserIntakePorts({
   immichClient,
@@ -208,6 +211,7 @@ const intakePorts = browserIntakePorts({
   onError: reportError,
   log: logError,
   toaster,
+  scheduler: browserScheduler,
   translator,
 });
 
