@@ -6,10 +6,7 @@ import type { ImmichPictureReaders } from "../import/immich-picture-source";
 import type { ImmichAvailability } from "./immich-availability";
 import type { ImmichClient, ImmichUnavailableKind } from "./immich-client";
 
-/**
- * How Immich's pictures and clips are read: for an intake, a server slideshow and a copy of one.
- * An original's renditions are made in a worker, so making one never holds a 4K slideshow's frame.
- */
+/** For an intake, a server slideshow and a copy; renditions in a worker, so no 4K frame is held. */
 export function createImmichReaders(
   client: ImmichClient,
   availability: ImmichAvailability,

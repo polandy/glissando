@@ -1,10 +1,6 @@
 import { MILLISECONDS_PER_SECOND } from "../player/slideshow";
 
-/**
- * Which picture of a round is on screen at the player's `currentTime`: a round gives each of its
- * `pictureCount` pictures the same `intervalMs` (`composeRound`), and the end of the round
- * still shows the last one.
- */
+/** Each picture gets the same `intervalMs`, and the round's end still shows the last one. */
 export function pictureIndexAt(
   currentTimeSeconds: number,
   intervalMs: number,
@@ -14,10 +10,7 @@ export function pictureIndexAt(
   return Math.min(Math.max(index, 0), pictureCount - 1);
 }
 
-/**
- * Calls `onPictureChange` with the index of each picture the round's playback moves on to; the
- * first picture is not reported, being on screen from the start.
- */
+/** Reports each picture playback moves on to; not the first, on screen from the start. */
 export function followShownPicture(
   playback: EventTarget & { readonly currentTime: number },
   intervalMs: number,

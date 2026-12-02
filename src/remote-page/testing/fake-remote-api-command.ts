@@ -40,12 +40,7 @@ function sseEvent(type: string, data: unknown): string {
   return `event: ${type}\ndata: ${JSON.stringify(data)}\n\n`;
 }
 
-/**
- * Serves the fakes' event streams from the browser tests' own server, so a stream stays open as
- * the real one does: Playwright's `fulfill` ends every stream it answers, and a stream continued
- * to another origin breaks the page's `connect-src 'self'` in Chromium and WebKit. Any other
- * request passes on.
- */
+/** From the test server: `fulfill` ends streams, another origin breaks `connect-src`. */
 export function fakeRemoteStreamPlugin(): Plugin {
   return {
     name: "glissando:fake-remote-stream",
@@ -70,12 +65,7 @@ export function fakeRemoteStreamPlugin(): Plugin {
   };
 }
 
-/**
- * Browser commands (run by Vitest in Node) that answer the remote page and its commands for a
- * secret in the test's browser page, frames included, with Playwright's routing, its stream
- * coming from `fakeRemoteStreamPlugin`: the remote page's browser test runs against them
- * (docs/dev/tv_remote/REMOTE_PAGE.md).
- */
+/** Answers the remote page and its commands via Playwright's routing, for its browser test. */
 export const serveFakeRemoteApi: BrowserCommand<[fake: FakeRemoteApi]> = async (context, fake) => {
   if (!("page" in context)) throw new Error("the fake remote API needs the Playwright provider");
   await stopFakeRemoteApi(context, fake.secret);

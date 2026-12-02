@@ -1,7 +1,4 @@
-/**
- * The loudest sample peak inside an excerpt, from the stored per-hop peaks — no re-decoding
- * (docs/dev/library/MUSIC.md "Loudness levelling and song volume").
- */
+/** The loudest sample peak inside an excerpt, from the stored per-hop peaks; no re-decoding. */
 import { LOUDNESS_HOP_MS, type MusicLoudness } from "./measure-loudness";
 
 export function excerptPeakDbfs(m: MusicLoudness, startMs: number, endMs: number): number | null {

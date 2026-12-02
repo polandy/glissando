@@ -1,9 +1,4 @@
-/**
- * BS.1770-4 gated integrated loudness over the blocks that lie fully inside an excerpt
- * (docs/dev/library/MUSIC.md "Loudness levelling and song volume"): a quiet passage is excluded
- * outright (absolute gate), then anything far quieter than what is left is excluded too
- * (relative gate), so a few seconds of silence or a quiet bridge do not pull the number down.
- */
+/** BS.1770-4 gated loudness over the excerpt's whole blocks; absolute then relative gate. */
 import { LOUDNESS_BLOCK_MS, LOUDNESS_HOP_MS, type MusicLoudness } from "./measure-loudness";
 
 /** BS.1770-4's calibration offset from mean square to LUFS. */

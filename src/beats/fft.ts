@@ -1,7 +1,4 @@
-/**
- * An in-place radix-2 fast Fourier transform: `real` and `imaginary` hold the signal on entry and
- * its spectrum on return. Their length must be a power of two.
- */
+/** In place, radix-2: `real`/`imaginary` hold the signal in, spectrum out; length a power of 2. */
 export function fft(real: Float64Array, imaginary: Float64Array): void {
   const size = real.length;
   reorderByReversedBits(real, imaginary);

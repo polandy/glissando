@@ -1,5 +1,4 @@
-// Base64 for the exported page's media blocks; free of imports, so the build and the page's
-// script can use it as well.
+// Free of imports, so the build and the page's script can use it too.
 
 /** A multiple of 3, so every chunk but the last encodes without padding. */
 const BASE64_CHUNK_BYTES = 3 * 0x2000;

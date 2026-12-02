@@ -7,10 +7,7 @@ export interface FolderSource {
   has(path: string): Promise<boolean>;
 }
 
-/**
- * The browser refuses the page to read beside it: Chromium and WebKit, for a page opened from
- * `file://`. The page then asks for the folder instead.
- */
+/** Chromium and WebKit refuse reading beside a `file://` page, so the page asks for the folder. */
 export class FolderUnreadableError extends Error {
   override readonly name = "FolderUnreadableError";
 }
@@ -23,10 +20,7 @@ export interface PickedEntry {
 
 const PATH_SEPARATOR = "/";
 
-/**
- * The files beside the page, fetched: from a web server, or from `file://` where the browser
- * allows it (Firefox). `fetch` rejects with a `TypeError` where the browser refuses.
- */
+/** Fetched beside the page; `fetch` rejects with a `TypeError` where the browser refuses. */
 export function fetchedFolder(fetch: (path: string) => Promise<Response>): FolderSource {
   return {
     async read(path) {
@@ -55,10 +49,7 @@ export function fetchedFolder(fetch: (path: string) => Promise<Response>): Folde
   };
 }
 
-/**
- * The picked folder's files, by their path below the shallowest `glissando.json` among them, so
- * picking the folder around the unpacked one works too; files outside it are left out.
- */
+/** By path below the shallowest `glissando.json`, so a parent folder works; others left out. */
 export function pickedFolder(entries: readonly PickedEntry[]): FolderSource {
   const segments = entries.map((entry) => entry.relativePath.split(PATH_SEPARATOR));
   const manifests = segments.filter((parts) => parts.at(-1) === MANIFEST_ENTRY_NAME);

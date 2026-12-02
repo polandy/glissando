@@ -1,9 +1,7 @@
 import type { ExifGps } from "../import/exif-gps";
 import { nearestPlace, type Place, type PlaceIndex } from "./nearest-place";
 
-/** Resolves a position to its nearest place. After the place list fails to load once, it logs
- *  that once and answers `null` without loading again, so a missing file is not refetched per
- *  picture. */
+/** After the list fails to load once it logs once and answers `null`, never refetching. */
 export function createPlaceResolver(
   load: () => Promise<PlaceIndex>,
   log: (error: unknown) => void,

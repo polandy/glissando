@@ -1,6 +1,4 @@
-// The exported page's script (docs/dev/HTML_EXPORT.md): reads the page's data blocks and plays
-// the slideshow with Glissando's own engine (`createPagePlayer`). Built into one self-contained
-// script by build/export-player-plugin.ts; never imports Svelte.
+// The exported page's script (docs/dev/HTML_EXPORT.md), one self-contained bundle; no Svelte.
 import { canFullscreen } from "../ui-kit/fullscreen";
 import { MEDIA_TYPE_ATTRIBUTE } from "../html-export/page-contract";
 import { createMusicAudioContext } from "../player/browser/platform";

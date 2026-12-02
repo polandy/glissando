@@ -6,11 +6,7 @@ import {
 } from "../glissando-file/document-values";
 import { readCommand, type Command, type PlaybackState } from "./tv-protocol";
 
-/**
- * The TV page's side of the public TV routes (docs/dev/tv_remote/HTTP_API.md, Public), its
- * failures as typed errors. The chosen slideshow itself is read as a share link is, at
- * `tvShowPath` (`createShowApi`).
- */
+/** Public TV routes, typed errors; the chosen show is read as a share link at `tvShowPath`. */
 
 /** `fetch` as the TV page uses it: a JSON write to its own origin. */
 export type TvFetchPort = (

@@ -27,19 +27,12 @@ const CELL_KEY_SEPARATOR = ":";
 /** The number of tab-separated fields a well-formed place line has (name, latitude, longitude). */
 const PLACE_LINE_FIELD_COUNT = 3;
 
-/**
- * A lookup index built by {@link parsePlaceList} and consumed by {@link nearestPlace}. Opaque to
- * callers — the grid-of-cells shape is this module's own business.
- */
+/** Opaque to callers: the grid-of-cells shape is this module's own. */
 export interface PlaceIndex {
   readonly placesByCellKey: ReadonlyMap<string, readonly Place[]>;
 }
 
-/**
- * Longitude cells to check either side of the query's own. A 1° cell is only ~cos(latitude) as
- * wide as it is tall, so the span grows as 1/cos at the poleward edge of the checked rows, capped
- * at half the circle (every cell).
- */
+/** A 1° cell narrows as cos(latitude), so the span grows as 1/cos, capped at the whole circle. */
 function longitudeCellSpan(latitude: number): number {
   const polewardLatitude = Math.min(Math.abs(latitude) + LATITUDE_CELL_SPAN, 90);
   const span = Math.ceil(GRID_CELL_SIZE_DEGREES / Math.cos(toRadians(polewardLatitude)));
@@ -50,11 +43,7 @@ function toRadians(degrees: number): number {
   return degrees / DEGREES_PER_RADIAN;
 }
 
-/**
- * Longitude cells wrap at the antimeridian (1° wide, so cell 180 and cell -180 are the same
- * meridian): normalize into [-180, 180) with a double modulo, since JS's `%` keeps the sign of
- * its left operand and would otherwise leave a cell index like -181 unmatched.
- */
+/** Double modulo into [-180, 180): JS's `%` keeps the sign, so -181 would go unmatched. */
 function normalizeLongitudeCell(longitudeCell: number): number {
   const wrapped =
     ((longitudeCell % FULL_CIRCLE_DEGREES) + FULL_CIRCLE_DEGREES) % FULL_CIRCLE_DEGREES;
@@ -73,11 +62,7 @@ function cellKey(latCell: number, lonCell: number): string {
   return `${latCell}${CELL_KEY_SEPARATOR}${lonCell}`;
 }
 
-/**
- * Great-circle distance (km) by the haversine formula. For two points on the same meridian
- * (equal longitude) this is exact — the path is a meridian arc, itself a great circle — which is
- * what the PLACE_LOOKUP_MAX_KM boundary tests measure against independently of this function.
- */
+/** Haversine; exact along a meridian, which the PLACE_LOOKUP_MAX_KM boundary tests rely on. */
 export function greatCircleDistanceKm(
   latitude1: number,
   longitude1: number,
@@ -122,9 +107,7 @@ function parsePlaceLine(line: string, lineNumber: number): Place {
   return { name, latitude, longitude };
 }
 
-/** Parses the bundled TSV place list into a lookup index. Throws on a line that cannot be parsed
- *  (fail loud — this is bundled, trusted build output, never user input; a malformed line means
- *  the build step is broken). */
+/** Throws on an unparsable line: the list is bundled build output, so that is a broken build. */
 export function parsePlaceList(tsvText: string): PlaceIndex {
   const lines = tsvText.split("\n");
   // A trailing newline produces one trailing empty element; drop only that one.
@@ -147,14 +130,7 @@ export function parsePlaceList(tsvText: string): PlaceIndex {
   return { placesByCellKey };
 }
 
-/** The nearest place to (latitude, longitude) by great-circle distance, within
- *  PLACE_LOOKUP_MAX_KM; null beyond that (or for an empty index).
- *
- *  Looks at the query's cell and its neighbours, not just its own cell, so a place just across
- *  a cell boundary is not missed: one cell either side in latitude (a cell is ~111 km tall) and,
- *  because a cell narrows towards the poles, `longitudeCellSpan` cells either side in longitude
- *  (one at the equator). This finds the nearest place *within that block*, which covers the
- *  50 km radius in every direction. */
+/** Nearest within PLACE_LOOKUP_MAX_KM, else null; checks neighbour cells, wider near the poles. */
 export function nearestPlace(index: PlaceIndex, latitude: number, longitude: number): Place | null {
   const baseLatCell = latitudeCell(latitude);
   const baseLonCell = longitudeCell(longitude);

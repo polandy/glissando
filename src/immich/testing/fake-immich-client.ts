@@ -23,10 +23,7 @@ export function photo(
   return { id, fileName: `${id}.jpg`, takenAt, size: { width: 4000, height: 3000 }, place };
 }
 
-/**
- * `ImmichClient` answering from queues a test fills: each call takes the next answer, an `Error`
- * answer rejects, and a held answer resolves only when the test says so.
- */
+/** Answers from queues: each call takes the next; an `Error` rejects; a held one waits. */
 export class FakeImmichClient implements ImmichClient {
   readonly statusAnswers: ImmichStatus[] = [];
   readonly photoAnswers: PhotoAnswer[] = [];

@@ -28,20 +28,12 @@ export interface CullResult {
 const SIMILAR_SHOTS_WINDOW_MS = 120_000;
 /** Difference hashes at most this many bits apart show the same scene. */
 export const SAME_SCENE_MAX_HASH_DISTANCE = 10;
-/**
- * Below this sharpness a picture can be blurry. Calibrated on generated 480 px JPEG thumbnails,
- * see `check-worker.browser.test.ts`.
- */
+/** Below this a picture can be blurry; calibrated in `check-worker.browser.test.ts`. */
 export const BLURRY_SHARPNESS_FLOOR = 50;
 /** A blurry picture is also below this share of the import's median sharpness. */
 const BLURRY_SHARE_OF_MEDIAN = 1 / 3;
 
-/**
- * Which pictures of one import are set aside: of each similar group all but the sharpest (ties go to
- * the earliest), and blurry ones. Blurry needs both the fixed floor and the import's own median,
- * so a set shot in dim light is not emptied; the median picture is never below a third of
- * itself, so some picture always stays. See ADR-0024.
- */
+/** All but each group's sharpest (earliest on ties) and the blurry; one always stays (ADR-0024). */
 export function cull(candidates: readonly CullCandidate[]): CullResult {
   // Checked up front: sorting never compares a lone candidate.
   for (const candidate of candidates) captureTime(candidate);
@@ -70,12 +62,7 @@ export function cull(candidates: readonly CullCandidate[]): CullResult {
   return { setAside, similarGroups };
 }
 
-/**
- * Groups of two or more pictures, each within the window and the same scene as its group's
- * first picture. Comparing with the first picture, not the one before, keeps a slow pan from
- * chaining into one group. A picture that fits several groups joins the one whose first picture
- * is nearest in hash, the later-started one on a tie; one that fits none starts a group.
- */
+/** Matched to each group's first picture so a slow pan cannot chain; ties: nearest hash, later. */
 function similarGroupsOf(byCaptureTime: readonly CullCandidate[]): CullCandidate[][] {
   const groups: CullCandidate[][] = [];
   for (const picture of byCaptureTime) {

@@ -2,11 +2,7 @@ import type { Scheduler } from "./scheduler";
 
 export const CONTROLS_HIDE_DELAY_MS = 2500;
 
-/**
- * Whether the player's controls show: a tap toggles them; during playback they hide themselves
- * after a moment without interaction, while paused or ended or held (keyboard focus inside) they
- * stay.
- */
+/** A tap toggles; playing, they hide when idle; paused, ended or focused inside, they stay. */
 export class ControlsVisibility {
   readonly #scheduler: Scheduler;
   readonly #onChange: (visible: boolean) => void;

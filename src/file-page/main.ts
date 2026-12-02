@@ -1,7 +1,4 @@
-// `index.html`'s script inside a `.glissando` file (ADR-0038): plays the unpacked folder around
-// it with Glissando's own engine (`createPagePlayer`), reading the folder by itself where the
-// browser lets it and through the folder picker where it does not. Built into one script by
-// build/file-page-plugin.ts; never imports Svelte.
+// Plays the folder around `index.html` (ADR-0038), read directly or via the picker; no Svelte.
 import { canFullscreen } from "../ui-kit/fullscreen";
 import { createMusicAudioContext } from "../player/browser/platform";
 import { MutableMusicOutput } from "../export-player/mutable-music-output";

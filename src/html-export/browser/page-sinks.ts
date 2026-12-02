@@ -11,11 +11,7 @@ export interface StreamTarget {
 
 const utf8 = new TextEncoder();
 
-/**
- * Streams the page into a picked file, so even a 4K page is never held in memory whole. An abort
- * only aborts the writer: File System Access writes into a swap file that only `close()` commits,
- * so the picked file keeps what it held before.
- */
+/** Streams to the picked file; an abort leaves it as it was, since only `close()` commits. */
 export function streamPageSink(target: StreamTarget): PageSink {
   let writer: WritableStreamDefaultWriter | undefined;
   const opened = async () => (writer ??= (await target.open()).getWriter());

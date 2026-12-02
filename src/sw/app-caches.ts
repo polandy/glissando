@@ -1,13 +1,11 @@
 const APP_CACHE = "glissando-app";
 const VERSIONS_CACHE = "glissando-versions";
-// encodeURIComponent always escapes it, so no encoded scope contains it and one scope's names
-// never start like another's.
+// encodeURIComponent always escapes it, so no scope's names start like another's.
 const SEPARATOR = "|";
 /** The current version and the one before it, for a tab still running that one (ADR-0005). */
 const KEPT_VERSIONS = 2;
 
-// Cache names are shared by the whole origin: the scope keeps installs below different paths
-// of one host apart.
+// Cache names are origin-wide: the scope keeps installs below different paths apart.
 function appCachePrefix(scope: string): string {
   return `${APP_CACHE}${SEPARATOR}${encodeURIComponent(scope)}${SEPARATOR}`;
 }
@@ -36,10 +34,7 @@ export function cachesToDelete(
   return names.filter((name) => name.startsWith(appCachePrefix(scope)) && !keptNames.has(name));
 }
 
-/**
- * The scope's app caches a request is looked up in: the current version's first, since the
- * cache storage lists the previous version's, which was created earlier, before it.
- */
+/** Current version's caches first: cache storage lists the earlier-made previous ones before. */
 export function cachesToSearch(names: readonly string[], scope: string, current: string): string[] {
   const currentName = cacheNameFor(scope, current);
   const previous = names.filter(

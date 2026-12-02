@@ -4,18 +4,12 @@ import type { PickedEntry } from "./folder-source.ts";
 
 /** The card asking for the slideshow's folder where the browser will not read it unasked. */
 export interface ChooseCard {
-  /**
-   * Shows the card, with `problem` under the button, or none; `details` (the raw reason) sits
-   * behind a "Show details" button, closed.
-   */
+  /** Shows the card with `problem`, or none; `details` behind a closed "Show details" button. */
   show(problem: string | null, details?: string | null): void;
   hide(): void;
 }
 
-/**
- * Builds the card inside `document.body`, hidden. Its button opens the browser's folder picker;
- * every file picked reaches `onPicked` with its path inside the picked folder.
- */
+/** Built hidden in `document.body`; every picked file reaches `onPicked` with its folder path. */
 export function createChooseCard(
   document: Document,
   words: FilePageWords,

@@ -35,12 +35,7 @@ interface Pending<Result> {
   reject(error: Error): void;
 }
 
-/**
- * Sends id-tagged requests to one worker, started on the first request, and settles each by the
- * id of its reply. Once the worker has crashed, sent a reply that cannot be read or been read as
- * gone, every pending and later request rejects with one and the same error. With `idleEnd`, a
- * worker left without a pending request is terminated and the next request starts a fresh one.
- */
+/** Lazy worker, replies by id; once gone all requests reject alike; `idleEnd` ends an idle one. */
 export class WorkerRequestClient<Request, Reply, Result> {
   readonly #options: WorkerRequestClientOptions<Request, Reply, Result>;
   readonly #pending = new Map<number, Pending<Result>>();

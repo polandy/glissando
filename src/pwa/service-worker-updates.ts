@@ -28,10 +28,7 @@ export interface ServiceWorkerUpdates {
 const SKIP_WAITING: SkipWaitingMessage = { type: "SKIP_WAITING" };
 const INSTALLED: ServiceWorkerState = "installed";
 
-/**
- * Registers the service worker and reports a new version that waits to take over. Only the tab
- * that applies the update reloads; the others run on until their next start (ADR-0005).
- */
+/** Reports a waiting new version; only the tab that applies it reloads (ADR-0005). */
 export function registerServiceWorker({
   container,
   reload,
@@ -84,8 +81,7 @@ export function registerServiceWorker({
       if (registration.waiting !== null && container.controller !== null) {
         reportWaiting(registration.waiting);
       }
-      // A version may have started installing before registering resolved: its updatefound
-      // has passed already.
+      // A version may have started installing before registering resolved, its updatefound passed.
       trackInstalling(registration.installing);
       registration.addEventListener("updatefound", () => {
         trackInstalling(registration.installing);

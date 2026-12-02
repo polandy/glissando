@@ -1,6 +1,4 @@
-// The share page for a link, `/s/<token>` (docs/dev/share_link/RECIPIENTS_PAGE.md): loads the
-// shared slideshow from the share API and plays it with the web page export's player page; its
-// start card offers control by phone (docs/dev/tv_remote/TV_PAGE.md, way B).
+// `/s/<token>`: plays the shared slideshow; its start card offers control by phone (way B).
 import { createMusicAudioContext } from "../player/browser/platform";
 import { MutableMusicOutput } from "../export-player/mutable-music-output";
 import { createPagePlayer } from "../export-player/page-player";

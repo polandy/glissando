@@ -1,9 +1,4 @@
-/**
- * ITU-R BS.1770-4 loudness measurement: one pass over the K-weighted, channel-summed energy in
- * 400 ms gating blocks (75 % overlap, a new block every 100 ms hop) and the plain sample peak of
- * each 100 ms hop. `excerptLoudnessLufs` and `excerptPeakDbfs` turn these into the numbers a
- * trimmed excerpt needs, without decoding the file again.
- */
+/** BS.1770-4 energy of 400 ms blocks per 100 ms hop, plus hop peaks, so a trim needs no decode. */
 import { applyKWeighting } from "./k-weighting";
 
 export const LOUDNESS_BLOCK_MS = 400;
@@ -38,8 +33,7 @@ export function measureLoudness(
   const blockSamples = hopSamples * HOPS_PER_BLOCK;
   const weighted = channels.map((channel) => applyKWeighting(channel, sampleRate));
 
-  // Cumulative K-weighted energy, summed across channels, so a block's mean square comes from
-  // two lookups instead of re-summing its 400 ms on every hop.
+  // Cumulative energy, so a block's mean square takes two lookups instead of re-summing 400 ms.
   const cumulativeEnergy = new Float64Array(length + 1);
   for (let n = 0; n < length; n += 1) {
     let energy = 0;

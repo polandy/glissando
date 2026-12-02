@@ -78,8 +78,7 @@ describe("createFrameDeck", () => {
 
   it("reshuffles once the deck is exhausted, never repeating the last shown picture first", () => {
     const pictures = [picture("a", "2024-01-01T00:00:00Z"), picture("b", "2024-01-02T00:00:00Z")];
-    // The first shuffle (no swap) deals "a, b"; the second (one swap) would naturally
-    // repeat "b" first if the deck did not guard against it.
+    // Without the guard, the second shuffle (one swap) would repeat "b" first.
     const deck = createFrameDeck(pictures, "shuffled", fakeRandom([0.9, 0]));
 
     const firstRound = deck.nextRound();

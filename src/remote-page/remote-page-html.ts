@@ -21,11 +21,7 @@ export interface RemotePageParts {
   readonly script: string;
 }
 
-/**
- * The page a remote opens, `remote.html` in the build: the same for every secret, with its
- * style, fonts, words and script inline (docs/dev/tv_remote/REMOTE_PAGE.md). Throws on a script
- * that cannot be inlined unchanged (`assertInlineableScript`).
- */
+/** The same for every secret, everything inline; throws on a script that cannot be inlined. */
 export function remotePageHtml(parts: RemotePageParts): string {
   assertInlineableScript(parts.script, "the remote page's script");
   const noscript = Object.values(parts.languages)

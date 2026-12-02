@@ -25,11 +25,7 @@ export function startAnalysisWorker(): Worker {
   return new Worker(new URL("./analysis-worker.ts", import.meta.url), { type: "module" });
 }
 
-/**
- * Decodes on the main thread, where the browser's decoder lives, and analyses in one worker,
- * started on the first analysis. Once the worker has crashed or sent a reply that cannot be read,
- * every analysis rejects with `MusicAnalyserGoneError`.
- */
+/** Decodes on the main thread; after a crash or bad reply, rejects `MusicAnalyserGoneError`. */
 export class WorkerMusicAnalyser implements MusicAnalyser {
   readonly #decode: DecodeMusic;
   readonly #client: WorkerRequestClient<AnalysisRequest, AnalysisReply, MusicAnalysis>;

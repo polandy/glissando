@@ -34,12 +34,7 @@ export type SampleDownloadResult =
     }
   | { readonly kind: "aborted" };
 
-/**
- * Fetches `track` from `baseUrl`, reporting received/total bytes to `onProgress` as it streams,
- * then checks the result against the catalogue's size and SHA-256 before returning it
- * (ADR-0042). The catalogue's `bytes` is the authority, never Content-Length, which a compressed
- * transfer sets to its own size; reading stops once the body outgrows it.
- */
+/** Checked against the catalogue's size and SHA-256, never Content-Length (ADR-0042). */
 export async function downloadSampleTrack(
   track: SampleTrack,
   baseUrl: string,
@@ -78,10 +73,7 @@ export async function downloadSampleTrack(
   return { kind: "success", bytes: received };
 }
 
-/**
- * Reads `body` to the end or until it holds more than `maxBytes`, or stops and reports "aborted"
- * as soon as `signal` fires.
- */
+/** Reads to the end or past `maxBytes`, or reports "aborted" as soon as `signal` fires. */
 async function readBody(
   body: ReadableStream<Uint8Array> | null,
   maxBytes: number,

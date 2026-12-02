@@ -33,10 +33,7 @@ export interface PageKeyContext {
   readonly withFullScreen: boolean;
 }
 
-/**
- * The action a key press performs on the page: none while the start, end or error card shows,
- * none for M without music, none for F without element full screen.
- */
+/** None while a start, end or error card shows, for M without music, for F without full screen. */
 export function pageKeyAction(press: KeyPress, page: PageKeyContext): PageAction | null {
   if (page.state !== "playing" && page.state !== "paused") return null;
   const action = pageActionForKey(press);

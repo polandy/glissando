@@ -1,7 +1,4 @@
-/**
- * What the beat detection found in a piece of music (ADR-0021): the individual beats, which
- * follow a song that speeds up or slows down, or no clear beat at all.
- */
+/** Individual beats, which follow a song that speeds up or slows, or no clear beat (ADR-0021). */
 export type MusicBeats =
   | {
       readonly kind: "beats";

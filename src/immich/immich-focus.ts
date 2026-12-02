@@ -14,11 +14,7 @@ function normalisedBox(face: ImmichFace): FocusBox {
   return { x: left, y: top, width: right - left, height: bottom - top };
 }
 
-/**
- * The focus Immich's faces give a picture: its largest face box by area, as Immich gives no
- * score, together with every face not much smaller than it (ADR-0029). Null for no faces, which may mean "not scanned yet", so the on-device pass still looks
- * (ADR-0013).
- */
+/** Largest face box and those not much smaller (ADR-0029); null for none: maybe not scanned yet. */
 export function focusFromFaces(faces: readonly ImmichFace[]): PictureFocus | null {
   let largest: ImmichFace | null = null;
   for (const face of faces) {

@@ -61,17 +61,10 @@ export interface PageExportResult {
 
 const utf8 = new TextEncoder();
 
-/**
- * The bytes of a picture, the music or a clip read, encoded and written at a time, so a medium is never
- * held whole as a string. A multiple of 3, so only the last chunk's base64 is padded.
- */
+/** Read, encoded and written per chunk, never held whole; a multiple of 3 so only the last pads. */
 export const MEDIA_CHUNK_BYTES = 3 * 256 * 1024;
 
-/**
- * Writes `stored` as one self-contained web page to the job's sink (docs/dev/HTML_EXPORT.md).
- * On a failure or a cancel the sink is aborted and the error rethrown: the signal's reason, a
- * `PagePictureError`, a `PlayerAssetError`, or the sink's own.
- */
+/** On failure or cancel the sink is aborted and the error, or the signal's reason, rethrown. */
 export async function exportPage(job: PageExportJob): Promise<PageExportResult> {
   try {
     return await writePage(job);

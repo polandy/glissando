@@ -17,10 +17,7 @@ export type FolderCheck =
   | { readonly kind: "unreadable" }
   | FolderProblem;
 
-/**
- * Reads `glissando.json` with the app's own checks (ADR-0038) and makes sure every picture, song
- * and clip it names is in the folder; thumbnails are not, as the player never shows them.
- */
+/** Reads `glissando.json` (ADR-0038) and checks every picture, song and clip it names is there. */
 export async function checkFolder(folder: FolderSource): Promise<FolderCheck> {
   let manifestFile: Blob | null;
   try {

@@ -1,7 +1,4 @@
-/**
- * The loudest `lengthMs` window of an excerpt, by summed gating-block energy — used to start the
- * editor's "Listen" preview from the song's loudest part, not its first second.
- */
+/** By summed block energy, so the editor's "Listen" starts at the loudest part. */
 import { LOUDNESS_HOP_MS, type MusicLoudness } from "./measure-loudness";
 
 export function loudestStretchStartMs(

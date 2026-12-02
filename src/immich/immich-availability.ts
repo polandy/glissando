@@ -7,10 +7,7 @@ export interface NetworkStatus {
   onChange(listener: (online: boolean) => void): () => void;
 }
 
-/**
- * `ImmichStatus`, or `checking` until the first answer: the UI shows nothing about Immich yet
- * (no Immich box, a neutral line in the settings).
- */
+/** `checking` until the first answer: the UI shows nothing about Immich until then. */
 export type ImmichAvailabilityState = ImmichStatus | { readonly kind: "checking" };
 
 const CHECKING: ImmichAvailabilityState = { kind: "checking" };
@@ -30,10 +27,7 @@ export class ImmichAvailability {
   readonly #stopListeningToNetwork: () => void;
   #state: ImmichAvailabilityState;
   #inFlight: Promise<void> | null = null;
-  /**
-   * Bumped when the device goes offline or a problem is reported, so a check under way then
-   * cannot overwrite that newer news.
-   */
+  /** Bumped on going offline or a reported problem, so an older check cannot overwrite it. */
   #generation = 0;
 
   constructor(options: ImmichAvailabilityOptions) {
@@ -64,10 +58,7 @@ export class ImmichAvailability {
     return this.#inFlight;
   }
 
-  /**
-   * A problem a request met while browsing or importing, e.g. a key Immich rejects; published
-   * until a later `check()` answers otherwise.
-   */
+  /** A request's problem, e.g. a rejected key; published until a later `check()` says otherwise. */
   report(kind: ImmichUnavailableKind): void {
     this.#supersede({ kind });
   }

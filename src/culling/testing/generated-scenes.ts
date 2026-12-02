@@ -6,19 +6,13 @@ import {
   THUMBNAIL_BOUND,
 } from "../../import/downscale";
 
-/**
- * Generated photo-like scenes, drawn on a canvas and stored as the import stores a thumbnail:
- * no photo is involved. A scene has sky, hills, a sun, a standing figure and a grassy texture.
- */
+/** Photo-like scenes drawn on a canvas, stored as an import's thumbnail; no photo is involved. */
 export interface SceneOptions {
   /** Hue of the sky; scenes of different hues are different scenes. */
   readonly hue: number;
   /** Camera drift to the right, in pixels of a picture 1200 pixels wide. */
   readonly drift?: number;
-  /**
-   * Out of focus by this factor: drawn this many times smaller and scaled up again, which blurs
-   * alike in every engine (a canvas filter does not).
-   */
+  /** Drawn this many times smaller and scaled up: blurs alike in every engine, a filter doesn't. */
   readonly softness?: number;
   /** Pixel width of the full-size picture, 1200 by default; the height is three quarters of it. */
   readonly width?: number;

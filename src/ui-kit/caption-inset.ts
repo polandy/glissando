@@ -4,12 +4,7 @@ export interface ControlsBar {
   readonly fadeHeight: number;
 }
 
-/**
- * How far the player lifts captions (`SlideshowPlayer.captionInset`): above the bottom controls
- * while they show, so they never cover a caption; the fade above the controls may overlap it.
- * Never below `safeAreaBottom` (CSS `env(safe-area-inset-bottom)`), so a caption clears a phone's
- * home indicator; the controls' bar already pads itself by it.
- */
+/** Above the controls while they show, never below `safeAreaBottom` (the home indicator). */
 export function captionInset(
   controlsVisible: boolean,
   bar: ControlsBar,

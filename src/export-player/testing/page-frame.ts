@@ -1,9 +1,6 @@
 import { PAGE_STATE_ATTRIBUTE, type PageState } from "../../html-export/page-contract";
 
-/**
- * Helpers for browser tests that open a player page in a frame and play it: generated pictures,
- * and waiting on the page's state rather than on time.
- */
+/** Test helpers for a player page in a frame: generated pictures, waits on state, not time. */
 
 /** A generated picture: a gradient with a disc, drawn on a canvas and encoded as JPEG. */
 export async function drawnJpeg(width: number, height: number, hue: number): Promise<Blob> {
@@ -22,10 +19,7 @@ export async function drawnJpeg(width: number, height: number, hue: number): Pro
   return canvas.convertToBlob({ type: "image/jpeg", quality: 0.9 });
 }
 
-/**
- * Resolves once the page's state is `wanted`; rejects as soon as it shows an error. `seen` gets
- * every state the page passed through, also those a single observer callback covers.
- */
+/** Resolves on state `wanted`, rejects on an error; `seen` gets every state passed through. */
 export function stateReached(
   document: Document,
   wanted: PageState,
@@ -60,11 +54,7 @@ export function stateReached(
   });
 }
 
-/**
- * WebKit runs no animation frame in a frame outside the window's viewport, so the page's clock
- * would stand still there; the frame is scrolled back into view whenever it is no longer wholly
- * in view. Wholly, since a frame just touching the viewport's edge still counts as intersecting.
- */
+/** WebKit stops animation frames off view, so the frame scrolls back when not wholly in view. */
 export function keptInView(frame: HTMLIFrameElement): () => void {
   const observer = new IntersectionObserver(
     (entries) => {
@@ -126,22 +116,13 @@ function placeInView(element: Element | null): string {
 }
 
 export interface PageWatch {
-  /**
-   * What the page in the frame shows, and whether its animation frames still run: now, or as
-   * `stop` found it.
-   */
+  /** What the page shows and whether its animation frames run: now, or as `stop` found it. */
   report(): Record<string, unknown>;
   /** Stops counting and keeps the report as it is now; call it before the frame is removed. */
   stop(): void;
 }
 
-/**
- * Watches the player page in `frame` from now on, so a test that times out can name where the
- * page stopped: its state and time, and whether animation frames still run in the page's window
- * and in the test's own, with both frames' places in their viewports, and what the page threw
- * uncaught. WebKit runs no animation frame in a frame it holds to be out of view, which leaves the
- * page's clock standing; an error thrown in the player's frame callback ends its frames as well.
- */
+/** Records state, frames and uncaught errors so a timed-out test can say where the page stopped. */
 export function watchPage(frame: HTMLIFrameElement): PageWatch {
   const testFrames = countAnimationFrames(window);
   const pageFrames =

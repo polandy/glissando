@@ -26,12 +26,7 @@ interface ScaledVolume {
   own: number;
 }
 
-/**
- * The page's music output with a mute: a master gain in front of the speakers, because the
- * player sets each element's own gain every frame; without Web Audio, the element's `muted`.
- * Its master volume (0 to 1, the TV remote's) scales each element's own volume, so it works
- * with and without Web Audio and holds while the player is paused.
- */
+/** Mutes by a master gain (the player sets element gains per frame), else `muted`; volume 0–1. */
 export class MutableMusicOutput<
   Element extends MutableElement = HTMLMediaElement,
 > extends MusicOutput<Element> {

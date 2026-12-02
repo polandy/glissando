@@ -1,7 +1,4 @@
-/**
- * A song's playback gain: levelled to the target loudness, then the song's own volume applied,
- * never past the peak ceiling (docs/dev/library/MUSIC.md "Loudness levelling and song volume").
- */
+/** Levelled to the target loudness, then the song's own volume, never past the peak ceiling. */
 
 /** Every song is levelled to sound this loud, regardless of its own mastering. */
 export const MUSIC_TARGET_LOUDNESS_LUFS = -14;

@@ -5,10 +5,7 @@ import {
   type JsonObject,
 } from "../glissando-file/document-values";
 
-/**
- * What the TV page, the remote page, the app and the service agree on
- * (docs/dev/tv_remote/HTTP_API.md); its readers throw `DocumentFormatError`.
- */
+/** Shared by the TV page, remote page, app and service; its readers throw `DocumentFormatError`. */
 
 /** The TV's playback as it last reported it (docs/dev/tv_remote/SESSIONS.md). */
 export interface PlaybackState {

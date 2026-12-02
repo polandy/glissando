@@ -13,11 +13,7 @@ import { assertInlineableScript } from "./inline-script.ts";
 import { assertCommentSafe } from "./notice-values.ts";
 import type { BundledNotice } from "./ports.ts";
 
-/**
- * The exported page as text, in the order it is written: `pageHead`, one media block per medium
- * (`mediaBlockStart`, its base64, `MEDIA_BLOCK_END`), then `pageTail` with the player script, so
- * the script finds every block when it runs. See docs/dev/html_export/THE_PAGE.md.
- */
+/** Written in order: head, one media block per medium, then the tail with the player script. */
 
 /** Nothing loads from outside the file; the decode worker starts from a `blob:` URL. */
 export const PAGE_CONTENT_SECURITY_POLICY =
@@ -42,8 +38,7 @@ export interface PageFrame {
   /** The npm packages the script bundles, named in a comment (ADR-0015). */
   readonly notices: readonly BundledNotice[];
   readonly captionFontDataUrl: string;
-  /** `@font-face` rules for the fonts this slideshow's cards use, beyond the caption font
-   * (ADR-0032); empty without a card. */
+  /** `@font-face` for card fonts beyond the caption font (ADR-0032); empty without a card. */
   readonly cardFontFaceRules: readonly string[];
 }
 

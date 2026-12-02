@@ -1,10 +1,4 @@
-/**
- * ITU-R BS.1770-4 K-weighting: a high shelf (approximating the head's effect on a diffuse
- * sound field) then an RLB high-pass, each a second-order IIR stage. The coefficients come from
- * each stage's analogue prototype, bilinear-transformed with frequency pre-warping (the
- * libebur128 derivation, BS.1770-4 Annex 2), so they are correct at any sample rate, not only
- * the 48 kHz the standard tabulates.
- */
+/** Coefficients by bilinear transform with pre-warping (libebur128), right at any sample rate. */
 
 interface Biquad {
   readonly b0: number;

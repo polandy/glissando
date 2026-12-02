@@ -34,17 +34,12 @@ export interface SharePageParts {
   /** The page's CSS, design tokens included. */
   readonly style: string;
   readonly captionFontDataUrl: string;
-  /** `@font-face` rules for every card font beyond the caption font (ADR-0032): the page cannot
-   * know ahead which style a shown slideshow's cards use, so it carries them all. */
+  /** Every card font beyond the caption font (ADR-0032): the page cannot know which a show uses. */
   readonly cardFontFaceRules: readonly string[];
   readonly script: string;
 }
 
-/**
- * The page a share link opens, `share.html` in the build: the same for every token, with its
- * style, font, words and script inline (docs/dev/share_link/RECIPIENTS_PAGE.md). Throws on
- * a script that cannot be inlined unchanged (`assertInlineableScript`).
- */
+/** The same for every token, everything inline; throws on a script that cannot be inlined. */
 export function sharePageHtml(parts: SharePageParts): string {
   assertInlineableScript(parts.script, "the share page's script");
   const noscript = Object.values(parts.languages)

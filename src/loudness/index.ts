@@ -1,8 +1,4 @@
-/**
- * Pure ITU-R BS.1770-4 loudness measurement and song-volume levelling
- * (docs/dev/library/MUSIC.md "Loudness levelling and song volume"). Framework-free: no DOM, no
- * Web Audio, no Svelte.
- */
+/** Pure BS.1770-4 loudness and song levelling (docs/dev/library/MUSIC.md); no DOM, no Web Audio. */
 export {
   ABSOLUTE_GATE_LUFS,
   excerptLoudnessLufs,

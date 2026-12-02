@@ -3,10 +3,7 @@ import { MILLISECONDS_PER_SECOND } from "../player/slideshow";
 import { formatPlayTime } from "../export-player/play-time";
 import { TV_TEXT_KEYS, type TvPageWords } from "./tv-page-words";
 
-/**
- * The words a player page's start card and controls need (`pageCopyFor`), in one language: the
- * share page's and a `.glissando` file's `index.html`'s, both built from the catalogue.
- */
+/** The start card's and controls' words for the share page and a `.glissando` file's index.html. */
 export interface PlayerPageWords {
   readonly eyebrow: string;
   /** "{pictures} · {duration} · {music}". */
@@ -48,11 +45,7 @@ export const PLAYER_TEXT_KEYS = [
   "noscript",
 ] as const satisfies readonly Exclude<keyof PlayerPageWords, "pictures">[];
 
-/**
- * The share page's words in one language, as the catalogue holds them (`sharePage.*` and the
- * export page's `htmlPage.*`): built into the page for both languages, and filled in by the
- * page, which only learns the slideshow once it has loaded (docs/dev/SHARE_LINK.md).
- */
+/** Built in for both languages, filled in once the slideshow loads (docs/dev/SHARE_LINK.md). */
 export interface SharePageWords extends PlayerPageWords, TvPageWords {
   /** After Play, until the player plays. */
   readonly loadingFirst: string;

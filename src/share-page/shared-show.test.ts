@@ -211,9 +211,7 @@ describe("skipMissingPicture", () => {
     ]);
     const show = await loadSharedShow(api, countedUrl, null, "en");
 
-    // Picture 2 going missing leaves picture 3 without a partner: it plays alone, on the slide
-    // right after the surviving pair (0, 1) — not at the pair's own slide index (1), which a
-    // picture-indexed lookup into the slide starts would wrongly use.
+    // Picture 3 loses its partner and plays alone right after pair (0, 1), not at slide index 1.
     const skip = skipMissingPicture(show, new Set(), pictureKey(2));
 
     // The pair (0, 1) lasts 1.5 times a single slide's seconds (ADR-0028).

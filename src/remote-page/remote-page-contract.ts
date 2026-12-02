@@ -1,7 +1,4 @@
-/**
- * What remote.html and its script agree on (docs/dev/tv_remote/REMOTE_PAGE.md); the script
- * imports only this, never the page builder.
- */
+/** Shared by remote.html and its script; the script imports only this, never the page builder. */
 
 /** `<script type="application/json">` holding `RemotePageLanguages`. */
 export const REMOTE_WORDS_BLOCK_ID = "remote-words";

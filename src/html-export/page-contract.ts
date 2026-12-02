@@ -1,8 +1,4 @@
-/**
- * What the exported page's markup and its player script agree on
- * (docs/dev/html_export/THE_PAGE.md). Both sides import it, so a renamed id cannot leave the page
- * unreadable.
- */
+/** Shared by the page's markup and its player script, so a renamed id cannot break the page. */
 
 /** `<script type="application/json">` holding the slideshow in `parseSlideshow` format. */
 export const SLIDESHOW_BLOCK_ID = "slideshow";
@@ -12,18 +8,12 @@ export const JSON_BLOCK_TYPE = "application/json";
 export const MEDIA_BLOCK_TYPE = "application/octet-stream";
 /** The attribute of a media block naming its MIME type. */
 export const MEDIA_TYPE_ATTRIBUTE = "data-type";
-/**
- * The `src` of every track playing the `index`th of the distinct songs the slideshow plays, and
- * the id of that song's media block.
- */
+/** The `src` of each track playing the `index`th distinct song, and that song's media block id. */
 export function songKey(index: number): string {
   return `s${index}`;
 }
 
-/**
- * The `video.src` of every slide playing the `index`th of the distinct clips the slideshow plays,
- * and the id of that clip's media block.
- */
+/** The `video.src` of each slide playing the `index`th distinct clip, and that clip's block id. */
 export function videoKey(index: number): string {
   return `v${index}`;
 }
@@ -33,11 +23,7 @@ export function pictureKey(index: number): string {
   return `p${index}`;
 }
 
-/**
- * The page's state on `<html data-state>`, so a test can wait for "playing" or "ended" by a
- * mutation instead of by time. "loading" shows the start card before Play is wired; "start"
- * means a click on Play is heard.
- */
+/** Lets a test wait for a state by mutation, not time; "start" means a click on Play is heard. */
 export const PAGE_STATE_ATTRIBUTE = "data-state";
 export type PageState =
   | "loading"
@@ -46,8 +32,7 @@ export type PageState =
   | "paused"
   | "ended"
   | "error"
-  // The share page's own (docs/dev/SHARE_LINK.md): after Play until playing, the link turned
-  // off, the server not answering.
+  // Share page only (docs/dev/SHARE_LINK.md): after Play until playing, link off, server silent.
   | "starting"
   | "gone"
   | "unreachable";
@@ -60,10 +45,7 @@ export interface PageCopy {
   readonly summary: string;
   /** At the bottom of the start card: "Erstellt mit Glissando · läuft offline". */
   readonly madeWith: string;
-  /**
-   * Below `madeWith` when a song the page plays is a Glissando sample track; empty otherwise
-   * (SAMPLE_MUSIC.md).
-   */
+  /** Below `madeWith` when a song played is a Glissando sample track, else empty. */
   readonly sampleMusicCredit: string;
   readonly play: string;
   readonly pause: string;

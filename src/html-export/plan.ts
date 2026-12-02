@@ -57,10 +57,7 @@ export interface PageWeights {
   readonly pageBytes: number;
 }
 
-/**
- * The page's expected size in bytes: each picture's bytes in proportion to the pixels it keeps,
- * which ignores that JPEG compresses smaller pictures a little worse.
- */
+/** Expected bytes: each picture's in proportion to the pixels it keeps (JPEG's loss ignored). */
 export function estimatePageBytes(weights: PageWeights, sizeId: PageSizeId): number {
   const pictureBytes = weights.pictures.reduce((sum, picture) => {
     const rendition = pictureRendition(picture, sizeId);

@@ -7,11 +7,7 @@ declare const Buffer: { from(base64: string, encoding: "base64"): Uint8Array };
 const CREATED = 201;
 const NO_CONTENT = 204;
 const NOT_FOUND = 404;
-/**
- * How soon the page's `EventSource` comes back for more: each answer of the stream carries the
- * events sent since the last and ends, as Playwright's `fulfill` cannot keep a stream open; the
- * browser reconnects by itself, as it would after a dropped connection.
- */
+/** `fulfill` can't hold a stream open, so each answer ends and the browser reconnects this soon. */
 const RECONNECT_MS = 100;
 const PAGE_PATTERN = "**/tv";
 const API_PATTERN = "**/api/tv/**";
@@ -52,11 +48,7 @@ function sseEvent(type: string, data: unknown): string {
   return `event: ${type}\ndata: ${JSON.stringify(data)}\n\n`;
 }
 
-/**
- * Browser commands (run by Vitest in Node) that answer the TV page at `/tv` and the public TV
- * routes in the test's browser page, frames included: the TV page's browser test runs against
- * them (docs/dev/tv_remote/TV_PAGE.md).
- */
+/** Answers the TV page at `/tv` and the public TV routes, for the TV page's browser test. */
 export const serveFakeTvApi: BrowserCommand<[fake: FakeTvApi]> = async (context, fake) => {
   if (!("page" in context)) throw new Error("the fake TV API needs the Playwright provider");
   await stopFakeTvApi(context);

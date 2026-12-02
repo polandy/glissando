@@ -1,5 +1,4 @@
-// Own SHA-256 (FIPS 180-4) over a Uint8Array; crypto.subtle is unavailable over plain HTTP on
-// the LAN, so a downloaded sample track (ADR-0042) is checked with this instead.
+// crypto.subtle is unavailable over plain HTTP on the LAN, so sample tracks are checked with this.
 
 const BLOCK_SIZE_BYTES = 64;
 const DIGEST_SIZE_BYTES = 32;

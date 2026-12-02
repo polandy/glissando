@@ -13,17 +13,11 @@ export interface Tempo {
   /** The beat period in envelope frames, interpolated between whole frames. */
   readonly periodFrames: number;
   readonly beatsPerMinute: number;
-  /**
-   * How clearly the music pulses: the autocorrelation at the chosen period over its mean across
-   * the tempo range. Not finite for silence.
-   */
+  /** Autocorrelation at the period over its mean across the tempo range; not finite for silence. */
   readonly clarity: number;
 }
 
-/**
- * The tempo as the period at which the onset envelope correlates best with itself, its double
- * and half periods weighted in and a log-normal preference around 120 BPM breaking near-ties.
- */
+/** Best self-correlating period, double and half weighted in; a 120 BPM log-normal breaks ties. */
 export function estimateTempo(strengths: Float32Array, framesPerSecond: number): Tempo {
   const framesPerMinute = framesPerSecond * SECONDS_PER_MINUTE;
   const minLag = Math.floor(framesPerMinute / MAX_BEATS_PER_MINUTE);
