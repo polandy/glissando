@@ -16,16 +16,14 @@ describe("slideDurationsMs with music the pictures do not fill", () => {
   });
 
   it("moves each change to the beat nearest where it would fall, so the shifts do not add up", () => {
-    // Without beats the changes fall at 5000, 10 000 and 15 000; the nearest beats are 4900,
-    // 9800 and 14 700, each 100 ms further from the last but none more than one beat away.
+    // Unsnapped changes at 5000, 10 000, 15 000; nearest beats 4900, 9800, 14 700.
     const durations = slideDurationsMs(automatic(4), undefined, 5, beatsEvery(700, 0, 60_000));
 
     expect(durations.slice(0, 3)).toEqual([4900, 4900, 4900]);
   });
 
   it("moves the slideshow's end to the nearest beat too, a phrase start when about as near", () => {
-    // Without beats the slideshow ends at 20 000; the nearest beat is 20 300, the phrase start at
-    // 19 600 is 400 ms away, less than half a beat further.
+    // Unsnapped end 20 000; beat 20 300, phrase start 19 600 is less than half a beat further.
     const durations = slideDurationsMs(automatic(4), undefined, 5, beatsEvery(700, 0, 60_000));
 
     expect(durations).toEqual([4900, 4900, 4900, 4900]);
@@ -44,8 +42,7 @@ describe("slideDurationsMs with music the pictures do not fill", () => {
   });
 
   it("moves the last chosen duration's end to a beat within its slack too, about its set length", () => {
-    // The own picture's slack, 1000 ms either way of its 3000 ms, holds the beat at 13 200 but not
-    // 9700, so its end moves there and it lasts 3500 ms instead of exactly 3000.
+    // The own picture's ±1000 ms slack holds 13 200 but not 9700, so it lasts 3500 ms.
     const pictures = [{}, {}, { durationMs: 3000 }];
 
     expect(slideDurationsMs(pictures, undefined, 5, [4900, 9700, 13_200])).toEqual([

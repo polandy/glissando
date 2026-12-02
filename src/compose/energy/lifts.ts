@@ -13,13 +13,7 @@ interface RiseAt {
   readonly afterLufs: number;
 }
 
-/**
- * Where the song's excerpt jumps into a loud passage (ADR-0046, "Lifts"), in excerpt-relative ms,
- * ascending: `t` where the loudness of the next `LIFT_WINDOW_MS` is at least `LIFT_RISE_LU` above
- * the previous `LIFT_WINDOW_MS`, at or above `liftLevelLufs` (the excerpt's `LIFT_LEVEL_PERCENTILE`,
- * see `songEnergyRange`), and a local maximum of the rise. Each lift then moves to the nearest of
- * `beatsMs` (also excerpt-relative), when given.
- */
+/** Excerpt-relative local maxima of the rise over `LIFT_WINDOW_MS`, moved to the nearest beat. */
 export function songLiftsMs(
   loudness: MusicLoudness,
   liftLevelLufs: number,

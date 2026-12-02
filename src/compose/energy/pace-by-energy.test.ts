@@ -72,9 +72,7 @@ describe("paceByEnergy", () => {
   });
 
   it("paces the other slides and keeps the total when one slide's natural share lands below the minimum", () => {
-    // Plain energy weighting would give roughly [1378, 688, 34]; the last, short slide's share is
-    // below MIN_SLIDE_MS. The previous, all-or-nothing fallback would have abandoned pacing
-    // entirely here and returned the usual durations unweighted.
+    // Plain weighting gives about [1378, 688, 34], the last below MIN_SLIDE_MS.
     const usualMs = [1000, 1000, 100];
     const automatic = [true, true, true];
     const energy = indexedEnergy([0, 0.5, 1]);

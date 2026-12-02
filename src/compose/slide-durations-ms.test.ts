@@ -76,8 +76,7 @@ describe("slideDurationsMs", () => {
   });
 
   describe("with energy", () => {
-    // A perfectly neutral curve leaves paceByEnergy's re-weighting a no-op, isolating what this
-    // test is about: a lift already sitting on a beat stays there through snapToBeats too.
+    // A neutral curve makes pacing a no-op, isolating the lift-on-beat check.
     const neutralEnergy: PlaylistEnergy = {
       energyAt: () => 0.5,
       meanEnergy: () => 0.5,

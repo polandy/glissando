@@ -14,10 +14,7 @@ export function slideshowTransition(slideshow: StoredSlideshow): SlideshowTransi
   return slideshow.transition ?? DEFAULT_SLIDESHOW_TRANSITION;
 }
 
-/**
- * What the picture at `index` hands over with while it has no transition of its own: the
- * slideshow's default, or for an alternating one the effect for the position.
- */
+/** The slideshow's default, or for an alternating one the effect for the position. */
 export function automaticTransition(
   index: number,
   defaultTransition: SlideshowTransition,
@@ -27,12 +24,7 @@ export function automaticTransition(
     : defaultTransition;
 }
 
-/**
- * The transition the picture at `index` hands over with: its own effect (which stays with it
- * wherever it moves), otherwise the automatic one. A cut has none, and the last slide has none
- * to carry it (ADR-0002), even with an own one stored (ADR-0008). `transitionShare` and
- * `maxTransitionMs` take a mood's own length in place of the defaults (ADR-0045).
- */
+/** A cut has none, nor the last slide even with an own one (ADR-0002, ADR-0008). */
 export function pictureTransition(
   index: number,
   slideCount: number,

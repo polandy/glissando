@@ -3,10 +3,7 @@ import type { SlideUnit } from "./slide-units";
 /** Two paired pictures by their 1-based numbers, the earlier first. */
 export type PictureNumberPair = readonly [first: number, second: number];
 
-/**
- * The pairs of `before` that `after` no longer holds, in play order, by 1-based picture numbers:
- * what a change to the pictures' pairing (ADR-0028) takes apart.
- */
+/** By 1-based picture numbers, in play order (ADR-0028). */
 export function pairsComingApart(
   before: readonly SlideUnit[],
   after: readonly SlideUnit[],

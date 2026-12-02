@@ -3,8 +3,7 @@ import type { Place } from "../places/nearest-place";
 import type { StoredPicture } from "../library/stored-slideshow";
 import { staysOf } from "./chapter-stays";
 
-// Lisbon and Sintra are roughly 25 km apart; Porto is far from both. Coordinates are made up
-// for this test, not real GPS traces.
+// Made-up coordinates: Lisbon and Sintra about 25 km apart, Porto far from both.
 const LISBON: Place = { name: "Lisbon", latitude: 38.7223, longitude: -9.1393 };
 const SINTRA: Place = { name: "Sintra", latitude: 38.8029, longitude: -9.3817 };
 const PORTO: Place = { name: "Porto", latitude: 41.1579, longitude: -8.6291 };

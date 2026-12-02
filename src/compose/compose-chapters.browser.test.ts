@@ -25,13 +25,7 @@ import {
 import { CHAPTER_SLIDE_MS, composeChapters, type ComposedChapter } from "./compose-chapters";
 import type { PictureSource } from "./card-slide";
 
-/**
- * Rule F (`TRIP_CHAPTERS.md`), proved pixel-for-pixel: the card `compose-chapters.ts` builds
- * draws a lower-third text over a darkened picture, through the ordinary WebGL card renderer —
- * the player itself carries no chapter logic (`compose-chapters.test.ts` covers the card's
- * shape; this covers what actually reaches the screen). The picture is a generated solid
- * colour, never a real photo.
- */
+/** Rule F pixel by pixel through the ordinary card renderer; a generated solid-colour picture. */
 
 let box: HTMLElement;
 afterEach(() => box.remove());
@@ -79,11 +73,7 @@ function brightnessOf([red, green, blue]: Rgb): number {
   return red + green + blue;
 }
 
-/**
- * The brightest pixel within `box` (in canvas pixels, top-down like `cardItemSlices`' output —
- * not `readPixel`'s point fractions). `readAllPixels` follows WebGL's bottom-up row order, so
- * each buffer row is flipped before it is tested against `box`.
- */
+/** `readAllPixels` is bottom-up, so each row is flipped before testing it against `box`. */
 function maxBrightnessInBox(
   pixels: Uint8Array,
   canvasWidth: number,
@@ -153,11 +143,7 @@ describe("a composed chapter slide, rendered", () => {
   });
 });
 
-/**
- * A pan across the picture's diagonal, held at the anchor picture itself (ADR-0006), so it
- * travels with the picture wherever it plays — a jump to a different point of it moves the crop
- * a lot, not a little.
- */
+/** Held at the anchor picture, so it travels with it; a jump elsewhere moves the crop a lot. */
 const PANNING_KEN_BURNS: KenBurns = {
   from: { zoom: 1.4, centerX: 0.3, centerY: 0.3 },
   to: { zoom: 1.4, centerX: 0.7, centerY: 0.7 },
@@ -168,9 +154,7 @@ function panningPicture(): StoredPicture {
   return { ...picture(), kenBurns: { from: PANNING_KEN_BURNS.from, to: PANNING_KEN_BURNS.to } };
 }
 
-/** The composed slides for one chapter before `panningPicture`'s own slide (Rule F): either the
- * anchor's own slide, carrying the chapter and running on, or — against the former composition,
- * which always inserted a dedicated card-only slide first — that slide followed by the anchor's. */
+/** The anchor's own slide carrying the chapter, or a card-only slide followed by it. */
 function composedWithChapter(): readonly Slide[] {
   const anchor: Slide = {
     image: { src: "pictures/p1.jpg", capturedAt: "2025-07-01T10:00:00Z" },
@@ -188,8 +172,7 @@ function composedWithChapter(): readonly Slide[] {
   );
 }
 
-/** The picture slide and the local time within it that is showing at `elapsedMs` since the
- * composed slides' own start — the same walk the player's timeline does across a slide boundary. */
+/** The same walk across a slide boundary the player's timeline does. */
 function pictureSlideAt(
   slides: readonly Slide[],
   elapsedMs: number,
@@ -210,9 +193,7 @@ function pictureSlideAt(
 describe("a chapter composed before its anchor picture, rendered across the hand-over", () => {
   it("keeps the picture's own framing continuous, not a jump to a different crop", async () => {
     const composed = composedWithChapter();
-    // Both sample times are past the reveal (Rule F; CARD_REVEAL_MS ends by CHAPTER_SLIDE_MS),
-    // so only the picture's own Ken Burns, not the veil or text, can account for a pixel
-    // difference between them.
+    // Both samples are past the reveal, so only the picture's own Ken Burns can differ.
     const { readPixel, box: renderBox } = setUpCardRenderer();
     box = renderBox;
     const quadrants = quadrantPixels();

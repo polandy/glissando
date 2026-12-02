@@ -15,15 +15,7 @@ export interface OpeningLead {
 
 const NO_LEAD: OpeningLead = { insertedMs: 0, mergeOntoFirstUnit: false };
 
-/**
- * `composeCards`'s opening-card choice (`compose-cards.ts`, `composeOpening`), decided the same
- * way but ahead of the beat snap it feeds (`TITLE_CARD_COMPOSITION.md`, Beats): a colour ground,
- * or a still picture card, always plays first for `CARD_SLIDE_MS`; a motion picture card leads
- * with `CARD_HOLD_MS` plus its reveal, merged onto a lone first slide that can carry it, or else
- * played alone for `CARD_ALONE_MS` more. A video's reveal fit is checked against its usual
- * transition length, not the beat-shortened one `composeCards` later picks — shortening only
- * helps it fit, so this stays the stricter case and avoids depending on that later step.
- */
+/** Decided ahead of the beat snap; checks a video against its usual, stricter transition length. */
 export function openingLeadMs(
   card: StoredCard | undefined,
   pictures: readonly StoredPicture[],
@@ -56,9 +48,7 @@ export function openingLeadMs(
     : { insertedMs: leadMs + CARD_ALONE_MS, mergeOntoFirstUnit: false };
 }
 
-/** The reveal-fit test `composeCards` runs against the built first slide, worked out here from
- * the stored picture alone: a non-video picture always fits; a video must clear its usual
- * transition-out length first. */
+/** A non-video always fits; a video must clear its usual transition-out first. */
 function fitsFirstUnit(
   picture: StoredPicture,
   units: readonly SlideUnit[],

@@ -6,11 +6,7 @@ export interface SlideSpan {
   readonly endMs: number;
 }
 
-/**
- * Each slide's real span in playlist ms: `durationsMs` run cumulatively from 0, plus whatever a
- * title card or chapter inserts around it (`inserted`, `InsertedTime`) — absent, the plain
- * cumulative positions. The playlist's energy and lifts are already in that real time.
- */
+/** Real playlist time, where the energy and lifts already are. */
 export function spansOf(durationsMs: readonly number[], inserted?: InsertedTime): SlideSpan[] {
   const offsets = realOffsetsMs(inserted, durationsMs.length);
   let nominalStartMs = 0;

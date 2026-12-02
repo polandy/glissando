@@ -27,8 +27,7 @@ describe("cutAtLifts", () => {
     const durationsMs = [1000, 1000, 1000, 1000];
     const automatic = [false, true, true, true];
 
-    // 1050 sits only 50 ms from the forbidden boundary at 1000 (own | automatic), but 950 ms
-    // from the nearest boundary between two automatic slides, at 2000.
+    // 1050 is 50 ms from the forbidden own|automatic boundary but 950 ms from the next one at 2000.
     const result = cutAtLifts(durationsMs, automatic, [1050], MIN_SLIDE_MS);
 
     expect(result[0]).toBe(1000);
@@ -59,10 +58,7 @@ describe("cutAtLifts", () => {
     const durationsMs = [1000, 1000, 1000, 1000];
     const automatic = [true, true, true, true];
 
-    // The first lift moves the 1000 ms boundary to 700. A stale recompute would still measure
-    // the second lift, at 1400, against the boundary's old place at 1000 (400 ms away) rather
-    // than its new place at 700 (700 ms away) — and so would wrongly prefer it over the 2000 ms
-    // boundary (600 ms away), moving the wrong pair of slides.
+    // Stale: lift 1400 vs old 1000 is 400 ms, beating 2000 at 600 ms; vs new 700 it is 700 ms.
     const result = cutAtLifts(durationsMs, automatic, [700, 1400], MIN_SLIDE_MS);
 
     expect(result).toEqual([700, 700, 1600, 1000]);

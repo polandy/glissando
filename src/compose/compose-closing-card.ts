@@ -73,13 +73,7 @@ export function composeClosing(
   };
 }
 
-/**
- * The last slide with the closing card merged onto it, keeping its own `durationMs` and
- * extending a picture slide's by `CARD_SLIDE_MS + CARD_END_FADE_MS`. A video slide is never
- * lengthened (`VIDEO_SLIDES.md` § Composition): `undefined` here means the clip is too short
- * to carry the card without it entering under the transition into the slide, and the caller
- * falls back to a trailing slide of its own.
- */
+/** `undefined` when a video is too short to carry the card; the caller then adds a slide. */
 function mergeOverLast(
   slides: readonly Slide[],
   card: StoredCard,

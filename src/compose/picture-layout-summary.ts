@@ -1,17 +1,13 @@
 import { FILL_SCREEN_PORTRAIT_PICTURES, type PortraitPictures } from "../library/portrait-pictures";
 import type { StoredPicture } from "../library/stored-slideshow";
-// Leaf imports, not the player's barrel: that one also reaches the browser player and its
-// worker, which a bundle built around `compose` (e.g. the share page) must not pull in.
+// Leaf import: the barrel reaches the browser player, which the share page must not pull in.
 import type { KenBurnsAt, Size } from "../player/ken-burns";
 import { slideLayout } from "../player/slide-layout";
 import type { Framing } from "../player/slideshow";
 import { KEN_BURNS_EASING } from "./auto-ken-burns";
 import { slideUnits } from "./slide-units";
 
-/**
- * The strip and the picture editor judge a single picture's blurred fill against this screen
- * (ADR-0028); its actual slide is laid out again for the viewport that plays it.
- */
+/** Its actual slide is laid out again for the playing viewport (ADR-0028). */
 export const LAYOUT_REFERENCE_VIEWPORT: Size = { width: 16, height: 9 };
 
 const STILL_FRAMING: Framing = { zoom: 1, centerX: 0.5, centerY: 0.5 };
@@ -26,19 +22,11 @@ export interface PictureLayoutSummary {
   readonly pairedWithNumber: number | null;
   /** Shown whole over a blurred copy of itself because the reference screen would crop too much. */
   readonly blurredFill: boolean;
-  /**
-   * For a picture marked alone: the number of the neighbour it pairs with once that mark is
-   * cleared; null when it would stay single, or is not marked alone.
-   */
+  /** Null when it would stay single, or is not marked alone. */
   readonly rejoinsWithNumber: number | null;
 }
 
-/**
- * How each of `pictures` lays out (ADR-0028), for the strip's badges and the picture editor's
- * layout section: a pair's two pictures name each other, a single one says whether it gets the
- * blurred fill against `LAYOUT_REFERENCE_VIEWPORT`; one marked alone names the neighbour it would
- * pair with again.
- */
+/** For the strip's badges and the picture editor's layout section (ADR-0028). */
 export function pictureLayoutSummaries(
   pictures: readonly StoredPicture[],
   portraitPictures: PortraitPictures | undefined,

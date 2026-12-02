@@ -3,11 +3,7 @@ import { ABSOLUTE_GATE_LUFS, lufsOf, meanSquaresInside, type MusicLoudness } fro
 /** The short-term loudness window spans 3 s, centred on the moment (ADR-0046). */
 const SHORT_TERM_WINDOW_MS = 3000;
 
-/**
- * How loud `atMs` of the track sounds over the surrounding `SHORT_TERM_WINDOW_MS`, clipped to the
- * excerpt `[excerptStartMs, excerptEndMs)`; floored at `ABSOLUTE_GATE_LUFS` so silence never reads
- * as `-Infinity` (ADR-0046, "Energy curve").
- */
+/** Floored at `ABSOLUTE_GATE_LUFS` so silence never reads as `-Infinity` (ADR-0046). */
 export function shortTermLoudnessLufs(
   loudness: MusicLoudness,
   atMs: number,

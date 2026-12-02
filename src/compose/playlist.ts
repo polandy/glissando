@@ -12,11 +12,6 @@ import {
   type MusicTiming,
 } from "./music-excerpt";
 
-/**
- * Where each song of the playlist plays and how it fades into the next, resolved from the stored
- * songs and the slideshow's length (ADR-0023): the player only receives these numbers.
- */
-
 /** An automatic fade on either side of a crossfade's join. */
 export const CROSSFADE_MS = 3 * MILLISECONDS_PER_SECOND;
 
@@ -49,13 +44,7 @@ export interface PlacedSong {
   readonly fadeOutMs: number;
 }
 
-/**
- * The tracks the slideshow plays, `slideshowMs` long: every song it reaches, the one heard at its
- * end cut there and fading out (own fade-out, or automatic as in ADR-0009). Fades that together
- * outlast what is heard of a song are scaled down in proportion. `minEndFadeMs` (a closing card's
- * `endFadeMs`, `TITLE_CARD_COMPOSITION.md`) raises the last track's fade-out so it lasts at
- * least that long into the show's end.
- */
+/** `minEndFadeMs` (a closing card's) raises the last track's fade-out to at least that. */
 export function resolvePlaylist(
   playlist: Playlist,
   slideshowMs: number,
@@ -83,14 +72,7 @@ export function resolvePlaylist(
   });
 }
 
-/**
- * The playlist repeated from its first song, joined like any two songs, until it reaches
- * `slideshowMs` (`StoredSlideshow.repeatMusic`, ADR-0047); the playlist once through otherwise, or
- * without songs. Grows by whole songs, so it may run a little past `slideshowMs` — `resolvePlaylist`
- * cuts what plays beyond it. From the second repeat on every one ends a fixed period after the one
- * before, so the count follows from placing three; a playlist that never advances (every song's
- * excerpt plays for 0 ms) throws `PlaylistNeverFillsSlideshowError` rather than loop forever.
- */
+/** Grows by whole songs; throws `PlaylistNeverFillsSlideshowError` rather than loop forever. */
 export function repeatedPlaylist(playlist: Playlist, slideshowMs: number): Playlist {
   const { songs, betweenSongs } = playlist;
   const onceThrough: Playlist = betweenSongs === undefined ? { songs } : { songs, betweenSongs };
@@ -118,22 +100,13 @@ export function repeatedPlaylist(playlist: Playlist, slideshowMs: number): Playl
   return { ...onceThrough, songs: Array.from({ length: repeats }, () => songs).flat() };
 }
 
-/**
- * How long the playlist plays: the excerpts' sum less the crossfades' overlaps; what "Fill the
- * music" fills (ADR-0023). Absent without songs.
- */
+/** Excerpts less the crossfades; absent without songs (ADR-0023). */
 export function playlistMs(playlist: Playlist): number | undefined {
   const last = placeSongs(playlist).at(-1);
   return last === undefined ? undefined : last.atMs + musicExcerptMs(last.song);
 }
 
-/**
- * The beats the pictures change on, in ms of the playlist: each song's excerpt beats placed at
- * its start; inside an overlap only the incoming song's. A song with even picture changes, without
- * a clear beat or not listened to yet gives none; absent when no song gives any (ADR-0023).
- * `slideshowMs`, when the playlist repeats, reaches as far into the repeats as it needs
- * (`repeatedPlaylist`); omitted, or without a repeat, only the playlist once through is placed.
- */
+/** Incoming song wins overlaps; `slideshowMs` reaches into repeats; absent with none (ADR-0023). */
 export function playlistBeatsMs(
   playlist: Playlist,
   beats: SongBeats,
@@ -153,11 +126,7 @@ export function playlistBeatsMs(
   return perSong.flatMap((songBeatsMs) => songBeatsMs ?? []);
 }
 
-/**
- * Places every song, each starting where the previous one's fade-out starts in a crossfade, at its
- * end one after another. An overlap is capped so that no song outlasts the next and at most two
- * sound at once.
- */
+/** Overlaps are capped so no song outlasts the next and at most two sound at once. */
 export function placeSongs({ songs, betweenSongs }: Playlist): PlacedSong[] {
   const crossfade = betweenSongs !== SEQUENCE_BETWEEN_SONGS;
   const placed: PlacedSong[] = [];

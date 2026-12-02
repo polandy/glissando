@@ -36,13 +36,7 @@ type SongSpan =
       readonly range: SongEnergyRange;
     };
 
-/**
- * The playlist's energy and lifts, placed like `playlistBeatsMs` (`placeSongs`): inside a
- * crossfade's overlap, the incoming song's span wins. A song that is `pictureChanges: "even"`,
- * was not measured, or is flat (`songEnergyRange` gives `null`) reads as `NEUTRAL_ENERGY` and
- * contributes no lifts, over the whole span it would otherwise own. `slideshowMs`, when the
- * playlist repeats, reaches as far into the repeats as it needs (`repeatedPlaylist`).
- */
+/** Incoming song wins overlaps; `slideshowMs` reaches into repeats; else `NEUTRAL_ENERGY`. */
 export function playlistEnergy(
   playlist: Playlist,
   loudness: SongLoudness,

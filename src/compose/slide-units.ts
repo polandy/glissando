@@ -2,11 +2,6 @@ import type { PortraitPictures } from "../library/portrait-pictures";
 import type { StoredPicture } from "../library/stored-slideshow";
 import type { TimedPicture } from "./slide-durations-ms";
 
-/**
- * Groups pictures, in play order, into the slides they compose into (ADR-0028): a slide unit
- * holds one picture, or two paired portrait pictures. Pairing never reorders.
- */
-
 /** A pair lasts this many times a single slide's share of fixed seconds or filled music. */
 export const PAIR_WEIGHT = 1.5;
 
@@ -14,11 +9,7 @@ export interface SlideUnit {
   readonly pictureIndices: readonly [number] | readonly [number, number];
 }
 
-/**
- * The slide units for `pictures`. With `portraitPictures` set (not automatic), every picture is
- * single. Automatic pairs two consecutive pictures that are both portrait and have none of a
- * caption, chosen motion, duration or transition, and are neither a video nor marked `alone`.
- */
+/** Pairs portraits without caption, motion, duration, transition, video or `alone` (ADR-0028). */
 export function slideUnits(
   pictures: readonly StoredPicture[],
   portraitPictures: PortraitPictures | undefined,
@@ -55,10 +46,7 @@ export function slideOfPicture(units: readonly SlideUnit[], pictureIndex: number
   return slideIndex;
 }
 
-/**
- * A paired slide is always automatic; a single one keeps its picture's chosen duration, if any, and
- * a video slide always lasts its excerpt, a chosen duration that is never snapped to the beats.
- */
+/** A pair is always automatic; a video slide lasts its excerpt, never snapped. */
 export function timedUnit(pictures: readonly StoredPicture[], unit: SlideUnit): TimedPicture {
   if (unit.pictureIndices.length === 2) {
     return { weight: PAIR_WEIGHT };

@@ -37,8 +37,7 @@ describe("shareByWeightWithMinimumMs", () => {
   });
 
   it("raises every share that is still below the minimum once the rest is re-shared", () => {
-    // Plain shareByWeightMs would give [1, 9, 90]: the first two both start below the minimum,
-    // and re-sharing the remainder among the rest leaves the second one below it again.
+    // Plain sharing gives [1, 9, 90]; re-sharing leaves the second below the minimum again.
     const shares = shareByWeightWithMinimumMs([1, 9, 90], 100, 10);
 
     expect(shares).toEqual([10, 10, 80]);

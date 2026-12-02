@@ -13,11 +13,6 @@ import {
 import { targetSecondsPerPicture } from "./filled-length";
 import type { Playlist, SongBeats } from "./playlist";
 
-/**
- * How each mood paces and shapes a slideshow (ADR-0045, `docs/dev/app/slideshow-editing/MOOD.md`):
- * a seconds-per-picture target to resolve against the music's tempo, a default transition and its
- * length, and the Ken Burns strength.
- */
 export interface MoodProfile {
   /** Seconds per picture without a tempo, and what the beat step rounds towards with one. */
   readonly targetSeconds: number;
@@ -58,11 +53,7 @@ export interface MoodSettings extends MoodProfile {
 
 const SECONDS_PER_MINUTE = 60;
 
-/**
- * `mood`'s settings at `beatsPerMinute`: the seconds per picture rounded to the nearest whole
- * number of the mood's beat step towards its target, clamped to `MIN/MAX_SECONDS_PER_PICTURE`;
- * without a tempo, the target seconds as they are.
- */
+/** Rounded to whole beat steps towards the target, clamped; without a tempo, the target as is. */
 export function moodSettings(
   mood: SlideshowMood,
   beatsPerMinute: number | undefined,
@@ -81,10 +72,7 @@ export function moodSettings(
   return { ...profile, secondsPerPicture };
 }
 
-/**
- * The tempo a mood paces to: the `beatsPerMinute` of the first song in play order with a clear
- * beat that was not opted out of it with even picture changes (ADR-0045); absent if none.
- */
+/** The first song with a clear beat and no even picture changes (ADR-0045). */
 export function moodTempo(playlist: Pick<Playlist, "songs">, beats: SongBeats): number | undefined {
   for (const song of playlist.songs) {
     if (song.pictureChanges === EVEN_PICTURE_CHANGES) continue;
@@ -100,14 +88,7 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
-/**
- * `targetSecondsPerPicture`, resolved with the slideshow's mood where it has one, paced to
- * `beats`'s tempo when a song's is already known (`moodTempo`); otherwise the mood's target
- * seconds as they are (`moodSettings`'s "no tempo" case) — the same `composeSlideshow` reaches
- * for once the beats behind it are found, so a caller without them yet (an estimate shown before
- * the beats pass has run, or one that never needs them) may pass `NO_SONG_BEATS` and still agree
- * with it as far as it can without a tempo.
- */
+/** Same result `composeSlideshow` reaches; `NO_SONG_BEATS` gives the no-tempo estimate. */
 export function slideshowTargetSecondsPerPicture(
   stored: Pick<StoredSlideshow, "pictureLength" | "secondsPerPicture" | "mood" | "songs">,
   beats: SongBeats,

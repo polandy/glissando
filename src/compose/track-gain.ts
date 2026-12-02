@@ -16,11 +16,7 @@ export interface TrackGainInput {
   readonly ownDb: number;
 }
 
-/**
- * The one linear gain a track plays at, player and video export alike (ADR-0040): the excerpt
- * levelled to the target loudness, the song's own volume added on top, never past the peak
- * ceiling. A song not measured yet plays at its own volume alone (`levelDb` 0).
- */
+/** Linear gain for player and export; unmeasured plays at own volume; peak-capped (ADR-0040). */
 export function trackGain({ loudness, startMs, endMs, ownDb }: TrackGainInput): number {
   const loudnessLufs =
     loudness === undefined ? null : excerptLoudnessLufs(loudness, startMs, endMs);
