@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { inBackground } from "../errors/background";
   import Icon from "../components/Icon.svelte";
   import { getTranslator } from "../i18n/context";
   import QrCodeFigure from "./QrCodeFigure.svelte";
@@ -26,14 +27,14 @@
 <div class="link-box">
   <output class="mono" aria-label={t("share.link")}>{link.url}</output>
   {#if session.canCopy}
-    <button class="btn" class:copied type="button" onclick={() => void session.copy()}>
+    <button class="btn" class:copied type="button" onclick={() => inBackground(session.copy())}>
       <Icon name={copied ? "check" : "copy"} />{copied ? t("share.copied") : t("share.copy")}
     </button>
   {/if}
 </div>
 <div class="ways">
   {#if session.canUseShareSheet}
-    <button class="btn" type="button" onclick={() => void session.shareVia(title)}>
+    <button class="btn" type="button" onclick={() => inBackground(session.shareVia(title))}>
       <Icon name="share" />{t("share.shareVia")}
     </button>
   {/if}

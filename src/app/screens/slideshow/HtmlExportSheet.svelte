@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { inBackground } from "../../errors/background";
   import { onMount } from "svelte";
   import { MILLISECONDS_PER_SECOND } from "../../../player";
   import { pageSizeById } from "../../../html-export/plan";
@@ -43,7 +44,7 @@
 
   onMount(() => {
     const stop = session.subscribe((next) => (view = next));
-    void session.open();
+    inBackground(session.open());
     return () => {
       stop();
       session.close();
@@ -109,7 +110,7 @@
       fromImmich={session.subject.picturesFromImmich}
       clipCount={session.subject.clipCount}
       onSelect={(sizeId) => session.select(sizeId)}
-      onStart={() => void session.start()}
+      onStart={() => inBackground(session.start())}
       onCancel={close}
     />
   {:else if view.kind === "running"}
@@ -120,15 +121,15 @@
       {durationSeconds}
       {coverUrl}
       onOpen={() => session.openPage()}
-      onDeliver={() => void session.deliver()}
+      onDeliver={() => inBackground(session.deliver())}
       onClose={close}
     />
   {:else}
     <ExportFailure
       description={describeExportProblem(view, "page")}
       onClose={close}
-      onRetry={() => void session.retry()}
-      onChooseSize={() => void chooseSmaller()}
+      onRetry={() => inBackground(session.retry())}
+      onChooseSize={() => inBackground(chooseSmaller())}
     />
   {/if}
 </ExportDialog>

@@ -1,3 +1,4 @@
+import { inBackground } from "../errors/background";
 import type { LibraryStore } from "../../library/library-store";
 import { SlideshowNotFoundError } from "../../library/library-store";
 import { copyOfSlideshow } from "../../library/slideshow-copy";
@@ -86,6 +87,6 @@ export class LibraryCardActions {
 
   #track(work: Promise<void>): void {
     this.#pending.add(work);
-    void work.finally(() => this.#pending.delete(work));
+    inBackground(work.finally(() => this.#pending.delete(work)));
   }
 }

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { inBackground } from "../errors/background";
   import { onDestroy, onMount } from "svelte";
   import type { ImmichAvailability } from "../../immich/immich-availability";
   import type { ImmichClient } from "../../immich/immich-client";
@@ -108,5 +109,5 @@
   onShowDate={(on) => preferences.setShowDate(on)}
   onCopyLink={copyLink}
   onStart={start}
-  onRetry={() => void albums.retry()}
+  onRetry={() => inBackground(albums.retry())}
 />

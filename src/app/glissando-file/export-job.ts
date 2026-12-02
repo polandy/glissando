@@ -1,3 +1,4 @@
+import { inBackground } from "../errors/background";
 import {
   exportSlideshow,
   glissandoFileName,
@@ -106,7 +107,10 @@ export class ExportJob {
       ports.toaster.show({
         text: ports.failedText(),
         tone: "error",
-        action: { label: ports.tryAgainLabel(), run: () => void this.start(slideshowId, store) },
+        action: {
+          label: ports.tryAgainLabel(),
+          run: () => inBackground(this.start(slideshowId, store)),
+        },
       });
       return "failed";
     }

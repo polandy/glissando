@@ -1,3 +1,4 @@
+import { inBackground } from "../errors/background";
 import {
   estimatedBytes,
   exportFileName,
@@ -153,7 +154,7 @@ export class VideoExportSession<Preview> {
     this.#closed.abort();
     this.#releaseScreen();
     if (this.#state.kind === "done" && this.#target !== null) {
-      void this.#discardPrivate(this.#target);
+      inBackground(this.#discardPrivate(this.#target));
     }
   }
 

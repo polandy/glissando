@@ -1,3 +1,4 @@
+import { inBackground } from "../../errors/background";
 import { PictureMissingFromImmichError } from "../../../server-library/server-slideshow-store";
 
 /** Reads a picture's rendition as the player shows it; `signal` cancels it. */
@@ -143,12 +144,14 @@ export class PreparedPictures {
       const id = this.#next();
       if (id === null) return;
       this.#underWay.add(id);
-      void this.#prepareOne(id).then(() => {
-        this.#underWay.delete(id);
-        if (this.#closed.signal.aborted) return;
-        this.#options.onChange();
-        this.#work();
-      });
+      inBackground(
+        this.#prepareOne(id).then(() => {
+          this.#underWay.delete(id);
+          if (this.#closed.signal.aborted) return;
+          this.#options.onChange();
+          this.#work();
+        }),
+      );
     }
   }
 

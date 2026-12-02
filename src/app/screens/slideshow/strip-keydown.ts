@@ -1,3 +1,4 @@
+import { inBackground } from "../../errors/background";
 import { tick } from "svelte";
 import { stripKeyAction } from "./strip-keys";
 import {
@@ -57,7 +58,7 @@ export class StripKeydown {
             rangeKey: action.kind === "range",
           }),
         );
-        void this.focusTile(pictureId);
+        inBackground(this.focusTile(pictureId));
         break;
       case "deselect":
         onSelectionChange(endSelecting());
@@ -68,7 +69,7 @@ export class StripKeydown {
           if (!selection().several && selection().ids.size === 1) {
             onSelectionChange(soleSelection(next));
           }
-          void this.focusTile(next);
+          inBackground(this.focusTile(next));
         }
         break;
       }
@@ -80,7 +81,7 @@ export class StripKeydown {
           onSelectionChange(soleSelection(pictureId));
         }
         onShiftGroup(ids, action.offset);
-        void this.focusTile(pictureId);
+        inBackground(this.focusTile(pictureId));
         break;
       }
       case "remove":
@@ -111,7 +112,7 @@ export class StripKeydown {
       null;
     onRemoveGroup(ids);
     if (neighbour !== null) {
-      void this.focusTile(neighbour);
+      inBackground(this.focusTile(neighbour));
     }
   }
 }

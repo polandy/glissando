@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { inBackground } from "../../errors/background";
   import { tick } from "svelte";
   import Icon from "../../components/Icon.svelte";
   import { getTranslator } from "../../i18n/context";
@@ -61,7 +62,7 @@
   function keydown(event: KeyboardEvent): void {
     if (event.key === "Escape" || event.key === "Tab") {
       event.preventDefault();
-      void close();
+      inBackground(close());
     } else if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
       event.preventDefault();
       moveFocus(event.currentTarget as HTMLElement, event.key);
@@ -97,7 +98,7 @@
       type="button"
       tabindex="-1"
       aria-hidden="true"
-      onclick={() => void close()}
+      onclick={() => inBackground(close())}
     ></button>
     <div class="menu" role="menu" tabindex="-1" use:focusFirstItem onkeydown={keydown}>
       <button

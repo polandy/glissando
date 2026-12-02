@@ -1,3 +1,4 @@
+import { inBackground } from "../errors/background";
 import { ImmichUnavailableError } from "../../immich/immich-client";
 import type { LibraryStore } from "../../library/library-store";
 import type { StoredSlideshow } from "../../library/stored-slideshow";
@@ -136,7 +137,7 @@ export class ServerCopyFlows {
         this.#ports.log(error);
         const retry = {
           label: t("common.retry"),
-          run: () => void this.keepCopy(serverSlideshow),
+          run: () => inBackground(this.keepCopy(serverSlideshow)),
         };
         toaster.show({
           text: t("server.copyFailed"),

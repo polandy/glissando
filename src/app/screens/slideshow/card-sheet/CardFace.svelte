@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { inBackground } from "../../../errors/background";
   import { onMount } from "svelte";
   import { BACKDROP_BLUR_RADIUS_SHARE } from "../../../../player/backdrop-blur";
   import { canvasCardMeasure } from "../../../../player/card-measure";
@@ -54,7 +55,7 @@
     fontsReady = false;
     const run = ++loadRun;
     const spec = CARD_STYLE_SPECS[style];
-    void loadFonts(fonts, [toFontSpec(spec.title), toFontSpec(spec.subtitle)])
+    const loaded = loadFonts(fonts, [toFontSpec(spec.title), toFontSpec(spec.subtitle)])
       .catch((error: unknown) => {
         console.error(`the ${style} card font did not load; it draws with a fallback font`, error);
       })
@@ -63,6 +64,7 @@
           fontsReady = true;
         }
       });
+    inBackground(loaded);
   });
 
   function toFontSpec(spec: CardTextSpec): FontSpec {

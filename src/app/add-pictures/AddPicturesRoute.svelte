@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { inBackground } from "../errors/background";
   import type { ImmichAvailabilityState } from "../../immich/immich-availability";
   import type { AddedPlacement } from "../../library/added-placement";
   import Dialog from "../components/Dialog.svelte";
@@ -115,7 +116,7 @@
 
   function commit(): void {
     committing = true;
-    void onCommit().finally(() => (committing = false));
+    inBackground(onCommit().finally(() => (committing = false)));
   }
 </script>
 

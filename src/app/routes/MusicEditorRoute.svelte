@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { inBackground } from "../errors/background";
   import { onDestroy } from "svelte";
   import type { MusicAnalysisPass } from "../../library/music-analysis-pass";
   import type { LibraryStore } from "../../library/library-store";
@@ -168,7 +169,7 @@
   {onBack}
   {onError}
   onSelectSong={(songId) => (selectedSongId = songId)}
-  onAddSongs={(files) => void intake.add(files)}
+  onAddSongs={(files) => inBackground(intake.add(files))}
   onRemoveSong={(songId) => editor.removeSong(songId)}
   onMoveSong={(songId, toIndex) => editor.moveSong(songId, toIndex)}
   onDismissPending={(key) => intake.dismiss(key)}

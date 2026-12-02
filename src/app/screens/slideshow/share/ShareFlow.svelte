@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { inBackground } from "../../../errors/background";
   import { onMount } from "svelte";
   import type { ExportOutcome } from "../../../glissando-file/export-job";
   import type { ExportMenuState } from "../../../glissando-file/export-menu";
@@ -69,7 +70,7 @@
     const stopProbe = probe.subscribe((next) => {
       videoNoApple = next.kind === "choose" && next.audioCodec === "opus";
     });
-    void probe.open();
+    inBackground(probe.open());
     const stopAll = () => {
       stopProbe();
       probe.close();
@@ -80,7 +81,7 @@
       // The link sheet closing on its own, Back or a turned-off link, lands on the chooser.
       if (step === "link" && next.sheet === "closed") step = "chooser";
     });
-    void linkSession.load();
+    inBackground(linkSession.load());
     return () => {
       unsubscribe();
       stopAll();

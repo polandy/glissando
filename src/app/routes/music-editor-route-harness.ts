@@ -1,3 +1,4 @@
+import { inBackground } from "../errors/background";
 import type { MusicAnalysisPass, MusicAnalysisPassState } from "../../library/music-analysis-pass";
 import { analysisPassFindingNone } from "../../library/testing/music-analysis-pass-finding-none";
 import type { StoredSlideshow } from "../../library/stored-slideshow";
@@ -63,7 +64,7 @@ function fakeAudio() {
     },
     createUrl: (blob) => {
       const index = openedCount++;
-      void blobAt(index);
+      inBackground(blobAt(index));
       opened[index]?.(blob);
       return "blob:music";
     },

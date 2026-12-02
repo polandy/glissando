@@ -1,3 +1,4 @@
+import { inBackground } from "../errors/background";
 import type { Scheduler } from "../../ui-kit/scheduler";
 import {
   ServerLibraryUnavailableError,
@@ -132,7 +133,7 @@ export class ShareLinkSession {
 
   open(): void {
     this.#set({ sheet: "share" });
-    if (this.#state.link === undefined && this.#state.pending === null) void this.load();
+    if (this.#state.link === undefined && this.#state.pending === null) inBackground(this.load());
   }
 
   close(): void {

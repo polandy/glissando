@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { inBackground } from "../../errors/background";
   import Separated from "../../components/Separated.svelte";
   import { tick, type Snippet } from "svelte";
   import { MAX_TITLE_LENGTH } from "../../../library/slideshow-edits";
@@ -39,10 +40,10 @@
     const input = event.currentTarget as HTMLInputElement;
     if (event.key === "Enter") {
       event.preventDefault();
-      void finish(input.value);
+      inBackground(finish(input.value));
     } else if (event.key === "Escape") {
       event.preventDefault();
-      void finish(null);
+      inBackground(finish(null));
     }
   }
 </script>
@@ -55,7 +56,7 @@
     aria-label={t("slideshow.titleInput")}
     use:startEditing
     onkeydown={keydown}
-    onblur={(event) => void finish(event.currentTarget.value)}
+    onblur={(event) => inBackground(finish(event.currentTarget.value))}
   />
   <p class="hint"><Separated text={t("slideshow.titleHint")} /></p>
 {:else}

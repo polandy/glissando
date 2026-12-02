@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { inBackground } from "../errors/background";
   import type { Snippet } from "svelte";
   import type { ImmichAvailabilityState } from "../../immich/immich-availability";
   import type { ServerLibraryState } from "../../server-library/server-library-availability";
@@ -69,7 +70,7 @@
     onOpen={(slideshowId) => navigator.open({ screen: "slideshow", slideshowId })}
     updateWaiting={pwaState.updateWaiting}
     onSettings={() => navigator.open({ screen: "settings" })}
-    onOpenFile={(file) => void openFlow.open(file, "library")}
+    onOpenFile={(file) => inBackground(openFlow.open(file, "library"))}
     {notice}
     {onDismissNotice}
     onReload={services.reload}

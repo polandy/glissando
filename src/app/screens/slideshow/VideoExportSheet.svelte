@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { inBackground } from "../../errors/background";
   import { onMount } from "svelte";
   import { MILLISECONDS_PER_SECOND } from "../../../player";
   import { presetById } from "../../../video-export";
@@ -43,7 +44,7 @@
   onMount(() => {
     const stop = session.subscribe((next) => (view = next));
     session.onPreview = (frame) => running?.showPreview(frame);
-    void session.open();
+    inBackground(session.open());
     return () => {
       stop();
       session.onPreview = null;
@@ -111,7 +112,7 @@
       {view}
       estimate={(preset) => session.estimate(preset)}
       onSelect={(preset) => session.select(preset)}
-      onStart={() => void session.start()}
+      onStart={() => inBackground(session.start())}
       onCancel={close}
     />
   {:else if view.kind === "running"}
@@ -121,14 +122,14 @@
       {view}
       {durationSeconds}
       {coverUrl}
-      onDeliver={() => void session.deliver()}
+      onDeliver={() => inBackground(session.deliver())}
       onClose={close}
     />
   {:else}
     <ExportFailure
       description={describeExportProblem(view, "video")}
       onClose={close}
-      onRetry={() => void session.retry()}
+      onRetry={() => inBackground(session.retry())}
       onChooseSize={() => session.backToChoose()}
     />
   {/if}

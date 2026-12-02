@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { inBackground } from "../errors/background";
   import { onMount, tick } from "svelte";
   import TvRow from "./TvRow.svelte";
   import TvSheet from "./TvSheet.svelte";
@@ -16,7 +17,7 @@
       const closed = view.step !== "closed" && next.step === "closed";
       view = next;
       // Closing gives focus back to the row the sheet was opened from.
-      if (closed) void tick().then(() => row?.focus());
+      if (closed) inBackground(tick().then(() => row?.focus()));
     }),
   );
 </script>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { inBackground } from "../../../errors/background";
   import Notice from "../../../components/Notice.svelte";
   import Separated from "../../../components/Separated.svelte";
   import { getTranslator } from "../../../i18n/context";
@@ -95,7 +96,7 @@
         class="btn primary"
         type="button"
         disabled={exportState.kind === "other"}
-        onclick={() => void save()}
+        onclick={() => inBackground(save())}
       >
         {outcome === "failed" ? t("glissandoFile.tryAgain") : t("glissandoFile.save")}
       </button>

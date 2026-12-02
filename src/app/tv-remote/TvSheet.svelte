@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import { BackgroundAction } from "../components/background-action.svelte";
   import Icon from "../components/Icon.svelte";
   import Notice from "../components/Notice.svelte";
   import { getTranslator } from "../i18n/context";
@@ -14,6 +15,7 @@
   let { session }: { session: TvSession } = $props();
 
   const { t } = getTranslator();
+  const background = new BackgroundAction(console.error);
 
   // svelte-ignore state_referenced_locally
   let view = $state.raw<TvSessionState>(session.state);
@@ -28,7 +30,7 @@
   const canConnect = $derived(isCompleteTvCode(view.code) && view.pending === null);
 
   function connect(): void {
-    if (canConnect) void session.connect();
+    if (canConnect) background.run(() => session.connect());
   }
 </script>
 
@@ -79,7 +81,17 @@
     <Notice tone="error">
       {t(FAILED_TEXT[view.unanswered])}
       {#snippet actions()}
-        <button class="btn" type="button" onclick={() => void session.retry()}>
+        <button class="btn" type="button" onclick={() => background.run(() => session.retry())}>
+          {t("server.tryAgain")}
+        </button>
+      {/snippet}
+    </Notice>
+  {/if}
+  {#if background.failed}
+    <Notice tone="error">
+      {t("common.unexpectedError")}
+      {#snippet actions()}
+        <button class="btn" type="button" onclick={() => background.retry()}>
           {t("server.tryAgain")}
         </button>
       {/snippet}
@@ -103,7 +115,7 @@
         class="btn primary"
         type="button"
         disabled={view.selected === null || view.pending !== null}
-        onclick={() => void session.show()}
+        onclick={() => background.run(() => session.show())}
       >
         <Icon name="tv" />{t("tvSheet.show")}
       </button>

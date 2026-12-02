@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { inBackground } from "../errors/background";
   import { onDestroy, onMount, type Snippet } from "svelte";
   import type { FocusPass, FocusPassState } from "../../library/focus-pass";
   import type { LibraryStore } from "../../library/library-store";
@@ -220,7 +221,11 @@
     {onSetUpFrame}
     {onHideFrameCard}
     {frameCardShown}
-    demo={{ visible: demoVisible, state: demoState, onLoad: () => void demoSlideshow.start() }}
+    demo={{
+      visible: demoVisible,
+      state: demoState,
+      onLoad: () => inBackground(demoSlideshow.start()),
+    }}
     logo={shown.length === 0 || playStartAnimation ? startLogo : undefined}
   />
 {/if}
