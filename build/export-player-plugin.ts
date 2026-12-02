@@ -16,12 +16,7 @@ const EXPORT_PLAYER_ENTRY = "src/export-player/main.ts";
 const DESIGN_TOKENS = "src/styles/tokens.css";
 const CAPTION_FONT = "assets/fonts/instrumentsans-latin-wght400-600.woff2";
 
-/**
- * Builds `src/export-player/` into one self-contained script and stylesheet, with the caption
- * font, and serves them as `virtual:glissando-export-player` (docs/dev/html_export/CODE.md).
- * The app imports it dynamically, so it is a chunk of its own, loaded on the first export and
- * precached like every built file (ADR-0005).
- */
+/** Serves `src/export-player/` as `virtual:glissando-export-player`, a chunk of its own. */
 export function exportPlayerPlugin(): Plugin {
   let root = "";
   return {
@@ -42,12 +37,7 @@ export function exportPlayerPlugin(): Plugin {
   };
 }
 
-/**
- * A player page's parts: its script, its stylesheet with the design tokens, the caption font,
- * and every card font beyond it (ADR-0032), by asset path. A page embeds only the card fonts its
- * own cards use (`cardFontFilesUsedBy`); the share and TV page embeds them all, since it is
- * built once for every slideshow it may ever show.
- */
+/** A share or TV page embeds every card font; an export page only those its cards use. */
 export interface PlayerPageParts {
   readonly script: string;
   readonly style: string;
@@ -57,10 +47,7 @@ export interface PlayerPageParts {
   readonly notices: readonly BundledNotice[];
 }
 
-/**
- * Builds the player page whose script starts at `entry` (`src/export-player/main.ts`, or the
- * share page's) into one self-contained script and stylesheet.
- */
+/** Builds the player page whose script starts at `entry` into one script and stylesheet. */
 export async function buildPlayerPage(
   root: string,
   entry: string,

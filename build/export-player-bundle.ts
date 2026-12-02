@@ -9,10 +9,7 @@ const ROOT_BLOCK = /(?:^|\n):root\s*\{([^}]*)\}/;
 const DECLARATION = /(--gl-[\w-]+)\s*:\s*([^;]+);/g;
 const TOKEN_USE = /var\(\s*(--gl-[\w-]+)/g;
 
-/**
- * A `:root` rule declaring the design tokens `pageCss` uses, and those they refer to, as the
- * light theme defines them; the exported page is dark in both themes, like the player.
- */
+/** A light-theme `:root` rule for the tokens `pageCss` uses; the exported page is dark anyway. */
 export function tokenDeclarations(tokensCss: string, pageCss: string): string {
   const rootBlock = ROOT_BLOCK.exec(tokensCss)?.[1];
   if (rootBlock === undefined) {
@@ -50,11 +47,7 @@ export type BuiltPlayerFile =
     }
   | { readonly type: "asset"; readonly fileName: string; readonly source: string | Uint8Array };
 
-/**
- * The page's script and stylesheet from the export player's build, which must emit nothing
- * else: a further file (a worker, an image) would be missing from the self-contained page. The
- * build fails on a script that cannot be inlined unchanged (`assertInlineableScript`).
- */
+/** Script and stylesheet only: any further file would be missing from the self-contained page. */
 export function bundleParts(files: readonly BuiltPlayerFile[]): {
   script: string;
   style: string;

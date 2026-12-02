@@ -12,10 +12,7 @@ export class NewerSqliteSchemaError extends Error {
   }
 }
 
-/**
- * The repository's tables and views, each created when missing. Foreign keys are off in SQLite
- * unless a connection turns them on; share_links needs its cascade.
- */
+/** Each created when missing; foreign keys are on per connection for share_links' cascade. */
 export const SQLITE_SCHEMA = `
   PRAGMA journal_mode = WAL;
   PRAGMA foreign_keys = ON;

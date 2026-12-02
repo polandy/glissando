@@ -7,11 +7,7 @@ const GIT_URL_SUFFIX = /\.git$/;
 
 type ReadFile = (path: string) => Promise<Uint8Array>;
 
-/**
- * The npm packages among a chunk's modules, each once in first-seen order, with the version,
- * licence and source their package.json names. A package without a licence or a source fails
- * the build: the page's head must name them.
- */
+/** A chunk's npm packages once each; a package without licence or source fails the build. */
 export async function bundledNotices(
   moduleIds: readonly string[],
   readFile: ReadFile,

@@ -14,11 +14,7 @@ export interface SampleMusicConfigSources {
   readonly env: Readonly<Record<string, string | undefined>>;
 }
 
-/**
- * Sample music is on in every build, the self-hosted Docker image included;
- * GLISSANDO_SAMPLE_MUSIC=off builds without it. The URL defaults to the published assets but can
- * be overridden, e.g. to a LAN address for a preview build or a mirror (ADR-0042).
- */
+/** On in every build; GLISSANDO_SAMPLE_MUSIC=off builds without it (ADR-0042). */
 export function resolveSampleMusicConfig(sources: SampleMusicConfigSources): SampleMusicConfig {
   const enabledValue = sources.env[ENABLED_VARIABLE];
   if (enabledValue !== undefined && enabledValue !== OFF_VALUE) {

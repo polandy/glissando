@@ -1,7 +1,4 @@
-/**
- * The library service's requests and responses as plain values, so the handler is a function
- * tested without sockets; `main.ts` maps them to and from `node:http`.
- */
+/** Requests and responses as plain values, so the handler is tested without sockets. */
 
 import { MAX_MUSIC_BYTES } from "../src/import/music-limits";
 
@@ -75,10 +72,7 @@ export function maxBodyBytes(path: string): number {
 
 const JSON_CONTENT_TYPE = "application/json";
 
-/**
- * Whether `contentType` is JSON, parameters such as a charset allowed. A write demands it so a
- * cross-site form or `text/plain` request, which a browser sends without asking, cannot write.
- */
+/** Writes demand JSON so a cross-site form or `text/plain` request cannot write. */
 export function isJsonContentType(contentType: string | undefined): boolean {
   const mediaType = contentType?.split(";", 1)[0]?.trim().toLowerCase();
   return mediaType === JSON_CONTENT_TYPE;
@@ -154,11 +148,7 @@ export type JsonBodyReading =
   | { readonly kind: "json"; readonly value: unknown }
   | { readonly kind: "refused"; readonly response: LibraryResponse };
 
-/**
- * `request`'s body as JSON, refusing a body over `maxBytes` (413 `tooLarge`), not
- * `application/json` (415 `notJson`) or no valid JSON (400 `badJsonCode`); shared by every
- * writing route so a body is handled the same way everywhere.
- */
+/** JSON body, else 413 `tooLarge`, 415 `notJson` or 400 `badJsonCode`, alike on every route. */
 export function readJsonBody(
   request: LibraryRequest,
   tooLargeDetail: string,

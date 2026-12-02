@@ -12,12 +12,7 @@ export const SHARE_PAGE_MODULE = "virtual:glissando-share-page";
 const RESOLVED_SHARE_PAGE_MODULE = `\0${SHARE_PAGE_MODULE}`;
 const SHARE_PAGE_ENTRY = "src/share-page/main.ts";
 
-/**
- * Builds the page a share link opens into the build as `share.html`: the export player's page
- * with the share page's script, both languages' words, and everything inline
- * (docs/dev/share_link/RECIPIENTS_PAGE.md). It also serves the page as
- * `virtual:glissando-share-page`, which only its browser test imports.
- */
+/** Builds the share link page as `share.html`, all inline; the virtual module is for its test. */
 export function sharePagePlugin(): Plugin {
   let root = "";
   return {
@@ -53,8 +48,7 @@ async function sharePage(
     languages: sharePageLanguages(),
     style,
     captionFontDataUrl: captionFontDataUrl(fontBytes),
-    // The share and TV page cannot know ahead which style a shown slideshow's cards use, so it
-    // embeds every card font, unlike the HTML export, which embeds only the ones it needs.
+    // It cannot know which card style a slideshow uses, so it embeds every card font.
     cardFontFaceRules: CARD_FONT_FILES.map((file) => {
       const bytes = cardFontBytes[file.assetPath];
       if (bytes === undefined) {

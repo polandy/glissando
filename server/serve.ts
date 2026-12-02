@@ -20,10 +20,7 @@ export interface ServeDependencies {
   readonly logError: (line: string) => void;
 }
 
-/**
- * Answers one request. Every failure, in the handler or in writing the answer, is logged and
- * ends the connection; nothing escapes as a rejection, which would stop the process.
- */
+/** Every failure is logged and ends the connection; a rejection would stop the process. */
 export async function serve(
   handlers: Handlers,
   { repeatEvery, logError }: ServeDependencies,

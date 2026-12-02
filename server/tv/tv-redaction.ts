@@ -1,7 +1,4 @@
-/**
- * A TV's key and a remote's secret are credentials in a URL path (docs/dev/tv_remote/SESSIONS.md):
- * the logs carry neither, as they carry no share token.
- */
+/** A TV's key and a remote's secret are credentials in a URL path: the logs carry neither. */
 
 const REDACTED = "…";
 /** Paths whose first segment after the prefix, in any case, is always a key or a secret. */

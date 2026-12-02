@@ -5,10 +5,7 @@ import { CODE_ALPHABET } from "../tv-code";
 export const KEY_PATTERN = /^[A-Za-z0-9_-]{22}$/;
 export const KEY_BYTES = 16;
 
-/**
- * A hub on a clock the test moves. Each random call is answered from `scripted` while it lasts,
- * then with a counter's digits, so every key and code differs.
- */
+/** A hub on a test-moved clock; random calls answer from `scripted`, then a counter's digits. */
 export function hubHarness(scripted: Uint8Array[] = []) {
   let now = 0;
   let counter = 0;

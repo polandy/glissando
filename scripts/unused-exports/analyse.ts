@@ -168,10 +168,7 @@ function localUse(sf: ts.SourceFile, name: string): LocalUse {
   return uses === inTypeQuery ? "type-only" : "value";
 }
 
-/**
- * Exports of `checked` files that no other file in `files` imports. `files` holds every file that
- * may use an export (src, server, e2e, scripts, config); `checked` says which of them are judged.
- */
+/** Exports of `checked` files no file in `files` imports; `files` holds every possible user. */
 export function findUnusedExports(
   files: readonly SourceFile[],
   isChecked: (path: string) => boolean,
@@ -187,8 +184,7 @@ export function findUnusedExports(
     for (const { name, line, isType } of declaredExports(sf)) {
       if (used?.has(name)) continue;
       const local = localUse(sf, name);
-      // A type in an exported signature stays nameable for callers, and a value that only
-      // `typeof` reads must stay a value the linter sees as used; only the unused are flagged.
+      // A type in an exported signature and a `typeof`-only value stay; only the unused are flagged
       if (local === "type-only" || (local !== "none" && isType)) continue;
       findings.push({
         path: file.path,

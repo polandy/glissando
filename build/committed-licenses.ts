@@ -15,12 +15,7 @@ const GOOGLE_FONTS_BALOO2_COMMIT = "8e0cd05881f3ae5e933ba4161103005a3e841ce0";
 // Kept in step with scripts/places/build.sh's own EXPECTED_SHA256.
 const GEONAMES_DUMP_SHA256 = "306220b96c4dc00fd3bd7b2427290afed492a05ad5111d071644d74c79eba707";
 
-/**
- * Every committed (non-npm) component Vite's own `build.license` cannot see, appended to its
- * npm licences list in this order: the music decoder (ADR-0020), the on-device detectors
- * (ADR-0012, ADR-0036), the self-hosted fonts (`docs/dev/BRAND.md`) and the bundled place names
- * (ADR-0043).
- */
+/** Committed components Vite's `build.license` cannot see, appended in this order (ADR-0020). */
 export const COMMITTED_LICENSES: readonly CommittedLicense[] = [
   {
     name: "libav.js with FFmpeg",
@@ -144,10 +139,7 @@ function licenseSection(entry: CommittedLicense, licenseText: string): string {
   );
 }
 
-/**
- * Appends every committed component's licence section to Vite's npm licences list, in
- * `COMMITTED_LICENSES` order. `licenseTexts` maps each entry's `licenseFilePath` to its content.
- */
+/** Appends each committed licence to Vite's npm list; `licenseTexts` maps path to content. */
 export function withCommittedLicenses(
   licenses: string,
   licenseTexts: ReadonlyMap<string, string>,

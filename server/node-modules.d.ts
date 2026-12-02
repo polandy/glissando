@@ -1,7 +1,4 @@
-/**
- * The parts of Node's modules the library service uses. The project's types describe the
- * browser only, so the service declares what it uses rather than pull in all of Node's types.
- */
+/** Node's modules the service uses, declared rather than pulling in all of Node's types. */
 
 declare module "node:sqlite" {
   export type SQLInputValue = null | number | bigint | string | Uint8Array;

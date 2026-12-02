@@ -11,10 +11,7 @@ const FONT_URL = /url\("([^"]+)"\)/g;
 const TOKENS_DIRECTORY = "file:///src/styles/";
 const FONT_DATA_URL_PREFIX = "data:font/woff2;base64,";
 
-/**
- * A rule giving the tokens the page's light `:root` block declares their dark values when the
- * phone is in a dark theme; the remote follows the system, it has no theme switch.
- */
+/** Dark values for the page's tokens; the remote follows the system, it has no theme switch. */
 export function darkTokenDeclarations(tokensCss: string, pageTokens: string): string {
   const darkBlock = DARK_BLOCK.exec(tokensCss)?.[1];
   if (darkBlock === undefined) {

@@ -12,12 +12,7 @@ const RESOLVED_REMOTE_PAGE_MODULE = `\0${REMOTE_PAGE_MODULE}`;
 const REMOTE_PAGE_ENTRY = "src/remote-page/main.ts";
 const DESIGN_TOKENS = "src/styles/tokens.css";
 
-/**
- * Builds the phone's remote for a slideshow on the TV into the build as `remote.html`: its own
- * script, both languages' words, the design tokens in both themes and the brand's fonts, all
- * inline. It also serves the page as `virtual:glissando-remote-page`, which only its browser
- * test imports.
- */
+/** Builds the phone remote as `remote.html`, all inline; the virtual module is for its test. */
 export function remotePagePlugin(): Plugin {
   let root = "";
   return {

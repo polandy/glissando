@@ -1,7 +1,4 @@
-/**
- * A share link's token: a secret in a URL path (`docs/dev/share_link/THE_LINK.md`). Its 128
- * random bits are unguessable, and the logs never carry it.
- */
+/** A share link's token is a secret in a URL path: 128 random bits, never in the logs. */
 
 export const SHARE_TOKEN_BYTES = 16;
 

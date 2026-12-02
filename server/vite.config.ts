@@ -1,9 +1,6 @@
 import { defineConfig } from "vite";
 
-/**
- * Bundles the library service into one ESM file the image's Node runs (`npm run build:server`);
- * Node's own modules stay imports.
- */
+/** Bundles the library service into one ESM file; Node's own modules stay imports. */
 export default defineConfig({
   publicDir: false,
   build: {

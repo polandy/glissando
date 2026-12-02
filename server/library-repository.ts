@@ -6,11 +6,7 @@ import type { ServerDocument } from "../src/server-library/server-document";
 /** What a `putPictureFocus` did: replaced the stored focus, or kept a newer one already there. */
 export type PutPictureFocusOutcome = "stored" | "newerKept";
 
-/**
- * Where the library service keeps slideshows and music: a SQLite database in the data volume,
- * or memory in tests. Both adapters pass `repository-contract.ts`. Times are milliseconds since
- * the epoch, from the service's clock.
- */
+/** SQLite in the data volume, or memory in tests; times are epoch ms from the service's clock. */
 
 export interface SlideshowRecord {
   readonly id: string;
@@ -64,20 +60,13 @@ export interface LibraryRepository {
   putMusicLoudness(id: string, loudness: MusicLoudness): void;
   /** Whether a slideshow's document names the music `id`. */
   isMusicReferenced(id: string): boolean;
-  /**
-   * Starts the grace period of the music `id` again at `time`, as though it were uploaded then:
-   * music a slideshow just dropped lives as long as unreferenced fresh uploads.
-   */
+  /** Restarts music `id`'s grace period at `time`, so dropped music lives like a fresh upload. */
   restartMusicGrace(id: string, time: number): void;
   /** The ids of music no slideshow names, uploaded (or its grace restarted) before `time`. */
   unreferencedMusicUploadedBefore(time: number): string[];
   /** The stored focus of each picture asset id in `assetIds` that has one (ADR-0041). */
   findPictureFocus(assetIds: readonly string[]): ReadonlyMap<string, StoredFocus>;
-  /**
-   * Stores `stored` for the picture asset `id`, found at `foundAt`: replaces when the stored
-   * detector is at most the new one, keeps the newer one otherwise (two devices may race; same
-   * detector, same answer).
-   */
+  /** Replaces when the stored detector is at most the new one, keeps the newer one otherwise. */
   putPictureFocus(id: string, stored: StoredFocus, foundAt: number): PutPictureFocusOutcome;
   /** Whether a slideshow's document names the picture asset `id`. */
   isPictureReferenced(id: string): boolean;

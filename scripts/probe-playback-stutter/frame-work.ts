@@ -1,5 +1,4 @@
-// What each animation frame asked of WebGL and the GPU, from instrument-gl.mjs, summarised so
-// a dropped frame names the work of the frame drawn right before it.
+// Per animation frame's GL work, so a dropped frame names the work of the frame before it.
 
 /** The calls between two animation-frame ticks; `t` is the tick the frame started at. */
 export interface FrameWork {

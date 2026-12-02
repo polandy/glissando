@@ -18,10 +18,7 @@ export interface BuildInfoSources {
   readonly git: (args: readonly string[]) => string | null;
 }
 
-/**
- * The commit comes from the environment where it is set (a Docker build has no .git), otherwise
- * from git; a build that can name neither fails rather than ship an unknown version.
- */
+/** Commit from the environment (no .git in Docker), else git; naming neither fails the build. */
 export function resolveBuildInfo(sources: BuildInfoSources): BuildInfo {
   const { commit, commitDate } = commitFrom(sources);
   if (!COMMIT_PATTERN.test(commit)) {

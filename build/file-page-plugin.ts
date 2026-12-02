@@ -8,11 +8,7 @@ export const FILE_PAGE_MODULE = "virtual:glissando-file-page";
 const RESOLVED_FILE_PAGE_MODULE = `\0${FILE_PAGE_MODULE}`;
 const FILE_PAGE_ENTRY = "src/file-page/main.ts";
 
-/**
- * Builds the player page every `.glissando` file carries as `index.html` (ADR-0038) and serves
- * its script, style, fonts and both languages' words as `virtual:glissando-file-page`; the app
- * fills in the slideshow's title and card fonts at export time (`filePageHtml`).
- */
+/** The player page every `.glissando` file carries as `index.html` (ADR-0038). */
 export function filePagePlugin(): Plugin {
   let root = "";
   return {
