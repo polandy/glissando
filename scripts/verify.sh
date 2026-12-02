@@ -1,32 +1,41 @@
 #!/usr/bin/env bash
-# The verify-before-finishing target; CI runs exactly this. Quiet on success,
+# The verify-before-finishing target; CI runs it as its "verify" job. Quiet on success,
 # a failing step's output in full. The steps are independent and run in parallel.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
-steps=(
-  "format:npx prettier --check --cache ."
-  "module-boundaries:scripts/module-boundaries.sh"
-  "doc-sizes:scripts/doc-sizes.sh"
-  "source-sizes:scripts/source-sizes.sh"
-  "raw-error-text:scripts/no-raw-error-text.sh"
-  "unused-exports:scripts/unused-exports.sh"
-  "pins:scripts/pins.sh"
-  "e2e-ids:scripts/e2e-ids.sh"
-  "e2e-absences:scripts/e2e-absences.sh"
-  "lint:npx eslint --concurrency auto ."
-  "typecheck:npx svelte-check --fail-on-warnings"
-  "typecheck-sw:npx tsc -p src/sw/tsconfig.json"
-  "build:npx vite build"
-  "build-server:npm run --silent build:server"
-)
+# Each step is a name and a command array; steps run in parallel, the unit tests last and alone.
+step_names=()
+step_cmds=()
+add_step() { # name command...
+  step_names+=("$1")
+  shift
+  step_cmds+=("$(printf '%q ' "$@")")
+}
+skipped=()
+
+add_step format npx prettier --check --cache .
+add_step module-boundaries scripts/module-boundaries.sh
+add_step doc-sizes scripts/doc-sizes.sh
+add_step source-sizes scripts/source-sizes.sh
+add_step raw-error-text scripts/no-raw-error-text.sh
+add_step unused-exports scripts/unused-exports.sh
+add_step pins scripts/pins.sh
+add_step e2e-ids scripts/e2e-ids.sh
+add_step e2e-absences scripts/e2e-absences.sh
+add_step lint npx eslint --concurrency auto .
+add_step typecheck npx svelte-check --fail-on-warnings
+add_step typecheck-sw npx tsc -p src/sw/tsconfig.json
+add_step build npx vite build
+add_step build-server npm run --silent build:server
 # The kernels' rebuild needs Docker; without it the unit test's source fingerprint still catches a stale .wasm.
 if docker info >/dev/null 2>&1; then
-  steps+=("object-kernels:scripts/build-object-kernels.sh --check")
+  add_step object-kernels scripts/build-object-kernels.sh --check
+else
+  skipped+=("object-kernels (needs Docker)")
 fi
-# The CPU-bound focus tests time out when other steps compete for the cores, so the unit
-# tests run alone once the others are done.
-final_step="test:npx vitest run --project unit"
+# Only CI runs these.
+skipped+=("image (deploy/test-image.sh)" "browser tests and e2e, three engines (scripts/browser-tests.sh, scripts/e2e.sh)")
 
 outdir="$(mktemp -d)"
 trap 'rm -rf "$outdir"' EXIT
@@ -35,23 +44,26 @@ failed=0
 
 run_group() {
   local i
-  for i in "${!group[@]}"; do
-    ${group[$i]#*:} >"$outdir/$i" 2>&1 &
+  for i in "${!group_names[@]}"; do
+    eval "${group_cmds[$i]}" >"$outdir/$i" 2>&1 &
     pids[i]=$!
   done
-  for i in "${!group[@]}"; do
+  for i in "${!group_names[@]}"; do
     if wait "${pids[$i]}"; then
-      echo "ok   ${group[$i]%%:*}"
+      echo "ok   ${group_names[$i]}"
     else
-      echo "FAIL ${group[$i]%%:*}"
+      echo "FAIL ${group_names[$i]}"
       cat "$outdir/$i"
       failed=1
     fi
   done
 }
 
-group=("${steps[@]}")
+group_names=("${step_names[@]}")
+group_cmds=("${step_cmds[@]}")
 run_group
-group=("$final_step")
+group_names=(test)
+group_cmds=("npx vitest run --project unit")
 run_group
+printf 'skipped here, run only in CI: %s\n' "${skipped[*]}"
 exit "$failed"

@@ -11,14 +11,14 @@ pointers only. Detail lives in `docs/dev/`. **Don't grow it** — move detail ou
 
 ## Commands
 
-- **Verify before finishing**: `npm run verify` — mirrors CI 1:1, quiet, a failing step in full.
+- **Verify before finishing**: `npm run verify` — the CI `verify` job, quiet, a failing step in full; it lists what it skipped (object kernels without Docker; the image job and the browser/e2e engine matrix run only on CI).
 - Fast unit tests: `npx vitest run --project unit <path>`. Dev server on the LAN: `npm run dev`.
 - Failures of a red CI run only: `scripts/ci-failures.sh [branch]`.
 - E2e cases and browser tests (`*.browser.test.ts`) locally, in the same pinned image as CI:
   `scripts/e2e.sh [playwright args]`, `scripts/browser-tests.sh [vitest args]` — quiet on
   success, only the failing cases otherwise. A Playwright bump moves `@playwright/test` and the
   `ci.yml` image digest together.
-- Slow jobs (full e2e, visual) run on GitHub, not here.
+- Slow jobs (full e2e, three-engine matrix, image) run on GitHub, not here.
 
 ## Reading budget
 

@@ -73,7 +73,7 @@ here; this file is the full text.
   shows its change as 2–3 small cropped screenshots, not prose — hosted in
   `polandy/glissando-assets` (`pr-<n>/`), never committed here.
 - **Before push**: the verify target plus every job the diff can obviously break (the affected
-  e2e cases, visual baselines when a screen moved). The rest stays on GitHub, without
+  e2e cases). The rest stays on GitHub, without
   watch-polling. Targeted checks (one failing test, a suspected flake, one e2e case) run locally
   first in the pinned image — the owner's machine is faster than the CI runners; rerun on GitHub
   only after the local run answered the question.
