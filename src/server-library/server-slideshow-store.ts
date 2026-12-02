@@ -43,13 +43,7 @@ interface SeenSlideshow {
   readonly slideshow: StoredSlideshow;
 }
 
-/**
- * Server slideshows behind the store slices the app shows and plays them with
- * (`docs/dev/server_library/IN_THE_APP.md`). Every edit names the revision last seen
- * and edits are applied one at a time, so a conflict loses at most that edit (ADR-0018).
- * Pictures are Immich assets, nothing is kept: playing shows Immich's preview, everything else
- * makes the display rendition on the device from the original.
- */
+/** Edits name the revision last seen, one at a time, so a conflict loses one edit (ADR-0018). */
 export class ServerSlideshowStore implements SlideshowStore {
   readonly #options: ServerSlideshowStoreOptions;
   readonly #seen = new Map<string, SeenSlideshow>();
@@ -165,11 +159,7 @@ export class ServerSlideshowStore implements SlideshowStore {
     return this.#pictureFocus.pictureFocus(pictureIds);
   }
 
-  /**
-   * The same focus `pictureFocus` answers, but a picture whose session result is not yet
-   * confirmed on the server counts as unstored: the server pass's own seam, so it PUTs a result
-   * again next run instead of believing it is already stored (ADR-0041).
-   */
+  /** Unconfirmed session results count as unstored, so the pass PUTs them again (ADR-0041). */
   pictureFocusForPass(pictureIds: readonly string[]): Promise<ReadonlyMap<string, StoredFocus>> {
     return this.#pictureFocus.pictureFocusForPass(pictureIds);
   }
@@ -225,10 +215,7 @@ export class ServerSlideshowStore implements SlideshowStore {
     }
   }
 
-  /**
-   * Keeps the newer of `record` and the version last seen: a list or read sent before an edit
-   * may be answered after it, and naming its older revision would refuse the next edit (412).
-   */
+  /** A list answered after an edit must not bring back its older revision (412 next edit). */
   #remember(record: ServerSlideshowRecord): SeenSlideshow {
     const known = this.#seen.get(record.id);
     const seen =

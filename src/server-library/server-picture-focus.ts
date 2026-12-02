@@ -17,12 +17,7 @@ interface SessionFocus {
   readonly confirmed: boolean;
 }
 
-/**
- * A server slideshow's pictures' focus (ADR-0041): the server's, asked once per slideshow and
- * cached for the session until that slideshow is re-read or saved, laid over by whatever this
- * session has put. `ServerSlideshowStore` calls `noteSlideshow` whenever it reads or saves a
- * slideshow, so a picture's id can be traced back to the slideshow to ask or put its focus on.
- */
+/** Asked once per slideshow, cached until re-read or saved; `noteSlideshow` maps ids (ADR-0041). */
 export class ServerPictureFocus {
   readonly #client: ServerPictureFocusOptions["client"];
   readonly #log: (error: unknown) => void;
@@ -46,20 +41,12 @@ export class ServerPictureFocus {
     return this.#focusOf(assetIds, true);
   }
 
-  /**
-   * The focus the background pass treats as settled: a focus put this session but not yet
-   * confirmed on the server counts as unstored, so the pass detects and puts it again.
-   */
+  /** A focus put this session but unconfirmed counts as unstored, so the pass puts it again. */
   pictureFocusForPass(assetIds: readonly string[]): Promise<ReadonlyMap<string, StoredFocus>> {
     return this.#focusOf(assetIds, false);
   }
 
-  /**
-   * Keeps `stored` for the session at once, then puts it on the server. A newer focus already
-   * there is kept, and this slideshow's cached focus is refreshed. The server being unreachable,
-   * or no longer having the slideshow, is logged and leaves the session result unconfirmed: the
-   * pass finds the picture unstored and puts it again on its next run.
-   */
+  /** Kept at once, then put; unreachable server logs and stays unconfirmed for the next pass. */
   async putPictureFocus(assetId: string, stored: StoredFocus): Promise<void> {
     this.#session.set(assetId, { stored, confirmed: false });
     const slideshowId = this.#slideshowOf.get(assetId);

@@ -3,12 +3,7 @@ import type { MusicLoudness } from "../loudness";
 import type { StoredFocus } from "../library/picture-focus";
 import type { ServerDocument } from "./server-document";
 
-/**
- * The Glissando server's library API as the app uses it (`docs/dev/server_library/HTTP_API.md`).
- * Every method rejects with `ServerLibraryUnavailableError` when the server cannot be
- * reached or fails, `ServerLibraryNotFoundError` for an unknown id, and
- * `ServerLibraryRefusedError` for a request it refuses.
- */
+/** Rejects with `ServerLibraryUnavailableError`, `…NotFoundError` or `…RefusedError`. */
 export interface ServerLibraryClient {
   /** Whether `./api/library` answers the library service's discovery. */
   discover(): Promise<boolean>;
@@ -16,10 +11,7 @@ export interface ServerLibraryClient {
   listSlideshows(): Promise<readonly ServerSlideshowRecord[]>;
   getSlideshow(id: string): Promise<ServerSlideshowRecord>;
   createSlideshow(document: ServerDocument): Promise<ServerSlideshowCreated>;
-  /**
-   * Replaces the slideshow if `revision` is still its current one and answers the new revision;
-   * rejects with `ServerRevisionChangedError` carrying the current version otherwise.
-   */
+  /** A stale `revision` rejects with `ServerRevisionChangedError` carrying the current one. */
   replaceSlideshow(id: string, revision: number, document: ServerDocument): Promise<number>;
   deleteSlideshow(id: string): Promise<void>;
   /** Stores the audio and answers its `musicId`. */
@@ -35,10 +27,7 @@ export interface ServerLibraryClient {
   putMusicLoudness(musicId: string, loudness: MusicLoudness): Promise<void>;
   /** The stored focus of a slideshow's pictures that have one (ADR-0041). */
   slideshowFocus(slideshowId: string): Promise<ReadonlyMap<string, StoredFocus>>;
-  /**
-   * Stores a picture's focus, replacing any found before unless it is newer; `"newerKept"` when
-   * the server already holds a focus from a detector at least as new.
-   */
+  /** `"newerKept"` when the server already holds a focus from a detector at least as new. */
   putPictureFocus(
     slideshowId: string,
     assetId: string,

@@ -19,10 +19,7 @@ async function uploaded() {
   return { client, control, musicId };
 }
 
-/**
- * Compares through the compact dB/dBFS wire form, since the HTTP round trip rounds to 0.01 dB for
- * compactness (docs/dev/library/MUSIC.md); the exact linear values the client sent are not the point.
- */
+/** Compares the wire form: the HTTP round trip rounds to 0.01 dB (docs/dev/library/MUSIC.md). */
 function expectSameLoudness(actual: MusicLoudness | undefined, expected: MusicLoudness): void {
   expect(actual).toBeDefined();
   expect(musicLoudnessToJson(actual as MusicLoudness)).toEqual(musicLoudnessToJson(expected));

@@ -1,10 +1,7 @@
 import { readServerDocument } from "./server-document";
 import type { ServerSlideshowRecord, ShareLink } from "./server-library-client";
 
-/**
- * Reading a JSON answer from the library service's wire shape, shared by every
- * `HttpServerLibraryClient` method: a damaged or foreign answer throws, naming what differed.
- */
+/** A damaged or foreign answer throws, naming what differed. */
 
 export const JSON_MEDIA_TYPE = "application/json";
 const UNKNOWN_CODE = "unknown";
