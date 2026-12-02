@@ -91,9 +91,11 @@ The info panel (ADR-0048, mockup option A:
 `https://polandy.github.io/glissando-assets/mockups/details-panel/`) holds, top to bottom:
 
 - **Header**: title and "date range" (stacked card: no date range). Play is the cover's alone, bar "Play from here".
-- **Three tiles**, one row of three at every width and never folded. Each tile is one button
+- **Three tiles**, never folded: a row of three on a stacked card, a column of three rows
+  (label left, value right) in the desktop panel. Each tile is one button
   with a small label and a chevron, the value and a summary, and opens its sheet:
-  - **Music**: "3 songs" (or the song's name), with "11:20 of music" underneath when the music's
+  - **Music**: "3 songs" (or the song's name, its middle cut with "…" past 24 characters at every
+    width, so the ending stays readable and no word breaks), with "11:20 of music" underneath when the music's
     length differs from the slideshow's. Without music: "None" and "Add music".
   - **Mood**: the mood's name, with one short phrase underneath ("Slow, soft", "Quick, on the
     beat", "Your settings" under Custom). The derived numbers (picture times, beats, motion,
