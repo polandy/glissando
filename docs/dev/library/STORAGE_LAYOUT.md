@@ -60,7 +60,7 @@ slide, its picture the poster; the file lives in `videos` under `mediaId` (`putV
 `setVideoExcerpt`, `setVideoVolume` and `setVideoDuckMusic` validate (`checkVideoExcerpt`,
 `checkVideoVolume`, failing loud with the field and value); `MAX_VIDEO_BYTES` (1 GiB) bounds a
 source at import, and `deviceMediaLimitBytes` (one eighth of `navigator.deviceMemory`, 512 MiB where
-the browser does not tell, never under 64 MiB) lowers it on a device with less memory: media are
+the browser does not tell, never under 64 MiB) lowers it, for a video import and for every medium of an opened file, on a device with less memory: media are
 held whole in memory while read, stored and checked. `mediaBytes`
 measures what a slideshow's pictures (both renditions), videos and songs take, in one read-only
 transaction, for the export's size estimate. `deleteSlideshow` deletes the
