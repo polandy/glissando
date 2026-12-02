@@ -1,9 +1,5 @@
 <script lang="ts">
-  import {
-    MAX_VIDEO_BYTES,
-    MAX_VIDEO_EXCERPT_MS,
-    MIN_VIDEO_EXCERPT_MS,
-  } from "../../library/own-video";
+  import { MAX_VIDEO_EXCERPT_MS, MIN_VIDEO_EXCERPT_MS } from "../../library/own-video";
   import type { VideoRefusal } from "../../import/video-refusal";
   import Notice from "../components/Notice.svelte";
   import { getTranslator } from "../i18n/context";
@@ -14,10 +10,13 @@
   let {
     refused,
     longCount,
+    maxVideoBytes,
   }: {
     refused: readonly RefusedVideo[];
     /** How many chosen videos are longer than an excerpt can be. */
     longCount: number;
+    /** The largest video this device takes in. */
+    maxVideoBytes: number;
   } = $props();
 
   const MS_PER_SECOND = 1000;
@@ -33,7 +32,7 @@
   <Notice tone="error">
     {t(REFUSAL_LEADS[reason], {
       fileName,
-      max: formatBytes(MAX_VIDEO_BYTES),
+      max: formatBytes(maxVideoBytes),
       min: formatTenthSeconds(MIN_VIDEO_EXCERPT_MS / MS_PER_SECOND),
     })}
   </Notice>

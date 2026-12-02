@@ -14,7 +14,8 @@ export const enClip: Pick<Catalogue, keyof typeof deClip> = {
   },
   "clip.refusedUnplayable":
     "“{fileName}” cannot be played on this device. This format isn't supported here.",
-  "clip.refusedTooLarge": "“{fileName}” is larger than {max} and is not taken in.",
+  "clip.refusedTooLarge":
+    "“{fileName}” is larger than the {max} this device can take in, so it is skipped.",
   "clip.refusedTooShort": "“{fileName}” is shorter than {min} and is not taken in.",
   "clip.crumb": "Clip {number}",
   "clip.previewLabel": "Preview of the excerpt",

@@ -237,7 +237,11 @@
 {/if}
 
 {#if !importState.busy}
-  <VideoNotices refused={skipped.videosRefused} longCount={longVideoCount(importState.pictures)} />
+  <VideoNotices
+    refused={skipped.videosRefused}
+    longCount={longVideoCount(importState.pictures)}
+    maxVideoBytes={intake.maxVideoBytes}
+  />
 {/if}
 
 {#if cullingState.setAsideCount > 0}

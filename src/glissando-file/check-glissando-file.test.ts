@@ -40,6 +40,23 @@ describe("checkGlissandoFile", () => {
     expect((await checkGlissandoFile(await file(), plentyOfSpace)).kind).toBe("foreign");
   });
 
+  it("refuses a file with a medium over the device's limit before reading any media", async () => {
+    const check = await checkGlissandoFile(await exportedFile(), {
+      ...plentyOfSpace,
+      maxMediaBytes: 1,
+    });
+    expect(check).toMatchObject({ kind: "deviceLimit", limitBytes: 1 });
+    expect(check.kind === "deviceLimit" && check.largestBytes).toBeGreaterThan(1);
+  });
+
+  it("accepts a file whose media all fit the device's limit", async () => {
+    const check = await checkGlissandoFile(await exportedFile(), {
+      ...plentyOfSpace,
+      maxMediaBytes: EXPORTED_MEDIA_BYTES,
+    });
+    expect(check.kind).toBe("ok");
+  });
+
   it("refuses a file from a newer format version as newer", async () => {
     const file = await zipWith({
       "glissando.json": await manifestText((m) => ({

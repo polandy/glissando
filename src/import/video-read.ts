@@ -16,6 +16,8 @@ export interface VideoReaders {
   /** Null when this browser cannot play the file (`canPlayType`, then loading its metadata). */
   openClip(file: File): Promise<OpenedClip | null>;
   decode(file: File): Promise<DecodedPicture>;
+  /** The most bytes a clip may have on this device; absent: `MAX_VIDEO_BYTES`. */
+  readonly maxBytes?: number;
 }
 
 /** An import's clip starts at the clip's start, so its poster is the first frame. */
@@ -23,7 +25,8 @@ const POSTER_AT_MS = 0;
 
 /** Refused when too big, unplayable or too short (ADR-0034). */
 export async function readVideoFile(file: File, readers: VideoReaders): Promise<ReadPicture> {
-  if (file.size > MAX_VIDEO_BYTES) {
+  const maxBytes = readers.maxBytes ?? MAX_VIDEO_BYTES;
+  if (file.size > maxBytes) {
     throw new VideoRefusedError(file.name, "videoTooLarge");
   }
   const clip = await readers.openClip(file);
