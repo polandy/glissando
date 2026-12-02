@@ -111,4 +111,20 @@ describe("one total duration everywhere", () => {
     expect(old.durationApproximate).toBe(true);
     expect(plain.durationApproximate).toBe(false);
   });
+
+  it("uses the stored beats of a song an edit adds", async () => {
+    const store = stampingComposedDuration(new MemoryLibraryStore());
+    await store.putMusic("m1", new Blob(["song"]));
+    await store.saveSlideshow({ ...SHOW, songs: [] });
+    await store.saveSlideshow({ ...SHOW, id: "other" });
+    await store.putMusicBeats("m1", BEATS);
+
+    const edited = await store.updateSlideshowWith("s1", (current) => ({
+      ...current,
+      songs: SHOW.songs,
+    }));
+
+    expect(edited.durationApproximate).toBeUndefined();
+    expect(edited.durationMs).toBe((await store.getSlideshow("other")).durationMs);
+  });
 });

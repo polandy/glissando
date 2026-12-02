@@ -11,10 +11,14 @@ export function stampingComposedDuration(store: LibraryStore): LibraryStore {
 
   const updateSlideshowWith: LibraryStore["updateSlideshowWith"] = async (id, edit) => {
     // Read before the transaction: beats arriving meanwhile restamp through `putMusicBeats`.
-    const analysis = await storedSongsAnalysis(store, songIds(await store.getSlideshow(id)));
-    return store.updateSlideshowWith(id, (current) =>
-      withComposedDuration(edit(current), analysis),
+    const known = await storedSongsAnalysis(store, songIds(await store.getSlideshow(id)));
+    const edited = await store.updateSlideshowWith(id, (current) =>
+      withComposedDuration(edit(current), known),
     );
+    if (songIds(edited).every((songId) => known.beats.has(songId))) return edited;
+    // The edit added a song whose beats are already stored: stamp again with them.
+    const analysis = await storedSongsAnalysis(store, songIds(edited));
+    return store.updateSlideshowWith(id, (current) => withComposedDuration(current, analysis));
   };
 
   const restampUsing = async (musicId: string) => {
