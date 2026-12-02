@@ -11,6 +11,7 @@ import { FakeScheduler } from "../../ui-kit/testing/fake-scheduler";
 import { mountWithTranslator } from "../testing/mount-with-translator";
 import { reactiveProps } from "../testing/reactive-props.svelte";
 import SlideshowScreen from "./SlideshowScreen.svelte";
+import { fakeVideoExportSession } from "../video-export/testing/fake-video-export-session";
 import type { ExportMenuState } from "../glissando-file/export-menu";
 import type { SlideshowDetails, SlideshowStorage, StorageAction } from "./view-models";
 import { createTranslator } from "../i18n/translator";
@@ -250,9 +251,7 @@ export function mountScreen(
     exportState: { kind: "idle", sizeBytes: null } as ExportMenuState,
     onExport: () => Promise.resolve("saved" as const),
     onShareOpened: () => (calls.sharesOpened += 1),
-    newVideoExport: () => {
-      throw new Error("the video export sheet is not opened in these tests");
-    },
+    newVideoExport: () => fakeVideoExportSession(),
     newHtmlExport: () => {
       throw new Error("the web page export sheet is not opened in these tests");
     },

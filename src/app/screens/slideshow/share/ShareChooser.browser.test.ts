@@ -7,9 +7,7 @@ import { HtmlExportSession } from "../../../html-export/html-export-session";
 import { ShareLinkSession } from "../../../share-link/share-link-session";
 import { FakeShareLinkApi } from "../../../share-link/testing/fake-share-link-api";
 import { mountWithTranslator } from "../../../testing/mount-with-translator";
-import type { ExportPreview } from "../../../video-export/slideshow-video-export";
-import { FakeExportPorts } from "../../../video-export/testing/fake-export-ports";
-import { VideoExportSession } from "../../../video-export/video-export-session";
+import { fakeVideoExportSession } from "../../../video-export/testing/fake-video-export-session";
 import { details } from "../../slideshow-screen-harness";
 import type { SlideshowStorage } from "../../view-models";
 import ShareFlowHost from "./testing/ShareFlowHost.svelte";
@@ -62,14 +60,7 @@ async function mountShare({
       return Promise.resolve("saved" as const);
     },
     onOpened: () => (calls.opened += 1),
-    newVideoExport: () => {
-      const ports = new FakeExportPorts();
-      ports.capabilities = { ...ports.capabilities, audioCodec } as typeof ports.capabilities;
-      return new VideoExportSession<ExportPreview>(
-        { title: "Sommer am See", durationMs: 10_000, withMusic: true, withAudio: true },
-        ports as unknown as ConstructorParameters<typeof VideoExportSession<ExportPreview>>[1],
-      );
-    },
+    newVideoExport: () => fakeVideoExportSession(audioCodec),
     newHtmlExport: () =>
       new HtmlExportSession(
         {

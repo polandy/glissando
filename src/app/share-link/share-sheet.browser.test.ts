@@ -4,6 +4,7 @@ import type { ShareLink } from "../../server-library/server-library-client";
 import { FakeScheduler } from "../../ui-kit/testing/fake-scheduler";
 import { details } from "../screens/slideshow-screen-harness";
 import ShareFlowHost from "../screens/slideshow/share/testing/ShareFlowHost.svelte";
+import { fakeVideoExportSession } from "../video-export/testing/fake-video-export-session";
 import { mountWithTranslator } from "../testing/mount-with-translator";
 import { COPIED_FEEDBACK_MS, ShareLinkSession } from "./share-link-session";
 import { FakeShareLinkApi } from "./testing/fake-share-link-api";
@@ -54,9 +55,7 @@ async function mountControl({
     exportState: { kind: "idle", sizeBytes: null },
     onExport: () => Promise.resolve("saved" as const),
     onOpened: () => {},
-    newVideoExport: () => {
-      throw new Error("not used");
-    },
+    newVideoExport: () => fakeVideoExportSession(),
     newHtmlExport: () => {
       throw new Error("not used");
     },
