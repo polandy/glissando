@@ -14,7 +14,7 @@
     onSelect: (slideshowId: string) => void;
   } = $props();
 
-  const { t, formatDuration } = getTranslator();
+  const { t, formatTotalDuration } = getTranslator();
 </script>
 
 <div class="cards">
@@ -30,7 +30,7 @@
         <Separated
           text={t("tvSheet.cardFacts", {
             pictures: t("units.pictures", { count: slideshow.pictureCount }),
-            duration: formatDuration(slideshow.durationSeconds),
+            duration: formatTotalDuration(slideshow.durationSeconds, slideshow.durationApproximate),
           })}
         />
       </small>

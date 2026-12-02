@@ -41,6 +41,7 @@ describe("slideshowSummary", () => {
       coverUrls: ["url:p1", "url:p2"],
       pictureCount: 2,
       durationSeconds: 30,
+      durationApproximate: true,
       hasMusic: true,
     });
   });

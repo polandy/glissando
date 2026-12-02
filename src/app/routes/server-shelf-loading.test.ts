@@ -62,6 +62,7 @@ describe("loading the library's server section", () => {
           coverUrls: ["blob:cover-1"],
           pictureCount: 2,
           durationSeconds: 10,
+          durationApproximate: false,
           hasMusic: false,
         },
       ],
@@ -72,6 +73,7 @@ describe("loading the library's server section", () => {
         title: "Iceland 2025",
         pictureCount: 2,
         durationSeconds: 10,
+        durationApproximate: false,
         hasMusic: false,
       },
     ]);

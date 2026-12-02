@@ -51,6 +51,7 @@
     title: slideshow.title,
     pictureCount: slideshow.pictures.length,
     durationSeconds: slideshow.durationSeconds,
+    durationApproximate: slideshow.durationApproximate,
     hasMusic: slideshow.songCount > 0,
   });
 

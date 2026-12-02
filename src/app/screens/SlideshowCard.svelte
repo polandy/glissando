@@ -24,7 +24,7 @@
     onOpen: (slideshowId: string) => void;
   } = $props();
 
-  const { t, formatDuration, formatShortDate } = getTranslator();
+  const { t, formatTotalDuration, formatShortDate } = getTranslator();
 </script>
 
 <button
@@ -50,7 +50,9 @@
       <span>
         {t("units.pictures", { count: slideshow.pictureCount })}
       </span>
-      <span class="mono">{formatDuration(slideshow.durationSeconds)}</span>
+      <span class="mono">
+        {formatTotalDuration(slideshow.durationSeconds, slideshow.durationApproximate)}
+      </span>
       {#if slideshow.hasMusic}
         <span class="music" role="img" aria-label={t("start.withMusic")}>
           <Icon name="music" />

@@ -14,9 +14,12 @@
 - `pictureDurationsMs` wraps `slideUnits` and `slideDurationsMs` to give one duration per
   picture, broadcasting a pair's shared duration to both halves, for UI that shows a picture's
   own timing (the picture editor, the "add pictures" note).
-- `slideshowDurationMs` sums a stored slideshow's slide durations, own ones included, for a
-  "12 pictures · 1:00" summary; without the beats, so with pictures lasting their seconds it can
-  differ from the played length by part of a beat.
+- `slideshowDurationMs` sums a stored slideshow's slide durations without the beats: only the
+  estimate for a record that was never stamped. Every view reads `storedDuration` instead: the
+  `durationMs` stamped on the record on every save (`stampingComposedDuration`, with the beats and
+  loudness the library holds), and again when a song's beats or loudness arrive. A record with
+  music whose beats were not all found carries `durationApproximate`, and is shown as "ca. 1:38".
+  The field is derived, so a `.glissando` file does not hold it and a record without it stays valid.
 
 See `docs/dev/adr/0002-transitions-inside-slide-durations.md` for why a transition runs inside
 its slide's duration, and `docs/dev/PLAYER.md` for the JSON contract these functions produce.

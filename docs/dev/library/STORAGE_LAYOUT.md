@@ -50,7 +50,11 @@ migration. The slideshow's optional `energyPacing` (only ever `true`, ADR-0046) 
 pictures follow the music's energy; `setSlideshowEnergyPacing` deletes it for `false`. The
 slideshow's optional `repeatMusic` (only ever `true`, ADR-0047) has the playlist repeat from its
 first song for as long as the slideshow lasts, instead of its pictures fitting a shorter one;
-`setRepeatMusic` deletes it for `undefined`; records without it need no migration. A picture's optional `video` (`StoredVideo`: `mediaId`, `sourceMs`,
+`setRepeatMusic` deletes it for `undefined`; records without it need no migration. The record's optional `durationMs` is its composed length as the player plays it, and
+`durationApproximate` (only ever `true`) marks it as worked out before every song's beats were
+found; both are derived, stamped on every save and again when a song's beats or loudness arrive
+(`stampingComposedDuration`), and records without them need no migration (the estimate shows
+"ca."). A picture's optional `video` (`StoredVideo`: `mediaId`, `sourceMs`,
 `startMs`, `endMs`, `volume` 0 to 100 in steps of 5, `duckMusic` only ever `false`) makes it a video
 slide, its picture the poster; the file lives in `videos` under `mediaId` (`putVideo`, `videoBlob`).
 `setVideoExcerpt`, `setVideoVolume` and `setVideoDuckMusic` validate (`checkVideoExcerpt`,

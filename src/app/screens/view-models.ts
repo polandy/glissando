@@ -15,6 +15,7 @@ export interface SlideshowSummary {
   readonly coverUrls: readonly string[];
   readonly pictureCount: number;
   readonly durationSeconds: number;
+  readonly durationApproximate?: boolean | undefined;
   readonly hasMusic: boolean;
   /** ISO 8601 date-time; absent for a card this device only remembers (no creation date kept). */
   readonly createdAt?: string;
@@ -68,6 +69,7 @@ export interface SlideshowDetails {
   readonly title: string;
   readonly coverUrl: string;
   readonly durationSeconds: number;
+  readonly durationApproximate?: boolean | undefined;
   /** How many songs the playlist has; 0 without music. */
   readonly songCount: number;
   /** The first song's file name, or null without music. */

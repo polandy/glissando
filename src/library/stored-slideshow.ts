@@ -126,6 +126,10 @@ export interface StoredSlideshow {
   /** Repeats rather than shrink automatic pictures to a short playlist; absent: once (ADR-0047). */
   readonly repeatMusic?: true;
   readonly secondsPerPicture: number;
+  /** The composed length as the player plays it, stamped on every save; absent: not stamped yet. */
+  readonly durationMs?: number;
+  /** `durationMs` was worked out before the beats of a song were found; absent: it is final. */
+  readonly durationApproximate?: true;
   /** `"seconds"`: pictures keep `secondsPerPicture` with music too; absent: fill it (ADR-0022). */
   readonly pictureLength?: PictureLength;
   /** Absent: the crossfade (ADR-0010). */

@@ -1,3 +1,4 @@
+import { withDurationOf } from "../composed-duration/stamp-duration";
 import type { OwnKenBurns } from "../../library/own-ken-burns";
 import type { SlideshowTransition, TransitionChoice } from "../../library/own-timing";
 import type { PortraitPictures } from "../../library/portrait-pictures";
@@ -203,6 +204,16 @@ export class SlideshowEditor extends MusicAndCardEdits {
   /** Resolves once every edit made so far is stored (or reported as failed). */
   settled(): Promise<void> {
     return this.#saver.settled();
+  }
+
+  /** Shows the stamp the store restamped on its own (beats found); nothing to save. */
+  adoptDurationStamp(stamped: StoredSlideshow): void {
+    const { durationMs, durationApproximate } = stamped;
+    const shown = this.#slideshow;
+    if (shown.durationMs === durationMs && shown.durationApproximate === durationApproximate) {
+      return;
+    }
+    this.#show(withDurationOf(shown, stamped));
   }
 
   /** The screen closes: its undo toast would act on a slideshow no longer shown. */

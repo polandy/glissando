@@ -42,6 +42,7 @@ export interface HtmlExportPorts {
 export interface HtmlExportSubject {
   readonly title: string;
   readonly durationMs: number;
+  readonly durationApproximate?: boolean | undefined;
   readonly withMusic: boolean;
   readonly pictureCount: number;
   /** A server slideshow's pictures, downloaded from Immich only as the page is made. */

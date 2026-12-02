@@ -48,6 +48,7 @@ export const en: Catalogue = {
   "common.reload": "Reload",
 
   "units.seconds": "{seconds} s",
+  "units.approximateDuration": "ca. {duration}",
   "units.pictures": { one: "{count} picture", other: "{count} pictures" },
   "units.megabytes": "{size} MB",
   "units.gigabytes": "{size} GB",

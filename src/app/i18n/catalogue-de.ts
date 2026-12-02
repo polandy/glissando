@@ -48,6 +48,7 @@ export const de = {
   "common.reload": "Neu laden",
 
   "units.seconds": "{seconds} s",
+  "units.approximateDuration": "ca. {duration}",
   "units.pictures": { one: "{count} Bild", other: "{count} Bilder" },
   "units.megabytes": "{size} MB",
   "units.gigabytes": "{size} GB",

@@ -11,6 +11,7 @@ export interface ServerSlideshowCard {
   readonly title: string;
   readonly pictureCount: number;
   readonly durationSeconds: number;
+  readonly durationApproximate?: boolean | undefined;
   readonly hasMusic: boolean;
 }
 
