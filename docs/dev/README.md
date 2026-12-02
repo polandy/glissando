@@ -18,5 +18,6 @@ Everything technical: scope, specs, decisions, brand and workflow.
 | [SERVER_LIBRARY](SERVER_LIBRARY.md)       | The optional library server                |
 | [SHARE_LINK](SHARE_LINK.md)               | Share links                                |
 | [TV_REMOTE](TV_REMOTE.md)                 | TV and remote                              |
+| [in-house-domains](in-house-domains.md)   | Own libraries: why, reference, exit        |
 | [adr/](adr/)                              | Architecture decision records              |
 | [plans/](plans/)                          | Plans for larger changes                   |
