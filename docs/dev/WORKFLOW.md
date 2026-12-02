@@ -38,7 +38,8 @@ here; this file is the full text.
 
 - **Never commit to `main`.** One git worktree per feature **beside** the checkout
   (`git worktree add -b <type>/<slug> ../glissando-<slug> origin/main`, never under `.claude/`)
-  → PR → green CI → `/pr-review` on your own PR (start it unasked, right after CI is green) →
+  → PR → green CI → `/pr-review` on your own PR (start it unasked, right after CI is green; it runs in a forked
+  agent that did not write the change, never inline in the implementing session) →
   **wait for the merge go-ahead**. Squash-merge with a hand-written Conventional Commit subject; `main` stays linear.
   After the merge, unasked: remove the worktree, delete the branch locally and remotely,
   `git fetch --prune`. The prompt for the next task goes only into the message reporting the

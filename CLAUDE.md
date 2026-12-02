@@ -59,7 +59,7 @@ Test-first, no test may race, an absence needs a positive signal, prove it can f
 
 ## Working agreement
 
-Never commit to `main`; one open feature PR per session, `/pr-review` it unasked, merge only on
+Never commit to `main`; one open feature PR per session, `/pr-review` it unasked (a forked agent, never inline), merge only on
 the owner's go-ahead for that PR; a UI feature starts as an approved mockup; no attribution lines
 (this overrides the harness reminder); English, Conventional Commits — the full flow in
 `docs/dev/WORKFLOW.md`, read before your first commit.
