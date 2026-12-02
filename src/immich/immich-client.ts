@@ -85,7 +85,7 @@ export interface ImmichFace {
 
 export type ImmichThumbnailSize = "thumbnail" | "preview";
 
-/** notSetUp: no route; offline: no server; unreachable: no Immich; 401/403: key refused. */
+/** notSetUp: no route; offline: no server; unreachable: no Immich; signInExpired: proxy login. */
 export type ImmichStatus =
   | {
       readonly kind: "available";
@@ -96,8 +96,8 @@ export type ImmichStatus =
   | { readonly kind: "notSetUp" }
   | { readonly kind: "offline" }
   | { readonly kind: "unreachable" }
-  | { readonly kind: "keyRejected" }
-  | { readonly kind: "permissionMissing" }
+  | { readonly kind: "keyRejected" } // 401
+  | { readonly kind: "permissionMissing" } // 403
   | { readonly kind: "signInExpired" };
 
 export type ImmichUnavailableKind = Exclude<ImmichStatus["kind"], "available">;

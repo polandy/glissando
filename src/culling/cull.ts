@@ -33,7 +33,7 @@ export const BLURRY_SHARPNESS_FLOOR = 50;
 /** A blurry picture is also below this share of the import's median sharpness. */
 const BLURRY_SHARE_OF_MEDIAN = 1 / 3;
 
-/** All but each group's sharpest (earliest on ties) and the blurry; one always stays (ADR-0024). */
+/** Groups keep their sharpest (earliest on ties); blurry is under floor and median (ADR-0024). */
 export function cull(candidates: readonly CullCandidate[]): CullResult {
   // Checked up front: sorting never compares a lone candidate.
   for (const candidate of candidates) captureTime(candidate);

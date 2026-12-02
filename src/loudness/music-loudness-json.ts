@@ -1,4 +1,4 @@
-/** Blocks in dB, hop peaks in dBFS, rounded to 0.01; silence is `null`, JSON has no -Infinity. */
+/** Server and device share this check; blocks dB, peaks dBFS, 0.01 steps; silence is `null`. */
 import { LOUDNESS_BLOCK_MS, LOUDNESS_HOP_MS, type MusicLoudness } from "./measure-loudness";
 
 /** A gating block spans this many hops; ties the two arrays' lengths together. */
