@@ -63,8 +63,18 @@ const SQLITE_SCHEMA_V1 = `
     FROM slideshows, json_each(slideshows.document, '$.slideshow.pictures') AS je;
 `;
 
+/** An empty owner per stored item; nothing reads it yet (ADR-0063). */
+const SQLITE_SCHEMA_V2 = `
+  ALTER TABLE slideshows ADD COLUMN owner TEXT;
+  ALTER TABLE music ADD COLUMN owner TEXT;
+  ALTER TABLE share_links ADD COLUMN owner TEXT;
+`;
+
 /** Step n + 1 takes version n to n + 1 and never drops stored data (ADR-0059). */
-const SQLITE_STEPS: readonly SchemaStep[] = [(database) => database.exec(SQLITE_SCHEMA_V1)];
+const SQLITE_STEPS: readonly SchemaStep[] = [
+  (database) => database.exec(SQLITE_SCHEMA_V1),
+  (database) => database.exec(SQLITE_SCHEMA_V2),
+];
 
 /** The tables' shape version, kept in `PRAGMA user_version`. */
 export const SQLITE_SCHEMA_VERSION = SQLITE_STEPS.length;

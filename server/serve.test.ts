@@ -46,6 +46,7 @@ async function serveBroken(answer: ReturnType<Handlers["tv"]>) {
   const dependencies = {
     repeatEvery: () => () => {},
     logError: (line: string) => lines.push(line),
+    log: () => {},
   };
   await serve(handlers(answer), dependencies, request(TV_PATH), response);
   return { lines, seen };
@@ -96,7 +97,7 @@ describe("serve", () => {
       return { status: 413, headers: {}, body: "" };
     };
     const all: Handlers = { library, tv: library, openStreams: new Set(), isHealthy: () => true };
-    const dependencies = { repeatEvery: () => () => {}, logError: () => {} };
+    const dependencies = { repeatEvery: () => () => {}, logError: () => {}, log: () => {} };
 
     await serve(all, dependencies, oversized.request, response);
 
@@ -139,7 +140,7 @@ describe("GET /healthz", () => {
       openStreams: new Set(),
       isHealthy,
     };
-    const dependencies = { repeatEvery: () => () => {}, logError: () => {} };
+    const dependencies = { repeatEvery: () => () => {}, logError: () => {}, log: () => {} };
     await serve(all, dependencies, request("/healthz"), response);
     return statuses;
   };
@@ -150,5 +151,27 @@ describe("GET /healthz", () => {
 
   it("answers 503 once the database does not", async () => {
     expect(await healthStatus(() => false)).toEqual([503]);
+  });
+
+  it("logs a write with the user the proxy names, and nothing else", async () => {
+    const logged: string[] = [];
+    const dependencies = {
+      repeatEvery: () => () => {},
+      logError: () => {},
+      log: (l: string) => logged.push(l),
+    };
+    const send = (method: string, headers: Record<string, string>) =>
+      serve(
+        handlers({ status: 200, headers: {}, body: "" }),
+        dependencies,
+        Object.assign(request("/api/library/slideshows"), { method, headers }),
+        { writeHead: () => {}, end: () => {}, once: () => {} } as unknown as ServerResponse,
+      );
+
+    await send("POST", { "remote-user": "alice" });
+    await send("GET", { "remote-user": "alice" });
+    await send("POST", {});
+
+    expect(logged).toEqual(['POST /api/library/slideshows by "alice"']);
   });
 });
