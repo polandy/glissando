@@ -11,7 +11,7 @@ import {
   METHOD_STORED,
 } from "./zip-records";
 
-/** Stored or deflated, any order, no ZIP64; size and checksum checked as each entry is read. */
+/** Stored or deflated, any order, no ZIP64; entries read lazily, checked by size and checksum. */
 
 const MAX_COMMENT_BYTES = 0xffff;
 

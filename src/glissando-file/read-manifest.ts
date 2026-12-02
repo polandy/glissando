@@ -102,7 +102,7 @@ function readValidManifest(input: JsonObject, entryNames: ReadonlySet<string>): 
   };
 }
 
-/** Each repeated path would otherwise stand in for the other's bytes. */
+/** Refuses a repeated file or thumbnail path, naming the second: it would stand in for another. */
 function refuseRepeatedPicturePaths(pictures: readonly ManifestPicture[], path: string): void {
   const mediaAt = { file: "picture", thumbnail: "thumbnail" } as const;
   for (const key of ["file", "thumbnail"] as const) {

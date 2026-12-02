@@ -1,4 +1,4 @@
-/** Bounding a picture before decoding keeps a hostile file from spending gigabytes (ADR-0038). */
+/** Pixel size from the header alone, so a hostile file is bounded before decoding (ADR-0038). */
 
 export interface PictureSize {
   readonly width: number;

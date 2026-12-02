@@ -50,7 +50,7 @@ const MEDIA_SIZE_LIMITS: Readonly<Partial<Record<MediaDescriptor["kind"], number
   music: MAX_MUSIC_BYTES,
 };
 
-/** Checks names, sizes, checksums and media before anything is written (ADR-0038). */
+/** Checks version, names, sizes, checksums, media one at a time, before any write (ADR-0038). */
 export async function checkGlissandoFile(
   file: Blob,
   options: CheckOptions,

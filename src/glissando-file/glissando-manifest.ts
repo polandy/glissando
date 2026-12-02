@@ -258,7 +258,7 @@ type OwnMusicFields = Pick<
   "trim" | "fadeInMs" | "fadeOutMs" | "pictureChanges" | "volumeDb" | "sampleTrack"
 >;
 
-/** Shared by both directions of the file. */
+/** The music's own optional fields (trim, fades, volume, …), shared by export and reading. */
 export function ownMusicFields(music: OwnMusicFields): OwnMusicFields {
   return {
     ...(music.trim === undefined ? {} : { trim: music.trim }),

@@ -15,10 +15,10 @@ const DECODE_PROBE_SAMPLE_RATE = 8000;
 /** The name given a clip's blob to open it in a `<video>` element; never shown to anyone. */
 const CLIP_PLACEHOLDER_NAME = "clip";
 
-/** Pictures decode on the main thread: WebKit's worker cannot read a `file://` blob (ADR-0038). */
+/** Main-thread picture decode (WebKit workers cannot read `file://`); `log` takes clip errors. */
 export function browserMediaDecoders(log: (error: unknown) => void): MediaDecoders {
   return {
-    // Read before the decode's try, so a read failure is not taken for a damaged file.
+    // Read before the decode's try: a read failure is no damaged file; WebKit needs the type.
     async picture(picture) {
       const bytes = new Blob([await picture.arrayBuffer()], { type: picture.type });
       let bitmap: ImageBitmap;
@@ -32,7 +32,7 @@ export function browserMediaDecoders(log: (error: unknown) => void): MediaDecode
       return { width, height };
     },
 
-    // Where the audio element cannot read the length (WebKit, CBR MP3 sans Xing), the decode does.
+    // No length in headers (WebKit, CBR MP3 sans Xing): decoded, bounded by `MAX_MUSIC_BYTES`.
     async music(song) {
       const bytes = await song.arrayBuffer();
       try {
