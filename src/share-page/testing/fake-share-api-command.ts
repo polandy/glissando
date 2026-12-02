@@ -1,3 +1,4 @@
+import type { Route } from "playwright";
 import type { BrowserCommand } from "vitest/node";
 import type { FakeShareApi } from "./fake-share-api.ts";
 
@@ -17,6 +18,9 @@ const holds = new Map<
   { readonly released: Promise<boolean>; readonly release: (answer: boolean) => void }
 >();
 
+/** Each session's route handlers still answering, by token; stopping waits for them. */
+const answering = new Map<string, Set<Promise<unknown>>>();
+
 /** Answers the share link and API via Playwright's routing, for the share page's browser test. */
 export const serveFakeShareApi: BrowserCommand<[fake: FakeShareApi]> = async (context, fake) => {
   if (!("page" in context)) throw new Error("the fake share API needs the Playwright provider");
@@ -29,7 +33,9 @@ export const serveFakeShareApi: BrowserCommand<[fake: FakeShareApi]> = async (co
   );
   const { promise: released, resolve: release } = Promise.withResolvers<boolean>();
   holds.set(holdKey(context.sessionId, fake.token), { released, release });
-  await context.page.route(pattern, async (route) => {
+  const inFlight = new Set<Promise<unknown>>();
+  answering.set(holdKey(context.sessionId, fake.token), inFlight);
+  const answer = async (route: Route) => {
     const path = new URL(route.request().url()).pathname;
     if (fake.mode === "unreachable") {
       await route.fulfill({ status: SERVICE_UNAVAILABLE, body: "" });
@@ -57,6 +63,11 @@ export const serveFakeShareApi: BrowserCommand<[fake: FakeShareApi]> = async (co
       body: Buffer.from(medium.base64, "base64"),
       contentType: medium.type,
     });
+  };
+  await context.page.route(pattern, (route) => {
+    const done = answer(route).finally(() => inFlight.delete(done));
+    inFlight.add(done);
+    return done;
   });
 };
 
@@ -65,6 +76,9 @@ export const stopFakeShareApi: BrowserCommand<[token: string]> = async (context,
   const key = holdKey(context.sessionId, token);
   holds.get(key)?.release(false);
   holds.delete(key);
+  // Firefox aborts an unroute that meets a request still being answered.
+  await Promise.allSettled([...(answering.get(key) ?? [])]);
+  answering.delete(key);
   await context.page.unroute(ROUTE_PATTERN(token));
   await context.page.unroute(PAGE_PATTERN(token));
 };
