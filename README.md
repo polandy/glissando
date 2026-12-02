@@ -46,6 +46,8 @@ Current Chrome, Edge, Firefox and Safari (iPhone and iPad too), in English and G
 
 **On your server with Immich — 5 minutes**
 
+The container has no sign-in of its own, so the example publishes no port.
+
 ```yaml
 # in Immich's docker-compose.yml
 services:
@@ -56,7 +58,7 @@ services:
       IMMICH_URL: http://immich-server:2283
       IMMICH_API_KEY_FILE: /run/secrets/immich_api_key
     secrets: [immich_api_key]
-    ports: ["8080:8080"]
+    # no ports: the reverse proxy on the same Docker network reaches glissando:8080
 
 secrets:
   immich_api_key:
