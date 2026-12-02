@@ -8,7 +8,7 @@ Needs the Node version range in `engines` of `package.json`.
 npm ci            # frozen install
 npm run dev       # dev server on the LAN
 npm run build     # static app in dist/
-npm run verify    # everything CI runs; steps run in parallel, the unit tests last and alone
+npm run verify    # the CI verify job; parallel steps, unit tests last and alone; prints what it skipped
 ```
 
 Fast unit tests: `npx vitest run --project unit <path>`. Browser tests and e2e run in the same
