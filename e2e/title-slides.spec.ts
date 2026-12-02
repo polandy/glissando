@@ -41,8 +41,7 @@ test("E2E-054 the title slide's tile sits before the first picture, opens with t
   await createSlideshow(page, ["2025-07-12", "2025-07-14", "2025-07-20"]);
   await renameSlideshow(page, "Sommer am See");
 
-  // Absent cards: both tiles are dashed placeholders, the title slide before the first picture,
-  // the closing slide after the last one.
+  // Absent cards: dashed placeholders before the first picture and after the last.
   const strip = pictureList(page).getByRole("listitem");
   await expect(strip.first()).toContainText("Titelbild");
   await expect(strip.last()).toContainText("Schlussbild");
@@ -161,10 +160,7 @@ test("E2E-056 an entrance and a picture tint chosen on the title slide persist a
   await expect(lightTint).toHaveAttribute("aria-pressed", "false");
 });
 
-/**
- * Any fixed start for the page's clock, so the player opens frozen on the title slide: the case
- * only moves time by its own seeks, never by how fast a loaded machine plays.
- */
+/** A fixed clock start: the case moves time only by its own seeks. */
 const CLOCK_START = new Date("2026-01-01T12:00:00Z").getTime();
 const CLOCK_HOLD_MS = 60_000;
 
@@ -178,8 +174,7 @@ test("E2E-082 the title slide's default subtitle follows the slideshow's own tit
   await openApp(page);
   await createSlideshow(page, days);
 
-  // Defaults while the title is still the automatic month title: an empty subtitle, so it would
-  // not just repeat that title (TITLE_SLIDES.md).
+  // With the automatic month title the subtitle is empty, so it does not repeat it.
   await openingTile(page).click();
   await expect(dialog).toBeVisible();
   await expect(titleField).toHaveValue("Juli 2025");
@@ -189,8 +184,7 @@ test("E2E-082 the title slide's default subtitle follows the slideshow's own tit
 
   await renameSlideshow(page, "Sommer am See");
 
-  // Removing and adding the title slide again, now that the title is no longer automatic, gives
-  // the capture day range as the default subtitle.
+  // With a non-automatic title, re-adding the slide gives the capture day range as subtitle.
   await openingTile(page).click();
   await expect(dialog).toBeVisible();
   await dialog.getByRole("button", { name: "Titelbild entfernen" }).click();
@@ -209,8 +203,7 @@ test("E2E-082 the title slide's default subtitle follows the slideshow's own tit
   await dialog.getByRole("button", { name: "Fertig" }).click();
   await expect(dialog).toBeHidden();
 
-  // Playing: the title slide shows no heading, only close/counter/fullscreen (PLAYER_OVERLAY.md);
-  // advancing to the first picture shows the title and that picture's own capture date.
+  // The title slide shows no heading; the first picture shows the title and its date.
   await page.clock.install({ time: CLOCK_START });
   await page.clock.pauseAt(CLOCK_START + CLOCK_HOLD_MS);
   await page.getByRole("button", { name: "Abspielen" }).last().click();

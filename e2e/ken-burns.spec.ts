@@ -15,21 +15,13 @@ test.use(GERMAN_BROWSER);
 const TITLE = "Am Rand";
 const PICTURE = { width: 1600, height: 800 } as const;
 const SECONDS_PER_PICTURE = 12;
-/**
- * Times through the slide, seeked in an order that jumps far each time, so every one shows a
- * part of the picture clearly apart from the one shown before.
- */
+/** Seek times that jump far, so each shows a part of the picture clearly apart from the last. */
 const SEEK_SECONDS = [11, 1, 8.5, 3.5, 6] as const;
 /** The least brightness step between neighbouring samples that counts as the pan moving on. */
 const MIN_STEP = 4;
 const FRAME_CENTRE = { x: 0.5, y: 0.5 } as const;
 
-/**
- * One wide picture whose chosen motion starts against its right edge, zoomed out, and ends zoomed
- * far in towards its left: the start frame reaches past the edge, so the edge holds it. Clamping
- * the frames on the way instead would push the view right while the zoom narrows it, then swing
- * it back left — a pan that reverses.
- */
+/** A motion from the right edge, zoomed out, to far in on the left: clamping would reverse it. */
 const AGAINST_THE_EDGE: StoredSlideshow = {
   id: "edge-show",
   title: TITLE,
@@ -55,8 +47,7 @@ const AGAINST_THE_EDGE: StoredSlideshow = {
 async function edgeSlideshowFile(page: Page): Promise<TestFile> {
   const jpeg = await horizontalGradientJpeg(page, PICTURE.width, PICTURE.height);
   const display = new Blob([new Uint8Array(jpeg)], { type: "image/jpeg" });
-  // A thumbnail of the display picture's own pixels, downsized to fit the thumbnail bound: the
-  // full-size picture itself is over that bound, which opening a .glissando file now enforces.
+  // Downsized: the full-size picture is over the thumbnail bound a file open enforces.
   const thumbnailJpeg = await horizontalGradientJpeg(
     page,
     THUMBNAIL_BOUND.longEdge,
@@ -69,10 +60,7 @@ async function edgeSlideshowFile(page: Page): Promise<TestFile> {
   return blobFile(`${TITLE}.glissando`, file);
 }
 
-/**
- * The brightness (0–255) at the centre of the player's last frame. On the black-to-white
- * picture it says which point across the picture the player's view is centred on.
- */
+/** Centre brightness of the last frame: on the gradient, where across the picture it is. */
 async function brightnessAtCentre(page: Page, player: Locator): Promise<number> {
   const [red, green, blue] = meanColour(await framePixels(page, player, FRAME_CENTRE));
   return (red + green + blue) / 3;
@@ -94,8 +82,7 @@ test("E2E-031 a Ken Burns motion that starts against the picture's edge pans one
   await page.keyboard.press("Space");
   await expect(playPause).toHaveAccessibleName("Abspielen");
 
-  // Seeking while paused draws exactly that moment, and nothing else draws: the centre changes
-  // once it is drawn.
+  // Seeking while paused draws exactly that moment, and nothing else draws.
   const seek = player.getByRole("slider", { name: "Position in der Diashow" });
   let shown = await brightnessAtCentre(page, player);
   const brightnessAt = new Map<number, number>();

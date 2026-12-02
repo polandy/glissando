@@ -14,20 +14,13 @@ const PHONE = { width: 412, height: 915 };
 
 test.use({ ...GERMAN_BROWSER, viewport: PHONE });
 
-// 3 pictures at the default 5 s each (createSlideshowWithMusic without `fill`) last 15 s; a
-// shorter excerpt either squeezes them down to end with it (down to ⅔ of 5 s, so ≥ 10 s) or,
-// below that, leaves them outlasting it (ADR-0047). The track is the whole-track "fitted" length
-// itself, so going back to it is one click on "Ganzer Song" rather than more stepping.
+// 3 × 5 s pictures squeeze down to ⅔ (≥ 10 s), else outlast the excerpt (ADR-0047).
 const TRACK_SECONDS = 12;
 const OUTLASTS_END_MS = 8000;
 const FITTED_END_MS = TRACK_SECONDS * 1000;
 const STEPS_TO_OUTLASTS = (TRACK_SECONDS * 1000 - OUTLASTS_END_MS) / 1000;
 
-/**
- * Steps the focused "Ende" handle `steps` times, a second at a time, in one round trip: a
- * Playwright `.press()` per step is too slow under CI load for several of them, and the handle's
- * keydown handler reacts to the dispatched `KeyboardEvent` the same way.
- */
+/** Steps the handle in one round trip: a `.press()` per step is too slow under CI load. */
 async function stepEndHandle(endHandle: Locator, steps: number): Promise<void> {
   await endHandle.evaluate((element, count) => {
     for (let step = 0; step < count; step += 1) {
@@ -50,15 +43,13 @@ test("E2E-081 the music editor notes a shorter music that outlasts or fits the p
 
   await openApp(page);
   await createSlideshowWithMusic(page, silentTrack("Nachtlicht.wav", TRACK_SECONDS));
-  // A new slideshow opens on Calm (ADR-0050); this case is
-  // about the music fit against the pictures' own pace, so it switches back to Custom.
+  // New slideshows open on Calm (ADR-0050); this case needs the pictures' own pace.
   await chooseCustomMood(page);
   // The Music tile is never folded away (ADR-0048).
   await page.getByRole("button", { name: /^Musik Nachtlicht\.wav/ }).click();
   await showMusicDetails(page);
 
-  // Shift+arrow steps the handle a second at a time (as in TrimSection), down to an excerpt the
-  // 3 pictures, even squeezed, cannot end with: they keep their 5 s each and outlast it by 7 s.
+  // Shift+arrow steps a second at a time, down to an excerpt the pictures outlast by 7 s.
   await endHandle.focus();
   await stepEndHandle(endHandle, STEPS_TO_OUTLASTS);
   await expect(endHandle).toHaveAttribute("aria-valuenow", String(OUTLASTS_END_MS));
@@ -83,8 +74,7 @@ test("E2E-081 the music editor notes a shorter music that outlasts or fits the p
   await expect(outlastsNote).toBeVisible();
   await editsStored(page);
 
-  // Back to the whole track (still short of the pictures' own 15 s) lets them shrink evenly to
-  // end with it instead: 12 s over 3 pictures is 4.0 s each.
+  // The whole 12 s track lets the 3 pictures shrink evenly to 4.0 s each.
   await page.getByRole("button", { name: "Ganzer Song" }).click();
   await expect(endHandle).toHaveAttribute("aria-valuenow", String(FITTED_END_MS));
   await expect(outlastsNote).toHaveCount(0);

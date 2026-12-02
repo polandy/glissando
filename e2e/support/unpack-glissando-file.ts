@@ -2,11 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { readEntry, readZipDirectory } from "../../src/glissando-file/zip-reader";
 
-/**
- * Unpacks a downloaded `.glissando` file's entries into `directory` on disk, as a person would
- * with a ZIP tool before opening its `index.html`. `omit` leaves named entries out, so a case can
- * build a folder that lacks a file the slideshow needs. Returns every entry name written.
- */
+/** Unpacks a `.glissando` file to disk, `omit` left out; returns every entry name written. */
 export async function unpackGlissandoFile(
   file: Blob,
   directory: string,

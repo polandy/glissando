@@ -125,8 +125,7 @@ test("E2E-022 a picture gets its chosen duration and transition, stored, and bot
   const circleTile = timingSection.getByRole("radio", { name: /Kreis/ });
   await openApp(page);
   await createSlideshow(page, ["2025-07-12", "2025-07-14", "2025-07-20"]);
-  // A new slideshow opens on Calm (ADR-0050); this case is
-  // about a picture's chosen duration against the automatic one, so it switches back to Custom.
+  // New slideshows open on Calm (ADR-0050); this case needs the pictures' own durations.
   await chooseCustomMood(page);
 
   await automaticTile.click();

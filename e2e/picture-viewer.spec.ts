@@ -83,16 +83,14 @@ test.describe("coarse pointer", () => {
     expect(previousBox.y).toBeGreaterThanOrEqual(topBar.y + topBar.height);
     expect(previousBox.y + previousBox.height).toBeLessThanOrEqual(filmstrip.y);
 
-    // A swipe on the picture (not on an arrow) still steps forward. Dispatched directly, since
-    // simulating a touch drag through real input differs too much between engines to be reliable.
+    // A swipe dispatched directly: real touch drags differ too much between engines.
     const stagePicture = viewer.getByTestId("viewer-picture");
     const y = PHONE.height / 2;
     await stagePicture.dispatchEvent("pointerdown", { clientX: 250, clientY: y, bubbles: true });
     await stagePicture.dispatchEvent("pointerup", { clientX: 150, clientY: y, bubbles: true });
     await expect(viewer.getByText("3 von 3")).toBeVisible();
 
-    // Tapping an arrow browses but is not also treated as the start of a swipe: the bars,
-    // which a swipe's tap-to-hide would otherwise fade out, stay shown.
+    // An arrow tap is not also a swipe start: the bars stay shown.
     await previous.click();
     await expect(viewer.getByText("2 von 3")).toBeVisible();
     await expect(previous).toHaveCSS("opacity", "1");

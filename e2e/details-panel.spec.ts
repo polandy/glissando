@@ -44,8 +44,7 @@ test("E2E-083 the slideshow's details show music, mood and look up front; fine s
   await sheet.getByRole("button", { name: "Fertig" }).click();
   await expect(sheet).toBeHidden();
 
-  // A positive signal (the tile's short phrase) before the negatives (no derived text, no switch
-  // in the panel).
+  // A positive signal (the tile's phrase) before the negatives.
   await expect(moodTile).toContainText("Langsam, sanft");
   await expect(moodTile).not.toContainText("folgt der Energie");
   await expect(page.getByRole("switch", { name: ENERGY_SWITCH })).toBeHidden();

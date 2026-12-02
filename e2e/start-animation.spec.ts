@@ -22,10 +22,7 @@ async function recordStartLogoPhases(page: Page): Promise<void> {
   }, PHASE_ATTRIBUTE);
 }
 
-/**
- * Holds every part of the start animation at its first frame as soon as it starts, so a case
- * sees the animation without racing its end.
- */
+/** Holds the start animation at its first frame, so a case does not race its end. */
 async function freezeStartAnimation(page: Page): Promise<void> {
   await page.addInitScript(() => {
     document.addEventListener(

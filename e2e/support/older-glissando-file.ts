@@ -17,10 +17,7 @@ interface FixtureSlideshow {
   songs: { file: string; mimeType: string; durationMs: number; trim?: unknown }[];
 }
 
-/**
- * The format-version-14 fixture with real, decodable media: the manifest keeps its own fields and
- * only the numbers a decode checks (the clip's length, the song's length) are set to the media's.
- */
+/** The format-14 fixture with real media; only the lengths a decode checks are set. */
 export async function olderFileWithClip(
   clip: TestFile,
   clipMs: number,

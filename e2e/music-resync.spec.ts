@@ -27,10 +27,7 @@ interface MusicProbe {
   landedAt: number;
 }
 
-/**
- * Stands in for the music element, playing on the page's clock: it starts late, without a seek,
- * and every seek lands late. So how far it plays depends on the case's clock, not the machine.
- */
+/** A music element on the page's clock that starts and seeks late, independent of the machine. */
 async function slowMusicElement(page: Page): Promise<void> {
   await page.addInitScript(
     ({ lagSeconds, startDelayMs, haveEnoughData, msPerSecond }) => {

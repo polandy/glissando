@@ -2,12 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Plugin } from "vite";
 
-/**
- * Serves a second, newer build at the same origin as the preview's own, for e2e's `vite preview`
- * only (E2E-139): a request carrying `NEXT_BUILD_COOKIE` gets its file from the directory
- * `E2E_NEXT_BUILD_ENV` names, every other request the preview's build. A cookie, not a switch on
- * the server, so cases in parallel browsers never see each other's version.
- */
+/** A cookie serves a newer build at the same origin, so parallel cases never mix versions. */
 
 /** Set by the Playwright web server command to the newer build's directory. */
 export const E2E_NEXT_BUILD_ENV = "GLISSANDO_E2E_NEXT_BUILD";

@@ -92,8 +92,7 @@ test("E2E-034 a slideshow created on the Glissando server links its Immich photo
     .filter({ hasText: `„${SERVER_TITLE}“ wird kopiert` });
   await expect(copyProgress).toBeVisible();
   originals.release();
-  // Bounded by the test's timeout only: the copy decodes each original on the device, as fast
-  // as the CI image's load allows.
+  // Bounded by the test's timeout only: the copy decodes each original on the device.
   await expect(
     page.getByRole("status").filter({ hasText: "Auf dieses Gerät kopiert" }),
   ).toBeVisible({ timeout: 0 });

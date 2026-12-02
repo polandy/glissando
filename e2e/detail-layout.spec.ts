@@ -93,8 +93,7 @@ test("E2E-104 on a phone the slideshow screen shows Play and a row of pictures w
   await openApp(page);
   await createSlideshowFromFiles(page, await picturesTakenAt(page, TRIP));
 
-  // Layout A: Play first, then the settings card with its fold, then the strip, whose whole
-  // first row still fits on the screen (UX-01).
+  // Layout A: Play, then the settings card, then the strip, whose first row fits (UX-01).
   const play = page.getByRole("button", { name: "Abspielen", exact: true });
   const fineSettings = page.getByRole("button", { name: "Weitere Einstellungen" });
   const firstRow = [

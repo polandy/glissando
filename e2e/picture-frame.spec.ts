@@ -13,10 +13,7 @@ const LANDSCAPES_ALBUM_ID = "81d82341-f78f-43b8-8b6a-9e156b52f550";
 
 /** Any fixed start for the page's clock; the case only counts time from it. */
 const CLOCK_START = new Date("2026-01-01T12:00:00Z").getTime();
-/**
- * How far the page's clock is moved on when it is held: past the moment it was installed, which
- * holding it at an earlier time would refuse.
- */
+/** Moved past the install moment, since holding the clock at an earlier time is refused. */
 const CLOCK_HOLD_MS = 60_000;
 
 function setUpCard(page: Page): Locator {
@@ -45,10 +42,7 @@ function toggleSwitch(page: Page, label: string): Promise<void> {
   return clickSwitch(settingSwitch(page, label));
 }
 
-/**
- * Registers the fake server and loads the app. The photo is drawn on the still-empty page first,
- * so it exists before the app can ask for one (a frame started by a link asks at once).
- */
+/** The photo is drawn before the app loads, since a frame started by a link asks at once. */
 async function openAppWithServer(page: Page, path = "/"): Promise<void> {
   const photo = (await pictureTakenOn(page, "photo.jpg", "2019-07-02", "#4db6ac")).buffer;
   await fakeGlissandoServer(page, () => photo);
@@ -58,17 +52,13 @@ async function openAppWithServer(page: Page, path = "/"): Promise<void> {
 test("E2E-047 the picture frame is set up from the start screen, runs full screen and its tap controls exit back to the start screen on both the button and Esc", async ({
   page,
 }) => {
-  // The held page clock (set before the frame starts) keeps the tap controls up for every step,
-  // instead of racing their real 4 s auto-hide (`tap-controls.ts`); that auto-hide itself is proven
-  // deterministically at the unit level (`tap-controls.test.ts`).
+  // The held clock keeps the tap controls up instead of racing their 4 s auto-hide.
   await openAppWithServer(page);
 
   await expect(page.getByText("Bilderrahmen", { exact: true })).toBeVisible();
   await setUpCard(page).click();
 
-  // Regression: the set-up screen once rendered below the start screen, outside the viewport,
-  // because both screens stayed mounted at once; the start screen's own button is proof it did
-  // not just scroll out of view, but is gone.
+  // Both screens once stayed mounted; the start button in view proves the set-up screen is gone.
   await expect(startFrameButton(page)).toBeInViewport();
   await expect(page.getByRole("button", { name: "Neue Diashow" })).toHaveCount(0);
 
@@ -88,8 +78,7 @@ test("E2E-047 the picture frame is set up from the start screen, runs full scree
   await expect(settingSwitch(page, "Uhr anzeigen")).not.toBeChecked();
   await expect(settingSwitch(page, "Datum und Ort anzeigen")).not.toBeChecked();
 
-  // The frame's player draws on the page's clock, held still so it never competes on the main
-  // thread with the taps below; the tap controls' auto-hide timer is held with it.
+  // The player draws on the held page clock, so it never competes with the taps below.
   await page.clock.install({ time: CLOCK_START });
   await page.clock.pauseAt(CLOCK_START + CLOCK_HOLD_MS);
 
@@ -100,8 +89,7 @@ test("E2E-047 the picture frame is set up from the start screen, runs full scree
     "false",
   );
 
-  // The controls stay hidden until a tap: proven by opacity, since the pill is in the DOM (so
-  // the regular `toBeVisible` cannot tell idle from revealed) but not interactive while idle.
+  // Proven by opacity: the idle pill is in the DOM, so `toBeVisible` cannot tell.
   await expect(exitButton(page)).toHaveCSS("opacity", "0");
   await page.getByTestId("frame-stage").click();
   await expect(exitButton(page)).toHaveCSS("opacity", "1");
@@ -116,8 +104,7 @@ test("E2E-047 the picture frame is set up from the start screen, runs full scree
   await expect(setUpCard(page)).toBeVisible();
   await expect(exitButton(page)).toHaveCount(0);
 
-  // The set-up choices survived the round trip: the next "Start frame" opens the same way
-  // (E2E-048 covers a full reload).
+  // The set-up choices survive the round trip (E2E-048 covers a full reload).
   await setUpCard(page).click();
   await expect(albumTile(page, "Landscapes Lab")).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("button", { name: "10 s" })).toHaveAttribute("aria-pressed", "true");
@@ -169,8 +156,7 @@ test("E2E-049 a #frame= link starts the frame directly, skipping set-up", async 
   await openAppWithServer(page, `/#frame=${LANDSCAPES_ALBUM_ID}`);
 
   await expect(exitButton(page)).toBeVisible();
-  // The default showDate captions the running picture with its place and date; every picture of
-  // the fake library is from Annecy.
+  // The default showDate captions place and date; every fake library picture is from Annecy.
   await expect(page.getByTestId("frame-caption-title")).toHaveText("Annecy");
   await expect(page.getByTestId("frame-caption-date")).toHaveText(/\d{4}/);
 });
@@ -179,8 +165,7 @@ test("E2E-117 the frame's caption names each picture's place above its date, and
   page,
 }) => {
   await openAppWithServer(page);
-  // The recorded album's Lyon picture (19 June 2019) and its picture without a place (18 June
-  // 2019), the album's newest two: registered after the fake server's own routes, so it wins.
+  // The album's newest two; registered after the fake server's routes, so it wins.
   const album = immichFixture<{ assets: { items: { exifInfo: { city: string | null } }[] } }>(
     "search-album",
   );
@@ -199,8 +184,7 @@ test("E2E-117 the frame's caption names each picture's place above its date, and
   await expect(page.getByTestId("frame-caption-title")).toHaveText("Lyon");
   await expect(page.getByTestId("frame-caption-date")).toHaveText("Mi., 19. Juni 2019");
 
-  // Oldest first opens on the picture without a place. The caption following the playback from
-  // one picture to the next is proven in `round-position.test.ts`.
+  // Oldest first opens on the picture without a place.
   await page.keyboard.press("Escape");
   await setUpCard(page).click();
   await page.getByRole("button", { name: "Älteste zuerst" }).click();
@@ -221,8 +205,7 @@ test("E2E-057 the picture frame card is hidden with its close button, stays hidd
   ).toBeVisible();
   await expect(setUpCard(page)).toHaveCount(0);
 
-  // The card shows once the server library and Immich have answered; with both in and the
-  // server's own section drawn, its absence is the owner's choice, not a start screen still loading.
+  // Waits for both answers, so the card's absence is a choice, not a screen still loading.
   const immichChecked = page.waitForResponse((response) =>
     /\/immich\/api\/server\/version$/.test(response.url()),
   );
@@ -272,8 +255,7 @@ test("E2E-050 the picture frame card is absent while Immich cannot be reached", 
   await openApp(page);
   await Promise.all([immichChecked, libraryChecked]);
 
-  // The rest of the (empty) start screen still renders normally: the absence is Immich's, not a
-  // crash that happens to hide everything.
+  // The rest of the empty start screen renders, so the absence is not a crash.
   await expect(page.getByText("Bilder rein, Diashow raus.", { exact: true })).toBeVisible();
   await expect(page.getByText("Bilderrahmen", { exact: true })).toHaveCount(0);
 });

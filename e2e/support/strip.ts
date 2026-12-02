@@ -3,10 +3,7 @@ import type { Locator, Page } from "@playwright/test";
 /** The "new" badge's part of a tile name, for a picture added by Add media. */
 const NEW_SUFFIX = ", neu";
 
-/**
- * A picture strip tile's accessible name in German (`StripTile.svelte`): its position and capture
- * date (`dd.mm.yyyy`), plus `, neu` when `isNew`.
- */
+/** A tile's German accessible name: position, `dd.mm.yyyy`, plus `, neu` when `isNew`. */
 export function tileName(number: number, date: string, { isNew = false } = {}): string {
   return `Bild ${String(number)}, aufgenommen am ${date}${isNew ? NEW_SUFFIX : ""}`;
 }

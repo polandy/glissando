@@ -11,11 +11,7 @@ function tileRow(page: Page, number: number, date: string): Locator {
   return page.getByRole("listitem").filter({ has: tile(page, number, date) });
 }
 
-/**
- * A mouse drag of `from`'s tile onto the left quarter of `dropBefore`'s tile, which the strip
- * reads as "before" (`PictureStrip.hitTest`): press, move past the 8 px threshold, move to the
- * target, but stop short of releasing, so the caller can see the drop mark before it drops.
- */
+/** Drags `from` onto `dropBefore`'s left quarter ("before") but stops short of releasing. */
 async function dragOntoBefore(page: Page, from: Locator, dropBefore: Locator): Promise<void> {
   const fromBox = await from.boundingBox();
   const toBox = await dropBefore.boundingBox();

@@ -186,8 +186,7 @@ test("E2E-141 the music ducks under a clip with sound, ramping down before it, a
   if (lastFull === undefined || firstDucked === undefined) {
     throw new Error("the music never ran at full volume and then ducked");
   }
-  // It ramps down over a second before the clip, then stays low while the clip plays to the end.
-  // Frames land on the case's steps, not on the ramp's ends: it spans one more step at most.
+  // Ramps down over a second before the clip; frames land on steps, so one more step at most.
   const rampMs = firstDucked.atMs - lastFull.atMs;
   expect(rampMs).toBeGreaterThanOrEqual(VIDEO_DUCK_RAMP_DOWN_MS);
   expect(rampMs).toBeLessThanOrEqual(VIDEO_DUCK_RAMP_DOWN_MS + FRAME_MS);

@@ -11,11 +11,7 @@ export interface ImmichImageHold {
   release: () => void;
 }
 
-/**
- * Holds the Immich `image` requests that arrive between `arm()` and `release()`. Register it
- * after `fakeGlissandoServer`: Playwright asks the newest route first, and a held request
- * continues to the fake server's answer once released.
- */
+/** Holds `image` requests from `arm()` to `release()`; register after the fake (newest wins). */
 export async function holdImmichImages(page: Page, image: ImmichImage): Promise<ImmichImageHold> {
   let armed = false;
   let announceFirst: () => void = () => undefined;

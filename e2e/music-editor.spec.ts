@@ -124,12 +124,10 @@ test("E2E-061 listening to the excerpt draws one playhead through both lanes wit
     fill: true,
   });
   await page.getByRole("button", { name: /^Musik Sommerwind\.wav/ }).click();
-  // The slideshow lane under the waveform is one of the details; the switch's input is visually
-  // hidden behind its track, so its label is clicked.
+  // The lane is a detail; the switch's input is hidden behind its track, so its label is clicked.
   await clickSwitch(page.getByRole("switch", { name: "Details" }));
 
-  // A non-zero excerpt start, so the chip's time at the start of a listen is meaningfully
-  // compared against it rather than trivially 0.
+  // A non-zero excerpt start, so the chip's time is compared against something other than 0.
   await startLater.click();
   await expect(listenStart).toHaveText(/ab 0:00,5/);
 
@@ -184,9 +182,7 @@ test("E2E-073 a song's own volume shows Own with its dB and the song-list badge,
   await page.getByRole("button", { name: /^Musik Sommerwind\.wav/ }).click();
   await showMusicDetails(page);
 
-  // The loudness pass measures the song in the background; the badge drops its pulsing
-  // "Measuring…" once the song's blocks are stored — a positive signal, no sleep. A silent
-  // track can measure before this first check runs, so the state before is not asserted.
+  // The badge drops "Measuring…" once stored; a silent track can finish first, so no before.
   await expect(badge).not.toHaveText("Wird gemessen…");
   await expect(state).toHaveText("Gleich laut wie die anderen Songs");
   await expect(sub).toHaveText("Gleich laut wie die anderen Songs");
@@ -243,8 +239,7 @@ test("E2E-095 the music editor opens simple, and its Details switch shows the vo
   await expectSlideshowScreen(page);
   await page.getByRole("button", { name: "Musik 2 Songs" }).click();
 
-  // The song list and the lane's blocks are there before the details are found absent: the
-  // essentials show neither the waveform's handles nor the lane's crossfade hatching.
+  // The list and lane are there before the details are found absent.
   await expect(page.getByRole("list", { name: "Songs" })).toBeVisible();
   await expect(blocks).toHaveCount(2);
   await expect(details).not.toBeChecked();

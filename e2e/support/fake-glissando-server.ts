@@ -51,13 +51,7 @@ export interface FakeGlissandoServer {
   readonly goneFromImmich: Set<string>;
   /** Links made so far; each one's token ends in its count, so sharing again makes a new link. */
   linksMade: number;
-  /**
-   * Routes this fake's Immich and library routes, share page/API and TV API (`/tv`, `/r/<secret>` included) on `page` too:
-   * a route registered only through the browser context (or through its `"page"` event, for a
-   * page opened later) can miss a request a page sends very soon after it opens, observed for
-   * way B's `POST .../tv`, sent right after a new page's first paint. Every page the case opens
-   * itself — the TV, a guest, a remote — must call this before it navigates.
-   */
+  /** Call on each page the case opens, before it navigates: context routes miss early requests. */
   attachPage(page: Page): void;
   /** Moves the TV hub's clock on, so a TV session idles out without the case waiting for it. */
   advanceTvTime(ms: number): void;
@@ -85,14 +79,7 @@ const HTTP_NOT_FOUND = 404;
 const HTTP_PRECONDITION_FAILED = 412;
 const HTTP_CONFLICT = 409;
 
-/**
- * Answers the self-hosted Glissando's `/immich/` route like Immich behind it (every photo is
- * `photo()`) and its `/api/library` route like the library service, in memory: both answer at once
- * from the state the case set, so nothing a case waits on depends on timing. A share link's
- * `/s/<token>` and `/api/share/` answer on `page`, and on every further page the case passes to
- * the returned `attachPage`, so a second page can open the link; pictures come straight from the
- * fake, where the real server fetches them from Immich through Caddy.
- */
+/** Fake `/immich/`, `/api/library` and share routes in memory; nothing waits on timing. */
 export async function fakeGlissandoServer(
   page: Page,
   photo: () => Uint8Array,

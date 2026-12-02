@@ -33,8 +33,7 @@ test("E2E-040 with music the pictures keep the mood's length on the beat until t
   await page.getByRole("button", { name: "Weiter" }).click();
   await chooseFiles(page, page.getByRole("button", { name: "Dateien wählen" }), [track]);
 
-  // Every new slideshow starts on Calm (ADR-0050): its 3 pictures at 7 s each (21 s) are shorter
-  // than the 60 s track, so it fades out with the last one.
+  // Calm's 3 × 7 s are shorter than the 60 s track, so it fades out with the last picture.
   await expect(page.getByText("Die Musik blendet mit dem letzten Bild aus.")).toBeVisible();
   await page.getByRole("button", { name: "Diashow erstellen" }).click();
   await expectSlideshowScreen(page);

@@ -8,26 +8,11 @@ import { createTvHandler, isStreamAnswer } from "../../server/tv/tv-routes";
 import type { FakeGlissandoServer } from "./fake-glissando-server";
 import { TV_STREAM_PUSH_PATH, TV_STREAM_QUERY } from "./tv-stream-plugin";
 
-/**
- * The TV remote's public and private HTTP API (docs/dev/tv_remote/HTTP_API.md), answered by the
- * real hub and routes on the fake library's slideshows, plus `/tv` and `/r/<secret>`: what
- * `vite preview` serves at `/share.html` and `/remote.html`, with the headers Caddy adds.
- *
- * Every plain request answers from `route.fulfill`, on the page's own origin. A stream
- * (`EventSource`) cannot: `route.fulfill`'s body is always a complete, already-closed response,
- * which the remote page reads as a lost connection. `tv-stream-plugin.ts` holds the stream open on
- * `vite preview`'s process instead, as `src/remote-page/testing/fake-remote-api-command.ts` does
- * for the browser tests; another origin would break the pages' `connect-src 'self'`.
- */
+/** The real hub and routes; fulfill() closes streams, so `tv-stream-plugin.ts` holds them open. */
 
 /** Requests under these paths go to the TV handler, in the same context as `fakeGlissandoServer`. */
 const TV_API_ROUTE = /\/api\/(tv\/.*|library\/tv\/.*|share\/[^/]+\/tv)$/;
-/**
- * The TV's and the remote's own pages, anchored right after the origin: unanchored, `/tv$` also
- * matches way B's `POST /api/share/<token>/tv`, whose URL happens to end the same way, and then
- * wins over `TV_API_ROUTE` because it is registered after it (Playwright favours the most
- * recently registered route).
- */
+/** Anchored: unanchored, `/tv$` also matches way B's `POST /api/share/<token>/tv` and wins. */
 const TV_PAGE_ROUTE = /^https?:\/\/[^/]+\/tv$/;
 const REMOTE_PAGE_ROUTE = /^https?:\/\/[^/]+\/r\/[^/]+$/;
 /** Way A's picture route: Caddy answers it from Immich, through the TV's chosen slideshow. */
@@ -114,10 +99,7 @@ function sseLine(event: { readonly name: string; readonly data: unknown }): stri
   return `event: ${event.name}\ndata: ${JSON.stringify(event.data)}\n\n`;
 }
 
-/**
- * Pushes each line to `tv-stream-plugin.ts` for its stream path, one after another, so the
- * browser sees them in the order the hub sent them.
- */
+/** Pushes each line to `tv-stream-plugin.ts` in order, so the browser sees the hub's order. */
 function streamPusher(request: APIRequestContext): Push {
   let pushed = Promise.resolve();
   const push = (path: string, line: string) => {
@@ -136,12 +118,7 @@ interface Push {
   settled(): Promise<void>;
 }
 
-/**
- * Runs the real hub and routes for a request. A stream's sink pushes every event to
- * `tv-stream-plugin.ts`, and the browser's request continues there once the replayed snapshot is in. The
- * sink's own `close` is never called, since the page's connection stays open on the plugin; the
- * returned `CloseStream` runs when the page closes.
- */
+/** Runs the real hub; a stream's events go to `tv-stream-plugin.ts`, `CloseStream` on close. */
 async function answerTvApi(
   route: Route,
   handle: ReturnType<typeof createTvHandler>,
@@ -212,26 +189,15 @@ function pictureShownBy(hub: TvHub, server: FakeGlissandoServer, tvKey: string, 
 
 /** What `attachTvApi` hands back: a way to wire the same session into a further page. */
 export interface TvApi {
-  /**
-   * Routes the TV API (and `/tv`, `/r/<secret>`) on `target` too, sharing the one hub: a phone, a
-   * TV and a remote page opened in the same browser context must each call this (or
-   * `fakeGlissandoServer`'s `attachPage`, which does) before they navigate, so they share one
-   * session, as the real service's clients do.
-   */
+  /** Call on every page (phone, TV, remote) before it navigates, so all share one hub. */
   attachTo(target: Page): void;
   /** Moves the hub's clock on, so a session idles out without the case waiting for it. */
   advanceTime(ms: number): void;
-  /**
-   * Closes `target` as a TV that goes away: the hub learns its streams are gone, as the real
-   * server does when a client leaves, and the other pages' streams have their news before it returns.
-   */
+  /** Closes `target` as a TV that leaves; the other pages have the news before it returns. */
   closePage(target: Page): Promise<void>;
 }
 
-/**
- * Wires the TV remote's HTTP API into `page`: the real hub and routes (`server/tv/`) on the fake
- * library's slideshows.
- */
+/** Wires the real `server/tv/` hub and routes on the fake library's slideshows into `page`. */
 export function attachTvApi(
   page: Page,
   server: FakeGlissandoServer,
