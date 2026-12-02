@@ -45,6 +45,9 @@ export function createAppActions(
       case "why":
         setPwaSheet({ kind: "why", address: ports.appAddress });
         return;
+      case "keepSafe":
+        setPwaSheet({ kind: "keepSafe", offer: action.offer });
+        return;
       default:
         install(action);
     }

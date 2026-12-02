@@ -78,7 +78,7 @@
   <CardSheet
     kind="opening"
     card={slideshow.openingCard}
-    ensureCard={commands.onEnsureOpeningCard}
+    draftCard={commands.onDraftOpeningCard}
     pictures={slideshow.pictures}
     {previewPorts}
     {reducedMotion}
@@ -90,7 +90,7 @@
   <CardSheet
     kind="closing"
     card={slideshow.closingCard}
-    ensureCard={commands.onEnsureClosingCard}
+    draftCard={commands.onDraftClosingCard}
     pictures={slideshow.pictures}
     {previewPorts}
     {reducedMotion}

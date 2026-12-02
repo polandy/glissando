@@ -3,9 +3,18 @@
   import Icon from "../components/Icon.svelte";
   import { getTranslator } from "../i18n/context";
   import { INSTALL_STEPS, type InstallStep } from "./install-steps";
+  import type { InstallOffer } from "../../pwa/status-bar-view";
   import type { PwaSheetContent } from "./pwa-sheet-content";
 
-  let { sheet, onClose }: { sheet: PwaSheetContent; onClose: () => void } = $props();
+  let {
+    sheet,
+    onClose,
+    onInstall,
+  }: {
+    sheet: PwaSheetContent;
+    onClose: () => void;
+    onInstall: (offer: InstallOffer) => void;
+  } = $props();
 
   const { t } = getTranslator();
   // A private-use character no copy contains: marks where a step's key goes.
@@ -30,6 +39,31 @@
       t("pwa.whyRemedy"),
     ]}
     actions={close}
+    onCancel={onClose}
+  />
+{:else if sheet.kind === "keepSafe"}
+  {@const offer = sheet.offer}
+  <Dialog
+    title={t("pwa.keepSafeTitle")}
+    message={[
+      t("pwa.keepSafeRisk"),
+      ...(offer === null ? [] : [t("pwa.installedKeepsMore")]),
+      t("pwa.keepSafeFile"),
+    ]}
+    actions={offer === null
+      ? close
+      : [
+          { label: t("common.understood"), tone: "ghost" as const, onSelect: onClose },
+          {
+            label: t("pwa.installAsApp"),
+            tone: "primary" as const,
+            icon: "install" as const,
+            onSelect: () => {
+              onClose();
+              onInstall(offer);
+            },
+          },
+        ]}
     onCancel={onClose}
   />
 {:else}

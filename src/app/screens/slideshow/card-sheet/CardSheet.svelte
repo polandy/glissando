@@ -13,11 +13,11 @@
   import CardStylePicker from "./CardStylePicker.svelte";
   import CardTitleFields from "./CardTitleFields.svelte";
 
-  /** The title/closing slide sheet (TITLE_SLIDES.md); an absent card is created on open. */
+  /** The title/closing slide sheet (TITLE_SLIDES.md); an absent card is a draft that is stored on "Add", never on open. */
   let {
     kind,
     card: initialCard,
-    ensureCard,
+    draftCard,
     pictures,
     previewPorts,
     reducedMotion,
@@ -26,9 +26,9 @@
     onClose,
   }: {
     kind: "opening" | "closing";
-    /** Absent until `ensureCard` makes it, once, when the sheet opens. */
+    /** Absent while the card is new; `draftCard` then gives its defaults, stored only on "Add". */
     card: StoredCard | undefined;
-    ensureCard: () => StoredCard;
+    draftCard: () => StoredCard;
     pictures: readonly PictureTile[];
     previewPorts: MotionPreviewPorts;
     reducedMotion: boolean;
@@ -41,7 +41,9 @@
 
   // The card is read once, when the sheet opens; later changes come back down through onChange.
   // svelte-ignore state_referenced_locally
-  let card = $state<StoredCard>(initialCard ?? ensureCard());
+  let card = $state<StoredCard>(initialCard ?? draftCard());
+  // svelte-ignore state_referenced_locally
+  const isNew = initialCard === undefined;
 
   let titleField = $state<HTMLInputElement>();
 
@@ -51,7 +53,9 @@
 
   function update(next: StoredCard): void {
     card = next;
-    onChange(next);
+    if (!isNew) {
+      onChange(next);
+    }
   }
 
   // Picking an entrance is the one edit that replays; this token tells CardPreview.
@@ -62,6 +66,13 @@
     update({ ...card, entrance });
   }
 
+  function done(): void {
+    if (isNew) {
+      onChange(card);
+    }
+    onClose();
+  }
+
   function remove(): void {
     onRemove();
     onClose();
@@ -69,6 +80,13 @@
 
   const sheetTitle = $derived(
     kind === "opening" ? t("cards.openingSheetTitle") : t("cards.closingSheetTitle"),
+  );
+  const doneLabel = $derived(
+    isNew
+      ? kind === "opening"
+        ? t("cards.addOpening")
+        : t("cards.addClosing")
+      : t("slideshow.done"),
   );
   const removeLabel = $derived(
     kind === "opening" ? t("cards.removeOpening") : t("cards.removeClosing"),
@@ -148,8 +166,10 @@
   <p class="hint">{hint}</p>
 
   <footer>
-    <button class="btn small ghost" type="button" onclick={remove}>{removeLabel}</button>
-    <button class="btn primary" type="button" onclick={onClose}>{t("slideshow.done")}</button>
+    {#if !isNew}
+      <button class="btn small ghost" type="button" onclick={remove}>{removeLabel}</button>
+    {/if}
+    <button class="btn primary" type="button" onclick={done}>{doneLabel}</button>
   </footer>
 </Sheet>
 
@@ -191,5 +211,8 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px;
+  }
+  footer .primary {
+    margin-inline-start: auto;
   }
 </style>

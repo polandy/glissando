@@ -31,7 +31,7 @@ export interface CardSettingsPorts {
   readonly closingCardRemovedText: () => string;
 }
 
-/** Title and closing slide (ADR-0032): opening creates and stores; removal's toast undoes it. */
+/** Title and closing slide (ADR-0032): a new card is stored on its first set; removal's toast undoes it. */
 export class CardSettingsEditor {
   readonly #ports: CardSettingsPorts;
   readonly #reset: ResetUndo;
@@ -50,30 +50,16 @@ export class CardSettingsEditor {
     this.#apply = apply;
   }
 
-  /** The title slide as it is now, creating and storing its defaults the first time. */
-  ensureOpeningCard(): StoredCard {
+  /** The title slide as it is now, or its defaults, which are stored only once `setOpeningCard` is called. */
+  draftOpeningCard(): StoredCard {
     const slideshow = this.#current();
-    const existing = slideshow.openingCard;
-    if (existing !== undefined) {
-      return existing;
-    }
-    this.#reset.supersede(slideshow.id, "openingCard");
-    const created = defaultOpeningCard(slideshow, this.#ports.locale());
-    this.#apply(setOpeningCardEdit(slideshow, created));
-    return created;
+    return slideshow.openingCard ?? defaultOpeningCard(slideshow, this.#ports.locale());
   }
 
-  /** The closing slide as it is now, creating and storing its defaults the first time. */
-  ensureClosingCard(): StoredCard {
+  /** The closing slide as it is now, or its defaults, which are stored only once `setClosingCard` is called. */
+  draftClosingCard(): StoredCard {
     const slideshow = this.#current();
-    const existing = slideshow.closingCard;
-    if (existing !== undefined) {
-      return existing;
-    }
-    this.#reset.supersede(slideshow.id, "closingCard");
-    const created = defaultClosingCard(slideshow);
-    this.#apply(setClosingCardEdit(slideshow, created));
-    return created;
+    return slideshow.closingCard ?? defaultClosingCard(slideshow);
   }
 
   setOpeningCard(card: CardInput): void {

@@ -39,7 +39,7 @@ Mockup: https://polandy.github.io/glissando-assets/mockups/title-slides/. Player
 - A card that is absent or has an empty title shows a dashed tile with "+" and its label.
   Otherwise the tile shows a small still of the card, taken at the end of its enter phase.
 - Tapping a tile opens the card sheet: a bottom sheet on the phone, a dialog from 720 px.
-  Opening an absent card creates it with defaults:
+  Opening an absent card shows a draft with defaults; nothing is stored until "Add title slide" / "Add closing slide":
   - **Title slide:** the title is the slideshow's title; the subtitle is empty while that title
     is still the automatic month title or already the capture day range (it would only
     repeat it), otherwise the capture day range (also for a numbered title such as "July 2025 · 2"). Style `modern`, `centre`, entrance `rise`. The background is the first picture at
@@ -66,10 +66,11 @@ Mockup: https://polandy.github.io/glissando-assets/mockups/title-slides/. Player
     option, the arrow keys, Home and End choose and focus another (selection follows focus).
   - A one-line **hint** on the timing ("About 4 s, on the beat. With Reveal, the picture takes
     over.").
-  - **Remove** (title slide / closing slide). This deletes the card, and its tile turns dashed.
+  - **Remove** (title slide / closing slide), only for a stored card. This deletes the card, and its tile turns dashed.
+  - The primary button reads "Done" for a stored card and "Add title slide" / "Add closing slide" for a draft.
 - **A change updates the preview in place.** It shows the settled state at once (the text
   shown, the veil at its amount): no replay, no fade from black, and the sheet keeps its
   scroll position. Only Play, opening the sheet and picking an entrance run the timing; picking
   an entrance plays its enter phase once.
-- Every change is saved as it is made, like the other sheets. Close / Escape / the backdrop
-  closes the sheet.
+- Every change to a stored card is saved as it is made, like the other sheets. A draft is stored
+  only by "Add …"; Close / Escape / the backdrop closes the sheet and discards it.

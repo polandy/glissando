@@ -58,8 +58,8 @@ export abstract class MusicAndCardEdits {
     this.musicSettings.setSecondsPerPicture(seconds);
   }
 
-  ensureOpeningCard(): StoredCard {
-    return this.cardSettings.ensureOpeningCard();
+  draftOpeningCard(): StoredCard {
+    return this.cardSettings.draftOpeningCard();
   }
 
   setOpeningCard(card: CardInput): void {
@@ -70,8 +70,8 @@ export abstract class MusicAndCardEdits {
     this.cardSettings.removeOpeningCard();
   }
 
-  ensureClosingCard(): StoredCard {
-    return this.cardSettings.ensureClosingCard();
+  draftClosingCard(): StoredCard {
+    return this.cardSettings.draftClosingCard();
   }
 
   setClosingCard(card: CardInput): void {

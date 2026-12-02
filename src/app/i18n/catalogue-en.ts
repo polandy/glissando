@@ -311,10 +311,6 @@ export const en: Catalogue = {
   "import.creatingTitle": "Creating slideshow\u00a0…",
   "import.creatingText": "Putting your pictures in order, with motion and transitions",
 
-  "storage.persistRefusedTitle": "Glissando may not store anything permanently",
-  "storage.persistRefusedText":
-    "The browser refused permanent storage. Your slideshow works now but may be gone after a restart.",
-
   "pwa.status.updateReady":
     "New version ready · reload to switch, your slideshows stay as they are",
   "pwa.status.updateReadyNarrow": "New version ready",
@@ -326,6 +322,11 @@ export const en: Catalogue = {
   "pwa.status.storageRefusedNarrow": "Offline · not stored permanently",
   "pwa.status.installed": "Installed · ready offline · stored on this device",
   "pwa.status.installedNarrow": "Installed · ready offline",
+  "pwa.keepSafe": "How to keep it safe",
+  "pwa.keepSafeTitle": "Keeping your slideshows safe",
+  "pwa.keepSafeRisk": "The browser may delete it when storage runs low.",
+  "pwa.keepSafeFile":
+    "To be safe either way, save the slideshow as a .glissando file: open it and choose “Save file”.",
   "pwa.why": "Why?",
   "pwa.installApp": "Install app",
   "pwa.installAsApp": "Install as app",

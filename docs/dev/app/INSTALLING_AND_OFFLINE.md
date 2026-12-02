@@ -34,8 +34,9 @@ manifest and icons in `public/`; the PNG icons come from `scripts/brand/icons.sh
     "Installed · ready offline · stored on this device" (narrow: "Installed · ready offline").
   - otherwise mint dot, "Offline · stored on this device" (narrow: "Offline · on this device").
 - **Action** (first match): the filled accent button "Reload now" while a new version waits;
+  while storage is refused and the app is not running installed, "How to keep it safe";
   otherwise the install hint while installing is possible, the app is not running installed and
-  the hint is not dismissed — or storage was refused, then it shows again and has no ✕.
+  the hint is not dismissed.
 - **Install hint**: a small button with the install icon plus a ✕ ("Hide hint", remembered per
   device). Where the browser offers an install prompt (`beforeinstallprompt`: Chrome, Edge,
   Samsung Internet) it reads "Install app" and opens that prompt; accepted, the app counts as
@@ -48,8 +49,11 @@ manifest and icons in `public/`; the PNG icons come from `scripts/brand/icons.sh
     offline here at the same address; as its own window: open it in Chrome, Edge or Safari.
   - Chromium before its prompt arrived, Safari before 17 on the Mac, and any other browser: no
     hint.
-- **Persistent storage refused** also offers "Install as app" in its dialog (same action as the
-  hint) while installing is possible.
+- **Persistent storage refused** shows no dialog at the moment the first slideshow is created;
+  the status line says it. "How to keep it safe" opens a sheet: "The browser may delete it when
+  storage runs low.", the two remedies — "Install as app" (same action as the hint, only while
+  installing is possible) and saving the slideshow as a `.glissando` file — and "Understood".
+  Once the app is installed after a refusal, storage is requested again.
 - **Running installed with a told refusal**: at startup storage is requested again, since
   browsers grant it to installed apps without asking.
 - **Updates**: "Reload now" (or "Reload to update" in the settings) asks the waiting version to take over, then this tab reloads into the

@@ -311,10 +311,6 @@ export const de = {
   "import.creatingTitle": "Diashow wird erzeugt\u00a0…",
   "import.creatingText": "Deine Bilder werden geordnet, mit Bewegung und Übergängen",
 
-  "storage.persistRefusedTitle": "Glissando darf nichts dauerhaft speichern",
-  "storage.persistRefusedText":
-    "Der Browser hat dauerhaften Speicher abgelehnt. Deine Diashow funktioniert jetzt, kann aber nach einem Neustart fehlen.",
-
   "pwa.status.updateReady":
     "Neue Version bereit · neu laden zum Wechseln, deine Diashows bleiben, wie sie sind",
   "pwa.status.updateReadyNarrow": "Neue Version bereit",
@@ -327,6 +323,11 @@ export const de = {
   "pwa.status.storageRefusedNarrow": "Offline · nicht dauerhaft gespeichert",
   "pwa.status.installed": "Installiert · offline bereit · gespeichert auf diesem Gerät",
   "pwa.status.installedNarrow": "Installiert · offline bereit",
+  "pwa.keepSafe": "So bleibt sie sicher",
+  "pwa.keepSafeTitle": "Deine Diashows sicher aufbewahren",
+  "pwa.keepSafeRisk": "Der Browser kann sie löschen, wenn der Speicher knapp wird.",
+  "pwa.keepSafeFile":
+    "Sicher ist es in jedem Fall, die Diashow als .glissando-Datei zu sichern: öffne sie und wähle „Datei sichern“.",
   "pwa.why": "Warum?",
   "pwa.installApp": "App installieren",
   "pwa.installAsApp": "Als App installieren",

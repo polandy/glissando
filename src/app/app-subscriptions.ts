@@ -31,7 +31,7 @@ export interface AppStateSetters {
   setServerCopies(copies: readonly ExportProgress[]): void;
   setFocusSearch(search: RunningSearch | null): void;
   setOpenState(state: OpenFlowState): void;
-  setImportSession(session: ImportSession | null, persistRefused: boolean): void;
+  setImportSession(session: ImportSession | null): void;
   setAddState(session: AddPicturesSession | null, added: AddedPictures | null): void;
   setPwaState(state: PwaState): void;
   setImmichState(state: ImmichAvailabilityState): void;
@@ -82,7 +82,7 @@ export function subscribeAppState(
   const stopOpen = openFlow.subscribe(setters.setOpenState);
   const stopAdd = addFlow.subscribe((next) => setters.setAddState(next.session, next.added));
   const stopImport = importFlow.subscribe((next) => {
-    setters.setImportSession(next.session, next.persistRefused);
+    setters.setImportSession(next.session);
     if (next.persistRefused) {
       pwa.storageRefusalTold();
     }

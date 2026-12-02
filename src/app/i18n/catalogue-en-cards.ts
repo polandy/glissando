@@ -45,6 +45,8 @@ export const enCards: Pick<Catalogue, keyof typeof deCards> = {
   "cards.positionLabel": "Position",
   "cards.position-centre": "Centre",
   "cards.position-bottom-left": "Bottom left",
+  "cards.addOpening": "Add title slide",
+  "cards.addClosing": "Add closing slide",
   "cards.removeOpening": "Remove title slide",
   "cards.removeClosing": "Remove closing slide",
   "cards.hintOpeningMotion": "About 4 s, on the beat. With Reveal, the picture takes over.",
