@@ -9,7 +9,10 @@ that answers the discovery and Immich is available; **offline** when the device 
 the discovery; otherwise **off**; **checking** until Immich and the first discovery have answered.
 A discovery that cannot reach the server, or that the server answers 5xx or with a new sign-in
 (the forward auth's redirect), keeps the last answer, also the remembered one; of two under way,
-the later one counts. Off, nothing below shows and the app is as without this feature.
+the later one counts. The discovery also carries `apiVersion` and `minClient`
+(`library-api-version.ts`; a server from before them is version 1):
+an app older than `minClient`, or a server older than the app's oldest supported one, makes the
+state **incompatible** with a toast: "Please update Glissando" or "Your Glissando server is older…". Off, nothing below shows; the app is as without this feature.
 
 ## What this device remembers
 

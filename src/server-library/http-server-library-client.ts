@@ -4,8 +4,10 @@ import type { MusicLoudness } from "../loudness";
 import { musicLoudnessToJson, parseMusicLoudness } from "../loudness";
 import type { StoredFocus } from "../library/picture-focus";
 import { readStoredFocus } from "../library/read-stored-focus";
+import { announcedApiVersion, apiMismatch } from "./library-api-version";
 import type { ServerDocument } from "./server-document";
 import {
+  ServerLibraryIncompatibleError,
   ServerLibraryNotFoundError,
   ServerLibraryRefusedError,
   ServerLibraryUnavailableError,
@@ -71,7 +73,13 @@ export class HttpServerLibraryClient implements ServerLibraryClient {
     throwIfUnavailable("GET", LIBRARY_PATH, response);
     if (!response.ok || !isJson(response)) return false;
     const answer: unknown = await response.json();
-    return isRecord(answer) && answer["service"] === DISCOVERY_SERVICE;
+    if (!isRecord(answer) || answer["service"] !== DISCOVERY_SERVICE) return false;
+    const apiVersion = announcedApiVersion(answer["apiVersion"]);
+    const minClient = announcedApiVersion(answer["minClient"]);
+    if (apiVersion === undefined || minClient === undefined) return false;
+    const mismatch = apiMismatch({ apiVersion, minClient });
+    if (mismatch !== undefined) throw new ServerLibraryIncompatibleError(mismatch);
+    return true;
   }
 
   async listSlideshows(): Promise<readonly ServerSlideshowRecord[]> {

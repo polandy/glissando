@@ -1,14 +1,22 @@
 import { describe, expect, it } from "vitest";
+import {
+  LIBRARY_API_VERSION,
+  OLDEST_CLIENT_API_VERSION,
+} from "../src/server-library/library-api-version";
 import { libraryHarness, sampleDocument } from "./testing/library-harness";
 
 const SLIDESHOWS = "/api/library/slideshows";
 const at = (id: string) => `${SLIDESHOWS}/${id}`;
 
 describe("the discovery", () => {
-  it("GET /api/library names the service and its version", () => {
+  it("GET /api/library names the service, its API version and the oldest app it serves", () => {
     const response = libraryHarness().send("GET", "/api/library");
     expect(response.status).toBe(200);
-    expect(response.json).toEqual({ service: "glissando-library", version: 1 });
+    expect(response.json).toEqual({
+      service: "glissando-library",
+      apiVersion: LIBRARY_API_VERSION,
+      minClient: OLDEST_CLIENT_API_VERSION,
+    });
   });
 });
 

@@ -1,8 +1,13 @@
+import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
 import { describeLibraryRepositoryContract } from "./repository-contract";
 import { openSqliteRepository } from "./sqlite-repository";
-import { NewerSqliteSchemaError, SQLITE_SCHEMA_VERSION } from "./sqlite-schema";
+import {
+  migrateSqliteSchema,
+  NewerSqliteSchemaError,
+  SQLITE_SCHEMA_VERSION,
+} from "./sqlite-schema";
 import { SERVER_DOCUMENT_FORMAT_VERSION } from "../src/server-library/server-document";
 import { without } from "../src/server-library/server-document-fixtures";
 import { sampleDocument } from "./testing/library-harness";
@@ -114,5 +119,61 @@ describe("openSqliteRepository", () => {
         },
       },
     ]);
+  });
+});
+
+describe("the SQLite schema chain", () => {
+  const versionOneDatabase = () => {
+    const database = new DatabaseSync(IN_MEMORY);
+    database.exec(readFileSync(new URL("./testing/sqlite-version-1.sql", import.meta.url), "utf8"));
+    const document = readFileSync(
+      new URL(
+        "../src/server-library/testing/server-format-versions/server-format-07.json",
+        import.meta.url,
+      ),
+      "utf8",
+    );
+    database
+      .prepare("INSERT INTO slideshows (id, revision, created_at, document) VALUES (?, ?, ?, ?)")
+      .run("show-v1", 3, 2000, document);
+    return database;
+  };
+
+  it("opens a version 1 database with its slideshows and music intact", () => {
+    const repository = openSqliteRepository(versionOneDatabase(), ignoreLog);
+
+    expect(repository.listSlideshows().map(({ id, revision }) => ({ id, revision }))).toEqual([
+      { id: "show-v1", revision: 3 },
+    ]);
+    expect(repository.findMusic("music-v1")?.contentType).toBe("audio/mp4");
+  });
+
+  it("runs only the steps after the database's version and stamps each", () => {
+    const database = versionOneDatabase();
+    const ran: number[] = [];
+    migrateSqliteSchema(database, [
+      () => ran.push(1),
+      (db) => {
+        ran.push(2);
+        db.exec("CREATE TABLE added (id TEXT)");
+      },
+    ]);
+
+    expect(ran).toEqual([2]);
+    expect(database.prepare("PRAGMA user_version").get()).toEqual({ user_version: 2 });
+  });
+
+  it("rolls a failing step back and keeps the version before it", () => {
+    const database = versionOneDatabase();
+    const failing = (db: DatabaseSync) => {
+      db.exec("CREATE TABLE half (id TEXT)");
+      throw new Error("step failed");
+    };
+
+    expect(() => migrateSqliteSchema(database, [() => undefined, failing])).toThrow("step failed");
+    expect(database.prepare("PRAGMA user_version").get()).toEqual({ user_version: 1 });
+    expect(database.prepare("SELECT name FROM sqlite_schema WHERE name = 'half'").get()).toBe(
+      undefined,
+    );
   });
 });

@@ -8,6 +8,10 @@ export const deServer = {
   "server.sectionLead": "Die Bilder bleiben in Immich. Für alle, die dieses Glissando öffnen.",
   "server.sectionOffline":
     "Offline. Server-Diashows laufen wieder, sobald dieses Gerät deinen Glissando-Server erreicht. Um eine mitzunehmen, öffne sie und wähle „Kopie auf diesem Gerät behalten“.",
+  "server.clientTooOld":
+    "Bitte aktualisiere Glissando. Dein Glissando-Server braucht eine neuere Version.",
+  "server.serverTooOld":
+    "Dein Glissando-Server ist älter als dieses Glissando. Bitte aktualisiere den Glissando-Server.",
   "server.chip": "Server",
   "server.needsServer": "Braucht deinen Glissando-Server",
   "server.whereTitle": "Wo soll sie liegen?",

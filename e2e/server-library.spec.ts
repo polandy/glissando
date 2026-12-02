@@ -163,3 +163,18 @@ test("E2E-118 while the Immich link of the added photos is pending, the home of 
   await expect(page.getByText("3 Bilder", { exact: true })).toBeVisible();
   await expect(page.getByText(/^Aus Immich verknüpft\./)).toBeVisible();
 });
+
+test("E2E-155 a Glissando server that needs a newer app makes the app ask for an update and keeps the server shelf away", async ({
+  page,
+}) => {
+  const server = await fakeGlissandoServer(page, () => new Uint8Array());
+  server.discovery = { ...server.discovery, minClient: 99 };
+  await openApp(page);
+
+  await expect(
+    page.getByText(
+      "Bitte aktualisiere Glissando. Dein Glissando-Server braucht eine neuere Version.",
+    ),
+  ).toBeVisible();
+  await expect(serverSection(page)).toHaveCount(0);
+});
