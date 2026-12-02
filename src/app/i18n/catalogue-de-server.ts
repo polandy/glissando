@@ -73,9 +73,9 @@ export const deServer = {
   "server.exportHint": "Eine .glissando-Datei, Bilder aus Immich heruntergeladen",
   "server.deleteHint": "Für alle Geräte",
   "server.deleteText": {
-    one: "Die Diashow wird für alle Geräte vom Glissando-Server entfernt. Ihr Bild bleibt in Immich. Das lässt sich nicht rückgängig machen.",
+    one: "Die Diashow wird für alle Geräte vom Glissando-Server entfernt. Das Bild bleibt in Immich. Das lässt sich nicht rückgängig machen.",
     other:
-      "Die Diashow wird für alle Geräte vom Glissando-Server entfernt. Ihre {count} Bilder bleiben in Immich. Das lässt sich nicht rückgängig machen.",
+      "Die Diashow wird für alle Geräte vom Glissando-Server entfernt. Die {count} Bilder bleiben in Immich. Das lässt sich nicht rückgängig machen.",
   },
   "server.keepCopyTitle": "Kopie auf diesem Gerät behalten?",
   "server.keepCopyText": {
@@ -99,9 +99,9 @@ export const deServer = {
   "server.saveOnServerHint": "Eine Kopie für alle Geräte zu Hause",
   "server.saveTitle": "Auf dem Server speichern?",
   "server.saveText": {
-    one: "Jedes Gerät, das dieses Glissando öffnet, kann sie dann abspielen und bearbeiten. Ihr Bild bleibt in Immich und wird verknüpft, nicht hochgeladen.",
+    one: "Jedes Gerät, das dieses Glissando öffnet, kann sie dann abspielen und bearbeiten. Das Bild bleibt in Immich und wird verknüpft, nicht hochgeladen.",
     other:
-      "Jedes Gerät, das dieses Glissando öffnet, kann sie dann abspielen und bearbeiten. Ihre {count} Bilder bleiben in Immich und werden verknüpft, nicht hochgeladen.",
+      "Jedes Gerät, das dieses Glissando öffnet, kann sie dann abspielen und bearbeiten. Die {count} Bilder bleiben in Immich und werden verknüpft, nicht hochgeladen.",
   },
   "server.saveMusic": "Die Musik ({size}) wird auf dem Server gespeichert.",
   "server.saveIndependent":

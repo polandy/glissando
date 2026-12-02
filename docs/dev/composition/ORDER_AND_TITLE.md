@@ -11,8 +11,8 @@
   capture day has it, the month title numbered with the lowest free number from 2 ("July 2025 ·
   2"); otherwise the capture day range ("12–19 July 2025", numbered the same way if taken too).
   The library is the device's slideshows, plus the server's when the new slideshow goes to the
-  server and the server answers. The wizard's Title field starts with this title; a blank field
-  falls back to it. Editing the title in place later is unchanged: emptying it brings back the
+  server and the server answers. The wizard creates the slideshow with this title; there is no
+  title field in the wizard. Editing the title in place later is unchanged: emptying it brings back the
   plain month title.
 - **Title slide subtitle**: empty while the title is the month title or the capture day range
   (it would only repeat it), otherwise the capture day range (TITLE_SLIDES.md in the app docs).

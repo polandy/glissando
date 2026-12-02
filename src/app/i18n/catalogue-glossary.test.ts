@@ -76,6 +76,8 @@ const BANNED_GERMAN: ReadonlyArray<readonly [RegExp, string]> = [
     /\beigene[mnrs]? (Zeitablauf|Bewegung|Dauer|Übergang|Reihenfolge|Einstellungen|Kapitel|Lautstärke)\b|^\s*eigener?$/i,
     "Gewählt",
   ],
+  [/\b(Ihr|Ihre[mnrs]?|Ihnen)\b|[a-zäöüß,] Sie\b/, "du / dein"],
+  [/slideshow/i, "Diashow"],
 ];
 
 describe("German catalogue against the glossary", () => {

@@ -20,7 +20,7 @@ export const deMood = {
   "mood.whatItSets": "Was sie festlegt",
   "mood.calmSubtitle": "Langsam, sanft",
   "mood.livelySubtitle": "Schnell, auf dem Beat",
-  "mood.customSubtitle": "Ihre Einstellungen",
+  "mood.customSubtitle": "Deine Einstellungen",
   "mood.hintMood":
     "Die Bilddauer folgt dem Beat des Songs. Bilder mit gewählter Bilddauer, gewähltem Übergang oder gewählter Bewegung behalten sie.",
   "mood.hintCustom":
@@ -37,7 +37,7 @@ export const deMood = {
   "mood.hintMoodEnergy":
     "Die Stimmung bestimmt das durchschnittliche Tempo; die Energie macht es in leisen Passagen langsamer und in lauten schneller. Bilder mit gewählter Bilddauer, gewähltem Übergang oder gewählter Bewegung behalten sie.",
   "mood.hintCustomEnergy":
-    "Ihre Bilddauer bleibt der Durchschnitt. Mit „Musik füllen“ endet die Diashow weiterhin mit dem Song. Bilder mit gewählter Bilddauer behalten sie.",
+    "Deine Bilddauer bleibt der Durchschnitt. Mit „Musik füllen“ endet die Diashow weiterhin mit dem Song. Bilder mit gewählter Bilddauer behalten sie.",
   "mood.energyStripQuiet": "leise → länger",
   "mood.energyStripLoud": "laut → schneller",
 } as const satisfies Record<string, Message>;

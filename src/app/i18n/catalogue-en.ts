@@ -302,8 +302,6 @@ export const en: Catalogue = {
   "import.backToPictures": "Pictures",
   "import.create": "Create slideshow",
   "import.createWithoutMusic": "Create without music",
-  "import.titleLabel": "Title",
-  "import.titleHint": "You can change it later on the slideshow screen.",
   "import.discardTitle": "Remove selection?",
   "import.discardText": "The chosen pictures will not be saved.",
   "import.keepChoosing": "Keep choosing",

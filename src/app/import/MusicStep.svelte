@@ -4,7 +4,6 @@
   import {
     distinctTitleForCaptureRange,
     NEW_SLIDESHOW_MOOD,
-    typedTitleOrAutomatic,
     type ExistingSlideshow,
   } from "../../compose";
   import { moodSettings } from "../../compose/mood-settings";
@@ -26,7 +25,6 @@
   import { importSlideDurationsMs, ownDurationsMs, importTiming } from "./music-fit";
   import type { PendingSong } from "./music-pick";
   import MusicTimingPanel from "./MusicTimingPanel.svelte";
-  import TitleField from "./TitleField.svelte";
 
   let {
     session,
@@ -69,7 +67,6 @@
     language,
     existingSlideshows,
   );
-  let title = $state(automaticTitle);
   let urls = $state<ReadonlyMap<string, string>>(new Map());
   let pickMusic: HTMLInputElement;
 
@@ -134,7 +131,7 @@
   const playlist = $derived(importPlaylist(chosen, timing.totalSeconds * MILLISECONDS_PER_SECOND));
 
   function create(): void {
-    if (!reading) onCreate(typedTitleOrAutomatic(title, automaticTitle));
+    if (!reading) onCreate(automaticTitle);
   }
 
   function add(files: readonly File[]): void {
@@ -231,7 +228,6 @@
   />
 
   {#snippet actions()}
-    <TitleField bind:value={title} onEnter={create} />
     <button class="btn" type="button" onclick={onBack}>
       <Icon name="back" />{t("import.backToPictures")}
     </button>

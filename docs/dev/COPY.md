@@ -8,7 +8,7 @@ variants and fails on the first one.
 
 | Concept                           | English                                        | German                                       | Not                                                   |
 | --------------------------------- | ---------------------------------------------- | -------------------------------------------- | ----------------------------------------------------- |
-| the whole work                    | slideshow                                      | Diashow                                      | show, film                                            |
+| the whole work                    | slideshow                                      | Diashow                                      | show, film, Slideshow (German)                        |
 | what goes in                      | pictures (and videos where it matters)         | Bilder (und Videos)                          | media, photos                                         |
 | a video item                      | clip                                           | Clip                                         | video (that is the MP4 export, see "keep & share")    |
 | the MP4 export                    | video                                          | Video                                        | clip, film                                            |
@@ -36,6 +36,8 @@ variants and fails on the first one.
 
 Rules beyond the table:
 
+- Anrede: du. German addresses the user as "du" ("Deine Einstellungen"), never "Sie"/"Ihr".
+  The catalogue test rejects them as address.
 - The word stays the same across screens, toasts, dialogs and the user guide; a concept is
   never introduced under a second name "for variety".
 - A button says the outcome ("Save", "Remove"), never the mechanism ("Export", "Clear").
