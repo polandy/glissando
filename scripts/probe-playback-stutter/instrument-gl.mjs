@@ -1,7 +1,4 @@
-// Page side of the per-frame WebGL work: injected after instrument.mjs, it counts the draw,
-// program, framebuffer and texture-delete calls of each animation frame into
-// window.__probe.frameWork and times each frame on the GPU with EXT_disjoint_timer_query_webgl2
-// into window.__probe.gpuFrames. frame-work.ts summarises both.
+// Counts each frame's GL calls and GPU time into window.__probe; frame-work.ts summarises.
 /* global window, performance, requestAnimationFrame, WebGL2RenderingContext */
 
 export const instrumentGl = () => {

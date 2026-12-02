@@ -1,7 +1,5 @@
 /* global process, console, window, atob -- Node runs this file; its page.evaluate callbacks run in the browser. */
-// Measures which audio files each Playwright engine decodes with decodeAudioData, and checks
-// WebCodecs AudioDecoder.isConfigSupported for a set of codec strings (ADR-0020). Run through
-// scripts/audio-decode-probe.sh, which uses the pinned CI image.
+// Which audio each engine decodes, and AudioDecoder codec support (ADR-0020); see the .sh.
 import { chromium, firefox, webkit } from "playwright";
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -11,9 +9,7 @@ import http from "node:http";
 const filesDir = path.resolve(process.argv[2] ?? "src/import/testing/audio");
 const files = readdirSync(filesDir).sort();
 
-// AudioDecoder (WebCodecs) requires a secure context; about:blank / setContent() pages are
-// opaque origins and report isSecureContext === false in Chromium, hiding AudioDecoder.
-// http://localhost is treated as secure, so serve the probe page from a local HTTP server.
+// AudioDecoder needs a secure context; about:blank is opaque, http://localhost is secure.
 const server = http.createServer((_req, res) => res.end("<!doctype html><title>probe</title>"));
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const port = server.address().port;

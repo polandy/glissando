@@ -1,16 +1,5 @@
 #!/usr/bin/env node
-// Probes whether a video slide's picture freezes before the slide ends while the sound runs on.
-// Drives the built app (title slide, then one video slide) in host Chrome on a real GPU, records
-// per animation frame the <video>'s state, the <video>'s presented frames (requestVideoFrameCallback),
-// the time spent in texImage2D, and a CDP CPU profile of the video slide. Instrumentation is injected
-// from outside; src/ is untouched. Uses only the clip you pass (generate one with ffmpeg).
-//
-//   npx vite build --minify false && npx vite preview --port 4211 &
-//   node scripts/probe-video-freeze.mjs <url> <clip.mp4> [--cpu-slowdown N] [--gpu nvidia|amd|default]
-//                                       [--headed] [--out file.json]
-//
-// Prints one JSON summary line (renderer, max rAF gap, texImage2D median/p95, dropped/total frames,
-// freeze moment, seeks, clip lag) and the top self-time functions of the CPU profile.
+// Probes whether a video slide's picture freezes while its sound runs on, in host Chrome.
 /* global process, console, window, document, performance, requestAnimationFrame, HTMLMediaElement, HTMLVideoElement, WebGL2RenderingContext, StorageManager, Element */
 import { chromium, devices } from "@playwright/test";
 import { writeFileSync } from "node:fs";

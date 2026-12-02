@@ -1,12 +1,5 @@
 #!/usr/bin/env node
-// Times the object network per picture (one 416 px run) in the host's Chrome at 1x and 4x CPU
-// throttle and prints one markdown table (ADR-0060). Runs on the host, not in the CI image,
-// so the numbers are the owner's machine; the input is a seeded tensor, no photo is used.
-//
-//   node scripts/object-network-timing/run.mjs [--runs N] [--js-runs N] [--chrome <path>]
-//
-// The Rust kernels run N times (default 30); --js-runs N (default 0) also times the TypeScript
-// runner, which takes seconds per run.
+// Times the object network per picture in the host's Chrome (ADR-0060); a seeded tensor.
 /* global process, console, window */
 import { chromium } from "@playwright/test";
 import { createServer } from "vite";

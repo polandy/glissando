@@ -38,9 +38,7 @@ export default defineConfig({
     {
       command: `npx vite build && ${WITH_TV_STREAM} npx vite preview --port ${PREVIEW_PORT} --strictPort`,
       url: BASE_URL,
-      // So the start screen's demo card shows on every empty library; a case that needs it
-      // intercepts DEMO_URL, and no other case clicks the card or asserts an empty library's
-      // layout exhaustively.
+      // The demo card shows on every empty library; a case that needs it intercepts DEMO_URL.
       env: PREVIEW_ENV,
     },
     {

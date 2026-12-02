@@ -1,6 +1,4 @@
-// The fake Immich's generated images (deploy/fake-immich.mjs): pixels drawn here, deflated into
-// a PNG — never real photos.
-// Node's globals; the lint config does not know them for .mjs.
+// The fake Immich's images: pixels drawn here, deflated into a PNG — never real photos.
 /* global Buffer */
 import { crc32, deflateSync } from "node:zlib";
 

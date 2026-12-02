@@ -1,6 +1,4 @@
-// The gallery's browsing reads: the metadata search with its filters, the timeline, people and
-// folders, answered like Immich 3.3.1 over the generated photos. Every ninth photo is a HEIC,
-// which the app does not list.
+// The gallery's browsing reads, answered like Immich 3.3.1; every ninth photo is a HEIC.
 import { drawPhoto } from "./fake-immich-images.mjs";
 
 const DEFAULT_SEARCH_SIZE = 250;
@@ -14,8 +12,6 @@ const PEOPLE = [
   { number: 3, name: "", every: 5, isHidden: false },
   { number: 4, name: "Hidden Hannah", every: 7, isHidden: true },
 ];
-// Folders as Immich's external libraries and imports show them: the photos of the first days
-// lie in the lake folder, the next in the town folder.
 const FOLDERS = [
   { path: "Trips/Lake", days: [0, 1] },
   { path: "Trips/Town", days: [2, 3] },

@@ -1,13 +1,4 @@
-// A stand-in for Immich, in one of three modes (the first argument):
-//   echo (default)   for deploy/test-image.sh: answers every request with what arrived —
-//                    method, path and the credential headers — plus a sign-in cookie of its own,
-//                    as Immich sets on a login, and an ETag; logs one line per request.
-//   gallery          for scripts/serve-server-library.sh: the reads Glissando makes, answered
-//                    like Immich 3.3.1 over a generated library — albums, photos over several
-//                    days, faces, and PNG images drawn at startup (never real photos). One asset
-//                    answers 404 everywhere, as a photo deleted in Immich does.
-//   seed-documents   prints server slideshow documents over the gallery's photos, one per line.
-// Node's globals; the lint config does not know them for .mjs.
+// A stand-in for Immich; modes `echo` (default), `gallery` and `seed-documents` (argument 1).
 /* global console, process, Buffer, URL */
 import { createServer } from "node:http";
 import { createBrowse } from "./fake-immich-browse.mjs";
@@ -63,8 +54,7 @@ const ALBUMS = [
   { number: 2, name: "Old town", days: [2, 3] },
   { number: 3, name: "Mountains", days: [4] },
 ];
-// One town per day of the gallery; every sixth photo has no place, as Immich leaves a photo
-// without GPS unplaced.
+// Every sixth photo has no place, as Immich leaves a photo without GPS unplaced.
 const CITIES = ["Annecy", "Talloires", "Lyon", "Lyon", "Chamonix", "Chamonix"];
 const UNPLACED_EVERY = 6;
 const GONE_ID = "00000000-0000-4000-8000-00000000dead";

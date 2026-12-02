@@ -1,15 +1,5 @@
 #!/usr/bin/env node
-// Measures the video export in Chromium: a generated slideshow of 24 pictures (3000 × 2000
-// JPEGs, so decoding and uploading cost what a camera's pictures cost) with 60 s of generated
-// music, exported at each preset on the desktop as it is and on a throttled phone profile
-// (4x CPU slowdown, 390 × 844 viewport). Prints one markdown table: wall time, frames encoded
-// per second, realtime factor (video seconds per wall second) and file size.
-//
-//   scripts/ci-image.sh node scripts/measure-video-export.mjs [--no-build] [--presets 720p,1080p,4k]
-//
-// Run in the pinned Playwright image, it builds the app and serves it with `vite preview`.
-// That image has no GPU: Chromium encodes in software, so the numbers are a lower bound.
-// Every picture and the music are generated here; no real photo is used.
+// Times the video export per preset under scripts/ci-image.sh; no GPU there: a lower bound.
 /* global process, console, document, window, Window, Navigator, StorageManager, Buffer, performance, fetch, setTimeout, btoa */
 import { chromium } from "@playwright/test";
 import { spawn, execFileSync } from "node:child_process";
@@ -193,7 +183,6 @@ async function measureProfile(browser, profile, workDir) {
       : { viewport: { width: 1440, height: 900 } }),
   });
   // The download path in every engine, as in E2E-030: no save picker, no share sheet.
-  // Storage counts as persistent, so no dialog asks for it (as `openApp` in the e2e cases).
   await context.addInitScript(() => {
     StorageManager.prototype.persisted = () => Promise.resolve(true);
     Reflect.deleteProperty(Window.prototype, "showSaveFilePicker");
