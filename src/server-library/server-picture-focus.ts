@@ -46,7 +46,7 @@ export class ServerPictureFocus {
     return this.#focusOf(assetIds, false);
   }
 
-  /** Kept at once, then put; unreachable server logs and stays unconfirmed for the next pass. */
+  /** Kept at once, then put; newer kept; unreachable or gone is logged, left for the next pass. */
   async putPictureFocus(assetId: string, stored: StoredFocus): Promise<void> {
     this.#session.set(assetId, { stored, confirmed: false });
     const slideshowId = this.#slideshowOf.get(assetId);

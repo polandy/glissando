@@ -43,7 +43,7 @@ interface SeenSlideshow {
   readonly slideshow: StoredSlideshow;
 }
 
-/** Edits name the revision last seen, one at a time, so a conflict loses one edit (ADR-0018). */
+/** Immich assets, nothing kept; edits name the last seen revision, one at a time (ADR-0018). */
 export class ServerSlideshowStore implements SlideshowStore {
   readonly #options: ServerSlideshowStoreOptions;
   readonly #seen = new Map<string, SeenSlideshow>();

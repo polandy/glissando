@@ -19,8 +19,6 @@ import {
   serverKeys,
 } from "./server-document-versions";
 
-/** Shared by the app and the server (`docs/dev/server_library/SERVER_DOCUMENT.md`). */
-
 const SERVER_DOCUMENT_FORMAT_ID = "glissando-server";
 export { OLDEST_SERVER_DOCUMENT_FORMAT_VERSION, SERVER_DOCUMENT_FORMAT_VERSION };
 const CURRENT_KEYS = serverKeys(SERVER_DOCUMENT_FORMAT_VERSION);
@@ -49,6 +47,7 @@ export interface ServerSlideshow extends Omit<
   readonly songs: readonly ServerMusic[];
 }
 
+/** A slideshow on the Glissando server, shared by app and server (SERVER_DOCUMENT.md). */
 export interface ServerDocument {
   readonly format: typeof SERVER_DOCUMENT_FORMAT_ID;
   readonly formatVersion: typeof SERVER_DOCUMENT_FORMAT_VERSION;
@@ -137,7 +136,7 @@ function readMusic(value: unknown, path: string, keys: readonly string[]): Serve
   };
 }
 
-/** Every picture must be linked from Immich and every song named by the server's `musicId`. */
+/** Throws if a picture has no `immichAssetId`; each song is named by its `musicId`. */
 export function serverDocumentFor(slideshow: StoredSlideshow): ServerDocument {
   const pictureIds = slideshow.pictures.map((picture) => picture.id);
   const openingCard = cardToManifest(slideshow.openingCard, pictureIds);

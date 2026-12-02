@@ -27,7 +27,7 @@ export interface ServerLibraryClient {
   putMusicLoudness(musicId: string, loudness: MusicLoudness): Promise<void>;
   /** The stored focus of a slideshow's pictures that have one (ADR-0041). */
   slideshowFocus(slideshowId: string): Promise<ReadonlyMap<string, StoredFocus>>;
-  /** `"newerKept"` when the server already holds a focus from a detector at least as new. */
+  /** Replaces an older focus; `"newerKept"` when the server's detector is at least as new. */
   putPictureFocus(
     slideshowId: string,
     assetId: string,

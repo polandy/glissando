@@ -48,7 +48,7 @@ export interface KeepCopyOptions {
   readonly onProgress?: (fraction: number) => void;
 }
 
-/** Server focus over Immich faces; all or nothing: a failure (Immich gone or down) keeps none. */
+/** Server focus over Immich faces; all or nothing: a missing or unavailable Immich keeps none. */
 export async function keepCopyOnDevice(
   slideshow: StoredSlideshow,
   ports: KeepCopyPorts,
