@@ -1,10 +1,7 @@
 import { MAX_VIDEO_BYTES } from "../library/own-video";
 import { MAX_32_BIT } from "./stored-zip";
 
-/**
- * Size limits a .glissando file's entries are checked against before any media bytes are read
- * (ADR-0038): bounding each kind of entry, and the container as a whole, against a ZIP bomb.
- */
+/** Checked before any media bytes are read, against a ZIP bomb (ADR-0038). */
 
 const KiB = 1024;
 const MiB = KiB * 1024;

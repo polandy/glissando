@@ -1,9 +1,6 @@
 import { crc32 } from "../crc32";
 
-/**
- * Builds a ZIP byte by byte, for cases no real tool writes on purpose: a size or checksum that
- * lies, an unknown method, an encrypted flag. Real tools' output is in `./repacked/`.
- */
+/** For lying sizes, unknown methods and encryption; real tools' output is in `./repacked/`. */
 
 const METHOD_STORED = 0;
 const METHOD_DEFLATED = 8;

@@ -20,10 +20,7 @@ const MUSIC_FADE_SCHEMA: JsonSchema = {
   multipleOf: MUSIC_FADE_STEP_MS,
 };
 
-/**
- * `trim`'s `endMs <= durationMs` and `endMs - startMs >= 5000` depend on a sibling field and stay
- * reader-only; see `manifest-schema-reader-only.test.ts`.
- */
+/** The sibling-dependent end and minimum length stay reader-only. */
 const MUSIC_TRIM_SCHEMA: JsonSchema = {
   type: "object",
   properties: {
@@ -45,10 +42,6 @@ const SAMPLE_TRACK_SCHEMA: JsonSchema = {
   pattern: `^[a-z0-9-]{1,${MAX_SAMPLE_TRACK_ID_LENGTH}}$`,
 };
 
-/**
- * A song in `songs`: its path, type, whole length and optional trim, fades, volume and
- * sample-track id.
- */
 export const MUSIC_SCHEMA: JsonSchema = {
   type: "object",
   properties: {

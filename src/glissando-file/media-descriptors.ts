@@ -1,8 +1,7 @@
 import { matchesMediaKind, type MediaKind } from "./entry-names";
 import { typeOfPicturePath, type GlissandoManifest } from "./glissando-manifest";
 
-/** What the manifest says a media file at a path is: its kind, its MIME type and, for a display
- * picture, the pixel size the manifest declares (checked against the file's own header). */
+/** For a display picture, also the size the manifest declares, checked against its header. */
 export interface MediaDescriptor {
   readonly kind: MediaKind;
   readonly mimeType: string;
@@ -13,10 +12,7 @@ export type MediaDescriptors =
   | { readonly kind: "ok"; readonly byPath: ReadonlyMap<string, MediaDescriptor> }
   | { readonly kind: "damaged"; readonly reason: string };
 
-/**
- * Every media path the manifest names, each checked against its kind's entry name pattern
- * (ADR-0038): a picture named as a thumbnail, or a path outside any kind's pattern, is damaged.
- */
+/** A picture named as a thumbnail, or a path outside every pattern, is damaged (ADR-0038). */
 export function mediaDescriptors(manifest: GlissandoManifest): MediaDescriptors {
   const byPath = new Map<string, MediaDescriptor>();
   const add = (path: string, descriptor: MediaDescriptor): string | null => {

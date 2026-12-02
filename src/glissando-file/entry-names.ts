@@ -4,11 +4,7 @@ import {
   PICTURE_NUMBER_DIGITS,
 } from "./glissando-manifest";
 
-/**
- * Which entry names a .glissando file may hold (ADR-0038): a fixed set of non-media names, plus
- * one pattern per kind of media. Anything else — a path outside the container, a directory entry,
- * a macOS resource fork — refuses the file before any of its bytes are read.
- */
+/** Any other name refuses the file before any of its bytes are read (ADR-0038). */
 
 export const SCHEMA_ENTRY_NAME = "glissando.schema.json";
 export const README_ENTRY_NAME = "README.txt";

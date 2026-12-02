@@ -26,10 +26,7 @@ export function clipMediaType(type: string): string {
   return CLIP_MEDIA_TYPE.test(type) ? type : UNKNOWN_MEDIA_TYPE;
 }
 
-/**
- * A value in a JSON document (a .glissando manifest, a server slideshow) unlike what its path
- * expects; every reader below throws it. The message names the path and the value.
- */
+/** A JSON document value unlike its path expects; the message names the path and the value. */
 export class DocumentFormatError extends Error {
   constructor(path: string, expected: string, actual: unknown) {
     super(`${path}: expected ${expected}, got ${JSON.stringify(actual)}`);

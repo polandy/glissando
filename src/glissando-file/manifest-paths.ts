@@ -1,8 +1,3 @@
-/**
- * Where a .glissando file's media sit inside the container: one path per picture, thumbnail and
- * song, worked out from its index and (for a picture) its MIME type.
- */
-
 const PICTURE_EXTENSIONS: Readonly<Record<string, string>> = {
   "image/jpeg": "jpg",
   "image/png": "png",
@@ -37,10 +32,7 @@ export function thumbnailPath(index: number, type: string): string {
   return `thumbnails/${number}.${pictureExtension(type)}`;
 }
 
-/**
- * Where song `index` (from 0) of the playlist sits in the container: its own path, keeping its
- * file's extension so an unzipped file opens in any player.
- */
+/** Keeps the file's extension so an unzipped file opens in any player. */
 export function songPath(index: number, fileName: string): string {
   const base = `music/track-${index + 1}`;
   const extension = MUSIC_EXTENSION.exec(fileName)?.[1];

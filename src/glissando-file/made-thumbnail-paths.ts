@@ -4,11 +4,7 @@ import { MADE_THUMBNAIL_TYPE } from "./media-decoders";
 /** A picture as read, whose manifest may name no thumbnail (ADR-0038). */
 export type PictureAsRead = Omit<ManifestPicture, "thumbnail"> & { readonly thumbnail?: string };
 
-/**
- * Each picture with a thumbnail path: its own, or, for one whose manifest names none, a path of
- * the format for the thumbnail made from it — the first from the picture's own number on that
- * neither an entry of the container nor another picture uses, so it never picks up foreign bytes.
- */
+/** A made thumbnail's path is one no entry or picture uses, so it never picks up foreign bytes. */
 export function withThumbnailPaths(
   pictures: readonly PictureAsRead[],
   entryNames: ReadonlySet<string>,

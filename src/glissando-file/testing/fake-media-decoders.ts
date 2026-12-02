@@ -15,9 +15,7 @@ export interface FakeMediaDecodersOptions {
 /** What a made thumbnail starts with, followed by the picture it was made from. */
 export const MADE_THUMBNAIL_MARKER = "thumbnail made from: ";
 
-/** A hand-written fake: by default a picture "decodes" to its own header size, a song or clip
- * always decodes, a thumbnail is the marker and its picture. Each call is logged, so a test can
- * prove a decoder was never reached. */
+/** Each call is logged, so a test can prove a decoder was never reached. */
 export interface FakeMediaDecoders extends MediaDecoders {
   readonly pictureCalls: readonly Blob[];
   readonly musicCalls: readonly Blob[];

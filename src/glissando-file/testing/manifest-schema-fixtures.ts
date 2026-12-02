@@ -10,12 +10,7 @@ type ManifestDocument = Omit<GlissandoManifest, "slideshow"> & {
   };
 };
 
-/**
- * A manifest at the current format version with every optional key present at a legal value —
- * the first picture carries a thumbnail, a video and its origin by `fileBytes`; the second omits
- * its thumbnail (the reader makes one up, ADR-0038) and carries its origin by `immichAssetId`
- * instead. Shared by `manifest-schema.test.ts` and its siblings.
- */
+/** Every optional key at a legal value; the second picture omits its thumbnail (ADR-0038). */
 export const BASE_MANIFEST: ManifestDocument = {
   format: "glissando",
   formatVersion: GLISSANDO_FORMAT_VERSION,

@@ -37,15 +37,7 @@ export interface ExportOptions {
   makeThumbnail(display: Blob): Promise<Blob>;
 }
 
-/**
- * The slideshow as a .glissando file: `glissando.json` first (it marks the file as one), then
- * its schema, a README and the player page, then each picture in play order with its thumbnail,
- * then the music, then each clip a video slide plays, once. Each picture's stored focus goes into
- * the manifest, so opening the file needs no detection for it (ADR-0053). Each picture declares
- * its display picture's own size, and a thumbnail opening would refuse is made anew from it, so
- * every exported file opens again. The media is read from the store one file at a time; the
- * container is built from their blobs.
- */
+/** `glissando.json` first, focus in the manifest (ADR-0053); every exported file opens again. */
 export async function exportSlideshow(
   slideshow: StoredSlideshow,
   media: ExportMedia,

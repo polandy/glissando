@@ -12,10 +12,7 @@ import { FOCUS_DETECTOR_VERSION } from "../../focus/focus-detector-version";
 import { MemoryLibraryStore } from "../../library/testing/memory-store";
 import { tinyPicture } from "./glissando-fixtures";
 
-/**
- * `T` with every optional field required, so a field added to a stored type fails to compile
- * here until `EVERY_FIELD_SLIDESHOW` sets it — and the round trip then proves the file keeps it.
- */
+/** A new optional stored field fails to compile here until `EVERY_FIELD_SLIDESHOW` sets it. */
 type Complete<T> = { readonly [K in keyof T]-?: Exclude<T[K], undefined> };
 
 const COLOURS = { veil: "#404040", accent: "#C0C0C0" };

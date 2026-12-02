@@ -3,10 +3,7 @@ import { MAX_THUMBNAIL_BYTES } from "./file-limits";
 import { isPictureType } from "./manifest-paths";
 import { readPictureHeader, type PictureSize } from "./picture-header";
 
-/**
- * The display picture's own size, which the manifest declares and opening checks the file
- * against (ADR-0038); a server slideshow's stored size is only Immich's, fitted into the bound.
- */
+/** The display picture's own size; a server slideshow's stored size is only Immich's (ADR-0038). */
 export async function displaySize(display: Blob, pictureId: string): Promise<PictureSize> {
   const header = await readPictureHeader(display);
   if (header === null) {
@@ -15,10 +12,7 @@ export async function displaySize(display: Blob, pictureId: string): Promise<Pic
   return header;
 }
 
-/**
- * Whether a stored thumbnail goes into the file as it is: one opening would refuse, as Immich's
- * own thumbnail at a resolution beyond the format's bound, is made anew from the display picture.
- */
+/** False for a thumbnail opening would refuse (Immich's beyond the bound): made anew instead. */
 export async function isCarriedAsItIs(thumbnail: Blob): Promise<boolean> {
   if (!isPictureType(thumbnail.type) || thumbnail.size > MAX_THUMBNAIL_BYTES) {
     return false;

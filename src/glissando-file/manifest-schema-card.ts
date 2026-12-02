@@ -7,13 +7,7 @@ const CARD_COLOUR_SCHEMA: JsonSchema = {
   anyOf: [{ type: "string", enum: Object.keys(CARD_SWATCHES) }, HEX_COLOUR_SCHEMA],
 };
 
-/**
- * A card's `background` (ADR-0032): either a flat colour, or a picture named by its index among
- * this slideshow's pictures, veiled and tinted. `readCardBackground` reads all five keys
- * regardless of `kind` and only uses the ones `kind` needs, so every key stays allowed here too;
- * `if`/`then` requires the right subset instead of a stricter per-branch `additionalProperties`.
- * `pictureIndex`'s upper bound (under the picture count) is cross-document and stays reader-only.
- */
+/** All five keys allowed, `if`/`then` picks the subset; `pictureIndex`'s bound is reader-only. */
 const CARD_BACKGROUND_SCHEMA: JsonSchema = {
   type: "object",
   properties: {
@@ -39,11 +33,7 @@ const CARD_BACKGROUND_SCHEMA: JsonSchema = {
   ],
 };
 
-/**
- * A title or closing card (version 12+, ADR-0032). `title`/`subtitle` allow the empty string here
- * — `checkCardText`'s grapheme-counted length and whitespace rule for non-empty text is
- * reader-only; see `manifest-schema-reader-only.test.ts`.
- */
+/** Empty `title`/`subtitle` allowed; `checkCardText`'s rules are reader-only (ADR-0032). */
 export const CARD_SCHEMA: JsonSchema = {
   type: "object",
   properties: {

@@ -50,14 +50,7 @@ const MEDIA_SIZE_LIMITS: Readonly<Partial<Record<MediaDescriptor["kind"], number
   music: MAX_MUSIC_BYTES,
 };
 
-/**
- * Checks a file before anything of it is written (ADR-0038): that it is a .glissando file (a ZIP
- * holding `glissando.json`, as packed by the export or any ZIP tool), a version this app reads,
- * every entry name and size within what the format allows, every media file's checksum right and
- * its bytes what its name and the manifest say; a missing thumbnail, or one the manifest names
- * no path for, is made from its picture.
- * Media is read one file at a time.
- */
+/** Checks version, names, sizes, checksums, media one at a time, before any write (ADR-0038). */
 export async function checkGlissandoFile(
   file: Blob,
   options: CheckOptions,

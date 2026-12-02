@@ -9,12 +9,7 @@ import type { MediaDecoders } from "./media-decoders";
 import type { MediaDescriptor } from "./media-descriptors";
 import { readPictureHeader } from "./picture-header";
 
-/**
- * Checks one medium before it is stored (ADR-0038): a picture's size is read from its header and
- * bounded before it is decoded, so one that would take gigabytes to decode is refused unread; a
- * picture, song or clip is then decoded (or, a clip, loaded), not only checksummed. Returns why
- * `path` is damaged, or null when it passed.
- */
+/** Why `path` is damaged, or null; a picture's size is bounded before decoding (ADR-0038). */
 export async function checkMediaFile(
   path: string,
   data: Blob,
