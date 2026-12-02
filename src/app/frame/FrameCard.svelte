@@ -44,7 +44,7 @@
     height: 44px;
     border-radius: var(--gl-radius);
     background: color-mix(in srgb, var(--gl-accent) 16%, var(--gl-surface));
-    color: var(--gl-accent);
+    color: var(--gl-accent-text);
     --gl-icon-size: var(--gl-size-icon);
   }
   .frame-body {

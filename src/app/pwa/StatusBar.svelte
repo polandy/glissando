@@ -133,7 +133,7 @@
     color: var(--gl-ink);
   }
   .btn.small:not(.ghost, .primary) :global(.icon) {
-    color: var(--gl-accent);
+    color: var(--gl-accent-text);
   }
   @container (max-width: 720px) {
     /* The right side keeps room for the touch pad of the hint's small close button (base.css). */

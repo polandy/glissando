@@ -87,7 +87,7 @@
   }
   .mini small {
     font-size: var(--gl-size-caption);
-    color: var(--gl-faint);
+    color: var(--gl-muted);
   }
   .mini.new small {
     color: var(--gl-ink);

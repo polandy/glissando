@@ -94,6 +94,6 @@
   }
   .formats {
     font-size: var(--gl-size-small);
-    color: var(--gl-faint);
+    color: var(--gl-muted);
   }
 </style>

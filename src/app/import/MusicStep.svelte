@@ -251,7 +251,7 @@
     align-items: center;
     gap: 10px;
     margin: 0;
-    color: var(--gl-faint);
+    color: var(--gl-muted);
     font-size: var(--gl-size-small);
   }
   .or::before,

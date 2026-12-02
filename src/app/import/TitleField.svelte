@@ -53,7 +53,7 @@
   input {
     min-height: var(--gl-hit-min);
     padding: 0 12px;
-    border: 1px solid var(--gl-line);
+    border: 1px solid var(--gl-field-line);
     border-radius: var(--gl-radius-tile);
     background: var(--gl-raised);
     color: var(--gl-ink);
@@ -62,7 +62,7 @@
     font-weight: var(--gl-weight-medium);
   }
   input:focus-visible {
-    outline: 2px solid var(--gl-accent);
+    outline: 2px solid var(--gl-focus);
     outline-offset: 0;
     border-color: transparent;
   }

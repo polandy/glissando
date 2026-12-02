@@ -137,7 +137,7 @@
   }
   .stepper button[aria-disabled="true"] {
     background: transparent;
-    color: var(--gl-faint);
+    color: var(--gl-muted);
     box-shadow: none;
     cursor: default;
   }

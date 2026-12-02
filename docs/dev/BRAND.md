@@ -68,11 +68,14 @@ mint, lemon, coral and lilac are status only. Tokens in `src/styles/tokens.css`:
 | `--gl-surface`                  | Bars, cards, panels                   | `#FFFFFF`              | `#1A1723`             |
 | `--gl-raised`                   | Cells inside a surface                | `#FBFAFC`              | `#221E2D`             |
 | `--gl-ink`                      | Text                                  | `#221D33`              | `#EDEAF3`             |
-| `--gl-muted` / `--gl-faint`     | Secondary text / separators           | `#6B6580` / `#9C97AD`  | `#9A94AB` / `#6C6680` |
+| `--gl-muted` / `--gl-faint`     | Secondary text / decoration           | `#6B6580` / `#9C97AD`  | `#9A94AB` / `#6C6680` |
 | `--gl-line`                     | Hairlines, borders                    | `#E5E2EB`              | `#2C2838`             |
 | `--gl-hover`                    | Hover fill, empty meter, pending tile | `#EFEDF3`              | `#26222F`             |
 | `--gl-accent` (`-hover`)        | Primary button                        | `#FF9F7F`              | `#FFB59A`             |
 | `--gl-accent-ink`               | Text on the accent                    | `#2A1A14`              | same                  |
+| `--gl-accent-text`              | Accent-coloured text (links), ≥ 4.5:1 | `#B83F1A`              | `#FFB59A`             |
+| `--gl-focus`                    | Focus ring (the ink), ≥ 3:1           | `--gl-ink`             | `--gl-ink`            |
+| `--gl-field-line`               | Border of a text field, ≥ 3:1         | `#857F98`              | `#7D7890`             |
 | `--gl-scrim` / `--gl-shadow`    | Faint pill fill / card lift           | plum 4 %               | white 3 %             |
 | `--gl-inverse-*`                | A bar flipped against the screen      | ink fill, surface text | same                  |
 | `--gl-backdrop`                 | Behind a dialog or blocking overlay   | 38 %                   | same                  |

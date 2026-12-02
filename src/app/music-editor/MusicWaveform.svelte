@@ -261,7 +261,7 @@
     position: relative;
     height: 16px;
     margin-top: 8px;
-    color: var(--gl-faint);
+    color: var(--gl-muted);
     font-size: var(--gl-size-small);
   }
   .ruler span {

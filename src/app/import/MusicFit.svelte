@@ -181,7 +181,7 @@
     padding: 0;
     border: 0;
     background: transparent;
-    color: var(--gl-accent);
+    color: var(--gl-accent-text);
     font: inherit;
     font-size: var(--gl-size-meta);
     font-weight: var(--gl-weight-semibold);

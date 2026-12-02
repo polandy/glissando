@@ -66,7 +66,7 @@
   }
   .icon {
     --gl-icon-size: var(--gl-size-display);
-    color: var(--gl-faint);
+    color: var(--gl-muted);
     flex: none;
   }
   .drop.compact {

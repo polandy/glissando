@@ -88,7 +88,7 @@
   .unavailable {
     border-style: dashed;
     background: transparent;
-    color: var(--gl-faint);
+    color: var(--gl-muted);
     cursor: default;
   }
   .tile {

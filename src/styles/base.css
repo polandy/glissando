@@ -18,7 +18,7 @@ button {
 }
 
 :focus-visible {
-  outline: 2px solid var(--gl-accent);
+  outline: 2px solid var(--gl-focus);
   outline-offset: 2px;
 }
 

@@ -119,7 +119,7 @@
     font-size: var(--gl-size-meta);
   }
   .line.action {
-    color: var(--gl-accent);
+    color: var(--gl-accent-text);
     font-weight: var(--gl-weight-medium);
   }
   .arrow {
