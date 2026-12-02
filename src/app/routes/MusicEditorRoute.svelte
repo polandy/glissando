@@ -109,7 +109,7 @@
     playlistLoudness.follow(songIds).catch(onError);
   });
 
-  // The pass analyses the selected song first, as its waveform waits for the measurement.
+  // The selected song's audio, freed on change; its pass runs first (the waveform waits for it).
   $effect(() => {
     const songId = song?.id;
     if (songId === undefined) return;

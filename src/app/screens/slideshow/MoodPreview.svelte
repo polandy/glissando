@@ -17,7 +17,7 @@
   import type { MoodPreviewPorts } from "./mood-preview-ports";
   import MoodPreviewPlayer from "./MoodPreviewPlayer.svelte";
 
-  /** Live Mood preview (MOOD.md); a new `moodBeats` remounts the player. */
+  /** Live Mood preview (MOOD.md); new `moodBeats` remounts the player; `onLoaded` gets loudness. */
   let {
     ports,
     mood,

@@ -80,7 +80,7 @@
     video.currentTime = ms / MS_PER_SECOND;
   }
 
-  // Peek moves only the shown frame; settling back or a keyboard edit clamps to the excerpt.
+  // Peek moves only the shown frame; the player's place is kept, clamped; null resumes there.
   $effect(() => {
     const peek = peekMs;
     const low = startMs;

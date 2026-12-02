@@ -159,7 +159,7 @@
   }
 
   function openOnDoubleClick(pictureId: string): void {
-    // A double tap on touch is two taps (select, deselect); with several selected it has no use.
+    // A touch double tap is two taps (select, deselect), so it opens nothing; nor with several.
     if (mousePointer && !selection.several) {
       onOpen(pictureId);
     }

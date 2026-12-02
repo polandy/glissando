@@ -25,7 +25,7 @@
   } from "./server-playing";
   import type { SlideshowHome } from "./slideshow-storage";
 
-  /** A picture Immich lost restarts the player without it (ADR-0018, ADR-0027). */
+  /** Player over its slideshow; a picture Immich lost restarts it without (ADR-0018, 0027). */
   let {
     store,
     stored,

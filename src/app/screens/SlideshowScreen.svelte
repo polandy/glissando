@@ -88,7 +88,7 @@
   const selection = $derived(withoutRemoved(storedSelection, order));
   const showBar = $derived(selection.ids.size > 0 || selection.several);
 
-  /** Removing every picture is refused with a toast; else ids leave the selection at once. */
+  /** Refuses removing every picture (toast); else ids leave the selection before the prop does. */
   function removeGroup(pictureIds: readonly string[]): void {
     onRemoveGroup(pictureIds);
     if (pictureIds.length < order.length) {
@@ -273,7 +273,7 @@
     gap: 24px;
     align-items: start;
   }
-  /* Below a desktop the info panel stacks under the play preview. */
+  /* Below a desktop the info panel stacks under the preview; PicturesColumn unwraps to order it. */
   @container (max-width: 1024px) {
     .detail {
       grid-template-columns: 1fr;

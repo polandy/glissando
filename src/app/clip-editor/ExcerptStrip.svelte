@@ -11,7 +11,7 @@
     type Handle,
   } from "./clip-excerpt";
 
-  /** Clip strip with two excerpt handles; drags report drafts, release the final. */
+  /** Handles: arrows, Shift 1 s, Home/End; a drag gives drafts, then final, naming the handle. */
   let {
     sourceMs,
     excerpt,

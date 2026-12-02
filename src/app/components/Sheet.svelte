@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount, type Snippet } from "svelte";
 
-  /** Dialog on desktop, bottom sheet on a phone; Esc calls `onCancel`, else `onClose`. */
+  /** Dialog or bottom sheet; `side`/`corner` dock it; Esc calls `onCancel`, else `onClose`. */
   let {
     labelId,
     width = "regular",

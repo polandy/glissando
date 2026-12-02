@@ -38,7 +38,7 @@
   // Fixed for the sheet's lifetime; a test passes its own fake ports once, at mount.
   const player = new PreviewPlayer();
   let firstCardEffect = true;
-  // Plain bookkeeping, not $state: writing it in the effect that reads it must not retrigger it.
+  // Plain, not $state: the effect writes it (no retrigger); only the initial value matters.
   // svelte-ignore state_referenced_locally
   let lastEntranceReplayToken = entranceReplayToken;
 
