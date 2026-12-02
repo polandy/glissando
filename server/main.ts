@@ -50,7 +50,7 @@ function start(): void {
     openStreams: new Set(),
     isHealthy,
   };
-  const dependencies = { repeatEvery, logError };
+  const dependencies = { repeatEvery, logError, log };
   const server = createServer(
     (request, response) => void serve(handlers, dependencies, request, response),
   );

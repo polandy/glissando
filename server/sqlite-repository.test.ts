@@ -34,8 +34,7 @@ describe("openSqliteRepository", () => {
 
   it("stamps the schema version, also on a database its tables were created in before", () => {
     const database = new DatabaseSync(IN_MEMORY);
-    openSqliteRepository(database, ignoreLog);
-    database.exec("PRAGMA user_version = 0");
+    database.exec(readFileSync(new URL("./testing/sqlite-version-1.sql", import.meta.url), "utf8"));
     openSqliteRepository(database, ignoreLog);
     expect(database.prepare("PRAGMA user_version").get()).toEqual({
       user_version: SQLITE_SCHEMA_VERSION,
@@ -146,6 +145,17 @@ describe("the SQLite schema chain", () => {
       { id: "show-v1", revision: 3 },
     ]);
     expect(repository.findMusic("music-v1")?.contentType).toBe("audio/mp4");
+  });
+
+  it("adds an empty owner column to the stored items in version 2", () => {
+    const database = versionOneDatabase();
+    migrateSqliteSchema(database);
+
+    for (const table of ["slideshows", "music", "share_links"]) {
+      const columns = database.prepare(`PRAGMA table_info(${table})`).all();
+      expect(columns).toContainEqual(expect.objectContaining({ name: "owner", notnull: 0 }));
+    }
+    expect(database.prepare("SELECT owner FROM slideshows").get()).toEqual({ owner: null });
   });
 
   it("runs only the steps after the database's version and stamps each", () => {

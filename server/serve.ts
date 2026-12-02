@@ -17,17 +17,22 @@ export interface Handlers {
 }
 
 const HEALTH_PATH = "/healthz";
+/** The user a forward-auth proxy such as Authelia names; the server trusts the proxy (ADR-0063). */
+const PROXY_USER_HEADER = "remote-user";
+const SAFE_METHODS: ReadonlySet<string> = new Set(["GET", "HEAD", "OPTIONS"]);
 
 export interface ServeDependencies {
   readonly repeatEvery: Repeat;
   /** Where a failed request is reported, one line per call. */
   readonly logError: (line: string) => void;
+  /** Where a write by a signed-in user is noted, one line per call. */
+  readonly log: (line: string) => void;
 }
 
 /** Every failure is logged and ends the connection; a rejection would stop the process. */
 export async function serve(
   handlers: Handlers,
-  { repeatEvery, logError }: ServeDependencies,
+  { repeatEvery, logError, log }: ServeDependencies,
   request: IncomingMessage,
   response: ServerResponse,
 ): Promise<void> {
@@ -41,6 +46,10 @@ export async function serve(
     return;
   }
   const headers = singleValued(request.headers);
+  const user = headers[PROXY_USER_HEADER];
+  if (user !== undefined && !SAFE_METHODS.has(method)) {
+    log(`${method} ${redactTvSecrets(redactShareTokens(path))} by ${JSON.stringify(user)}`);
+  }
   let answer: TvAnswer;
   let closeAfter = false;
   let destroyAfter = false;

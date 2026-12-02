@@ -32,6 +32,18 @@ container itself has no sign-in. Before you make it reachable, put it behind one
 Serve it over **HTTPS** through your reverse proxy, like your other services. The container speaks
 plain HTTP on port 8080 and leaves TLS to the proxy; installing Glissando as an app needs HTTPS.
 
+### One household, one trust space
+
+The Glissando server knows no users. Trust sits with your reverse proxy: **everyone who gets past
+the sign-in sees and edits every slideshow, music file and share link** on the server, and can
+delete them. There are no accounts, roles or per-person libraries, and none is planned; run one
+Glissando per household or group that trusts each other.
+
+Share links and TV codes live in URLs, so they appear in your proxy's access logs. Keep those
+logs as private as the library. If your proxy sends a `Remote-User` header (Authelia does), the
+server notes the name in its log on every write (`POST /api/library/slideshows by "alice"`), so you
+can tell who changed what. Nothing else uses it.
+
 ## 1. Create an Immich API key
 
 In Immich, open **Account Settings → API Keys → New API Key**, name it "Glissando" and give it

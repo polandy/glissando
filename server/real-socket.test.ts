@@ -37,6 +37,7 @@ async function listen(handlers: Partial<Handlers>) {
       logged.push(line);
       loggedFirst.resolve(undefined);
     },
+    log: () => {},
   };
   const server = createServer((req, res) => void serve(all, dependencies, req, res));
   running = server;
