@@ -1,0 +1,1541 @@
+[
+  {
+    "type": "dependency",
+    "from": "src/export-player/main.ts",
+    "to": "src/ui-kit/fullscreen.ts",
+    "unresolvedTo": "../ui-kit/fullscreen",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "export-player-not-into-ui"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/export-player/page-player-events.ts",
+    "to": "src/ui-kit/controls-visibility.ts",
+    "unresolvedTo": "../ui-kit/controls-visibility",
+    "dependencyTypes": ["local", "type-only", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "export-player-not-into-ui"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/export-player/page-player.ts",
+    "to": "src/ui-kit/caption-inset.ts",
+    "unresolvedTo": "../ui-kit/caption-inset",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "export-player-not-into-ui"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/export-player/page-player.ts",
+    "to": "src/ui-kit/controls-visibility.ts",
+    "unresolvedTo": "../ui-kit/controls-visibility",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "export-player-not-into-ui"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/export-player/page-player.ts",
+    "to": "src/ui-kit/fullscreen.ts",
+    "unresolvedTo": "../ui-kit/fullscreen",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "export-player-not-into-ui"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/export-player/page-player.ts",
+    "to": "src/ui-kit/reduced-motion.ts",
+    "unresolvedTo": "../ui-kit/reduced-motion",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "export-player-not-into-ui"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/export-player/page-player.ts",
+    "to": "src/ui-kit/scheduler.ts",
+    "unresolvedTo": "../ui-kit/scheduler",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "export-player-not-into-ui"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/export-player/page-view.ts",
+    "to": "src/ui-kit/icons.ts",
+    "unresolvedTo": "../ui-kit/icons",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "export-player-not-into-ui"
+    }
+  },
+  {
+    "type": "cycle",
+    "from": "server/focus-routes.ts",
+    "to": "server/library-handler.ts",
+    "unresolvedTo": "./library-handler",
+    "dependencyTypes": ["local", "type-only", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "server/library-handler.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "server/focus-routes.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "server/library-handler.ts",
+    "to": "server/music-routes.ts",
+    "unresolvedTo": "./music-routes",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "server/music-routes.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "server/library-handler.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "server/library-handler.ts",
+    "to": "server/share-routes.ts",
+    "unresolvedTo": "./share-routes",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "server/share-routes.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "server/library-handler.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "server/library-handler.ts",
+    "to": "server/slideshow-routes.ts",
+    "unresolvedTo": "./slideshow-routes",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "server/slideshow-routes.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "server/library-handler.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "server/slideshow-routes.ts",
+    "to": "server/share-routes.ts",
+    "unresolvedTo": "./share-routes",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "server/share-routes.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "server/library-handler.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "server/slideshow-routes.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "server/tv/tv-hub.ts",
+    "to": "server/tv/tv-session.ts",
+    "unresolvedTo": "./tv-session",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "server/tv/tv-session.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "server/tv/tv-hub.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/app/i18n/catalogue-de-add.ts",
+    "to": "src/app/i18n/messages.ts",
+    "unresolvedTo": "./messages.ts",
+    "dependencyTypes": ["local", "type-only", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/app/i18n/messages.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/app/i18n/catalogue-de.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/app/i18n/catalogue-de-add.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/app/i18n/catalogue-de-cards.ts",
+    "to": "src/app/i18n/messages.ts",
+    "unresolvedTo": "./messages.ts",
+    "dependencyTypes": ["local", "type-only", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/app/i18n/messages.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/app/i18n/catalogue-de.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/app/i18n/catalogue-de-cards.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/app/i18n/catalogue-de-chapters.ts",
+    "to": "src/app/i18n/messages.ts",
+    "unresolvedTo": "./messages.ts",
+    "dependencyTypes": ["local", "type-only", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/app/i18n/messages.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/app/i18n/catalogue-de.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/app/i18n/catalogue-de-chapters.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/app/i18n/catalogue-de-clip.ts",
+    "to": "src/app/i18n/messages.ts",
+    "unresolvedTo": "./messages.ts",
+    "dependencyTypes": ["local", "type-only", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/app/i18n/messages.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/app/i18n/catalogue-de.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/app/i18n/catalogue-de-clip.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/app/i18n/catalogue-de-culling.ts",
+    "to": "src/app/i18n/messages.ts",
+    "unresolvedTo": "./messages.ts",
+    "dependencyTypes": ["local", "type-only", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/app/i18n/messages.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/app/i18n/catalogue-de.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/app/i18n/catalogue-de-culling.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/app/i18n/catalogue-de-editor.ts",
+    "to": "src/app/i18n/messages.ts",
+    "unresolvedTo": "./messages.ts",
+    "dependencyTypes": ["local", "type-only", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/app/i18n/messages.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/app/i18n/catalogue-de.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/app/i18n/catalogue-de-editor.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/app/i18n/catalogue-de-file-page.ts",
+    "to": "src/app/i18n/messages.ts",
+    "unresolvedTo": "./messages.ts",
+    "dependencyTypes": ["local", "type-only", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/app/i18n/messages.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/app/i18n/catalogue-de.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/app/i18n/catalogue-de-file-page.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/app/i18n/catalogue-de-frame.ts",
+    "to": "src/app/i18n/messages.ts",
+    "unresolvedTo": "./messages.ts",
+    "dependencyTypes": ["local", "type-only", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/app/i18n/messages.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/app/i18n/catalogue-de.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/app/i18n/catalogue-de-frame.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/app/i18n/catalogue-de-html.ts",
+    "to": "src/app/i18n/messages.ts",
+    "unresolvedTo": "./messages.ts",
+    "dependencyTypes": ["local", "type-only", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/app/i18n/messages.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/app/i18n/catalogue-de.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/app/i18n/catalogue-de-html.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/app/i18n/catalogue-de-immich.ts",
+    "to": "src/app/i18n/messages.ts",
+    "unresolvedTo": "./messages.ts",
+    "dependencyTypes": ["local", "type-only", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/app/i18n/messages.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/app/i18n/catalogue-de.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/app/i18n/catalogue-de-immich.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/app/i18n/catalogue-de-look.ts",
+    "to": "src/app/i18n/messages.ts",
+    "unresolvedTo": "./messages.ts",
+    "dependencyTypes": ["local", "type-only", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/app/i18n/messages.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/app/i18n/catalogue-de.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/app/i18n/catalogue-de-look.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/app/i18n/catalogue-de-mood.ts",
+    "to": "src/app/i18n/messages.ts",
+    "unresolvedTo": "./messages.ts",
+    "dependencyTypes": ["local", "type-only", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/app/i18n/messages.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/app/i18n/catalogue-de.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/app/i18n/catalogue-de-mood.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/app/i18n/catalogue-de-music.ts",
+    "to": "src/app/i18n/messages.ts",
+    "unresolvedTo": "./messages.ts",
+    "dependencyTypes": ["local", "type-only", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/app/i18n/messages.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/app/i18n/catalogue-de.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/app/i18n/catalogue-de-music.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/app/i18n/catalogue-de-playlist.ts",
+    "to": "src/app/i18n/messages.ts",
+    "unresolvedTo": "./messages.ts",
+    "dependencyTypes": ["local", "type-only", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/app/i18n/messages.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/app/i18n/catalogue-de.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/app/i18n/catalogue-de-playlist.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/app/i18n/catalogue-de-portrait.ts",
+    "to": "src/app/i18n/messages.ts",
+    "unresolvedTo": "./messages.ts",
+    "dependencyTypes": ["local", "type-only", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/app/i18n/messages.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/app/i18n/catalogue-de.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/app/i18n/catalogue-de-portrait.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/app/i18n/catalogue-de-remote-page.ts",
+    "to": "src/app/i18n/messages.ts",
+    "unresolvedTo": "./messages.ts",
+    "dependencyTypes": ["local", "type-only", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/app/i18n/messages.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/app/i18n/catalogue-de.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/app/i18n/catalogue-de-remote-page.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/app/i18n/catalogue-de-sample-music-credit.ts",
+    "to": "src/app/i18n/messages.ts",
+    "unresolvedTo": "./messages.ts",
+    "dependencyTypes": ["local", "type-only", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/app/i18n/messages.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/app/i18n/catalogue-de.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/app/i18n/catalogue-de-sample-music-credit.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/app/i18n/catalogue-de-sample-music-picker.ts",
+    "to": "src/app/i18n/messages.ts",
+    "unresolvedTo": "./messages.ts",
+    "dependencyTypes": ["local", "type-only", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/app/i18n/messages.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/app/i18n/catalogue-de.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/app/i18n/catalogue-de-sample-music-picker.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/app/i18n/catalogue-de-selection.ts",
+    "to": "src/app/i18n/messages.ts",
+    "unresolvedTo": "./messages.ts",
+    "dependencyTypes": ["local", "type-only", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/app/i18n/messages.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/app/i18n/catalogue-de.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/app/i18n/catalogue-de-selection.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/app/i18n/catalogue-de-server.ts",
+    "to": "src/app/i18n/messages.ts",
+    "unresolvedTo": "./messages.ts",
+    "dependencyTypes": ["local", "type-only", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/app/i18n/messages.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/app/i18n/catalogue-de.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/app/i18n/catalogue-de-server.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/app/i18n/catalogue-de-share-page.ts",
+    "to": "src/app/i18n/messages.ts",
+    "unresolvedTo": "./messages.ts",
+    "dependencyTypes": ["local", "type-only", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/app/i18n/messages.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/app/i18n/catalogue-de.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/app/i18n/catalogue-de-share-page.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/app/i18n/catalogue-de-share.ts",
+    "to": "src/app/i18n/messages.ts",
+    "unresolvedTo": "./messages.ts",
+    "dependencyTypes": ["local", "type-only", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/app/i18n/messages.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/app/i18n/catalogue-de.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/app/i18n/catalogue-de-share.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/app/i18n/catalogue-de-timing.ts",
+    "to": "src/app/i18n/messages.ts",
+    "unresolvedTo": "./messages.ts",
+    "dependencyTypes": ["local", "type-only", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/app/i18n/messages.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/app/i18n/catalogue-de.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/app/i18n/catalogue-de-timing.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/app/i18n/catalogue-de-transitions.ts",
+    "to": "src/app/i18n/messages.ts",
+    "unresolvedTo": "./messages.ts",
+    "dependencyTypes": ["local", "type-only", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/app/i18n/messages.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/app/i18n/catalogue-de.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/app/i18n/catalogue-de-transitions.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/app/i18n/catalogue-de-tv-page.ts",
+    "to": "src/app/i18n/messages.ts",
+    "unresolvedTo": "./messages.ts",
+    "dependencyTypes": ["local", "type-only", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/app/i18n/messages.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/app/i18n/catalogue-de.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/app/i18n/catalogue-de-tv-page.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/app/i18n/catalogue-de-tv-sheet.ts",
+    "to": "src/app/i18n/messages.ts",
+    "unresolvedTo": "./messages.ts",
+    "dependencyTypes": ["local", "type-only", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/app/i18n/messages.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/app/i18n/catalogue-de.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/app/i18n/catalogue-de-tv-sheet.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/app/i18n/catalogue-de-video.ts",
+    "to": "src/app/i18n/messages.ts",
+    "unresolvedTo": "./messages.ts",
+    "dependencyTypes": ["local", "type-only", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/app/i18n/messages.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/app/i18n/catalogue-de.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/app/i18n/catalogue-de-video.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/app/i18n/catalogue-de-view.ts",
+    "to": "src/app/i18n/messages.ts",
+    "unresolvedTo": "./messages.ts",
+    "dependencyTypes": ["local", "type-only", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/app/i18n/messages.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/app/i18n/catalogue-de.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/app/i18n/catalogue-de-view.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/app/i18n/catalogue-de.ts",
+    "to": "src/app/i18n/messages.ts",
+    "unresolvedTo": "./messages.ts",
+    "dependencyTypes": ["local", "type-only", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/app/i18n/messages.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/app/i18n/catalogue-de.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/app/import/import-session.ts",
+    "to": "src/app/import/picked-song-intake.ts",
+    "unresolvedTo": "./picked-song-intake",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/app/import/picked-song-intake.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/app/import/song-row-host.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/app/import/import-session.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/app/import/import-session.ts",
+    "to": "src/app/import/sample-track-intake.ts",
+    "unresolvedTo": "./sample-track-intake",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/app/import/sample-track-intake.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/app/import/import-session.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/app/import/import-session.ts",
+    "to": "src/app/import/song-row-host.ts",
+    "unresolvedTo": "./song-row-host",
+    "dependencyTypes": ["local", "type-only", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/app/import/song-row-host.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/app/import/import-session.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/app/import/sample-track-intake.ts",
+    "to": "src/app/import/song-row-host.ts",
+    "unresolvedTo": "./song-row-host",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/app/import/song-row-host.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/app/import/import-session.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/app/import/sample-track-intake.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/compose/energy/cut-at-lifts.ts",
+    "to": "src/compose/energy/slide-spans.ts",
+    "unresolvedTo": "./slide-spans",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/compose/energy/slide-spans.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/compose/inserted-time.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/compose/opening-lead.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/compose/slide-units.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/compose/slide-durations-ms.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/compose/energy/cut-at-lifts.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/compose/energy/cut-at-lifts.ts",
+    "to": "src/compose/inserted-time.ts",
+    "unresolvedTo": "../inserted-time",
+    "dependencyTypes": ["local", "type-only", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/compose/inserted-time.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/compose/opening-lead.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/compose/slide-units.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/compose/slide-durations-ms.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/compose/energy/cut-at-lifts.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/compose/energy/pace-by-energy.ts",
+    "to": "src/compose/energy/slide-spans.ts",
+    "unresolvedTo": "./slide-spans",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/compose/energy/slide-spans.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/compose/inserted-time.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/compose/opening-lead.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/compose/slide-units.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/compose/slide-durations-ms.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/compose/energy/pace-by-energy.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/compose/energy/pace-by-energy.ts",
+    "to": "src/compose/inserted-time.ts",
+    "unresolvedTo": "../inserted-time",
+    "dependencyTypes": ["local", "type-only", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/compose/inserted-time.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/compose/opening-lead.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/compose/slide-units.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/compose/slide-durations-ms.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/compose/energy/pace-by-energy.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/compose/inserted-time.ts",
+    "to": "src/compose/opening-lead.ts",
+    "unresolvedTo": "./opening-lead",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/compose/opening-lead.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/compose/slide-units.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/compose/slide-durations-ms.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/compose/inserted-time.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/compose/inserted-time.ts",
+    "to": "src/compose/slide-units.ts",
+    "unresolvedTo": "./slide-units",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/compose/slide-units.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/compose/slide-durations-ms.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/compose/inserted-time.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/compose/slide-durations-ms.ts",
+    "to": "src/compose/snap-to-beats.ts",
+    "unresolvedTo": "./snap-to-beats",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/compose/snap-to-beats.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/compose/inserted-time.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/compose/opening-lead.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/compose/slide-units.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/compose/slide-durations-ms.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/compose/slide-units.ts",
+    "to": "src/compose/slide-durations-ms.ts",
+    "unresolvedTo": "./slide-durations-ms",
+    "dependencyTypes": ["local", "type-only", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/compose/slide-durations-ms.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/compose/energy/cut-at-lifts.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/compose/inserted-time.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/compose/slide-units.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/export-player/page-player-events.ts",
+    "to": "src/export-player/page-player.ts",
+    "unresolvedTo": "./page-player",
+    "dependencyTypes": ["local", "type-only", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/export-player/page-player.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/export-player/page-player-events.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/glissando-file/slideshow-fields-media.ts",
+    "to": "src/glissando-file/slideshow-fields.ts",
+    "unresolvedTo": "./slideshow-fields",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/glissando-file/slideshow-fields.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/glissando-file/slideshow-fields-media.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/import/picture-import-outcome.ts",
+    "to": "src/import/picture-import-types.ts",
+    "unresolvedTo": "./picture-import-types",
+    "dependencyTypes": ["local", "type-only", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/import/picture-import-types.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/import/picture-import-outcome.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/library/own-music.ts",
+    "to": "src/library/stored-slideshow.ts",
+    "unresolvedTo": "./stored-slideshow",
+    "dependencyTypes": ["local", "type-only", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/library/stored-slideshow.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/library/own-music.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/library/own-timing.ts",
+    "to": "src/library/stored-slideshow.ts",
+    "unresolvedTo": "./stored-slideshow",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/library/stored-slideshow.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/library/own-timing.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/library/testing/editing-contract.ts",
+    "to": "src/library/testing/library-store-contract.ts",
+    "unresolvedTo": "./library-store-contract",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/library/testing/library-store-contract.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/library/testing/editing-contract.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/library/testing/imports-in-progress-contract.ts",
+    "to": "src/library/testing/library-store-contract.ts",
+    "unresolvedTo": "./library-store-contract",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/library/testing/library-store-contract.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/library/testing/imports-in-progress-contract.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/library/testing/library-store-contract.ts",
+    "to": "src/library/testing/music-beats-contract.ts",
+    "unresolvedTo": "./music-beats-contract",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/library/testing/music-beats-contract.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/library/testing/library-store-contract.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/library/testing/library-store-contract.ts",
+    "to": "src/library/testing/music-loudness-contract.ts",
+    "unresolvedTo": "./music-loudness-contract",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/library/testing/music-loudness-contract.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/library/testing/library-store-contract.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/library/testing/library-store-contract.ts",
+    "to": "src/library/testing/picture-focus-contract.ts",
+    "unresolvedTo": "./picture-focus-contract",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/library/testing/picture-focus-contract.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/library/testing/library-store-contract.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/library/testing/library-store-contract.ts",
+    "to": "src/library/testing/videos-contract.ts",
+    "unresolvedTo": "./videos-contract",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/library/testing/videos-contract.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/library/testing/library-store-contract.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/player/looks/grade-colour.ts",
+    "to": "src/player/looks/look-grades.ts",
+    "unresolvedTo": "./look-grades",
+    "dependencyTypes": ["local", "import"],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/player/looks/look-grades.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/player/looks/grade-colour.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      }
+    ]
+  }
+]

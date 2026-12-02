@@ -51,6 +51,7 @@ here; this file is the full text.
 - **"Next free" ids race** (ADR numbers, e2e case ids): pick against live state — `git fetch`,
   open PRs, sibling worktrees — and re-check after merging `main` in. `scripts/e2e-ids.sh` (in
   the verify target) fails when two e2e cases share an id or a doc cites an id no case carries.
+- `scripts/module-boundaries.sh` (in the verify target) fails on a module-boundary violation or import cycle not in the baseline; see ADR-0062.
 - **One open feature PR per session.** Release PRs and other sessions' PRs don't count; avoid
   touching their files where possible.
 - **One task per session, under ~150k context**; review/merge/clean-up run in a fresh session.

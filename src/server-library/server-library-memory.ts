@@ -1,4 +1,5 @@
-import type { KeyValueStorage } from "../app/storage/storage-port";
+/** The slice of Web Storage the memory needs; the app's `KeyValueStorage` satisfies it. */
+type MemoryStorage = Pick<Storage, "getItem" | "setItem">;
 
 /** The store a slideshow lives in (`docs/dev/SERVER_LIBRARY.md`). */
 export type SlideshowHome = "device" | "server";
@@ -60,7 +61,7 @@ function parseRemembered(text: string | null): Remembered {
 }
 
 export function createStorageServerLibraryMemory(
-  storage: KeyValueStorage,
+  storage: MemoryStorage,
   log: (error: unknown) => void,
 ): ServerLibraryMemory {
   const read = (): Remembered => {
