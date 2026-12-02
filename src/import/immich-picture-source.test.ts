@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  ImmichDownloadTooLargeError,
   ImmichRequestFailedError,
   ImmichUnavailableError,
   type ImmichFace,
@@ -118,6 +119,29 @@ describe("immichPictureSource", () => {
       "faces asset-1",
     ]);
     expect(client.signals).toEqual([cancel.signal, cancel.signal]);
+  });
+
+  it("asks Immich for a video with the device's limit and refuses one announced over it", async () => {
+    const asked: number[] = [];
+    const client = {
+      video: (_id: string, maxBytes: number) => {
+        asked.push(maxBytes);
+        return Promise.reject(
+          new ImmichDownloadTooLargeError("GET /video", maxBytes + 1, maxBytes),
+        );
+      },
+    };
+    const clip: ImmichPhoto = { ...PHOTO, fileName: "clip.mp4", video: { durationMs: 1000 } };
+    const source = immichPictureSource(clip, {
+      client: new FakeImmichClient(),
+      videos: { client, openClip: () => Promise.resolve(null), maxBytes: 7 },
+      decode,
+      reportUnavailable: () => undefined,
+      log: () => undefined,
+    });
+
+    await expect(source.read()).rejects.toMatchObject({ reason: "videoTooLarge" });
+    expect(asked).toEqual([7]);
   });
 
   it("decodes the original, aimed at the largest face", async () => {

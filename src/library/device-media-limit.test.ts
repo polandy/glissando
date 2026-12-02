@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   deviceMediaLimitBytes,
   MIN_DEVICE_MEDIA_LIMIT_BYTES,
+  navigatorDeviceMemory,
   UNKNOWN_MEMORY_LIMIT_BYTES,
 } from "./device-media-limit";
 import { MAX_VIDEO_BYTES } from "./own-video";
@@ -26,5 +27,12 @@ describe("deviceMediaLimitBytes", () => {
 
   it.each([undefined, 0, -1, Number.NaN])("falls back to a safe default for %s", (deviceMemory) => {
     expect(deviceMediaLimitBytes(deviceMemory)).toBe(UNKNOWN_MEMORY_LIMIT_BYTES);
+  });
+});
+
+describe("navigatorDeviceMemory", () => {
+  it("reads the navigator's memory where it has one and is undefined where it has none", () => {
+    expect(navigatorDeviceMemory({ deviceMemory: 4 })).toBe(4);
+    expect(navigatorDeviceMemory({})).toBeUndefined();
   });
 });

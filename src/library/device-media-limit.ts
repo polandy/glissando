@@ -20,3 +20,12 @@ export function deviceMediaLimitBytes(gib: number | undefined): number {
   const limit = Math.floor(gib * GiB * MEMORY_SHARE);
   return Math.min(MAX_VIDEO_BYTES, Math.max(MIN_DEVICE_MEDIA_LIMIT_BYTES, limit));
 }
+
+/** `deviceMemory` is missing from the DOM typings: Chromium only. */
+interface MemoryNavigator {
+  readonly deviceMemory?: number;
+}
+
+export function navigatorDeviceMemory(navigator: object): number | undefined {
+  return (navigator as MemoryNavigator).deviceMemory;
+}

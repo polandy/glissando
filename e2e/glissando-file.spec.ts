@@ -128,6 +128,37 @@ test("E2E-143 a file an older version wrote, with a clip slide, opens and keeps 
   await expect(page.getByRole("button", { name: /^Bild 2, aufgenommen am / })).toBeVisible();
 });
 
+const LIMIT_MIB = 64;
+const BYTES_PER_MIB = 1024 * 1024;
+
+test("E2E-159 a file with a clip over the device's memory limit is refused and stores nothing", async ({
+  page,
+}) => {
+  // A device with 0.5 GiB of memory takes 64 MiB per medium.
+  await page.addInitScript(() =>
+    Object.defineProperty(window.navigator, "deviceMemory", { value: 0.5 }),
+  );
+  await openApp(page);
+  await createSlideshow(page, ["2025-07-12"], 2);
+  await backToLibrary(page);
+  const clip = { name: "clip.mp4", mimeType: "video/mp4", buffer: new Uint8Array(16) };
+  const heavy = await olderFileWithClip(
+    clip,
+    1000,
+    "Schwer.glissando",
+    (LIMIT_MIB + 1) * BYTES_PER_MIB,
+  );
+
+  await chooseFiles(page, page.getByRole("button", { name: "Datei öffnen" }), [heavy]);
+
+  const notice = page.getByRole("alert");
+  await expect(notice).toContainText("„Schwer.glissando“ ist zu groß für dieses Gerät.");
+  await expect(notice).toContainText(
+    "Datei mit 68 MB, aber dieses Gerät nimmt pro Bild, Song oder Video höchstens 67 MB auf",
+  );
+  await expect(page.getByRole("button", { name: new RegExp(TITLE) })).toHaveCount(1);
+});
+
 test("E2E-024 a .glissando file double-clicked on the desktop opens in the installed app", async ({
   page,
 }) => {
