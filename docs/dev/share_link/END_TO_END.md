@@ -18,6 +18,6 @@
 - E2E-089 opens the info panel's Share button on a server slideshow, opens each chooser row's
   own sheet and returns with Back, then saves the Glissando file and closes, with the focus back
   on the Share button.
-- E2E-159 shares a server slideshow for 7 days from the share sheet's "Link works" choice, opens
+- E2E-160 shares a server slideshow for 7 days from the share sheet's "Link works" choice, opens
   the link in a second page (`start`), moves the fake share clock on by seven days and sees the
   `expired` card ("This link has expired") on reload, with no Play button.

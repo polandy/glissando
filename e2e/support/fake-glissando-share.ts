@@ -49,7 +49,6 @@ export function answerShare(
   return route.fulfill({ status: HTTP_NOT_FOUND, json: { error: "notFound", detail: path } });
 }
 
-
 /** The public share API: the document and the pictures; no songs, as no case shares a slideshow with music. */
 export function answerShareApi(route: Route, server: FakeGlissandoServer, photo: () => Uint8Array) {
   const path = new URL(route.request().url()).pathname;

@@ -69,7 +69,7 @@ test("E2E-043 a server slideshow shared from its info panel plays from its link 
   await expect(recipient.locator("html")).toHaveAttribute("data-state", "gone");
 });
 
-test("E2E-159 a link made with an end date plays until then, and the recipient sees the expired card after it", async ({
+test("E2E-160 a link made with an end date plays until then, and the recipient sees the expired card after it", async ({
   page,
 }) => {
   let jpeg: Uint8Array | null = null;
