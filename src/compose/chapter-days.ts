@@ -15,7 +15,10 @@ function utcDayIndex(capturedAt: string): number {
 
 /** The show's earliest calendar day, by capture date — not by play order (ADR for ownOrder). */
 function earliestDayIndex(pictures: readonly StoredPicture[]): number {
-  return Math.min(...pictures.map((picture) => utcDayIndex(picture.capturedAt)));
+  return pictures.reduce(
+    (earliest, picture) => Math.min(earliest, utcDayIndex(picture.capturedAt)),
+    Infinity,
+  );
 }
 
 export interface DayNumberedPicture {

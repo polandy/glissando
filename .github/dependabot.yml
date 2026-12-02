@@ -4,6 +4,8 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: build
     groups:
@@ -19,6 +21,8 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: build
     groups:
@@ -28,8 +32,13 @@ updates:
     directory: /deploy
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: build
+    groups:
+      docker:
+        patterns: ["*"]
     ignore:
       # A new major is bumped by hand (docs/dev/development.md).
       - dependency-name: "node"

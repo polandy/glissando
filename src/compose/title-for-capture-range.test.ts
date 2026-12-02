@@ -30,6 +30,18 @@ describe("titleForCaptureRange", () => {
     );
   });
 
+  it("throws on an unparsable date instead of formatting an invalid range", () => {
+    expect(() => titleForCaptureRange(["2025-07-01T00:00:00Z", "nonsense"], "en")).toThrow(
+      RangeError,
+    );
+  });
+
+  it("handles a list too long for argument spreading", () => {
+    const many = Array.from({ length: 200_000 }, () => "2025-07-01T00:00:00Z");
+
+    expect(titleForCaptureRange(many, "en")).toBe("July 2025");
+  });
+
   it("throws on an empty list", () => {
     expect(() => titleForCaptureRange([], "en")).toThrow(RangeError);
   });

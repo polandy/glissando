@@ -10,6 +10,18 @@ beforeAll(async () => {
 });
 
 describe("parseOnnx", () => {
+  it("rejects a field whose length runs past the end of the data", () => {
+    const truncated = new Uint8Array([0x0a, 0x05, 1, 2]);
+
+    expect(() => parseOnnx(truncated)).toThrow("ends inside a field");
+  });
+
+  it("rejects a fixed-size field cut short", () => {
+    const truncated = new Uint8Array([0x0d, 1, 2]);
+
+    expect(() => parseOnnx(truncated)).toThrow("ends inside a field");
+  });
+
   it("names the network's input and output", () => {
     expect([graph.inputName, graph.outputName]).toEqual(["images", "output"]);
   });

@@ -5,8 +5,11 @@ export function titleForCaptureRange(capturedAt: readonly string[], locale: stri
   }
 
   const timestamps = capturedAt.map((value) => Date.parse(value));
-  const earliest = new Date(Math.min(...timestamps));
-  const latest = new Date(Math.max(...timestamps));
+  if (timestamps.some(Number.isNaN)) {
+    throw new RangeError("capturedAt: expected valid dates, got an unparsable one");
+  }
+  const earliest = new Date(timestamps.reduce((a, b) => Math.min(a, b)));
+  const latest = new Date(timestamps.reduce((a, b) => Math.max(a, b)));
 
   return new Intl.DateTimeFormat(locale, {
     month: "long",

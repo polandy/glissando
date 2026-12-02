@@ -21,8 +21,10 @@ Dependabot opens weekly update PRs for npm, GitHub Actions and the base images i
 Node bumps stay inside it, and a new Node major is bumped by hand: `engines.node`, `.node-version`
 and both `node` stages of the Dockerfile together (`build/node-version.test.ts` checks them).
 The `security-scan` workflow
-runs weekly (and on demand): `npm audit` and a Trivy filesystem scan. Both only report in the job
-log; neither gates a PR.
+runs weekly (and on demand): `npm audit` and a Trivy filesystem scan. `npm audit` fails the run on a
+moderate or worse finding (the accepted low one stays below the bar), Trivy on a high or critical
+one. The scan is scheduled, so it gates no PR. Dependabot groups every ecosystem and waits seven
+days after a release before proposing it.
 
 ## Build the server image
 

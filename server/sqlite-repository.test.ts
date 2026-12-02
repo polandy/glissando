@@ -21,6 +21,21 @@ describeLibraryRepositoryContract("SQLite", () =>
 );
 
 describe("openSqliteRepository", () => {
+  it("rethrows the original error and logs it when the rollback itself fails", () => {
+    const database = new DatabaseSync(IN_MEMORY);
+    const logged: string[] = [];
+    const repository = openSqliteRepository(database, (line) => logged.push(line));
+    const failure = new Error("work failed");
+
+    expect(() =>
+      repository.inTransaction(() => {
+        database.exec("COMMIT");
+        throw failure;
+      }),
+    ).toThrow(failure);
+    expect(logged).toEqual([expect.stringContaining("rollback failed")]);
+  });
+
   it("creates its tables once, so a database opened again keeps what it had", () => {
     const database = new DatabaseSync(IN_MEMORY);
     openSqliteRepository(database, ignoreLog).insertMusic({
