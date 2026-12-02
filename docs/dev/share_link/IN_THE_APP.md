@@ -8,7 +8,9 @@
   Share button. The sheets are `ShareSheet` (link), `VideoExportSheet`, `HtmlExportSheet` and
   `GlissandoFileSheet`. Group "Watch by link · stays up to date" holds the link row and is absent
   without a server library; group "Save a copy · as it is now" holds Video, Web page and
-  Glissando file.
+  Glissando file. The Video row carries the Apple note ("won't play on iPhone, iPad or Apple TV
+  from this browser") under its text whenever the browser has no AAC encoder (Opus sound,
+  ADR-0015); the chooser asks the browser when it opens, so the row says it before the sheet does.
 - **Link row** (`ShareOption.svelte` in the chooser):
   - Server slideshow, not shared: link icon, "Share link", "Anyone with the link can watch",
     chevron.

@@ -25,6 +25,7 @@
     link,
     exportState,
     onServer,
+    videoNoApple,
     onChooseLink,
     onChooseVideo,
     onChooseWebPage,
@@ -36,6 +37,8 @@
     exportState: ExportMenuState;
     /** The slideshow lives on the server: its file is pictures pulled from Immich. */
     onServer: boolean;
+    /** The video made here would have no sound on Apple devices (Opus instead of AAC). */
+    videoNoApple: boolean;
     onChooseLink: () => void;
     onChooseVideo: () => void;
     onChooseWebPage: () => void;
@@ -103,6 +106,7 @@
       icon="film"
       title={t("share.videoTitle")}
       text={t("share.videoText")}
+      note={videoNoApple ? t("videoExport.appleNote") : undefined}
       onChoose={onChooseVideo}
     />
     <ShareOption

@@ -7,9 +7,7 @@ import { HtmlExportSession } from "../../../html-export/html-export-session";
 import { ShareLinkSession } from "../../../share-link/share-link-session";
 import { FakeShareLinkApi } from "../../../share-link/testing/fake-share-link-api";
 import { mountWithTranslator } from "../../../testing/mount-with-translator";
-import type { ExportPreview } from "../../../video-export/slideshow-video-export";
-import { FakeExportPorts } from "../../../video-export/testing/fake-export-ports";
-import { VideoExportSession } from "../../../video-export/video-export-session";
+import { fakeVideoExportSession } from "../../../video-export/testing/fake-video-export-session";
 import { details } from "../../slideshow-screen-harness";
 import type { SlideshowStorage } from "../../view-models";
 import ShareFlowHost from "./testing/ShareFlowHost.svelte";
@@ -35,6 +33,7 @@ async function mountShare({
   storage = SERVER as SlideshowStorage | null,
   shared = null as ShareLink | null,
   exportState = { kind: "idle", sizeBytes: THIRTY_MB } as ExportState,
+  audioCodec = "aac" as "aac" | "opus" | null,
 } = {}) {
   const api = new FakeShareLinkApi("show", shared);
   const session = new ShareLinkSession("show", {
@@ -61,13 +60,7 @@ async function mountShare({
       return Promise.resolve("saved" as const);
     },
     onOpened: () => (calls.opened += 1),
-    newVideoExport: () =>
-      new VideoExportSession<ExportPreview>(
-        { title: "Sommer am See", durationMs: 10_000, withMusic: true, withAudio: true },
-        new FakeExportPorts() as unknown as ConstructorParameters<
-          typeof VideoExportSession<ExportPreview>
-        >[1],
-      ),
+    newVideoExport: () => fakeVideoExportSession(audioCodec),
     newHtmlExport: () =>
       new HtmlExportSession(
         {
@@ -126,6 +119,33 @@ describe("The Share chooser", () => {
       "Eine .glissando-Datei, Bilder aus Immich heruntergeladen",
     );
     expect(calls.opened).toBe(1);
+  });
+
+  it("warns on the Video row when the sound would be Opus", async () => {
+    const { option } = await mountShare({ audioCodec: "opus" });
+    await tick();
+    await new Promise<void>((resolve) => setTimeout(resolve));
+    flushSync();
+
+    expect(option("Video").textContent).toContain("iPhone, iPad oder Apple TV");
+  });
+
+  it("has no warning on the Video row when the sound is AAC", async () => {
+    const { option } = await mountShare({ audioCodec: "aac" });
+    await tick();
+    await new Promise<void>((resolve) => setTimeout(resolve));
+    flushSync();
+
+    expect(option("Video").textContent).not.toContain("Apple TV");
+  });
+
+  it("has no warning on the Video row for a slideshow without sound", async () => {
+    const { option } = await mountShare({ audioCodec: null });
+    await tick();
+    await new Promise<void>((resolve) => setTimeout(resolve));
+    flushSync();
+
+    expect(option("Video").textContent).not.toContain("Apple TV");
   });
 
   it("shows a shared link without its scheme and the On pill", async () => {

@@ -44,6 +44,7 @@
   let step = $state<Step>("chooser");
   let videoExport = $state.raw<VideoExportSession<ExportPreview> | null>(null);
   let htmlExport = $state.raw<HtmlExportSession | null>(null);
+  let videoNoApple = $state(false);
   // svelte-ignore state_referenced_locally
   let linkView = $state.raw<ShareLinkState | null>(linkSession?.state ?? null);
 
@@ -63,14 +64,27 @@
 
   onMount(() => {
     onOpened();
-    if (linkSession === null) return;
+    // A throwaway session asks which sound codec the video would get; the note is advisory, so a failed probe shows none.
+    const probe = newVideoExport();
+    const stopProbe = probe.subscribe((next) => {
+      videoNoApple = next.kind === "choose" && next.audioCodec === "opus";
+    });
+    void probe.open();
+    const stopAll = () => {
+      stopProbe();
+      probe.close();
+    };
+    if (linkSession === null) return stopAll;
     const unsubscribe = linkSession.subscribe((next) => {
       linkView = next;
       // The link sheet closing on its own, Back or a turned-off link, lands on the chooser.
       if (step === "link" && next.sheet === "closed") step = "chooser";
     });
     void linkSession.load();
-    return unsubscribe;
+    return () => {
+      unsubscribe();
+      stopAll();
+    };
   });
 
   function backToChooser(): void {
@@ -101,6 +115,7 @@
     {link}
     {exportState}
     onServer={storage?.kind === "server"}
+    {videoNoApple}
     onChooseLink={chooseLink}
     onChooseVideo={chooseVideo}
     onChooseWebPage={chooseWebPage}
