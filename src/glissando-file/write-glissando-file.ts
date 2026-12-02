@@ -39,12 +39,7 @@ export interface WriteOptions {
   readonly onStep?: (step: OpenStep) => void;
 }
 
-/**
- * Stores a checked file as a new slideshow with fresh ids; it never replaces one. All or
- * nothing: every media id is claimed before its media is written and the record is saved last,
- * so a cancel or a failure (e.g. `QuotaExceededError`) releases the claim and deletes what was
- * written (see docs/dev/library/ABANDONED_IMPORTS.md).
- */
+/** Never replaces; claims first, saves the record last, so a cancel or failure cleans up. */
 export async function writeGlissandoFile(
   contents: CheckedGlissandoFile,
   ports: WritePorts,
@@ -65,8 +60,7 @@ export async function writeGlissandoFile(
   const files = count * 2 + songCount + clipFiles.length;
   let written = 0;
 
-  // One id per picture and song, and one per distinct clip file, generated up front in the file's
-  // order so `slideshowFromManifest` can map everything in one pass once the media is written.
+  // Generated up front in file order, so `slideshowFromManifest` maps everything in one pass.
   const pictureIds = slideshow.pictures.map(() => ports.newId());
   const songIds = slideshow.songs.map(() => ports.newId());
   const clipIds = new Map(clipFiles.map((clip) => [clip.file, ports.newId()]));

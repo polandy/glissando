@@ -3,10 +3,7 @@ import { checkGlissandoFile } from "./check-glissando-file";
 import { fakeMediaDecoders } from "./testing/fake-media-decoders";
 import { exportedFile, exportedVideoFile } from "./testing/glissando-fixtures";
 
-/**
- * The decoders see each medium as the type its manifest names, the type the medium is stored and
- * played with: a media element in WebKit plays a blob by its type.
- */
+/** A media element in WebKit plays a blob by its type, so decoders see the manifest's type. */
 describe("checkGlissandoFile media types", () => {
   it("hands each clip to the decoder as a blob of the type its manifest names", async () => {
     const mediaDecoders = fakeMediaDecoders();

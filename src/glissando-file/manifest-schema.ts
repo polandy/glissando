@@ -62,11 +62,7 @@ const READER_ONLY_RULES = [
   "a focus box has a width and height above 0 and lies within the picture",
 ];
 
-/**
- * JSON Schema (draft-07) of `glissando.json` at the current format version (ADR-0038), built
- * from the constants the reader checks against and kept in sync by `manifest-schema.test.ts`;
- * `manifest-schema-reader-only.test.ts` covers `READER_ONLY_RULES`.
- */
+/** Draft-07, built from the reader's constants and kept in sync by `manifest-schema.test.ts`. */
 export const MANIFEST_SCHEMA: JsonSchema = {
   $schema: "http://json-schema.org/draft-07/schema#",
   title: "Glissando manifest",

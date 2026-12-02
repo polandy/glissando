@@ -11,11 +11,7 @@ import {
   METHOD_STORED,
 } from "./zip-records";
 
-/**
- * Reads a ZIP as any tool may have packed it (ADR-0038): entries stored or deflated, in any
- * order. No ZIP64. Nothing of an entry is read until `readEntry` asks for it, and every entry is
- * checked against its declared size and checksum as it is read.
- */
+/** Stored or deflated, any order, no ZIP64; size and checksum checked as each entry is read. */
 
 const MAX_COMMENT_BYTES = 0xffff;
 
@@ -41,10 +37,7 @@ export async function startsLikeZip(file: Blob): Promise<boolean> {
   return header.byteLength === LOCAL_HEADER_BYTES && header.getUint32(0, true) === LOCAL_SIGNATURE;
 }
 
-/**
- * The container's entries from its central directory, each checked against its local header;
- * null for a directory this reader cannot trust: cut short, inconsistent or with a name twice.
- */
+/** Null for a directory this reader cannot trust: cut short, inconsistent or with a name twice. */
 export async function readZipDirectory(file: Blob): Promise<ZipEntry[] | null> {
   const end = await findEndRecord(file);
   if (end === null) {
@@ -87,10 +80,7 @@ export interface ReadEntryOptions {
   readonly checkedBefore?: boolean;
 }
 
-/**
- * An entry's unpacked bytes, checked against its declared size and checksum. A stored entry
- * stays a slice of the file; a deflated one is unpacked, at most to its declared size.
- */
+/** A stored entry stays a slice; a deflated one unpacks at most to its declared size. */
 export async function readEntry(
   file: Blob,
   entry: ZipEntry,

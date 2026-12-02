@@ -45,10 +45,7 @@ export function originalIds(copy: StoredSlideshow, original: StoredSlideshow): M
   return ids;
 }
 
-/**
- * `copy` with its new ids swapped for the original's and the fields a copy must change (id,
- * title, creation time) taken from `original`, so it equals `original` when nothing was lost.
- */
+/** New ids swapped back, identity from `original`: equal to it when nothing was lost. */
 export function asOriginal(copy: StoredSlideshow, original: StoredSlideshow): unknown {
   const ids = originalIds(copy, original);
   const swapped = JSON.parse(JSON.stringify(copy), (_key, value: unknown) =>

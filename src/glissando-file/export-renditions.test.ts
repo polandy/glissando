@@ -9,11 +9,7 @@ import type { GlissandoManifest } from "./glissando-manifest";
 import { fakeMediaDecoders } from "./testing/fake-media-decoders";
 import { EXPORT_OPTIONS, entryTexts, tinyPicture } from "./testing/glissando-fixtures";
 
-/**
- * A server slideshow's picture as `link-immich-photos.ts` stores it: its size is Immich's (here
- * the placeholder for one Immich has not read), not its display picture's; its thumbnail is
- * whatever Immich serves.
- */
+/** Its size is Immich's placeholder, not the display picture's; its thumbnail is Immich's own. */
 const SERVER_SLIDESHOW: StoredSlideshow = {
   id: "server-show",
   title: "Immich am Server",

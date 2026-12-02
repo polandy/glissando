@@ -10,11 +10,7 @@ import {
   METHOD_STORED,
 } from "./zip-records";
 
-/**
- * Writes a ZIP container whose entries are stored, never compressed, the way Glissando exports
- * (see ADR-0004); `./zip-reader.ts` reads it and what other tools pack. No ZIP64, so the
- * container stays under 4 GiB and 65,535 entries.
- */
+/** Entries stored, never compressed (ADR-0004); no ZIP64, so under 4 GiB and 65,535 entries. */
 
 /** Sizes and offsets at or above this need ZIP64, which this container does not write. */
 export const MAX_32_BIT = 0xffffffff;

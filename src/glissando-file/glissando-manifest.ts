@@ -31,18 +31,8 @@ export {
   type PictureTypes,
 } from "./manifest-paths";
 
-/**
- * `glissando.json`, the first entry of a .glissando file: the format's id and version and the
- * slideshow as stored, with media named by their path in the container instead of a device id.
- */
-
 export const GLISSANDO_FORMAT_ID = "glissando";
-/**
- * What each version added: the `*_FROM_VERSION` constants below and
- * `docs/dev/library/GLISSANDO_FILE.md`.
- *
- * Every version is read; `manifest-migrations.ts` reshapes an older slideshow (ADR-0054).
- */
+/** Every version is read; `manifest-migrations.ts` reshapes an older slideshow (ADR-0054). */
 export const GLISSANDO_FORMAT_VERSION = 23;
 export const OLDEST_READABLE_FORMAT_VERSION = 1;
 /** The first version that carries a picture's chosen motion. */
@@ -177,10 +167,7 @@ export type ManifestReading =
   | { readonly kind: "newer" }
   | { readonly kind: "damaged"; readonly reason: string };
 
-/**
- * The manifest of `slideshow`; `pictureTypes` holds each picture's types, in play order, `focus`
- * the stored focus of those pictures that have one, by picture id.
- */
+/** `pictureTypes` holds each picture's types in play order; `focus` is keyed by picture id. */
 export function manifestFor(
   slideshow: StoredSlideshow,
   pictureTypes: readonly PictureTypes[],
@@ -271,10 +258,7 @@ type OwnMusicFields = Pick<
   "trim" | "fadeInMs" | "fadeOutMs" | "pictureChanges" | "volumeDb" | "sampleTrack"
 >;
 
-/**
- * The music's own excerpt, fades, picture changes, volume and sample-track id, those it has;
- * shared by both directions of the file.
- */
+/** Shared by both directions of the file. */
 export function ownMusicFields(music: OwnMusicFields): OwnMusicFields {
   return {
     ...(music.trim === undefined ? {} : { trim: music.trim }),

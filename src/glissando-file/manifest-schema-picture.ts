@@ -56,10 +56,7 @@ const PLACE_SCHEMA: JsonSchema = {
 
 const FRACTION_SCHEMA: JsonSchema = { type: "number", minimum: 0, maximum: 1 };
 
-/**
- * A subject's box; a size above 0 and `x + width <= 1`, `y + height <= 1` stay reader-only, see
- * `manifest-schema-reader-only.test.ts`.
- */
+/** A size above 0 and staying inside the picture stay reader-only. */
 const FOCUS_BOX_SCHEMA: JsonSchema = {
   type: "object",
   properties: {

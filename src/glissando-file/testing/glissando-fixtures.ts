@@ -15,11 +15,7 @@ export const EXPORT_OPTIONS = {
   makeThumbnail: async (): Promise<Blob> => tinyPicture("made thumbnail", 16, 12),
 };
 
-/**
- * Two pictures in an own order, the first with a caption, its chosen duration and transition and a
- * file size of origin, the second with its chosen motion, an Immich asset id of origin, an
- * alternating default transition, and music, as stored on the exporting device.
- */
+/** Two pictures in an own order: caption, duration, transition, motion, origin and music. */
 export const EXPORTED_SLIDESHOW: StoredSlideshow = {
   id: "source-show",
   title: "Herbst in Wien",
@@ -70,10 +66,7 @@ const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 /** A PNG signature plus its IHDR chunk: the only part `readPictureHeader` reads. */
 export const PICTURE_HEADER_BYTES = 24;
 
-/**
- * A minimal PNG whose header declares `width`×`height`, with `marker` appended after the header
- * so a byte-level corruption test (`withBytesReplaced`) can target it without touching the header.
- */
+/** `marker` follows the header, so a corruption test can target it without touching the header. */
 export function tinyPicture(marker: string, width = 40, height = 30): Blob {
   const bytes = new Uint8Array(PICTURE_HEADER_BYTES);
   bytes.set(PNG_SIGNATURE, 0);

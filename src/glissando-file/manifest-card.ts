@@ -18,12 +18,7 @@ import type {
 import type { CardEntrance, CardPosition, CardStyle } from "../player/slideshow";
 import { DocumentFormatError, readObject } from "./document-values";
 
-/**
- * A title or closing card in a document (.glissando manifest, server slideshow): the same fields
- * as `StoredCard`, but its background picture named by its position among the document's
- * pictures (`pictureIndex`), since neither document gives a picture a stable id of its own
- * (ADR-0032).
- */
+/** Its picture is named by `pictureIndex`: no document gives a picture a stable id (ADR-0032). */
 
 /** The first .glissando and server-document version that carries `openingCard`/`closingCard`. */
 export const TITLE_CARDS_FROM_VERSION = 12;

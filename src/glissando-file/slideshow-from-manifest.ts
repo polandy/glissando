@@ -4,26 +4,17 @@ import { cardFromManifest } from "./manifest-card";
 import { addedChaptersFromManifest, chapterEditsFromManifest } from "./manifest-chapters";
 import { storedVideo } from "./manifest-video";
 
-/**
- * The ids the mapped slideshow's pictures, songs and clips get: one array entry per picture and
- * per song, in the manifest's play order, and the stored id each clip's container path gets.
- */
+/** One entry per picture and song in play order; clips keyed by container path. */
 export interface ManifestMediaIds {
   readonly pictureIds: readonly string[];
   readonly songIds: readonly string[];
   readonly clipIds: ReadonlyMap<string, string>;
 }
 
-/** `slideshow` mapped to a `StoredSlideshow`, apart from its identity (`id`, `title`, `createdAt`),
- * which differ between a file written to the library (fresh ids, a de-duplicated title) and a
- * file played from `index.html` (the entry paths themselves as ids, the manifest's own title). */
+/** Identity differs between a library write (fresh ids) and `index.html` (entry paths as ids). */
 export type MappedSlideshow = Omit<StoredSlideshow, "id" | "title" | "createdAt">;
 
-/**
- * Maps a manifest's `slideshow` to the device-shaped record `StoredSlideshow` holds, given the
- * ids its pictures, songs and clips get. Used both when a `.glissando` file is stored in the
- * library (`writeGlissandoFile`) and when `index.html` plays it straight from the unpacked folder.
- */
+/** Shared by `writeGlissandoFile` and `index.html` playing straight from the unpacked folder. */
 export function slideshowFromManifest(
   slideshow: ManifestSlideshow,
   ids: ManifestMediaIds,

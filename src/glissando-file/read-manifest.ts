@@ -28,10 +28,7 @@ import {
   readPictureFields,
 } from "./slideshow-fields-media";
 
-/**
- * Untrusted manifest text: foreign, from a newer version, damaged or a valid manifest. A picture
- * naming no thumbnail gets a path none of `entryNames`, the container's entries, holds.
- */
+/** Untrusted text; a picture naming no thumbnail gets a path none of `entryNames` holds. */
 export function readManifest(
   text: string,
   entryNames: ReadonlySet<string> = new Set(),
@@ -105,10 +102,7 @@ function readValidManifest(input: JsonObject, entryNames: ReadonlySet<string>): 
   };
 }
 
-/**
- * Refuses two pictures at the same file path, or at the same thumbnail path, in the container,
- * naming the second and its path: each would otherwise stand in for the other's bytes.
- */
+/** Each repeated path would otherwise stand in for the other's bytes. */
 function refuseRepeatedPicturePaths(pictures: readonly ManifestPicture[], path: string): void {
   const mediaAt = { file: "picture", thumbnail: "thumbnail" } as const;
   for (const key of ["file", "thumbnail"] as const) {

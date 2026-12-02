@@ -6,11 +6,7 @@ import {
   type JsonSchema,
 } from "./manifest-schema-values";
 
-/**
- * A picture's `video` (ADR-0034): the clip's path and type, its whole length (`sourceMs`) and the
- * excerpt played (`startMs`..`endMs`). The excerpt's bounds depend on both siblings
- * (`checkVideoExcerpt`) and stay reader-only; see `manifest-schema-reader-only.test.ts`.
- */
+/** The excerpt's bounds depend on both siblings (`checkVideoExcerpt`) and stay reader-only. */
 export const VIDEO_SCHEMA: JsonSchema = {
   type: "object",
   properties: {

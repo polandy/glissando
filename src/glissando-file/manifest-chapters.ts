@@ -2,12 +2,7 @@ import { checkChapterText, InvalidChapterError } from "../library/stored-chapter
 import type { AddedChapter, ChapterEdit } from "../library/stored-slideshow";
 import { DocumentFormatError, readObject } from "./document-values";
 
-/**
- * A chapter edit or an added chapter in a document (.glissando manifest, share answer): the same
- * fields as `ChapterEdit`/`AddedChapter`, but the picture they anchor to named by its position
- * among the document's pictures (`pictureIndex`/`beforePictureIndex`), since neither document
- * gives a picture a stable id of its own (ADR-0032).
- */
+/** Anchors by picture index: no document gives a picture a stable id (ADR-0032). */
 
 export interface ManifestChapterEdit {
   readonly pictureIndex: number;

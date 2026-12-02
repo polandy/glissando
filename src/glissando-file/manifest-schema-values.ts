@@ -1,10 +1,6 @@
 import { CLIP_MEDIA_TYPE, ISO_8601_DATE_TIME, SONG_MEDIA_TYPE } from "./document-values";
 
-/**
- * A small, typed subset of JSON Schema draft-07: just the keywords the manifest schema
- * (`manifest-schema.ts` and its siblings) needs. Building blocks shared by more than one of those
- * modules live here, so a bound or pattern is never written out twice.
- */
+/** Shared building blocks, so a bound or pattern is never written out twice. */
 export interface JsonSchema {
   readonly $schema?: string;
   readonly title?: string;
@@ -34,10 +30,7 @@ export type JsonSchemaType =
 /** `readText`: a string that is not empty once trimmed. */
 export const NON_EMPTY_STRING_SCHEMA: JsonSchema = { type: "string", pattern: "\\S" };
 
-/**
- * `readDateTime`'s shape; it also calls `Date.parse` on the value, which a pattern cannot (stays
- * reader-only).
- */
+/** `readDateTime` also calls `Date.parse`, which a pattern cannot (stays reader-only). */
 export const DATE_TIME_SCHEMA: JsonSchema = { type: "string", pattern: ISO_8601_DATE_TIME.source };
 
 /** `readSongMediaType`'s shape. */
@@ -65,10 +58,7 @@ export const POSITIVE_SAFE_INTEGER_SCHEMA: JsonSchema = {
 /** Words split by single spaces, as `normalizeCaption` leaves whitespace. */
 const SINGLE_SPACED_WORDS = "\\S+( \\S+)*";
 
-/**
- * `isCaption`'s whitespace rule; its 80-grapheme limit counts user-perceived characters, which a
- * pattern cannot, and stays reader-only.
- */
+/** The 80-grapheme limit counts user-perceived characters, which a pattern cannot (reader-only). */
 export const CAPTION_SCHEMA: JsonSchema = {
   type: "string",
   pattern: `^${SINGLE_SPACED_WORDS}$`,

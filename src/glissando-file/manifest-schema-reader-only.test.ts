@@ -2,10 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readManifest } from "./read-manifest";
 import { BASE_MANIFEST, validateManifestSchema, withAt } from "./testing/manifest-schema-fixtures";
 
-/**
- * Rules JSON Schema cannot express, named in `MANIFEST_SCHEMA`'s `description` and proved here:
- * each case is a manifest the schema accepts but `readManifest` still refuses.
- */
+/** Each case is a manifest the schema accepts but `readManifest` still refuses. */
 describe("reader-only rules: accepted by the schema, refused by the reader", () => {
   it.each([
     [

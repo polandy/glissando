@@ -1,7 +1,4 @@
-/**
- * A picture's pixel size read from its header, without decoding it (ADR-0038): bounding a
- * picture before it is decoded keeps a hostile file from spending gigabytes to decode one.
- */
+/** Bounding a picture before decoding keeps a hostile file from spending gigabytes (ADR-0038). */
 
 export interface PictureSize {
   readonly width: number;

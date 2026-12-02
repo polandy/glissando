@@ -40,11 +40,7 @@ import { readManifestCard, TITLE_CARDS_FROM_VERSION } from "./manifest-card";
 import { readOwnMusic } from "./slideshow-fields-media";
 import { DocumentFormatError, readDateTime, readText, type JsonObject } from "./document-values";
 
-/**
- * The field checks every document holding a slideshow shares — the .glissando manifest and the
- * server slideshow (`docs/dev/SERVER_LIBRARY.md`). Each document adds the keys that name its
- * media; `version` is the manifest format version whose fields are read.
- */
+/** Shared by the manifest and the server slideshow; `version` is the manifest's format version. */
 
 /** A slideshow's own settings, without its pictures and its playlist. */
 export type SlideshowFields = Omit<ManifestSlideshow, "pictures" | "songs">;
