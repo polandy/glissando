@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { nearestPlace, parsePlaceList, PLACE_LOOKUP_MAX_KM } from "./nearest-place";
 
-// A small, hand-written stand-in for the bundled GeoNames TSV (name\tlatitude\tlongitude).
-// Each place below exists to prove exactly one behaviour; see the test that names it.
+// A hand-written stand-in for the GeoNames TSV; each place proves one behaviour.
 const LISBON = "Lisbon\t38.717\t-9.133";
 const SINTRA = "Sintra\t38.800\t-9.378";
 const FARO = "Faro\t37.017\t-7.935";
@@ -10,11 +9,9 @@ const FARO = "Faro\t37.017\t-7.935";
 const DATELINE_PLACE = "Dateline Place\t10.000\t179.950";
 // Sits close to the north pole; proves latitude cells beyond the pole don't crash the lookup.
 const POLE_PLACE = "Pole Place\t89.900\t10.000";
-// Sits just across a round-number latitude-cell boundary from its test query; proves the
-// neighbour-cell search, not just a same-cell lookup.
+// Just across a latitude-cell boundary from its query: proves the neighbour-cell search.
 const GRID_BOUNDARY_TOWN = "Grid Boundary Town\t40.001\t2.001";
-// Isolated from every other fixture place; proves the PLACE_LOOKUP_MAX_KM boundary exactly,
-// with no other place close enough to interfere.
+// Alone, so it proves the PLACE_LOOKUP_MAX_KM boundary with nothing else near.
 const BOUNDARY_TOWN = "Boundary Town\t0.000\t50.000";
 
 // Proves the longitude span of the cell search widens with latitude.
@@ -87,9 +84,7 @@ describe("nearestPlace", () => {
 
   it("picks the actually-nearer of two close places, proven by distance, not just any match", () => {
     const index = fixtureIndex();
-    // Roughly between Lisbon and Sintra, nudged slightly toward Sintra: independently measured
-    // (haversine, not the module under test) at ~12.48 km from Lisbon and ~10.68 km from
-    // Sintra — Sintra is nearer, and Faro (~226 km away) is nowhere close.
+    // Haversine-measured ~12.48 km from Lisbon, ~10.68 km from Sintra; Faro ~226 km off.
     const query = { latitude: 38.76170862967957, longitude: -9.26497125628306 };
 
     const result = nearestPlace(index, query.latitude, query.longitude);
@@ -106,8 +101,7 @@ describe("nearestPlace", () => {
 
   it("finds a place just inside PLACE_LOOKUP_MAX_KM", () => {
     const index = fixtureIndex();
-    // 0.4487614813534465° due north of Boundary Town (0, 50) is 49.9 km away by the great-circle
-    // arc along a meridian, independently of this module.
+    // 0.4487614813534465° due north of (0, 50) is 49.9 km along the meridian.
     const justInsideKm = 49.9;
     expect(justInsideKm).toBeLessThan(PLACE_LOOKUP_MAX_KM);
 
@@ -118,8 +112,7 @@ describe("nearestPlace", () => {
 
   it("returns null for a point just outside PLACE_LOOKUP_MAX_KM from the same place", () => {
     const index = fixtureIndex();
-    // 0.450560124565284° due north of Boundary Town (0, 50) is 50.1 km away by the same
-    // meridian-arc measurement — just across the boundary the previous test lands just inside.
+    // 0.450560124565284° due north of (0, 50) is 50.1 km, just past the boundary.
     const justOutsideKm = 50.1;
     expect(justOutsideKm).toBeGreaterThan(PLACE_LOOKUP_MAX_KM);
 
@@ -130,8 +123,7 @@ describe("nearestPlace", () => {
 
   it("finds a place in a neighbouring grid cell, not just the query's own cell", () => {
     const index = fixtureIndex();
-    // Grid Boundary Town is at latitude 40.001 (cell 40); this query sits at latitude 39.999
-    // (cell 39) — a different cell, ~0.22 km away. A same-cell-only lookup would miss it.
+    // Latitude 39.999 is cell 39, the place 40.001 is cell 40, ~0.22 km away.
     const result = nearestPlace(index, 39.999, 2.001);
 
     expect(result?.name).toBe("Grid Boundary Town");
@@ -139,9 +131,7 @@ describe("nearestPlace", () => {
 
   it("finds a place across the antimeridian, proving longitude-cell wraparound", () => {
     const index = fixtureIndex();
-    // Dateline Place sits at longitude 179.950; this query sits at -179.950, ~10.95 km away
-    // the short way across the antimeridian. Without wraparound the cell indices would differ
-    // by hundreds, and the place would be missed.
+    // ~10.95 km across the antimeridian; without wraparound the cells differ by hundreds.
     const result = nearestPlace(index, 10.0, -179.95);
 
     expect(result?.name).toBe("Dateline Place");
@@ -157,8 +147,7 @@ describe("nearestPlace", () => {
 
   it("finds a place near the pole without crashing or misbehaving", () => {
     const index = fixtureIndex();
-    // Pole Place sits at latitude 89.900; this query sits at 89.999, whose neighbour search
-    // reaches for a cell beyond latitude 90 that simply does not exist in the index.
+    // The neighbour search at 89.999 reaches a cell beyond latitude 90 that does not exist.
     const result = nearestPlace(index, 89.999, 10.05);
 
     expect(result?.name).toBe("Pole Place");

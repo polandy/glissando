@@ -2,10 +2,7 @@ import { isObject, readObject } from "../glissando-file/document-values";
 import { readPlaybackState, type Command } from "../tv-remote/tv-protocol";
 import type { CommandFailure, RemoteStreamEvent } from "./remote-model";
 
-/**
- * The remote page's edge to the server (docs/dev/tv_remote/HTTP_API.md): the remote stream
- * behind an `EventSource` port, and the command POSTs.
- */
+/** The remote stream behind an `EventSource` port, plus the command POSTs (HTTP_API.md). */
 
 /** `EventSource.CONNECTING` and `.CLOSED`, which the page's tests have no global for. */
 export const EVENT_SOURCE_CONNECTING = 0;

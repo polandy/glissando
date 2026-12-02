@@ -3,10 +3,7 @@ import type { MusicBeats } from "./music-beats";
 const NONE_KEYS: ReadonlySet<string> = new Set(["kind"]);
 const BEATS_KEYS: ReadonlySet<string> = new Set(["kind", "beatsMs", "beatsPerMinute"]);
 
-/**
- * The boundary check of a `MusicBeats` read from JSON (ADR-0021): the server and the client both
- * read it from storage they do not fully trust, so both go through this one check.
- */
+/** Undefined when invalid; server and client both read it from storage they don't fully trust. */
 export function parseMusicBeats(value: unknown): MusicBeats | undefined {
   if (typeof value !== "object" || value === null) {
     return undefined;

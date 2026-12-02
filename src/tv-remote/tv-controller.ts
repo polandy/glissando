@@ -1,10 +1,7 @@
 import type { Scheduler } from "../ui-kit/scheduler";
 import type { Command, PlaybackState } from "./tv-protocol";
 
-/**
- * Applies the remote's commands to the TV's player and reports its playback
- * (docs/dev/tv_remote/TV_PAGE.md, Commands and Reports). No DOM: the player is a port.
- */
+/** Applies the remote's commands to the player, reports playback; no DOM, the player is a port. */
 
 /** Less than this far into a picture, `previous` goes to the picture before. */
 const PREVIOUS_RESTARTS_WITHIN_SECONDS = 2;

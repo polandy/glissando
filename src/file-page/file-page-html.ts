@@ -23,12 +23,7 @@ export interface FilePageBundle extends PlayerBundle {
   readonly languages: FilePageLanguages;
 }
 
-/**
- * `index.html` inside a `.glissando` file (ADR-0038): a player for the unpacked folder around
- * it, with only the slideshow's title and the fonts its cards use baked in — the slideshow
- * itself comes from `glissando.json`, so an edited folder plays as edited. Throws on a script
- * that cannot be inlined unchanged (`assertInlineableScript`).
- */
+/** Only title and card fonts baked in, the show from `glissando.json`; throws on a bad script. */
 export function filePageHtml(bundle: FilePageBundle, slideshow: StoredSlideshow): string {
   const shownCards = [slideshow.openingCard, slideshow.closingCard].filter(isShown);
   const cardFonts = cardFontFaceRules(cardFontFilesOf(shownCards), bundle.cardFontDataUrls);

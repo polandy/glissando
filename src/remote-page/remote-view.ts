@@ -20,10 +20,7 @@ export interface RemoteView {
   render(screen: RemoteScreen): void;
 }
 
-/**
- * The remote's page (docs/dev/tv_remote/REMOTE_PAGE.md and its mockup), built once and
- * updated from each `RemoteScreen`. A slider the finger holds keeps its value until released.
- */
+/** Built once, updated per `RemoteScreen`; a held slider keeps its value until released. */
 export function createRemoteView(
   document: Document,
   words: RemotePageWords,

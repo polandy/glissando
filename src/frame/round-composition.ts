@@ -15,11 +15,7 @@ export interface RoundPicture {
 /** A picture Immich has no size for yet; the framing then swings around the middle. */
 const UNKNOWN_SIZE = { width: 1, height: 1 };
 
-/**
- * Composes one round's finite `Slideshow` (`docs/dev/app/FRAME.md`, ADR-0030): the automatic Ken
- * Burns and transitions a normal slideshow gets, `intervalMs` per picture, no music, no caption
- * baked into the slide (the frame draws the place and date as its own overlay).
- */
+/** Automatic Ken Burns and transitions, `intervalMs` each, no music, no caption (ADR-0030). */
 export function composeRound(
   title: string,
   pictureIds: readonly string[],

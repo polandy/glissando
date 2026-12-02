@@ -1,7 +1,4 @@
-/**
- * Generated music with known beat times, synthesised sample by sample: no recording is ever
- * used. Noise comes from a seeded generator, so a track is the same on every run.
- */
+/** Generated music with known beats, no recording; seeded noise, so every run is the same. */
 
 /** The rate tracks are rendered at unless a caller asks for another; low enough to keep tests fast. */
 export const SYNTHETIC_SAMPLE_RATE = 11_025;
@@ -182,10 +179,7 @@ export function beatlessPad(
   return { samples, sampleRate, beatsMs: [] };
 }
 
-/**
- * A track as two channels of different loudness, so a mix of them is neither channel alone: the
- * right channel is the left one at `rightGain`. Beat times and rate stay the track's.
- */
+/** The right channel is the left at `rightGain`, so a mix is neither channel alone. */
 export function asStereo(track: SyntheticTrack, rightGain: number): readonly Float32Array[] {
   return [track.samples, track.samples.map((sample) => sample * rightGain)];
 }

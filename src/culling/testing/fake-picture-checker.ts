@@ -12,12 +12,7 @@ const SIXTY_FOUR_BITS = (1n << 64n) - 1n;
 const MIX_FIRST = 0xbf58_476d_1ce4_e5b9n;
 const MIX_SECOND = 0x94d0_49bb_1331_11ebn;
 
-/**
- * Measures a thumbnail by its text, as the fakes write thumbnails: a picture named in `measures`
- * gets that measure, any other one a sharp measure with a hash of its own (FNV-1a of the text,
- * mixed like SplitMix64, so no two pictures look alike). `hold()` keeps every measurement waiting;
- * after `goAway()` every measurement rejects as a crashed worker's does.
- */
+/** `measures` by thumbnail text, else sharp with a unique hash; after `goAway()` all reject. */
 export class FakePictureChecker implements PictureChecker {
   /** The thumbnail texts asked for, in order. */
   readonly asked: string[] = [];

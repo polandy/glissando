@@ -1,6 +1,4 @@
-// The remote page's script (docs/dev/tv_remote/REMOTE_PAGE.md): controls a slideshow on the TV
-// through the server. Built into remote.html by build/remote-page-plugin.ts; never imports
-// Svelte.
+// The remote page's script (docs/dev/tv_remote/REMOTE_PAGE.md), built into remote.html; no Svelte.
 import type { Command } from "../tv-remote/tv-protocol";
 import {
   INITIAL_REMOTE_MODEL,

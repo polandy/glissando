@@ -172,8 +172,7 @@ describe("an exported web page", () => {
     expect(pageDocument.title).toBe("Generated <test>");
 
     progress.step = "clicking Play";
-    // Both watched from before the click, whose round trip can outlast the whole show. The
-    // second has a list of its own: a second observer on `seen` would note old states again.
+    // Watched before the click, which can outlast the show; own list so no state is noted twice.
     const ended = stateReached(pageDocument, "ended", progress.seen);
     const played = stateReached(pageDocument, "playing", []).then(() => whilePlaying(pageDocument));
     await page

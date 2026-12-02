@@ -17,11 +17,7 @@ const holds = new Map<
   { readonly released: Promise<boolean>; readonly release: (answer: boolean) => void }
 >();
 
-/**
- * Browser commands (run by Vitest in Node) that answer the share link and the share API for a
- * token in the test's browser page, frames included, with Playwright's routing: the share page's browser test plays
- * against them (docs/dev/share_link/END_TO_END.md).
- */
+/** Answers the share link and API via Playwright's routing, for the share page's browser test. */
 export const serveFakeShareApi: BrowserCommand<[fake: FakeShareApi]> = async (context, fake) => {
   if (!("page" in context)) throw new Error("the fake share API needs the Playwright provider");
   const pattern = ROUTE_PATTERN(fake.token);

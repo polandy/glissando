@@ -27,14 +27,7 @@ export const probeDeviceSampleRate: ProbeSampleRate = async () => {
   return sampleRate;
 };
 
-/**
- * Decodes with Web Audio at this device's own output rate, every channel kept apart (ADR-0040):
- * nothing is resampled down or mixed to mono here, so the measured peaks and loudness are not
- * blurred by either; the beat analysis mixes and resamples on its own. The rate is probed on the first song, not at
- * boot: an `AudioContext` made before a user gesture draws browser warnings. A song over
- * `MAX_MUSIC_BYTES` or `MAX_MUSIC_DURATION_MS` is refused before it is read, which bounds the
- * decoded size.
- */
+/** All channels, no resampling (ADR-0040); rate probed lazily; too-big songs refused unread. */
 export function createFullRateDecoder(probeSampleRate: ProbeSampleRate): DecodeMusic {
   const deviceSampleRate = onceProbed(probeSampleRate);
   return async (music) => {

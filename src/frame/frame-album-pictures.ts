@@ -2,10 +2,7 @@ import type { ImmichClient, ImmichPhoto } from "../immich/immich-client";
 
 const FIRST_PAGE = 1;
 
-/**
- * Reads a whole Immich album, page by page (`docs/dev/app/FRAME.md`): a picture frame deals from
- * the complete album, not a loaded-so-far slice, so there is no incremental loading state here.
- */
+/** The whole album, page by page: a frame deals from all of it, so no partial loading state. */
 export async function fetchAlbumPictures(
   client: Pick<ImmichClient, "photos">,
   albumId: string,

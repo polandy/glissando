@@ -1,17 +1,10 @@
-/**
- * How strongly the tracking holds to the tempo: the penalty for a beat-to-beat interval that
- * strays from the period (Ellis 2007).
- */
+/** Penalty for a beat interval straying from the period (Ellis 2007). */
 const TEMPO_TIGHTNESS = 100;
 /** The shortest and longest interval between two beats, in periods. */
 const MIN_INTERVAL_PERIODS = 0.5;
 const MAX_INTERVAL_PERIODS = 2;
 
-/**
- * The beat frames along the onset envelope, by dynamic programming (Ellis 2007): each frame's
- * best chain of earlier beats, its intervals held near the period, so a tempo that drifts is
- * followed. Ascending.
- */
+/** Ascending beat frames by dynamic programming (Ellis 2007), so a drifting tempo is followed. */
 export function trackBeats(strengths: Float32Array, periodFrames: number): number[] {
   const count = strengths.length;
   const score = new Float64Array(count);

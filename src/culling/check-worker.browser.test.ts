@@ -5,10 +5,7 @@ import { PictureCheckError, type PictureMeasure } from "./picture-checker";
 import { sceneThumbnail, type SceneOptions } from "./testing/generated-scenes";
 import { startCheckWorker, WorkerPictureChecker } from "./worker-picture-checker";
 
-/**
- * The calibration of the cull's constants: generated scenes, stored as 480 px JPEG thumbnails the
- * way the import stores them, measured by the real worker in every engine.
- */
+/** Calibrates the cull's constants on generated 480 px JPEG thumbnails, in every engine. */
 const workers: Worker[] = [];
 const HUES = [195, 22, 160] as const;
 /** Drawn six times smaller and scaled up: clearly out of focus on a 480 px thumbnail. */

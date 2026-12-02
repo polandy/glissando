@@ -1,5 +1,4 @@
-// The service worker (ADR-0005), emitted as the classic script `sw.js`: it imports nothing the
-// app imports, and the build writes the precache list into it.
+// Emitted as classic `sw.js` (ADR-0005): imports nothing the app does; the build adds the precache.
 import { cacheNameFor, cachesToSearch, versionsCacheFor } from "./app-caches";
 import { forgetOldVersions, isSkipWaiting, type VersionStorePorts } from "./lifecycle";
 import { parsePrecache, PRECACHE_PLACEHOLDER } from "./precache";

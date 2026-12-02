@@ -7,10 +7,7 @@ export interface DeselectionWatch {
   stop(): void;
 }
 
-/**
- * The photos picked for an import, across tabs and albums, in the order they were picked; each
- * keeps its data for the import. Published with the Svelte store contract as that list.
- */
+/** Picked photos across tabs and albums, in pick order; published by the Svelte store contract. */
 export class PhotoSelection {
   readonly #photos = new Map<string, ImmichPhoto>();
   readonly #listeners = new Set<(photos: readonly ImmichPhoto[]) => void>();
@@ -50,11 +47,7 @@ export class PhotoSelection {
     this.#publish();
   }
 
-  /**
-   * A shift-click: gives every photo of `shown` from the anchor to `photo` the anchor's state, as
-   * file managers and Immich do. The anchor stays, so another shift-click re-aims from it. Without
-   * an anchor among `shown` it is a plain toggle.
-   */
+  /** Shift-click: anchor-to-`photo` take the anchor's state; anchor kept; without one, a toggle. */
   extendTo(photo: ImmichPhoto, shown: readonly ImmichPhoto[]): void {
     const from = this.#anchor === null ? -1 : shown.findIndex(({ id }) => id === this.#anchor?.id);
     const to = shown.findIndex(({ id }) => id === photo.id);

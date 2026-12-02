@@ -1,9 +1,6 @@
 import type { GreyImage } from "../focus/grey-image";
 
-/**
- * How sharp a picture is: the variance of its 4-neighbour Laplacian over the inner pixels. Edges
- * give the Laplacian large values of both signs; blur flattens them, so the variance falls.
- */
+/** Variance of the 4-neighbour Laplacian on inner pixels: blur flattens edges, so it falls. */
 export function sharpness({ width, height, pixels }: GreyImage): number {
   let count = 0;
   let sum = 0;

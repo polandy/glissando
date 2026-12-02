@@ -1,7 +1,4 @@
-/**
- * What Glissando reads from Immich, through the self-hosted Glissando's `/immich/` route
- * (ADR-0013). The route sets the API key; the app never holds one.
- */
+/** Read through the self-hosted Glissando's `/immich/` route, which holds the key (ADR-0013). */
 
 import type { ExifGps } from "../import/exif-gps";
 
@@ -88,14 +85,7 @@ export interface ImmichFace {
 
 export type ImmichThumbnailSize = "thumbnail" | "preview";
 
-/**
- * Whether Immich can be used right now:
- * - `notSetUp`: this Glissando has no Immich route (a static host, or no `IMMICH_URL`);
- * - `offline`: the Glissando server itself cannot be reached;
- * - `unreachable`: the server answers, but cannot reach Immich;
- * - `keyRejected` / `permissionMissing`: Immich refuses the server's key (401 / 403);
- * - `signInExpired`: the owner's proxy in front of Glissando wants a new sign-in.
- */
+/** notSetUp: no route; offline: no server; unreachable: no Immich; signInExpired: proxy login. */
 export type ImmichStatus =
   | {
       readonly kind: "available";
@@ -106,8 +96,8 @@ export type ImmichStatus =
   | { readonly kind: "notSetUp" }
   | { readonly kind: "offline" }
   | { readonly kind: "unreachable" }
-  | { readonly kind: "keyRejected" }
-  | { readonly kind: "permissionMissing" }
+  | { readonly kind: "keyRejected" } // 401
+  | { readonly kind: "permissionMissing" } // 403
   | { readonly kind: "signInExpired" };
 
 export type ImmichUnavailableKind = Exclude<ImmichStatus["kind"], "available">;
@@ -123,10 +113,7 @@ export class ImmichUnavailableError extends Error {
   }
 }
 
-/**
- * A request Immich answered with an HTTP status that names no `ImmichStatus`, e.g. a 404 for a
- * photo deleted in Immich after it was listed: that one request failed, Immich itself is fine.
- */
+/** A status naming no `ImmichStatus`, e.g. 404 for a deleted photo; Immich itself is fine. */
 export class ImmichRequestFailedError extends Error {
   readonly status: number;
 
@@ -147,11 +134,7 @@ export class ImmichDownloadTooLargeError extends Error {
   }
 }
 
-/**
- * Every method but `status()` and `thumbnailUrl()` rejects with `ImmichUnavailableError` when
- * Immich cannot be used, with `ImmichRequestFailedError` for another failing HTTP status, and with
- * a plain `Error` for an answer that does not match the measured Immich API (fail loud).
- */
+/** Rejects ImmichUnavailableError, ImmichRequestFailedError or Error (bad JSON); not `status`. */
 export interface ImmichClient {
   status(): Promise<ImmichStatus>;
   albums(): Promise<readonly ImmichAlbum[]>;
@@ -174,11 +157,7 @@ export interface ImmichClient {
   thumbnail(photoId: string, size: ImmichThumbnailSize, signal?: AbortSignal): Promise<Blob>;
   /** `signal` cancels the download; it then rejects with the signal's reason. */
   original(photoId: string, signal?: AbortSignal): Promise<Blob>;
-  /**
-   * A video's playable version, as Immich plays it (its transcoded copy, else the original),
-   * downloaded whole. Rejects with `ImmichDownloadTooLargeError`, before its bytes are read, when
-   * Immich announces more than `maxBytes`. `signal` cancels it; it then rejects with its reason.
-   */
+  /** Whole; rejects `ImmichDownloadTooLargeError` past `maxBytes` unread, or the abort's reason. */
   video(photoId: string, maxBytes: number, signal?: AbortSignal): Promise<Blob>;
   faces(photoId: string): Promise<readonly ImmichFace[]>;
 }

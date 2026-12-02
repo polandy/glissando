@@ -1,10 +1,6 @@
 import type { Playback } from "./remote-model.ts";
 
-/**
- * The remote page's words in one language, as the catalogue holds them (`remotePage.*` and
- * the export page's play words): built into remote.html for both languages
- * (docs/dev/tv_remote/REMOTE_PAGE.md).
- */
+/** Built into remote.html for both languages (docs/dev/tv_remote/REMOTE_PAGE.md). */
 export const REMOTE_TEXT_KEYS = [
   "showing",
   "connecting",

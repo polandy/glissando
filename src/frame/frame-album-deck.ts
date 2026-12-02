@@ -14,11 +14,7 @@ export interface FrameAlbumRound {
   readonly picturesById: ReadonlyMap<string, RoundPicture>;
 }
 
-/**
- * Deals a picture frame's rounds from a whole Immich album (`docs/dev/app/FRAME.md`), re-reading
- * the album once each full pass is dealt so a picture added or removed on Immich shows up on the
- * next pass; the re-read runs in the background, never blocking `nextRound()`.
- */
+/** Re-reads the album after each full pass, in the background, never blocking `nextRound()`. */
 export class FrameAlbumDeck {
   readonly #ports: FrameAlbumDeckPorts;
   #picturesById: ReadonlyMap<string, RoundPicture>;

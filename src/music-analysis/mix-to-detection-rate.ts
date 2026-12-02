@@ -1,7 +1,4 @@
-/**
- * Mixes a decoded song to mono and resamples it to the rate the beat detector works at (ADR-0021),
- * with an anti-alias low-pass of our own, so one full-rate decode serves both analyses (ADR-0051).
- */
+/** Mono and resampled for the beat detector (ADR-0021), so one decode serves both (ADR-0051). */
 
 /** Cutoff as a share of the lower of the two Nyquist rates: leaves room for the transition band. */
 const CUTOFF_SHARE_OF_NYQUIST = 0.9;
@@ -101,11 +98,7 @@ function resample(mono: Float32Array, inputRate: number, outputRate: number): Fl
   return output;
 }
 
-/**
- * Every channel averaged into one, at `outputRate`. A song already at that rate is only mixed;
- * otherwise the content above the new Nyquist rate is filtered out first, so it cannot fold into
- * the band the detector listens to.
- */
+/** Mono at `outputRate`, low-passed first when resampled so nothing folds into the band. */
 export function mixToDetectionRate(
   channels: readonly Float32Array[],
   inputRate: number,

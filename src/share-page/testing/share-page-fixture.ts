@@ -11,11 +11,7 @@ import type { FakeMedium, FakeShareApi } from "./fake-share-api";
 /** The shortest a picture may show (`checkOwnDurationMs`). */
 const SLIDE_MS = 2000;
 const MUSIC_MS = 1500;
-/**
- * These tests play a real slideshow through real timers rather than a mocked clock; a full
- * playthrough already takes several seconds, and a loaded CI runner can push that past the
- * default test timeout.
- */
+/** Real timers: a full playthrough takes seconds and a loaded CI runner can pass the default. */
 export const TIMEOUT_MS = 30_000;
 const PICTURE_SIZES = [
   [1600, 900],
@@ -27,10 +23,7 @@ async function medium(blob: Blob): Promise<FakeMedium> {
   return { base64: encodeBase64(new Uint8Array(await blob.arrayBuffer())), type: blob.type };
 }
 
-/**
- * A generated slideshow with one song, as the share API answers it: three pictures at revision 1
- * unless told otherwise.
- */
+/** Generated, with one song, as the share API answers: three pictures at revision 1 by default. */
 export async function sharedSlideshow(
   token: string,
   {
@@ -89,11 +82,7 @@ export function shownNotice(shareDocument: Document): string | null {
   return notices.find((notice) => !notice.hidden)?.textContent ?? null;
 }
 
-/**
- * Serves `fake` and opens its link in a frame, kept in view so its clock runs; `cleanups` is the
- * calling test's own list, run last in, first out, so a watch keeps its report before its frame
- * is removed.
- */
+/** Kept in view so its clock runs; `cleanups` runs last in first out, so a watch reports first. */
 export async function openedShare(
   fake: FakeShareApi,
   cleanups: (() => Promise<void> | void)[],
@@ -102,8 +91,7 @@ export async function openedShare(
   await commands.serveFakeShareApi(fake);
   cleanups.push(() => commands.stopFakeShareApi(fake.token));
   const frame = document.createElement("iframe");
-  // Small enough to fit the test viewport wholly, as `keptInView` keeps it; tall enough for
-  // the notice cards.
+  // Fits the test viewport wholly, as `keptInView` needs; tall enough for the notice cards.
   Object.assign(frame.style, { width: "400px", height: "320px", border: "0" });
   cleanups.push(() => frame.remove());
   const first = loaded(frame);

@@ -1,7 +1,4 @@
-/**
- * Narrowing of Immich's JSON at the boundary. Every failure names the request, the field and
- * what it got, because a mismatch means an Immich whose API differs from the measured v3.3.1.
- */
+/** Narrows Immich's JSON; failures name request, field and value (an API unlike v3.3.1). */
 
 /** The Immich version whose answers are recorded in `fixtures/`. */
 const MEASURED_IMMICH_VERSION = "3.3.1";
@@ -56,11 +53,7 @@ export class ImmichJsonReader {
     return value;
   }
 
-  /**
-   * An instant Immich serialises as "YYYY-MM-DDTHH:MM:SS.fffZ", cut to whole seconds: the wall-time
-   * form `readPictureExif()` writes for a file, so the same photo from both sources has one capture
-   * date (ADR-0016 compares it as text).
-   */
+  /** Cut to whole seconds, the form `readPictureExif()` writes, so both sources share one date. */
   wallTime(record: JsonRecord, field: string): string {
     const text = this.string(record, field);
     const parts = WALL_TIME_WITH_SUBSECONDS.exec(text);

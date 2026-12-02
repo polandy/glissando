@@ -16,10 +16,7 @@ export interface OnsetEnvelope {
   readonly framesPerSecond: number;
 }
 
-/**
- * The spectral flux (the rise of the log-compressed spectrum from one frame to the next, summed
- * over the frequencies) minus its local mean, half-wave rectified and normalised.
- */
+/** Spectral flux of the log spectrum minus its local mean, half-wave rectified and normalised. */
 export function onsetEnvelope(samples: Float32Array, sampleRate: number): OnsetEnvelope {
   const framesPerSecond = sampleRate / HOP_SAMPLES;
   const flux = spectralFlux(samples);

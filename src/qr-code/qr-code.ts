@@ -1,9 +1,6 @@
 import { encode } from "uqr";
 
-/**
- * Medium error correction: still read from a TV-lit phone screen or a smudged print, while a
- * link of about 50 characters stays at a coarse version.
- */
+/** Medium: still read off a TV-lit phone or a smudged print, while a 50-char link stays coarse. */
 const ERROR_CORRECTION = "M";
 /** The light margin scanners need around the code, in modules. */
 const QUIET_ZONE_MODULES = 2;

@@ -1,7 +1,4 @@
-/**
- * The Fullscreen API where the browser has it. A refusal is expected (no user gesture, iPhone
- * Safari without element fullscreen), so it is logged at debug level and never thrown.
- */
+/** A refusal is expected (no gesture, iPhone Safari), so it is logged at debug, never thrown. */
 export function enterFullscreen(element: HTMLElement): void {
   if (!document.fullscreenEnabled || document.fullscreenElement !== null) {
     return;

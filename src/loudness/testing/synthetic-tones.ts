@@ -1,7 +1,4 @@
-/**
- * Synthesised test signals for loudness measurement: sines and silence built sample by sample.
- * Never a recording — see CLAUDE.md memory on real media in tests.
- */
+/** Sines and silence synthesised sample by sample; never a recording. */
 
 const MS_PER_SECOND = 1000;
 

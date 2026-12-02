@@ -1,7 +1,4 @@
-/**
- * The share page's words as the TV page (`tvPage.*`, docs/dev/tv_remote/TV_PAGE.md); part of
- * `SharePageWords`, so built into every share page in both languages.
- */
+/** The TV page's words (`tvPage.*`); part of `SharePageWords`, so in every share page. */
 export interface TvPageWords {
   /** The wordmark on the TV's cards. */
   readonly appName: string;

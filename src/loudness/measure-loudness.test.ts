@@ -86,8 +86,7 @@ describe("measureLoudness gating", () => {
   });
 
   it("absolute-gates out a track that is quiet throughout, below -70 LUFS on its own", () => {
-    // ~-80 LUFS: far too quiet to pass BS.1770's absolute gate, with no louder block around to
-    // trigger the relative gate instead — isolates the absolute gate from the relative one.
+    // ~-80 LUFS with no louder block near: isolates the absolute gate from the relative one.
     const sampleRate = 48_000;
     const veryQuietAmplitude = 10 ** (-80 / 20);
     const loudness = measureLoudness(

@@ -4,11 +4,7 @@ import type { GreyImage } from "../focus/grey-image";
 const HASH_COLUMNS = 9;
 const HASH_ROWS = 8;
 
-/**
- * A 64-bit difference hash: the picture averaged down to 9 × 8 cells, one bit per pair of
- * horizontal neighbours, set where the left one is brighter. Pictures of the same scene, a little
- * shifted or blurred, differ in few bits.
- */
+/** 9 × 8 cells, a bit set where the left neighbour is brighter; like scenes differ in few bits. */
 export function differenceHash(image: GreyImage): bigint {
   const cells = cellMeans(image);
   let hash = 0n;

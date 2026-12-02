@@ -3,10 +3,7 @@ import type { Scheduler } from "../ui-kit/scheduler";
 /** How long a tap keeps the exit pill and bottom bar on screen before they hide themselves. */
 export const CONTROLS_VISIBLE_MS = 4000;
 
-/**
- * The running frame's tap-to-reveal controls: a tap shows the exit pill and bottom bar for a
- * few seconds, a further tap hides them early, Esc/back hide them for good (`hide`).
- */
+/** A tap shows the controls a few seconds, another hides them, Esc/back hide them for good. */
 export class TapControls {
   readonly #scheduler: Scheduler;
   readonly #visibleMs: number;
@@ -14,8 +11,7 @@ export class TapControls {
   #visible = false;
   #cancelTimeout: (() => void) | null = null;
 
-  /** `visibleMs` defaults to `CONTROLS_VISIBLE_MS`; a longer value lets an e2e case work through
-   * several steps without racing the real auto-hide (`browser-frame-device.ts`). */
+  /** A `visibleMs` longer than the default lets an e2e case work without racing the auto-hide. */
   constructor(scheduler: Scheduler, visibleMs: number = CONTROLS_VISIBLE_MS) {
     this.#scheduler = scheduler;
     this.#visibleMs = visibleMs;

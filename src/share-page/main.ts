@@ -1,6 +1,4 @@
-// The share page's script (docs/dev/share_link/RECIPIENTS_PAGE.md), also the TV page's
-// (docs/dev/tv_remote/TV_PAGE.md): picks the page by its path. Built into share.html by
-// build/share-page-plugin.ts; never imports Svelte.
+// The share page's and TV page's script, picked by path; built into share.html, no Svelte.
 import { showStartFailure } from "../export-player/page-start";
 import "../export-player/page.css";
 import { browserScheduler } from "../ui-kit/scheduler";

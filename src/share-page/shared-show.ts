@@ -40,11 +40,7 @@ export class SharedPictureMissingError extends Error {
 /** No focus is shared: the automatic motions aim at the middle. */
 const NO_FOCUS: ReadonlyMap<string, PictureFocus> = new Map();
 
-/**
- * The slideshow as it is now. While the revision is still `known`'s, `known` is kept, songs and
- * all; otherwise each song it plays is fetched once and made a URL by `createUrl`. URLs are made
- * only once every song has arrived, so a failed load leaves none to revoke.
- */
+/** Keeps `known` at its revision; else each song fetched once, URLs made only once all arrive. */
 export async function loadSharedShow(
   api: ShareApi,
   createUrl: (song: Blob) => string,
@@ -83,10 +79,7 @@ export async function loadSharedShow(
   };
 }
 
-/**
- * What the start card sums up for `show` played as `slideshow`: every stored picture, two on a
- * paired slide (ADR-0028), and the slides' durations.
- */
+/** Every stored picture, two on a paired slide (ADR-0028), and the slides' durations. */
 export function shareSummary(show: SharedShow, slideshow: Slideshow): ShareSummary {
   return {
     pictureCount: show.stored.pictures.length,
@@ -122,10 +115,7 @@ export function playableShow(
   };
 }
 
-/**
- * Skips the missing picture `key`: the pictures skipped from now on, and where playing goes on.
- * Null when no picture would be left.
- */
+/** The pictures skipped from now on and where playing goes on; null when none would be left. */
 export function skipMissingPicture(
   show: SharedShow,
   skipped: ReadonlySet<string>,
@@ -135,9 +125,7 @@ export function skipMissingPicture(
   const remaining = show.stored.pictures.filter(({ id }) => !after.has(id));
   if (remaining.length === 0) return null;
   const boundaries = slideBoundaries(composed(show, after));
-  // The picture right after the missing one, among those still playing: a pair can turn into a
-  // single slide once its partner goes missing, so its slide index no longer matches its
-  // picture index (ADR-0028) and is looked up through the new slide units instead.
+  // A pair may turn single once its partner is missing, so look it up by slide units (ADR-0028).
   const keyIndex = show.stored.pictures.findIndex(({ id }) => id === key);
   const next = show.stored.pictures.slice(keyIndex + 1).find(({ id }) => !after.has(id));
   if (next === undefined) {

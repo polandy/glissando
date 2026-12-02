@@ -1,10 +1,7 @@
 import { MILLISECONDS_PER_SECOND } from "../player/slideshow";
 import type { Command, PlaybackState } from "../tv-remote/tv-protocol";
 
-/**
- * The remote page's state, pure (docs/dev/tv_remote/REMOTE_PAGE.md): what the remote stream
- * and the answers to its commands said, and what the page shows of it at a given time.
- */
+/** Pure state: what the stream and command answers said, and what the page shows at a time. */
 
 export type Connection = "connecting" | "open" | "reconnecting";
 

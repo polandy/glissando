@@ -1,6 +1,4 @@
-// The player wiring the exported page and the share page have in common: the controls, keys,
-// cards and the player behind them. Each page brings its data (`PlayablePage`) and its own
-// reactions (`PagePlayerHooks`); see docs/dev/html_export/CODE.md.
+// Player wiring shared by the exported and the share page; see docs/dev/html_export/CODE.md.
 import { captionInset, captionInsetMotion } from "../ui-kit/caption-inset";
 import { ControlsVisibility } from "../ui-kit/controls-visibility";
 import { toggleFullscreen } from "../ui-kit/fullscreen";
@@ -27,10 +25,7 @@ export interface PlayablePage {
 }
 
 export interface PagePlayerHooks {
-  /**
-   * Play on the start or end card, once the gesture has unlocked the music; `play` starts the
-   * player shown by then. Without it, the player plays at once.
-   */
+  /** Play on the start or end card once the gesture unlocked music; without it, plays at once. */
   readonly start?: (play: () => void) => void;
   /** A picture that failed to load, at the player's time; true when the page took care of it. */
   readonly pictureFailed?: (cause: unknown, atSeconds: number) => boolean;
@@ -43,10 +38,7 @@ export interface PagePlayerHooks {
 /** `time` covers every frame and seek; `refused` is the browser refusing to start the music. */
 export type PageChange = "playing" | "pause" | "ended" | "time" | "refused";
 
-/**
- * Plays the page's slideshow. Beyond `show`, the TV page drives it with the rest
- * (docs/dev/tv_remote/TV_PAGE.md); those throw before the first `show`.
- */
+/** Beyond `show`, the TV page drives the rest (tv_remote/TV_PAGE.md); those throw before it. */
 export interface PagePlayer {
   /** Plays `page` from now on: from `atSeconds` (0), at once when `play`, else paused. */
   show(page: PlayablePage, from?: { readonly atSeconds: number; readonly play: boolean }): void;

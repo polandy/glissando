@@ -1,6 +1,4 @@
-// The worker side of `WorkerMusicAnalyser`: measures each decoded track's loudness at its own rate
-// and finds its beats in our own mono mix at the detection rate, off the main thread (ADR-0051).
-// Typed with the DOM lib, whose `self` covers what a dedicated worker uses here.
+// Worker side of `WorkerMusicAnalyser` (ADR-0051): loudness at full rate, beats on a mono mix.
 import { DETECTION_SAMPLE_RATE, detectBeats } from "../beats";
 import { measureLoudness } from "../loudness";
 import type { AnalysisReply, AnalysisRequest } from "./analysis-worker-protocol";

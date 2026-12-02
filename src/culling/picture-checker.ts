@@ -7,10 +7,7 @@ export interface PictureMeasure {
 
 /** Measures stored thumbnails for culling (see ADR-0024). */
 export interface PictureChecker {
-  /**
-   * Rejects when the thumbnail cannot be decoded, with `PictureCheckerGoneError` once the checker
-   * can measure no picture any more.
-   */
+  /** Rejects for an undecodable thumbnail; with `PictureCheckerGoneError` once it measures none. */
   measure(thumbnail: Blob): Promise<PictureMeasure>;
 }
 

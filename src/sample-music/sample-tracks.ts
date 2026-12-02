@@ -1,6 +1,4 @@
-// The nine tracks Glissando ships with (docs/dev/library/SAMPLE_MUSIC.md), published in
-// polandy/glissando-assets music/ (ADR-0042). Mood text is message-catalogue data, kept with the
-// UI that shows it, not here.
+// Published in glissando-assets music/ (ADR-0042); mood text lives in the message catalogue.
 
 export type SampleTrackId =
   | "hold-the-frame"

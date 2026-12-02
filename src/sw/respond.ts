@@ -7,10 +7,7 @@ export interface CachePort {
 export interface RespondPorts<R extends RequestLike> {
   /** The cached `index.html` a navigation is answered with unless it names a cached file. */
   readonly indexUrl: string;
-  /**
-   * The app caches in search order: the current version's first, then the previous one's, so a
-   * tab still running that version finds its files.
-   */
+  /** Current version's first, then the previous, so a tab still on that version finds its files. */
   caches(): Promise<readonly CachePort[]>;
   fetch(request: R): Promise<Response>;
 }
@@ -19,19 +16,10 @@ const NAVIGATION: RequestMode = "navigate";
 const GET = "GET";
 /** The self-hosted install's route to Immich, relative to the app (ADR-0013). */
 const IMMICH_ROUTE = "immich/";
-/**
- * The self-hosted install's server routes, relative to the app: the library service (ADR-0018)
- * and the public share API under `api/`, the shared slideshows' page under `s/` (ADR-0025), and
- * the TV's page `tv` and its phone remote's page under `r/` (docs/dev/tv_remote/).
- */
+/** Server routes: library and share API `api/`, shared pages `s/`, TV `tv`, remote `r/`. */
 const SERVER_ROUTES = ["api", "s", "r", "tv"] as const;
 
-/**
- * Only the app's own reads, inside its scope, are answered; any other request goes to the network.
- * A navigation to a path outside the app but inside the scope gets the app too: the scope is
- * the app's directory, so nothing else lives there — except the Immich and server routes, which
- * are live data and never come from or go into a cache (ADR-0013, ADR-0018, ADR-0025).
- */
+/** Only the app's reads in scope; navigations get the app; Immich/server routes never cached. */
 export function answersRequest(request: Pick<Request, "method" | "url">, scope: string): boolean {
   const url = new URL(request.url);
   const immichRoute = new URL(IMMICH_ROUTE, scope);
@@ -47,10 +35,7 @@ export function answersRequest(request: Pick<Request, "method" | "url">, scope: 
   );
 }
 
-/**
- * Cache first: the network only for what no cache holds (ADR-0005). A navigation gets the cached
- * file it names, such as the licences, and otherwise the app.
- */
+/** Cache first (ADR-0005); a navigation gets the cached file it names, else the app. */
 export async function respond<R extends RequestLike>(
   request: R,
   ports: RespondPorts<R>,

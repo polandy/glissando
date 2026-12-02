@@ -40,10 +40,7 @@ export function createShareApi(fetch: FetchPort, token: string): ShareApi {
   return createShowApi(fetch, `${SHARE_API_PATH}${encodeURIComponent(token)}`);
 }
 
-/**
- * The same client under `base`, any path that answers as a share link does: the TV's chosen
- * slideshow at `/api/tv/{tvKey}/show` (docs/dev/tv_remote/HTTP_API.md).
- */
+/** The same client under `base`, e.g. the TV's chosen slideshow at `/api/tv/{tvKey}/show`. */
 export function createShowApi(fetch: FetchPort, base: string): ShareApi {
   return {
     async answer() {

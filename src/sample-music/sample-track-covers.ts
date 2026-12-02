@@ -9,10 +9,7 @@ import whereTheMountainsMeet from "./covers/where-the-mountains-meet.svg?url";
 import theViewFromTheSummit from "./covers/the-view-from-the-summit.svg?url";
 import type { SampleTrackId } from "./sample-tracks.ts";
 
-/**
- * Bundled so the cover grid works offline (ADR-0042); copied verbatim from
- * polandy/glissando-assets music/covers/. The Record keeps every id matched to a cover.
- */
+/** Bundled for offline use (ADR-0042); the Record keeps every id matched to a cover. */
 export const SAMPLE_TRACK_COVER_URLS: Readonly<Record<SampleTrackId, string>> = {
   "hold-the-frame": holdTheFrame,
   "through-the-rain-slicked-glass": throughTheRainSlickedGlass,

@@ -9,11 +9,7 @@ const MIN_PULSE_CLARITY = 2;
 const DETECTION_LEAD_MS = 10;
 const MILLISECONDS_PER_SECOND = 1000;
 
-/**
- * The beats of a decoded track (mono samples at `sampleRate`, 11 025 Hz in the app): a
- * spectral-flux onset envelope, the tempo by autocorrelation, then the individual beats by
- * dynamic programming. See ADR-0021.
- */
+/** Mono samples at `sampleRate`: flux onsets, autocorrelated tempo, then beats by DP (ADR-0021). */
 export function detectBeats(samples: Float32Array, sampleRate: number): MusicBeats {
   const { strengths, framesPerSecond } = onsetEnvelope(samples, sampleRate);
   if (strengths.length === 0) {

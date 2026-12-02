@@ -111,10 +111,7 @@ function readCopy(input: unknown): PageCopy {
   return Object.fromEntries(entries) as Record<keyof PageCopy, string>;
 }
 
-/**
- * `slideshow` with each track's `src` the URL `createUrl` makes of its song: one per song, shared
- * by its tracks.
- */
+/** Each track's `src` the URL `createUrl` makes of its song, one per song, shared by its tracks. */
 export function withSongUrls(
   slideshow: Slideshow,
   songs: ReadonlyMap<string, Blob>,

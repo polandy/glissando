@@ -1,7 +1,4 @@
-/**
- * The endless order a picture frame plays an album in (`docs/dev/app/FRAME.md`, ADR-0030): the
- * player itself is a finite timeline, so the frame hands it one bounded round at a time.
- */
+/** The player is a finite timeline, so a frame hands it one bounded round at a time (ADR-0030). */
 
 /** A finite slideshow's worth of pictures; large enough to feel endless, small enough to compose fast. */
 export const ROUND_SIZE = 40;
@@ -20,11 +17,7 @@ export interface FrameDeck {
   nextRound(): readonly string[];
 }
 
-/**
- * `shuffled` deals every picture once before any repeats, reshuffling once the deck runs out
- * without starting the new deck on the picture just shown; `newestFirst`/`oldestFirst` cycle the
- * album in capture-date order, repeating from the start once it is exhausted.
- */
+/** `shuffled` deals all once and never restarts on the last shown; the date orders cycle. */
 export function createFrameDeck(
   pictures: readonly FramePicture[],
   order: FrameOrder,

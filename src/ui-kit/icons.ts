@@ -1,7 +1,4 @@
-/**
- * The app's line icons on a 24-unit grid; this table is their one source (see docs/dev/BRAND.md).
- * Icon.svelte draws them with a shared stroke, so a shape here carries geometry only.
- */
+/** Line icons on a 24-unit grid, their one source (BRAND.md); Icon.svelte adds the stroke. */
 export type IconShape =
   | { readonly kind: "path"; readonly d: string }
   | { readonly kind: "circle"; readonly cx: number; readonly cy: number; readonly r: number }

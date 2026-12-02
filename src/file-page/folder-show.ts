@@ -20,12 +20,7 @@ const NO_FOCUS: ReadonlyMap<string, PictureFocus> = new Map();
 /** Stands in for the library's id; nothing here stores the slideshow. */
 const FOLDER_SLIDESHOW_ID = "folder";
 
-/**
- * `manifest`'s slideshow played from `folder`: every picture, song and clip known by its path in
- * the folder, composed as the app composes it, without focus or beats, which the file does not
- * hold (so picture changes are not snapped to the beat). Each song played is read once and made
- * a URL by `createUrl`; pictures and clips are read when the player asks for them.
- */
+/** Composed as the app does, without focus or beats; songs read once, pictures/clips on demand. */
 export async function folderShow(
   manifest: GlissandoManifest,
   folder: FolderSource,

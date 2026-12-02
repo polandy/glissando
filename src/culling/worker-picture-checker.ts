@@ -24,11 +24,7 @@ export function startCheckWorker(): Worker {
   return new Worker(new URL("./check-worker.ts", import.meta.url), { type: "module" });
 }
 
-/**
- * Measures in one worker, started on the first measurement, so the downscale of the next picture
- * goes on meanwhile. Once the worker has crashed or sent a reply that cannot be read, every
- * measurement rejects with `PictureCheckerGoneError`.
- */
+/** Lazy, one worker; after a crash or bad reply every measure rejects `PictureCheckerGoneError`. */
 export class WorkerPictureChecker implements PictureChecker {
   readonly #startWorker: () => CheckWorker;
   readonly #pending = new Map<number, PendingCheck>();

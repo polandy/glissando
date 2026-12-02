@@ -1,7 +1,4 @@
-/**
- * What share.html and its script agree on (docs/dev/share_link/RECIPIENTS_PAGE.md); the
- * script imports only this, never the page builder.
- */
+/** Shared by share.html and its script; the script imports only this, never the page builder. */
 
 /** `<script type="application/json">` holding `SharePageLanguages`. */
 export const SHARE_WORDS_BLOCK_ID = "share-words";

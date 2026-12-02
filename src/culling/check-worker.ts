@@ -1,6 +1,4 @@
-// The worker side of `WorkerPictureChecker`: decodes each thumbnail and measures it for culling,
-// off the main thread (ADR-0024). Typed with the DOM lib, whose `self` covers what a dedicated
-// worker uses here.
+// Worker side of `WorkerPictureChecker` (ADR-0024); the DOM lib's `self` covers what it uses.
 import { greyFromRgba, type GreyImage } from "../focus/grey-image";
 import type { CheckReply, CheckRequest } from "./check-worker-protocol";
 import { measurePicture } from "./measure-picture";
