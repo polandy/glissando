@@ -16,8 +16,7 @@ function picture(id: string, width: number, height: number): StoredPicture {
 
 describe("pictureFit", () => {
   it("counts both pictures of a pair in the fitted share (ADR-0028)", () => {
-    // Two portraits are paired into one slide of 6 s, the landscape is a slide of 3 s: three
-    // automatic pictures, (6 + 6 + 3) / 3 = 5 s each; counting slides would give 4.5 s.
+    // A pair is one 6 s slide: (6 + 6 + 3) / 3 = 5 s each; counting slides would give 4.5 s.
     const stored: StoredSlideshow = {
       id: "show",
       title: "Sommer am See",

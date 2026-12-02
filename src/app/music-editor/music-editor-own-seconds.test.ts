@@ -58,9 +58,7 @@ describe("musicEditorView, pictures lasting their own seconds with music", () =>
   });
 
   it("ends the slideshow on the beat nearest its pictures' length, fading a longer song out there", () => {
-    // The changes would fall at 5000, 10 000 and 15 000 and the end at 20 000; the nearest beats
-    // are 4900, 10 100, 14 900 and 20 100, but the second sits on a phrase start at 9700, the
-    // nearer-by-half-a-beat rule taking it.
+    // Nearest beats 4900, 10 100, 14 900, 20 100; a phrase start at 9700 wins the second by half.
     const view = firstSongView(slideshow(60_000), FOUND);
 
     expect(view.slideChanges.map((change) => change.atMs)).toEqual([4900, 9700, 14_900]);
@@ -88,8 +86,7 @@ describe("musicEditorView, pictures lasting their own seconds with music", () =>
   });
 
   it("shrinks the pictures to end with a shorter song instead of outlasting it (ADR-0047)", () => {
-    // 4 pictures at 5 s would outlast a 16 s song, but a 4 s share stays at or above the
-    // floor (2/3 of 5 s), so they shrink to it instead of ending in silence.
+    // 5 s each outlasts 16 s, but a 4 s share stays at the 2/3 floor, so they shrink to it.
     expect(noticeOf(slideshow(16_000), FOUND)).toEqual({ kind: "fitted", shareMs: 4000 });
   });
 });

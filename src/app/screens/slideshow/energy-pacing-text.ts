@@ -12,10 +12,7 @@ function rangeSeconds(
   };
 }
 
-/**
- * The Mood sheet's "Picture times" row, once the automatic durations vary under energy pacing
- * (ADR-0046): "5 s – 10 s · by energy", each end to the tenth second.
- */
+/** "Picture times" under energy pacing (ADR-0046): "5 s – 10 s · by energy". */
 export function energyPictureTimesRangeText(
   translator: Pick<Translator, "t" | "formatSeconds">,
   minMs: number,

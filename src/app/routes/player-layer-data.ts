@@ -22,11 +22,7 @@ type PlayerDataStore = Pick<
   "musicBlob" | "pictureFocus" | "musicBeats" | "musicLoudness"
 >;
 
-/**
- * Reads the player's data, or null once `signal` aborts. Play waits on the focus and beats found
- * so far, never on the search for the rest. Both only place automatic choices: unread, the
- * motions aim at the middle, the pictures share the music evenly and play goes on.
- */
+/** Null once `signal` aborts; play waits on what is found so far, never on the rest. */
 export async function loadPlayerData(
   store: PlayerDataStore,
   stored: StoredSlideshow,

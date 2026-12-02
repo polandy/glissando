@@ -1,10 +1,7 @@
 import type { StoredSlideshow } from "../../library/stored-slideshow";
 import type { ResetUndo } from "./reset-undo";
 
-/**
- * Offers the "Mood is now Custom" undo when `before`'s mood just left by an edit that reached
- * `after`; the undo restores the slideshow to `before` as it was (ADR-0045 `leaveMood`).
- */
+/** Offers "Mood is now Custom" when an edit from `before` to `after` left the mood (ADR-0045). */
 export function offerMoodLeftUndo(
   reset: ResetUndo,
   before: StoredSlideshow,

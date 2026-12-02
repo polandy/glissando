@@ -11,12 +11,7 @@ export function pictureRunEndMs(music: MusicEditorView): number {
   return Math.min(music.durationMs, music.startMs + music.slideshowMs - music.atMs);
 }
 
-/**
- * The run of the picture showing at `positionMs` of `music`'s track: from the slide change
- * before it (or the run's own start) to the one after it (or the run's own end, where the
- * slideshow stops playing the song, ADR-0023). Null outside that run, or while the slideshow
- * never reaches the song.
- */
+/** Between the slide changes around `positionMs`, clipped to the run (ADR-0023); null outside. */
 export function currentPictureSpan(music: MusicEditorView, positionMs: number): PictureSpan | null {
   const runEndMs = pictureRunEndMs(music);
   if (!music.reached || positionMs < music.startMs || positionMs > runEndMs) {

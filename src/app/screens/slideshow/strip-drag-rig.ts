@@ -134,10 +134,7 @@ export interface DragReport {
   readonly frames: number;
 }
 
-/**
- * Holds tile 1, drags it down to the screen's bottom edge, lets the auto-scroll bring tile 10
- * under the finger, and lets go on the right half of tile 10: picture 1 goes after picture 10.
- */
+/** Drags tile 1 to the bottom edge to auto-scroll, drops on tile 10's right: 1 goes after 10. */
 export async function dragFirstToTenth(finger: Finger, rig: StripRig): Promise<DragReport> {
   const first = rig.tile(1).getBoundingClientRect();
   const startX = first.left + first.width / 2;

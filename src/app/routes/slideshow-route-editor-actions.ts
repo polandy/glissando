@@ -2,11 +2,7 @@ import type { SlideshowEditor } from "../editing/slideshow-editor";
 import type { SlideshowEditCommands } from "../screens/slideshow/slideshow-edit-commands";
 import { must } from "./must";
 
-/**
- * Builds the slideshow-level edits `SlideshowScreen`'s setting sheets store, against whichever
- * editor `current` returns at the time one is called, so they keep working once the editor loads
- * in behind them.
- */
+/** Calls whichever editor `current` returns, so the actions work once the editor loads. */
 export function slideshowRouteEditorActions(
   current: () => SlideshowEditor | null,
 ): SlideshowEditCommands {

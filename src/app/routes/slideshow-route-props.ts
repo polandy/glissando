@@ -17,8 +17,7 @@ import type { VideoExportDevice } from "../video-export/slideshow-video-export";
 import type { HtmlExportDevice } from "../html-export/slideshow-html-export";
 import type { ServerSlideshowSessions } from "../server-library/server-slideshow-sessions";
 
-/** `SlideshowRoute`'s props: the slideshow screen plus the picture editor, music editor and player
- * it can switch to in place of it. */
+/** The slideshow screen plus the picture editor, music editor and player it can switch to. */
 export interface SlideshowRouteProps {
   /** Where the slideshow lives; a server slideshow's store spares no media and measures none. */
   store: RouteStore;
@@ -31,12 +30,9 @@ export interface SlideshowRouteProps {
   onSaveOnServer: (slideshow: StoredSlideshow) => void;
   /** A server slideshow's share link and "Show on TV" rows (share_link/, tv_remote/). */
   serverSessions: Pick<ServerSlideshowSessions, "newShareLinkSession" | "newTvSession">;
-  /** What it finds updates the editors' automatic motions and focus marks as it goes; the picture
-   * editor's "Look again" asks it to look at one picture again (ADR-0041). */
+  /** Updates automatic motions and focus marks as it goes; "Look again" asks it (ADR-0041). */
   focusPass: Pick<FocusPass, "state" | "subscribe" | "lookAgain">;
-  /** What it finds puts the editors' automatic changes on the music's beats and levels each song
-   * in the music editor as it goes; a mood reads its state directly, for the tempo it paces to
-   * (ADR-0045, ADR-0040, ADR-0051). */
+  /** Puts changes on beats and levels songs as it goes; a mood reads its tempo (ADR-0045). */
   analysisPass: Pick<MusicAnalysisPass, "state" | "subscribe" | "listenFor">;
   toaster: Toaster;
   newId: () => string;
@@ -67,8 +63,7 @@ export interface SlideshowRouteProps {
   readClipPeaks: ReadClipPeaks;
   /** Reads songs picked in the music editor and stores their audio where the slideshow lives. */
   songIntake: SongIntakeDevice;
-  /** Plays a sample track's preview in the music editor's "Add a song" sheet (SAMPLE_MUSIC.md);
-   * `undefined` when the build turns sample music off. */
+  /** Plays a sample track's preview (SAMPLE_MUSIC.md); `undefined` when the build has none. */
   samplePreview?: SamplePreview | undefined;
   /** Whether the info panel's "Fine settings" fold is open, kept on this device (ADR-0048). */
   fineSettingsFold: FineSettingsFoldStore;

@@ -7,10 +7,7 @@ import type { SlideshowDetails, SlideshowSummary } from "../screens/view-models"
 
 type ThumbnailUrls = Pick<ObjectUrls, "sync" | "settled" | "get">;
 
-/**
- * A screen's data loads resolve to null once `left` aborted: the screen unmounted meanwhile and
- * disposed its thumbnail URLs, which must not be touched again.
- */
+/** Null once `left` aborted: the screen disposed its thumbnail URLs, which must stay untouched. */
 export async function loadStartSlideshows(
   store: Pick<LibraryStore, "listSlideshows">,
   covers: ThumbnailUrls,
@@ -32,10 +29,7 @@ export async function loadStartSlideshows(
   return stored.map((slideshow) => slideshowSummary(slideshow, (id) => covers.get(id) ?? ""));
 }
 
-/**
- * See `loadStartSlideshows`; rejects with `SlideshowNotFoundError` for an unknown id while the
- * screen is still shown — once it left, there is nowhere to go back from.
- */
+/** Rejects `SlideshowNotFoundError` only while the screen is shown; once left, nowhere to go. */
 export async function loadSlideshowScreen(
   store: Pick<LibraryStore, "getSlideshow">,
   slideshowId: string,
@@ -66,10 +60,7 @@ export async function loadSlideshowScreen(
   };
 }
 
-/**
- * Each song's object URL for one playing, by music id, read when the player opens; none without
- * music. Resolves to null once `closed` aborted, having opened no URL that nobody would revoke.
- */
+/** Null once `closed` aborted, having opened no URL that nobody would revoke. */
 export async function loadPlayerMusic(
   store: Pick<LibraryStore, "musicBlob">,
   stored: StoredSlideshow,

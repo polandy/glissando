@@ -4,21 +4,14 @@ import type { Card } from "../../../../player/slideshow";
 import type { SlideshowChapter } from "../../../../compose/chapters-of-slideshow";
 import type { PictureTile } from "../../view-models";
 
-/**
- * A chapter's card as the player draws it (Rule F, `TRIP_CHAPTERS.md`): the same "quiet" style
- * and veil `compose-chapters.ts` builds for the real slide, from the picture's own veil colour
- * already carried on its tile. Pure: no DOM, so it is unit-tested directly.
- */
+/** A chapter card as the player draws it (`TRIP_CHAPTERS.md`), from its tile's veil colour. */
 
 export interface ChapterPreviewFace {
   readonly card: Card;
   readonly pictureUrl: string;
 }
 
-/**
- * `chapter`'s preview face; its anchor picture is always among `pictures` (the sheet only opens
- * for a chapter the strip already shows).
- */
+/** The sheet opens only for a chapter the strip shows, so its anchor is among `pictures`. */
 export function chapterPreviewFace(
   chapter: SlideshowChapter,
   pictures: readonly PictureTile[],

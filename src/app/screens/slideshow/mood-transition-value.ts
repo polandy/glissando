@@ -2,17 +2,13 @@ import type { SlideshowDetails } from "../view-models";
 import type { Translator } from "../../i18n/translator";
 import { moodTransitionText } from "./mood-text";
 
-/** The Fine settings fold's Transitions row (ADR-0048), once a mood or the slideshow's own
- * settings decide it. */
+/** The Fine settings' Transitions row (ADR-0048), from a mood or the slideshow's settings. */
 export interface MoodTransitionValue {
   readonly transitionValue: string;
   readonly transitionRowSummary: readonly string[];
 }
 
-/**
- * The Transitions row's displayed value and summary: a mood's own text (ADR-0045) once one is
- * set, with "by mood" as the summary; else the slideshow's own transition and `transitionSummary`.
- */
+/** A mood's own text with "by mood" (ADR-0045), else the slideshow's transition. */
 export function moodTransitionValue(
   t: Translator["t"],
   slideshow: Pick<SlideshowDetails, "mood" | "transition">,

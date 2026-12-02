@@ -31,8 +31,7 @@ function slideshow(songs: StoredMusic[], count = 4, own: Partial<StoredSlideshow
 }
 
 describe("currentPictureSpan", () => {
-  // A 4000–24000 ms excerpt, 4 pictures sharing it evenly: slide changes at 9000, 14000, 19000;
-  // the run spans the excerpt exactly, 4000–24000.
+  // 4 pictures share 4000–24000 ms: changes at 9000, 14000, 19000; the run spans it exactly.
   const trimmed = slideshow([song("a", 204_000, { trim: { startMs: 4000, endMs: 24_000 } })]);
   const view = musicEditorView(trimmed, NOTHING_KNOWN, "a");
 

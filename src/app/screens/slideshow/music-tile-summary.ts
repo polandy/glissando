@@ -14,11 +14,7 @@ export interface MusicTileValue {
   readonly summary: string;
 }
 
-/**
- * The Music tile's value and summary (ADR-0048): the song's name, or the song count for several,
- * with the music's length underneath once it differs from the slideshow's; without music, "None"
- * and "Add music".
- */
+/** Name or song count, with the length once it differs; without music, "None", "Add music". */
 export function musicTileValue(
   t: Translator["t"],
   formatDuration: Translator["formatDuration"],

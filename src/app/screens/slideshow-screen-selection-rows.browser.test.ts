@@ -158,10 +158,7 @@ describe("selection bar at 360 px, laying out its lines", () => {
   });
 });
 
-/**
- * Resolves once a whole rendering step has run, resize observations included: a frame callback
- * runs before its step's observations, so the second one comes after the first step's.
- */
+/** A frame runs before its step's resize observations, so the second frame follows them. */
 async function renderingSteps(): Promise<void> {
   for (let frame = 0; frame < 2; frame += 1) {
     await new Promise(requestAnimationFrame);

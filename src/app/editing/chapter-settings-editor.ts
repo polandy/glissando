@@ -33,12 +33,7 @@ function normalizedOrReset(typed: string): string | undefined {
   return normalizeCaption(typed);
 }
 
-/**
- * The slideshow's trip chapters (`TRIP_CHAPTERS.md`): the automatic-chapters switch, an
- * automatic chapter's own text and hidden state, and an added chapter's own text and removal.
- * Every edit stores at once, like a card's; deleting an added chapter and resetting a title or
- * subtitle to automatic offer an undo in their toast (`ResetUndo`).
- */
+/** Trip chapters (`TRIP_CHAPTERS.md`): every edit stores at once; deletes and resets can undo. */
 export class ChapterSettingsEditor {
   readonly #ports: ChapterSettingsPorts;
   readonly #reset: ResetUndo;

@@ -29,11 +29,7 @@ export interface StoredSongAudio {
 /** Where a slideshow keeps its songs' audio: the device's store, or the server. */
 export interface SongStorage {
   store(audio: File): Promise<StoredSongAudio>;
-  /**
-   * Stores a sample track (SAMPLE_MUSIC.md) under its fixed media id, so the device holds it
-   * once however many slideshows play it; `alreadyStored` writes no new bytes there. The server
-   * ignores both and uploads under its own id, like any other song.
-   */
+  /** A fixed media id stores a sample once per device; the server uploads under its own id. */
   storeSample(audio: File, mediaId: string, alreadyStored: boolean): Promise<StoredSongAudio>;
 }
 
@@ -49,10 +45,7 @@ export interface SongIntakePorts extends SongIntakeDevice {
   onError(error: unknown): void;
 }
 
-/**
- * The device's store: the audio is claimed before it is written, so a clean-up in any tab spares
- * it until the playlist that references it is stored.
- */
+/** The audio is claimed before it is written, so no clean-up deletes it before it is stored. */
 export function deviceSongStorage(ports: {
   readonly store: Pick<LibraryStore, "claimMedia" | "releaseClaim" | "putMusic">;
   newId(): string;
@@ -85,11 +78,7 @@ export function serverSongStorage(server: Pick<ServerLibrary, "uploadMusic">): S
   return { store, storeSample: (audio) => store(audio) };
 }
 
-/**
- * Songs picked in the music editor: each is read (converted where needed, ADR-0020), its audio
- * stored, and appended to the playlist, one after another in the order picked (ADR-0023). Until
- * then it is pending; an unusable one stays pending until dismissed.
- */
+/** Picked songs are read, stored and appended in order (ADR-0023); unusable ones stay pending. */
 export class SongIntake {
   readonly #ports: SongIntakePorts;
   readonly #onChange: (pending: readonly PendingSong[]) => void;
@@ -135,19 +124,14 @@ export class SongIntake {
     return sampleTrackIsAdded(this.#sampleRows, trackId);
   }
 
-  /**
-   * Adds a sample track (SAMPLE_MUSIC.md): reused from this device without a download, or
-   * downloaded and checked, its row reporting progress until it is in the playlist or has
-   * failed. A track already downloading or failed is left alone.
-   */
+  /** Reused from the device or downloaded (SAMPLE_MUSIC.md); one downloading or failed is left. */
   async addSampleTrack(track: SampleTrack): Promise<void> {
     if (this.isSampleTrackAdded(track.id)) return;
     const sampleMusic = this.#ports.sampleMusic;
     if (sampleMusic === undefined) {
       throw new Error("cannot add a sample track: sample music is disabled for this build");
     }
-    // A failed row (never a downloading one: `isSampleTrackAdded` ruled that out above) is
-    // replaced by the retry, so Add never leaves two rows for the same track.
+    // `isSampleTrackAdded` ruled out a downloading row, so the retry replaces only a failed one.
     this.#tellSampleRows([
       ...this.#sampleRows.filter((row) => row.trackId !== track.id),
       { kind: "downloadingSample", trackId: track.id, title: track.title, progress: 0 },
@@ -265,10 +249,7 @@ export class SongIntake {
     return this.#sampleDownloads.get(trackId) === download;
   }
 
-  /**
-   * Updates the row for `row.trackId` from `download`; a row removed meanwhile
-   * (`removeSampleTrack`) stays out, and one added again belongs to its new download.
-   */
+  /** A row removed meanwhile stays out; one added again belongs to its new download. */
   #replaceSampleRow(row: SampleSongRow, download: AbortController): void {
     if (!this.#isCurrentDownload(row.trackId, download)) return;
     this.#tellSampleRows(

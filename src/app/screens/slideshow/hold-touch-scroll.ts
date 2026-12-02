@@ -1,8 +1,4 @@
-/**
- * A lifted touch owns the finger: the page must not scroll under it (ADR-0019). The browser treats
- * a window-level touchmove as passive by default, so this needs an explicit listener. Returns its
- * removal.
- */
+/** Window touchmove is passive by default, so a lifted touch needs this to stop page scrolling. */
 export function holdTouchScroll(lifted: () => boolean): () => void {
   const preventWhileLifted = (event: TouchEvent): void => {
     if (lifted()) {

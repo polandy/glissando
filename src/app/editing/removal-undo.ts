@@ -22,10 +22,7 @@ interface RemovalBatch {
   readonly claimId: string;
 }
 
-/**
- * The undo of removed pictures: one toast undoes every removal made while it is shown. While
- * it is shown, the removed pictures' media is claimed, so a clean-up in any tab spares it.
- */
+/** One toast undoes every removal while shown; the removed media stays claimed meanwhile. */
 export class RemovalUndo {
   readonly #ports: RemovalUndoPorts;
   #batch: RemovalBatch | null = null;
@@ -34,11 +31,7 @@ export class RemovalUndo {
     this.#ports = ports;
   }
 
-  /**
-   * Claims the removed picture's media and adds it to the shown batch, or starts one. Call it
-   * before the save that drops the picture, so no clean-up can fall in between. The toast's
-   * undo hands `restore` every removal of the batch.
-   */
+  /** Call before the save that drops the picture, so no clean-up can fall in between. */
   add(removed: RemovedPicture, restore: (removals: readonly RemovedPicture[]) => void): void {
     // A batch exists only while its toast is shown (see #closed).
     const ongoing = this.#batch;

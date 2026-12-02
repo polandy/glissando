@@ -1,11 +1,7 @@
 import type { SlideshowChapter } from "../../../../compose/chapters-of-slideshow";
 import type { ChapterSettingsEditor } from "../../../editing/chapter-settings-editor";
 
-/**
- * The chapter sheet's field edits: an automatic chapter's own text edits by its picture id;
- * an added one's by the same id (the picture it anchors before), through a distinct pair of
- * `ChapterSettingsEditor` methods. Kept out of `ChapterSheet.svelte` to spare it the branching.
- */
+/** The chapter sheet's field edits for automatic and added chapters, kept out of the sheet. */
 
 export function setChapterTitle(
   editor: ChapterSettingsEditor | null,

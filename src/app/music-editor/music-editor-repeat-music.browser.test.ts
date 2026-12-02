@@ -12,8 +12,7 @@ const switchInput = (): HTMLInputElement => {
 
 describe("MusicEditorScreen, repeating a fitted music (ADR-0047)", () => {
   it("keeps the repeat switch enabled once the pictures are fitted to a shorter music", () => {
-    // A 6 s song with 5 pictures shrunk to end with it (ADR-0047's "fitted" note): the music
-    // already outlasts nothing, yet repeating is still an equally valid choice to offer.
+    // Pictures already fitted to a 6 s song (ADR-0047); repeating is still a valid choice.
     mountEditor(
       slideshowOfSongs([song("a", 24_000)], {
         count: 5,

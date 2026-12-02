@@ -27,10 +27,7 @@ export interface ServerShelf {
   readonly slideshows: readonly SlideshowSummary[];
 }
 
-/**
- * Where a slideshow lives, as its screen tells it while the server library is on
- * (`docs/dev/server_library/IN_THE_APP.md`).
- */
+/** Where a slideshow lives, as its screen tells it while the server library is on. */
 export type SlideshowStorage =
   | { readonly kind: "server"; readonly saving: boolean; readonly missingCount: number }
   | { readonly kind: "device"; readonly fromImmich: number; readonly fromDevice: number };

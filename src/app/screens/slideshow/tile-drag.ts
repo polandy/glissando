@@ -53,11 +53,7 @@ function scrollSpeed(y: number, edges: { readonly top: number; readonly bottom: 
   return 0;
 }
 
-/**
- * The picture strip's pointer drag, for mouse and touch alike (docs/dev/app/slideshow-editing/SELECTING_SEVERAL.md, Moving;
- * ADR-0019). Pure and driven by the strip with plain pointer data; timing and hit-testing come
- * in as ports, so a test drives a whole drag without waiting on a real timer or frame.
- */
+/** The strip's pointer drag (ADR-0019), pure: timing and hit-testing are ports for tests. */
 export class TileDrag {
   readonly #ports: TileDragPorts;
   #phase: Phase = { kind: "idle" };

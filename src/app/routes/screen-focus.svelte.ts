@@ -48,10 +48,7 @@ export class ScreenFocus {
     return this.#pass.subscribe((next) => (this.#passState = next));
   }
 
-  /**
-   * Edits never add pictures (adding has its own screen, which reopens this one), so the focus of
-   * those opened with is all the screen needs.
-   */
+  /** Edits never add pictures (adding reopens the screen), so the opened focus is enough. */
   load(opened: StoredSlideshow): void {
     this.#store.pictureFocus(opened.pictures.map((picture) => picture.id)).then((read) => {
       if (!this.#left.aborted) {

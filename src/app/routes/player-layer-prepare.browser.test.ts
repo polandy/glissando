@@ -30,10 +30,7 @@ const SHOW: StoredSlideshow = {
 /** Longer than a slide, so 4K prepares before playing. */
 const ORIGINAL_MILLISECONDS = 10_000;
 
-/**
- * A server store whose originals each take `ORIGINAL_MILLISECONDS` on the test's clock; the last
- * one never arrives until cancelled, or fails with `failure`. The previews arrive at once.
- */
+/** Originals take `ORIGINAL_MILLISECONDS` each; the last hangs until cancelled or fails. */
 class SlowOriginalsStore extends MemoryLibraryStore {
   now = 0;
   readonly signals = new Map<string, AbortSignal | undefined>();

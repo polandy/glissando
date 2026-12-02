@@ -9,10 +9,7 @@ export type RouteStore = SlideshowStore &
     "claimMedia" | "releaseClaim" | "mediaBytes" | "musicBeats" | "musicLoudness" | "videoBlob"
   >;
 
-/**
- * Where a slideshow opened by id lives: the device is asked first, as it answers offline too; a
- * slideshow it does not know is taken for one on the server, whose store tells if it is unknown.
- */
+/** The device is asked first, as it answers offline; an unknown one is taken for the server's. */
 export async function findSlideshowHome(
   slideshowId: string,
   device: Pick<LibraryStore, "getSlideshow">,
@@ -26,10 +23,7 @@ export async function findSlideshowHome(
   }
 }
 
-/**
- * The server store with the device-only slices the route needs: the server keeps no media of its
- * own to spare from clean-up, and a server slideshow's size is not known before downloading.
- */
+/** The server keeps no media to spare from clean-up, and its sizes are unknown beforehand. */
 export function serverRouteStore(
   server: SlideshowStore & Pick<LibraryStore, "musicBeats" | "musicLoudness">,
 ): RouteStore {

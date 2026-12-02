@@ -22,11 +22,7 @@ function rememberedShelf(cards: readonly ServerSlideshowCard[]): ServerShelf {
   return { offline: true, slideshows: cards.map((card) => ({ ...card, coverUrls: [] })) };
 }
 
-/**
- * The library's server section (`docs/dev/server_library/IN_THE_APP.md`): on, the server's list
- * with the covers Immich could give, remembered for offline; offline, or once the server stops
- * answering, the remembered cards. Null once `left` aborted (see `loadStartSlideshows`).
- */
+/** The server's list, remembered for offline; offline, the remembered cards; null once left. */
 export async function loadServerShelf(
   kind: "on" | "offline",
   { store, memory }: ServerShelfPorts,

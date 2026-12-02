@@ -7,8 +7,7 @@ import {
   type SongsLoudnessStatus,
 } from "./slideshow-times";
 
-// Close enough together that the relative gate never excludes the quieter half from the
-// excerpt's integrated loudness, so both halves still read on either side of neutral.
+// Close enough that the relative gate keeps the quieter half in the integrated loudness.
 const QUIET_LUFS = -24;
 const LOUD_LUFS = -16;
 

@@ -44,10 +44,7 @@ export interface SlideshowEditorPorts extends PairPorts {
   readonly lookResetText: () => string;
   /** The undo toast's text after the slideshow's mood went back to Custom by the "Back to Custom" button. */
   readonly moodResetText: () => string;
-  /**
-   * The undo toast's text after a single setting's own edit (default transition, picture length
-   * or seconds per picture) silently left an active mood, turning it to Custom (ADR-0045 `leaveMood`).
-   */
+  /** The undo toast's text after a single setting's edit left an active mood (ADR-0045). */
   readonly moodNowCustomText: () => string;
   /** The undo toast's text after the title slide was removed. */
   readonly openingCardRemovedText: () => string;

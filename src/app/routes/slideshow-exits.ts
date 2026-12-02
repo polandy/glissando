@@ -3,11 +3,7 @@ import { SlideshowNotFoundError } from "../../library/library-store";
 import type { Navigator } from "../navigation/navigator";
 import type { Toaster } from "../toast/toaster";
 
-/**
- * Deletes the shown slideshow. Its editor closes first, so no undo toast can store the
- * slideshow again while it is deleted. One deleted meanwhile, e.g. in another tab, is gone
- * either way and counts as deleted.
- */
+/** The editor closes first, so no undo stores it again; one deleted elsewhere counts as deleted. */
 export async function deleteShownSlideshow(
   store: Pick<LibraryStore, "deleteSlideshow">,
   slideshowId: string,

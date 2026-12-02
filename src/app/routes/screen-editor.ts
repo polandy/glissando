@@ -11,10 +11,7 @@ export type ScreenEditorPorts = Pick<
   "store" | "focusOf" | "toaster" | "newId" | "now" | "random" | "onError" | "onGone"
 >;
 
-/**
- * The slideshow screen's editor with its copy; a server slideshow's refused edit is told in a
- * toast (`docs/dev/server_library/IN_THE_APP.md`).
- */
+/** A server slideshow's refused edit is told in a toast. */
 export function createScreenEditor(
   initial: StoredSlideshow,
   ports: ScreenEditorPorts,

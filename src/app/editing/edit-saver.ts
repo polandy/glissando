@@ -12,10 +12,7 @@ export interface EditSaverPorts {
   readonly onRefused: (shown: StoredSlideshow, reason: EditRefusal) => void;
 }
 
-/**
- * Stores a slideshow's edits in the order they were made and tells when every one of them is
- * stored, so a screen can show that it is saving and a test can wait for it.
- */
+/** Stores edits in order and tells when all are stored, for a saving mark and for tests. */
 export class EditSaver {
   readonly #ports: EditSaverPorts;
   readonly #savingListeners = new Set<(saving: boolean) => void>();
@@ -35,10 +32,7 @@ export class EditSaver {
     return this.#gone;
   }
 
-  /**
-   * Called with `true` when an edit starts storing and `false` once every edit made so far is
-   * stored (or reported as failed); returns the unsubscribe function.
-   */
+  /** `true` once an edit stores, `false` once all are stored or failed; returns its removal. */
   subscribeSaving(listener: (saving: boolean) => void): () => void {
     this.#savingListeners.add(listener);
     return () => this.#savingListeners.delete(listener);

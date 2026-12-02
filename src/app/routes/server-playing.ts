@@ -15,11 +15,7 @@ export function playedPictures(
   return { ...stored, pictures: stored.pictures.filter(({ id }) => !missing.has(id)) };
 }
 
-/**
- * Slides loaded beyond the last one on screen: a server picture's rendition may be a large one
- * made from the original, so a few more are decoded in time; a device picture is read from
- * storage, so one keeps memory low on phones.
- */
+/** A server rendition may be made from a large original, so more load ahead; one on phones. */
 const PICTURES_AHEAD: Readonly<Record<SlideshowHome, number>> = { server: 3, device: 1 };
 
 /** How many slides playing loads beyond the last one on screen. */
@@ -31,11 +27,7 @@ export type PictureFailure =
   | { readonly kind: "skip"; readonly pictureId: string }
   | { readonly kind: "stop"; readonly failure: PlayerFailure };
 
-/**
- * What playing makes of a picture that failed to load: a server picture Immich no longer has is
- * skipped; any other failure of a server picture means Immich isn't answering
- * (`docs/dev/server_library/IN_THE_APP.md`).
- */
+/** A server picture Immich lacks is skipped; any other server failure means Immich is silent. */
 export function pictureFailureFor(home: SlideshowHome, cause: unknown): PictureFailure {
   if (home === "device") return { kind: "stop", failure: "picture" };
   return cause instanceof PictureMissingFromImmichError
@@ -43,10 +35,7 @@ export function pictureFailureFor(home: SlideshowHome, cause: unknown): PictureF
     : { kind: "stop", failure: "immich" };
 }
 
-/**
- * Where a server slideshow's pictures come from in `quality` (ADR-0027): 1440 is Immich's
- * preview, 4K the display rendition made on the device from the original.
- */
+/** 1440 is Immich's preview, 4K a rendition made on the device from the original (ADR-0027). */
 export function serverRenditionFor(
   store: Pick<LibraryStore, "pictureBlob" | "playbackPictureBlob">,
   quality: PlaybackQuality,

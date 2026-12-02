@@ -27,12 +27,7 @@ export interface MusicSettingsPorts {
   readonly moodNowCustomText: () => string;
 }
 
-/**
- * The slideshow screen's playlist and timing edits: each applies at once, through the
- * `SlideshowEditor` that owns this instance. A song removed gets a toast whose undo puts it
- * back; the other edits offer none, since one tap on "whole track" or "automatic" restores them
- * — except where leaving an active mood needs its own undo (ADR-0045).
- */
+/** Playlist and timing edits; only a song's removal and leaving a mood offer an undo. */
 export class MusicSettingsEditor {
   readonly #songRemoval: SongRemovalUndo;
   readonly #ports: MusicSettingsPorts;
@@ -59,10 +54,7 @@ export class MusicSettingsEditor {
     this.#apply(addSongs(this.#current(), songs));
   }
 
-  /**
-   * Takes the song out of the playlist; its toast puts it back. While the toast is shown, the
-   * song's media is claimed, so a clean-up in any tab spares it.
-   */
+  /** The song's media stays claimed while its toast is shown, so no clean-up deletes it. */
   removeSong(songId: string): void {
     const slideshow = this.#current();
     const index = songIndex(slideshow, songId);
@@ -84,10 +76,7 @@ export class MusicSettingsEditor {
     this.#apply(setBetweenSongs(this.#current(), betweenSongs));
   }
 
-  /**
-   * `true` repeats the playlist for as long as the slideshow lasts, instead of the automatic
-   * pictures shrinking to fit a shorter one; `undefined` plays it once through (ADR-0047).
-   */
+  /** `true` repeats the playlist instead of shrinking pictures to fit it (ADR-0047). */
   setRepeatMusic(repeatMusic: true | undefined): void {
     this.#apply(setRepeatMusic(this.#current(), repeatMusic));
   }
@@ -117,11 +106,7 @@ export class MusicSettingsEditor {
     this.#apply(setMusicVolume(this.#current(), songId, volumeDb));
   }
 
-  /**
-   * `"seconds"`: the pictures last their seconds with music too; `undefined`: they fill it.
-   * While a mood is on, this leaves it first (ADR-0045); the toast's undo brings the slideshow
-   * back as it was, mood included.
-   */
+  /** `"seconds"` keeps the seconds with music, `undefined` fills it; leaves a mood (ADR-0045). */
   setPictureLength(pictureLength: PictureLength | undefined): void {
     const before = this.#current();
     this.#apply(setPictureLength(before, pictureLength));
@@ -134,11 +119,7 @@ export class MusicSettingsEditor {
     );
   }
 
-  /**
-   * How long each picture without a chosen duration stays, in half-second steps. While a mood is
-   * on, this leaves it first (ADR-0045); the toast's undo brings the slideshow back as it was,
-   * mood included.
-   */
+  /** In half-second steps; leaves an active mood first, which the toast undoes (ADR-0045). */
   setSecondsPerPicture(seconds: number): void {
     const before = this.#current();
     this.#apply(setSecondsPerPicture(before, seconds));

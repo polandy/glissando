@@ -63,10 +63,7 @@ export function firePointer(
   flushSync();
 }
 
-/**
- * The phone bar's actions, wider than the screen in one line, take a second line instead of
- * scrolling: the row never scrolls sideways and every action, Remove last, is inside the bar.
- */
+/** Too wide for one line, the actions wrap to a second inside the bar, never scrolling. */
 export function expectActionsWrapInsideBar(bar: HTMLElement): void {
   const row = bar.querySelector<HTMLElement>(".actions");
   if (row === null) throw new Error("the bar has no action row");

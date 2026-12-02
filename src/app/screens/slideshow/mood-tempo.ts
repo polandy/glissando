@@ -4,11 +4,7 @@ import type { MusicAnalysisPassState } from "../../../library/music-analysis-pas
 import type { StoredMusic, StoredSlideshow } from "../../../library/stored-slideshow";
 import { beatsStatus, composedBeats } from "../../beats/music-beats-known";
 
-/**
- * Each of the slideshow's songs' beats as already stored, overtaken by whatever the background
- * pass has found this session (`MusicAnalysisPass`): the live preview (MoodPreview.svelte) composes and
- * paces to this same map, so it re-paces once a song it is still listening to gets a result.
- */
+/** Stored beats overtaken by the pass's, so the preview re-paces once a song gets a result. */
 export function composedSongBeats(
   stored: Pick<StoredSlideshow, "songs">,
   storedBeats: SongBeats,
@@ -22,11 +18,7 @@ export function composedSongBeats(
   );
 }
 
-/**
- * The slideshow's mood tempo (MOOD.md "What it sets"): `undefined` without a clear beat to pace
- * to. Worked out under Custom too, so the Mood sheet's tiles pace to the same tempo whichever
- * one is checked.
- */
+/** `undefined` without a clear beat; under Custom too, so every tile paces the same. */
 export function slideshowMoodBpm(
   stored: Pick<StoredSlideshow, "songs">,
   storedBeats: SongBeats,

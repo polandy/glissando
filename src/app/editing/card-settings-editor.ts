@@ -31,11 +31,7 @@ export interface CardSettingsPorts {
   readonly closingCardRemovedText: () => string;
 }
 
-/**
- * The slideshow's title slide and closing slide (ADR-0032, TITLE_SLIDES.md): opening an absent
- * card creates it with its defaults and stores it at once; every later field change stores too.
- * Removing drops it without asking; the toast's undo brings the card back as it was (`ResetUndo`).
- */
+/** Title and closing slide (ADR-0032): opening creates and stores; removal's toast undoes it. */
 export class CardSettingsEditor {
   readonly #ports: CardSettingsPorts;
   readonly #reset: ResetUndo;

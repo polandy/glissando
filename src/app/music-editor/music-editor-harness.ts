@@ -92,11 +92,7 @@ export function unmountEditor(): void {
   destroy = null;
 }
 
-/**
- * Mounts the editor on `slideshow` with what is known of its beats, the "Details" switch on so
- * every control is there (`hiddenDetailsStore` for the Essentials); its props can be changed
- * afterwards, as the route does.
- */
+/** Mounted with "Details" on so every control is there; its props can change afterwards. */
 export function mountEditor(
   slideshow: StoredSlideshow = slideshowWith(),
   beats: BeatsStatus = { kind: "listening" },

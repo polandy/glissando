@@ -115,10 +115,7 @@ export class FakeAnalysisPass {
 let destroy = () => {};
 export const unmountRoute = () => destroy();
 
-/**
- * Mounts the route over a store holding `m1`'s audio. `makePass` builds the analysis pass from
- * that store, before the route reads it; the default finds nothing.
- */
+/** `makePass` builds the analysis pass from the store before the route reads it. */
 export async function mountRoute(
   stored: StoredSlideshow = SHOW,
   makePass: (store: MemoryLibraryStore) => Pick<MusicAnalysisPass, "subscribe" | "listenFor"> = (

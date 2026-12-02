@@ -47,12 +47,7 @@ export interface PictureListUndos {
   readonly reset: ResetUndo;
 }
 
-/**
- * The picture list's own shape: which pictures are in, their order, their captions, and the
- * slideshow's title. Removing needs no confirmation; its toast undoes every removal made while
- * it is shown, and any other edit ends that batch, so an undo never puts pictures back at
- * positions that shifted meanwhile.
- */
+/** Any other edit ends the removal batch, so its undo never restores to shifted positions. */
 export class PictureListEditor {
   readonly #ports: PictureListPorts;
   readonly #undos: PictureListUndos;
@@ -80,10 +75,7 @@ export class PictureListEditor {
     this.#removeOne(pictureId);
   }
 
-  /**
-   * Removes the whole selection; at least one picture stays, so removing every picture is
-   * refused with a toast instead. A single id keeps `remove`'s own text for that case.
-   */
+  /** At least one picture stays, so removing all is refused; a single id keeps `remove`'s text. */
   removeGroup(pictureIds: readonly string[]): void {
     if (pictureIds.length === 1) {
       this.remove(pictureIds[0] as string);
@@ -121,10 +113,7 @@ export class PictureListEditor {
     }
   }
 
-  /**
-   * Puts the pictures in a new random order, which is the user's own. Its toast undoes just
-   * the order, so a caption typed meanwhile stays.
-   */
+  /** The toast undoes just the order, so a caption typed meanwhile stays. */
   shuffle(): void {
     const before = this.#current();
     const shuffled = shuffleSlideshow(before, this.#ports.random);
@@ -136,10 +125,7 @@ export class PictureListEditor {
     this.#offerOrderUndo(this.#ports.shuffledText(shuffled.pictures.length), before);
   }
 
-  /**
-   * Puts every picture back in capture-date order, which ends the user's own order; nothing
-   * happens while the order is not own. Its toast undoes just the order, like a shuffle's.
-   */
+  /** Ends the user's own order; does nothing while the order is not own. */
   sortByDate(): void {
     const before = this.#current();
     const sorted = sortSlideshowByCaptureDate(before);

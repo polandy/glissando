@@ -14,10 +14,7 @@ export type OpenSheet =
     }
   | { readonly kind: "chapter"; readonly anchorPictureId: string };
 
-/**
- * Which of the slideshow screen's sheets is open: at most one. Opening is plain state, so an
- * opener needs no handle on the component that renders the sheet.
- */
+/** At most one sheet open; plain state, so an opener needs no handle on the sheet. */
 export class SlideshowSheets {
   #current = $state.raw<OpenSheet | null>(null);
   readonly #onClosed: (closed: OpenSheet) => void;

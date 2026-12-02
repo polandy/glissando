@@ -10,12 +10,7 @@ import { PREVIEW_PICTURE_COUNT, previewWindowStartIndex } from "./preview-window
 
 export { PREVIEW_PICTURE_COUNT, previewWindowStartIndex };
 
-/**
- * Composes the Mood sheet's live preview: a window of `PREVIEW_PICTURE_COUNT` of the stored
- * slideshow's pictures under `shownMood` — a candidate the user has not chosen yet, so it is
- * never written to `stored`. No opening or closing card and no chapters, since the preview loops
- * on pictures alone. Pure: `stored` is read, never changed.
- */
+/** A candidate mood never written to `stored`; no cards or chapters, as the preview loops. */
 export function moodPreviewSlideshow(
   stored: StoredSlideshow,
   shownMood: SlideshowMood | undefined,
@@ -48,12 +43,7 @@ export function moodPreviewSlideshow(
   return composeSlideshow(preview, sources, focus, beats, loudness, locale);
 }
 
-/**
- * `slideshow` without its music, for the preview's "Sound" toggle off (MOOD.md): pure, so the
- * player is recreated (via a `{#key}` on this new object) to pick the change up. Left out rather
- * than played at gain 0, so a silent preview opens no audio at all: in WebKit, songs streamed
- * through Web Audio as the sheet opens can freeze the page.
- */
+/** Music left out, not gain 0: in WebKit, songs streamed as the sheet opens can freeze the page. */
 export function mutedPreviewSlideshow(slideshow: Slideshow): Slideshow {
   if (slideshow.music === undefined) {
     return slideshow;

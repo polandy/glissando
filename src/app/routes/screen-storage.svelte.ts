@@ -24,10 +24,7 @@ export interface ScreenStoragePorts {
   readonly editor: () => SlideshowEditor | null;
 }
 
-/**
- * Where the shown slideshow lives (SERVER_LIBRARY.md), its link (share_link/IN_THE_APP.md) and
- * "Show on TV" (tv_remote/IN_THE_APP.md): the storage row's actions and the sessions the screen owns.
- */
+/** Where the slideshow lives, its link and "Show on TV": the storage row's actions and sessions. */
 export class ScreenStorage {
   /** The copy whose confirmation sheet is open. */
   confirmingCopy = $state<StorageCopy | null>(null);

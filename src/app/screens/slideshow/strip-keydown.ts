@@ -22,10 +22,7 @@ export interface StripKeydownPorts {
   readonly arranging: () => boolean;
 }
 
-/**
- * The picture strip's keyboard handling (select, focus move, shift, remove), split out of
- * `PictureStrip.svelte` to keep that file under the line limit.
- */
+/** The strip's keyboard handling, split out of `PictureStrip.svelte` for the line limit. */
 export class StripKeydown {
   readonly #ports: StripKeydownPorts;
 

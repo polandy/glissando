@@ -7,8 +7,7 @@ export type FineSettingsFoldStore = StoredChoice<FineSettingsFold>;
 
 const FINE_SETTINGS_FOLD_KEY = "glissando.fineSettingsFold";
 
-/** Whether the info panel's "Fine settings" fold is open, remembered per device for every
- * slideshow (ADR-0048). Starts closed. */
+/** The "Fine settings" fold, remembered per device (ADR-0048); starts closed. */
 export function createStorageFineSettingsFoldStore(
   storage: KeyValueStorage,
 ): FineSettingsFoldStore {

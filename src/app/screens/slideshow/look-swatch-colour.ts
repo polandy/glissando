@@ -7,11 +7,7 @@ function channel(unit: number): number {
   return Math.round(unit * 255);
 }
 
-/**
- * The Look tile's small swatch colour (ADR-0048): the look's own grade (`gradeColour`, the same
- * maths the player renders with) applied to a neutral reference grey, as a CSS `rgb()` string.
- * Null for "none", which has no grade and so nothing honest to show.
- */
+/** The look's grade on a neutral grey as CSS `rgb()` (ADR-0048); null for "none". */
 export function lookSwatchColour(look: SlideshowLook): string | null {
   if (look === DEFAULT_SLIDESHOW_LOOK) {
     return null;

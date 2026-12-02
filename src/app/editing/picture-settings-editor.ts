@@ -28,11 +28,7 @@ export interface PictureSettingsPorts {
   readonly moodNowCustomText: () => string;
 }
 
-/**
- * A picture's own Ken Burns motion, duration and transition, and the slideshow's default
- * transition: each applies at once, through the `SlideshowEditor` that owns this instance. Drops
- * ask nothing; the toast's undo brings the setting back (`ResetUndo`).
- */
+/** A picture's motion, duration and transition, and the default transition; drops can undo. */
 export class PictureSettingsEditor {
   readonly #ports: PictureSettingsPorts;
   readonly #reset: ResetUndo;
@@ -51,10 +47,7 @@ export class PictureSettingsEditor {
     this.#apply = apply;
   }
 
-  /**
-   * The picture plays `kenBurns` from now on, wherever it moves. It ends a pending undo of
-   * that picture's reset, which would otherwise overwrite this newer motion.
-   */
+  /** Ends a pending undo of the picture's reset, which would overwrite this newer motion. */
   setKenBurns(pictureId: string, kenBurns: OwnKenBurns): void {
     this.#reset.supersede(pictureId, "kenBurns");
     this.#apply(setPictureKenBurns(this.#current(), pictureId, kenBurns));
@@ -84,10 +77,7 @@ export class PictureSettingsEditor {
     this.#apply(setPictureTransition(this.#current(), pictureId, transition));
   }
 
-  /**
-   * Makes the picture's duration and transition automatic together, without asking; one toast's
-   * undo brings back whichever of the two was own. Nothing own, nothing to do.
-   */
+  /** Duration and transition become automatic together; one toast undoes whichever was own. */
   resetTiming(pictureId: string): void {
     const { durationMs, transition } = this.#picture(pictureId);
     if (durationMs === undefined && transition === undefined) {
@@ -109,11 +99,7 @@ export class PictureSettingsEditor {
     });
   }
 
-  /**
-   * Every picture without its chosen transition hands over with `transition` from now on. While a
-   * mood is on, this leaves it first (ADR-0045); the toast's undo brings the slideshow back as
-   * it was, mood included.
-   */
+  /** Leaves an active mood first (ADR-0045); the toast's undo restores the mood too. */
   setSlideshowTransition(transition: SlideshowTransition): void {
     this.#reset.supersede(this.#current().id, "slideshowTransition");
     const before = this.#current();

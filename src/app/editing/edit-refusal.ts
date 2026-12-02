@@ -4,10 +4,7 @@ import { SlideshowChangedError } from "../../server-library/server-slideshow-sto
 import type { Translator } from "../i18n/translator";
 import type { ToastMessage } from "../toast/toaster";
 
-/**
- * Why a server slideshow's edit was not applied (`docs/dev/server_library/IN_THE_APP.md`,
- * slideshow's screen): it changed on another device, or the server is not answering.
- */
+/** Why a server slideshow's edit was not applied: changed elsewhere, or the server is silent. */
 export type EditRefusal = "changed" | "unavailable";
 
 /** A refused edit, with the version the server has when it changed elsewhere. */

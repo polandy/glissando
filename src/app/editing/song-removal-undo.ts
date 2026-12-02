@@ -13,11 +13,7 @@ interface SongRemoval {
   readonly claimId: string;
 }
 
-/**
- * The undo of a removed song: its toast puts the song back at its place. While the toast is
- * shown, the song's media is claimed, so a clean-up in any tab spares it; a later removal makes
- * the earlier one final.
- */
+/** The song's media stays claimed while shown; a later removal makes the earlier one final. */
 export class SongRemovalUndo {
   readonly #ports: SongRemovalUndoPorts;
   #shown: SongRemoval | null = null;
@@ -26,10 +22,7 @@ export class SongRemovalUndo {
     this.#ports = ports;
   }
 
-  /**
-   * Claims the song's media and shows the toast whose undo hands `restore` the song and its
-   * place. Call it before the save that drops the song, so no clean-up can fall in between.
-   */
+  /** Call before the save that drops the song, so no clean-up can fall in between. */
   add(song: StoredMusic, index: number, restore: (song: StoredMusic, index: number) => void): void {
     this.end();
     const claimId = this.#ports.newId();

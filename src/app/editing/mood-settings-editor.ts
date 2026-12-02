@@ -12,11 +12,7 @@ export interface MoodSettingsPorts {
   readonly moodNowCustomText: () => string;
 }
 
-/**
- * The slideshow's mood (ADR-0045): applies at once, through the `SlideshowEditor` that owns this
- * instance. A tile tap stores at once with no undo; "Back to Custom" asks nothing and the toast's
- * undo brings the mood back (`ResetUndo`).
- */
+/** The mood (ADR-0045): a tile tap stores without undo; "Back to Custom" undoes via its toast. */
 export class MoodSettingsEditor {
   readonly #ports: MoodSettingsPorts;
   readonly #reset: ResetUndo;
@@ -54,11 +50,7 @@ export class MoodSettingsEditor {
     );
   }
 
-  /**
-   * Leaves the mood via `leaveMood`, writing its transition, picture length and target seconds
-   * into the single settings before dropping the mood (ADR-0045, "Set them yourself"); the
-   * toast's undo brings the slideshow back as it was before.
-   */
+  /** Writes the mood's values into the single settings, then drops it (ADR-0045); toast undoes. */
   leave(): void {
     const before = this.#current();
     if (before.mood === undefined) {

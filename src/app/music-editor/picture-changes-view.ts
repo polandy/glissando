@@ -4,10 +4,7 @@ import type { BeatsStatus } from "../beats/music-beats-known";
 
 /** What the music editor's "Picture changes" section shows (ADR-0021). */
 export type PictureChangesView = PictureChangesState & {
-  /**
-   * How long each automatic picture stays when they last their own seconds (ADR-0022), so off the
-   * beat they stay exactly that; absent while they fill the music, sharing it evenly off the beat.
-   */
+  /** Set while pictures last their own seconds (ADR-0022); absent while they fill the music. */
   readonly secondsPerPicture?: number;
 };
 
@@ -24,13 +21,7 @@ type PictureChangesState =
       readonly beatsPerMinute: number;
       /** The automatic changes land on the beats; otherwise the music's choice is even. */
       readonly onTheBeat: boolean;
-      /**
-       * The positions (from 1) of the pictures with a chosen duration whose change still can fall
-       * between beats: filling the music, with an automatic picture somewhere but none left after
-       * it to take up the difference. Empty unless on the beat, and also empty with no automatic
-       * picture anywhere, where every chosen duration moves about its own length instead
-       * (`snapToBeats`).
-       */
+      /** Positions (from 1) of chosen durations whose change can still fall off the beat. */
       readonly ownDurationNumbers: readonly number[];
     };
 
@@ -59,8 +50,7 @@ export function pictureChangesView(
   }
   const onTheBeat = song.pictureChanges !== EVEN_PICTURE_CHANGES;
   const handingOver = stored.pictures.slice(0, -1);
-  // Filling the music (no own picture length) with no automatic picture left after it to absorb
-  // the difference: nothing then moves this chosen duration's end onto a beat (`snapToBeats`).
+  // Filling with no automatic picture after it: nothing moves this end onto a beat.
   const fillsMusic = stored.pictureLength === undefined;
   const hasAutomatic = stored.pictures.some((picture) => picture.durationMs === undefined);
   const noAbsorberAfter = (index: number) =>

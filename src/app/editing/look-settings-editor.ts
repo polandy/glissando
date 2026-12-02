@@ -9,10 +9,7 @@ export interface LookSettingsPorts {
   readonly lookResetText: () => string;
 }
 
-/**
- * The slideshow's colour grade (ADR-0044): applies at once, through the `SlideshowEditor` that
- * owns this instance. A drop asks nothing; the toast's undo brings the look back (`ResetUndo`).
- */
+/** The colour grade (ADR-0044), applied at once; a drop asks nothing and its toast undoes it. */
 export class LookSettingsEditor {
   readonly #ports: LookSettingsPorts;
   readonly #reset: ResetUndo;

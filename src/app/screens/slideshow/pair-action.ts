@@ -7,10 +7,7 @@ export interface PairAction {
   readonly run: () => void;
 }
 
-/**
- * The pair action for the one selected picture: "Split" when it shares a slide, "Pair again" when
- * only its alone mark keeps it single; none otherwise, and none while selecting several.
- */
+/** "Split" for a shared slide, "Pair again" for an alone mark; none while selecting several. */
 export function pairAction(
   pictures: readonly PictureTile[],
   selection: StripSelection,

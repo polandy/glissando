@@ -1,11 +1,6 @@
 import { FINE_PEAK_COUNT } from "./waveform-peaks";
 
-/**
- * A song's loudness hops as `FINE_PEAK_COUNT` fine peaks, spread over the hops, not the song's
- * duration: slice s takes the loudest hop it overlaps at all, so a song of fewer hops than slices
- * repeats its values instead of leaving gaps. A song without hops is all zeros, drawn flat. The
- * values stay absolute; the waveform scales them.
- */
+/** Slices take the loudest hop they overlap, so few hops repeat rather than leave gaps. */
 export function finePeaksFromHops(hopPeaks: Float32Array): Float32Array {
   const hopCount = hopPeaks.length;
   return Float32Array.from({ length: FINE_PEAK_COUNT }, (_, slice) => {

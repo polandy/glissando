@@ -2,10 +2,7 @@ import { moodPictureTimesValueText } from "../../mood-picture-times-value";
 import type { SlideshowMood } from "../../../library/slideshow-mood";
 import type { Translator } from "../../i18n/translator";
 
-/**
- * The mood's display name, or Custom's; shown on the info panel row, the sheet's state pill and
- * tile names (MOOD.md).
- */
+/** The mood's display name, or Custom's (MOOD.md). */
 export function moodName(t: Translator["t"], mood: SlideshowMood | undefined): string {
   if (mood === undefined) {
     return t("mood.custom");
@@ -21,10 +18,7 @@ export function moodSubtitle(t: Translator["t"], mood: SlideshowMood | undefined
   return mood === "calm" ? t("mood.calmSubtitle") : t("mood.livelySubtitle");
 }
 
-/**
- * "Picture times" worked out for `mood` at `beatsPerMinute` (MOOD.md): "~6.3 s · 8 beats" with a
- * tempo, "~7 s" without one; the slideshow's own automatic text while Custom.
- */
+/** "~6.3 s · 8 beats" with a tempo, "~7 s" without; the automatic text while Custom (MOOD.md). */
 export function moodPictureTimesText(
   translator: Pick<Translator, "t" | "formatSeconds">,
   mood: SlideshowMood | undefined,
@@ -45,12 +39,7 @@ export function moodKenBurnsText(t: Translator["t"], mood: SlideshowMood | undef
   return mood === "calm" ? t("mood.kenBurnsGentle") : t("mood.kenBurnsStrong");
 }
 
-/**
- * The mood's transition, named "{name}, long" (calm, "Crossfade") or "{name}, short" (lively,
- * "Mixed" — MOOD.md's own word for this summary line, apart from the Transitions sheet's
- * "Alternating" tile label); "standard" while Custom, since no one mood sets it there. The
- * transition itself does not depend on the tempo, so no `beatsPerMinute` is taken.
- */
+/** "{name}, long" or "{name}, short", "standard" while Custom; not tempo-dependent. */
 export function moodTransitionText(t: Translator["t"], mood: SlideshowMood | undefined): string {
   if (mood === undefined) {
     return t("mood.transitionStandard");

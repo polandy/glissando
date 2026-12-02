@@ -77,8 +77,7 @@ afterEach(() => {
   destroy = null;
 });
 
-// Picking a transition leaves the mood (ADR-0045); `mood` is only ever absent, never explicitly
-// undefined, since `exactOptionalPropertyTypes` tells the two apart.
+// `mood` is absent, never undefined, since `exactOptionalPropertyTypes` tells them apart.
 function withoutMood(
   slideshow: SlideshowDetails,
   transition: SlideshowDetails["transition"],
@@ -120,8 +119,7 @@ describe("TransitionsSheet", () => {
   });
 
   it("checks the mood's transition, not the stored field, under a mood", () => {
-    // Lively sets "alternate" (mood-settings.ts); the slideshow's own field still reads "cut"
-    // from before the mood was chosen, and must not be shown as checked.
+    // Lively sets "alternate"; the stale own "cut" must not be shown as checked.
     setUp(details(["a", "b"], { transition: "cut", mood: "lively" }));
 
     expect(tile("alternate").getAttribute("aria-checked")).toBe("true");

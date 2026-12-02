@@ -3,10 +3,7 @@ import type { StoredSlideshow } from "../../../library/stored-slideshow";
 import type { ObjectUrlPorts } from "../../media/object-urls";
 import type { DecodeClipSound, MusicOutput } from "../../../player";
 
-/**
- * What the Mood sheet's live preview (`MoodPreview.svelte`) needs to load and play the
- * slideshow's first slide units itself, the way `PlayerLayer` loads the real player.
- */
+/** What the Mood sheet's preview needs to load and play itself, as `PlayerLayer` does. */
 export interface MoodPreviewPorts {
   readonly store: Pick<
     LibraryStore,
