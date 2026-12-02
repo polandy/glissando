@@ -16,10 +16,7 @@ export function clipsToDecode(slideshow: Slideshow): readonly ClipToDecode[] {
   );
 }
 
-/**
- * The 1-based number of the first clip `canDecode` refuses, null when all can be exported. A clip
- * is asked in show order, so the number is the one the user sees counting their clips.
- */
+/** 1-based in show order, as the user counts their clips; null when all can be exported. */
 export async function firstUndecodableClip(
   clips: readonly ClipToDecode[],
   canDecode: (clip: ClipToDecode) => Promise<boolean>,

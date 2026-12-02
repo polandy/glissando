@@ -1,11 +1,7 @@
 import { placeChunkFrames, soundLengthFrames } from "../clip-sound-layout";
 import { openClipFile } from "./open-clip";
 
-/**
- * A clip's whole sound as one `AudioBuffer`, buffer time 0 = file time 0, so the player can play
- * a video slide's sound through Web Audio instead of the muted `<video>` element. Null for a
- * clip without a sound track, or one mediabunny cannot open at all.
- */
+/** Buffer time 0 is file time 0; null without a sound track or when mediabunny cannot open it. */
 export async function decodeClipSound(blob: Blob): Promise<AudioBuffer | null> {
   const clip = await openClipFile(blob);
   if (clip === null) {

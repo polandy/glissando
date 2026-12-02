@@ -1,10 +1,7 @@
 import type { FramePlayer } from "../../player";
 import type { FrameSource, FrameTiming } from "../ports";
 
-/**
- * Draws each frame with the player's `renderAt` and captures its canvas as a `VideoFrame`.
- * Rejects once the WebGL context is lost, so the export fails rather than encode blank frames.
- */
+/** Rejects once the WebGL context is lost, so the export fails rather than encode blank frames. */
 export class CanvasFrameSource implements FrameSource<VideoFrame> {
   readonly #framePlayer: FramePlayer;
 

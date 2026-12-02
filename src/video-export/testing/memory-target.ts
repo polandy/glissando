@@ -6,10 +6,7 @@ interface PositionedWrite {
   readonly position: number;
 }
 
-/**
- * Keeps the export in memory, for engines whose test browser has no origin private file system
- * (WebKit under Playwright fails `navigator.storage.getDirectory()`).
- */
+/** For WebKit under Playwright, which fails `navigator.storage.getDirectory()`. */
 export function memoryExportTarget(fileName: string): ExportTarget {
   let bytes = new Uint8Array(0);
   const write = ({ data, position }: PositionedWrite) => {

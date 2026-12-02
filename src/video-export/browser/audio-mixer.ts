@@ -34,13 +34,7 @@ interface DecodedTrack {
   readonly audio: AudioBuffer;
 }
 
-/**
- * The playlist's tracks mixed along slideshow time, each from its place on its own gain envelope
- * levelled by its own `gain` (ADR-0040), with the video slides' clip sound on top — not levelled —
- * and the music ducked under it (ADR-0035), rendered
- * one segment at a time in its own `OfflineAudioContext`, so only the decoded songs and one
- * segment are held at once. See ADR-0023.
- */
+/** Mixes tracks, clip sound on top, music ducked, per segment so little is held (ADR-0023/35). */
 export class AudioMixer implements AudioSource<AudioData> {
   readonly #tracks: readonly DecodedTrack[];
   readonly #clips: ClipAudio | null;
@@ -50,10 +44,7 @@ export class AudioMixer implements AudioSource<AudioData> {
     this.#clips = clips;
   }
 
-  /**
-   * Decodes each distinct song once, resampled to the export's rate. A slideshow without music
-   * passes no tracks.
-   */
+  /** Each distinct song once, resampled to the export's rate; no music passes no tracks. */
   static async decode(
     tracks: readonly MusicTrack[],
     openMusic: OpenMusic,

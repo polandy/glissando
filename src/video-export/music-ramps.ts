@@ -1,9 +1,6 @@
 import { musicGainAt, type MusicEnvelope, type PlacedMusicEnvelope } from "../player";
 
-/**
- * A point of a gain automation: "set" jumps to `gain` at `atMs`, "ramp" goes there linearly from
- * the point before, as `setValueAtTime` and `linearRampToValueAtTime` do.
- */
+/** "set" jumps, "ramp" goes linearly, as `setValueAtTime`/`linearRampToValueAtTime` do. */
 export interface GainPoint {
   /** From the window's start. */
   readonly atMs: number;
@@ -11,11 +8,7 @@ export interface GainPoint {
   readonly kind: "set" | "ramp";
 }
 
-/**
- * `musicGainAt` over slideshow time `fromMs` to `toMs`, as the linear pieces it is made of:
- * between the fade boundaries (and where overlapping fades cross) it is linear, so ramps between
- * them reproduce it exactly. See ADR-0009.
- */
+/** Linear between fade boundaries and crossings, so ramps reproduce `musicGainAt` (ADR-0009). */
 export function musicGainRamps(
   music: MusicEnvelope,
   fromMs: number,
@@ -45,10 +38,7 @@ export function musicGainRamps(
   return points;
 }
 
-/**
- * `trackGainAt` over slideshow time `fromMs` to `toMs`: silent before the track's place, then its
- * own envelope from there, so the tracks of a playlist each ramp on their own (ADR-0023).
- */
+/** Silent before the track's place, then its own envelope, so tracks ramp alone (ADR-0023). */
 export function trackGainRamps(
   track: PlacedMusicEnvelope,
   fromMs: number,

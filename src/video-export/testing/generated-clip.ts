@@ -52,10 +52,7 @@ export async function solidPicture(colour: string): Promise<Blob> {
   return canvas.convertToBlob({ type: "image/png" });
 }
 
-/**
- * A real MP4 clip of `colour` lasting `durationMs`, with a 440 Hz tone at `amplitude`, made by
- * this browser's own export, so the decoders under test read what an encoder here wrote.
- */
+/** Made by this browser's own export, so decoders under test read what an encoder here wrote. */
 export async function generatedClip(
   colour: string,
   durationMs: number,

@@ -137,10 +137,7 @@ type Prepared =
     }
   | Extract<ExportOutcome, { readonly kind: "failed" | "cancelled" }>;
 
-/**
- * Decodes the music, opens the clips' sound, loads the caption font and the show's card fonts, and starts the file. A
- * failure here leaves no file behind either.
- */
+/** Music, clip sound, fonts and the file; a failure here leaves no file behind either. */
 async function prepare(
   encoders: ExportEncoders,
   { slideshow, openMusic, audioCodec, target, signal }: RunVideoExportOptions,
@@ -174,8 +171,7 @@ async function prepare(
       audioEncoder === null || music === null ? null : { source: music, encoder: audioEncoder };
     return { kind: "ready", muxer, videoEncoder, audio };
   } catch (error: unknown) {
-    // The outcome carries the first error; a cancel that fails as well must not keep a private
-    // file from being removed.
+    // A cancel that fails as well must not keep a private file from being removed.
     const ignore = () => undefined;
     audioEncoder?.close();
     videoEncoder?.close();

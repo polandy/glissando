@@ -51,11 +51,7 @@ export interface ExportJob<Frame extends Closable, Block extends Closable> {
   readonly onProgress?: (progress: ExportProgress) => void;
 }
 
-/**
- * Renders, encodes and writes the slideshow frame by frame on its own time, the music in
- * segments interleaved as the video passes their start. Never rejects for the run's own failures;
- * the outcome says how it ended, and anything but "done" leaves no file behind.
- */
+/** Never rejects for the run's own failures; anything but "done" leaves no file behind. */
 export async function exportVideo<Frame extends Closable, Block extends Closable>(
   job: ExportJob<Frame, Block>,
 ): Promise<ExportOutcome> {
@@ -139,16 +135,12 @@ async function cleanUp<Frame extends Closable, Block extends Closable>({
 }: ExportJob<Frame, Block>): Promise<void> {
   videoEncoder.close();
   audio?.encoder.close();
-  // A writable that failed a write rejects its close with that same error, which the outcome
-  // already carries; the file must be discarded all the same.
+  // A failed writable rejects its close with the error the outcome already carries.
   await muxer.cancel().catch(() => undefined);
   await sink.discard();
 }
 
-/**
- * Settles with `work`, or rejects at once when `signal` aborts. A frame or block that arrives
- * after the abort is closed, since nothing will encode it.
- */
+/** Rejects with the abort reason at once; a frame or block arriving late is closed. */
 function abortable<T>(work: Promise<T>, signal: AbortSignal): Promise<T> {
   return new Promise<T>((resolve, reject) => {
     const onAbort = () => reject(signal.reason);
