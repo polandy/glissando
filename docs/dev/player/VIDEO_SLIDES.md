@@ -30,7 +30,7 @@ https://polandy.github.io/glissando-assets/mockups/video-slides/.
   decides, settled at `loadedmetadata` (`preload="metadata"`: buffering a whole clip fails at
   random in WebKit-GTK; Safari then fires no `loadeddata` before a play or seek, so waiting for it
   would never end): `canPlayType` is not asked, as Chrome answers "" for a `.mov` it plays.
-  A source over `MAX_VIDEO_BYTES` (1 GiB) is refused the same way.
+  A source over `MAX_VIDEO_BYTES` or `deviceMediaLimitBytes` is refused alike.
 - A clip's length is where its video track ends (read with mediabunny), not the longer sound
   track a `<video>` reports, so a slide never holds a still last frame while the sound runs on.
   A container mediabunny cannot read keeps the element's length.

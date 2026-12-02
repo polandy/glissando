@@ -412,7 +412,7 @@ export const en: Catalogue = {
     "“{name}” does not fit into the storage left on this device. Delete old slideshows or free up space on the device. Nothing was saved.",
   "glissandoFile.deviceLimitTitle": "“{name}” is too big for this device.",
   "glissandoFile.deviceLimitText":
-    "It holds a file of {largest}, this device can take in up to {limit} per picture, song or video. Open it on a computer or a device with more memory. Nothing was saved.",
+    "It contains a file of {largest}, but this device takes in at most {limit} per picture, song or video. Open it on a computer or a device with more memory. Nothing was saved.",
   "glissandoFile.chooseAnother": "Choose another file",
   "glissandoFile.reloadApp": "Reload app",
 

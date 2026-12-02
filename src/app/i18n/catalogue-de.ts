@@ -412,7 +412,7 @@ export const de = {
     "„{name}“ passt nicht mehr in den freien Speicher dieses Geräts. Lösche alte Diashows oder schaffe Platz auf dem Gerät. Es wurde nichts gespeichert.",
   "glissandoFile.deviceLimitTitle": "„{name}“ ist zu groß für dieses Gerät.",
   "glissandoFile.deviceLimitText":
-    "Sie enthält eine Datei mit {largest}, dieses Gerät nimmt pro Bild, Song oder Video höchstens {limit} auf. Öffne sie auf einem Computer oder einem Gerät mit mehr Speicher. Es wurde nichts gespeichert.",
+    "Sie enthält eine Datei mit {largest}, aber dieses Gerät nimmt pro Bild, Song oder Video höchstens {limit} auf. Öffne sie auf einem Computer oder einem Gerät mit mehr Speicher. Es wurde nichts gespeichert.",
   "glissandoFile.chooseAnother": "Andere Datei wählen",
   "glissandoFile.reloadApp": "App neu laden",
 
