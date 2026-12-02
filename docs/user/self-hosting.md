@@ -187,7 +187,10 @@ A slideshow on the server can get a link that anyone can open in a browser to wa
 signing in: "Share link" in the slideshow's info panel, then "Create link". Whoever has the link
 sees that slideshow with its music and captions, and nothing else: not your Immich, not your
 other slideshows, no file names or places. Your edits show up behind the link, and it works until
-you turn it off in the same sheet. Turning it off and sharing again makes a new link.
+you turn it off in the same sheet. When you create it you can also give it an end date (1 day,
+7 days or 30 days); by default it has none. Whoever opens it after that sees "This link has
+expired". The sheet shows since when the link is active and until when it works. Turning it off
+and sharing again makes a new link.
 
 **Let the link past your sign-in.** Links live under two paths, `/s/` (the page) and
 `/api/share/` (what the page loads); everything else stays behind your sign-in. With Authelia,

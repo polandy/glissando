@@ -35,6 +35,19 @@ describe("making a session", () => {
     expect(response.json["remoteSecret"]).toMatch(KEY_PATTERN);
   });
 
+  it("POST /api/share/{token}/tv answers 404 expired for a link past its expiry", () => {
+    const tv = tvHarness();
+    const id = tv.createSlideshow();
+    const shared = tv.library.send("POST", `/api/library/slideshows/${id}/share`, {
+      body: { expiresInSeconds: 1 },
+    });
+    const path = `/api/share/${String(shared.json["token"])}/tv`;
+    expect(tv.send("POST", path).status).toBe(201);
+    tv.library.advanceClock(1000);
+    const response = tv.send("POST", path);
+    expect([response.status, response.json["error"]]).toEqual([404, "expired"]);
+  });
+
   it("POST /api/share/{token}/tv answers 404 notShared for a token nothing is shared by", () => {
     const response = tvHarness().send("POST", `/api/share/${UNKNOWN_KEY}/tv`);
     expect([response.status, response.json["error"]]).toEqual([404, "notShared"]);

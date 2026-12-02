@@ -70,10 +70,16 @@ const SQLITE_SCHEMA_V2 = `
   ALTER TABLE share_links ADD COLUMN owner TEXT;
 `;
 
+/** When a share link stops working, in ms; empty for a link that never does. */
+const SQLITE_SCHEMA_V3 = `
+  ALTER TABLE share_links ADD COLUMN expires_at INTEGER;
+`;
+
 /** Step n + 1 takes version n to n + 1 and never drops stored data (ADR-0059). */
 const SQLITE_STEPS: readonly SchemaStep[] = [
   (database) => database.exec(SQLITE_SCHEMA_V1),
   (database) => database.exec(SQLITE_SCHEMA_V2),
+  (database) => database.exec(SQLITE_SCHEMA_V3),
 ];
 
 /** The tables' shape version, kept in `PRAGMA user_version`. */

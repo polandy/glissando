@@ -21,6 +21,8 @@ const WORD_KEYS = [
   "loadingLate",
   "goneTitle",
   "goneText",
+  "expiredTitle",
+  "expiredText",
   "unreachableTitle",
   "unreachableText",
   "tryAgain",

@@ -1,0 +1,81 @@
+import type { Route } from "@playwright/test";
+import { shareDocumentOf } from "../../server/share-document";
+import type { FakeGlissandoServer, LibraryRecord } from "./fake-glissando-server";
+
+const SHARE_API_PATH = /^\/api\/share\/([^/]+)(?:\/(\d+)\/pictures\/(\d+))?$/;
+const FAKE_SHARE_TOKEN_PREFIX = "fakeShareToken";
+const FAKE_SHARE_TOKEN_COUNT_DIGITS = 8;
+const MS_PER_SECOND = 1000;
+const HTTP_OK = 200;
+const HTTP_NO_CONTENT = 204;
+const HTTP_CREATED = 201;
+const HTTP_NOT_FOUND = 404;
+/** When the fake made every link: a fixed instant, so nothing reads the clock. */
+export const FAKE_SHARE_CREATED_AT = "2026-10-11T09:30:00.000Z";
+
+/** The private share route (share_link/HTTP_API.md, Private). */
+export function answerShare(
+  route: Route,
+  server: FakeGlissandoServer,
+  record: LibraryRecord,
+  path: string,
+) {
+  const method = route.request().method();
+  if (method === "POST") {
+    const created = record.share === null;
+    if (created) {
+      server.linksMade += 1;
+      const count = String(server.linksMade).padStart(FAKE_SHARE_TOKEN_COUNT_DIGITS, "0");
+      const body = (route.request().postDataJSON() ?? {}) as { expiresInSeconds?: number | null };
+      const seconds = body.expiresInSeconds ?? null;
+      record.share = {
+        token: FAKE_SHARE_TOKEN_PREFIX + count,
+        createdAt: FAKE_SHARE_CREATED_AT,
+        expiresAt:
+          seconds === null
+            ? null
+            : new Date(server.shareNowMs + seconds * MS_PER_SECOND).toISOString(),
+      };
+    }
+    return route.fulfill({ status: created ? HTTP_CREATED : HTTP_OK, json: record.share });
+  }
+  if (method === "DELETE") {
+    if (record.share === null) {
+      return route.fulfill({ status: HTTP_NOT_FOUND, json: { error: "notShared", detail: path } });
+    }
+    record.share = null;
+    return route.fulfill({ status: HTTP_NO_CONTENT });
+  }
+  return route.fulfill({ status: HTTP_NOT_FOUND, json: { error: "notFound", detail: path } });
+}
+
+/** The public share API: the document and the pictures; no songs, as no case shares a slideshow with music. */
+export function answerShareApi(route: Route, server: FakeGlissandoServer, photo: () => Uint8Array) {
+  const path = new URL(route.request().url()).pathname;
+  const notFound = (error: string) =>
+    route.fulfill({ status: HTTP_NOT_FOUND, json: { error, detail: path } });
+  const match = path.match(SHARE_API_PATH);
+  if (match === null) return notFound("notFound");
+  const [, token, revision, position] = match;
+  const record = server.slideshows.find((slideshow) => slideshow.share?.token === token);
+  if (route.request().method() !== "GET" || record === undefined) return notFound("notShared");
+  const expiresAt = record.share?.expiresAt ?? null;
+  if (expiresAt !== null && server.shareNowMs >= Date.parse(expiresAt)) return notFound("expired");
+  const { slideshow } = record.document;
+  if (revision === undefined) {
+    return route.fulfill({
+      json: {
+        revision: record.revision,
+        slideshow: shareDocumentOf(slideshow),
+        beats: slideshow.songs.map(() => null),
+        loudness: slideshow.songs.map(() => null),
+      },
+    });
+  }
+  const picture = slideshow.pictures[Number(position)];
+  if (picture === undefined) return notFound("noSuchPicture");
+  if (server.goneFromImmich.has(picture.immichAssetId)) {
+    return route.fulfill({ status: HTTP_NOT_FOUND });
+  }
+  return route.fulfill({ contentType: "image/jpeg", body: photo() });
+}

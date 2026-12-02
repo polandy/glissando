@@ -19,6 +19,7 @@ function screenStorage(home: SlideshowHome) {
           api: new FakeShareLinkApi(slideshowId, null),
           origin: "https://photos.example.org",
           scheduler: new FakeScheduler(),
+          now: () => 0,
           clipboard: null,
           shareSheet: null,
           openTab: () => {},

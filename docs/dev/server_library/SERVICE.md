@@ -12,7 +12,7 @@
 - **Storage** (`node:sqlite`): tables `slideshows(id, revision, created_at, document, owner)`,
   `music(id, content_type, bytes, uploaded_at, owner)`, `music_beats(music_id, beats)`,
   `picture_focus(asset_id, detector, focus, found_at)` (ADR-0041) and
-  `share_links(slideshow_id, token, created_at, owner)` (share_link/STORAGE.md), times in
+  `share_links(slideshow_id, token, created_at, expires_at, owner)` (share_link/STORAGE.md), times in
   milliseconds since the epoch; `owner` is a nullable text column, unread and unwritten (ADR-0063), and every non-read request carrying a `Remote-User` header is logged as `<method> <redacted path> by "<user>"`; WAL mode; every write in one transaction. The schema version is
   `PRAGMA user_version` (`SQLITE_SCHEMA_VERSION`, the number of steps in `SQLITE_STEPS`); each step after the database's version runs with its stamp in one transaction, and a newer one stops the start, untouched (ADR-0059). Whether music or a
   picture is referenced is read from the documents (`json_extract`), so no second record of it can

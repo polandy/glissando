@@ -33,11 +33,11 @@ export function openSqliteRepository(
   );
   const deleteSlideshow = statement("DELETE FROM slideshows WHERE id = ?");
   const insertShareLink = statement(
-    "INSERT INTO share_links (slideshow_id, token, created_at) VALUES (?, ?, ?)",
+    "INSERT INTO share_links (slideshow_id, token, created_at, expires_at) VALUES (?, ?, ?, ?)",
   );
   const deleteShareLink = statement("DELETE FROM share_links WHERE slideshow_id = ?");
   const findShareLink = statement(
-    "SELECT token, created_at FROM share_links WHERE slideshow_id = ?",
+    "SELECT token, created_at, expires_at FROM share_links WHERE slideshow_id = ?",
   );
   const findSlideshowByShareToken = statement(
     `SELECT ${SLIDESHOW_COLUMNS} FROM slideshows
@@ -115,17 +115,17 @@ export function openSqliteRepository(
     deleteSlideshow(id) {
       deleteSlideshow.run(id);
     },
-    share(id, { token, createdAt }) {
-      insertShareLink.run(id, token, createdAt);
+    share(id, { token, createdAt, expiresAt }) {
+      insertShareLink.run(id, token, createdAt, expiresAt ?? null);
     },
     unshare(id) {
       deleteShareLink.run(id);
     },
     shareOf(id) {
       const row = findShareLink.get(id);
-      return row === undefined
-        ? undefined
-        : { token: text(row, "token"), createdAt: integer(row, "created_at") };
+      if (row === undefined) return undefined;
+      const link = { token: text(row, "token"), createdAt: integer(row, "created_at") };
+      return row["expires_at"] === null ? link : { ...link, expiresAt: integer(row, "expires_at") };
     },
     slideshowByShareToken(token) {
       const row = findSlideshowByShareToken.get(token);

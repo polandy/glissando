@@ -103,7 +103,8 @@ All of it is behind the **Share** button next to the slideshow's title. It opens
 groups; choose a row and its sheet opens, with **Back** (or Esc) to the list and ✕ to close.
 
 - **Watch by link** needs a self-hosted Glissando ([self-hosting](self-hosting.md)): a link anyone
-  can watch, which stays up to date until you turn it off.
+  can watch, which stays up to date until you turn it off. You can also give it an end date
+  (1, 7 or 30 days) when you create it; after that it shows "This link has expired".
 - **Video**: an MP4 you can send or put on a TV stick.
 - **Web page**: one file that plays in any browser, no Glissando needed.
 - **Glissando file**: **Save file** moves a slideshow with its pictures, music and settings to another

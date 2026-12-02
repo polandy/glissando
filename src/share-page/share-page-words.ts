@@ -53,6 +53,8 @@ export interface SharePageWords extends PlayerPageWords, TvPageWords {
   readonly loadingLate: string;
   readonly goneTitle: string;
   readonly goneText: string;
+  readonly expiredTitle: string;
+  readonly expiredText: string;
   readonly unreachableTitle: string;
   readonly unreachableText: string;
   readonly tryAgain: string;
@@ -65,6 +67,8 @@ export const SHARE_TEXT_KEYS = [
   "loadingLate",
   "goneTitle",
   "goneText",
+  "expiredTitle",
+  "expiredText",
   "unreachableTitle",
   "unreachableText",
   "tryAgain",

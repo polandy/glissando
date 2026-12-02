@@ -96,3 +96,62 @@ describe("turning a share link off", () => {
     expect(library.send("GET", `/api/share/${token}`).json["error"]).toBe("notShared");
   });
 });
+
+describe("a share link with an expiry", () => {
+  const HOUR_MS = 3_600_000;
+  const inAnHour = () => new Date(Date.parse("2026-10-01T00:00:00.000Z") + HOUR_MS).toISOString();
+
+  const sharedUntil = (expiresInSeconds: number) => {
+    const library = libraryHarness();
+    const id = library.create();
+    const link = library.send("POST", shareOf(id), { body: { expiresInSeconds } });
+    return { library, id, link, token: String(link.json["token"]) };
+  };
+
+  it("answers the expiry on the link, and null for a link without one", () => {
+    const { link } = sharedUntil(3600);
+    expect(link.status).toBe(201);
+    expect(link.json["expiresAt"]).toBe(inAnHour());
+    const plain = libraryHarness();
+    expect(plain.send("POST", shareOf(plain.create()), { body: {} }).json["expiresAt"]).toBeNull();
+  });
+
+  it("serves the slideshow until the expiry and answers 404 expired from then on", () => {
+    const { library, token } = sharedUntil(3600);
+    library.advanceClock(HOUR_MS - 1);
+    expect(library.send("GET", `/api/share/${token}`).status).toBe(200);
+    library.advanceClock(1);
+    const expired = library.send("GET", `/api/share/${token}`);
+    expect(expired.status).toBe(404);
+    expect(expired.json["error"]).toBe("expired");
+    expect(library.send("GET", `/api/share/${token}/songs/0`).json["error"]).toBe("expired");
+  });
+
+  it("keeps showing an expired link to its owner, who can turn it off", () => {
+    const { library, id, link } = sharedUntil(3600);
+    library.advanceClock(2 * HOUR_MS);
+    expect(library.send("GET", `${SLIDESHOWS}/${id}`).json["share"]).toEqual(link.json);
+    expect(library.send("DELETE", shareOf(id)).status).toBe(204);
+  });
+
+  it("never expires a link made without an expiry", () => {
+    const { library, token } = sharedLibrary();
+    library.advanceClock(1000 * HOUR_MS);
+    expect(library.send("GET", `/api/share/${token}`).status).toBe(200);
+  });
+
+  it.each([
+    ["zero seconds", 0],
+    ["a negative time", -5],
+    ["a fraction", 1.5],
+    ["a string", "tomorrow"],
+    ["more than ten years", 9e15],
+  ])("refuses %s with 400 invalidExpiry, sharing nothing", (_name, expiresInSeconds) => {
+    const library = libraryHarness();
+    const id = library.create();
+    const response = library.send("POST", shareOf(id), { body: { expiresInSeconds } });
+    expect(response.status).toBe(400);
+    expect(response.json["error"]).toBe("invalidExpiry");
+    expect(library.send("GET", `${SLIDESHOWS}/${id}`).json["share"]).toBeNull();
+  });
+});

@@ -3,7 +3,11 @@ import { HttpServerLibraryClient } from "./http-server-library-client";
 import { ServerLibraryNotFoundError, ServerLibraryUnavailableError } from "./server-library-client";
 
 const APP_URL = "https://glissando.example/";
-const LINK = { token: "q7Rk2vN8xT4mWp1Lc9Hb3A", createdAt: "2026-10-11T09:30:00.000Z" };
+const LINK = {
+  token: "q7Rk2vN8xT4mWp1Lc9Hb3A",
+  createdAt: "2026-10-11T09:30:00.000Z",
+  expiresAt: null,
+};
 
 interface SeenRequest {
   readonly method: string;
@@ -61,11 +65,12 @@ describe("HttpServerLibraryClient's share link (share_link/HTTP_API.md, Private)
     { what: "a token of the wrong length", share: { ...LINK, token: "abc" } },
     { what: "no creation date", share: { token: LINK.token } },
     { what: "a creation date that is none", share: { ...LINK, createdAt: "yesterday" } },
+    { what: "an expiry that is no date", share: { ...LINK, expiresAt: "soon" } },
   ])("refuses an answer with $what, naming the field", async ({ share }) => {
     const { client } = answering(() => Response.json({ id: "s", share }));
 
     expect(await rejection(client.shareOf("s"))).toMatchObject({
-      message: expect.stringMatching(/"(share|token|createdAt)"/) as unknown,
+      message: expect.stringMatching(/"(share|token|createdAt|expiresAt)"/) as unknown,
     });
   });
 
@@ -81,6 +86,21 @@ describe("HttpServerLibraryClient's share link (share_link/HTTP_API.md, Private)
         body: "{}",
       },
     ]);
+  });
+
+  it("creates a link that expires with the seconds in the POST, and reads its expiry", async () => {
+    const expiring = { ...LINK, expiresAt: "2026-10-12T09:30:00.000Z" };
+    const { client, seen } = answering(() => Response.json(expiring, { status: 201 }));
+
+    expect(await client.share("s", 86_400)).toEqual(expiring);
+    expect(seen.map(({ body }) => body)).toEqual(['{"expiresInSeconds":86400}']);
+  });
+
+  it("reads a link from a server without expiries as one that never expires", async () => {
+    const { token, createdAt } = LINK;
+    const { client } = answering(() => Response.json({ token, createdAt }, { status: 201 }));
+
+    expect(await client.share("s")).toEqual(LINK);
   });
 
   it("turns the link off with a DELETE", async () => {

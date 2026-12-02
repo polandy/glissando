@@ -14,7 +14,11 @@ import { details } from "../../slideshow-screen-harness";
 import type { SlideshowStorage } from "../../view-models";
 import ShareFlowHost from "./testing/ShareFlowHost.svelte";
 
-const LINK: ShareLink = { token: "q7Rk2vN8xT4mWp1Lc9Hb3A", createdAt: "2026-10-11T09:30:00.000Z" };
+const LINK: ShareLink = {
+  token: "q7Rk2vN8xT4mWp1Lc9Hb3A",
+  createdAt: "2026-10-11T09:30:00.000Z",
+  expiresAt: null,
+};
 const SERVER: SlideshowStorage = { kind: "server", saving: false, missingCount: 0 };
 const DEVICE: SlideshowStorage = { kind: "device", fromImmich: 0, fromDevice: 3 };
 const THIRTY_MB = 30_000_000;
@@ -37,6 +41,7 @@ async function mountShare({
     api,
     origin: "https://photos.example.org",
     scheduler: new FakeScheduler(),
+    now: () => 0,
     clipboard: null,
     shareSheet: null,
     openTab: () => {},

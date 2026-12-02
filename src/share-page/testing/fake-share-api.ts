@@ -9,8 +9,8 @@ export interface FakeShareApi {
   readonly token: string;
   /** What `/s/{token}` answers: the built share page. */
   readonly sharePage: string;
-  /** The link is shared, turned off (404 `notShared`), or the server answers 503. */
-  readonly mode: "shared" | "gone" | "unreachable";
+  /** The link is shared, turned off (404 `notShared`), expired (404 `expired`), or the server answers 503. */
+  readonly mode: "shared" | "gone" | "expired" | "unreachable";
   /** `GET /api/share/{token}`'s body while shared. */
   readonly answer: unknown;
   readonly pictures: readonly FakeMedium[];

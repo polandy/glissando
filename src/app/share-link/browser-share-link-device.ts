@@ -16,6 +16,7 @@ export function browserShareLinkDevice(
     api,
     origin: window.location.origin,
     scheduler,
+    now: () => Date.now(),
     // Browsers offer the clipboard only to a secure context: https or localhost.
     clipboard:
       "clipboard" in navigator

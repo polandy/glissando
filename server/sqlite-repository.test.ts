@@ -158,6 +158,19 @@ describe("the SQLite schema chain", () => {
     expect(database.prepare("SELECT owner FROM slideshows").get()).toEqual({ owner: null });
   });
 
+  it("adds an empty expiry to the share links in version 3, keeping a link made before", () => {
+    const database = versionOneDatabase();
+    database.exec(
+      "INSERT INTO share_links (slideshow_id, token, created_at) VALUES ('show-v1', 'tok', 7)",
+    );
+    const repository = openSqliteRepository(database, ignoreLog);
+
+    expect(repository.shareOf("show-v1")).toEqual({ token: "tok", createdAt: 7 });
+    expect(database.prepare("SELECT expires_at FROM share_links").get()).toEqual({
+      expires_at: null,
+    });
+  });
+
   it("runs only the steps after the database's version and stamps each", () => {
     const database = versionOneDatabase();
     const ran: number[] = [];

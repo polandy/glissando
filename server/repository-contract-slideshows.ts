@@ -81,6 +81,20 @@ export function describeSlideshowsContract(createRepository: () => LibraryReposi
     });
   });
 
+  it("keeps a share link's expiry, and none when it has none", () => {
+    const repository = createRepository();
+    repository.insertSlideshow(slideshow("show-a", 1000));
+    repository.insertSlideshow(slideshow("show-b", 2000));
+    repository.share("show-a", { token: TOKEN_A, createdAt: 5000, expiresAt: 9000 });
+    repository.share("show-b", { token: TOKEN_B, createdAt: 5000 });
+    expect(repository.shareOf("show-a")).toEqual({
+      token: TOKEN_A,
+      createdAt: 5000,
+      expiresAt: 9000,
+    });
+    expect(repository.shareOf("show-b")).toEqual({ token: TOKEN_B, createdAt: 5000 });
+  });
+
   it("deletes a share link on unshare, keeping the slideshow and other links", () => {
     const repository = createRepository();
     repository.insertSlideshow(slideshow("show-a", 1000));

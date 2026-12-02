@@ -3,6 +3,7 @@ import {
   createShareApi,
   createShowApi,
   ShareMediumMissingError,
+  ShareExpiredError,
   ShareGoneError,
   ShareUnreachableError,
   type FetchPort,
@@ -108,6 +109,23 @@ describe("the share API as the page uses it", () => {
       await expect(fetchIt(api)).rejects.toThrow(ShareUnreachableError);
     },
   );
+
+  it("reports an expired link as gone, told apart from one turned off", async () => {
+    const expired = fakeFetch({
+      [`/api/share/${TOKEN}`]: () => json(404, { error: "expired", detail: "" }),
+    });
+    const off = fakeFetch({
+      [`/api/share/${TOKEN}`]: () => json(404, { error: "notShared", detail: "" }),
+    });
+
+    await expect(createShareApi(expired.fetch, TOKEN).answer()).rejects.toThrow(ShareExpiredError);
+    await expect(createShareApi(expired.fetch, TOKEN).answer()).rejects.toThrow(ShareGoneError);
+    const turnedOff = await createShareApi(off.fetch, TOKEN)
+      .answer()
+      .catch((e: unknown) => e);
+    expect(turnedOff).toBeInstanceOf(ShareGoneError);
+    expect(turnedOff).not.toBeInstanceOf(ShareExpiredError);
+  });
 
   it("reports the server unreachable, not the link gone, when a 404's body drops", async () => {
     const api = createShareApi(

@@ -22,12 +22,22 @@ export class FakeShareLinkApi implements ShareLinkApi {
     return this.#answer("GET", slideshowId, () => this.shared);
   }
 
-  share(slideshowId: string): Promise<ShareLink> {
+  /** The `expiresInSeconds` of each creation, in order. */
+  readonly expiries: (number | null)[] = [];
+
+  share(slideshowId: string, expiresInSeconds: number | null): Promise<ShareLink> {
     return this.#answer("POST", slideshowId, () => {
+      this.expiries.push(expiresInSeconds);
       this.#tokens += 1;
       this.shared ??= {
         token: `token-${String(this.#tokens)}`,
         createdAt: "2026-10-11T12:00:00.000Z",
+        expiresAt:
+          expiresInSeconds === null
+            ? null
+            : new Date(
+                Date.parse("2026-10-11T12:00:00.000Z") + expiresInSeconds * 1000,
+              ).toISOString(),
       };
       return this.shared;
     });

@@ -49,7 +49,10 @@ function tvRepositoryOf(server: FakeGlissandoServer): LibraryRepository {
     deleteSlideshow: unsupported("deleteSlideshow"),
     share: unsupported("share"),
     unshare: unsupported("unshare"),
-    shareOf: unsupported("shareOf"),
+    shareOf: (id) => {
+      const share = server.slideshows.find((slideshow) => slideshow.id === id)?.share;
+      return share ? { token: share.token, createdAt: Date.parse(share.createdAt) } : undefined;
+    },
     slideshowByShareToken: (token) => {
       const found = server.slideshows.find((slideshow) => slideshow.share?.token === token);
       return found === undefined ? undefined : toRecord(found.id, found.revision, found.document);
@@ -204,8 +207,14 @@ export function attachTvApi(
   photo: () => Uint8Array,
 ): TvApi {
   let advancedMs = 0;
-  const hub = createTvHub({ now: () => Date.now() + advancedMs, randomBytes });
-  const handle = createTvHandler({ repository: tvRepositoryOf(server), hub, log: () => undefined });
+  const now = () => Date.now() + advancedMs;
+  const hub = createTvHub({ now, randomBytes });
+  const handle = createTvHandler({
+    repository: tvRepositoryOf(server),
+    hub,
+    now,
+    log: () => undefined,
+  });
   const push = streamPusher(page.context().request);
   const openStreams = new Map<Page, (() => void)[]>();
   const onOpen = (target: Page, close: () => void) => {

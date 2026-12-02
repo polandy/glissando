@@ -7,7 +7,10 @@ export const ORIGIN = "https://photos.example.org";
 export const LINK: ShareLink = {
   token: "q7Rk2vN8xT4mWp1Lc9Hb3A",
   createdAt: "2026-10-11T09:30:00.000Z",
+  expiresAt: null,
 };
+/** The moment the tests stand at. */
+const NOW = Date.parse("2026-10-12T00:00:00.000Z");
 export const URL_OF_LINK = "https://photos.example.org/s/q7Rk2vN8xT4mWp1Lc9Hb3A";
 
 export function harness({
@@ -29,6 +32,7 @@ export function harness({
     api,
     origin,
     scheduler,
+    now: () => NOW,
     clipboard: withClipboard ? { writeText: (text) => (copied.push(text), writeText(text)) } : null,
     shareSheet: withShareSheet ? (data) => (sharedVia.push(data), shareSheet(data)) : null,
     openTab: (url) => tabs.push(url),

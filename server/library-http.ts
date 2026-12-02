@@ -77,7 +77,7 @@ export function maxBodyBytes(path: string): number {
 const JSON_CONTENT_TYPE = "application/json";
 
 /** JSON, a charset allowed; writes demand it so a cross-site form or `text/plain` cannot write. */
-export function isJsonContentType(contentType: string | undefined): boolean {
+function isJsonContentType(contentType: string | undefined): boolean {
   const mediaType = contentType?.split(";", 1)[0]?.trim().toLowerCase();
   return mediaType === JSON_CONTENT_TYPE;
 }
@@ -109,6 +109,8 @@ export type ErrorCode =
   | "invalidFocus"
   | "newerFocus"
   | "notShared"
+  | "expired"
+  | "invalidExpiry"
   | "noSuchPicture"
   | "noSuchSong"
   | "noSuchCode"

@@ -55,7 +55,15 @@
 <p class="since">
   <span>{t("share.created", { date: formatDate(link.createdAt) })}</span>
   <span aria-hidden="true">·</span>
-  <span>{t("share.untilOff")}</span>
+  <span>
+    {#if link.expiresAt === null}
+      {t("share.untilOff")}
+    {:else}
+      {t(link.expired ? "share.expiredOn" : "share.expiresOn", {
+        date: formatDate(link.expiresAt),
+      })}
+    {/if}
+  </span>
 </p>
 
 <style>

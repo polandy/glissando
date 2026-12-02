@@ -50,6 +50,8 @@ export interface ShareLink {
   readonly token: string;
   /** ISO 8601 date-time. */
   readonly createdAt: string;
+  /** ISO 8601 date-time the link stops working at; null for a link that never does. */
+  readonly expiresAt: string | null;
 }
 
 export interface ServerSlideshowCreated {

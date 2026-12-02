@@ -46,7 +46,7 @@ function start(): void {
   };
   const handlers: Handlers = {
     library: createLibraryHandler({ repository, now, newId: randomUUID, randomBytes, log }),
-    tv: createTvHandler({ repository, hub: createTvHub({ now, randomBytes }), log }),
+    tv: createTvHandler({ repository, hub: createTvHub({ now, randomBytes }), now, log }),
     openStreams: new Set(),
     isHealthy,
   };

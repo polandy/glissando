@@ -9,7 +9,11 @@ import { COPIED_FEEDBACK_MS, ShareLinkSession } from "./share-link-session";
 import { FakeShareLinkApi } from "./testing/fake-share-link-api";
 import { buttonNamed } from "../testing/by-role";
 
-const LINK: ShareLink = { token: "q7Rk2vN8xT4mWp1Lc9Hb3A", createdAt: "2026-10-11T09:30:00.000Z" };
+const LINK: ShareLink = {
+  token: "q7Rk2vN8xT4mWp1Lc9Hb3A",
+  createdAt: "2026-10-11T09:30:00.000Z",
+  expiresAt: null,
+};
 const SLIDESHOW = details(
   Array.from({ length: 50 }, (_, index) => `p${index}`),
   { title: "Sommer 2025", durationSeconds: 250, songCount: 1 },
@@ -34,6 +38,7 @@ async function mountControl({
     api,
     origin,
     scheduler,
+    now: () => 0,
     clipboard: withClipboard ? { writeText: () => Promise.resolve() } : null,
     shareSheet: withShareSheet ? () => Promise.resolve() : null,
     openTab: () => {},
@@ -111,7 +116,7 @@ describe("The link row and sheet (share_link/IN_THE_APP.md)", () => {
     expect(dialog()?.querySelector("output")?.textContent).toBe(
       `https://photos.example.org/s/${api.shared?.token ?? ""}`,
     );
-    expect(dialog()?.textContent).toContain("Erstellt am");
+    expect(dialog()?.textContent).toContain("Aktiv seit");
   });
 
   it("returns to the chooser with Zurück, which then shows the link as shared", async () => {
@@ -131,7 +136,7 @@ describe("The link row and sheet (share_link/IN_THE_APP.md)", () => {
     const { openSheet, dialog } = await mountControl({ shared: LINK });
     await openSheet();
 
-    expect(dialog()?.querySelector(".since")?.textContent).toContain("Erstellt am 11.10.2026");
+    expect(dialog()?.querySelector(".since")?.textContent).toContain("Aktiv seit 11.10.2026");
   });
 
   it("reads Kopiert for 2 s after copying, then Kopieren again", async () => {

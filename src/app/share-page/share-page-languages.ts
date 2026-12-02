@@ -29,6 +29,8 @@ function sharePageWords(catalogue: Catalogue): SharePageWords {
     loadingLate: catalogue["sharePage.loadingLate"],
     goneTitle: catalogue["sharePage.goneTitle"],
     goneText: catalogue["sharePage.goneText"],
+    expiredTitle: catalogue["sharePage.expiredTitle"],
+    expiredText: catalogue["sharePage.expiredText"],
     unreachableTitle: catalogue["sharePage.unreachableTitle"],
     unreachableText: catalogue["sharePage.unreachableText"],
     tryAgain: catalogue["server.tryAgain"],
