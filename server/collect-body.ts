@@ -6,7 +6,7 @@ export const DRAIN_BUDGET_BYTES = 1024 * 1024;
 /** `tooLargeUnread` means the drain budget ran out: the caller closes the connection itself. */
 export type CollectedBody = RequestBody | { readonly kind: "tooLargeUnread" };
 
-/** Drains past `limit` so the 413 is not lost to a reset; never closes the stream itself. */
+/** Reads at most `limit` bytes, draining past it so the 413 lands; never closes the stream. */
 export async function collectBody(
   chunks: AsyncIterable<Uint8Array>,
   limit: number,

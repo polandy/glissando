@@ -72,7 +72,7 @@ export function maxBodyBytes(path: string): number {
 
 const JSON_CONTENT_TYPE = "application/json";
 
-/** Writes demand JSON so a cross-site form or `text/plain` request cannot write. */
+/** JSON, a charset allowed; writes demand it so a cross-site form or `text/plain` cannot write. */
 export function isJsonContentType(contentType: string | undefined): boolean {
   const mediaType = contentType?.split(";", 1)[0]?.trim().toLowerCase();
   return mediaType === JSON_CONTENT_TYPE;

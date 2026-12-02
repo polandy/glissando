@@ -47,7 +47,7 @@ export type BuiltPlayerFile =
     }
   | { readonly type: "asset"; readonly fileName: string; readonly source: string | Uint8Array };
 
-/** Script and stylesheet only: any further file would be missing from the self-contained page. */
+/** Script and stylesheet only, else the build fails; the script must inline unchanged. */
 export function bundleParts(files: readonly BuiltPlayerFile[]): {
   script: string;
   style: string;

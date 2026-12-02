@@ -37,7 +37,7 @@ export function slideshowRoutes({ repository, now, newId }: LibraryHandlerDepend
         );
   };
 
-  /** Restarts the grace of music no slideshow names any more, so an undo still finds it. */
+  /** Restarts grace of music no slideshow names; the sweep deletes it later, so undo finds it. */
   const releaseUnreferencedMusic = (before: ServerDocument, after?: ServerDocument): void => {
     const afterIds = new Set(after?.slideshow.songs.map((song) => song.musicId) ?? []);
     for (const { musicId } of before.slideshow.songs) {

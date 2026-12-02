@@ -37,7 +37,7 @@ export function exportPlayerPlugin(): Plugin {
   };
 }
 
-/** A share or TV page embeds every card font; an export page only those its cards use. */
+/** Script, token CSS and fonts by asset path; share/TV embeds all card fonts, export its own. */
 export interface PlayerPageParts {
   readonly script: string;
   readonly style: string;
