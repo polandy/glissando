@@ -93,6 +93,23 @@ describe("ServerLibraryAvailability", () => {
     },
   );
 
+  it("tells a subscriber when the mismatch changes while the state stays incompatible", async () => {
+    const { availability, client, immichAnswers } = setUp();
+    client.answers.push(
+      new ServerLibraryIncompatibleError("clientTooOld"),
+      new ServerLibraryIncompatibleError("serverTooOld"),
+    );
+    const mismatches: unknown[] = [];
+    availability.subscribe(
+      (state) => state.kind === "incompatible" && mismatches.push(state.mismatch),
+    );
+
+    await immichAnswers(AVAILABLE);
+    await immichAnswers({ ...AVAILABLE, albumCount: 3 });
+
+    expect(mismatches).toEqual(["clientTooOld", "serverTooOld"]);
+  });
+
   it("is on again once the server fits, after an incompatible answer", async () => {
     const { availability, client, immichAnswers } = setUp();
     client.answers.push(new ServerLibraryIncompatibleError("serverTooOld"), true);

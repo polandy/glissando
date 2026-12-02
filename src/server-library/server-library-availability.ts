@@ -128,7 +128,14 @@ export class ServerLibraryAvailability {
 
   #update(): void {
     const state = this.#derive();
-    if (state.kind === this.#state.kind) return;
+    const previous = this.#state;
+    if (
+      state.kind === previous.kind &&
+      (state.kind !== "incompatible" ||
+        (previous.kind === "incompatible" && state.mismatch === previous.mismatch))
+    ) {
+      return;
+    }
     this.#state = state;
     for (const listener of this.#listeners) listener(state);
   }

@@ -4,7 +4,7 @@ export const LIBRARY_API_VERSION = 1;
 /** The oldest app API version this server serves, answered in the discovery as `minClient`. */
 export const OLDEST_CLIENT_API_VERSION = 1;
 
-/** The API version this app speaks. */
+/** The API version this app speaks; it moves independently of the server's own pair above. */
 const CLIENT_API_VERSION = 1;
 
 /** The oldest server API version this app works with. */
