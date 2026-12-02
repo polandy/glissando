@@ -154,9 +154,8 @@
   .input {
     height: 38px;
     padding: 0 11px;
-    border: 1px solid var(--gl-line);
+    border: 1px solid var(--gl-field-line);
     border-radius: var(--gl-radius);
-    outline: none;
     background: var(--gl-raised);
     color: var(--gl-ink);
     font: inherit;

@@ -233,7 +233,7 @@
   .status {
     display: block;
     margin-top: 2px;
-    color: var(--gl-faint);
+    color: var(--gl-muted);
     font-size: var(--gl-size-caption);
   }
   .progress {

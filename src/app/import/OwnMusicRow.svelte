@@ -39,7 +39,7 @@
   }
   .own-hint {
     overflow: hidden;
-    color: var(--gl-faint);
+    color: var(--gl-muted);
     font-size: var(--gl-size-small);
     text-overflow: ellipsis;
     white-space: nowrap;

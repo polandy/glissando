@@ -69,7 +69,7 @@
     color: var(--gl-accent-ink);
   }
   .count {
-    color: var(--gl-faint);
+    color: var(--gl-muted);
     font-size: var(--gl-size-caption);
   }
   .on .count {

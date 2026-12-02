@@ -101,7 +101,7 @@
   }
   .preset[aria-disabled="true"] {
     background: transparent;
-    color: var(--gl-faint);
+    color: var(--gl-muted);
     cursor: default;
   }
   .dot {
@@ -129,6 +129,6 @@
     text-align: right;
   }
   .preset[aria-disabled="true"] :is(small, .size) {
-    color: var(--gl-faint);
+    color: var(--gl-muted);
   }
 </style>

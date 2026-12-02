@@ -110,7 +110,6 @@
     padding: 3px 8px;
     border: 1.5px solid var(--gl-accent);
     border-radius: var(--gl-radius-tile);
-    outline: none;
     background: var(--gl-raised);
     color: var(--gl-ink);
     font-family: var(--gl-font-display);

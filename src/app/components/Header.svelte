@@ -119,7 +119,7 @@
     cursor: pointer;
     /* Always underlined, faintly: touch has no hover to reveal the link. */
     text-decoration: underline;
-    text-decoration-color: var(--gl-faint);
+    text-decoration-color: var(--gl-muted);
     text-underline-offset: 3px;
   }
   .crumb-link:hover {
@@ -146,7 +146,7 @@
   }
   .separator {
     flex: none;
-    color: var(--gl-faint);
+    color: var(--gl-muted);
   }
   .here {
     overflow: hidden;

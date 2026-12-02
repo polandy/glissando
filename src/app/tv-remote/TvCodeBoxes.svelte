@@ -90,9 +90,8 @@
   }
   input:focus-visible {
     border-color: var(--gl-accent);
-    outline: none;
   }
   input::placeholder {
-    color: var(--gl-faint);
+    color: var(--gl-muted);
   }
 </style>

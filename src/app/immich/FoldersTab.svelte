@@ -97,7 +97,7 @@
     cursor: pointer;
   }
   .slash {
-    color: var(--gl-faint);
+    color: var(--gl-muted);
   }
   .rows {
     display: grid;
