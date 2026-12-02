@@ -11,6 +11,7 @@
     onChoose,
     waiting = false,
     badge,
+    note,
   }: {
     icon: IconName;
     title: string;
@@ -21,6 +22,8 @@
     waiting?: boolean;
     /** A state pill before the chevron, such as "On". */
     badge?: Snippet;
+    /** A caveat under the text, wrapped in full. */
+    note?: string | undefined;
   } = $props();
 
   let button = $state<HTMLButtonElement>();
@@ -52,6 +55,9 @@
     <span class="text">
       <strong>{title}</strong>
       <small>{text}</small>
+      {#if note !== undefined}
+        <small class="note">{note}</small>
+      {/if}
     </span>
     <span class="go">
       {@render badge?.()}
@@ -120,6 +126,12 @@
     font-size: var(--gl-size-small);
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  .note {
+    overflow: visible;
+    color: var(--gl-ink);
+    text-overflow: clip;
+    white-space: normal;
   }
   .go {
     display: flex;

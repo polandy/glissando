@@ -35,6 +35,7 @@ async function mountShare({
   storage = SERVER as SlideshowStorage | null,
   shared = null as ShareLink | null,
   exportState = { kind: "idle", sizeBytes: THIRTY_MB } as ExportState,
+  audioCodec = "aac" as "aac" | "opus",
 } = {}) {
   const api = new FakeShareLinkApi("show", shared);
   const session = new ShareLinkSession("show", {
@@ -61,13 +62,14 @@ async function mountShare({
       return Promise.resolve("saved" as const);
     },
     onOpened: () => (calls.opened += 1),
-    newVideoExport: () =>
-      new VideoExportSession<ExportPreview>(
+    newVideoExport: () => {
+      const ports = new FakeExportPorts();
+      ports.capabilities = { ...ports.capabilities, audioCodec } as typeof ports.capabilities;
+      return new VideoExportSession<ExportPreview>(
         { title: "Sommer am See", durationMs: 10_000, withMusic: true, withAudio: true },
-        new FakeExportPorts() as unknown as ConstructorParameters<
-          typeof VideoExportSession<ExportPreview>
-        >[1],
-      ),
+        ports as unknown as ConstructorParameters<typeof VideoExportSession<ExportPreview>>[1],
+      );
+    },
     newHtmlExport: () =>
       new HtmlExportSession(
         {
@@ -126,6 +128,24 @@ describe("The Share chooser", () => {
       "Eine .glissando-Datei, Bilder aus Immich heruntergeladen",
     );
     expect(calls.opened).toBe(1);
+  });
+
+  it("warns on the Video row when the sound would be Opus", async () => {
+    const { option } = await mountShare({ audioCodec: "opus" });
+    await tick();
+    await new Promise<void>((resolve) => setTimeout(resolve));
+    flushSync();
+
+    expect(option("Video").textContent).toContain("iPhone, iPad oder Apple TV");
+  });
+
+  it("has no warning on the Video row when the sound is AAC", async () => {
+    const { option } = await mountShare({ audioCodec: "aac" });
+    await tick();
+    await new Promise<void>((resolve) => setTimeout(resolve));
+    flushSync();
+
+    expect(option("Video").textContent).not.toContain("Apple TV");
   });
 
   it("shows a shared link without its scheme and the On pill", async () => {

@@ -50,6 +50,7 @@ describe.skipIf(!canEmulate).each(THEMES)("sheet touch targets, %s theme", (them
       link: { kind: "server", url: null },
       exportState: IDLE,
       onServer: false,
+      videoNoApple: true,
       onChooseLink: () => {},
       onChooseVideo: () => {},
       onChooseWebPage: () => {},
