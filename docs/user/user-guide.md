@@ -105,7 +105,7 @@ groups; choose a row and its sheet opens, with **Back** (or Esc) to the list and
 - **Watch by link** needs a self-hosted Glissando ([self-hosting](self-hosting.md)): a link anyone
   can watch, which stays up to date until you turn it off. You can also give it an end date
   (1, 7 or 30 days) when you create it; after that it shows "This link has expired".
-- **Video**: an MP4 you can send or put on a TV stick.
+- **Video**: an MP4 you can send or put on a TV stick. Where the browser cannot make AAC sound (some Chromium builds), the row says the video won't play on iPhone, iPad or Apple TV; create it in Safari for those.
 - **Web page**: one file that plays in any browser, no Glissando needed.
 - **Glissando file**: **Save file** moves a slideshow with its pictures, music and settings to another
   device; import it there. Glissando checks a file whole, every picture and song included, before
