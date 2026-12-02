@@ -1,11 +1,21 @@
 import { describe, expect, it } from "vitest";
 import { tvHarness } from "./testing/tv-routes-harness";
 import { playingState } from "./testing/tv-hub-harness";
-import { MAX_DOCUMENT_BYTES, MAX_TV_REQUEST_BYTES, maxBodyBytes } from "../library-http";
-import { MAX_SESSIONS } from "./tv-hub";
+import {
+  MAX_DOCUMENT_BYTES,
+  MAX_TV_REQUEST_BYTES,
+  maxBodyBytes,
+  ORIGIN_HEADER,
+} from "../library-http";
+import { MAX_WRONG_CLAIMS } from "./claim-lockout";
+import { MAX_SESSIONS, MAX_SESSIONS_PER_ORIGIN } from "./tv-hub";
 import { isTvPath } from "./tv-routes";
 
 const KEY_PATTERN = /^[A-Za-z0-9_-]{22}$/;
+/** Origins that fill the hub exactly: MAX_SESSIONS_PER_ORIGIN sessions each. */
+const originHeader = (index: number) => ({
+  [ORIGIN_HEADER]: `origin-${Math.floor(index / MAX_SESSIONS_PER_ORIGIN)}`,
+});
 const UNKNOWN_KEY = "AAAAAAAAAAAAAAAAAAAAAA";
 
 describe("making a session", () => {
@@ -30,18 +40,43 @@ describe("making a session", () => {
     expect([response.status, response.json["error"]]).toEqual([404, "notShared"]);
   });
 
+  it("answers 429 tooManyAttempts to an address that claims wrong codes, and no other", () => {
+    const tv = tvHarness();
+    const { code } = tv.claimedSession();
+    const claim = (body: unknown, address: string) =>
+      tv.send("POST", "/api/library/tv/claim", { body, headers: { [ORIGIN_HEADER]: address } });
+    for (let i = 0; i < MAX_WRONG_CLAIMS; i++) {
+      expect(claim({ code: "ZZZZ" }, "guesser").json["error"]).toBe("noSuchCode");
+    }
+    expect([claim({ code }, "guesser").status, claim({ code }, "guesser").json["error"]]).toEqual([
+      429,
+      "tooManyAttempts",
+    ]);
+    expect(claim({ code: "ZZZZ" }, "phone").json["error"]).toBe("noSuchCode");
+  });
+
+  it("holds each address to its own sessions: a flood never ends another address's", () => {
+    const tv = tvHarness();
+    const keep = tv.send("POST", "/api/tv/sessions", { headers: { [ORIGIN_HEADER]: "calm" } });
+    for (let i = 0; i <= MAX_SESSIONS; i++) {
+      tv.send("POST", "/api/tv/sessions", { headers: { [ORIGIN_HEADER]: "flood" } });
+    }
+    const probe = tv.send("GET", `/api/tv/${String(keep.json["tvKey"])}/show`);
+    expect(probe.json["error"]).toBe("notShown");
+  });
+
   it("answers 503 tvFull while MAX_SESSIONS pairings are in use, on either way", () => {
     const tv = tvHarness();
     const token = tv.shareSlideshow();
-    const made = Array.from({ length: MAX_SESSIONS }, () =>
-      tv.send("POST", `/api/share/${token}/tv`),
+    const made = Array.from({ length: MAX_SESSIONS }, (_, index) =>
+      tv.send("POST", `/api/share/${token}/tv`, { headers: originHeader(index) }),
     );
     made.forEach((response) =>
       tv.openStream(`/api/tv/remote/${String(response.json["remoteSecret"])}/events`),
     );
     expect(made.every((response) => response.status === 201)).toBe(true);
-    const wayA = tv.send("POST", "/api/tv/sessions");
-    const wayB = tv.send("POST", `/api/share/${token}/tv`);
+    const wayA = tv.send("POST", "/api/tv/sessions", { headers: originHeader(0) });
+    const wayB = tv.send("POST", `/api/share/${token}/tv`, { headers: originHeader(0) });
     expect([wayA.status, wayA.json["error"]]).toEqual([503, "tvFull"]);
     expect([wayB.status, wayB.json["error"]]).toEqual([503, "tvFull"]);
   });

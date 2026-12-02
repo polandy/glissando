@@ -12,6 +12,7 @@ import {
   LIBRARY_TV_PATH,
   MAX_TV_REQUEST_BYTES,
   notFound,
+  ORIGIN_HEADER,
   readJsonBody,
   segmentsUnder,
   SHARE_PATH,
@@ -28,7 +29,7 @@ import {
 } from "../share-routes";
 import { redactShareTokens } from "../share-token";
 import { streamAnswer, type StreamAnswer, type StreamEvent } from "./event-stream";
-import type { CloseStream, EventSink, TvHub } from "./tv-hub";
+import { UNKNOWN_ORIGIN, type CloseStream, type EventSink, type TvHub } from "./tv-hub";
 import { redactTvSecrets } from "./tv-redaction";
 
 /** The TV remote's HTTP layer: plain responses or streams, so it is tested without sockets. */
@@ -90,6 +91,12 @@ const tvFull = () =>
     "tvFull",
     "every TV session is in use; try again once a TV has left",
   );
+const tooManyAttempts = () =>
+  errorResponse(
+    HTTP_STATUS.tooManyRequests,
+    "tooManyAttempts",
+    "too many wrong codes from this address; try again later",
+  );
 const notShown = () =>
   errorResponse(HTTP_STATUS.notFound, "notShown", "the TV is showing no slideshow yet");
 const tooLargeDetail = `a TV request is at most ${MAX_TV_REQUEST_BYTES} bytes`;
@@ -133,6 +140,10 @@ function endedStream(sink: EventSink<StreamEvent>): CloseStream {
   return () => undefined;
 }
 
+/** Caddy sets the header from the connection's client address, replacing any a caller sent. */
+const originOf = (request: LibraryRequest): string =>
+  request.headers[ORIGIN_HEADER] ?? UNKNOWN_ORIGIN;
+
 export function createTvHandler({ repository, hub, log }: TvHandlerDependencies): TvHandler {
   /** The slideshow a way A TV shows, or the 404 it answers before one is chosen. */
   const shownTo = (tvKey: string, answer: (record: SlideshowRecord) => LibraryResponse) => {
@@ -146,9 +157,11 @@ export function createTvHandler({ repository, hub, log }: TvHandlerDependencies)
   };
 
   const claim: TvHandler = (request) => {
+    const origin = originOf(request);
+    if (hub.claimLocked(origin)) return tooManyAttempts();
     const body = readBody(request, readCode, "invalidCode");
     if (body.kind === "refused") return body.response;
-    const remoteSecret = hub.claim(body.value);
+    const remoteSecret = hub.claim(body.value, origin);
     return remoteSecret === undefined
       ? errorResponse(HTTP_STATUS.notFound, "noSuchCode", "no TV shows this code")
       : jsonResponse(HTTP_STATUS.ok, { remoteSecret }, SECRET_HEADERS);
@@ -175,7 +188,7 @@ export function createTvHandler({ repository, hub, log }: TvHandlerDependencies)
   const createSession: TvHandler = (request) => {
     const body = readBody(request, anyJson, "invalidDocument");
     if (body.kind === "refused") return body.response;
-    const made = hub.create();
+    const made = hub.create(originOf(request));
     return made === undefined ? tvFull() : jsonResponse(HTTP_STATUS.created, made, SECRET_HEADERS);
   };
 
@@ -185,7 +198,7 @@ export function createTvHandler({ repository, hub, log }: TvHandlerDependencies)
       const body = readBody(request, anyJson, "invalidDocument");
       if (body.kind === "refused") return body.response;
       if (repository.slideshowByShareToken(token) === undefined) return notShared();
-      const made = hub.createBound(token);
+      const made = hub.createBound(token, originOf(request));
       return made === undefined
         ? tvFull()
         : jsonResponse(HTTP_STATUS.created, made, SECRET_HEADERS);

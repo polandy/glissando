@@ -12,7 +12,11 @@ export interface Handlers {
   readonly tv: TvHandler;
   /** How to end each open event stream, which would otherwise hold the shutdown open. */
   readonly openStreams: Set<() => void>;
+  /** Whether the database answers; behind `/healthz`. */
+  readonly isHealthy: () => boolean;
 }
+
+const HEALTH_PATH = "/healthz";
 
 export interface ServeDependencies {
   readonly repeatEvery: Repeat;
@@ -31,6 +35,11 @@ export async function serve(
   const path = (request.url ?? "").split("?")[0] ?? "";
   const fail = (error: unknown) =>
     logError(`${method} ${redactTvSecrets(redactShareTokens(path))} failed: ${describe(error)}`);
+  if (path === HEALTH_PATH) {
+    response.writeHead(handlers.isHealthy() ? HTTP_STATUS.ok : HTTP_STATUS.serviceUnavailable, {});
+    response.end();
+    return;
+  }
   const headers = singleValued(request.headers);
   let answer: TvAnswer;
   let closeAfter = false;

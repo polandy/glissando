@@ -100,8 +100,14 @@ ports:
 Never write `"8080:8080"`: that publishes the port on every interface of the host, past your
 proxy's sign-in.
 
-The healthcheck asks `/healthz`, which answers 200 and stays out of the container's
-log. Pin a version (`ghcr.io/polandy/glissando:0.1.0`) instead of `latest` if you update
+The healthcheck asks `/healthz`, which stays out of the container's log. With slideshows on
+the server it answers 200 only while the library's database answers (503 otherwise); without
+them it always answers 200. The image carries the same check as its own `HEALTHCHECK`.
+Every response carries `X-Content-Type-Options: nosniff` and a Content-Security-Policy that
+forbids framing the page and loads scripts, media and connections from the page's own origin
+only (plus the sample music's host, `polandy.github.io`). Your proxy must be on a private
+network (as Docker's is) and send `X-Forwarded-For`, so that the limits on TV sessions and
+wrong TV codes apply per client, not to everyone behind the proxy. Pin a version (`ghcr.io/polandy/glissando:0.1.0`) instead of `latest` if you update
 deliberately.
 
 ### Settings

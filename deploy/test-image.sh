@@ -115,6 +115,13 @@ request "$PROXY" GET /
 expect_equal "index.html is served at /" 200 "$STATUS"
 grep -q "<title>Glissando</title>" "$WORK/body" && pass "/ is Glissando's index.html" || fail "/ is Glissando's index.html"
 
+echo "# security headers"
+request "$PROXY" GET /
+grep -qi '^x-content-type-options: nosniff' "$WORK/headers" && pass "the app is served with nosniff" ||
+	fail "the app is served with nosniff"
+grep -qi "^content-security-policy: default-src 'self'.*frame-ancestors 'none'" "$WORK/headers" &&
+	pass "the app is served with a CSP that forbids framing" || fail "the app is served with a CSP that forbids framing"
+
 echo "# the healthcheck and the access log"
 request "$PROXY" GET /healthz
 expect_equal "/healthz answers 200" 200 "$STATUS"

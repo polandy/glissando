@@ -10,6 +10,8 @@ export interface Session {
   tv: EventSink<TvEvent> | undefined;
   readonly remotes: Set<EventSink<RemoteEvent>>;
   state: PlaybackState | undefined;
+  /** Who asked for it: the caller's address as the proxy names it. */
+  readonly origin: string;
   readonly createdAt: number;
   /** When the TV's stream last closed, or the session was made. */
   tvLeftAt: number;

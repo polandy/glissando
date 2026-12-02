@@ -3,6 +3,7 @@ import {
   createTvHub,
   MAX_REMOTE_STREAMS,
   MAX_SESSIONS,
+  MAX_SESSIONS_PER_ORIGIN,
   type RemoteEvent,
   type TvEvent,
 } from "./tv-hub";
@@ -11,10 +12,13 @@ import { hubHarness, made, recordingSink } from "./testing/tv-hub-harness";
 type Hub = ReturnType<typeof createTvHub>;
 
 describe("at most MAX_SESSIONS sessions", () => {
+  const ORIGINS = MAX_SESSIONS / MAX_SESSIONS_PER_ORIGIN;
+  /** Session `index` belongs to origin `index % ORIGINS`; the hub ends up exactly full. */
+  const originOf = (index: number) => `origin-${index % ORIGINS}`;
   const fill = (hub: Hub, advanceClock: (ms: number) => void) =>
-    Array.from({ length: MAX_SESSIONS }, () => {
+    Array.from({ length: MAX_SESSIONS }, (_, index) => {
       advanceClock(1);
-      return made(hub.create());
+      return made(hub.create(originOf(index)));
     });
 
   /** Claims `code` and opens a remote stream on it: a pairing in use. */
@@ -29,16 +33,16 @@ describe("at most MAX_SESSIONS sessions", () => {
     const { hub, advanceClock } = hubHarness();
     const keys = fill(hub, advanceClock).map(({ tvKey }) => tvKey);
     const closes = keys.map((key) => hub.connectTv(key, recordingSink<TvEvent>().sink));
-    closes[7]?.();
+    closes[23]?.();
     advanceClock(1);
-    closes[3]?.();
-    made(hub.create());
-    expect(hub.sourceOf(keys[3] ?? "")).toBeDefined();
-    expect(hub.sourceOf(keys[7] ?? "")).toBeUndefined();
+    closes[13]?.();
+    made(hub.create(originOf(3)));
+    expect(hub.sourceOf(keys[13] ?? "")).toBeDefined();
+    expect(hub.sourceOf(keys[23] ?? "")).toBeUndefined();
     expect(keys.filter((key) => hub.sourceOf(key) !== undefined)).toHaveLength(MAX_SESSIONS - 1);
   });
 
-  it("holds at most MAX_SESSIONS TV streams: one more ends the oldest unpaired TV's", () => {
+  it("holds at most MAX_SESSIONS TV streams: one more ends its origin's oldest unpaired TV's", () => {
     const { hub, advanceClock } = hubHarness();
     const sessions = fill(hub, advanceClock);
     const tvs = sessions.map(({ tvKey }) => {
@@ -47,10 +51,10 @@ describe("at most MAX_SESSIONS sessions", () => {
       return tv;
     });
     paired(hub, sessions[0]?.code ?? "");
-    made(hub.create());
-    expect(tvs.map((tv) => tv.sink.closed).indexOf(true)).toBe(1);
+    made(hub.create(originOf(0)));
+    expect(tvs.map((tv) => tv.sink.closed).indexOf(true)).toBe(ORIGINS);
     expect(tvs.filter((tv) => tv.sink.closed)).toHaveLength(1);
-    expect(tvs[1]?.events.at(-1)).toEqual({ name: "end", data: {} });
+    expect(tvs[ORIGINS]?.events.at(-1)).toEqual({ name: "end", data: {} });
     expect(hub.sourceOf(sessions[0]?.tvKey ?? "")).toBeDefined();
   });
 
@@ -58,8 +62,8 @@ describe("at most MAX_SESSIONS sessions", () => {
     const { hub, advanceClock } = hubHarness();
     const sessions = fill(hub, advanceClock);
     const secrets = sessions.map(({ code }) => paired(hub, code));
-    expect(hub.create()).toBeUndefined();
-    expect(hub.createBound("token")).toBeUndefined();
+    expect(hub.create(originOf(0))).toBeUndefined();
+    expect(hub.createBound("token", originOf(0))).toBeUndefined();
     expect(secrets.every((secret) => hub.hasRemoteSecret(secret))).toBe(true);
   });
 
@@ -71,7 +75,7 @@ describe("at most MAX_SESSIONS sessions", () => {
     rest.forEach(({ code }) => paired(hub, code));
     const remoteSecret = hub.claim(first?.code ?? "") ?? "";
     hub.connectRemote(remoteSecret, recordingSink<RemoteEvent>().sink)?.();
-    made(hub.create());
+    made(hub.create(originOf(0)));
     expect(hub.hasRemoteSecret(remoteSecret)).toBe(false);
   });
 });

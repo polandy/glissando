@@ -32,7 +32,12 @@ function brokenResponse() {
 
 function handlers(answer: ReturnType<Handlers["tv"]>): Handlers {
   const answerWith = () => answer;
-  return { library: answerWith as Handlers["library"], tv: answerWith, openStreams: new Set() };
+  return {
+    library: answerWith as Handlers["library"],
+    tv: answerWith,
+    openStreams: new Set(),
+    isHealthy: () => true,
+  };
 }
 
 async function serveBroken(answer: ReturnType<Handlers["tv"]>) {
@@ -90,7 +95,7 @@ describe("serve", () => {
       bodies.push(request.body);
       return { status: 413, headers: {}, body: "" };
     };
-    const all: Handlers = { library, tv: library, openStreams: new Set() };
+    const all: Handlers = { library, tv: library, openStreams: new Set(), isHealthy: () => true };
     const dependencies = { repeatEvery: () => () => {}, logError: () => {} };
 
     await serve(all, dependencies, oversized.request, response);
@@ -115,5 +120,35 @@ describe("serve", () => {
     expect(lines).toHaveLength(1);
     expect(lines[0]).toContain("headers already sent");
     expect(seen.destroyed).toBe(1);
+  });
+});
+
+describe("GET /healthz", () => {
+  const healthStatus = async (isHealthy: () => boolean) => {
+    const statuses: number[] = [];
+    const response = {
+      writeHead: (status: number) => statuses.push(status),
+      end: () => undefined,
+    } as unknown as ServerResponse;
+    const never = () => {
+      throw new Error("a health check reaches no route");
+    };
+    const all: Handlers = {
+      library: never as Handlers["library"],
+      tv: never,
+      openStreams: new Set(),
+      isHealthy,
+    };
+    const dependencies = { repeatEvery: () => () => {}, logError: () => {} };
+    await serve(all, dependencies, request("/healthz"), response);
+    return statuses;
+  };
+
+  it("answers 200 while the database answers", async () => {
+    expect(await healthStatus(() => true)).toEqual([200]);
+  });
+
+  it("answers 503 once the database does not", async () => {
+    expect(await healthStatus(() => false)).toEqual([503]);
   });
 });

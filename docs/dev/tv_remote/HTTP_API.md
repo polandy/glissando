@@ -9,7 +9,7 @@ above): these requests carry a code, an id, a command or a playback state, and m
 
 | Request                                                        | Answer                                                                                                                                 |
 | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `POST /api/library/tv/claim` `{ "code" }` (case-insensitive)   | 200 `{ "remoteSecret" }`; 404 `noSuchCode`; 400 `invalidCode` (also a bad body)                                                        |
+| `POST /api/library/tv/claim` `{ "code" }` (case-insensitive)   | 200 `{ "remoteSecret" }`; 404 `noSuchCode`; 400 `invalidCode` (also a bad body); 429 `tooManyAttempts` (Sessions)                      |
 | `POST /api/library/tv/{remoteSecret}/show` `{ "slideshowId" }` | 204; 404 `notFound` (no such slideshow, checked first) or `noSuchTv` (session ended); 409 `boundToLink` (way B); 400 `invalidDocument` |
 
 `show` makes the TV load `GET /api/tv/{tvKey}/show` and play it from the start. Every answer

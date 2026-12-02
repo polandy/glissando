@@ -1,10 +1,19 @@
 # GLISSANDO_DATA_DIR set: the library service on loopback answers /api/library (ADR-0018).
+
+# Docker's healthcheck, kept out of every log: the service answers it, by asking its database.
+handle /healthz {
+	log_skip
+	reverse_proxy 127.0.0.1:{$GLISSANDO_LIBRARY_PORT}
+}
+
 # The TV remote's claim and show (docs/dev/tv_remote/HTTP_API.md) carry a remote's secret in the
 # path, so they log through the share logger, which redacts it.
 @libraryTv path /api/library/tv/*
 handle @libraryTv {
 	log_name share
-	reverse_proxy 127.0.0.1:{$GLISSANDO_LIBRARY_PORT}
+	reverse_proxy 127.0.0.1:{$GLISSANDO_LIBRARY_PORT} {
+		import tv_origin
+	}
 }
 
 @library path /api/library /api/library/*
@@ -91,7 +100,9 @@ handle @tvRead {
 handle @tvPost {
 	log_name share
 	header Referrer-Policy no-referrer
-	reverse_proxy 127.0.0.1:{$GLISSANDO_LIBRARY_PORT}
+	reverse_proxy 127.0.0.1:{$GLISSANDO_LIBRARY_PORT} {
+		import tv_origin
+	}
 }
 
 @tvPut {
