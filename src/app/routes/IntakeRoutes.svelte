@@ -10,7 +10,7 @@
   import ImmichIntakeRoute from "../immich/ImmichIntakeRoute.svelte";
   import type { ImportSession } from "../import/import-session";
   import type { Route } from "../navigation/route";
-  import type { AppServices } from "../services";
+  import type { AppServices } from "../wiring/services";
 
   /** The add screen and Immich browser; feeds the intake of the screen that opened it. */
   let {

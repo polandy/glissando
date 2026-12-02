@@ -1,7 +1,7 @@
 import { SvelteSet } from "svelte/reactivity";
 import type { StoredSlideshow } from "../../library/stored-slideshow";
 import { PictureMissingFromImmichError } from "../../server-library/server-slideshow-store";
-import { slideshowDetails } from "../library-views";
+import { slideshowDetails } from "../library-views/library-views";
 import { browserObjectUrls, ObjectUrls } from "../media/object-urls";
 import type { SlideshowDetails } from "../screens/view-models";
 

@@ -2,15 +2,15 @@
   import { onMount } from "svelte";
   import { statusBarView, type PwaState } from "../pwa/status-bar-view";
   import type { ImmichAvailabilityState } from "../immich/immich-availability";
-  import { createAppActions } from "./app-actions";
+  import { createAppActions } from "./wiring/app-actions";
   import type { AddedPictures } from "./add-pictures/add-pictures-flow";
   import type { AddPicturesSession } from "./add-pictures/add-pictures-session";
-  import { createAppFlows } from "./app-flows";
-  import { subscribeAppState } from "./app-subscriptions";
+  import { createAppFlows } from "./wiring/app-flows";
+  import { subscribeAppState } from "./wiring/app-subscriptions";
   import AppOverlays from "./AppOverlays.svelte";
   import type { ExportProgress } from "./glissando-file/export-job";
   import { runningInHeader, setExportStatus } from "./glissando-file/export-status";
-  import { setFocusSearchStatus } from "./focus-search-status";
+  import { setFocusSearchStatus } from "./focus/focus-search-status";
   import type { OpenFlowState, OpenOrigin } from "./glissando-file/open-flow";
   import { getTranslator } from "./i18n/context";
   import ImportRoute from "./import/ImportRoute.svelte";
@@ -28,7 +28,7 @@
   import RouteSkeleton from "./routes/RouteSkeleton.svelte";
   import { serverRouteStore, type RouteStore } from "./routes/slideshow-home";
   import type { SlideshowHome } from "./routes/slideshow-storage";
-  import type { AppServices } from "./services";
+  import type { AppServices } from "./wiring/services";
   import type { SettingsState } from "./settings/app-settings";
   import { effectivePlaybackQuality } from "./settings/playback-quality";
   import type { ToastMessage } from "./toast/toaster";

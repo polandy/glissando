@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { NO_SONG_BEATS } from "../../../compose/playlist";
 import type { PortraitPictures } from "../../../library/portrait-pictures";
 import { FakeClock, FakeFrameScheduler } from "../../../player/testing/fakes";
-import { appContext } from "../../app-context";
+import { appContext } from "../../wiring/app-context";
 import { createTranslator } from "../../i18n/translator";
 import { Navigator } from "../../navigation/navigator";
 import { FakeHistory } from "../../testing/fake-history";

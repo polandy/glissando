@@ -2,14 +2,14 @@
   import type { Snippet } from "svelte";
   import type { ImmichAvailabilityState } from "../../immich/immich-availability";
   import type { ServerLibraryState } from "../../server-library/server-library-availability";
-  import type { AppActions } from "../app-actions";
+  import type { AppActions } from "../wiring/app-actions";
   import type { OpenFlow, OpenNotice } from "../glissando-file/open-flow";
   import type { ImportFlow } from "../import/import-flow";
   import type { ImportSession } from "../import/import-session";
   import type { Route } from "../navigation/route";
   import type { PwaState } from "../../pwa/status-bar-view";
   import FrameRoutes from "../frame/FrameRoutes.svelte";
-  import type { AppServices } from "../services";
+  import type { AppServices } from "../wiring/services";
   import type { SettingsState } from "../settings/app-settings";
   import type { DemoSlideshowFlow } from "../start/demo-slideshow-flow";
   import SettingsSheet from "../settings/SettingsSheet.svelte";
