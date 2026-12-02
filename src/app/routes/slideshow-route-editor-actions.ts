@@ -16,10 +16,10 @@ export function slideshowRouteEditorActions(
     onEnergyPacing: (on) => current()?.setEnergyPacing(on),
     onPortraitPictures: (choice) => current()?.setPortraitPictures(choice),
     onResetPortraitPictures: () => current()?.resetPortraitPictures(),
-    onEnsureOpeningCard: () => must(current(), "the editor").ensureOpeningCard(),
+    onDraftOpeningCard: () => must(current(), "the editor").draftOpeningCard(),
     onOpeningCard: (card) => current()?.setOpeningCard(card),
     onRemoveOpeningCard: () => current()?.removeOpeningCard(),
-    onEnsureClosingCard: () => must(current(), "the editor").ensureClosingCard(),
+    onDraftClosingCard: () => must(current(), "the editor").draftClosingCard(),
     onClosingCard: (card) => current()?.setClosingCard(card),
     onRemoveClosingCard: () => current()?.removeClosingCard(),
   };

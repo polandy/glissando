@@ -98,14 +98,14 @@ const actionCases: readonly {
     action: { kind: "none" },
   },
   {
-    rule: "a refused storage brings a hidden hint back, without a hide button",
+    rule: "a refused storage offers how to keep it safe, with the install offer",
     state: { installGuide: "ios", hintDismissed: true, storageRefused: true },
-    action: { kind: "installGuide", guide: "ios", dismissible: false },
+    action: { kind: "keepSafe", offer: { kind: "installGuide", guide: "ios" } },
   },
   {
-    rule: "a refused storage shows the prompt without a hide button",
-    state: { installPromptAvailable: true, storageRefused: true },
-    action: { kind: "installPrompt", dismissible: false },
+    rule: "a refused storage offers how to keep it safe without an install offer",
+    state: { storageRefused: true },
+    action: { kind: "keepSafe", offer: null },
   },
   {
     rule: "running installed offers no installing",

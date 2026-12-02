@@ -94,7 +94,6 @@
   let addSession = $state.raw<AddPicturesSession | null>(null);
   let added = $state.raw<AddedPictures | null>(null);
   let immichState = $state.raw<ImmichAvailabilityState>(immich.availability.state);
-  let persistRefused = $state(false);
   let pwaState = $state.raw<PwaState>(pwa.state);
   let pwaSheet = $state.raw<PwaSheetContent | null>(null);
   // The logo animates on the first launch only, not on every return to the start screen.
@@ -114,10 +113,7 @@
         setServerCopies: (next) => (serverCopyProgress = next),
         setFocusSearch: (next) => (focusSearch = next),
         setOpenState: (next) => (openState = next),
-        setImportSession: (session, refused) => {
-          importSession = session;
-          persistRefused = refused;
-        },
+        setImportSession: (session) => (importSession = session),
         setAddState: (session, pictures) => {
           addSession = session;
           added = pictures;
@@ -287,13 +283,10 @@
 <AppOverlays
   {openState}
   {toast}
-  {persistRefused}
   {pwaSheet}
-  {pwaState}
   onCancelOpen={() => openFlow.cancel()}
   onToastAction={() => toaster.act()}
   onDismissToast={() => toaster.dismiss()}
-  onPersistUnderstood={() => importFlow.dismissPersistNotice()}
   onInstall={actions.install}
   onClosePwaSheet={() => (pwaSheet = null)}
   tvAtStart={services.tvAtStart}

@@ -74,8 +74,8 @@ test("E2E-034 a slideshow created on the Glissando server links its Immich photo
     (response) => response.request().method() === "PUT" && SLIDESHOW_URL.test(response.url()),
   );
   await page.getByRole("button", { name: "Titelbild", exact: true }).click();
+  await dialog.getByRole("button", { name: "Titelbild hinzufügen" }).click();
   await cardSaved;
-  await dialog.getByRole("button", { name: "Fertig" }).click();
   await expect(dialog).toBeHidden();
   expect(server.slideshows[0]?.document.slideshow.openingCard?.background.kind).toBe("picture");
 

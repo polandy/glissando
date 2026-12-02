@@ -22,7 +22,7 @@ describe("SlideshowScreen, the title and closing slide tiles (TITLE_SLIDES.md)",
     cardTile("Title slide").click();
     flushSync();
 
-    expect(calls.openingCardsEnsured).toBe(1);
+    expect(calls.openingCardsDrafted).toBe(1);
     expect(document.querySelector("dialog")).not.toBeNull();
     expect(document.querySelector("#card-sheet-title")?.textContent).toBe("Title slide");
     expect(document.querySelector<HTMLInputElement>("#card-title")?.value).toBe("Sommer am See");
@@ -37,7 +37,7 @@ describe("SlideshowScreen, the title and closing slide tiles (TITLE_SLIDES.md)",
     cardTile("Closing slide").click();
     flushSync();
 
-    expect(calls.closingCardsEnsured).toBe(1);
+    expect(calls.closingCardsDrafted).toBe(1);
     expect(document.querySelector("dialog")).not.toBeNull();
     expect(document.querySelector("#card-sheet-title")?.textContent).toBe("Closing slide");
     expect(document.querySelector<HTMLInputElement>("#card-title")?.value).toBe("");

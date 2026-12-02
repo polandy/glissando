@@ -62,10 +62,9 @@ test("E2E-054 the title slide's tile sits before the first picture, opens with t
   await titleField.fill("Herbstfest");
   await expect(dialog.getByText("Herbstfest")).toBeVisible();
   await expect(dialog.getByText("Sommer am See")).toHaveCount(0);
-  await editsStored(page);
-
-  await dialog.getByRole("button", { name: "Fertig" }).click();
+  await dialog.getByRole("button", { name: "Titelbild hinzufügen" }).click();
   await expect(dialog).toBeHidden();
+  await editsStored(page);
   await expect(cardFaceOf(openingTile(page))).toBeVisible();
   await expect(openingTile(page)).not.toHaveClass(/empty/);
 
@@ -94,9 +93,9 @@ test("E2E-055 typing a title on the closing slide makes its tile show the card, 
 
   await titleField.fill("Bis zum nächsten Mal");
   await expect(dialog.getByText("Bis zum nächsten Mal")).toBeVisible();
-  await editsStored(page);
-  await dialog.getByRole("button", { name: "Fertig" }).click();
+  await dialog.getByRole("button", { name: "Schlussbild hinzufügen" }).click();
   await expect(dialog).toBeHidden();
+  await editsStored(page);
 
   await expect(closingTile(page)).not.toHaveClass(/empty/);
   await expect(cardFaceOf(closingTile(page))).toBeVisible();
@@ -135,7 +134,7 @@ test("E2E-056 an entrance and a picture tint chosen on the title slide persist a
   await darkTint.click();
   await expect(darkTint).toHaveAttribute("aria-pressed", "true");
   await editsStored(page);
-  await dialog.getByRole("button", { name: "Fertig" }).click();
+  await dialog.getByRole("button", { name: "Titelbild hinzufügen" }).click();
   await expect(dialog).toBeHidden();
 
   await expect(veilOfOpeningTile).toBeVisible();
@@ -179,7 +178,7 @@ test("E2E-082 the title slide's default subtitle follows the slideshow's own tit
   await expect(dialog).toBeVisible();
   await expect(titleField).toHaveValue("Juli 2025");
   await expect(subtitleField).toHaveValue("");
-  await dialog.getByRole("button", { name: "Fertig" }).click();
+  await dialog.getByRole("button", { name: "Titelbild hinzufügen" }).click();
   await expect(dialog).toBeHidden();
 
   await renameSlideshow(page, "Sommer am See");
@@ -200,7 +199,7 @@ test("E2E-082 the title slide's default subtitle follows the slideshow's own tit
   );
   await expect(subtitleField).toHaveValue(dayRange);
   await editsStored(page);
-  await dialog.getByRole("button", { name: "Fertig" }).click();
+  await dialog.getByRole("button", { name: "Titelbild hinzufügen" }).click();
   await expect(dialog).toBeHidden();
 
   // The title slide shows no heading; the first picture shows the title and its date.

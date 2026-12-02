@@ -77,7 +77,12 @@ export class PwaStatus {
       this.#installPrompt = event;
       this.#set({ installPromptAvailable: true });
     });
-    ports.onInstalled(() => this.#set({ installed: true }));
+    ports.onInstalled(() => {
+      this.#set({ installed: true });
+      if (this.#state.storageRefused) {
+        void this.#askAgain();
+      }
+    });
     ports.updates.onWaiting(() => this.#set({ updateWaiting: true }));
   }
 
@@ -102,6 +107,10 @@ export class PwaStatus {
       ? (await storage.request()) === "refused"
       : !(await storage.persisted());
     this.#set({ storageRefused: refused });
+  }
+
+  async #askAgain(): Promise<void> {
+    this.#set({ storageRefused: (await this.#ports.storage.request()) === "refused" });
   }
 
   /** Opens the browser's install prompt; a prompt can be shown only once. */

@@ -52,6 +52,10 @@
     <button class="btn ghost small" type="button" onclick={() => onAction(action)}>
       <Icon name="info" />{t("pwa.why")}
     </button>
+  {:else if action.kind === "keepSafe"}
+    <button class="btn small" type="button" onclick={() => onAction(action)}>
+      <Icon name="info" />{t("pwa.keepSafe")}
+    </button>
   {:else if action.kind === "installPrompt" || action.kind === "installGuide"}
     <span class="hint">
       <button class="btn small" type="button" onclick={() => onAction(action)}>

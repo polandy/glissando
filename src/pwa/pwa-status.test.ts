@@ -161,6 +161,22 @@ describe("PwaStatus", () => {
     expect(pwa.state.storageRefused).toBe(true);
   });
 
+  it("asks for persistent storage again once the app is installed after a refusal", async () => {
+    const { pwa, calls, fireInstalled } = pwaWith({}, { grant: "granted" });
+    pwa.storageRefusalTold();
+
+    fireInstalled();
+
+    await expect.poll(() => pwa.state.storageRefused).toBe(false);
+    expect(calls).toEqual(["request storage"]);
+  });
+
+  it("does not ask for storage on installing when no refusal was told", () => {
+    const { calls, fireInstalled } = pwaWith();
+    fireInstalled();
+    expect(calls).toEqual([]);
+  });
+
   describe("at startup", () => {
     it("finds the storage refused when the refusal was told and it is still not persistent", async () => {
       const { pwa, calls } = pwaWith({}, { told: true, persisted: false });

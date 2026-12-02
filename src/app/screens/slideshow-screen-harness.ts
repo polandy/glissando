@@ -29,7 +29,7 @@ function checkedCard(card: CardInput, slideshow: SlideshowDetails): StoredCard {
   return checkStoredCard(card, new Set(slideshow.pictures.map((tile) => tile.id)), "harness card");
 }
 
-/** The title slide a bare `ensureOpeningCard` call creates, for tests that don't care about it. */
+/** The title slide a bare `draftOpeningCard` call returns, for tests that don't care about it. */
 const DEFAULT_OPENING_CARD: StoredCard = {
   title: "Sommer am See",
   subtitle: "1.–3. Juli 2025",
@@ -40,7 +40,7 @@ const DEFAULT_OPENING_CARD: StoredCard = {
   motion: true,
 };
 
-/** The closing slide a bare `ensureClosingCard` call creates, for tests that don't care about it. */
+/** The closing slide a bare `draftClosingCard` call returns, for tests that don't care about it. */
 const DEFAULT_CLOSING_CARD: StoredCard = {
   title: "",
   style: "modern",
@@ -140,10 +140,10 @@ export function mountScreen(
     plays: 0,
     playedFrom: [] as string[],
     storageActions: [] as StorageAction[],
-    openingCardsEnsured: 0,
+    openingCardsDrafted: 0,
     openingCards: [] as CardInput[],
     openingCardsRemoved: 0,
-    closingCardsEnsured: 0,
+    closingCardsDrafted: 0,
     closingCards: [] as CardInput[],
     closingCardsRemoved: 0,
     loaded: [] as string[],
@@ -218,11 +218,9 @@ export function mountScreen(
         calls.portraitPictureResets += 1;
         props.slideshow = { ...props.slideshow, portraitPictures: "automatic" };
       },
-      onEnsureOpeningCard: () => {
-        calls.openingCardsEnsured += 1;
-        const created = props.slideshow.openingCard ?? DEFAULT_OPENING_CARD;
-        props.slideshow = withOpeningCard(props.slideshow, created);
-        return created;
+      onDraftOpeningCard: () => {
+        calls.openingCardsDrafted += 1;
+        return props.slideshow.openingCard ?? DEFAULT_OPENING_CARD;
       },
       onOpeningCard: (card: CardInput) => {
         calls.openingCards.push(card);
@@ -232,11 +230,9 @@ export function mountScreen(
         calls.openingCardsRemoved += 1;
         props.slideshow = withOpeningCard(props.slideshow, undefined);
       },
-      onEnsureClosingCard: () => {
-        calls.closingCardsEnsured += 1;
-        const created = props.slideshow.closingCard ?? DEFAULT_CLOSING_CARD;
-        props.slideshow = withClosingCard(props.slideshow, created);
-        return created;
+      onDraftClosingCard: () => {
+        calls.closingCardsDrafted += 1;
+        return props.slideshow.closingCard ?? DEFAULT_CLOSING_CARD;
       },
       onClosingCard: (card: CardInput) => {
         calls.closingCards.push(card);

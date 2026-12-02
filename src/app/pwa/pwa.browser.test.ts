@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import type { StatusBarAction, StatusBarView } from "../../pwa/status-bar-view";
+import type { InstallOffer, StatusBarAction, StatusBarView } from "../../pwa/status-bar-view";
 import { createTranslator } from "../i18n/translator";
 import { mountWithTranslator } from "../testing/mount-with-translator";
 import PwaSheet from "./PwaSheet.svelte";
@@ -71,6 +71,7 @@ describe("StatusBar", () => {
   it.each([
     { action: { kind: "reload" }, label: "Jetzt neu laden" },
     { action: { kind: "why" }, label: "Warum?" },
+    { action: { kind: "keepSafe", offer: null }, label: "So bleibt sie sicher" },
     { action: { kind: "installPrompt", dismissible: true }, label: "App installieren" },
     {
       action: { kind: "installGuide", guide: "ios", dismissible: true },
@@ -90,15 +91,6 @@ describe("StatusBar", () => {
     buttonNamed(target, HIDE_HINT).click();
     expect(dismissed()).toBe(1);
   });
-
-  it("has no ✕ on a hint that cannot be hidden", () => {
-    const { target } = mountStatusBar({
-      status: "storageRefused",
-      action: { kind: "installGuide", guide: "ios", dismissible: false },
-    });
-    expect(buttonNamed(target, "Als App installieren")).toBeDefined();
-    expect(target.querySelector(`[aria-label="${HIDE_HINT}"]`)).toBeNull();
-  });
 });
 
 describe("PwaSheet", () => {
@@ -107,9 +99,14 @@ describe("PwaSheet", () => {
     language: "de" | "en" = "de",
   ) {
     let closed = 0;
+    const installs: InstallOffer[] = [];
     const mounted = mountWithTranslator(
       PwaSheet,
-      { sheet, onClose: () => (closed += 1) },
+      {
+        sheet,
+        onClose: () => (closed += 1),
+        onInstall: (offer: InstallOffer) => installs.push(offer),
+      },
       { current: createTranslator(language) },
     );
     destroy = mounted.destroy;
@@ -117,7 +114,7 @@ describe("PwaSheet", () => {
     if (dialog === null) {
       throw new Error("no dialog shown");
     }
-    return { dialog, closed: () => closed };
+    return { dialog, closed: () => closed, installs };
   }
 
   function steps(dialog: HTMLElement): string[] {
@@ -166,5 +163,26 @@ describe("PwaSheet", () => {
       "Die Adresse http://192.168.1.20:4173 ist unverschlüsselt.",
     );
     expect(dialog.textContent).toContain("Caddy oder Tailscale");
+  });
+
+  it("tells how to keep the slideshows safe and offers installing where it is possible", () => {
+    const offer: InstallOffer = { kind: "installPrompt" };
+    const { dialog, closed, installs } = mountSheet({ kind: "keepSafe", offer });
+    expect(dialog.textContent).toContain(
+      "Der Browser kann sie löschen, wenn der Speicher knapp wird.",
+    );
+    expect(dialog.textContent).toContain(".glissando-Datei");
+    buttonNamed(dialog, "Als App installieren").click();
+    expect(closed()).toBe(1);
+    expect(installs).toEqual([offer]);
+  });
+
+  it("offers only the file where installing is impossible", () => {
+    const { dialog } = mountSheet({ kind: "keepSafe", offer: null });
+    expect(dialog.textContent).toContain(".glissando-Datei");
+    expect(dialog.textContent).not.toContain("installierte App");
+    expect([...dialog.querySelectorAll("button")].map((b) => b.textContent?.trim())).toEqual([
+      "Verstanden",
+    ]);
   });
 });

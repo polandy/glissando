@@ -230,7 +230,7 @@ describe.skipIf(!canEmulate).each(THEMES)("surface touch targets, %s theme", (th
         background: { kind: "picture", pictureId: "p1", fade: 60, tint: "picture" },
         motion: true,
       },
-      ensureCard: () => {
+      draftCard: () => {
         throw new Error("the card is present");
       },
       pictures: storedSlideshow().pictures.map((picture) => ({

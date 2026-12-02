@@ -29,11 +29,11 @@ export interface SlideshowEditCommands {
   /** "Back to automatic" in the portrait pictures sheet. */
   readonly onResetPortraitPictures: () => void;
   /** Creates the title slide with its defaults, storing it at once. */
-  readonly onEnsureOpeningCard: () => StoredCard;
+  readonly onDraftOpeningCard: () => StoredCard;
   readonly onOpeningCard: (card: CardInput) => void;
   readonly onRemoveOpeningCard: () => void;
   /** Creates the closing slide with its defaults, storing it at once. */
-  readonly onEnsureClosingCard: () => StoredCard;
+  readonly onDraftClosingCard: () => StoredCard;
   readonly onClosingCard: (card: CardInput) => void;
   readonly onRemoveClosingCard: () => void;
 }

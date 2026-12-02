@@ -114,10 +114,6 @@ export class ImportFlow<Session extends DiscardableSession> {
     }
   }
 
-  dismissPersistNotice(): void {
-    this.#publish({ persistRefused: false });
-  }
-
   #publish(change: Partial<ImportFlowState<Session>>): void {
     this.#state = { ...this.#state, ...change };
     for (const listener of this.#listeners) {

@@ -22,6 +22,7 @@ export type StatusBarAction =
   | { readonly kind: "none" }
   | { readonly kind: "why" }
   | { readonly kind: "reload" }
+  | { readonly kind: "keepSafe"; readonly offer: InstallOffer | null }
   | (InstallOffer & { readonly dismissible: boolean });
 
 export interface StatusBarView {
@@ -66,9 +67,11 @@ function actionOf(state: PwaState): StatusBarAction {
     return { kind: "why" };
   }
   const offer = installOffer(state);
+  if (state.storageRefused && !state.installed) {
+    return { kind: "keepSafe", offer };
+  }
   if (offer === null || (state.hintDismissed && !state.storageRefused)) {
     return { kind: "none" };
   }
-  // A refused storage makes installing the remedy, so its hint cannot be hidden.
-  return { ...offer, dismissible: !state.storageRefused };
+  return { ...offer, dismissible: true };
 }

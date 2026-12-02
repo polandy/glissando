@@ -37,8 +37,7 @@ background analysis passes) live beside it, each handed its ports by `main.ts`.
   deleted at startup; one another tab or the installed app still holds the lock for is kept
   (`sweepPrivateExports`, docs/dev/video_export/WRITING_THE_FILE.md).
 - **Persistent storage** is requested after the first slideshow a tab creates; a refusal shows
-  the dialog "Glissando may not store anything permanently" ("Understood", and "Install as
-  app" while installing is possible), once per device. Installing and offline: [INSTALLING_AND_OFFLINE.md](INSTALLING_AND_OFFLINE.md).
+  no dialog; the status line tells it and offers "How to keep it safe". Installing and offline: [INSTALLING_AND_OFFLINE.md](INSTALLING_AND_OFFLINE.md).
 - **Unexpected errors**, including uncaught ones, are logged and shown as a coral toast;
   none is swallowed.
 - **Opening a slideshow by id** shows the strip skeleton while it is looked up; a failed lookup

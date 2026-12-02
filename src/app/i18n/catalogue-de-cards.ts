@@ -44,6 +44,8 @@ export const deCards = {
   "cards.positionLabel": "Position",
   "cards.position-centre": "Mittig",
   "cards.position-bottom-left": "Unten links",
+  "cards.addOpening": "Titelbild hinzufügen",
+  "cards.addClosing": "Schlussbild hinzufügen",
   "cards.removeOpening": "Titelbild entfernen",
   "cards.removeClosing": "Schlussbild entfernen",
   "cards.hintOpeningMotion": "Etwa 4 s, zum Takt. Mit Aufdecken übernimmt das Bild.",

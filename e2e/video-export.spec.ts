@@ -137,9 +137,9 @@ test("E2E-142 a slideshow with a clip and a title card saved as a video download
   const card = page.getByRole("dialog");
   await card.getByRole("textbox", { name: "Titel", exact: true }).fill(CARD_TITLE);
   await expect(card.getByText(CARD_TITLE)).toBeVisible();
-  await editsStored(page);
-  await card.getByRole("button", { name: "Fertig" }).click();
+  await card.getByRole("button", { name: "Titelbild hinzufügen" }).click();
   await expect(card).toBeHidden();
+  await editsStored(page);
 
   await chooseShareRow(page, /^Video/);
   const sheet = page.getByRole("dialog", { name: "Video" });

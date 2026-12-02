@@ -132,18 +132,15 @@ describe("ImportFlow", () => {
     expect(log).toEqual(["look for focus", "analyse music"]);
   });
 
-  it("shows the persistence notice when the browser refused persistent storage after creating", async () => {
+  it("flags a refusal of persistent storage after creating", async () => {
     const { flow, states } = setUp(Promise.resolve(true));
 
     await flow.created("show-1");
     expect(flow.persistRefused).toBe(true);
     expect(states.at(-1)?.persistRefused).toBe(true);
-
-    flow.dismissPersistNotice();
-    expect(flow.persistRefused).toBe(false);
   });
 
-  it("shows no persistence notice when storage is persistent", async () => {
+  it("flags no refusal when storage is persistent", async () => {
     const { flow } = setUp(Promise.resolve(false));
 
     await flow.created("show-1");

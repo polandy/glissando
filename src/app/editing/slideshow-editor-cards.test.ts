@@ -1,11 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { setUp } from "./editor-test-harness";
 
+/** A drafted card as it is stored: an empty subtitle is not kept. */
+function stored<T extends { subtitle?: string | undefined }>(card: T): Omit<T, "subtitle"> {
+  const { subtitle, ...rest } = card;
+  return subtitle === undefined || subtitle === "" ? rest : { ...rest, subtitle };
+}
+
 describe("SlideshowEditor's title slide and closing slide (ADR-0032, TITLE_SLIDES.md)", () => {
-  it("creates and stores the opening card's defaults the first time it is opened", async () => {
+  it("drafts the opening card's defaults without storing them", async () => {
     const { editor, store } = await setUp(["a", "b"]);
 
-    const card = editor.ensureOpeningCard();
+    const card = editor.draftOpeningCard();
     await editor.settled();
 
     expect(card.background).toEqual({
@@ -14,24 +20,25 @@ describe("SlideshowEditor's title slide and closing slide (ADR-0032, TITLE_SLIDE
       fade: 60,
       tint: "picture",
     });
-    expect((await store.getSlideshow("show")).openingCard).toEqual(card);
+    expect((await store.getSlideshow("show")).openingCard).toBeUndefined();
   });
 
   it("returns the opening card already stored instead of making new defaults", async () => {
     const { editor, store } = await setUp(["a", "b"]);
-    const first = editor.ensureOpeningCard();
+    const first = editor.draftOpeningCard();
+    editor.setOpeningCard(first);
     await editor.settled();
 
-    const second = editor.ensureOpeningCard();
+    const second = editor.draftOpeningCard();
     await editor.settled();
 
-    expect(second).toEqual(first);
-    expect((await store.getSlideshow("show")).openingCard).toEqual(first);
+    expect(second).toEqual(stored(first));
+    expect((await store.getSlideshow("show")).openingCard).toEqual(stored(first));
   });
 
   it("stores a change to the opening card at once", async () => {
     const { editor, store } = await setUp(["a", "b"]);
-    const card = editor.ensureOpeningCard();
+    const card = editor.draftOpeningCard();
     await editor.settled();
 
     editor.setOpeningCard({ ...card, title: "Juli am See" });
@@ -42,7 +49,7 @@ describe("SlideshowEditor's title slide and closing slide (ADR-0032, TITLE_SLIDE
 
   it("drops the opening card outright when removed", async () => {
     const { editor, store } = await setUp(["a", "b"]);
-    editor.ensureOpeningCard();
+    editor.setOpeningCard(editor.draftOpeningCard());
     await editor.settled();
 
     editor.removeOpeningCard();
@@ -53,7 +60,8 @@ describe("SlideshowEditor's title slide and closing slide (ADR-0032, TITLE_SLIDE
 
   it("removing the title slide offers an undo that restores it exactly", async () => {
     const { editor, toaster, store } = await setUp(["a", "b"]);
-    const card = editor.ensureOpeningCard();
+    const card = editor.draftOpeningCard();
+    editor.setOpeningCard(card);
     editor.removeOpeningCard();
     await editor.settled();
     expect(toaster.current?.text).toBe("Titelbild entfernt");
@@ -62,26 +70,28 @@ describe("SlideshowEditor's title slide and closing slide (ADR-0032, TITLE_SLIDE
     toaster.act();
 
     await editor.settled();
-    expect((await store.getSlideshow("show")).openingCard).toEqual(card);
+    expect((await store.getSlideshow("show")).openingCard).toEqual(stored(card));
   });
 
   it("a later edit of the title slide ends the removal's undo", async () => {
     const { editor, toaster, store } = await setUp(["a", "b"]);
-    editor.ensureOpeningCard();
+    const created = editor.draftOpeningCard();
+    editor.setOpeningCard(created);
     editor.removeOpeningCard();
     const undo = toaster.current?.action;
 
-    const created = editor.ensureOpeningCard();
+    editor.setOpeningCard(created);
     undo?.run();
 
     await editor.settled();
     expect(toaster.current).toBeNull();
-    expect((await store.getSlideshow("show")).openingCard).toEqual(created);
+    expect((await store.getSlideshow("show")).openingCard).toEqual(stored(created));
   });
 
   it("removing the closing slide offers an undo that restores it exactly", async () => {
     const { editor, toaster, store } = await setUp(["a", "b"]);
-    const card = editor.ensureClosingCard();
+    const card = editor.draftClosingCard();
+    editor.setClosingCard(card);
     editor.removeClosingCard();
     await editor.settled();
     expect(toaster.current?.text).toBe("Schlussbild entfernt");
@@ -89,13 +99,13 @@ describe("SlideshowEditor's title slide and closing slide (ADR-0032, TITLE_SLIDE
     toaster.act();
 
     await editor.settled();
-    expect((await store.getSlideshow("show")).closingCard).toEqual(card);
+    expect((await store.getSlideshow("show")).closingCard).toEqual(stored(card));
   });
 
-  it("creates and stores the closing card's defaults over the last picture", async () => {
+  it("drafts the closing card's defaults over the last picture without storing them", async () => {
     const { editor, store } = await setUp(["a", "b", "c"]);
 
-    const card = editor.ensureClosingCard();
+    const card = editor.draftClosingCard();
     await editor.settled();
 
     expect(card.title).toBe("");
@@ -105,12 +115,12 @@ describe("SlideshowEditor's title slide and closing slide (ADR-0032, TITLE_SLIDE
       fade: 60,
       tint: "picture",
     });
-    expect((await store.getSlideshow("show")).closingCard).toEqual(card);
+    expect((await store.getSlideshow("show")).closingCard).toBeUndefined();
   });
 
   it("stores a change to the closing card at once", async () => {
     const { editor, store } = await setUp(["a", "b"]);
-    const card = editor.ensureClosingCard();
+    const card = editor.draftClosingCard();
     await editor.settled();
 
     editor.setClosingCard({ ...card, title: "Danke fürs Zuschauen" });
@@ -121,7 +131,7 @@ describe("SlideshowEditor's title slide and closing slide (ADR-0032, TITLE_SLIDE
 
   it("drops the closing card outright when removed", async () => {
     const { editor, store } = await setUp(["a", "b"]);
-    editor.ensureClosingCard();
+    editor.setClosingCard(editor.draftClosingCard());
     await editor.settled();
 
     editor.removeClosingCard();
@@ -132,7 +142,7 @@ describe("SlideshowEditor's title slide and closing slide (ADR-0032, TITLE_SLIDE
 
   it("normalizes a raw title and subtitle before storing the opening card", async () => {
     const { editor, store } = await setUp(["a", "b"]);
-    const card = editor.ensureOpeningCard();
+    const card = editor.draftOpeningCard();
     await editor.settled();
 
     editor.setOpeningCard({ ...card, title: "Juli  am   See ", subtitle: "  Summer  trip  " });
@@ -145,7 +155,7 @@ describe("SlideshowEditor's title slide and closing slide (ADR-0032, TITLE_SLIDE
 
   it("normalizes a raw title before storing the closing card", async () => {
     const { editor, store } = await setUp(["a", "b"]);
-    const card = editor.ensureClosingCard();
+    const card = editor.draftClosingCard();
     await editor.settled();
 
     editor.setClosingCard({ ...card, title: " Danke  fürs Zuschauen  " });
@@ -157,7 +167,7 @@ describe("SlideshowEditor's title slide and closing slide (ADR-0032, TITLE_SLIDE
 
   it("cuts a card title and subtitle longer than 80 graphemes down to 80", async () => {
     const { editor, store } = await setUp(["a", "b"]);
-    const card = editor.ensureOpeningCard();
+    const card = editor.draftOpeningCard();
     await editor.settled();
 
     editor.setOpeningCard({ ...card, title: "é".repeat(81), subtitle: "👍".repeat(90) });

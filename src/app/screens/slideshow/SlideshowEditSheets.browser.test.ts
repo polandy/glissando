@@ -30,10 +30,10 @@ const UNUSED_COMMANDS: SlideshowEditCommands = {
   onEnergyPacing: unused,
   onPortraitPictures: unused,
   onResetPortraitPictures: unused,
-  onEnsureOpeningCard: unused,
+  onDraftOpeningCard: unused,
   onOpeningCard: unused,
   onRemoveOpeningCard: unused,
-  onEnsureClosingCard: unused,
+  onDraftClosingCard: unused,
   onClosingCard: unused,
   onRemoveClosingCard: unused,
 };

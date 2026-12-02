@@ -37,7 +37,7 @@ afterEach(() => {
   destroy = null;
 });
 
-function setUp(card: StoredCard | undefined, ensureCard: () => StoredCard = () => CARD) {
+function setUp(card: StoredCard | undefined, draftCard: () => StoredCard = () => CARD) {
   const changes: StoredCard[] = [];
   const removes: null[] = [];
   const closes: null[] = [];
@@ -45,7 +45,7 @@ function setUp(card: StoredCard | undefined, ensureCard: () => StoredCard = () =
   const mounted = mountWithTranslator(CardSheet, {
     kind: "opening",
     card,
-    ensureCard,
+    draftCard,
     pictures: PICTURES,
     previewPorts,
     reducedMotion: true,
@@ -58,18 +58,38 @@ function setUp(card: StoredCard | undefined, ensureCard: () => StoredCard = () =
 }
 
 describe("CardSheet", () => {
-  it("creates the card with defaults when opened absent", () => {
-    const ensured: null[] = [];
-    const { target } = setUp(undefined, () => {
-      ensured.push(null);
+  it("shows the defaults when opened absent, and stores nothing yet", () => {
+    const drafted: null[] = [];
+    const { target, changes } = setUp(undefined, () => {
+      drafted.push(null);
       return CARD;
     });
 
-    expect(ensured).toHaveLength(1);
+    expect(drafted).toHaveLength(1);
     expect(target.querySelector<HTMLInputElement>("#card-title")?.value).toBe("Juli 2025");
+    expect(changes).toEqual([]);
   });
 
-  it("does not call ensureCard again for an already-present card", () => {
+  it("keeps the edits of a new card as a draft until it is added", () => {
+    const { target, changes, closes } = setUp(undefined);
+
+    const field = target.querySelector<HTMLInputElement>("#card-title");
+    if (field !== null) {
+      field.value = "Herbst";
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    expect(changes).toEqual([]);
+
+    const add = target.querySelector<HTMLButtonElement>("footer .primary");
+    expect(add?.textContent?.trim()).toBe("Titelbild hinzufügen");
+    add?.click();
+
+    expect(changes).toEqual([expect.objectContaining({ title: "Herbst" })]);
+    expect(closes).toHaveLength(1);
+    expect(target.querySelector("footer .ghost")).toBeNull();
+  });
+
+  it("does not draft again for an already-present card", () => {
     const ensured: null[] = [];
     setUp(CARD, () => {
       ensured.push(null);
