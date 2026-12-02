@@ -2,7 +2,7 @@ import type { ImmichAvailabilityState } from "../immich/immich-availability";
 import { ServerLibraryUnavailableError, type ServerLibraryClient } from "./server-library-client";
 import type { ServerLibraryMemory } from "./server-library-memory";
 
-/** `on`; `offline`: offline, discovery answered last; `off`; `checking` until both answer. */
+/** `on`: both answer; `offline`: offline but was on; `off`: otherwise; `checking` meanwhile. */
 export type ServerLibraryState =
   | { readonly kind: "checking" }
   | { readonly kind: "on" }
