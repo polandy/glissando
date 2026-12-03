@@ -1,8 +1,15 @@
 /** How media sits in the IndexedDB object stores, and the request plumbing around it. */
 
-/** Bytes, not a Blob: WebKit refuses Blobs in IndexedDB in private browsing. */
-export interface StoredMedia {
+/** Written as bytes (WebKit refuses Blobs in IndexedDB in private browsing); readers accept both. */
+export type StoredMedia = StoredMediaBytes | StoredMediaBlob;
+
+export interface StoredMediaBytes {
   readonly bytes: ArrayBuffer;
+  readonly type: string;
+}
+
+export interface StoredMediaBlob {
+  readonly blob: Blob;
   readonly type: string;
 }
 
@@ -16,7 +23,11 @@ export async function toStoredMedia(blob: Blob): Promise<StoredMedia> {
 }
 
 export function toBlob(media: StoredMedia): Blob {
-  return new Blob([media.bytes], { type: media.type });
+  return "blob" in media ? media.blob : new Blob([media.bytes], { type: media.type });
+}
+
+export function mediaByteSize(media: StoredMedia): number {
+  return "blob" in media ? media.blob.size : media.bytes.byteLength;
 }
 
 export function requestResult(request: IDBRequest): Promise<unknown> {
