@@ -1,6 +1,6 @@
 # ADR-0065: Large media is stored as Blobs on the device and as files on the server
 
-**Status:** accepted
+**Status:** accepted; supersedes ADR-0003 where it stores device media as bytes, not Blobs
 
 ## Context
 
