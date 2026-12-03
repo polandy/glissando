@@ -98,13 +98,13 @@
       </span>
     </div>
   {:else if range !== null}
+    {@const from = formatDate(range.from)}
+    {@const to = formatDate(range.to)}
     <div class="progress-row">
       <span>
         <b>{t("units.pictures", { count: state.pictures.length })}</b>
         <span class="muted">
-          <Separator />{formatDate(range.from) === formatDate(range.to)
-            ? formatDate(range.from)
-            : t("import.dateRange", { from: formatDate(range.from), to: formatDate(range.to) })}
+          <Separator />{from === to ? from : t("import.dateRange", { from, to })}
         </span>
       </span>
     </div>
