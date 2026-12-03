@@ -10,9 +10,8 @@
   import SlideshowScreen from "../screens/SlideshowScreen.svelte";
   import { animationFrames, performanceClock } from "../../player";
   import { REDUCED_MOTION_QUERY } from "../../ui-kit/reduced-motion";
-  import MusicEditorRoute from "./MusicEditorRoute.svelte";
+  import ChunkLoadFailed from "./ChunkLoadFailed.svelte";
   import RouteSkeleton from "./RouteSkeleton.svelte";
-  import PictureEditorRoute from "./PictureEditorRoute.svelte";
   import PlayerLayer from "./PlayerLayer.svelte";
   import ServerCopyConfirm from "./ServerCopyConfirm.svelte";
   import { deleteShownSlideshow } from "./slideshow-exits";
@@ -171,39 +170,51 @@
 </script>
 
 {#if editingPictureId !== null && stored !== null && editor !== null}
-  <PictureEditorRoute
-    {store}
-    {stored}
-    {focus}
-    {focusPass}
-    passPaused={screenFocus.passPaused}
-    {analysisPass}
-    {editor}
-    pictureId={editingPictureId}
-    {saving}
-    {onBack}
-    onOpen={onEdit}
-    {onPlayFrom}
-    {onError}
-    {log}
-    {readClipPeaks}
-  />
+  {#await import("./PictureEditorRoute.svelte")}
+    <RouteSkeleton variant="strip" />
+  {:then { default: PictureEditorRoute }}
+    <PictureEditorRoute
+      {store}
+      {stored}
+      {focus}
+      {focusPass}
+      passPaused={screenFocus.passPaused}
+      {analysisPass}
+      {editor}
+      pictureId={editingPictureId}
+      {saving}
+      {onBack}
+      onOpen={onEdit}
+      {onPlayFrom}
+      {onError}
+      {log}
+      {readClipPeaks}
+    />
+  {:catch error}
+    <ChunkLoadFailed {error} {onError} {onBack} />
+  {/await}
 {:else if editingMusic && stored !== null && editor !== null}
-  <MusicEditorRoute
-    {store}
-    {stored}
-    {editor}
-    {analysisPass}
-    audio={musicAudio}
-    {songIntake}
-    {samplePreview}
-    detailsStore={musicEditorDetails}
-    {toaster}
-    {saving}
-    {onBack}
-    {onError}
-    {log}
-  />
+  {#await import("./MusicEditorRoute.svelte")}
+    <RouteSkeleton variant="strip" />
+  {:then { default: MusicEditorRoute }}
+    <MusicEditorRoute
+      {store}
+      {stored}
+      {editor}
+      {analysisPass}
+      audio={musicAudio}
+      {songIntake}
+      {samplePreview}
+      detailsStore={musicEditorDetails}
+      {toaster}
+      {saving}
+      {onBack}
+      {onError}
+      {log}
+    />
+  {:catch error}
+    <ChunkLoadFailed {error} {onError} {onBack} />
+  {/await}
 {:else if details !== null}
   <SlideshowScreen
     bind:selection
