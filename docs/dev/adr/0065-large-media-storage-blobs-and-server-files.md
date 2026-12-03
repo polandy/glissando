@@ -58,8 +58,11 @@ reader ships before the writer.
    versions (ADR-0059 steps). SQLite step v2 adds the `size` column and moves each music
    row's bytes to its file, **keeping the `bytes` column** (emptied only after the file is
    verified by size and hash), so a rollback to the previous release still finds a valid
-   table. IndexedDB needs no step: both shapes stay readable, and a record becomes a `Blob`
-   when it is next written.
+   table. IndexedDB gets step v9: one cursor per media store (`pictures`, `videos`, `music`)
+   rewrites each `{bytes, type}` as `{blob, type}`, one record per cursor step, inside the
+   upgrade transaction, so a failing write aborts the upgrade and leaves v8 untouched. Where
+   the once-per-open probe finds no Blob support the step leaves the records as bytes, as a
+   new library there does.
 3. **Later cleanup.** A release after the writers have run everywhere adds SQLite step v3,
    which drops the `bytes` column (and the bytes-shape reader may then go). It needs a
    fixture of version 2 and an open test like every step.

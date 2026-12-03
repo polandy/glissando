@@ -1,3 +1,4 @@
+import { probeBlobStorage } from "./indexeddb-blob-probe";
 import { requestResult } from "./indexeddb-records";
 import { LIBRARY_DATABASE_NAME, SCHEMA_VERSION, upgradeLibraryDatabase } from "./indexeddb-schema";
 import { IndexedDbLibraryStore } from "./indexeddb-store";
@@ -15,17 +16,18 @@ export function isNewerVersionError(error: unknown): boolean {
 }
 
 /** Opens (and creates or upgrades) the library database. */
-export function openLibraryStore(
+export async function openLibraryStore(
   indexedDB: IDBFactory,
   hooks: LibraryOpenHooks = { onNewerVersion: () => undefined, onBlocked: () => undefined },
 ): Promise<IndexedDbLibraryStore> {
+  const storeBlobs = await probeBlobStorage(indexedDB);
   const request = indexedDB.open(LIBRARY_DATABASE_NAME, SCHEMA_VERSION);
   let refusal: unknown;
   request.onupgradeneeded = (event) => {
     const transaction = request.transaction;
     if (transaction === null) throw new Error("upgradeneeded fired without its transaction");
     try {
-      upgradeLibraryDatabase(transaction, event.oldVersion);
+      upgradeLibraryDatabase(transaction, event.oldVersion, undefined, storeBlobs);
     } catch (error) {
       // Aborting ourselves keeps the step's error; a thrown one would surface as an AbortError.
       refusal = error;
@@ -34,7 +36,7 @@ export function openLibraryStore(
   };
   request.onblocked = hooks.onBlocked;
   return requestResult(request).then(
-    () => new IndexedDbLibraryStore(request.result, hooks.onNewerVersion),
+    () => new IndexedDbLibraryStore(request.result, hooks.onNewerVersion, storeBlobs),
     (error: unknown) => Promise.reject(refusal ?? error),
   );
 }
