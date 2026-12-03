@@ -34,6 +34,7 @@
     onDismissNotice,
     demoSlideshow,
     onSaveAsFile,
+    onSaveAll,
   }: {
     route: Extract<Route, { screen: "start" | "settings" | "frame" | "frameSetup" }>;
     services: AppServices;
@@ -51,6 +52,8 @@
     onDismissNotice: () => void;
     demoSlideshow: DemoSlideshowFlow;
     onSaveAsFile: (slideshowId: string) => void;
+    /** Settings: save every slideshow on this device as one ZIP. */
+    onSaveAll: () => void;
   } = $props();
 
   // svelte-ignore state_referenced_locally
@@ -93,6 +96,7 @@
       build={services.build}
       updateWaiting={pwaState.updateWaiting}
       onUpdate={() => pwa.reload()}
+      {onSaveAll}
       onCheckImmich={() => immich.availability.check().catch(reportError)}
       onReload={services.reload}
       onTheme={(theme) => settings.setTheme(theme)}

@@ -1,4 +1,5 @@
 // Spec: docs/dev/library/GLISSANDO_FILE_IO.md
+import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { captionPicture, chooseFiles, createSlideshow, GERMAN_BROWSER } from "./support/app";
 import { openApp } from "./support/browser";
@@ -14,7 +15,7 @@ test.use(GERMAN_BROWSER);
 const TITLE = "Juli 2025";
 const OLDER_CLIP_SECONDS = 2;
 
-function status(page: Page, text: string) {
+function status(page: Page, text: string | RegExp) {
   return page.getByRole("status").filter({ hasText: text });
 }
 
@@ -179,4 +180,26 @@ test("E2E-024 a .glissando file double-clicked on the desktop opens in the insta
 
   await expect(page.getByRole("heading", { name: "Herbst in Wien" })).toBeVisible();
   await expect(status(page, "„Herbst in Wien“ geöffnet")).toBeVisible();
+});
+
+test("E2E-164 Einstellungen → Sicherung saves every slideshow on the device as one ZIP", async ({
+  page,
+}) => {
+  await openApp(page);
+  await createSlideshow(page, ["2025-07-12", "2025-07-14"], 2);
+  await backToLibrary(page);
+
+  await page.getByRole("button", { name: "Einstellungen" }).click();
+  const settings = page.getByRole("dialog", { name: "Einstellungen" });
+  await expect(settings.getByText("Sicherung", { exact: true })).toBeVisible();
+  const download = page.waitForEvent("download");
+  await settings.getByRole("button", { name: /^Alle Diashows speichern/ }).click();
+
+  const file = await download;
+  expect(file.suggestedFilename()).toMatch(/^Glissando slideshows \d{4}-\d{2}-\d{2}\.zip$/);
+  await expect(status(page, /heruntergeladen/)).toBeVisible();
+
+  const zip = readFileSync(await file.path(), "utf8");
+  expect(zip.startsWith("PK")).toBe(true);
+  expect(zip).toContain(".glissando");
 });

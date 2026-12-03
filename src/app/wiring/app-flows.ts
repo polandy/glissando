@@ -30,6 +30,8 @@ export function createAppFlows(
       t("glissandoFile.downloaded", { fileName, size: formatBytes(bytes) }),
     failedText: () => t("glissandoFile.exportFailed"),
     tryAgainLabel: () => t("glissandoFile.tryAgain"),
+    nothingToSaveText: () => t("glissandoFile.nothingToSave"),
+    listSlideshows: () => services.store.listSlideshows(),
   });
   const openFlow = new OpenFlow({
     ...services,

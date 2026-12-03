@@ -36,6 +36,17 @@ describe("SettingsSheet", () => {
     expect(radios(dialog, "Sprache")[0]?.textContent).toContain("Zurzeit Englisch");
   });
 
+  it("saves all slideshows with one click on its button", () => {
+    const { dialog, saveAlls } = mountSheet();
+
+    buttonNamed(
+      dialog,
+      "Alle Diashows speichern Ein ZIP mit je einer .glissando-Datei pro Diashow auf diesem Gerät",
+    ).click();
+
+    expect(saveAlls()).toBe(1);
+  });
+
   it("chooses an option by click", () => {
     const { dialog, chosen } = mountSheet();
 

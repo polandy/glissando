@@ -3,6 +3,7 @@
   import ImmichSettingsGroup from "../immich/ImmichSettingsGroup.svelte";
   import Icon from "../components/Icon.svelte";
   import Sheet from "../components/Sheet.svelte";
+  import BackupGroup from "./BackupGroup.svelte";
   import FrameSettingsGroup from "./FrameSettingsGroup.svelte";
   import RadioGroup, { type RadioOption } from "../components/RadioGroup.svelte";
   import { getTranslator } from "../i18n/context";
@@ -37,6 +38,7 @@
     onFrameCardShown,
     onCheckImmich,
     onReload,
+    onSaveAll,
     onClose,
   }: {
     state: SettingsState;
@@ -47,6 +49,8 @@
     /** Lets the waiting version take over and reloads. */
     onUpdate: () => void;
     onCheckImmich: () => void;
+    /** Saves every slideshow on this device as one ZIP. */
+    onSaveAll: () => void;
     /** Reloads the app, e.g. so the owner's proxy can ask for a new sign-in. */
     onReload: () => void;
     onTheme: (theme: ThemePreference) => void;
@@ -166,6 +170,7 @@
     />
     <ImmichSettingsGroup state={immich} onCheck={onCheckImmich} {onReload} />
   {/if}
+  <BackupGroup {onSaveAll} />
   <VersionGroup {build} {updateWaiting} {onUpdate} />
   <p class="footnote">{t("settings.footnote")}</p>
   <div class="links">

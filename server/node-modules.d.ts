@@ -69,6 +69,8 @@ declare module "node:path" {
 
 declare module "node:process" {
   const process: {
+    /** Node, the script, then the command line's own arguments. */
+    readonly argv: readonly string[];
     readonly env: Readonly<Record<string, string | undefined>>;
     readonly stdout: { write(text: string): void };
     readonly stderr: { write(text: string): void };
@@ -77,6 +79,15 @@ declare module "node:process" {
     on(event: "uncaughtException" | "unhandledRejection", handler: (reason: unknown) => void): void;
   };
   export default process;
+}
+
+declare module "node:fs" {
+  export function mkdtempSync(prefix: string): string;
+  export function rmSync(path: string, options: { readonly recursive: boolean }): void;
+}
+
+declare module "node:os" {
+  export function tmpdir(): string;
 }
 
 declare module "node:net" {

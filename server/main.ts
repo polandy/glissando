@@ -3,7 +3,8 @@ import { createServer } from "node:http";
 import { join } from "node:path";
 import process from "node:process";
 import { DatabaseSync } from "node:sqlite";
-import { InvalidLibraryConfigError, parseLibraryConfig } from "./config";
+import { backupDatabase } from "./backup";
+import { InvalidLibraryConfigError, parseDataDir, parseLibraryConfig } from "./config";
 import { createLibraryHandler } from "./library-handler";
 import { openSqliteRepository } from "./sqlite-repository";
 import { serve, type Handlers } from "./serve";
@@ -29,6 +30,24 @@ const repeatEvery: Repeat = (everyMs, action) => {
   const timer = setInterval(action, everyMs);
   return () => clearInterval(timer);
 };
+
+const BACKUP_COMMAND = "backup";
+const BAD_USAGE = 2;
+
+/** `backup <file>` copies the library while the service keeps running, then exits. */
+function backup(target: string | undefined): void {
+  if (target === undefined) {
+    logError(`usage: ${BACKUP_COMMAND} <new file>`);
+    process.exit(BAD_USAGE);
+  }
+  const database = new DatabaseSync(join(parseDataDir(process.env), DATABASE_FILE));
+  try {
+    backupDatabase(database, target);
+  } finally {
+    database.close();
+  }
+  log(`backed up to ${target}`);
+}
 
 function start(): void {
   const config = parseLibraryConfig(process.env);
@@ -68,8 +87,11 @@ function start(): void {
 
 installCrashHandlers(process, logError, (status) => process.exit(status));
 
+const [command, argument] = process.argv.slice(2);
+
 try {
-  start();
+  if (command === BACKUP_COMMAND) backup(argument);
+  else start();
 } catch (error) {
   if (error instanceof InvalidLibraryConfigError) {
     process.stderr.write(`${LOG_PREFIX} ${error.message}\n`);

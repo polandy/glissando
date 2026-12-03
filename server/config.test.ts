@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { InvalidLibraryConfigError, parseLibraryConfig } from "./config";
+import { InvalidLibraryConfigError, parseDataDir, parseLibraryConfig } from "./config";
 
 const VALID = { GLISSANDO_DATA_DIR: "/data", GLISSANDO_LIBRARY_PORT: "8081" };
 
@@ -37,5 +37,17 @@ describe("parseLibraryConfig", () => {
 
   it.each(["GLISSANDO_DATADIR", "IMMICH_API_KEY"])("refuses the unknown setting %s", (name) => {
     expect(() => parseLibraryConfig({ ...VALID, [name]: "x" })).toThrow(`unknown setting ${name}`);
+  });
+});
+
+describe("parseDataDir", () => {
+  it("reads the data directory without the port and ignores the image's other settings", () => {
+    expect(parseDataDir({ GLISSANDO_DATA_DIR: "/data", IMMICH_URL: "http://immich:2283" })).toBe(
+      "/data",
+    );
+  });
+
+  it("refuses a missing data directory", () => {
+    expect(() => parseDataDir({})).toThrow(InvalidLibraryConfigError);
   });
 });
