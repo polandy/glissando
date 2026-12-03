@@ -34,10 +34,18 @@ commit 2026-01-03T12:00:00 $'fix: c\n\nFix-Class: stale-state'
 commit 2026-01-04T12:00:00 'fix: d'
 commit 2026-01-05T12:00:00 'feat: e'
 commit 2026-02-01T12:00:00 $'fix: f\n\nFix-Class: other'
+commit 2026-02-28T23:59:59 $'fix: i\n\nFix-Class: engine-difference'
+# whole-day boundaries, independent of the time of day the count runs
+commit 2026-03-01T00:00:01 $'fix: g\n\nFix-Class: missed-mapping'
+commit 2026-03-31T23:59:59 $'fix: h\n\nFix-Class: missed-mapping'
+commit 2026-04-01T00:00:01 $'fix: j\n\nFix-Class: engine-difference'
 
 out="$(cd "$repo" && "$OLDPWD/$script" count --since 2026-01-01 --until 2026-01-31)"
 grep -qx 'layout 2' <<<"$out" || { echo "FAIL: layout count: $out" >&2; failed=1; }
 grep -qx 'stale-state 1' <<<"$out" || { echo "FAIL: stale-state count: $out" >&2; failed=1; }
 grep -qx 'unclassified 1' <<<"$out" || { echo "FAIL: unclassified count: $out" >&2; failed=1; }
 grep -q '^other' <<<"$out" && { echo "FAIL: other outside range: $out" >&2; failed=1; }
+out="$(cd "$repo" && "$OLDPWD/$script" count --since 2026-03-01 --until 2026-03-31)"
+grep -qx 'missed-mapping 2' <<<"$out" || { echo "FAIL: boundary days: $out" >&2; failed=1; }
+grep -q 'engine-difference' <<<"$out" && { echo "FAIL: day outside boundary: $out" >&2; failed=1; }
 exit "$failed"
