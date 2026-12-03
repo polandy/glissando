@@ -207,7 +207,7 @@
     list-style: none;
   }
   /* Desktop content width: six columns, so the twelve cards fill two rows. */
-  @container (700px <= width <= 1100px) {
+  @container (width >= 700px) {
     .grid {
       grid-template-columns: repeat(6, minmax(0, 1fr));
     }

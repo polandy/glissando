@@ -13,11 +13,6 @@ import { settleMicrotasks } from "../../testing/settle-microtasks";
 const ADD_SONG_SHEET_WIDTH_PX = 280;
 /** The grid's width in the import music step on the 412 px reference phone. */
 const IMPORT_STEP_WIDTH_PX = 350;
-/** Grid width on a large desktop, where tiles keep their size and add columns. */
-const WIDE_WIDTHS_PX = [1400];
-/** A card's width there: 140 px up to the widest of five columns with 12 px gaps. */
-const TILE_MIN_PX = 140;
-const TILE_MAX_PX = 171;
 /** The phone layout: three columns of cards. */
 const PHONE_COLUMNS = 3;
 
@@ -82,7 +77,7 @@ function overlaps(a: Element, b: Element): boolean {
 }
 
 describe("SampleMusicGrid at the desktop content width", () => {
-  it.each([760, 900, 1040])("lays the cards out in six columns at %i px", async (widthPx) => {
+  it.each([760, 900, 1400])("lays the cards out in six columns at %i px", async (widthPx) => {
     expect(columnCount(await mountGerman(widthPx))).toBe(6);
   });
 });
@@ -122,15 +117,5 @@ describe.each([
         : [];
     });
     expect(crowded).toEqual([]);
-  });
-});
-
-describe.each(WIDE_WIDTHS_PX)("SampleMusicGrid %i px wide", (widthPx) => {
-  it("keeps every card near 140 px wide and adds columns instead", async () => {
-    const target = await mountGerman(widthPx);
-
-    expect(columnCount(target)).toBeGreaterThan(PHONE_COLUMNS);
-    const widths = cards(target).map((card) => card.getBoundingClientRect().width);
-    expect(widths.filter((width) => width < TILE_MIN_PX || width >= TILE_MAX_PX)).toEqual([]);
   });
 });

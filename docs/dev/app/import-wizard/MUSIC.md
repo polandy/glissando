@@ -18,7 +18,7 @@ the device to a FLAC copy, and only the copy is stored (ADR-0020).
 
 Once a song is in, the song list, the music editor's (`SongList.svelte`, without selecting), moves
 above "Glissando music" and the row "Your own music", so a new song is never under the fixed footer; on
-a desktop content width (700–1100 px) the Glissando music cards stand in six columns, two full rows: per song a grip, its number in its colour, the picked
+a desktop content width (from 700 px) the Glissando music cards stand in six columns, two full rows: per song a grip, its number in its colour, the picked
 name, "1:00 · WAV" (a converted one adds "Converted from Apple Lossless on this device"), "from
 0:57" where it starts in the slideshow or, dimmed, "Not reached", and × removing it (cancelling its
 conversion). The grip drags the song onto another row or moves it with the arrow keys while
