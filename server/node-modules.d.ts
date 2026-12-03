@@ -123,3 +123,17 @@ declare module "node:net" {
   }
   export function connect(port: number, host: string): Socket;
 }
+
+declare module "node:stream" {
+  export class Readable implements AsyncIterable<Uint8Array> {
+    static from(chunks: AsyncIterable<Uint8Array>): Readable;
+    [Symbol.asyncIterator](): AsyncIterator<Uint8Array>;
+  }
+}
+
+declare module "node:stream/promises" {
+  import type { Readable } from "node:stream";
+  import type { ServerResponse } from "node:http";
+  /** Resolves once `source` is written to `destination`, waiting on its backpressure. */
+  export function pipeline(source: Readable, destination: ServerResponse): Promise<void>;
+}

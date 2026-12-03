@@ -1,3 +1,4 @@
+import { isStreamedBody } from "../../../server/library-http";
 import { libraryHarness } from "../../../server/testing/library-harness";
 import { HttpServerLibraryClient } from "../http-server-library-client";
 
@@ -26,7 +27,7 @@ export function libraryServiceFetch() {
     const request = new Request(input, init);
     const headers: Record<string, string> = {};
     request.headers.forEach((value, name) => (headers[name] = value));
-    const response = service.handle({
+    const response = await service.handle({
       method: request.method,
       path: new URL(request.url).pathname,
       headers,
@@ -38,6 +39,7 @@ export function libraryServiceFetch() {
       hold.answered();
       await hold.delivered;
     }
+    if (isStreamedBody(response.body)) throw new Error("a streamed body has no fake-fetch form");
     const body = NO_BODY_STATUSES.has(response.status)
       ? null
       : typeof response.body === "string"

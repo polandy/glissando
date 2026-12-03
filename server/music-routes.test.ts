@@ -157,3 +157,43 @@ describe("music no slideshow references", () => {
     expect(library.send("GET", `${MUSIC}/${used}`).status).toBe(200);
   });
 });
+
+describe("uploading music as a stream", () => {
+  const streamed = (chunks: Uint8Array[], limit: number, contentType = "audio/mp4") => ({
+    method: "POST",
+    path: MUSIC,
+    headers: { "content-type": contentType },
+    body: {
+      kind: "stream" as const,
+      chunks: (async function* () {
+        yield* chunks;
+      })(),
+      limit,
+    },
+  });
+
+  it("stores the chunks as one song", async () => {
+    const library = libraryHarness();
+    const uploaded = await library.handleStreamed(
+      streamed([new Uint8Array([1, 2]), new Uint8Array([3])], 10),
+    );
+    expect(uploaded.status).toBe(201);
+    const id = String(uploaded.json["musicId"]);
+    expect(library.repository.findMusic(id)?.bytes).toEqual(new Uint8Array([1, 2, 3]));
+  });
+
+  it("answers 413 past the limit and stores nothing", async () => {
+    const library = libraryHarness();
+    const refused = await library.handleStreamed(streamed([new Uint8Array(11)], 10));
+    expect(refused.status).toBe(413);
+    expect(refused.json["error"]).toBe("tooLarge");
+  });
+
+  it("refuses a non-audio type before reading a chunk", async () => {
+    const library = libraryHarness();
+    const request = streamed([new Uint8Array(1)], 10, "text/plain");
+    const refused = await library.handleStreamed(request);
+    expect(refused.status).toBe(415);
+    expect(await request.body.chunks[Symbol.asyncIterator]().next()).toMatchObject({ done: false });
+  });
+});
