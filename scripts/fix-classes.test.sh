@@ -35,7 +35,7 @@ commit 2026-01-04T12:00:00 'fix: d'
 commit 2026-01-05T12:00:00 'feat: e'
 commit 2026-02-01T12:00:00 $'fix: f\n\nFix-Class: other'
 
-out="$(cd "$repo" && "$OLDPWD/$script" count --since 2026-01-01T00:00:00 --until 2026-01-31T23:59:59)"
+out="$(cd "$repo" && "$OLDPWD/$script" count --since 2026-01-01 --until 2026-01-31)"
 grep -qx 'layout 2' <<<"$out" || { echo "FAIL: layout count: $out" >&2; failed=1; }
 grep -qx 'stale-state 1' <<<"$out" || { echo "FAIL: stale-state count: $out" >&2; failed=1; }
 grep -qx 'unclassified 1' <<<"$out" || { echo "FAIL: unclassified count: $out" >&2; failed=1; }
