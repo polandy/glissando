@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { SlideshowSearch } from "../../library/focus-pass";
+  import ProgressAnnouncer from "../components/ProgressAnnouncer.svelte";
   import Separated from "../components/Separated.svelte";
   import { SEPARATOR } from "../components/separator";
   import { getTranslator } from "../i18n/context";
@@ -18,6 +19,7 @@
 
 {#if searching}
   <span class="search">
+    <ProgressAnnouncer {label} fraction={search.done / search.total} />
     <span class="line">
       <Separated text={progressLine} />
     </span>
