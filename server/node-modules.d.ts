@@ -61,6 +61,11 @@ declare module "node:http" {
 declare module "node:crypto" {
   export function randomUUID(): string;
   export function randomBytes(size: number): Uint8Array;
+  export interface Hash {
+    update(chunk: Uint8Array): Hash;
+    digest(encoding: "hex"): string;
+  }
+  export function createHash(algorithm: "sha256"): Hash;
 }
 
 declare module "node:path" {
@@ -83,7 +88,27 @@ declare module "node:process" {
 
 declare module "node:fs" {
   export function mkdtempSync(prefix: string): string;
+  export function writeFileSync(path: string, text: string): void;
   export function rmSync(path: string, options: { readonly recursive: boolean }): void;
+  export interface WriteStream {
+    write(chunk: Uint8Array, written: (error?: Error | null) => void): boolean;
+    end(finished: (error?: Error | null) => void): void;
+    destroy(): void;
+    on(event: "error", listener: (error: Error) => void): WriteStream;
+  }
+  export function createWriteStream(path: string, options: { readonly flags: "wx" }): WriteStream;
+  export function createReadStream(
+    path: string,
+    options: { readonly start?: number; readonly end?: number },
+  ): AsyncIterable<Uint8Array>;
+}
+
+declare module "node:fs/promises" {
+  export function mkdir(path: string, options: { readonly recursive: boolean }): Promise<unknown>;
+  export function readdir(path: string): Promise<string[]>;
+  export function rename(from: string, to: string): Promise<void>;
+  export function rm(path: string, options: { readonly force: boolean }): Promise<void>;
+  export function stat(path: string): Promise<{ readonly size: number }>;
 }
 
 declare module "node:os" {
