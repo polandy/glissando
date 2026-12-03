@@ -44,15 +44,15 @@ export async function decodedFrameAt(
 /** Waits for the frame's presentation too: a completed seek may precede the paint. */
 export async function seekedFrameAt(video: HTMLVideoElement, atMs: number): Promise<ClipFrame> {
   const seconds = atMs / MILLISECONDS_PER_SECOND;
-  const frame = { source: video, width: video.videoWidth, height: video.videoHeight };
   // A seek to where the element already is presents no new frame to wait for.
-  if (
-    video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA &&
-    !video.seeking &&
-    video.currentTime === seconds
-  ) {
-    return frame;
+  if (video.currentTime === seconds) {
+    await seekAndPresent(video, seconds > 0 ? 0 : video.duration);
   }
+  await seekAndPresent(video, seconds);
+  return { source: video, width: video.videoWidth, height: video.videoHeight };
+}
+
+async function seekAndPresent(video: HTMLVideoElement, seconds: number): Promise<void> {
   const presented = new Promise<void>((resolve) =>
     video.requestVideoFrameCallback(() => resolve()),
   );
@@ -61,7 +61,6 @@ export async function seekedFrameAt(video: HTMLVideoElement, atMs: number): Prom
   });
   video.currentTime = seconds;
   await Promise.all([seeked, presented]);
-  return frame;
 }
 
 /** `frame` as the poster picture of `fileName`, a JPEG within the display bound. */
