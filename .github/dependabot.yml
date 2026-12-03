@@ -28,6 +28,17 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+  - package-ecosystem: cargo
+    directory: /wasm/object-kernels
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: build
+    groups:
+      cargo:
+        patterns: ["*"]
   - package-ecosystem: docker
     directory: /deploy
     schedule:
