@@ -40,7 +40,7 @@ this one extends it by reference (its decision is unchanged).
 - **Server: option 2.** Music is a file named by the hex SHA-256 of its content in
   `<GLISSANDO_DATA_DIR>/music/`, written by stream to a temporary name in that directory,
   hashed on the way, then renamed (an upload of known content is a no-op). `GET
-  /api/library/music/{musicId}` streams the file with `Accept-Ranges: bytes` and answers a
+/api/library/music/{musicId}` streams the file with `Accept-Ranges: bytes` and answers a
   valid `Range` with 206 and `Content-Range`, an unsatisfiable one with 416. SQLite holds
   `music(id, content_type, size, uploaded_at, …)` only. A file whose row is gone is removed by
   the same clean-up that deletes unreferenced music; a row whose file is missing answers 404
