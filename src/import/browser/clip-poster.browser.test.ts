@@ -67,6 +67,22 @@ describe("seekedFrameAt", () => {
     await expect(framed).resolves.toMatchObject({ width: PATTERN_WIDTH });
   });
 
+  it("draws at once when the element already shows the requested time, as no seek presents a new frame", async () => {
+    const element = {
+      videoWidth: PATTERN_WIDTH,
+      videoHeight: PATTERN_HEIGHT,
+      readyState: HTMLMediaElement.HAVE_CURRENT_DATA,
+      currentTime: 0,
+      seeking: false,
+      onseeked: null as (() => void) | null,
+      requestVideoFrameCallback() {},
+    };
+
+    await expect(
+      seekedFrameAt(element as unknown as HTMLVideoElement, 0),
+    ).resolves.toMatchObject({ width: PATTERN_WIDTH });
+  });
+
   // WebKit-GTK paints a <video> into a canvas black however long it is waited for.
   it.skipIf(server.browser === "webkit")(
     "draws a painted frame from an element that has only loaded its metadata",
