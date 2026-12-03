@@ -108,9 +108,7 @@ function fileProblem(directory: string, row: Record<string, unknown>): string | 
 }
 
 /** Drops `music.bytes` once every row's file holds its stored size and hash (ADR-0065). */
-function dropBytesStep({
-  musicDirectory,
-}: DropBytesOptions): (database: DatabaseSync) => void {
+function dropBytesStep({ musicDirectory }: DropBytesOptions): (database: DatabaseSync) => void {
   return (database) => {
     const rows = database.prepare("SELECT id, file_hash, size FROM music ORDER BY id").all();
     if (rows.length > 0 && musicDirectory === undefined) {
