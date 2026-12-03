@@ -16,6 +16,7 @@
   import { pick } from "./strip-selection";
   import { StripKeydown } from "./strip-keydown";
   import { TileDrag } from "./tile-drag";
+  import { tileStamps } from "./tile-stamps";
   import { glideTiles, tilePositions } from "./tile-glide";
   import type { TileDragState } from "./tile-drag-types";
 
@@ -46,7 +47,7 @@
     onSplitPair,
   }: PictureStripProps = $props();
 
-  const { t } = getTranslator();
+  const { t, formatDate, formatTime } = getTranslator();
   let openingTile = $state<CardTile>();
   let closingTile = $state<CardTile>();
 
@@ -90,6 +91,12 @@
   });
   let suppressNextClick = false;
   let lastPointerWasTouch = false;
+  const stamps = $derived(
+    tileStamps(
+      pictures.map((picture) => picture.capturedAt),
+      { date: formatDate, time: formatTime },
+    ),
+  );
   const order = $derived(pictures.map((picture) => picture.id));
   const tileById = $derived(new Map(pictures.map((picture) => [picture.id, picture])));
   // Hidden automatic chapters are omitted entirely (TRIP_CHAPTERS.md): the strip never shows them.
@@ -231,6 +238,7 @@
     {/if}
     <StripTile
       {picture}
+      stamp={stamps[index] ?? ""}
       number={index + 1}
       selected={selection.ids.has(picture.id)}
       selecting={selection.several}

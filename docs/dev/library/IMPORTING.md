@@ -22,7 +22,7 @@
   time the same way. Ordering and titles follow the clock the user saw, not a true UTC instant.
   The GPS coordinate comes from the same single read (`picture-exif.ts`), which the file keeps
   from identification to decoding, so a file that turns unreadable in between keeps its GPS.
-- **Order**: by capture date ascending, equal dates by file name.
+- **Order**: by capture date ascending, equal dates by file name. The pictures step names the range "first to last date", or a single date when both fall on one day.
 - **From Immich** (ADR-0013): the original is downloaded and goes through the same decode; one
   the browser cannot decode falls back to Immich's preview (JPEG, ≤ 1440 px). The capture date is
   Immich's `localDateTime` cut to whole seconds (wall time with `Z`, as above), so a photo met

@@ -11,6 +11,7 @@
   /** One picture of the strip: its order number and date, and the grab handle a mouse reveals. */
   let {
     picture,
+    stamp,
     number,
     selected,
     selecting,
@@ -26,6 +27,8 @@
     onSplitPair,
   }: {
     picture: PictureTile;
+    /** The date or time under the tile; empty when the day has not changed. */
+    stamp: string;
     /** The position in play order, from 1. */
     number: number;
     selected: boolean;
@@ -122,7 +125,7 @@
     {#if isNew || picture.ownMotion || ownSeconds !== null || picture.ownTransition !== null || picture.alone || picture.blurredFill}
       <StripTileBadges {picture} {isNew} {ownSeconds} />
     {/if}
-    <span class="date mono" aria-hidden="true">{date}</span>
+    <span class="date mono" aria-hidden="true">{stamp}</span>
   </button>
   <StripTileCheck {selecting} {selected} />
   <StripTileMarks />
