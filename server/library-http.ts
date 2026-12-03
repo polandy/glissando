@@ -1,5 +1,6 @@
 /** Requests and responses as plain values, so the handler is tested without sockets. */
 
+import type { Readable } from "node:stream";
 import { MAX_MUSIC_BYTES } from "../src/import/music-limits";
 
 const MIB = 1024 * 1024;
@@ -42,9 +43,30 @@ export const HTTP_STATUS = {
   serviceUnavailable: 503,
 } as const;
 
-/** The body as received, or the note that it passed the path's `maxBodyBytes`. */
+/**
+ * The body as received, the note that it passed the path's `maxBodyBytes`, or, on a route that
+ * takes a large upload, its chunks unread: the route reads them and the edge drains the rest.
+ */
 export type RequestBody =
-  { readonly kind: "received"; readonly bytes: Uint8Array } | { readonly kind: "tooLarge" };
+  | { readonly kind: "received"; readonly bytes: Uint8Array }
+  | { readonly kind: "tooLarge" }
+  | {
+      readonly kind: "stream";
+      readonly chunks: AsyncIterable<Uint8Array>;
+      /** The most bytes the route accepts. */
+      readonly limit: number;
+    };
+
+/** A response body the edge pipes with backpressure instead of holding whole. */
+export interface StreamedBody {
+  readonly readable: Readable;
+  /** The `content-length` it carries. */
+  readonly length: number;
+}
+
+export function isStreamedBody(body: LibraryResponse["body"]): body is StreamedBody {
+  return typeof body === "object" && "readable" in body;
+}
 
 export interface LibraryRequest {
   readonly method: string;
@@ -59,8 +81,11 @@ export interface LibraryResponse {
   readonly status: number;
   /** By lower-case name. */
   readonly headers: Readonly<Record<string, string>>;
-  readonly body: Uint8Array | string;
+  readonly body: Uint8Array | string | StreamedBody;
 }
+
+/** A route that reads a large body answers after it, so its answer may come later. */
+export type LibraryAnswer = LibraryResponse | Promise<LibraryResponse>;
 
 /** The most bytes a request to `path` may carry. */
 export function maxBodyBytes(path: string): number {
@@ -161,6 +186,9 @@ export function readJsonBody(
   tooLargeDetail: string,
   badJsonCode: ErrorCode,
 ): JsonBodyReading {
+  if (request.body.kind === "stream") {
+    throw new Error("a JSON route is never given a streamed body");
+  }
   if (request.body.kind === "tooLarge") {
     return {
       kind: "refused",

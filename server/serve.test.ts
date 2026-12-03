@@ -1,6 +1,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { describe, expect, it } from "vitest";
 import { DRAIN_BUDGET_BYTES } from "./collect-body";
+import { MAX_MUSIC_BYTES } from "../src/import/music-limits";
 import { MAX_FOCUS_BYTES, type LibraryRequest } from "./library-http";
 import { serve, type Handlers } from "./serve";
 import { streamAnswer } from "./tv/event-stream";
@@ -173,5 +174,81 @@ describe("GET /healthz", () => {
     await send("POST", {});
 
     expect(logged).toEqual(['POST /api/library/slideshows by "alice"']);
+  });
+});
+
+const MUSIC_UPLOAD_PATH = "/api/library/music";
+
+/** A request whose chunks are the given sizes; `read` counts the chunks handed out. */
+function uploadRequest(sizes: readonly number[], path = MUSIC_UPLOAD_PATH) {
+  const seen = { destroyed: 0, read: 0 };
+  async function* body() {
+    for (const size of sizes) {
+      seen.read += 1;
+      yield new Uint8Array(size);
+    }
+  }
+  const request = Object.assign(body(), {
+    method: "POST",
+    url: path,
+    headers: { "content-type": "audio/mp4" },
+    destroy: () => (seen.destroyed += 1),
+  }) as unknown as IncomingMessage;
+  return { request, seen };
+}
+
+const quiet = { repeatEvery: () => () => {}, logError: () => {}, log: () => {} };
+
+describe("serve, a streamed upload", () => {
+  it("hands the music route the chunks and the limit, not the bytes", async () => {
+    const upload = uploadRequest([3, 4]);
+    const { response, written } = recordingResponse(upload);
+    const bodies: LibraryRequest["body"][] = [];
+    let readAtHandling = -1;
+    const library = async (request: LibraryRequest) => {
+      bodies.push(request.body);
+      readAtHandling = upload.seen.read;
+      return { status: 201, headers: {}, body: "" };
+    };
+    const all: Handlers = {
+      library,
+      tv: library as unknown as Handlers["tv"],
+      openStreams: new Set(),
+      isHealthy: () => true,
+    };
+
+    await serve(all, quiet, upload.request, response);
+
+    expect(bodies).toEqual([{ kind: "stream", chunks: expect.anything(), limit: MAX_MUSIC_BYTES }]);
+    expect(readAtHandling).toBe(0);
+    expect(written.status).toBe(201);
+    expect(upload.seen.destroyed).toBe(0);
+  });
+
+  it("drops what an early answer left unread, then keeps the connection", async () => {
+    const upload = uploadRequest([5, 5, 5]);
+    const { response, written } = recordingResponse(upload);
+    const library = () => ({ status: 415, headers: {}, body: "" });
+    const all: Handlers = { library, tv: library, openStreams: new Set(), isHealthy: () => true };
+
+    await serve(all, quiet, upload.request, response);
+
+    expect(upload.seen.read).toBe(3);
+    expect(written.headers).toEqual({});
+    expect(upload.seen.destroyed).toBe(0);
+  });
+
+  it("answers 413 and destroys the socket when the unread rest passes the drain budget", async () => {
+    const upload = uploadRequest([1, DRAIN_BUDGET_BYTES + 1, 1]);
+    const { response, written } = recordingResponse(upload);
+    const library = () => ({ status: 413, headers: {}, body: "" });
+    const all: Handlers = { library, tv: library, openStreams: new Set(), isHealthy: () => true };
+
+    await serve(all, quiet, upload.request, response);
+
+    expect(written.status).toBe(413);
+    expect(written.headers).toEqual({ connection: "close" });
+    expect(written.destroyedAtEnd).toBe(0);
+    expect(upload.seen.destroyed).toBe(1);
   });
 });

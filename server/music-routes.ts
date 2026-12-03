@@ -5,6 +5,7 @@ import {
   MusicLoudnessFormatError,
   parseMusicLoudness,
 } from "../src/loudness/music-loudness-json";
+import { collectBody } from "./collect-body";
 import type { LibraryHandlerDependencies } from "./library-handler";
 import {
   errorResponse,
@@ -13,6 +14,7 @@ import {
   MAX_DOCUMENT_BYTES,
   notFound,
   readJsonBody,
+  type LibraryAnswer,
   type LibraryRequest,
   type LibraryResponse,
 } from "./library-http";
@@ -41,38 +43,37 @@ const AUDIO_MEDIA_TYPES: ReadonlySet<string> = new Set([
 
 /** The routes under `/api/library/music`. */
 export function musicRoutes({ repository, now, newId }: LibraryHandlerDependencies) {
+  const store = (contentType: string, bytes: Uint8Array): LibraryResponse =>
+    repository.inTransaction(() => {
+      const uploadedAt = now();
+      const graceStart = uploadedAt - UNREFERENCED_MUSIC_GRACE_MS;
+      for (const stale of repository.unreferencedMusicUploadedBefore(graceStart)) {
+        repository.deleteMusic(stale);
+      }
+      // A save uploads its songs one by one before naming them, so each upload restarts the rest's grace.
+      for (const pending of repository.unreferencedMusicUploadedBefore(uploadedAt + 1)) {
+        repository.restartMusicGrace(pending, uploadedAt);
+      }
+      const musicId = newId();
+      repository.insertMusic({ id: musicId, contentType, bytes, uploadedAt });
+      return jsonResponse(HTTP_STATUS.created, { musicId });
+    });
   return {
-    upload(request: LibraryRequest): LibraryResponse {
-      if (request.body.kind === "tooLarge") {
-        return errorResponse(
-          HTTP_STATUS.tooLarge,
-          "tooLarge",
-          `music is at most ${MAX_MUSIC_BYTES} bytes`,
-        );
+    upload(request: LibraryRequest): LibraryAnswer {
+      const { body } = request;
+      if (body.kind === "tooLarge") {
+        return tooLargeResponse();
       }
       const contentType = request.headers[CONTENT_TYPE]?.trim();
       if (contentType === undefined || !isAudio(contentType)) {
-        return errorResponse(
-          HTTP_STATUS.unsupportedMediaType,
-          "notAudio",
-          `Content-Type ${JSON.stringify(contentType ?? null)} is no supported audio type`,
+        return notAudioResponse(contentType);
+      }
+      if (body.kind === "stream") {
+        return collectBody(body.chunks, body.limit).then((collected) =>
+          collected.kind === "received" ? store(contentType, collected.bytes) : tooLargeResponse(),
         );
       }
-      const { bytes } = request.body;
-      return repository.inTransaction(() => {
-        const uploadedAt = now();
-        const graceStart = uploadedAt - UNREFERENCED_MUSIC_GRACE_MS;
-        for (const stale of repository.unreferencedMusicUploadedBefore(graceStart)) {
-          repository.deleteMusic(stale);
-        }
-        // A save uploads its songs one by one before naming them, so each upload restarts the rest's grace.
-        for (const pending of repository.unreferencedMusicUploadedBefore(uploadedAt + 1)) {
-          repository.restartMusicGrace(pending, uploadedAt);
-        }
-        const musicId = newId();
-        repository.insertMusic({ id: musicId, contentType, bytes, uploadedAt });
-        return jsonResponse(HTTP_STATUS.created, { musicId });
-      });
+      return store(contentType, body.bytes);
     },
 
     read(id: string): LibraryResponse {
@@ -152,6 +153,22 @@ export function musicRoutes({ repository, now, newId }: LibraryHandlerDependenci
       });
     },
   };
+}
+
+function tooLargeResponse(): LibraryResponse {
+  return errorResponse(
+    HTTP_STATUS.tooLarge,
+    "tooLarge",
+    `music is at most ${MAX_MUSIC_BYTES} bytes`,
+  );
+}
+
+function notAudioResponse(contentType: string | undefined): LibraryResponse {
+  return errorResponse(
+    HTTP_STATUS.unsupportedMediaType,
+    "notAudio",
+    `Content-Type ${JSON.stringify(contentType ?? null)} is no supported audio type`,
+  );
 }
 
 function isAudio(contentType: string): boolean {

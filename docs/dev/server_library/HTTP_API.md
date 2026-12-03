@@ -27,6 +27,12 @@ the server.
   Up to `DRAIN_BUDGET_BYTES` (1 MiB) past the limit is read and dropped first so the answer
   reaches the client; a longer body is left unread and its connection closed after the 413
   (`server/collect-body.ts`).
+- **Streamed bodies** (`server/serve.ts`): `POST /api/library/music` is handed to its route as
+  unread chunks with its limit, the route answers after reading them, and what it left unread is
+  dropped within the same budget (past it the connection closes). The route still holds the
+  song whole until the file store replaces the `bytes` column (ADR-0065). A response body may be
+  a `Readable` with its length; it is piped with backpressure, so a download does not block the
+  event loop or the TV event streams' keep-alive.
 - **Unreadable documents**: the list leaves out a slideshow whose stored document the service
   cannot read and logs it (`SERVER_DOCUMENT.md`).
 - **Revision**: a positive whole number, 1 on create, +1 on every accepted `PUT`. Compared in the
