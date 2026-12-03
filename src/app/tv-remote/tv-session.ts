@@ -186,11 +186,12 @@ export class TvSession {
     this.#set(CLOSED);
   }
 
-  /** "Try again": repeats the request the server did not answer. */
+  /** Writes an error to the log without telling the person. */
   log(error: unknown): void {
     this.#ports.log(error);
   }
 
+  /** "Try again": repeats the request the server did not answer. */
   retry(): Promise<void> {
     switch (this.#state.unanswered) {
       case "claim":

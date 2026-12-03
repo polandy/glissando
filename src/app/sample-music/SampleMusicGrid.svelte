@@ -75,7 +75,8 @@
       .then((pairs) => {
         if (!left) onDevice = new Set(pairs.filter(([, has]) => has).map(([id]) => id));
       })
-      .catch(onPreviewFailed);
+      // A failed storage lookup leaves every card as "not on this device".
+      .catch(() => undefined);
     return () => {
       left = true;
     };
