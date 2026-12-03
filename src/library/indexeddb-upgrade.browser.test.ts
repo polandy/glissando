@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { probeBlobStorage } from "./indexeddb-blob-probe";
+import { toBlob, type StoredMedia } from "./indexeddb-records";
 import { openLibraryStore } from "./indexeddb-open";
 import {
   LIBRARY_DATABASE_NAME,
@@ -119,6 +121,100 @@ describe("openLibraryStore on a library too old to migrate", () => {
     try {
       expect(kept.version).toBe(tooOld);
       expect(await getAll(kept, "slideshows")).toEqual([{ id: "show-1" }]);
+    } finally {
+      kept.close();
+      await deleteLibraryDatabase();
+    }
+  });
+});
+
+const V8 = OLDEST_MIGRATABLE_SCHEMA_VERSION;
+const bytesOf = (text: string, type: string): StoredMedia => ({
+  bytes: new TextEncoder().encode(text).slice().buffer,
+  type,
+});
+
+/** Creates a v8 library: the stores a v8 `glissando` database had, holding `records`. */
+async function v8Library(records: Record<string, [unknown, string?][]>): Promise<void> {
+  await deleteLibraryDatabase();
+  const database = await openAt(V8, (transaction) => {
+    transaction.db.createObjectStore("slideshows", { keyPath: "id" });
+    transaction.db.createObjectStore("imports", { keyPath: "id" });
+    for (const name of ["pictures", "music", "focus", "beats", "videos", "loudness"]) {
+      transaction.db.createObjectStore(name);
+    }
+  });
+  await putAll(database, records);
+  database.close();
+}
+
+describe("openLibraryStore on a v8 library", () => {
+  it("opens v8 pictures, a video and a song as Blobs and leaves no bytes shape", async () => {
+    const blobs = await probeBlobStorage(indexedDB);
+    await v8Library({
+      pictures: [
+        [{ display: bytesOf("d1", "image/webp"), thumbnail: bytesOf("t1", "image/webp") }, "p1"],
+        [{ display: bytesOf("d2", "image/webp"), thumbnail: bytesOf("t2", "image/webp") }, "p2"],
+      ],
+      videos: [[bytesOf("video", "video/mp4"), "v1"]],
+      music: [[bytesOf("song", "audio/mpeg"), "m1"]],
+      slideshows: [[{ id: "show-1" }]],
+    });
+
+    (await openLibraryStore(indexedDB)).close();
+
+    const database = await openAt(undefined);
+    try {
+      expect(database.version).toBe(SCHEMA_VERSION);
+      const pictures = (await getAll(database, "pictures")) as {
+        display: StoredMedia;
+        thumbnail: StoredMedia;
+      }[];
+      const media = [
+        ...pictures.flatMap((picture) => [picture.display, picture.thumbnail]),
+        ...((await getAll(database, "videos")) as StoredMedia[]),
+        ...((await getAll(database, "music")) as StoredMedia[]),
+      ];
+      // An engine without Blob storage keeps the bytes shape, as a new library there does.
+      expect(media.every((record) => "blob" in record && !("bytes" in record))).toBe(blobs);
+      expect(media.every((record) => "bytes" in record && !("blob" in record))).toBe(!blobs);
+      const texts = await Promise.all(media.map((record) => toBlob(record).text()));
+      expect(texts).toEqual(["d1", "t1", "d2", "t2", "video", "song"]);
+      expect(media.map((record) => record.type)).toEqual([
+        "image/webp",
+        "image/webp",
+        "image/webp",
+        "image/webp",
+        "video/mp4",
+        "audio/mpeg",
+      ]);
+      expect(await getAll(database, "slideshows")).toEqual([{ id: "show-1" }]);
+    } finally {
+      database.close();
+      await deleteLibraryDatabase();
+    }
+  });
+
+  it("aborts when a record cannot be rewritten and leaves v8 untouched", async ({ skip }) => {
+    skip(!(await probeBlobStorage(indexedDB)), "this engine keeps the bytes shape");
+    const good = { display: bytesOf("d1", "image/webp"), thumbnail: bytesOf("t1", "image/webp") };
+    await v8Library({
+      pictures: [
+        [good, "p1"],
+        [{ display: "broken" }, "p2"],
+      ],
+    });
+
+    const error: unknown = await openLibraryStore(indexedDB).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(Error);
+
+    const kept = await openAt(undefined);
+    try {
+      expect(kept.version).toBe(V8);
+      const pictures = await getAll(kept, "pictures");
+      expect(pictures).toHaveLength(2);
+      expect(pictures[1]).toEqual({ display: "broken" });
+      expect(Object.keys((pictures[0] as typeof good).display)).toEqual(["bytes", "type"]);
     } finally {
       kept.close();
       await deleteLibraryDatabase();

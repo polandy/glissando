@@ -1,20 +1,21 @@
 # Storage layout
 
-One IndexedDB database, `glissando` (schema version 8). An upgrade keeps the data: a new library
+One IndexedDB database, `glissando` (schema version 9). An upgrade keeps the data: a new library
 gets the current stores, one at version 8 or newer runs the migration steps after its version,
 and an older one is refused untouched with `UnmigratableLibraryError` (ADR-0059). A schema change
-adds a step, never a wipe. A slideshow record holds `songs` (ADR-0023); one holding a single
+adds a step, never a wipe; step 8 → 9 rewrites bytes records as Blobs (ADR-0065). Each open probes
+once whether a throwaway database stores a Blob; where not (WebKit private mode) writes stay bytes. A slideshow record holds `songs` (ADR-0023); one holding a single
 `music` is not read:
 
 | Object store | Key      | Value                                                                                                                                                                                         |
 | ------------ | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `slideshows` | `id`     | the slideshow record (`StoredSlideshow`)                                                                                                                                                      |
-| `pictures`   | media id | display and thumbnail rendition, bytes + type                                                                                                                                                 |
-| `music`      | media id | the music file, bytes + type                                                                                                                                                                  |
+| `pictures`   | media id | display and thumbnail rendition, `{blob, type}` (bytes + type where the engine refuses Blobs)                                                                                                 |
+| `music`      | media id | the music file, `{blob, type}` (or bytes + type, as above)                                                                                                                                    |
 | `imports`    | `id`     | a claim (import in progress or undoable removal): `startedAt`, media ids                                                                                                                      |
 | `focus`      | media id | a picture's `StoredFocus`: its `PictureFocus` (subject box, scenery, or none, ADR-0012; its sharpness on screen where measured, ADR-0061) and the `detector` version that found it (ADR-0041) |
 | `beats`      | media id | a track's `MusicBeats`: its beat times and tempo, or none (ADR-0021)                                                                                                                          |
-| `videos`     | media id | a video's original file as chosen, bytes + type (ADR-0034)                                                                                                                                    |
+| `videos`     | media id | a video's original file as chosen, `{blob, type}` (or bytes + type, as above; ADR-0034)                                                                                                       |
 | `loudness`   | media id | a track's `MusicLoudness`: its measured integrated loudness (docs/dev/library/MUSIC.md)                                                                                                       |
 
 Media is written while importing, the slideshow record last. Edits on the slideshow screen
