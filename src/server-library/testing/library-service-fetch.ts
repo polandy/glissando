@@ -27,7 +27,7 @@ export function libraryServiceFetch() {
     const request = new Request(input, init);
     const headers: Record<string, string> = {};
     request.headers.forEach((value, name) => (headers[name] = value));
-    const response = await service.handle({
+    const response = await service.handleStreamed({
       method: request.method,
       path: new URL(request.url).pathname,
       headers,

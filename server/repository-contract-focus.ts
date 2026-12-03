@@ -5,7 +5,6 @@ import {
   documentTitled,
   slideshow,
   music,
-  MUSIC_BYTES,
   storedFocus,
 } from "./repository-contract-fixtures";
 
@@ -65,7 +64,7 @@ export function describeFocusContract(createRepository: () => LibraryRepository)
     const repository = createRepository();
     const result = repository.inTransaction(() => {
       repository.insertSlideshow(slideshow("show-a", 1000));
-      repository.insertMusic(music("music-a", 1000), MUSIC_BYTES);
+      repository.insertMusic(music("music-a", 1000));
       return "done";
     });
     expect(result).toBe("done");
@@ -81,7 +80,7 @@ export function describeFocusContract(createRepository: () => LibraryRepository)
       repository.inTransaction(() => {
         repository.insertSlideshow(slideshow("show-a", 2000));
         repository.updateSlideshow("kept", 2, documentTitled("Edited"));
-        repository.insertMusic(music("music-a", 1000), MUSIC_BYTES);
+        repository.insertMusic(music("music-a", 1000));
         throw failure;
       }),
     ).toThrow(failure);

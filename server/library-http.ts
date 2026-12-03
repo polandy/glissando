@@ -31,11 +31,14 @@ export const HTTP_STATUS = {
   ok: 200,
   created: 201,
   noContent: 204,
+  partialContent: 206,
+  notModified: 304,
   badRequest: 400,
   notFound: 404,
   conflict: 409,
   preconditionFailed: 412,
   tooLarge: 413,
+  rangeNotSatisfiable: 416,
   unsupportedMediaType: 415,
   preconditionRequired: 428,
   tooManyRequests: 429,
@@ -127,6 +130,7 @@ export type ErrorCode =
   | "revisionChanged"
   | "revisionRequired"
   | "tooLarge"
+  | "badRange"
   | "notAudio"
   | "notJson"
   | "invalidBeats"

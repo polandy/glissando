@@ -51,9 +51,10 @@ export interface LibraryRepository {
   /** The slideshow whose share link has `token`, if one has. */
   slideshowByShareToken(token: string): SlideshowRecord | undefined;
   findMusic(id: string): MusicRecord | undefined;
-  /** `bytes` fill the table's `bytes` column, kept until a later step drops it (ADR-0065). */
-  insertMusic(record: MusicRecord, bytes: Uint8Array): void;
-  findMusicBytes(id: string): Uint8Array | undefined;
+  /** The file is the caller's; the legacy `bytes` column is left empty (ADR-0065). */
+  insertMusic(record: MusicRecord): void;
+  /** How many music rows name the file `hash`. */
+  countMusicWithHash(hash: string): number;
   /** Deletes the music `id` and the beats and loudness found for it, if any. */
   deleteMusic(id: string): void;
   /** The beats found for the music `id`, or `undefined` while no device has listened yet. */

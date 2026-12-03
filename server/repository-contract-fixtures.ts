@@ -46,7 +46,7 @@ export function slideshow(id: string, createdAt: number): SlideshowRecord {
   return { id, revision: 1, createdAt, document: documentTitled(`Slideshow ${id}`) };
 }
 
-export const MUSIC_BYTES = new Uint8Array([1, 2, 3]);
+const MUSIC_BYTES = new Uint8Array([1, 2, 3]);
 /** SHA-256 of `MUSIC_BYTES`. */
 const MUSIC_HASH = "039058c6f2c0cb492c533b0a4d14ef77cc0f78abccced5287d84a1a2011cfb81";
 

@@ -16,6 +16,7 @@ import {
 } from "./sqlite-schema";
 
 const SLIDESHOW_COLUMNS = "id, revision, created_at, document";
+const NO_LEGACY_BYTES = new Uint8Array(0);
 
 type Row = Record<string, SQLOutputValue>;
 
@@ -57,7 +58,7 @@ export function openSqliteRepository(
   const findMusic = statement(
     "SELECT id, content_type, file_hash, size, uploaded_at FROM music WHERE id = ?",
   );
-  const findMusicBytes = statement("SELECT bytes FROM music WHERE id = ?");
+  const countMusicWithHash = statement("SELECT COUNT(*) AS n FROM music WHERE file_hash = ?");
   const insertMusic = statement(
     "INSERT INTO music (id, content_type, file_hash, size, bytes, uploaded_at) VALUES (?, ?, ?, ?, ?, ?)",
   );
@@ -151,13 +152,10 @@ export function openSqliteRepository(
       const row = findMusic.get(id);
       return row === undefined ? undefined : musicOf(row);
     },
-    findMusicBytes(id) {
-      const bytes = findMusicBytes.get(id)?.["bytes"];
-      return bytes instanceof Uint8Array ? bytes : undefined;
+    insertMusic({ id, contentType, hash, size, uploadedAt }) {
+      insertMusic.run(id, contentType, hash, size, NO_LEGACY_BYTES, uploadedAt);
     },
-    insertMusic({ id, contentType, hash, size, uploadedAt }, bytes) {
-      insertMusic.run(id, contentType, hash, size, bytes, uploadedAt);
-    },
+    countMusicWithHash: (hash) => Number(countMusicWithHash.get(hash)?.["n"]),
     deleteMusic(id) {
       deleteMusic.run(id);
       deleteMusicBeats.run(id);

@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import { parseMusicBeats } from "../src/beats/music-beats-json";
 import { MAX_MUSIC_BYTES } from "../src/import/music-limits";
 import {
@@ -6,7 +5,6 @@ import {
   MusicLoudnessFormatError,
   parseMusicLoudness,
 } from "../src/loudness/music-loudness-json";
-import { collectBody } from "./collect-body";
 import type { LibraryHandlerDependencies } from "./library-handler";
 import {
   errorResponse,
@@ -19,6 +17,7 @@ import {
   type LibraryRequest,
   type LibraryResponse,
 } from "./library-http";
+import { musicFileResponse } from "./music-read";
 
 /** Music named by no slideshow is deleted on the first upload after this long without one. */
 const UNREFERENCED_MUSIC_GRACE_MS = 60 * 60 * 1000;
@@ -42,30 +41,79 @@ const AUDIO_MEDIA_TYPES: ReadonlySet<string> = new Set([
   "audio/x-wav",
 ]);
 
-function fingerprintOf(bytes: Uint8Array) {
-  return { hash: createHash("sha256").update(bytes).digest("hex"), size: bytes.byteLength };
+class UploadTooLargeError extends Error {}
+
+/** The chunks, failing with `UploadTooLargeError` once they pass `limit` bytes. */
+async function* withinLimit(
+  chunks: AsyncIterable<Uint8Array>,
+  limit: number,
+): AsyncGenerator<Uint8Array> {
+  let length = 0;
+  for await (const chunk of chunks) {
+    length += chunk.byteLength;
+    if (length > limit) throw new UploadTooLargeError();
+    yield chunk;
+  }
 }
 
 /** The routes under `/api/library/music`. */
-export function musicRoutes({ repository, now, newId }: LibraryHandlerDependencies) {
-  const store = (contentType: string, bytes: Uint8Array): LibraryResponse =>
-    repository.inTransaction(() => {
-      const uploadedAt = now();
-      const graceStart = uploadedAt - UNREFERENCED_MUSIC_GRACE_MS;
-      for (const stale of repository.unreferencedMusicUploadedBefore(graceStart)) {
-        repository.deleteMusic(stale);
+export function musicRoutes({
+  repository,
+  musicFiles,
+  now,
+  newId,
+  log,
+}: LibraryHandlerDependencies) {
+  /** Deletes each file no row names any more; a failure is logged, never the upload's. */
+  const deleteUnnamedFiles = async (hashes: ReadonlySet<string>) => {
+    for (const hash of hashes) {
+      if (repository.countMusicWithHash(hash) > 0) continue;
+      try {
+        await musicFiles.delete(hash);
+      } catch (error) {
+        log(`music file ${hash} not deleted: ${String(error)}`);
       }
-      // A save uploads its songs one by one before naming them, so each upload restarts the rest's grace.
-      for (const pending of repository.unreferencedMusicUploadedBefore(uploadedAt + 1)) {
-        repository.restartMusicGrace(pending, uploadedAt);
-      }
-      const musicId = newId();
-      repository.insertMusic(
-        { id: musicId, contentType, ...fingerprintOf(bytes), uploadedAt },
-        bytes,
-      );
-      return jsonResponse(HTTP_STATUS.created, { musicId });
-    });
+    }
+  };
+
+  const store = async (
+    contentType: string,
+    chunks: AsyncIterable<Uint8Array>,
+    limit: number,
+  ): Promise<LibraryResponse> => {
+    let stored;
+    try {
+      stored = await musicFiles.write(withinLimit(chunks, limit));
+    } catch (error) {
+      if (error instanceof UploadTooLargeError) return tooLargeResponse();
+      throw error;
+    }
+    const droppedHashes = new Set<string>();
+    let response;
+    try {
+      response = repository.inTransaction(() => {
+        const uploadedAt = now();
+        const graceStart = uploadedAt - UNREFERENCED_MUSIC_GRACE_MS;
+        for (const stale of repository.unreferencedMusicUploadedBefore(graceStart)) {
+          const hash = repository.findMusic(stale)?.hash;
+          repository.deleteMusic(stale);
+          if (hash !== undefined) droppedHashes.add(hash);
+        }
+        // A save uploads its songs one by one before naming them, so each upload restarts the rest's grace.
+        for (const pending of repository.unreferencedMusicUploadedBefore(uploadedAt + 1)) {
+          repository.restartMusicGrace(pending, uploadedAt);
+        }
+        const musicId = newId();
+        repository.insertMusic({ id: musicId, contentType, ...stored, uploadedAt });
+        return jsonResponse(HTTP_STATUS.created, { musicId });
+      });
+    } catch (error) {
+      await deleteUnnamedFiles(new Set([stored.hash]));
+      throw error;
+    }
+    await deleteUnnamedFiles(droppedHashes);
+    return response;
+  };
   return {
     upload(request: LibraryRequest): LibraryAnswer {
       const { body } = request;
@@ -76,20 +124,14 @@ export function musicRoutes({ repository, now, newId }: LibraryHandlerDependenci
       if (contentType === undefined || !isAudio(contentType)) {
         return notAudioResponse(contentType);
       }
-      if (body.kind === "stream") {
-        return collectBody(body.chunks, body.limit).then((collected) =>
-          collected.kind === "received" ? store(contentType, collected.bytes) : tooLargeResponse(),
-        );
-      }
-      return store(contentType, body.bytes);
+      return body.kind === "stream"
+        ? store(contentType, body.chunks, body.limit)
+        : store(contentType, oneChunk(body.bytes), MAX_MUSIC_BYTES);
     },
 
-    read(id: string): LibraryResponse {
+    async read(id: string, request: LibraryRequest): Promise<LibraryResponse> {
       const music = repository.findMusic(id);
-      const bytes = repository.findMusicBytes(id);
-      return music === undefined || bytes === undefined
-        ? notFound()
-        : { status: HTTP_STATUS.ok, headers: { [CONTENT_TYPE]: music.contentType }, body: bytes };
+      return music === undefined ? notFound() : musicFileResponse(musicFiles, music, request);
     },
 
     readBeats(id: string): LibraryResponse {
@@ -158,6 +200,10 @@ export function musicRoutes({ repository, now, newId }: LibraryHandlerDependenci
       });
     },
   };
+}
+
+async function* oneChunk(bytes: Uint8Array): AsyncGenerator<Uint8Array> {
+  yield bytes;
 }
 
 function tooLargeResponse(): LibraryResponse {
