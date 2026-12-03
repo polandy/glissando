@@ -130,3 +130,21 @@ jobs:
           # The browser tests' failure screenshots are under the hidden .vitest/.
           include-hidden-files: true
           retention-days: 7
+
+  # The one check branch protection requires: it exists on every run, whichever jobs were skipped.
+  ci-gate:
+    name: CI gate
+    if: always()
+    needs: [changes, verify, image, object-kernels, browser]
+    timeout-minutes: 5
+    runs-on: ubuntu-24.04
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          for result in $RESULTS; do
+            case "$result" in
+              success | skipped) ;;
+              *) echo "a required job ended as: $result" >&2; exit 1 ;;
+            esac
+          done
