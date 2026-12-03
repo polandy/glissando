@@ -18,6 +18,7 @@ add_step format npx prettier --check --cache .
 add_step module-boundaries scripts/module-boundaries.sh
 add_step doc-sizes scripts/doc-sizes.sh
 add_step source-sizes scripts/source-sizes.sh
+add_step fix-classes scripts/fix-classes.test.sh
 add_step raw-error-text scripts/no-raw-error-text.sh
 add_step svelte-ignore-cap scripts/svelte-ignore-cap.sh
 add_step unused-exports scripts/unused-exports.sh

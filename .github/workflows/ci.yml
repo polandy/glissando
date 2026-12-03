@@ -2,6 +2,7 @@ name: CI
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, edited]
   push:
     branches: [main]
 
@@ -39,6 +40,20 @@ jobs:
           else
             echo code=false >>"$GITHUB_OUTPUT"
           fi
+
+  # A fix needs a Fix-Class trailer in the PR body (it becomes the squash commit body).
+  pr-message:
+    if: github.event_name == 'pull_request'
+    timeout-minutes: 5
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - env:
+          TITLE: ${{ github.event.pull_request.title }}
+          BODY: ${{ github.event.pull_request.body }}
+        run: printf '%s\n\n%s\n' "$TITLE" "$BODY" | scripts/fix-classes.sh check
 
   verify:
     timeout-minutes: 15
@@ -135,7 +150,7 @@ jobs:
   ci-gate:
     name: CI gate
     if: always()
-    needs: [changes, verify, image, object-kernels, browser]
+    needs: [changes, pr-message, verify, image, object-kernels, browser]
     timeout-minutes: 5
     runs-on: ubuntu-24.04
     steps:
