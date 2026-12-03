@@ -178,26 +178,7 @@
   {/if}
 {/snippet}
 
-<ImportFrame step="music" {onBack}>
-  <div>
-    <h1 class="title">{t("import.musicTitle")}</h1>
-    <p class="lead">
-      {t("import.musicText")}
-    </p>
-  </div>
-
-  {#if samplePreview !== undefined}
-    <SampleMusicGrid
-      preview={samplePreview}
-      isAdded={sampleTrackAdded}
-      onToggle={toggleSample}
-      {sampleRows}
-      {toaster}
-    />
-    <p class="or">{t("sampleMusicPicker.or")}</p>
-  {/if}
-  <OwnMusicRow onFiles={add} {onError} onChoose={() => pickMusic.click()} />
-
+{#snippet soundtrack()}
   <section class="soundtrack" aria-labelledby={soundtrackTitleId}>
     <h2 class="soundtrack-title" id={soundtrackTitleId}>{t("import.soundtrackTitle")}</h2>
     {#if choices.songs.length > 0}
@@ -215,6 +196,35 @@
       <p class="soundtrack-empty">{t("import.soundtrackEmpty")}</p>
     {/if}
   </section>
+{/snippet}
+
+<ImportFrame step="music" {onBack}>
+  <div>
+    <h1 class="title">{t("import.musicTitle")}</h1>
+    <p class="lead">
+      {t("import.musicText")}
+    </p>
+  </div>
+
+  {#if choices.songs.length > 0}
+    {@render soundtrack()}
+  {/if}
+
+  {#if samplePreview !== undefined}
+    <SampleMusicGrid
+      preview={samplePreview}
+      isAdded={sampleTrackAdded}
+      onToggle={toggleSample}
+      {sampleRows}
+      {toaster}
+    />
+    <p class="or">{t("sampleMusicPicker.or")}</p>
+  {/if}
+  <OwnMusicRow onFiles={add} {onError} onChoose={() => pickMusic.click()} />
+
+  {#if choices.songs.length === 0}
+    {@render soundtrack()}
+  {/if}
 
   <MusicTimingPanel
     mood={NEW_SLIDESHOW_MOOD}

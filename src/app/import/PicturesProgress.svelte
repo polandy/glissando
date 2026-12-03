@@ -102,10 +102,9 @@
       <span>
         <b>{t("units.pictures", { count: state.pictures.length })}</b>
         <span class="muted">
-          <Separator />{t("import.dateRange", {
-            from: formatDate(range.from),
-            to: formatDate(range.to),
-          })}
+          <Separator />{formatDate(range.from) === formatDate(range.to)
+            ? formatDate(range.from)
+            : t("import.dateRange", { from: formatDate(range.from), to: formatDate(range.to) })}
         </span>
       </span>
     </div>

@@ -206,6 +206,12 @@
     padding: 0;
     list-style: none;
   }
+  /* Desktop content width: six columns, so the twelve cards fill two rows. */
+  @container (700px <= width <= 1100px) {
+    .grid {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+  }
   /* Narrower than three 140 px tiles and their gaps: the phone's three columns. */
   @container (width < 444px) {
     .grid {

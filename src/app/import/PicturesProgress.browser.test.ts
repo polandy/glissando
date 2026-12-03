@@ -146,3 +146,25 @@ describe("PicturesProgress, the queue and the culling check never show together"
     await intake.settled();
   });
 });
+
+describe("PicturesProgress, the capture date range", () => {
+  const range = async (from: string, to: string) => {
+    const intake = new PictureIntake(fakeIntakePorts().ports);
+    intake.addPictures([pictureFile("a.jpg", "2025-07-01T10:00:00Z")]);
+    await intake.settled();
+    return mountProgress(intake, { range: { from, to } }).textContent.replace(/\s+/g, " ");
+  };
+
+  it("writes an identical range as one date", async () => {
+    const text = await range("2025-07-01T08:00:00Z", "2025-07-01T18:00:00Z");
+
+    expect(text).toContain("01/07/2025");
+    expect(text).not.toContain(" to ");
+  });
+
+  it("writes a real range from and to", async () => {
+    expect(await range("2025-07-01T08:00:00Z", "2025-07-03T18:00:00Z")).toContain(
+      "01/07/2025 to 03/07/2025",
+    );
+  });
+});
