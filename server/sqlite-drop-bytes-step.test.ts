@@ -51,7 +51,6 @@ describe("SQLite step 5: drop the bytes column and vacuum", () => {
   const options = () => ({
     musicDirectory: musicDirectory(),
     backupPath: join(directory, "library.sqlite.pre-v4"),
-    dropBytesBackupPath: backupPath(),
   });
   const firstFile = () => {
     const database = versionFourDatabase();
@@ -163,5 +162,11 @@ describe("SQLite step 5: drop the bytes column and vacuum", () => {
     openSqliteRepository(versionFourDatabase(), ignoreLog, options());
 
     expect(readFileSync(backupPath(), "utf8")).toBe("earlier backup");
+  });
+
+  it("refuses a backup path that does not end in .pre-v4 rather than drop unbacked", () => {
+    expect(() => backupBeforeSteps({ backupPath: join(directory, "library.sqlite.bak") })).toThrow(
+      ".pre-v4",
+    );
   });
 });

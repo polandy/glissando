@@ -102,9 +102,6 @@ declare module "node:fs" {
   export function renameSync(from: string, to: string): void;
   export function statSync(path: string): { readonly size: number };
   export function readdirSync(path: string): string[];
-  export function openSync(path: string, flags: "r"): number;
-  export function readSync(descriptor: number, buffer: Uint8Array): number;
-  export function closeSync(descriptor: number): void;
   export function readFileSync(path: string | URL): Uint8Array<ArrayBuffer>;
   export function readFileSync(path: string | URL, encoding: "utf8"): string;
   export interface WriteStream {

@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { closeSync, existsSync, openSync, readSync, statSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import {
@@ -92,23 +92,6 @@ export interface DropBytesOptions {
 }
 
 /** What is wrong with a row's file, or undefined when it holds the stored size and hash. */
-const HASH_CHUNK_BYTES = 1 << 20;
-
-/** SHA-256 of a file read in chunks, so a song is never held whole. */
-function hashFile(path: string): string {
-  const hash = createHash("sha256");
-  const chunk = new Uint8Array(HASH_CHUNK_BYTES);
-  const descriptor = openSync(path, "r");
-  try {
-    for (let read = readSync(descriptor, chunk); read > 0; read = readSync(descriptor, chunk)) {
-      hash.update(chunk.subarray(0, read));
-    }
-  } finally {
-    closeSync(descriptor);
-  }
-  return hash.digest("hex");
-}
-
 function fileProblem(directory: string, row: Record<string, unknown>): string | undefined {
   const { file_hash: hash, size } = row;
   if (typeof hash !== "string" || typeof size !== "number") return "has no file_hash or size";
@@ -120,7 +103,7 @@ function fileProblem(directory: string, row: Record<string, unknown>): string | 
     return `has no file ${path}`;
   }
   if (actualSize !== size) return `file ${path} is ${actualSize} bytes, expected ${size}`;
-  const actualHash = hashFile(path);
+  const actualHash = createHash("sha256").update(readFileSync(path)).digest("hex");
   return actualHash === hash ? undefined : `file ${path} hashes to ${actualHash}`;
 }
 
@@ -143,10 +126,8 @@ function dropBytesStep({ musicDirectory }: DropBytesOptions): (database: Databas
 
 /** What the steps need from outside the database: where music files go, where the backup goes. */
 export interface SqliteMigrationOptions extends MusicFilesOptions, DropBytesOptions {
-  /** The `<db>.pre-v4` copy made before the music step. */
+  /** The `<db>.pre-v4` copy made before the music step; the `.pre-v5` one before the drop sits beside it. */
   readonly backupPath?: string;
-  /** The `<db>.pre-v5` copy made before the drop. */
-  readonly dropBytesBackupPath?: string;
 }
 
 /** Step n + 1 takes version n to n + 1 and never drops stored data (ADR-0059). */
@@ -163,13 +144,26 @@ export function sqliteSteps(options: SqliteMigrationOptions = {}): readonly Sche
 /** The tables' shape version, kept in `PRAGMA user_version`. */
 export const SQLITE_SCHEMA_VERSION = sqliteSteps().length;
 
+const MUSIC_STEP_BACKUP_SUFFIX = ".pre-v4";
+const DROP_BYTES_BACKUP_SUFFIX = ".pre-v5";
+
+function dropBytesBackupPath(musicStepBackupPath: string | undefined): string | undefined {
+  if (musicStepBackupPath === undefined) return undefined;
+  if (!musicStepBackupPath.endsWith(MUSIC_STEP_BACKUP_SUFFIX)) {
+    throw new Error(
+      `the backup path ${musicStepBackupPath} must end in ${MUSIC_STEP_BACKUP_SUFFIX}`,
+    );
+  }
+  return musicStepBackupPath.slice(0, -MUSIC_STEP_BACKUP_SUFFIX.length) + DROP_BYTES_BACKUP_SUFFIX;
+}
+
 /** Runs outside the step's transaction, as `VACUUM INTO` cannot run inside one. */
 export function backupBeforeSteps(
   options: SqliteMigrationOptions,
 ): (database: DatabaseSync, stepVersion: number) => void {
   const backups = new Map([
     [MUSIC_FILES_STEP_VERSION, options.backupPath],
-    [DROP_BYTES_STEP_VERSION, options.dropBytesBackupPath],
+    [DROP_BYTES_STEP_VERSION, dropBytesBackupPath(options.backupPath)],
   ]);
   return (database, stepVersion) => {
     const backupPath = backups.get(stepVersion);
