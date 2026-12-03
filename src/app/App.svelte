@@ -181,6 +181,7 @@
     onDismissNotice={() => openFlow.dismissNotice()}
     demoSlideshow={demoSlideshowFlow}
     onSaveAsFile={(slideshowId) => inBackground(exportJob.start(slideshowId))}
+    onSaveAll={() => inBackground(exportJob.startAll())}
   />
 {:else if route.screen === "import" && importSession !== null}
   <ImportRoute

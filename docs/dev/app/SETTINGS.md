@@ -6,7 +6,7 @@ gesture all close it the same way: by going back. A native modal dialog (focus t
 behind inert, focus back on the gear when closed): above 720 px viewport width a 380 px panel at
 the top right, narrower a bottom sheet. Radio groups, three with the server library on, else two
 (`components/RadioGroup.svelte`: one tab stop, arrows and Home/End move the choice with the
-focus), the Picture frame and Immich groups (server library on), the version group, the footnote
+focus), the Picture frame and Immich groups (server library on), the Backup group, the version group, the footnote
 "Applies at once and is stored on this device" and a row of four links, wrapping when narrow:
 "Documentation", "Source code on GitHub", "Open-source licences" and, always last, "Self-hosting
 and Immich" (the self-hosting guide — the one place that tells a user without a server how Immich
@@ -24,6 +24,11 @@ comes in):
   device pixels (screen size × `devicePixelRatio`, `screenShortEdge` in
   `settings/playback-quality.ts`) is at least 2160, the 4K rendition's own short edge. What a server slideshow then does before
   it plays: [PREPARING.md](PREPARING.md), ADR-0027.
+- **Backup** (`settings/BackupGroup.svelte`), always: "Save all slideshows" downloads one ZIP,
+  `Glissando slideshows <day>.zip`, with a `.glissando` file per slideshow on this device (equal
+  titles get " (2)", …), built by `ExportJob.startAll` with the export indicator showing the
+  overall progress; with no slideshow it only says so. Server slideshows are not in it: the
+  server's backup is a command ([self-hosting](../../user/self-hosting.md)).
 - **Picture frame** (`settings/FrameSettingsGroup.svelte`), only while the server library is on:
   "Set up a picture frame" opens the frame's set-up screen ([FRAME.md](FRAME.md)); the switch
   "Show the card on the start page" (sub-line "Shown above your slideshows" or "Hidden in this
