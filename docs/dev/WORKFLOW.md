@@ -86,3 +86,10 @@ here; this file is the full text.
   `git log origin/main..HEAD --format=%B | grep -i co-authored` is empty.
 - **Conventional Commits** with exactly `feat`, `fix`, `docs`, `chore`, `refactor`, `test`, `ci`
   (`build:` only from Dependabot), type by user-facing impact; releases by release-please.
+- **Fix-Class trailer**: every `fix` PR body (and so its squash commit) ends with
+  `Fix-Class: <class>`, one of `stale-state` (a view or cache showing outdated data),
+  `missed-mapping` (a case, key or id left out of a table or switch), `engine-difference`
+  (browser, GPU or OS behaving differently), `layout` (sizing, overflow, responsive), `other`.
+  The `pr-message` CI job enforces it. `scripts/fix-classes.sh count --since 2026-12-01 --until 2026-12-31`
+  counts the classes of fix commits (`unclassified` = no trailer); the biggest class after four
+  weeks is the one to attack structurally.
