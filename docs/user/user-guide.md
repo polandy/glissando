@@ -142,7 +142,9 @@ groups; choose a row and its sheet opens, with **Back** (or Esc) to the list and
   chosen but not yet used, the same as the Back arrow.
 - Your pictures stay on your device. Nothing is uploaded unless you use a server you run yourself.
 - Ask the browser to keep the data (Glissando requests it); clearing site data deletes slideshows
-  stored on the device — save a `.glissando` file as a backup, or Settings → Backup → "Save all slideshows" for one ZIP with a file per slideshow on this device.
+  stored on the device — save a `.glissando` file as a backup, or use Settings → Backup → "Save all slideshows":
+  one ZIP with a file per slideshow on this device, built in memory, so very many large
+  slideshows are better saved one at a time.
 - If the browser won't let Glissando store data (some private windows, or site data blocked in
   its settings), Glissando can't start and says so under its logo; reload the page or allow this
   site to store data.

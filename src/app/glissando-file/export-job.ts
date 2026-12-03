@@ -82,22 +82,21 @@ export class ExportJob {
     slideshowId: string,
     store: ExportJobPorts["store"] = this.#ports.store,
   ): Promise<ExportOutcome> {
-    if (this.#busy && this.#settled !== null) {
-      return this.#settled;
-    }
-    this.#busy = true;
-    const run = this.#run(slideshowId, store).finally(() => (this.#busy = false));
-    this.#settled = run;
-    return run;
+    return this.#once(() => this.#run(slideshowId, store));
   }
 
-  /** Every slideshow on this device in one ZIP of `.glissando` files; same rules as `start`. */
+  /** Every slideshow on this device in one ZIP of `.glissando` files, held in memory until done. */
   startAll(): Promise<ExportOutcome> {
+    return this.#once(() => this.#runAll());
+  }
+
+  /** One export at a time: a start while one runs resolves with the running one's outcome. */
+  #once(work: () => Promise<ExportOutcome>): Promise<ExportOutcome> {
     if (this.#busy && this.#settled !== null) {
       return this.#settled;
     }
     this.#busy = true;
-    const run = this.#runAll().finally(() => (this.#busy = false));
+    const run = work().finally(() => (this.#busy = false));
     this.#settled = run;
     return run;
   }

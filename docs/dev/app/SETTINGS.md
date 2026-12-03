@@ -6,7 +6,8 @@ gesture all close it the same way: by going back. A native modal dialog (focus t
 behind inert, focus back on the gear when closed): above 720 px viewport width a 380 px panel at
 the top right, narrower a bottom sheet. Radio groups, three with the server library on, else two
 (`components/RadioGroup.svelte`: one tab stop, arrows and Home/End move the choice with the
-focus), the Picture frame and Immich groups (server library on), the Backup group, the version group, the footnote
+focus), the Picture frame and Immich groups (server library on), the Backup group (always), the
+version group, the footnote
 "Applies at once and is stored on this device" and a row of four links, wrapping when narrow:
 "Documentation", "Source code on GitHub", "Open-source licences" and, always last, "Self-hosting
 and Immich" (the self-hosting guide — the one place that tells a user without a server how Immich
