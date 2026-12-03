@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 import type { APIRequestContext, Page, Route } from "@playwright/test";
 import { maxBodyBytes, type RequestBody } from "../../server/library-http";
+import { createMemoryMusicFileStore } from "../../server/music-files";
 import { createTvHub, type TvHub } from "../../server/tv/tv-hub";
 import type { LibraryRepository, SlideshowRecord } from "../../server/library-repository";
 import { createTvHandler, isStreamAnswer } from "../../server/tv/tv-routes";
@@ -58,7 +59,7 @@ function tvRepositoryOf(server: FakeGlissandoServer): LibraryRepository {
       return found === undefined ? undefined : toRecord(found.id, found.revision, found.document);
     },
     findMusic: () => undefined,
-    findMusicBytes: () => undefined,
+    countMusicWithHash: () => 0,
     insertMusic: unsupported("insertMusic"),
     deleteMusic: unsupported("deleteMusic"),
     findMusicBeats: () => undefined,
@@ -132,7 +133,7 @@ async function answerTvApi(
   const request = route.request();
   const url = new URL(request.url());
   const path = url.pathname;
-  const answer = handle({
+  const answer = await handle({
     method: request.method(),
     path,
     headers: request.headers(),
@@ -212,6 +213,7 @@ export function attachTvApi(
   const hub = createTvHub({ now, randomBytes });
   const handle = createTvHandler({
     repository: tvRepositoryOf(server),
+    musicFiles: createMemoryMusicFileStore(),
     hub,
     now,
     log: () => undefined,

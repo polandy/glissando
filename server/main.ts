@@ -60,8 +60,7 @@ async function start(): Promise<void> {
     musicDirectory,
     backupPath: join(config.dataDir, `${DATABASE_FILE}${BACKUP_SUFFIX}`),
   });
-  // Opened for the upload and download routes that follow; nothing uses it yet.
-  await openFsMusicFileStore(musicDirectory);
+  const musicFiles = await openFsMusicFileStore(musicDirectory);
   const now = () => Date.now();
   const isHealthy = () => {
     try {
@@ -73,8 +72,21 @@ async function start(): Promise<void> {
     }
   };
   const handlers: Handlers = {
-    library: createLibraryHandler({ repository, now, newId: randomUUID, randomBytes, log }),
-    tv: createTvHandler({ repository, hub: createTvHub({ now, randomBytes }), now, log }),
+    library: createLibraryHandler({
+      repository,
+      musicFiles,
+      now,
+      newId: randomUUID,
+      randomBytes,
+      log,
+    }),
+    tv: createTvHandler({
+      repository,
+      musicFiles,
+      hub: createTvHub({ now, randomBytes }),
+      now,
+      log,
+    }),
     openStreams: new Set(),
     isHealthy,
   };

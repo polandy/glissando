@@ -64,9 +64,21 @@ function slice(bytes: Uint8Array, range: ByteRange | undefined): Uint8Array {
   return range === undefined ? bytes : bytes.subarray(range.start, range.end + 1);
 }
 
-export function createMemoryMusicFileStore(): MusicFileStore {
+/** A store in memory; `putSync` seeds a file without awaiting, for test setup. */
+export interface MemoryMusicFileStore extends MusicFileStore {
+  putSync(bytes: Uint8Array): StoredMusicFile;
+}
+
+export function createMemoryMusicFileStore(): MemoryMusicFileStore {
   const files = new Map<string, Uint8Array>();
   return {
+    putSync(bytes) {
+      const fingerprint = createContentFingerprint();
+      fingerprint.add(bytes);
+      const stored = fingerprint.finish();
+      files.set(stored.hash, bytes);
+      return stored;
+    },
     async write(chunks) {
       const fingerprint = createContentFingerprint();
       const kept: Uint8Array[] = [];

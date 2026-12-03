@@ -10,18 +10,22 @@ import {
   type LibraryResponse,
 } from "../library-http";
 import { createMemoryRepository } from "../memory-repository";
+import { createMemoryMusicFileStore } from "../music-files";
 
 /** The handler on an in-memory repository, a test-moved clock, sequential ids and bytes. */
 export function libraryHarness() {
   const repository = createMemoryRepository();
+  const musicFiles = createMemoryMusicFileStore();
   const logged: string[] = [];
   let now = START_TIME;
   let ids = 0;
   let randomCalls = 0;
+  const newId = () => `00000000-0000-4000-8000-${String(++ids).padStart(12, "0")}`;
   const handle = createLibraryHandler({
     repository,
+    musicFiles,
     now: () => now,
-    newId: () => `00000000-0000-4000-8000-${String(++ids).padStart(12, "0")}`,
+    newId,
     // Each call's bytes differ, so each token does.
     randomBytes: (count) => new Uint8Array(count).fill(++randomCalls),
     log: (line) => logged.push(line),
@@ -46,13 +50,36 @@ export function libraryHarness() {
       ),
     );
   };
+  /** Like `send`, for the routes that read or write a file; a streamed answer is read whole. */
+  const sendLater = async (
+    method: string,
+    path: string,
+    options: { body?: unknown; headers?: Record<string, string> } = {},
+  ): Promise<TestResponse> => {
+    const bytes =
+      options.body instanceof Uint8Array
+        ? options.body
+        : new TextEncoder().encode(options.body === undefined ? "" : JSON.stringify(options.body));
+    const answer = await handle({
+      method,
+      path,
+      headers: { "content-type": "application/json", ...options.headers },
+      body: { kind: "received", bytes },
+    });
+    return asTestResponse(await readWhole(answer));
+  };
   return {
     repository,
+    musicFiles,
     logged,
     send,
+    sendLater,
     handle: (request: LibraryRequest) => asTestResponse(settled(handle(request))),
     /** For a streamed upload, whose answer comes after its body. */
-    handleStreamed: async (request: LibraryRequest) => asTestResponse(await handle(request)),
+    handleStreamed: async (request: LibraryRequest) =>
+      asTestResponse(await readWhole(await handle(request))),
+    /** The raw answer, a streamed body unread. */
+    handleRaw: (request: LibraryRequest) => Promise.resolve(handle(request)),
     now: () => now,
     advanceClock(milliseconds: number) {
       now += milliseconds;
@@ -65,17 +92,28 @@ export function libraryHarness() {
       }
       return String(response.json["id"]);
     },
-    /** Uploads music and answers its id. */
-    uploadMusic(contentType = "audio/mp4"): string {
-      const response = send("POST", "/api/library/music", {
-        body: new Uint8Array([1, 2, 3]),
+    /** Uploads a song through the route, whose clean-up runs, and answers its id. */
+    async uploadMusicThroughRoute(
+      bytes: Uint8Array = MUSIC_SAMPLE,
+      contentType = "audio/mp4",
+    ): Promise<string> {
+      const response = await sendLater("POST", "/api/library/music", {
+        body: bytes,
         headers: { "content-type": contentType },
       });
       return String(response.json["musicId"]);
     },
+    /** Stores a song of bytes 1, 2, 3 directly, without the upload route, and answers its id. */
+    uploadMusic(contentType = "audio/mp4"): string {
+      const stored = musicFiles.putSync(MUSIC_SAMPLE);
+      const id = newId();
+      repository.insertMusic({ id, contentType, ...stored, uploadedAt: now });
+      return id;
+    },
   };
 }
 
+const MUSIC_SAMPLE = new Uint8Array([1, 2, 3]);
 const START_TIME = Date.UTC(2026, 9, 1);
 const CREATED = 201;
 
@@ -90,6 +128,18 @@ function settled(answer: LibraryAnswer): LibraryResponse {
     throw new Error("the answer is async; use handleStreamed");
   }
   return answer;
+}
+
+/** The response with a streamed body read into bytes. */
+export async function readWhole(response: LibraryResponse): Promise<LibraryResponse> {
+  if (!isStreamedBody(response.body)) return response;
+  const bytes = new Uint8Array(response.body.length);
+  let offset = 0;
+  for await (const chunk of response.body.readable as AsyncIterable<Uint8Array>) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return { ...response, body: bytes };
 }
 
 function asTestResponse(response: LibraryResponse): TestResponse {

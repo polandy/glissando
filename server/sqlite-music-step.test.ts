@@ -71,7 +71,9 @@ describe("SQLite step 4: music files and file_hash", () => {
 
     for (const { id, bytes } of SONGS) {
       expect(repository.findMusic(id)).toMatchObject({ hash: sha256(bytes), size: bytes.length });
-      expect(repository.findMusicBytes(id)).toEqual(bytes);
+      expect(database.prepare("SELECT bytes FROM music WHERE id = ?").get(id)?.["bytes"]).toEqual(
+        bytes,
+      );
       expect([...readFileSync(join(musicDirectory(), sha256(bytes)))]).toEqual([...bytes]);
     }
     expect(files()).toEqual(SONGS.map(({ bytes }) => sha256(bytes)).sort());

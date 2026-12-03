@@ -1,7 +1,7 @@
-import { libraryHarness, sampleDocument } from "../../testing/library-harness";
+import { libraryHarness, readWhole, sampleDocument } from "../../testing/library-harness";
 import { isStreamedBody, type LibraryResponse } from "../../library-http";
 import type { StreamEvent } from "../event-stream";
-import { createTvHandler, isStreamAnswer } from "../tv-routes";
+import { createTvHandler, isStreamAnswer, type TvAnswer } from "../tv-routes";
 import { hubHarness, recordingSink } from "./tv-hub-harness";
 
 export interface TestResponse extends LibraryResponse {
@@ -15,11 +15,12 @@ export function tvHarness() {
   const logged: string[] = [];
   const handle = createTvHandler({
     repository: library.repository,
+    musicFiles: library.musicFiles,
     hub,
     now: library.now,
     log: (line) => logged.push(line),
   });
-  const answer = (
+  const answerLater = (
     method: string,
     path: string,
     options: { body?: unknown; headers?: Record<string, string> } = {},
@@ -34,10 +35,29 @@ export function tvHarness() {
       },
     });
 
-  const send = (...request: Parameters<typeof answer>): TestResponse => {
-    const response = answer(...request);
+  const songAnswer = async (
+    ...request: Parameters<typeof answerLater>
+  ): Promise<LibraryResponse> => {
+    const response = await answerLater(...request);
     if (isStreamAnswer(response)) throw new Error(`${request[1]} answered a stream`);
-    if (isStreamedBody(response.body)) throw new Error(`${request[1]} answered a streamed body`);
+    return response;
+  };
+
+  /** For the one route that reads a file: the song. */
+  const sendLater = async (...request: Parameters<typeof answerLater>): Promise<TestResponse> =>
+    asTestResponse(await readWhole(await songAnswer(...request)), request[1]);
+
+  const answer = (...request: Parameters<typeof answerLater>): TvAnswer => {
+    const response = answerLater(...request);
+    if (response instanceof Promise) throw new Error(`${request[1]} answers later; use sendLater`);
+    return response;
+  };
+
+  const send = (...request: Parameters<typeof answerLater>): TestResponse =>
+    asTestResponse(answer(...request), request[1]);
+  const asTestResponse = (response: TvAnswer, path: string): TestResponse => {
+    if (isStreamAnswer(response)) throw new Error(`${path} answered a stream`);
+    if (isStreamedBody(response.body)) throw new Error(`${path} answered a streamed body`);
     const text =
       typeof response.body === "string" ? response.body : new TextDecoder().decode(response.body);
     const isJson = response.headers["content-type"] === "application/json";
@@ -79,6 +99,7 @@ export function tvHarness() {
     handle,
     answer,
     send,
+    sendLater,
     openStream,
     createSlideshow,
     shareSlideshow,

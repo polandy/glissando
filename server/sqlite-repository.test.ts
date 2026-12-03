@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { describeLibraryRepositoryContract } from "./repository-contract";
-import { music, MUSIC_BYTES } from "./repository-contract-fixtures";
+import { music } from "./repository-contract-fixtures";
 import { openSqliteRepository } from "./sqlite-repository";
 import {
   migrateSqliteSchema,
@@ -53,7 +53,7 @@ describe("openSqliteRepository", () => {
 
   it("creates its tables once, so a database opened again keeps what it had", () => {
     const database = new DatabaseSync(IN_MEMORY);
-    openSqliteRepository(database, ignoreLog).insertMusic(music("music-a", 1000), MUSIC_BYTES);
+    openSqliteRepository(database, ignoreLog).insertMusic(music("music-a", 1000));
     expect(openSqliteRepository(database, ignoreLog).findMusic("music-a")).toBeDefined();
   });
 

@@ -283,8 +283,8 @@ describe("a TV or public share request's body", () => {
     expect(MAX_TV_REQUEST_BYTES).toBeLessThan(MAX_DOCUMENT_BYTES / 100);
   });
 
-  it("past the limit is refused with 413 tooLarge", () => {
-    const response = tvHarness().handle({
+  it("past the limit is refused with 413 tooLarge", async () => {
+    const response = await tvHarness().handle({
       method: "POST",
       path: "/api/tv/sessions",
       headers: { "content-type": "application/json" },

@@ -7,17 +7,17 @@ const HOUR_MS = 60 * 60 * 1000;
 const MIB = 1024 * 1024;
 
 describe("uploading music", () => {
-  it("answers 201 with its musicId; the music reads back with its bytes and content type", () => {
+  it("answers 201 with its musicId; the music reads back with its bytes and content type", async () => {
     const library = libraryHarness();
     const bytes = new Uint8Array([73, 68, 51, 4]);
-    const uploaded = library.send("POST", MUSIC, {
+    const uploaded = await library.sendLater("POST", MUSIC, {
       body: bytes,
       headers: { "content-type": "audio/mpeg" },
     });
     expect(uploaded.status).toBe(201);
     expect(uploaded.json).toEqual({ musicId: "00000000-0000-4000-8000-000000000001" });
 
-    const read = library.send("GET", `${MUSIC}/00000000-0000-4000-8000-000000000001`);
+    const read = await library.sendLater("GET", `${MUSIC}/00000000-0000-4000-8000-000000000001`);
     expect(read.status).toBe(200);
     expect(read.headers["content-type"]).toBe("audio/mpeg");
     expect(read.body).toEqual(bytes);
@@ -29,8 +29,8 @@ describe("uploading music", () => {
     ["audio/x-m4a"],
     ["audio/ogg; codecs=opus"],
     ["AUDIO/WAV"],
-  ])("accepts the audio type %s", (contentType) => {
-    const response = libraryHarness().send("POST", MUSIC, {
+  ])("accepts the audio type %s", async (contentType) => {
+    const response = await libraryHarness().sendLater("POST", MUSIC, {
       body: new Uint8Array([1]),
       headers: { "content-type": contentType },
     });
@@ -44,8 +44,8 @@ describe("uploading music", () => {
     ["audio/mpeg/../html"],
     ["audio/"],
     [undefined],
-  ])("refuses content type %s with 415 notAudio", (contentType) => {
-    const response = libraryHarness().send("POST", MUSIC, {
+  ])("refuses content type %s with 415 notAudio", async (contentType) => {
+    const response = await libraryHarness().sendLater("POST", MUSIC, {
       body: new Uint8Array([1]),
       headers: contentType === undefined ? {} : { "content-type": contentType },
     });
@@ -53,8 +53,8 @@ describe("uploading music", () => {
     expect(response.json["error"]).toBe("notAudio");
   });
 
-  it("refuses a body over MAX_MUSIC_BYTES with 413", () => {
-    const response = libraryHarness().handle({
+  it("refuses a body over MAX_MUSIC_BYTES with 413", async () => {
+    const response = await libraryHarness().handleStreamed({
       method: "POST",
       path: MUSIC,
       headers: { "content-type": "audio/mp4" },
@@ -63,8 +63,11 @@ describe("uploading music", () => {
     expect(response.status).toBe(413);
   });
 
-  it("answers 404 for music the server does not have", () => {
-    const response = libraryHarness().send("GET", `${MUSIC}/00000000-0000-4000-8000-000000000009`);
+  it("answers 404 for music the server does not have", async () => {
+    const response = await libraryHarness().sendLater(
+      "GET",
+      `${MUSIC}/00000000-0000-4000-8000-000000000009`,
+    );
     expect(response.status).toBe(404);
   });
 });
@@ -77,10 +80,10 @@ describe("body limits", () => {
   });
 });
 
-describe("music no slideshow references", () => {
-  it("is kept when a PUT drops the last reference, so a PUT naming it again within the grace succeeds", () => {
+describe("music no slideshow references", async () => {
+  it("is kept when a PUT drops the last reference, so a PUT naming it again within the grace succeeds", async () => {
     const library = libraryHarness();
-    const song = library.uploadMusic();
+    const song = await library.uploadMusicThroughRoute();
     library.advanceClock(2 * HOUR_MS);
     const id = library.create(sampleDocument("Undone", song));
 
@@ -90,8 +93,8 @@ describe("music no slideshow references", () => {
     });
     expect(dropped.status).toBe(200);
     library.advanceClock(HOUR_MS);
-    library.uploadMusic();
-    expect(library.send("GET", `${MUSIC}/${song}`).status).toBe(200);
+    await library.uploadMusicThroughRoute();
+    expect((await library.sendLater("GET", `${MUSIC}/${song}`)).status).toBe(200);
 
     const restored = library.send("PUT", `/api/library/slideshows/${id}`, {
       body: sampleDocument("Undone", song),
@@ -100,61 +103,61 @@ describe("music no slideshow references", () => {
     expect(restored.status).toBe(200);
   });
 
-  it("is deleted on an upload once the grace period after a PUT dropped it has passed", () => {
+  it("is deleted on an upload once the grace period after a PUT dropped it has passed", async () => {
     const library = libraryHarness();
-    const song = library.uploadMusic();
+    const song = await library.uploadMusicThroughRoute();
     const id = library.create(sampleDocument("Drops", song));
     library.send("PUT", `/api/library/slideshows/${id}`, {
       body: sampleDocument("Drops"),
       headers: { "if-match": '"1"' },
     });
     library.advanceClock(HOUR_MS + 1);
-    const later = library.uploadMusic();
-    expect(library.send("GET", `${MUSIC}/${later}`).status).toBe(200);
-    expect(library.send("GET", `${MUSIC}/${song}`).status).toBe(404);
+    const later = await library.uploadMusicThroughRoute();
+    expect((await library.sendLater("GET", `${MUSIC}/${later}`)).status).toBe(200);
+    expect((await library.sendLater("GET", `${MUSIC}/${song}`)).status).toBe(404);
   });
 
-  it("is kept within the grace period after the last slideshow naming it is deleted", () => {
+  it("is kept within the grace period after the last slideshow naming it is deleted", async () => {
     const library = libraryHarness();
-    const song = library.uploadMusic();
+    const song = await library.uploadMusicThroughRoute();
     library.advanceClock(2 * HOUR_MS);
     const id = library.create(sampleDocument("Deleted", song));
     library.send("DELETE", `/api/library/slideshows/${id}`);
-    library.uploadMusic();
-    expect(library.send("GET", `${MUSIC}/${song}`).status).toBe(200);
+    await library.uploadMusicThroughRoute();
+    expect((await library.sendLater("GET", `${MUSIC}/${song}`)).status).toBe(200);
   });
 
-  it("is deleted on the first upload after the grace period passed without one, never before", () => {
+  it("is deleted on the first upload after the grace period passed without one, never before", async () => {
     const library = libraryHarness();
-    const stale = library.uploadMusic();
+    const stale = await library.uploadMusicThroughRoute();
     library.advanceClock(HOUR_MS);
-    library.uploadMusic();
-    expect(library.send("GET", `${MUSIC}/${stale}`).status).toBe(200);
+    await library.uploadMusicThroughRoute();
+    expect((await library.sendLater("GET", `${MUSIC}/${stale}`)).status).toBe(200);
 
     library.advanceClock(HOUR_MS + 1);
-    const later = library.uploadMusic();
-    expect(library.send("GET", `${MUSIC}/${later}`).status).toBe(200);
-    expect(library.send("GET", `${MUSIC}/${stale}`).status).toBe(404);
+    const later = await library.uploadMusicThroughRoute();
+    expect((await library.sendLater("GET", `${MUSIC}/${later}`)).status).toBe(200);
+    expect((await library.sendLater("GET", `${MUSIC}/${stale}`)).status).toBe(404);
   });
 
-  it("is kept while uploads follow one another within the grace period, as in a slow multi-song save", () => {
+  it("is kept while uploads follow one another within the grace period, as in a slow multi-song save", async () => {
     const library = libraryHarness();
-    const first = library.uploadMusic();
+    const first = await library.uploadMusicThroughRoute();
     library.advanceClock(HOUR_MS - 1);
-    const second = library.uploadMusic();
+    const second = await library.uploadMusicThroughRoute();
     library.advanceClock(HOUR_MS - 1);
-    library.uploadMusic();
-    expect(library.send("GET", `${MUSIC}/${first}`).status).toBe(200);
-    expect(library.send("GET", `${MUSIC}/${second}`).status).toBe(200);
+    await library.uploadMusicThroughRoute();
+    expect((await library.sendLater("GET", `${MUSIC}/${first}`)).status).toBe(200);
+    expect((await library.sendLater("GET", `${MUSIC}/${second}`)).status).toBe(200);
   });
 
-  it("is kept past the grace period while a slideshow names it", () => {
+  it("is kept past the grace period while a slideshow names it", async () => {
     const library = libraryHarness();
-    const used = library.uploadMusic();
+    const used = await library.uploadMusicThroughRoute();
     library.create(sampleDocument("Uses it", used));
     library.advanceClock(2 * HOUR_MS);
-    library.uploadMusic();
-    expect(library.send("GET", `${MUSIC}/${used}`).status).toBe(200);
+    await library.uploadMusicThroughRoute();
+    expect((await library.sendLater("GET", `${MUSIC}/${used}`)).status).toBe(200);
   });
 });
 
@@ -179,7 +182,8 @@ describe("uploading music as a stream", () => {
     );
     expect(uploaded.status).toBe(201);
     const id = String(uploaded.json["musicId"]);
-    expect(library.repository.findMusicBytes(id)).toEqual(new Uint8Array([1, 2, 3]));
+    const read = await library.sendLater("GET", `${MUSIC}/${id}`);
+    expect(read.body).toEqual(new Uint8Array([1, 2, 3]));
   });
 
   it("answers 413 past the limit and stores nothing", async () => {

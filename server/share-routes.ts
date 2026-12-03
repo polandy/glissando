@@ -7,9 +7,12 @@ import {
   readJsonBody,
   MAX_DOCUMENT_BYTES,
   notFound,
+  type LibraryAnswer,
   type LibraryRequest,
   type LibraryResponse,
 } from "./library-http";
+import type { MusicFileStore } from "./music-files";
+import { musicFileResponse, type MusicReadRequest } from "./music-read";
 import { shareDocumentOf } from "./share-document";
 import { newShareToken } from "./share-token";
 import { musicLoudnessToJson } from "../src/loudness/music-loudness-json";
@@ -18,7 +21,6 @@ import { musicLoudnessToJson } from "../src/loudness/music-loudness-json";
 const MEDIA_CACHE_CONTROL = "private, max-age=86400";
 const DOCUMENT_CACHE_CONTROL = "no-store";
 const CACHE_CONTROL = "cache-control";
-const CONTENT_TYPE = "content-type";
 const MS_PER_SECOND = 1000;
 /** The longest expiry a request may ask for: ten years. */
 const MAX_EXPIRY_SECONDS = 10 * 365 * 24 * 60 * 60;
@@ -84,8 +86,16 @@ function at<Item>(items: readonly Item[], position: string): Item | undefined {
 }
 
 /** The private routes under `/api/library/slideshows/{id}/share` and the public `/api/share/`. */
-export function shareRoutes({ repository, now, randomBytes }: LibraryHandlerDependencies) {
-  const sharedBy = (token: string, answer: (record: SlideshowRecord) => LibraryResponse) => {
+export function shareRoutes({
+  repository,
+  musicFiles,
+  now,
+  randomBytes,
+}: LibraryHandlerDependencies) {
+  const sharedBy = <Answer extends LibraryAnswer>(
+    token: string,
+    answer: (record: SlideshowRecord) => Answer,
+  ) => {
     const live = liveShare(repository, now(), token);
     return "refusal" in live ? live.refusal : answer(live.record);
   };
@@ -130,8 +140,10 @@ export function shareRoutes({ repository, now, randomBytes }: LibraryHandlerDepe
     document: (token: string): LibraryResponse =>
       sharedBy(token, (record) => shareDocumentAnswer(repository, record)),
 
-    song: (token: string, position: string): LibraryResponse =>
-      sharedBy(token, (record) => shareSongAnswer(repository, record, position)),
+    song: (token: string, position: string, request: MusicReadRequest): LibraryAnswer =>
+      sharedBy(token, (record) =>
+        shareSongAnswer(repository, musicFiles, record, position, request),
+      ),
 
     /** Caddy fetches the named asset's preview from Immich with the key (ADR-0025). */
     pictureCheck: (token: string, position: string): LibraryResponse =>
@@ -159,22 +171,25 @@ export function shareDocumentAnswer(
   );
 }
 
-/** The bytes of the song at `position` of a shown slideshow. */
-export function shareSongAnswer(
+/** The song at `position` of a shown slideshow, whole or a range of it. */
+export async function shareSongAnswer(
   repository: LibraryRepository,
+  musicFiles: MusicFileStore,
   { document }: SlideshowRecord,
   position: string,
-): LibraryResponse {
+  request: MusicReadRequest,
+): Promise<LibraryResponse> {
   const song = at(document.slideshow.songs, position);
   const music = song === undefined ? undefined : repository.findMusic(song.musicId);
-  const bytes = song === undefined ? undefined : repository.findMusicBytes(song.musicId);
-  return music === undefined || bytes === undefined
+  if (music === undefined) {
+    return errorResponse(HTTP_STATUS.notFound, "noSuchSong", "the slideshow has no such song");
+  }
+  const answer = await musicFileResponse(musicFiles, music, request, {
+    [CACHE_CONTROL]: MEDIA_CACHE_CONTROL,
+  });
+  return answer.status === HTTP_STATUS.notFound
     ? errorResponse(HTTP_STATUS.notFound, "noSuchSong", "the slideshow has no such song")
-    : {
-        status: HTTP_STATUS.ok,
-        headers: { [CONTENT_TYPE]: music.contentType, [CACHE_CONTROL]: MEDIA_CACHE_CONTROL },
-        body: bytes,
-      };
+    : answer;
 }
 
 /** The Immich asset of the picture at `position`, as a header Caddy copies (ADR-0025). */
