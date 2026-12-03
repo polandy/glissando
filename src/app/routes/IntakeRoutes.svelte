@@ -7,10 +7,10 @@
   import AddPicturesRoute from "../add-pictures/AddPicturesRoute.svelte";
   import { getTranslator } from "../i18n/context";
   import type { ImmichBrowsers } from "../immich/immich-browsers";
-  import ImmichIntakeRoute from "../immich/ImmichIntakeRoute.svelte";
   import type { ImportSession } from "../import/import-session";
   import type { Route } from "../navigation/route";
   import type { AppServices } from "../wiring/services";
+  import RouteSkeleton from "./RouteSkeleton.svelte";
   import { inBackground } from "../errors/background";
 
   /** The add screen and Immich browser; feeds the intake of the screen that opened it. */
@@ -92,32 +92,40 @@
 {:else if route.screen === "immich" && feed !== null}
   {@const { opened, slideshowId } = route}
   {#key feed.intake}
-    <ImmichIntakeRoute
-      intake={feed.intake}
-      addPhotos={feed.addPhotos}
-      browser={immichBrowsers.for(feed.intake, feed.withVideos)}
-      parentCrumbs={feed.crumbs}
-      {opened}
-      missingPermissions={immichState.kind === "available" ? immichState.missingPermissions : []}
-      thumbnailUrl={(photoId) => immich.client.thumbnailUrl(photoId)}
-      faceUrl={(personId) => immich.client.personThumbnailUrl(personId)}
-      onBack={() => navigator.back()}
-      onOpenAlbum={(album) =>
-        navigator.open({ screen: "immich", opened: { kind: "album", id: album.id }, slideshowId })}
-      onOpenPerson={(person) =>
-        navigator.open({
-          screen: "immich",
-          opened: { kind: "person", id: person.id },
-          slideshowId,
-        })}
-      onAdded={() =>
-        navigator.open(
-          slideshowId === null
-            ? { screen: "import", step: "pictures" }
-            : { screen: "add", slideshowId },
-        )}
-      onError={reportError}
-      onReload={reload}
-    />
+    {#await import("../immich/ImmichIntakeRoute.svelte")}
+      <RouteSkeleton variant="strip" />
+    {:then { default: ImmichIntakeRoute }}
+      <ImmichIntakeRoute
+        intake={feed.intake}
+        addPhotos={feed.addPhotos}
+        browser={immichBrowsers.for(feed.intake, feed.withVideos)}
+        parentCrumbs={feed.crumbs}
+        {opened}
+        missingPermissions={immichState.kind === "available" ? immichState.missingPermissions : []}
+        thumbnailUrl={(photoId) => immich.client.thumbnailUrl(photoId)}
+        faceUrl={(personId) => immich.client.personThumbnailUrl(personId)}
+        onBack={() => navigator.back()}
+        onOpenAlbum={(album) =>
+          navigator.open({
+            screen: "immich",
+            opened: { kind: "album", id: album.id },
+            slideshowId,
+          })}
+        onOpenPerson={(person) =>
+          navigator.open({
+            screen: "immich",
+            opened: { kind: "person", id: person.id },
+            slideshowId,
+          })}
+        onAdded={() =>
+          navigator.open(
+            slideshowId === null
+              ? { screen: "import", step: "pictures" }
+              : { screen: "add", slideshowId },
+          )}
+        onError={reportError}
+        onReload={reload}
+      />
+    {/await}
   {/key}
 {/if}

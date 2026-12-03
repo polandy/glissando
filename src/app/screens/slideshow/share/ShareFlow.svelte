@@ -9,7 +9,6 @@
   import type { VideoExportSession } from "../../../video-export/video-export-session";
   import type { SlideshowDetails, SlideshowStorage } from "../../view-models";
   import HtmlExportSheet from "../HtmlExportSheet.svelte";
-  import VideoExportSheet from "../VideoExportSheet.svelte";
   import GlissandoFileSheet from "./GlissandoFileSheet.svelte";
   import ShareChooser, { type ShareChooserLink } from "./ShareChooser.svelte";
   import { inBackground } from "../../../errors/background";
@@ -126,12 +125,14 @@
 {:else if step === "link" && linkSession !== null}
   <ShareSheet session={linkSession} {subject} {onClose} />
 {:else if step === "video" && videoExport !== null}
-  <VideoExportSheet
-    session={videoExport}
-    coverUrl={slideshow.coverUrl}
-    {onClose}
-    onBack={backToChooser}
-  />
+  {#await import("../VideoExportSheet.svelte") then { default: VideoExportSheet }}
+    <VideoExportSheet
+      session={videoExport}
+      coverUrl={slideshow.coverUrl}
+      {onClose}
+      onBack={backToChooser}
+    />
+  {/await}
 {:else if step === "page" && htmlExport !== null}
   <HtmlExportSheet
     session={htmlExport}

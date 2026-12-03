@@ -99,3 +99,11 @@ manifest and icons in `public/`; the PNG icons come from `scripts/brand/icons.sh
   Browsers without file handlers (Firefox, Safari, phones) show no trace of it; "Open file"
   stays the way there. The registration comes with installing, and updates with the manifest
   like any other file of a new version (ADR-0005).
+
+- **Code split at route boundaries**: the picture and music editors (`SlideshowRoute.svelte`),
+  the Immich browser (`IntakeRoutes.svelte`) and the video export sheet (`ShareFlow.svelte`) load
+  through `{#await import(...)}` behind a skeleton, so the start chunk (`index-*.js`) no longer
+  carries their code. The service worker precaches every emitted chunk (ADR-0005), so they open
+  offline. `route-chunks-guard.test.ts` fails on a static import of any of them.
+  `scripts/measure-first-paint.mjs <url> --phone` times the effect; the numbers are in the PR
+  that introduced the split.

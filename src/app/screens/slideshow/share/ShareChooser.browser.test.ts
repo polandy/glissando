@@ -1,5 +1,5 @@
 import { flushSync, tick } from "svelte";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ShareLink } from "../../../../server-library/server-library-client";
 import { FakeScheduler } from "../../../../ui-kit/testing/fake-scheduler";
 import { FakeHtmlExportPorts } from "../../../html-export/testing/fake-html-export-ports";
@@ -95,6 +95,8 @@ async function mountShare({
     [...(dialog()?.querySelectorAll(".eyebrow") ?? [])].map((node) => node.textContent);
   const press = async (element: HTMLElement | undefined) => {
     element?.click();
+    await tick();
+    await vi.dynamicImportSettled();
     await tick();
     flushSync();
   };
