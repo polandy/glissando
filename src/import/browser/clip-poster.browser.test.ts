@@ -78,9 +78,9 @@ describe("seekedFrameAt", () => {
       requestVideoFrameCallback() {},
     };
 
-    await expect(
-      seekedFrameAt(element as unknown as HTMLVideoElement, 0),
-    ).resolves.toMatchObject({ width: PATTERN_WIDTH });
+    await expect(seekedFrameAt(element as unknown as HTMLVideoElement, 0)).resolves.toMatchObject({
+      width: PATTERN_WIDTH,
+    });
   });
 
   // WebKit-GTK paints a <video> into a canvas black however long it is waited for.
