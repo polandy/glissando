@@ -63,10 +63,9 @@ reader ships before the writer.
    upgrade transaction, so a failing write aborts the upgrade and leaves v8 untouched. Where
    the once-per-open probe finds no Blob support the step leaves the records as bytes, as a
    new library there does.
-3. **Later cleanup.** SQLite step 5 (shipped after the writers ran in production) verifies every
-   row's file by size and hash, fails loud and rolls back on any mismatch, drops the `bytes`
-   column and runs `VACUUM`; the bytes-shape reader may then go. Its open test starts from a
-   version-4 database.
+3. **Later cleanup.** A release after the writers have run everywhere adds SQLite step 5,
+   which drops the `bytes` column (and the bytes-shape reader may then go). It needs a
+   fixture of version 2 and an open test like every step.
 
 ### Backup and rollback
 

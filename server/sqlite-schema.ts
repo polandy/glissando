@@ -4,8 +4,6 @@ import {
   DROP_BYTES_STEP_VERSION,
   dropBytesStep,
   type DropBytesOptions,
-} from "./sqlite-drop-bytes-step";
-import {
   MUSIC_FILES_STEP_VERSION,
   musicFilesStep,
   type MusicFilesOptions,
@@ -88,10 +86,8 @@ const SQLITE_SCHEMA_V3 = `
 
 /** What the steps need from outside the database: where music files go, where the backup goes. */
 export interface SqliteMigrationOptions extends MusicFilesOptions, DropBytesOptions {
-  /** The copy made before the music step rewrites anything; none when unset (ADR-0065). */
+  /** The `<db>.pre-v4` copy made before the music step; the `.pre-v5` one before the drop sits beside it. */
   readonly backupPath?: string;
-  /** The copy made before the bytes column is dropped, the only rollback; none when unset. */
-  readonly dropBytesBackupPath?: string;
 }
 
 /** Step n + 1 takes version n to n + 1 and never drops stored data (ADR-0059). */
@@ -114,7 +110,7 @@ export function backupBeforeSteps(
 ): (database: DatabaseSync, stepVersion: number) => void {
   const backups = new Map([
     [MUSIC_FILES_STEP_VERSION, options.backupPath],
-    [DROP_BYTES_STEP_VERSION, options.dropBytesBackupPath],
+    [DROP_BYTES_STEP_VERSION, options.backupPath?.replace(/\.pre-v\d+$/, ".pre-v5")],
   ]);
   return (database, stepVersion) => {
     const backupPath = backups.get(stepVersion);

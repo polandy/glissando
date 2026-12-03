@@ -20,7 +20,6 @@ const LOOPBACK = "127.0.0.1";
 const DATABASE_FILE = "library.sqlite";
 const MUSIC_DIRECTORY = "music";
 const BACKUP_SUFFIX = ".pre-v4";
-const DROP_BYTES_BACKUP_SUFFIX = ".pre-v5";
 const LOG_PREFIX = "glissando-library:";
 const SHUTDOWN_SIGNALS = ["SIGTERM", "SIGINT"] as const;
 const FAILED_START = 1;
@@ -60,7 +59,6 @@ async function start(): Promise<void> {
   const repository = openSqliteRepository(database, log, {
     musicDirectory,
     backupPath: join(config.dataDir, `${DATABASE_FILE}${BACKUP_SUFFIX}`),
-    dropBytesBackupPath: join(config.dataDir, `${DATABASE_FILE}${DROP_BYTES_BACKUP_SUFFIX}`),
   });
   const musicFiles = await openFsMusicFileStore(musicDirectory);
   const now = () => Date.now();

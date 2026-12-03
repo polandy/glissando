@@ -48,7 +48,10 @@ describe("SQLite step 5: drop the bytes column and vacuum", () => {
       .all()
       .map((column) => column["name"]);
   const version = (database: DatabaseSync) => database.prepare("PRAGMA user_version").get();
-  const options = () => ({ musicDirectory: musicDirectory(), dropBytesBackupPath: backupPath() });
+  const options = () => ({
+    musicDirectory: musicDirectory(),
+    backupPath: join(directory, "library.sqlite.pre-v4"),
+  });
   const firstFile = () => {
     const database = versionFourDatabase();
     const hash = String(
