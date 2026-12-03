@@ -1,6 +1,11 @@
 import { existsSync } from "node:fs";
 import type { DatabaseSync } from "node:sqlite";
 import {
+  DROP_BYTES_STEP_VERSION,
+  dropBytesStep,
+  type DropBytesOptions,
+} from "./sqlite-drop-bytes-step";
+import {
   MUSIC_FILES_STEP_VERSION,
   musicFilesStep,
   type MusicFilesOptions,
@@ -82,9 +87,11 @@ const SQLITE_SCHEMA_V3 = `
 `;
 
 /** What the steps need from outside the database: where music files go, where the backup goes. */
-export interface SqliteMigrationOptions extends MusicFilesOptions {
+export interface SqliteMigrationOptions extends MusicFilesOptions, DropBytesOptions {
   /** The copy made before the music step rewrites anything; none when unset (ADR-0065). */
   readonly backupPath?: string;
+  /** The copy made before the bytes column is dropped, the only rollback; none when unset. */
+  readonly dropBytesBackupPath?: string;
 }
 
 /** Step n + 1 takes version n to n + 1 and never drops stored data (ADR-0059). */
@@ -94,6 +101,7 @@ export function sqliteSteps(options: SqliteMigrationOptions = {}): readonly Sche
     (database) => database.exec(SQLITE_SCHEMA_V2),
     (database) => database.exec(SQLITE_SCHEMA_V3),
     musicFilesStep(options),
+    dropBytesStep(options),
   ];
 }
 
@@ -101,14 +109,23 @@ export function sqliteSteps(options: SqliteMigrationOptions = {}): readonly Sche
 export const SQLITE_SCHEMA_VERSION = sqliteSteps().length;
 
 /** Runs outside the step's transaction, as `VACUUM INTO` cannot run inside one. */
-export function backupBeforeMusicStep(
-  backupPath: string | undefined,
+export function backupBeforeSteps(
+  options: SqliteMigrationOptions,
 ): (database: DatabaseSync, stepVersion: number) => void {
+  const backups = new Map([
+    [MUSIC_FILES_STEP_VERSION, options.backupPath],
+    [DROP_BYTES_STEP_VERSION, options.dropBytesBackupPath],
+  ]);
   return (database, stepVersion) => {
-    if (stepVersion !== MUSIC_FILES_STEP_VERSION || backupPath === undefined) return;
-    if (existsSync(backupPath)) return;
+    const backupPath = backups.get(stepVersion);
+    if (backupPath === undefined || existsSync(backupPath)) return;
     database.prepare("VACUUM INTO ?").run(backupPath);
   };
+}
+
+/** Gives the dropped column's pages back to the file; `VACUUM` cannot run inside a transaction. */
+export function vacuumAfterDropBytes(database: DatabaseSync, stepVersion: number): void {
+  if (stepVersion === DROP_BYTES_STEP_VERSION) database.exec("VACUUM");
 }
 
 /** Runs the steps after the database's version, each with its stamp in one transaction. */
@@ -116,6 +133,7 @@ export function migrateSqliteSchema(
   database: DatabaseSync,
   steps: readonly SchemaStep[] = sqliteSteps(),
   beforeStep: (database: DatabaseSync, stepVersion: number) => void = () => undefined,
+  afterStep: (database: DatabaseSync, stepVersion: number) => void = () => undefined,
 ): void {
   const version = Number(database.prepare("PRAGMA user_version").get()?.user_version);
   if (version > steps.length) {
@@ -132,5 +150,6 @@ export function migrateSqliteSchema(
       database.exec("ROLLBACK");
       throw error;
     }
+    afterStep(database, version + index + 1);
   });
 }

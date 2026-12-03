@@ -29,8 +29,7 @@ the server.
   (`server/collect-body.ts`).
 - **Streamed bodies** (`server/serve.ts`): `POST /api/library/music` is handed to its route as
   unread chunks with its limit, the route answers after reading them, and what it left unread is
-  dropped within the same budget (past it the connection closes). The route still holds the
-  song whole until the file store replaces the `bytes` column (ADR-0065). A response body may be
+  dropped within the same budget (past it the connection closes). A response body may be
   a `Readable` with its length; it is piped with backpressure, so a download does not block the
   event loop or the TV event streams' keep-alive.
 - **Unreadable documents**: the list leaves out a slideshow whose stored document the service
@@ -39,7 +38,7 @@ the server.
   same transaction as the write. An `If-Match` other than the
   current `"<revision>"` (also `*` or a weak tag) is a stale one: 412.
 - **Music storage** (ADR-0065): an upload is streamed to a hash-named file in `<data dir>/music/`
-  and read from it; the row holds the hash and size and the legacy `bytes` column stays empty. Deleting
+  and read from it; the row holds the hash and size and there is no `bytes` column (schema step 5). Deleting
   a row deletes its file only when no other row has the same hash. A row whose file is missing answers 404. A shared song (`/api/share/{token}/songs/{n}`, the TV's `show/songs/{n}`) answers `Range` the same way.
 - **Music**: a document naming, in any song, a `musicId` the server does not have is refused
   (409). Music no document references is deleted, its beats and loudness with it, on the first
