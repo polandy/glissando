@@ -1,7 +1,7 @@
 import { claimsAt, referencedMediaIds } from "./slideshow-queries";
 import type { MediaClaim } from "./library-store";
 import type { StoredSlideshow } from "./stored-slideshow";
-import type { StoredMedia, StoredPictureMedia } from "./indexeddb-records";
+import { mediaByteSize, type StoredMedia, type StoredPictureMedia } from "./indexeddb-records";
 import {
   IMPORTS,
   MEDIA_KEYED_STORES,
@@ -29,15 +29,15 @@ export function measureMediaBytes(
   };
   for (const picture of slideshow.pictures) {
     if (picture.video !== undefined) {
-      measure(VIDEOS, picture.video.mediaId, (media) => (media as StoredMedia).bytes.byteLength);
+      measure(VIDEOS, picture.video.mediaId, (media) => mediaByteSize(media as StoredMedia));
     }
     measure(PICTURES, picture.id, (media) => {
       const { display, thumbnail } = media as StoredPictureMedia;
-      return display.bytes.byteLength + thumbnail.bytes.byteLength;
+      return mediaByteSize(display) + mediaByteSize(thumbnail);
     });
   }
   for (const song of slideshow.songs) {
-    measure(MUSIC, song.id, (media) => (media as StoredMedia).bytes.byteLength);
+    measure(MUSIC, song.id, (media) => mediaByteSize(media as StoredMedia));
   }
   return bytes;
 }
