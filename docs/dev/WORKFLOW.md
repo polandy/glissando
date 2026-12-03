@@ -86,6 +86,10 @@ here; this file is the full text.
   `git log origin/main..HEAD --format=%B | grep -i co-authored` is empty.
 - **Conventional Commits** with exactly `feat`, `fix`, `docs`, `chore`, `refactor`, `test`, `ci`
   (`build:` only from Dependabot), type by user-facing impact; releases by release-please.
+- **Docs duty**: `docs/dev/docs-duty.map` maps code paths to the documents they are specified in;
+  a PR that changes a mapped non-test file without changing one of its documents is red
+  (`scripts/docs-duty.sh`, the `docs-duty` CI job, a step of `npm run verify`). A change that
+  needs no doc says so with a `Docs-Exempt: <code prefix>: <reason>` line in the PR body.
 - **Fix-Class trailer**: every `fix` PR body (and so its squash commit) ends with
   `Fix-Class: <class>`, one of `stale-state` (a view or cache showing outdated data),
   `missed-mapping` (a case, key or id left out of a table or switch), `engine-difference`

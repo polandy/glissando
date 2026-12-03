@@ -19,6 +19,7 @@ add_step module-boundaries scripts/module-boundaries.sh
 add_step doc-sizes scripts/doc-sizes.sh
 add_step source-sizes scripts/source-sizes.sh
 add_step fix-classes scripts/fix-classes.test.sh
+add_step docs-duty-test scripts/docs-duty.test.sh
 add_step raw-error-text scripts/no-raw-error-text.sh
 add_step svelte-ignore-cap scripts/svelte-ignore-cap.sh
 add_step unused-exports scripts/unused-exports.sh
@@ -36,6 +37,12 @@ if docker info >/dev/null 2>&1; then
   add_step workflow-lint scripts/workflow-lint.sh
 else
   skipped+=("object-kernels, workflow-lint (need Docker)")
+fi
+# The docs duty needs the base branch's history; CI runs it in its own job with the PR body.
+if git merge-base origin/main HEAD >/dev/null 2>&1; then
+  add_step docs-duty bash -c 'scripts/docs-duty.sh origin/main </dev/null'
+else
+  skipped+=("docs-duty (no origin/main history)")
 fi
 # Only CI runs these.
 skipped+=("image (deploy/test-image.sh)" "browser tests and e2e, three engines (scripts/browser-tests.sh, scripts/e2e.sh)")
