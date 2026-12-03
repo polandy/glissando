@@ -29,11 +29,12 @@ add_step typecheck npx svelte-check --fail-on-warnings
 add_step typecheck-sw npx tsc -p src/sw/tsconfig.json
 add_step build npx vite build
 add_step build-server npm run --silent build:server
-# The kernels' rebuild needs Docker; without it the unit test's source fingerprint still catches a stale .wasm.
+# The kernels' rebuild and the workflow lint need Docker; without it the unit test's source fingerprint still catches a stale .wasm.
 if docker info >/dev/null 2>&1; then
   add_step object-kernels scripts/build-object-kernels.sh --check
+  add_step workflow-lint scripts/workflow-lint.sh
 else
-  skipped+=("object-kernels (needs Docker)")
+  skipped+=("object-kernels, workflow-lint (need Docker)")
 fi
 # Only CI runs these.
 skipped+=("image (deploy/test-image.sh)" "browser tests and e2e, three engines (scripts/browser-tests.sh, scripts/e2e.sh)")

@@ -16,8 +16,11 @@ pinned image as CI: `scripts/browser-tests.sh`, `scripts/e2e.sh`.
 
 ## Dependency and security upkeep
 
-Dependabot opens weekly update PRs for npm, GitHub Actions and the base images in
-`deploy/Dockerfile`. `engines.node` in `package.json` is a range; minor and patch
+Dependabot opens weekly update PRs for npm, GitHub Actions, the Rust crates of
+`wasm/object-kernels` and the base images in `deploy/Dockerfile`. A patch or minor update
+auto-merges once the required checks on `main` are green (`dependabot-auto-merge.yml`; it needs
+branch protection with `verify` required, else GitHub refuses `--auto`); a major update stays open
+and becomes its own task. `engines.node` in `package.json` is a range; minor and patch
 Node bumps stay inside it, and a new Node major is bumped by hand: `engines.node`, `.node-version`
 and both `node` stages of the Dockerfile together (`build/node-version.test.ts` checks them).
 The `security-scan` workflow
@@ -25,6 +28,10 @@ runs weekly (and on demand): `npm audit` and a Trivy filesystem scan. `npm audit
 moderate or worse finding (the accepted low one stays below the bar), Trivy on a high or critical
 one. The scan is scheduled, so it gates no PR. Dependabot groups every ecosystem and waits seven
 days after a release before proposing it.
+
+`scripts/workflow-lint.sh` (a `verify` step, needs Docker) lints `.github/workflows` with
+actionlint and zizmor from digest-pinned images; a new workflow passes both and pins its
+Actions by commit SHA (`scripts/pins.sh`).
 
 ## Build the server image
 
