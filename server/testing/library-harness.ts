@@ -3,7 +3,12 @@ import {
   type ServerDocument,
 } from "../../src/server-library/server-document";
 import { createLibraryHandler } from "../library-handler";
-import type { LibraryRequest, LibraryResponse } from "../library-http";
+import {
+  isStreamedBody,
+  type LibraryAnswer,
+  type LibraryRequest,
+  type LibraryResponse,
+} from "../library-http";
 import { createMemoryRepository } from "../memory-repository";
 
 /** The handler on an in-memory repository, a test-moved clock, sequential ids and bytes. */
@@ -31,19 +36,23 @@ export function libraryHarness() {
         ? options.body
         : new TextEncoder().encode(options.body === undefined ? "" : JSON.stringify(options.body));
     return asTestResponse(
-      handle({
-        method,
-        path,
-        headers: { "content-type": "application/json", ...options.headers },
-        body: { kind: "received", bytes },
-      }),
+      settled(
+        handle({
+          method,
+          path,
+          headers: { "content-type": "application/json", ...options.headers },
+          body: { kind: "received", bytes },
+        }),
+      ),
     );
   };
   return {
     repository,
     logged,
     send,
-    handle: (request: LibraryRequest) => asTestResponse(handle(request)),
+    handle: (request: LibraryRequest) => asTestResponse(settled(handle(request))),
+    /** For a streamed upload, whose answer comes after its body. */
+    handleStreamed: async (request: LibraryRequest) => asTestResponse(await handle(request)),
     now: () => now,
     advanceClock(milliseconds: number) {
       now += milliseconds;
@@ -75,7 +84,18 @@ export interface TestResponse extends LibraryResponse {
   readonly json: Record<string, unknown>;
 }
 
+/** A request with a received body is answered at once. */
+function settled(answer: LibraryAnswer): LibraryResponse {
+  if (answer instanceof Promise) {
+    throw new Error("the answer is async; use handleStreamed");
+  }
+  return answer;
+}
+
 function asTestResponse(response: LibraryResponse): TestResponse {
+  if (isStreamedBody(response.body)) {
+    throw new Error("a streamed body has no text");
+  }
   const text =
     typeof response.body === "string" ? response.body : new TextDecoder().decode(response.body);
   const isJson = response.headers["content-type"] === "application/json";

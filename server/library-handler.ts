@@ -15,6 +15,7 @@ import {
   SHARE_PATH,
   SHARE_PICTURE_CHECK_PATH,
   SLIDESHOWS_PATH,
+  type LibraryAnswer,
   type LibraryRequest,
   type LibraryResponse,
 } from "./library-http";
@@ -35,7 +36,7 @@ export interface LibraryHandlerDependencies {
   readonly log: (line: string) => void;
 }
 
-export type LibraryHandler = (request: LibraryRequest) => LibraryResponse;
+export type LibraryHandler = (request: LibraryRequest) => LibraryAnswer;
 
 /** The handler of each method a path answers. */
 type MethodRoutes = Readonly<Partial<Record<string, LibraryHandler>>>;
@@ -124,9 +125,12 @@ export function createLibraryHandler(dependencies: LibraryHandlerDependencies): 
     const routes = routesFor(request.path);
     // Own keys only: a method named like an Object.prototype member is no route.
     const chosen = Object.hasOwn(routes, request.method) ? routes[request.method] : undefined;
-    const response = chosen ? chosen(request) : notFound();
-    dependencies.log(`${request.method} ${redactShareTokens(request.path)} ${response.status}`);
-    return response;
+    const answer = chosen ? chosen(request) : notFound();
+    const logged = (response: LibraryResponse) => {
+      dependencies.log(`${request.method} ${redactShareTokens(request.path)} ${response.status}`);
+      return response;
+    };
+    return answer instanceof Promise ? answer.then(logged) : logged(answer);
   };
 }
 

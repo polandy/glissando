@@ -1,5 +1,5 @@
 import { libraryHarness, sampleDocument } from "../../testing/library-harness";
-import type { LibraryResponse } from "../../library-http";
+import { isStreamedBody, type LibraryResponse } from "../../library-http";
 import type { StreamEvent } from "../event-stream";
 import { createTvHandler, isStreamAnswer } from "../tv-routes";
 import { hubHarness, recordingSink } from "./tv-hub-harness";
@@ -37,6 +37,7 @@ export function tvHarness() {
   const send = (...request: Parameters<typeof answer>): TestResponse => {
     const response = answer(...request);
     if (isStreamAnswer(response)) throw new Error(`${request[1]} answered a stream`);
+    if (isStreamedBody(response.body)) throw new Error(`${request[1]} answered a streamed body`);
     const text =
       typeof response.body === "string" ? response.body : new TextDecoder().decode(response.body);
     const isJson = response.headers["content-type"] === "application/json";
