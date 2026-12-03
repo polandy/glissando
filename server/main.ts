@@ -6,6 +6,7 @@ import { DatabaseSync } from "node:sqlite";
 import { backupDatabase } from "./backup";
 import { InvalidLibraryConfigError, parseDataDir, parseLibraryConfig } from "./config";
 import { createLibraryHandler } from "./library-handler";
+import { openFsMusicFileStore } from "./music-files-fs";
 import { openSqliteRepository } from "./sqlite-repository";
 import { serve, type Handlers } from "./serve";
 import type { Repeat } from "./tv/event-stream";
@@ -17,6 +18,7 @@ import { createTvHandler } from "./tv/tv-routes";
 
 const LOOPBACK = "127.0.0.1";
 const DATABASE_FILE = "library.sqlite";
+const MUSIC_DIRECTORY = "music";
 const LOG_PREFIX = "glissando-library:";
 const SHUTDOWN_SIGNALS = ["SIGTERM", "SIGINT"] as const;
 const FAILED_START = 1;
@@ -49,10 +51,12 @@ function backup(target: string | undefined): void {
   log(`backed up to ${target}`);
 }
 
-function start(): void {
+async function start(): Promise<void> {
   const config = parseLibraryConfig(process.env);
   const database = new DatabaseSync(join(config.dataDir, DATABASE_FILE));
   const repository = openSqliteRepository(database, log);
+  // Opened for the upload and download routes that follow; nothing uses it yet.
+  await openFsMusicFileStore(join(config.dataDir, MUSIC_DIRECTORY));
   const now = () => Date.now();
   const isHealthy = () => {
     try {
@@ -89,13 +93,20 @@ installCrashHandlers(process, logError, (status) => process.exit(status));
 
 const [command, argument] = process.argv.slice(2);
 
-try {
-  if (command === BACKUP_COMMAND) backup(argument);
-  else start();
-} catch (error) {
+function failStart(error: unknown): never {
   if (error instanceof InvalidLibraryConfigError) {
     process.stderr.write(`${LOG_PREFIX} ${error.message}\n`);
     process.exit(FAILED_START);
   }
   throw error;
+}
+
+if (command === BACKUP_COMMAND) {
+  try {
+    backup(argument);
+  } catch (error) {
+    failStart(error);
+  }
+} else {
+  start().catch(failStart);
 }

@@ -1,0 +1,102 @@
+import { createHash } from "node:crypto";
+
+/** Music bytes in files named by the hex SHA-256 of their content (ADR-0065). */
+
+/** Inclusive byte range, like an HTTP `Range` after validation. */
+export interface ByteRange {
+  readonly start: number;
+  readonly end: number;
+}
+
+export interface StoredMusicFile {
+  readonly hash: string;
+  readonly size: number;
+}
+
+export interface MusicFileStore {
+  /** Atomic and idempotent: the same content twice is one file. */
+  write(chunks: AsyncIterable<Uint8Array>): Promise<StoredMusicFile>;
+  /** The whole file or a range of it; undefined when there is no such file. */
+  read(hash: string, range?: ByteRange): Promise<AsyncIterable<Uint8Array> | undefined>;
+  delete(hash: string): Promise<void>;
+  exists(hash: string): Promise<boolean>;
+  size(hash: string): Promise<number | undefined>;
+}
+
+const HASH_PATTERN = /^[0-9a-f]{64}$/;
+
+export function isMusicHash(value: string): boolean {
+  return HASH_PATTERN.test(value);
+}
+
+export class InvalidMusicHashError extends Error {
+  constructor(hash: string) {
+    super(`not a SHA-256 hex digest: ${hash}`);
+  }
+}
+
+export function assertMusicHash(hash: string): void {
+  if (!isMusicHash(hash)) throw new InvalidMusicHashError(hash);
+}
+
+/** Running digest and length of a stream, kept apart from where the bytes go. */
+export function createContentFingerprint() {
+  const hash = createHash("sha256");
+  let size = 0;
+  return {
+    add(chunk: Uint8Array): void {
+      hash.update(chunk);
+      size += chunk.byteLength;
+    },
+    finish: (): StoredMusicFile => ({ hash: hash.digest("hex"), size }),
+  };
+}
+
+async function* oneChunk(bytes: Uint8Array): AsyncGenerator<Uint8Array> {
+  yield bytes;
+}
+
+/** Whole bytes for a range, shared by the in-memory store. */
+function slice(bytes: Uint8Array, range: ByteRange | undefined): Uint8Array {
+  return range === undefined ? bytes : bytes.subarray(range.start, range.end + 1);
+}
+
+export function createMemoryMusicFileStore(): MusicFileStore {
+  const files = new Map<string, Uint8Array>();
+  return {
+    async write(chunks) {
+      const fingerprint = createContentFingerprint();
+      const kept: Uint8Array[] = [];
+      for await (const chunk of chunks) {
+        fingerprint.add(chunk);
+        kept.push(chunk);
+      }
+      const stored = fingerprint.finish();
+      const bytes = new Uint8Array(stored.size);
+      let offset = 0;
+      for (const chunk of kept) {
+        bytes.set(chunk, offset);
+        offset += chunk.byteLength;
+      }
+      files.set(stored.hash, bytes);
+      return stored;
+    },
+    async read(hash, range) {
+      assertMusicHash(hash);
+      const bytes = files.get(hash);
+      return bytes === undefined ? undefined : oneChunk(slice(bytes, range));
+    },
+    async delete(hash) {
+      assertMusicHash(hash);
+      files.delete(hash);
+    },
+    async exists(hash) {
+      assertMusicHash(hash);
+      return files.has(hash);
+    },
+    async size(hash) {
+      assertMusicHash(hash);
+      return files.get(hash)?.byteLength;
+    },
+  };
+}
