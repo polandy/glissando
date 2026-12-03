@@ -21,11 +21,17 @@ check() {
   }
 }
 
+# A bare YYYY-MM-DD gets a fixed time so git does not fill in the current time of day.
+day_bound() { # date time
+  if [[ "$1" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then echo "$1T$2"; else echo "$1"; fi
+}
+
 count() {
   local since=() ref=HEAD
   while [ $# -gt 0 ]; do
     case "$1" in
-      --since | --until) since+=("$1=$2"); shift 2 ;;
+      --since) since+=("--since=$(day_bound "$2" 00:00:00)"); shift 2 ;;
+      --until) since+=("--until=$(day_bound "$2" 23:59:59)"); shift 2 ;;
       *) ref="$1"; shift ;;
     esac
   done
