@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -51,6 +51,7 @@ describe("SQLite step 5: drop the bytes column and vacuum", () => {
   const options = () => ({
     musicDirectory: musicDirectory(),
     backupPath: join(directory, "library.sqlite.pre-v4"),
+    dropBytesBackupPath: backupPath(),
   });
   const firstFile = () => {
     const database = versionFourDatabase();
@@ -155,5 +156,12 @@ describe("SQLite step 5: drop the bytes column and vacuum", () => {
     const database = versionFourDatabase();
     backupBeforeSteps({})(database, DROP_STEP_VERSION);
     expect(existsSync(backupPath())).toBe(false);
+  });
+
+  it("keeps an existing .pre-v5 backup instead of overwriting it", () => {
+    writeFileSync(backupPath(), "earlier backup");
+    openSqliteRepository(versionFourDatabase(), ignoreLog, options());
+
+    expect(readFileSync(backupPath(), "utf8")).toBe("earlier backup");
   });
 });
