@@ -18,6 +18,7 @@ export function createMemoryRepository(): LibraryRepository {
   // Insertion order is the tiebreak of equal creation times.
   let slideshows = new Map<string, SlideshowRecord>();
   let music = new Map<string, MusicRecord>();
+  const musicBytes = new Map<string, Uint8Array>();
   let musicBeats = new Map<string, MusicBeats>();
   let musicLoudness = new Map<string, MusicLoudness>();
   let shareLinks = new Map<string, ShareLink>();
@@ -84,11 +85,14 @@ export function createMemoryRepository(): LibraryRepository {
       return shared === undefined ? undefined : slideshows.get(shared[0]);
     },
     findMusic: (id) => music.get(id),
-    insertMusic(record) {
+    findMusicBytes: (id) => musicBytes.get(id),
+    insertMusic(record, bytes) {
       music.set(record.id, record);
+      musicBytes.set(record.id, bytes);
     },
     deleteMusic(id) {
       music.delete(id);
+      musicBytes.delete(id);
       musicBeats.delete(id);
       musicLoudness.delete(id);
     },

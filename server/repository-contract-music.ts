@@ -5,23 +5,26 @@ import {
   withMusic,
   slideshow,
   music,
+  MUSIC_BYTES,
   loudnessOf,
   expectSameLoudness,
 } from "./repository-contract-fixtures";
 
 /** Music, its beats and loudness, and which music is referenced. */
 export function describeMusicContract(createRepository: () => LibraryRepository): void {
-  it("keeps music's bytes and content type", () => {
+  it("keeps music's hash, size, bytes and content type", () => {
     const repository = createRepository();
-    repository.insertMusic(music("music-a", 1000));
+    repository.insertMusic(music("music-a", 1000), MUSIC_BYTES);
     expect(repository.findMusic("music-a")).toEqual(music("music-a", 1000));
+    expect(repository.findMusicBytes("music-a")).toEqual(MUSIC_BYTES);
+    expect(repository.findMusicBytes("music-b")).toBeUndefined();
     expect(repository.findMusic("music-b")).toBeUndefined();
   });
 
   it("deletes music and keeps the rest", () => {
     const repository = createRepository();
-    repository.insertMusic(music("music-a", 1000));
-    repository.insertMusic(music("music-b", 1000));
+    repository.insertMusic(music("music-a", 1000), MUSIC_BYTES);
+    repository.insertMusic(music("music-b", 1000), MUSIC_BYTES);
     repository.deleteMusic("music-a");
     expect(repository.findMusic("music-b")).toBeDefined();
     expect(repository.findMusic("music-a")).toBeUndefined();
@@ -29,13 +32,13 @@ export function describeMusicContract(createRepository: () => LibraryRepository)
 
   it("finds no beats for music no device has listened to yet", () => {
     const repository = createRepository();
-    repository.insertMusic(music("music-a", 1000));
+    repository.insertMusic(music("music-a", 1000), MUSIC_BYTES);
     expect(repository.findMusicBeats("music-a")).toBeUndefined();
   });
 
   it("finds the beats put for a music", () => {
     const repository = createRepository();
-    repository.insertMusic(music("music-a", 1000));
+    repository.insertMusic(music("music-a", 1000), MUSIC_BYTES);
     const beats: MusicBeats = { kind: "beats", beatsMs: [0, 500, 1000], beatsPerMinute: 120 };
     repository.putMusicBeats("music-a", beats);
     expect(repository.findMusicBeats("music-a")).toEqual(beats);
@@ -43,7 +46,7 @@ export function describeMusicContract(createRepository: () => LibraryRepository)
 
   it("replaces a music's beats on a later put", () => {
     const repository = createRepository();
-    repository.insertMusic(music("music-a", 1000));
+    repository.insertMusic(music("music-a", 1000), MUSIC_BYTES);
     repository.putMusicBeats("music-a", {
       kind: "beats",
       beatsMs: [0, 500],
@@ -55,7 +58,7 @@ export function describeMusicContract(createRepository: () => LibraryRepository)
 
   it("deletes a music's beats with the music", () => {
     const repository = createRepository();
-    repository.insertMusic(music("music-a", 1000));
+    repository.insertMusic(music("music-a", 1000), MUSIC_BYTES);
     repository.putMusicBeats("music-a", { kind: "none" });
     repository.deleteMusic("music-a");
     expect(repository.findMusicBeats("music-a")).toBeUndefined();
@@ -63,13 +66,13 @@ export function describeMusicContract(createRepository: () => LibraryRepository)
 
   it("finds no loudness for music not measured yet", () => {
     const repository = createRepository();
-    repository.insertMusic(music("music-a", 1000));
+    repository.insertMusic(music("music-a", 1000), MUSIC_BYTES);
     expect(repository.findMusicLoudness("music-a")).toBeUndefined();
   });
 
   it("finds the loudness put for a music", () => {
     const repository = createRepository();
-    repository.insertMusic(music("music-a", 1000));
+    repository.insertMusic(music("music-a", 1000), MUSIC_BYTES);
     const loudness = loudnessOf([0.01, 0.02], [0.5, 0.6, 0.7, 0.8, 0.9]);
     repository.putMusicLoudness("music-a", loudness);
     expectSameLoudness(repository.findMusicLoudness("music-a"), loudness);
@@ -77,7 +80,7 @@ export function describeMusicContract(createRepository: () => LibraryRepository)
 
   it("replaces a music's loudness on a later put", () => {
     const repository = createRepository();
-    repository.insertMusic(music("music-a", 1000));
+    repository.insertMusic(music("music-a", 1000), MUSIC_BYTES);
     repository.putMusicLoudness("music-a", loudnessOf([0.01], [0.1, 0.2, 0.3, 0.4]));
     const relevelled = loudnessOf([0.02], [0.2, 0.3, 0.4, 0.5]);
     repository.putMusicLoudness("music-a", relevelled);
@@ -86,7 +89,7 @@ export function describeMusicContract(createRepository: () => LibraryRepository)
 
   it("deletes a music's loudness with the music", () => {
     const repository = createRepository();
-    repository.insertMusic(music("music-a", 1000));
+    repository.insertMusic(music("music-a", 1000), MUSIC_BYTES);
     repository.putMusicLoudness("music-a", loudnessOf([0.01], [0.1, 0.2, 0.3, 0.4]));
     repository.deleteMusic("music-a");
     expect(repository.findMusicLoudness("music-a")).toBeUndefined();
@@ -94,8 +97,8 @@ export function describeMusicContract(createRepository: () => LibraryRepository)
 
   it("knows music is referenced while a slideshow's document names it", () => {
     const repository = createRepository();
-    repository.insertMusic(music("music-a", 1000));
-    repository.insertMusic(music("music-b", 1000));
+    repository.insertMusic(music("music-a", 1000), MUSIC_BYTES);
+    repository.insertMusic(music("music-b", 1000), MUSIC_BYTES);
     repository.insertSlideshow({ ...slideshow("show-a", 1000), document: withMusic("music-a") });
     expect(repository.isMusicReferenced("music-a")).toBe(true);
     expect(repository.isMusicReferenced("music-b")).toBe(false);
@@ -105,9 +108,9 @@ export function describeMusicContract(createRepository: () => LibraryRepository)
 
   it("names unreferenced music uploaded before a time", () => {
     const repository = createRepository();
-    repository.insertMusic(music("referenced-old", 1000));
-    repository.insertMusic(music("unreferenced-old", 1000));
-    repository.insertMusic(music("unreferenced-new", 5000));
+    repository.insertMusic(music("referenced-old", 1000), MUSIC_BYTES);
+    repository.insertMusic(music("unreferenced-old", 1000), MUSIC_BYTES);
+    repository.insertMusic(music("unreferenced-new", 5000), MUSIC_BYTES);
     repository.insertSlideshow({
       ...slideshow("show-a", 1000),
       document: withMusic("referenced-old"),
@@ -117,7 +120,7 @@ export function describeMusicContract(createRepository: () => LibraryRepository)
 
   it("names music whose grace period restarted only once it is idle again before a time", () => {
     const repository = createRepository();
-    repository.insertMusic(music("released", 1000));
+    repository.insertMusic(music("released", 1000), MUSIC_BYTES);
     repository.restartMusicGrace("released", 5000);
     expect(repository.unreferencedMusicUploadedBefore(5000)).toEqual([]);
     expect(repository.unreferencedMusicUploadedBefore(5001)).toEqual(["released"]);

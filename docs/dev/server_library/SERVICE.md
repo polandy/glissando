@@ -10,7 +10,7 @@
   start (the entrypoint already does this; `GLISSANDO_DATA_DIR` joins its known settings). The
   entrypoint hands the service these two settings only, never the Immich key.
 - **Storage** (`node:sqlite`): tables `slideshows(id, revision, created_at, document, owner)`,
-  `music(id, content_type, bytes, uploaded_at, owner)`, `music_beats(music_id, beats)`,
+  `music(id, content_type, bytes, uploaded_at, owner, file_hash, size)`, `music_beats(music_id, beats)`,
   `picture_focus(asset_id, detector, focus, found_at)` (ADR-0041) and
   `share_links(slideshow_id, token, created_at, expires_at, owner)` (share_link/STORAGE.md), times in
   milliseconds since the epoch; `owner` is a nullable text column, unread and unwritten (ADR-0063), and every non-read request carrying a `Remote-User` header is logged as `<method> <redacted path> by "<user>"`; WAL mode; every write in one transaction. The schema version is
@@ -19,7 +19,12 @@
   drift.
   The `music` table's `bytes` column is replaced by hash-named files in `music/` next to the
   database, streamed and served with `Range`, in two phases with a pre-migration copy of the
-  database (ADR-0065); until its writer ships, the table is as listed above.
+  database (ADR-0065). Schema step 4 has shipped: it adds `file_hash` and `size`, copies the
+  database to `library.sqlite.pre-v4` (`VACUUM INTO`, unless that file exists), writes every
+  row's bytes to `music/<sha256>` (idempotent, a file of the wrong size is replaced) and
+  records hash and size, all in one transaction, so a crash leaves the old stamp and a rerun
+  finishes. `bytes` stays filled; uploads still read and serve it, and the upload and download
+  routes move to the files in the writer step.
 - **Ports**: a `LibraryRepository` (the SQLite adapter and an in-memory fake run the same contract
   suite), a clock, an id source and a random source (for share tokens), all injected into the request handler, which is a pure
   function of request → response tested in-process without sockets.

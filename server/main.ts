@@ -19,6 +19,7 @@ import { createTvHandler } from "./tv/tv-routes";
 const LOOPBACK = "127.0.0.1";
 const DATABASE_FILE = "library.sqlite";
 const MUSIC_DIRECTORY = "music";
+const BACKUP_SUFFIX = ".pre-v4";
 const LOG_PREFIX = "glissando-library:";
 const SHUTDOWN_SIGNALS = ["SIGTERM", "SIGINT"] as const;
 const FAILED_START = 1;
@@ -54,9 +55,13 @@ function backup(target: string | undefined): void {
 async function start(): Promise<void> {
   const config = parseLibraryConfig(process.env);
   const database = new DatabaseSync(join(config.dataDir, DATABASE_FILE));
-  const repository = openSqliteRepository(database, log);
+  const musicDirectory = join(config.dataDir, MUSIC_DIRECTORY);
+  const repository = openSqliteRepository(database, log, {
+    musicDirectory,
+    backupPath: join(config.dataDir, `${DATABASE_FILE}${BACKUP_SUFFIX}`),
+  });
   // Opened for the upload and download routes that follow; nothing uses it yet.
-  await openFsMusicFileStore(join(config.dataDir, MUSIC_DIRECTORY));
+  await openFsMusicFileStore(musicDirectory);
   const now = () => Date.now();
   const isHealthy = () => {
     try {

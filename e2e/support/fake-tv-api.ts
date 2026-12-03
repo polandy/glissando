@@ -58,6 +58,7 @@ function tvRepositoryOf(server: FakeGlissandoServer): LibraryRepository {
       return found === undefined ? undefined : toRecord(found.id, found.revision, found.document);
     },
     findMusic: () => undefined,
+    findMusicBytes: () => undefined,
     insertMusic: unsupported("insertMusic"),
     deleteMusic: unsupported("deleteMusic"),
     findMusicBeats: () => undefined,

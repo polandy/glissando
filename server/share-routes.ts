@@ -167,12 +167,13 @@ export function shareSongAnswer(
 ): LibraryResponse {
   const song = at(document.slideshow.songs, position);
   const music = song === undefined ? undefined : repository.findMusic(song.musicId);
-  return music === undefined
+  const bytes = song === undefined ? undefined : repository.findMusicBytes(song.musicId);
+  return music === undefined || bytes === undefined
     ? errorResponse(HTTP_STATUS.notFound, "noSuchSong", "the slideshow has no such song")
     : {
         status: HTTP_STATUS.ok,
         headers: { [CONTENT_TYPE]: music.contentType, [CACHE_CONTROL]: MEDIA_CACHE_CONTROL },
-        body: music.bytes,
+        body: bytes,
       };
 }
 
