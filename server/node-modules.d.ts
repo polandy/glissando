@@ -94,6 +94,7 @@ declare module "node:fs" {
     write(chunk: Uint8Array, written: (error?: Error | null) => void): boolean;
     end(finished: (error?: Error | null) => void): void;
     destroy(): void;
+    on(event: "error", listener: (error: Error) => void): WriteStream;
   }
   export function createWriteStream(path: string, options: { readonly flags: "wx" }): WriteStream;
   export function createReadStream(

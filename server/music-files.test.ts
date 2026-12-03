@@ -116,6 +116,13 @@ describe("filesystem music file store crash safety", () => {
     expect(await readdir(directory)).toEqual([]);
   });
 
+  it("rejects the write, without a process error, when the temporary file cannot be opened", async () => {
+    const directory = join(temporaryDirectory(), "music");
+    const store = await openFsMusicFileStore(directory);
+    rmSync(directory, { recursive: true });
+    await expect(store.write(chunked(bytesOf("song")))).rejects.toThrow("ENOENT");
+  });
+
   it("sweeps temporary files a killed process left and keeps finished files", async () => {
     const directory = join(temporaryDirectory(), "music");
     const first = await openFsMusicFileStore(directory);

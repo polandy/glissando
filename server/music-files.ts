@@ -135,6 +135,8 @@ function finish(target: WriteStream): Promise<void> {
 async function streamToFile(chunks: AsyncIterable<Uint8Array>, path: string) {
   const fingerprint = createContentFingerprint();
   const target = createWriteStream(path, { flags: "wx" });
+  // A stream failure also reaches the write callbacks; without a listener it would be uncaught.
+  target.on("error", () => undefined);
   try {
     for await (const chunk of chunks) {
       fingerprint.add(chunk);
