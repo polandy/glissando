@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.1.17](https://github.com/polandy/glissando/compare/glissando-v0.1.16...glissando-v0.1.17) (2026-12-03)
+
+
+### Features
+
+* **server:** music upload by stream and read with Range/206 from the file store ([#495](https://github.com/polandy/glissando/issues/495)) ([78210e3](https://github.com/polandy/glissando/commit/78210e3d257e6a9b891489614c5b69e38be51f1e))
+* **server:** SQLite step 4 moves music to hash-named files and adds file_hash ([#492](https://github.com/polandy/glissando/issues/492)) ([ccfd864](https://github.com/polandy/glissando/commit/ccfd8645789df313a7643ada20f9ec54c58f4992))
+* **server:** SQLite step 5 verifies the music files, drops bytes and vacuums ([#496](https://github.com/polandy/glissando/issues/496)) ([1cb3983](https://github.com/polandy/glissando/commit/1cb398384dd1dd9ec83cbf41e851b9cc4b5e5417))
+* **server:** streaming request and response bodies at the HTTP edge ([#493](https://github.com/polandy/glissando/issues/493)) ([852cfa9](https://github.com/polandy/glissando/commit/852cfa9278f4025b4575b1d32eac55f98f5906f6))
+
+
+### Bug Fixes
+
+* **scripts:** count whole days in fix-classes so the result ignores the time of day ([#497](https://github.com/polandy/glissando/issues/497)) ([5ed97df](https://github.com/polandy/glissando/commit/5ed97df33cd0eec5e1400b479265b74447c5c4e5))
+
 ## [0.1.16](https://github.com/polandy/glissando/compare/glissando-v0.1.15...glissando-v0.1.16) (2026-12-03)
 
 
