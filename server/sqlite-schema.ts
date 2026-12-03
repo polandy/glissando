@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { closeSync, existsSync, openSync, readSync, statSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import {
@@ -91,23 +91,6 @@ export interface DropBytesOptions {
   readonly musicDirectory?: string;
 }
 
-const HASH_CHUNK_BYTES = 1 << 20;
-
-/** SHA-256 of a file read in chunks, so a song is never held whole. */
-function hashFile(path: string): string {
-  const hash = createHash("sha256");
-  const chunk = new Uint8Array(HASH_CHUNK_BYTES);
-  const descriptor = openSync(path, "r");
-  try {
-    for (let read = readSync(descriptor, chunk); read > 0; read = readSync(descriptor, chunk)) {
-      hash.update(chunk.subarray(0, read));
-    }
-  } finally {
-    closeSync(descriptor);
-  }
-  return hash.digest("hex");
-}
-
 /** What is wrong with a row's file, or undefined when it holds the stored size and hash. */
 function fileProblem(directory: string, row: Record<string, unknown>): string | undefined {
   const { file_hash: hash, size } = row;
@@ -120,7 +103,7 @@ function fileProblem(directory: string, row: Record<string, unknown>): string | 
     return `has no file ${path}`;
   }
   if (actualSize !== size) return `file ${path} is ${actualSize} bytes, expected ${size}`;
-  const actualHash = hashFile(path);
+  const actualHash = createHash("sha256").update(readFileSync(path)).digest("hex");
   return actualHash === hash ? undefined : `file ${path} hashes to ${actualHash}`;
 }
 
