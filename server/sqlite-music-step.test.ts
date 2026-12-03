@@ -13,7 +13,13 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { openSqliteRepository } from "./sqlite-repository";
-import { NewerSqliteSchemaError, SQLITE_SCHEMA_VERSION } from "./sqlite-schema";
+import {
+  backupBeforeSteps,
+  migrateSqliteSchema,
+  NewerSqliteSchemaError,
+  SQLITE_SCHEMA_VERSION,
+  sqliteSteps,
+} from "./sqlite-schema";
 import { writeMusicFileSync } from "./music-files-sync";
 
 const MUSIC_STEP_VERSION = 4;
@@ -54,23 +60,26 @@ describe("SQLite step 4: music files and file_hash", () => {
     return database;
   };
 
+  /** Runs the chain up to step 4 only, as the release that shipped it did. */
+  const migrateToStepFour = (database: DatabaseSync) =>
+    migrateSqliteSchema(
+      database,
+      sqliteSteps({ musicDirectory: musicDirectory() }).slice(0, MUSIC_STEP_VERSION),
+      backupBeforeSteps({ backupPath: backupPath() }),
+    );
+
   const dump = (database: DatabaseSync) =>
     database.prepare("SELECT * FROM music ORDER BY id").all();
   const files = () => readdirSync(musicDirectory()).sort();
 
-  it("raises the schema version to 4", () => {
-    expect(SQLITE_SCHEMA_VERSION).toBe(MUSIC_STEP_VERSION);
-  });
-
   it("writes each song to a hash-named file, fills file_hash and size, and keeps bytes", () => {
     const database = versionThreeDatabase();
-    const repository = openSqliteRepository(database, ignoreLog, {
-      musicDirectory: musicDirectory(),
-      backupPath: backupPath(),
-    });
+    migrateToStepFour(database);
 
     for (const { id, bytes } of SONGS) {
-      expect(repository.findMusic(id)).toMatchObject({ hash: sha256(bytes), size: bytes.length });
+      expect(
+        database.prepare("SELECT file_hash, size FROM music WHERE id = ?").get(id),
+      ).toMatchObject({ file_hash: sha256(bytes), size: bytes.length });
       expect(database.prepare("SELECT bytes FROM music WHERE id = ?").get(id)?.["bytes"]).toEqual(
         bytes,
       );
@@ -143,16 +152,6 @@ describe("SQLite step 4: music files and file_hash", () => {
     openSqliteRepository(versionThreeDatabase(), ignoreLog, { musicDirectory: musicDirectory() });
     expect([...readFileSync(damaged)]).toEqual([...second.bytes]);
     expect(files()).toHaveLength(3);
-  });
-
-  it("gives a new database the final shape, with no music directory needed", () => {
-    const database = new DatabaseSync(":memory:");
-    openSqliteRepository(database, ignoreLog);
-    const columns = database
-      .prepare("PRAGMA table_info(music)")
-      .all()
-      .map((c) => c["name"]);
-    expect(columns).toEqual(expect.arrayContaining(["file_hash", "size", "bytes"]));
   });
 
   it("refuses a newer version untouched", () => {

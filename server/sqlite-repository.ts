@@ -8,15 +8,15 @@ import { readStoredFocus } from "../src/library/read-stored-focus";
 import { readServerDocument } from "../src/server-library/server-document";
 import type { LibraryRepository, MusicRecord, SlideshowRecord } from "./library-repository";
 import {
-  backupBeforeMusicStep,
+  backupBeforeSteps,
   migrateSqliteSchema,
   SQLITE_CONNECTION_SETUP,
   sqliteSteps,
   type SqliteMigrationOptions,
+  vacuumAfterDropBytes,
 } from "./sqlite-schema";
 
 const SLIDESHOW_COLUMNS = "id, revision, created_at, document";
-const NO_LEGACY_BYTES = new Uint8Array(0);
 
 type Row = Record<string, SQLOutputValue>;
 
@@ -29,7 +29,8 @@ export function openSqliteRepository(
   migrateSqliteSchema(
     database,
     sqliteSteps(migration),
-    backupBeforeMusicStep(migration.backupPath),
+    backupBeforeSteps(migration),
+    vacuumAfterDropBytes,
   );
   database.exec(SQLITE_CONNECTION_SETUP);
   const statement = (sql: string) => database.prepare(sql);
@@ -60,7 +61,7 @@ export function openSqliteRepository(
   );
   const countMusicWithHash = statement("SELECT COUNT(*) AS n FROM music WHERE file_hash = ?");
   const insertMusic = statement(
-    "INSERT INTO music (id, content_type, file_hash, size, bytes, uploaded_at) VALUES (?, ?, ?, ?, ?, ?)",
+    "INSERT INTO music (id, content_type, file_hash, size, uploaded_at) VALUES (?, ?, ?, ?, ?)",
   );
   const deleteMusic = statement("DELETE FROM music WHERE id = ?");
   const restartMusicGrace = statement("UPDATE music SET uploaded_at = ? WHERE id = ?");
@@ -153,7 +154,7 @@ export function openSqliteRepository(
       return row === undefined ? undefined : musicOf(row);
     },
     insertMusic({ id, contentType, hash, size, uploadedAt }) {
-      insertMusic.run(id, contentType, hash, size, NO_LEGACY_BYTES, uploadedAt);
+      insertMusic.run(id, contentType, hash, size, uploadedAt);
     },
     countMusicWithHash: (hash) => Number(countMusicWithHash.get(hash)?.["n"]),
     deleteMusic(id) {
