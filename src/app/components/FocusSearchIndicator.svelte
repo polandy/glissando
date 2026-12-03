@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { RunningSearch } from "../../library/running-search";
   import { getTranslator } from "../i18n/context";
+  import ProgressAnnouncer from "./ProgressAnnouncer.svelte";
   import Separated from "./Separated.svelte";
   import { SEPARATOR } from "./separator";
 
@@ -16,6 +17,7 @@
   );
 </script>
 
+<ProgressAnnouncer {label} {fraction} />
 <div
   class="indicator"
   role="progressbar"

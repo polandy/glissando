@@ -51,3 +51,11 @@ export function playerActionForKey(press: KeyPress): PlayerAction | null {
   }
   return ACTIONS_BY_KEY[press.key] ?? null;
 }
+
+/** The catalogue keys of the shortcut hints the player lists. */
+export const KEY_HINTS = [
+  "player.keyPlay",
+  "player.keyPrevious",
+  "player.keyNext",
+  "player.keyClose",
+] as const;

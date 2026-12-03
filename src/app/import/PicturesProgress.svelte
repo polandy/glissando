@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ProgressAnnouncer from "../components/ProgressAnnouncer.svelte";
   import Separator from "../components/Separator.svelte";
   import Separated from "../components/Separated.svelte";
   import Icon from "../components/Icon.svelte";
@@ -41,6 +42,11 @@
 </script>
 
 <div class="progress">
+  <ProgressAnnouncer
+    label={t("import.announceLabel")}
+    fraction={share}
+    active={importing || checking !== null}
+  />
   {#if importing}
     <div class="queue">
       <div class="queue-head">

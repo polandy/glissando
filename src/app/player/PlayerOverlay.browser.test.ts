@@ -78,6 +78,20 @@ describe("PlayerOverlay", () => {
     expect(playButton(target).getAttribute("aria-label")).toBe("Pause");
   });
 
+  it("offers the stage as a named button that toggles the controls", async () => {
+    const { target } = await openPlayer();
+    const stage = target.querySelector<HTMLButtonElement>("button.stage");
+    const player = target.querySelector(".player");
+
+    expect(stage?.getAttribute("aria-label")).toBe("Steuerung ein- oder ausblenden");
+    stage?.click();
+    flushSync();
+    expect(player?.classList.contains("hidden")).toBe(true);
+    stage?.click();
+    flushSync();
+    expect(player?.classList.contains("hidden")).toBe(false);
+  });
+
   it("closes with Esc and with ✕", async () => {
     const { target, closes } = await openPlayer();
 

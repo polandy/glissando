@@ -15,6 +15,10 @@
 .player .stage {
   position: absolute;
   inset: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: inherit;
 }
 
 .player .ui {

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { MILLISECONDS_PER_SECOND } from "../../../../player";
   import { FRAMES_PER_SECOND } from "../../../../video-export";
+  import ProgressAnnouncer from "../../../components/ProgressAnnouncer.svelte";
   import { getTranslator } from "../../../i18n/context";
   import type { ExportPreview } from "../../../video-export/slideshow-video-export";
   import type { ExportSheetState } from "../../../video-export/export-sheet-state";
@@ -33,6 +34,7 @@
   const atSeconds = $derived(Math.min(durationSeconds, view.framesDone / FRAMES_PER_SECOND));
 </script>
 
+<ProgressAnnouncer label={t("videoExport.runningTitle")} {fraction} />
 <div class="preview">
   <canvas bind:this={preview} width={PREVIEW_WIDTH} height={PREVIEW_HEIGHT}></canvas>
   <span class="stamp mono">
