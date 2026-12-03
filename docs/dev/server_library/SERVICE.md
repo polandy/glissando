@@ -17,6 +17,9 @@
   `PRAGMA user_version` (`SQLITE_SCHEMA_VERSION`, the number of steps in `SQLITE_STEPS`); each step after the database's version runs with its stamp in one transaction, and a newer one stops the start, untouched (ADR-0059). Whether music or a
   picture is referenced is read from the documents (`json_extract`), so no second record of it can
   drift.
+  The `music` table's `bytes` column is replaced by hash-named files in `music/` next to the
+  database, streamed and served with `Range`, in two phases with a pre-migration copy of the
+  database (ADR-0065); until its writer ships, the table is as listed above.
 - **Ports**: a `LibraryRepository` (the SQLite adapter and an in-memory fake run the same contract
   suite), a clock, an id source and a random source (for share tokens), all injected into the request handler, which is a pure
   function of request → response tested in-process without sockets.

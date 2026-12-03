@@ -32,6 +32,8 @@ the server.
 - **Revision**: a positive whole number, 1 on create, +1 on every accepted `PUT`. Compared in the
   same transaction as the write. An `If-Match` other than the
   current `"<revision>"` (also `*` or a weak tag) is a stale one: 412.
+- **Music storage**: the planned move to files with `Range`/206 answers is ADR-0065; the table above
+  describes the current API.
 - **Music**: a document naming, in any song, a `musicId` the server does not have is refused
   (409). Music no document references is deleted, its beats and loudness with it, on the first
   upload after `UNREFERENCED_MUSIC_GRACE_MS` (1 h, the service's injected clock) passed without an
