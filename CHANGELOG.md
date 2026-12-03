@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.1.16](https://github.com/polandy/glissando/compare/glissando-v0.1.15...glissando-v0.1.16) (2026-12-03)
+
+
+### Features
+
+* **library:** read stored media as bytes or Blob ([#488](https://github.com/polandy/glissando/issues/488)) ([c3ed9fb](https://github.com/polandy/glissando/commit/c3ed9fb90e733d847579d6127054653d72795195))
+* **library:** store media as Blobs and migrate schema v8 to v9 ([#489](https://github.com/polandy/glissando/issues/489)) ([35cfd8e](https://github.com/polandy/glissando/commit/35cfd8e1be3335d14454d71a67c400f604786a7f))
+* online server backup and Save all slideshows, roadmap doc drift (review A9) ([#484](https://github.com/polandy/glissando/issues/484)) ([8897ac6](https://github.com/polandy/glissando/commit/8897ac6bb1b47d769334b3df6835695ae57972f5))
+* **server:** hash-named music file store, injected ([#490](https://github.com/polandy/glissando/issues/490)) ([70928a1](https://github.com/polandy/glissando/commit/70928a1be3f3dd96bd0f5bfda159417ccda7a04d))
+
 ## [0.1.15](https://github.com/polandy/glissando/compare/glissando-v0.1.14...glissando-v0.1.15) (2026-12-03)
 
 
