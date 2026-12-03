@@ -55,6 +55,22 @@ jobs:
           BODY: ${{ github.event.pull_request.body }}
         run: printf '%s\n\n%s\n' "$TITLE" "$BODY" | scripts/fix-classes.sh check
 
+  # A mapped code path changed without its document needs a Docs-Exempt line (docs/dev/docs-duty.map).
+  docs-duty:
+    if: github.event_name == 'pull_request'
+    timeout-minutes: 5
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - env:
+          BASE: origin/${{ github.base_ref }}
+          TITLE: ${{ github.event.pull_request.title }}
+          BODY: ${{ github.event.pull_request.body }}
+        run: printf '%s\n\n%s\n' "$TITLE" "$BODY" | scripts/docs-duty.sh "$BASE"
+
   verify:
     timeout-minutes: 15
     runs-on: ubuntu-24.04
@@ -150,7 +166,7 @@ jobs:
   ci-gate:
     name: CI gate
     if: always()
-    needs: [changes, pr-message, verify, image, object-kernels, browser]
+    needs: [changes, pr-message, docs-duty, verify, image, object-kernels, browser]
     timeout-minutes: 5
     runs-on: ubuntu-24.04
     steps:

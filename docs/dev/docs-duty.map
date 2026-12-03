@@ -1,0 +1,20 @@
+# Docs duty (WORKFLOW.md): a change to a non-test file under the left prefix needs a change under
+# one of the right-hand paths in the same PR. One rule per line: <code prefix> -> <doc path>...
+# The longest matching prefix owns a file. A doc path ending in "/" matches the whole folder. Exception: an `Docs-Exempt: <code prefix>:
+# <reason>` line in the PR body or a commit message.
+src/player/ -> docs/dev/PLAYER.md docs/dev/player/
+src/compose/ -> docs/dev/COMPOSITION.md docs/dev/composition/
+src/library/ -> docs/dev/LIBRARY.md docs/dev/library/
+src/import/ -> docs/dev/LIBRARY.md docs/dev/library/
+src/glissando-file/ -> docs/dev/LIBRARY.md docs/dev/library/
+src/html-export/ -> docs/dev/HTML_EXPORT.md docs/dev/html_export/
+src/video-export/ -> docs/dev/VIDEO_EXPORT.md docs/dev/video_export/
+src/server-library/ -> docs/dev/SERVER_LIBRARY.md docs/dev/server_library/
+server/ -> docs/dev/SERVER_LIBRARY.md docs/dev/server_library/ docs/user/self-hosting.md
+src/share-page/ -> docs/dev/SHARE_LINK.md docs/dev/share_link/
+server/share- -> docs/dev/SHARE_LINK.md docs/dev/share_link/
+src/tv-remote/ -> docs/dev/TV_REMOTE.md docs/dev/tv_remote/
+server/tv/ -> docs/dev/TV_REMOTE.md docs/dev/tv_remote/
+server/vite.config.ts -> docs/dev/development.md
+src/remote-page/ -> docs/dev/TV_REMOTE.md docs/dev/tv_remote/
+src/app/ -> docs/dev/APP.md docs/dev/app/ docs/user/user-guide.md
