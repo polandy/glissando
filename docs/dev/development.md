@@ -42,7 +42,8 @@ docker run --rm -p 8080:8080 glissando:dev
 
 The image is Caddy serving the built app plus the optional Immich proxy and library server
 (`deploy/`, `server/`). Releases are cut by release-please: merging its PR publishes
-`ghcr.io/polandy/glissando:<version>` and the GitHub Pages site.
+`ghcr.io/polandy/glissando:<version>` and the GitHub Pages site. The release PR needs CI
+to run: see `docs/dev/RELEASE_APP.md`.
 
 Sample music (`docs/dev/library/SAMPLE_MUSIC.md`) is on by default; `build-image.sh` forwards
 extra `docker build` flags, so turn it off or point it at a mirror with:
