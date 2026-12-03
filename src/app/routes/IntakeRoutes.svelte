@@ -10,6 +10,7 @@
   import type { ImportSession } from "../import/import-session";
   import type { Route } from "../navigation/route";
   import type { AppServices } from "../wiring/services";
+  import ChunkLoadFailed from "./ChunkLoadFailed.svelte";
   import RouteSkeleton from "./RouteSkeleton.svelte";
   import { inBackground } from "../errors/background";
 
@@ -126,6 +127,8 @@
         onError={reportError}
         onReload={reload}
       />
+    {:catch error}
+      <ChunkLoadFailed {error} onError={reportError} onBack={() => navigator.back()} />
     {/await}
   {/key}
 {/if}

@@ -10,6 +10,7 @@
   import SlideshowScreen from "../screens/SlideshowScreen.svelte";
   import { animationFrames, performanceClock } from "../../player";
   import { REDUCED_MOTION_QUERY } from "../../ui-kit/reduced-motion";
+  import ChunkLoadFailed from "./ChunkLoadFailed.svelte";
   import RouteSkeleton from "./RouteSkeleton.svelte";
   import PlayerLayer from "./PlayerLayer.svelte";
   import ServerCopyConfirm from "./ServerCopyConfirm.svelte";
@@ -189,6 +190,8 @@
       {log}
       {readClipPeaks}
     />
+  {:catch error}
+    <ChunkLoadFailed {error} {onError} {onBack} />
   {/await}
 {:else if editingMusic && stored !== null && editor !== null}
   {#await import("./MusicEditorRoute.svelte")}
@@ -209,6 +212,8 @@
       {onError}
       {log}
     />
+  {:catch error}
+    <ChunkLoadFailed {error} {onError} {onBack} />
   {/await}
 {:else if details !== null}
   <SlideshowScreen

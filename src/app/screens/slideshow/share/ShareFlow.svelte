@@ -11,6 +11,8 @@
   import HtmlExportSheet from "../HtmlExportSheet.svelte";
   import GlissandoFileSheet from "./GlissandoFileSheet.svelte";
   import ShareChooser, { type ShareChooserLink } from "./ShareChooser.svelte";
+  import ChunkLoadFailed from "../../../routes/ChunkLoadFailed.svelte";
+  import RouteSkeleton from "../../../routes/RouteSkeleton.svelte";
   import { inBackground } from "../../../errors/background";
 
   /** Everything the Share button opens; picks the sheet on screen, any close calls `onClose`. */
@@ -125,11 +127,19 @@
 {:else if step === "link" && linkSession !== null}
   <ShareSheet session={linkSession} {subject} {onClose} />
 {:else if step === "video" && videoExport !== null}
-  {#await import("../VideoExportSheet.svelte") then { default: VideoExportSheet }}
+  {#await import("../VideoExportSheet.svelte")}
+    <RouteSkeleton variant="strip" />
+  {:then { default: VideoExportSheet }}
     <VideoExportSheet
       session={videoExport}
       coverUrl={slideshow.coverUrl}
       {onClose}
+      onBack={backToChooser}
+    />
+  {:catch error}
+    <ChunkLoadFailed
+      {error}
+      onError={(failure) => inBackground(Promise.reject(failure))}
       onBack={backToChooser}
     />
   {/await}
