@@ -1,4 +1,5 @@
 // Spec: docs/dev/library/GLISSANDO_FILE_IO.md
+import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { captionPicture, chooseFiles, createSlideshow, GERMAN_BROWSER } from "./support/app";
 import { openApp } from "./support/browser";
@@ -197,4 +198,8 @@ test("E2E-164 Einstellungen → Sicherung saves every slideshow on the device as
   const file = await download;
   expect(file.suggestedFilename()).toMatch(/^Glissando slideshows \d{4}-\d{2}-\d{2}\.zip$/);
   await expect(status(page, /heruntergeladen/)).toBeVisible();
+
+  const zip = readFileSync(await file.path(), "utf8");
+  expect(zip.startsWith("PK")).toBe(true);
+  expect(zip).toContain(".glissando");
 });
