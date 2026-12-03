@@ -29,7 +29,8 @@ comes in):
   `Glissando slideshows <day>.zip`, with a `.glissando` file per slideshow on this device (equal
   titles get " (2)", …), built by `ExportJob.startAll` with the export indicator showing the
   overall progress; with no slideshow it only says so. Server slideshows are not in it: the
-  server's backup is a command ([self-hosting](../../user/self-hosting.md)).
+  server's backup is a command ([self-hosting](../../user/self-hosting.md)). Case: E2E-164; the ZIP's entries and the
+  " (2)" names are checked in `export-job.test.ts`.
 - **Picture frame** (`settings/FrameSettingsGroup.svelte`), only while the server library is on:
   "Set up a picture frame" opens the frame's set-up screen ([FRAME.md](FRAME.md)); the switch
   "Show the card on the start page" (sub-line "Shown above your slideshows" or "Hidden in this
