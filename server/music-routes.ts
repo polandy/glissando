@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { parseMusicBeats } from "../src/beats/music-beats-json";
 import { MAX_MUSIC_BYTES } from "../src/import/music-limits";
 import {
@@ -41,6 +42,10 @@ const AUDIO_MEDIA_TYPES: ReadonlySet<string> = new Set([
   "audio/x-wav",
 ]);
 
+function fingerprintOf(bytes: Uint8Array) {
+  return { hash: createHash("sha256").update(bytes).digest("hex"), size: bytes.byteLength };
+}
+
 /** The routes under `/api/library/music`. */
 export function musicRoutes({ repository, now, newId }: LibraryHandlerDependencies) {
   const store = (contentType: string, bytes: Uint8Array): LibraryResponse =>
@@ -55,7 +60,10 @@ export function musicRoutes({ repository, now, newId }: LibraryHandlerDependenci
         repository.restartMusicGrace(pending, uploadedAt);
       }
       const musicId = newId();
-      repository.insertMusic({ id: musicId, contentType, bytes, uploadedAt });
+      repository.insertMusic(
+        { id: musicId, contentType, ...fingerprintOf(bytes), uploadedAt },
+        bytes,
+      );
       return jsonResponse(HTTP_STATUS.created, { musicId });
     });
   return {
@@ -78,13 +86,10 @@ export function musicRoutes({ repository, now, newId }: LibraryHandlerDependenci
 
     read(id: string): LibraryResponse {
       const music = repository.findMusic(id);
-      return music === undefined
+      const bytes = repository.findMusicBytes(id);
+      return music === undefined || bytes === undefined
         ? notFound()
-        : {
-            status: HTTP_STATUS.ok,
-            headers: { [CONTENT_TYPE]: music.contentType },
-            body: music.bytes,
-          };
+        : { status: HTTP_STATUS.ok, headers: { [CONTENT_TYPE]: music.contentType }, body: bytes };
     },
 
     readBeats(id: string): LibraryResponse {

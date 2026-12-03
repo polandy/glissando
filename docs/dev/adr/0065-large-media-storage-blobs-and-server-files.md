@@ -55,7 +55,7 @@ reader ships before the writer.
    `Blob`; server: file or `bytes` column) and writes nothing new. The schema version does not
    change.
 2. **Writers and the version bump.** The next release writes the new shape and bumps the
-   versions (ADR-0059 steps). SQLite step v2 adds the `size` column and moves each music
+   versions (ADR-0059 steps). SQLite step 4 (the music step) adds the `file_hash` and `size` columns and moves each music
    row's bytes to its file, **keeping the `bytes` column** (emptied only after the file is
    verified by size and hash), so a rollback to the previous release still finds a valid
    table. IndexedDB gets step v9: one cursor per media store (`pictures`, `videos`, `music`)
@@ -63,20 +63,20 @@ reader ships before the writer.
    upgrade transaction, so a failing write aborts the upgrade and leaves v8 untouched. Where
    the once-per-open probe finds no Blob support the step leaves the records as bytes, as a
    new library there does.
-3. **Later cleanup.** A release after the writers have run everywhere adds SQLite step v3,
+3. **Later cleanup.** A release after the writers have run everywhere adds SQLite step 5,
    which drops the `bytes` column (and the bytes-shape reader may then go). It needs a
    fixture of version 2 and an open test like every step.
 
 ### Backup and rollback
 
-- Before step v2 (and v3) rewrites anything, the open copies `library.sqlite` to
-  `library.sqlite.pre-v<N>` in the data directory (`VACUUM INTO`, so a WAL database is copied
+- Before step 4 (and step 5) rewrites anything, the open copies `library.sqlite` to
+  `library.sqlite.pre-v<stamp>` in the data directory (`VACUUM INTO`, so a WAL database is copied
   consistently), unless that file exists. A failed step leaves the database at its old stamp
   (ADR-0059) and the copy untouched; the service then refuses to start with the cause.
 - **Server rollback**, up to phase 3: run the previous release; it ignores the new column and
   files and reads the kept `bytes`. Music saved only after the bump has no bytes: copy the
-  pre-migration backup back, which loses those songs. After v3 the only rollback is
-  the `pre-v3` copy.
+  pre-migration backup back, which loses those songs. After step 5 the only rollback is
+  the `pre-v5` copy.
 - **Device rollback**: an older release reads only the bytes shape. A `Blob` record it cannot
   read shows as missing media, so a device that must go back re-downloads from the server or
   re-imports; the data is never deleted by an update.

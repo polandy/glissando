@@ -179,7 +179,7 @@ describe("uploading music as a stream", () => {
     );
     expect(uploaded.status).toBe(201);
     const id = String(uploaded.json["musicId"]);
-    expect(library.repository.findMusic(id)?.bytes).toEqual(new Uint8Array([1, 2, 3]));
+    expect(library.repository.findMusicBytes(id)).toEqual(new Uint8Array([1, 2, 3]));
   });
 
   it("answers 413 past the limit and stores nothing", async () => {

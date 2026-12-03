@@ -88,8 +88,22 @@ declare module "node:process" {
 
 declare module "node:fs" {
   export function mkdtempSync(prefix: string): string;
-  export function writeFileSync(path: string, text: string): void;
-  export function rmSync(path: string, options: { readonly recursive: boolean }): void;
+  export function writeFileSync(
+    path: string,
+    data: string | Uint8Array,
+    options?: { readonly flag: "wx" },
+  ): void;
+  export function rmSync(
+    path: string,
+    options: { readonly recursive?: boolean; readonly force?: boolean },
+  ): void;
+  export function existsSync(path: string): boolean;
+  export function mkdirSync(path: string, options: { readonly recursive: boolean }): void;
+  export function renameSync(from: string, to: string): void;
+  export function statSync(path: string): { readonly size: number };
+  export function readdirSync(path: string): string[];
+  export function readFileSync(path: string | URL): Uint8Array<ArrayBuffer>;
+  export function readFileSync(path: string | URL, encoding: "utf8"): string;
   export interface WriteStream {
     write(chunk: Uint8Array, written: (error?: Error | null) => void): boolean;
     end(finished: (error?: Error | null) => void): void;

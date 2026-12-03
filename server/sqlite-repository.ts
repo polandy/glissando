@@ -7,7 +7,13 @@ import type { StoredFocus } from "../src/library/picture-focus";
 import { readStoredFocus } from "../src/library/read-stored-focus";
 import { readServerDocument } from "../src/server-library/server-document";
 import type { LibraryRepository, MusicRecord, SlideshowRecord } from "./library-repository";
-import { migrateSqliteSchema, SQLITE_CONNECTION_SETUP } from "./sqlite-schema";
+import {
+  backupBeforeMusicStep,
+  migrateSqliteSchema,
+  SQLITE_CONNECTION_SETUP,
+  sqliteSteps,
+  type SqliteMigrationOptions,
+} from "./sqlite-schema";
 
 const SLIDESHOW_COLUMNS = "id, revision, created_at, document";
 
@@ -17,8 +23,13 @@ type Row = Record<string, SQLOutputValue>;
 export function openSqliteRepository(
   database: DatabaseSync,
   log: (line: string) => void,
+  migration: SqliteMigrationOptions = {},
 ): LibraryRepository {
-  migrateSqliteSchema(database);
+  migrateSqliteSchema(
+    database,
+    sqliteSteps(migration),
+    backupBeforeMusicStep(migration.backupPath),
+  );
   database.exec(SQLITE_CONNECTION_SETUP);
   const statement = (sql: string) => database.prepare(sql);
   const findSlideshow = statement(`SELECT ${SLIDESHOW_COLUMNS} FROM slideshows WHERE id = ?`);
@@ -44,10 +55,11 @@ export function openSqliteRepository(
      WHERE id = (SELECT slideshow_id FROM share_links WHERE token = ?)`,
   );
   const findMusic = statement(
-    "SELECT id, content_type, bytes, uploaded_at FROM music WHERE id = ?",
+    "SELECT id, content_type, file_hash, size, uploaded_at FROM music WHERE id = ?",
   );
+  const findMusicBytes = statement("SELECT bytes FROM music WHERE id = ?");
   const insertMusic = statement(
-    "INSERT INTO music (id, content_type, bytes, uploaded_at) VALUES (?, ?, ?, ?)",
+    "INSERT INTO music (id, content_type, file_hash, size, bytes, uploaded_at) VALUES (?, ?, ?, ?, ?, ?)",
   );
   const deleteMusic = statement("DELETE FROM music WHERE id = ?");
   const restartMusicGrace = statement("UPDATE music SET uploaded_at = ? WHERE id = ?");
@@ -139,8 +151,12 @@ export function openSqliteRepository(
       const row = findMusic.get(id);
       return row === undefined ? undefined : musicOf(row);
     },
-    insertMusic({ id, contentType, bytes, uploadedAt }) {
-      insertMusic.run(id, contentType, bytes, uploadedAt);
+    findMusicBytes(id) {
+      const bytes = findMusicBytes.get(id)?.["bytes"];
+      return bytes instanceof Uint8Array ? bytes : undefined;
+    },
+    insertMusic({ id, contentType, hash, size, uploadedAt }, bytes) {
+      insertMusic.run(id, contentType, hash, size, bytes, uploadedAt);
     },
     deleteMusic(id) {
       deleteMusic.run(id);
@@ -204,14 +220,11 @@ function slideshowOf(row: Row): SlideshowRecord {
 }
 
 function musicOf(row: Row): MusicRecord {
-  const bytes = row["bytes"];
-  if (!(bytes instanceof Uint8Array)) {
-    throw new Error(`music ${text(row, "id")} has no bytes in the database`);
-  }
   return {
     id: text(row, "id"),
     contentType: text(row, "content_type"),
-    bytes,
+    hash: text(row, "file_hash"),
+    size: integer(row, "size"),
     uploadedAt: integer(row, "uploaded_at"),
   };
 }

@@ -1,4 +1,10 @@
+import { existsSync } from "node:fs";
 import type { DatabaseSync } from "node:sqlite";
+import {
+  MUSIC_FILES_STEP_VERSION,
+  musicFilesStep,
+  type MusicFilesOptions,
+} from "./sqlite-music-step";
 
 /** Per connection, outside any step: neither pragma can change inside a transaction. */
 export const SQLITE_CONNECTION_SETUP = `
@@ -7,7 +13,7 @@ export const SQLITE_CONNECTION_SETUP = `
 `;
 
 /** Takes a database from the version before it to its own; runs inside a transaction. */
-type SchemaStep = (database: DatabaseSync) => void;
+export type SchemaStep = (database: DatabaseSync) => void;
 
 /** A database a newer Glissando server wrote; it is left as it was. */
 export class NewerSqliteSchemaError extends Error {
@@ -75,26 +81,48 @@ const SQLITE_SCHEMA_V3 = `
   ALTER TABLE share_links ADD COLUMN expires_at INTEGER;
 `;
 
+/** What the steps need from outside the database: where music files go, where the backup goes. */
+export interface SqliteMigrationOptions extends MusicFilesOptions {
+  /** The copy made before the music step rewrites anything; none when unset (ADR-0065). */
+  readonly backupPath?: string;
+}
+
 /** Step n + 1 takes version n to n + 1 and never drops stored data (ADR-0059). */
-const SQLITE_STEPS: readonly SchemaStep[] = [
-  (database) => database.exec(SQLITE_SCHEMA_V1),
-  (database) => database.exec(SQLITE_SCHEMA_V2),
-  (database) => database.exec(SQLITE_SCHEMA_V3),
-];
+export function sqliteSteps(options: SqliteMigrationOptions = {}): readonly SchemaStep[] {
+  return [
+    (database) => database.exec(SQLITE_SCHEMA_V1),
+    (database) => database.exec(SQLITE_SCHEMA_V2),
+    (database) => database.exec(SQLITE_SCHEMA_V3),
+    musicFilesStep(options),
+  ];
+}
 
 /** The tables' shape version, kept in `PRAGMA user_version`. */
-export const SQLITE_SCHEMA_VERSION = SQLITE_STEPS.length;
+export const SQLITE_SCHEMA_VERSION = sqliteSteps().length;
+
+/** Runs outside the step's transaction, as `VACUUM INTO` cannot run inside one. */
+export function backupBeforeMusicStep(
+  backupPath: string | undefined,
+): (database: DatabaseSync, stepVersion: number) => void {
+  return (database, stepVersion) => {
+    if (stepVersion !== MUSIC_FILES_STEP_VERSION || backupPath === undefined) return;
+    if (existsSync(backupPath)) return;
+    database.prepare("VACUUM INTO ?").run(backupPath);
+  };
+}
 
 /** Runs the steps after the database's version, each with its stamp in one transaction. */
 export function migrateSqliteSchema(
   database: DatabaseSync,
-  steps: readonly SchemaStep[] = SQLITE_STEPS,
+  steps: readonly SchemaStep[] = sqliteSteps(),
+  beforeStep: (database: DatabaseSync, stepVersion: number) => void = () => undefined,
 ): void {
   const version = Number(database.prepare("PRAGMA user_version").get()?.user_version);
   if (version > steps.length) {
     throw new NewerSqliteSchemaError(version, steps.length);
   }
   steps.slice(version).forEach((step, index) => {
+    beforeStep(database, version + index + 1);
     database.exec("BEGIN");
     try {
       step(database);
