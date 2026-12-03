@@ -40,7 +40,7 @@ else
 fi
 # The docs duty needs the base branch's history; CI runs it in its own job with the PR body.
 if git merge-base origin/main HEAD >/dev/null 2>&1; then
-  add_step docs-duty scripts/docs-duty.sh origin/main
+  add_step docs-duty bash -c 'scripts/docs-duty.sh origin/main </dev/null'
 else
   skipped+=("docs-duty (no origin/main history)")
 fi

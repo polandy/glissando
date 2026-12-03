@@ -14,7 +14,7 @@ else
   files="$(git diff --name-only "$base...HEAD")" || { echo "docs-duty: cannot diff against $base" >&2; exit 2; }
   messages="$(git log --format=%B "$base..HEAD")"
 fi
-[ -t 0 ] || messages="$messages"$'\n'"$(cat)"
+[ -t 0 ] || messages="$messages"$'\n'"$(timeout 5 cat)"
 
 is_test() { [[ "$1" =~ \.(test|browser\.test)\.ts$ || "$1" =~ (^|/)testing/ || "$1" =~ -fixtures?\.ts$ ]]; }
 touches() { # file path...: does the file lie under one of the doc paths?
@@ -26,7 +26,22 @@ touches() { # file path...: does the file lie under one of the doc paths?
   return 1
 }
 exempt() { # prefix
-  grep -qE "^Docs-Exempt:[[:space:]]*$1:[[:space:]]*[^[:space:]]" <<<"$messages"
+  local message
+  while IFS= read -r message; do
+    [[ "$message" =~ ^Docs-Exempt:[[:space:]]*(.*[^[:space:]:])[[:space:]]*:[[:space:]]*[^[:space:]] ]] &&
+      [ "${BASH_REMATCH[1]}" = "$1" ] && return 0
+  done <<<"$messages"
+  return 1
+}
+# The longest matching prefix owns a file, so a specific rule overrides a general one.
+owner() { # file -> prefix
+  local best="" line prefix
+  while IFS= read -r line; do
+    [[ -z "$line" || "$line" == \#* ]] && continue
+    prefix="${line%% -> *}"
+    [[ "$1" == "$prefix"* && ${#prefix} -gt ${#best} ]] && best="$prefix"
+  done <"$map"
+  printf '%s' "$best"
 }
 
 failed=0
@@ -37,7 +52,7 @@ while IFS= read -r line; do
   code=""
   while IFS= read -r file; do
     [ -z "$file" ] && continue
-    [[ "$file" == "$prefix"* ]] && ! is_test "$file" && ! touches "$file" "${docs[@]}" && code="$file"
+    [[ "$file" == "$prefix"* && "$(owner "$file")" == "$prefix" ]] && ! is_test "$file" && ! touches "$file" "${docs[@]}" && code="$file"
   done <<<"$files"
   [ -z "$code" ] && continue
   documented=0

@@ -1,6 +1,6 @@
 # Docs duty (WORKFLOW.md): a change to a non-test file under the left prefix needs a change under
 # one of the right-hand paths in the same PR. One rule per line: <code prefix> -> <doc path>...
-# A doc path ending in "/" matches the whole folder. Exception: an `Docs-Exempt: <code prefix>:
+# The longest matching prefix owns a file. A doc path ending in "/" matches the whole folder. Exception: an `Docs-Exempt: <code prefix>:
 # <reason>` line in the PR body or a commit message.
 src/player/ -> docs/dev/PLAYER.md docs/dev/player/
 src/compose/ -> docs/dev/COMPOSITION.md docs/dev/composition/
@@ -14,5 +14,7 @@ server/ -> docs/dev/SERVER_LIBRARY.md docs/dev/server_library/ docs/user/self-ho
 src/share-page/ -> docs/dev/SHARE_LINK.md docs/dev/share_link/
 server/share- -> docs/dev/SHARE_LINK.md docs/dev/share_link/
 src/tv-remote/ -> docs/dev/TV_REMOTE.md docs/dev/tv_remote/
+server/tv/ -> docs/dev/TV_REMOTE.md docs/dev/tv_remote/
+server/vite.config.ts -> docs/dev/development.md
 src/remote-page/ -> docs/dev/TV_REMOTE.md docs/dev/tv_remote/
 src/app/ -> docs/dev/APP.md docs/dev/app/ docs/user/user-guide.md
