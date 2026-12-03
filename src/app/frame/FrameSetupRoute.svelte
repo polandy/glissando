@@ -9,6 +9,7 @@
   import type { FramePreferences, FramePreferencesState } from "./frame-preferences";
   import FrameSetupScreen from "./FrameSetupScreen.svelte";
   import type { FrameOrder } from "../../frame/frame-deck";
+  import { inBackground } from "../errors/background";
 
   let {
     immich,
@@ -108,5 +109,5 @@
   onShowDate={(on) => preferences.setShowDate(on)}
   onCopyLink={copyLink}
   onStart={start}
-  onRetry={() => void albums.retry()}
+  onRetry={() => inBackground(albums.retry())}
 />

@@ -54,6 +54,10 @@
   let online = $state(preview.network.isOnline());
   let onDevice = $state.raw<ReadonlySet<SampleTrackId>>(new Set());
 
+  function onPreviewFailed(): void {
+    toaster.show({ text: t("sampleMusicPicker.previewError"), tone: "error" });
+  }
+
   $effect(() => preview.subscribe((next) => (previewState = next)));
   $effect(() => preview.network.onChange((next) => (online = next)));
   $effect(() =>
@@ -63,13 +67,16 @@
   );
   $effect(() => {
     let left = false;
-    void Promise.all(
+    Promise.all(
       SAMPLE_TRACKS.map(
         async (track) => [track.id, await preview.hasTrackOnDevice(track.id)] as const,
       ),
-    ).then((pairs) => {
-      if (!left) onDevice = new Set(pairs.filter(([, has]) => has).map(([id]) => id));
-    });
+    )
+      .then((pairs) => {
+        if (!left) onDevice = new Set(pairs.filter(([, has]) => has).map(([id]) => id));
+      })
+      // A failed storage lookup leaves every card as "not on this device".
+      .catch(() => undefined);
     return () => {
       left = true;
     };
@@ -111,7 +118,7 @@
     {added}
     downloadProgress={sampleCardDownloadProgress(sampleRows, track.id)}
     {statusKey}
-    onTogglePlay={() => void preview.toggle(track)}
+    onTogglePlay={() => preview.toggle(track).catch(onPreviewFailed)}
     onToggleAdd={() => onToggle(track)}
   />
 {/snippet}

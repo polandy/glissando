@@ -44,6 +44,7 @@ async function mountControl({
     shareSheet: withShareSheet ? () => Promise.resolve() : null,
     openTab: () => {},
     onTurnedOff: () => toasts.push("Link ausgeschaltet"),
+    log: () => {},
     onError: (error) => {
       throw error;
     },
@@ -237,6 +238,23 @@ describe("The link row and sheet (share_link/IN_THE_APP.md)", () => {
       "Der Link konnte nicht erstellt werden. Dein Glissando-Server antwortet nicht.",
     );
     api.down = false;
+    await click("Erneut versuchen");
+
+    expect(dialog()?.querySelector('[role="alert"]')).toBeNull();
+    expect(dialog()?.querySelector("output")).not.toBeNull();
+  });
+
+  it("shows an unexpected failure in the sheet with Erneut versuchen, which creates the link", async () => {
+    const { openSheet, click, dialog, api } = await mountControl();
+    await openSheet();
+    api.failWith = new Error("boom");
+
+    await click("Link erstellen");
+    await tick();
+    expect(dialog()?.querySelector('[role="alert"]')?.textContent).toContain(
+      "Etwas ist schiefgegangen.",
+    );
+    api.failWith = null;
     await click("Erneut versuchen");
 
     expect(dialog()?.querySelector('[role="alert"]')).toBeNull();

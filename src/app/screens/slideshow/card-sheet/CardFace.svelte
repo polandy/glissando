@@ -9,6 +9,7 @@
   import { loadFonts, type FontSpec, type Fonts } from "../../../../player/fonts";
   import type { Card } from "../../../../player/slideshow";
   import { styleAttr, withDrift } from "./card-preview-model";
+  import { inBackground } from "../../../errors/background";
 
   /** One card at `elapsedMs` (TITLE_SLIDES.md), drawn as `card-style.ts`; `fonts` is injected. */
   let {
@@ -54,7 +55,7 @@
     fontsReady = false;
     const run = ++loadRun;
     const spec = CARD_STYLE_SPECS[style];
-    void loadFonts(fonts, [toFontSpec(spec.title), toFontSpec(spec.subtitle)])
+    const loaded = loadFonts(fonts, [toFontSpec(spec.title), toFontSpec(spec.subtitle)])
       .catch((error: unknown) => {
         console.error(`the ${style} card font did not load; it draws with a fallback font`, error);
       })
@@ -63,6 +64,7 @@
           fontsReady = true;
         }
       });
+    inBackground(loaded);
   });
 
   function toFontSpec(spec: CardTextSpec): FontSpec {

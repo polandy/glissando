@@ -8,6 +8,7 @@
   import type { ShareSubject } from "../../../share-link/share-subject";
   import ExportDialog from "../export-sheet/ExportDialog.svelte";
   import SavedNote from "../export-sheet/SavedNote.svelte";
+  import { inBackground } from "../../../errors/background";
 
   /** "Glissando file" (GLISSANDO_FILE.md); closing the sheet leaves the export running. */
   let {
@@ -95,7 +96,7 @@
         class="btn primary"
         type="button"
         disabled={exportState.kind === "other"}
-        onclick={() => void save()}
+        onclick={() => inBackground(save())}
       >
         {outcome === "failed" ? t("glissandoFile.tryAgain") : t("glissandoFile.save")}
       </button>

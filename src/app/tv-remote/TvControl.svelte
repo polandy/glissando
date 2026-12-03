@@ -3,6 +3,7 @@
   import TvRow from "./TvRow.svelte";
   import TvSheet from "./TvSheet.svelte";
   import type { TvSessionState, TvSession } from "./tv-session";
+  import { inBackground } from "../errors/background";
 
   /** "Show on TV" (tv_remote/IN_THE_APP.md): row and sheet, or sheet alone; creator ends it. */
   let { session, withRow = true }: { session: TvSession; withRow?: boolean } = $props();
@@ -16,7 +17,7 @@
       const closed = view.step !== "closed" && next.step === "closed";
       view = next;
       // Closing gives focus back to the row the sheet was opened from.
-      if (closed) void tick().then(() => row?.focus());
+      if (closed) inBackground(tick().then(() => row?.focus()));
     }),
   );
 </script>

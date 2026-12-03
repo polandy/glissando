@@ -10,6 +10,7 @@ import { ImportFlow } from "../import/import-flow";
 import type { ImportSession } from "../import/import-session";
 import type { AppServices } from "./services";
 import { DemoSlideshowFlow } from "../start/demo-slideshow-flow";
+import { inBackground } from "../errors/background";
 
 /** The app's long-running flows, wired to the services and worded by the translator. */
 export function createAppFlows(
@@ -32,7 +33,7 @@ export function createAppFlows(
   });
   const openFlow = new OpenFlow({
     ...services,
-    afterCreate: () => void importFlow.afterCreate(),
+    afterCreate: () => inBackground(importFlow.afterCreate()),
     openedText: (title) => t("glissandoFile.opened", { title }),
     openedAsText: (title, original) => t("glissandoFile.openedAs", { title, original }),
     cancelledText: () => t("glissandoFile.cancelled"),
@@ -46,7 +47,7 @@ export function createAppFlows(
     url: services.demoSlideshow.config.url,
     download: services.demoSlideshow.download,
     connectivity: services.demoSlideshow.connectivity,
-    openFile: (file) => void openFlow.open(file, "library"),
+    openFile: (file) => inBackground(openFlow.open(file, "library")),
     isWholeFile: isWholeZip,
     toaster: services.toaster,
     failedText: () => t("start.demoLoadFailed"),

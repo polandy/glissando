@@ -36,6 +36,7 @@
   import { ServerCopyFlows } from "./server-library/server-copy-flows";
   import type { ServerLibraryState } from "../server-library/server-library-availability";
   import type { RunningSearch } from "../library/running-search";
+  import { inBackground } from "./errors/background";
 
   let { services, playStartAnimation }: { services: AppServices; playStartAnimation: boolean } =
     $props();
@@ -179,7 +180,7 @@
     notice={noticeFor("library")}
     onDismissNotice={() => openFlow.dismissNotice()}
     demoSlideshow={demoSlideshowFlow}
-    onSaveAsFile={(slideshowId) => void exportJob.start(slideshowId)}
+    onSaveAsFile={(slideshowId) => inBackground(exportJob.start(slideshowId))}
   />
 {:else if route.screen === "import" && importSession !== null}
   <ImportRoute
@@ -196,9 +197,9 @@
     onToMusic={() => navigator.open({ screen: "import", step: "music" })}
     onBack={() => navigator.back()}
     guardLeave={(guard) => navigator.guardLeave(guard)}
-    onDiscard={(leave) => void importFlow.discard(leave)}
-    onCreated={(slideshow) => void importFlow.created(slideshow.id)}
-    onOpenFile={(file) => void openFlow.open(file, "pictures")}
+    onDiscard={(leave) => inBackground(importFlow.discard(leave))}
+    onCreated={(slideshow) => inBackground(importFlow.created(slideshow.id))}
+    onOpenFile={(file) => inBackground(openFlow.open(file, "pictures"))}
     notice={noticeFor("pictures")}
     onDismissNotice={() => openFlow.dismissNotice()}
     onReload={services.reload}
@@ -217,7 +218,7 @@
     {immichBrowsers}
     {services}
     {immichState}
-    onCopyAndAdd={(slideshow, files) => void serverCopies.keepCopyAndAdd(slideshow, files)}
+    onCopyAndAdd={(slideshow, files) => inBackground(serverCopies.keepCopyAndAdd(slideshow, files))}
   />
 {:else if route.screen === "slideshow" || route.screen === "player" || route.screen === "picture" || route.screen === "music"}
   {@const slideshowId = route.slideshowId}
@@ -269,8 +270,8 @@
         log={services.log}
         home={opened.home}
         serverOn={serverState.kind === "on"}
-        onKeepCopy={(slideshow) => void serverCopies.keepCopy(slideshow)}
-        onSaveOnServer={(slideshow) => void serverCopies.saveOnServer(slideshow)}
+        onKeepCopy={(slideshow) => inBackground(serverCopies.keepCopy(slideshow))}
+        onSaveOnServer={(slideshow) => inBackground(serverCopies.saveOnServer(slideshow))}
         serverSessions={services}
       />
     {:catch}

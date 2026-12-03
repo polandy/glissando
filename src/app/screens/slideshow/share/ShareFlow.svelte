@@ -12,6 +12,7 @@
   import VideoExportSheet from "../VideoExportSheet.svelte";
   import GlissandoFileSheet from "./GlissandoFileSheet.svelte";
   import ShareChooser, { type ShareChooserLink } from "./ShareChooser.svelte";
+  import { inBackground } from "../../../errors/background";
 
   /** Everything the Share button opens; picks the sheet on screen, any close calls `onClose`. */
   let {
@@ -69,7 +70,7 @@
     const stopProbe = probe.subscribe((next) => {
       videoNoApple = next.kind === "choose" && next.audioCodec === "opus";
     });
-    void probe.open();
+    inBackground(probe.open());
     const stopAll = () => {
       stopProbe();
       probe.close();
@@ -80,7 +81,7 @@
       // The link sheet closing on its own, Back or a turned-off link, lands on the chooser.
       if (step === "link" && next.sheet === "closed") step = "chooser";
     });
-    void linkSession.load();
+    inBackground(linkSession.load());
     return () => {
       unsubscribe();
       stopAll();

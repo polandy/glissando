@@ -22,6 +22,7 @@
     type DemoSlideshowFlow,
     type DemoSlideshowState,
   } from "../start/demo-slideshow-flow";
+  import { inBackground } from "../errors/background";
 
   let {
     store,
@@ -220,7 +221,11 @@
     {onSetUpFrame}
     {onHideFrameCard}
     {frameCardShown}
-    demo={{ visible: demoVisible, state: demoState, onLoad: () => void demoSlideshow.start() }}
+    demo={{
+      visible: demoVisible,
+      state: demoState,
+      onLoad: () => inBackground(demoSlideshow.start()),
+    }}
     logo={shown.length === 0 || playStartAnimation ? startLogo : undefined}
   />
 {/if}

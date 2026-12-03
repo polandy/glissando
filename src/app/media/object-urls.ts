@@ -1,3 +1,4 @@
+import { inBackground } from "../errors/background";
 export interface ObjectUrlPorts {
   load(id: string): Promise<Blob>;
   create(blob: Blob): string;
@@ -106,7 +107,7 @@ export class ObjectUrls {
 
   #track(loading: Promise<void>): void {
     this.#loading.add(loading);
-    void loading.finally(() => this.#loading.delete(loading));
+    inBackground(loading.finally(() => this.#loading.delete(loading)));
   }
 
   #publish(urls: Map<string, string>): void {

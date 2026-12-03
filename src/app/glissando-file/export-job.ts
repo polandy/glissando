@@ -8,6 +8,7 @@ import type { LibraryStore } from "../../library/library-store";
 import type { StoredSlideshow } from "../../library/stored-slideshow";
 import type { Toaster } from "../toast/toaster";
 import { isStorageShortage } from "./storage-shortage";
+import { inBackground } from "../errors/background";
 
 /** The export running in the background: which slideshow and how far it got. */
 export interface ExportProgress {
@@ -106,7 +107,10 @@ export class ExportJob {
       ports.toaster.show({
         text: ports.failedText(),
         tone: "error",
-        action: { label: ports.tryAgainLabel(), run: () => void this.start(slideshowId, store) },
+        action: {
+          label: ports.tryAgainLabel(),
+          run: () => inBackground(this.start(slideshowId, store)),
+        },
       });
       return "failed";
     }

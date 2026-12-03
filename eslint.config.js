@@ -31,6 +31,12 @@ export default tseslint.config(
     },
   },
   {
+    // In the app a dropped promise is handled, never silenced with `void`: it would end as a generic toast.
+    files: ["src/app/**/*.ts", "src/app/**/*.svelte"],
+    ignores: ["**/*.test.ts", "**/testing/**"],
+    rules: { "@typescript-eslint/no-floating-promises": ["error", { ignoreVoid: false }] },
+  },
+  {
     files: ["**/*.svelte", "**/*.svelte.ts"],
     languageOptions: { parserOptions: { parser: tseslint.parser } },
     // TypeScript resolves globals (svelte-check); no-undef only knows a fixed list.

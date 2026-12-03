@@ -4,6 +4,7 @@ import { copyOfSlideshow } from "../../library/slideshow-copy";
 import { renameSlideshow } from "../../library/slideshow-edits";
 import type { StoredSlideshow } from "../../library/stored-slideshow";
 import type { Toaster } from "../toast/toaster";
+import { inBackground } from "../errors/background";
 
 export interface LibraryCardActionsPorts {
   readonly store: Pick<
@@ -86,6 +87,6 @@ export class LibraryCardActions {
 
   #track(work: Promise<void>): void {
     this.#pending.add(work);
-    void work.finally(() => this.#pending.delete(work));
+    inBackground(work.finally(() => this.#pending.delete(work)));
   }
 }

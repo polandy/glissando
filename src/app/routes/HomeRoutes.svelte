@@ -14,6 +14,7 @@
   import type { DemoSlideshowFlow } from "../start/demo-slideshow-flow";
   import SettingsSheet from "../settings/SettingsSheet.svelte";
   import StartRoute from "./StartRoute.svelte";
+  import { inBackground } from "../errors/background";
 
   /** The start screen, its settings sheet and the picture-frame set-up, by `route.screen`. */
   let {
@@ -69,7 +70,7 @@
     onOpen={(slideshowId) => navigator.open({ screen: "slideshow", slideshowId })}
     updateWaiting={pwaState.updateWaiting}
     onSettings={() => navigator.open({ screen: "settings" })}
-    onOpenFile={(file) => void openFlow.open(file, "library")}
+    onOpenFile={(file) => inBackground(openFlow.open(file, "library"))}
     {notice}
     {onDismissNotice}
     onReload={services.reload}

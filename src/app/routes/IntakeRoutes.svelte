@@ -11,6 +11,7 @@
   import type { ImportSession } from "../import/import-session";
   import type { Route } from "../navigation/route";
   import type { AppServices } from "../wiring/services";
+  import { inBackground } from "../errors/background";
 
   /** The add screen and Immich browser; feeds the intake of the screen that opened it. */
   let {
@@ -42,7 +43,7 @@
   const { store, serverLibrary, navigator, immich, reportError, reload } = services;
 
   function copyAndAdd(serverSlideshow: StoredSlideshow, files: readonly File[]): void {
-    void addFlow.discard(true);
+    inBackground(addFlow.discard(true));
     onCopyAndAdd(serverSlideshow, files);
   }
 
@@ -81,7 +82,7 @@
       (adding.home === "server" ? serverLibrary.store : store).playbackPictureBlob(id)}
     onError={reportError}
     guardLeave={(guard) => navigator.guardLeave(guard)}
-    onDiscard={(leave) => void addFlow.discard(leave)}
+    onDiscard={(leave) => inBackground(addFlow.discard(leave))}
     onCommit={() => addFlow.commit()}
     onCopyAndAdd={(files) => copyAndAdd(adding.slideshow, files)}
     immich={immichState}

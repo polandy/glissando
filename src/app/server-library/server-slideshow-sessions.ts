@@ -93,6 +93,7 @@ export function serverSlideshowSessions(
         ...shareDevice,
         onTurnedOff: ports.onTurnedOff,
         onError: ports.onError,
+        log: ports.log,
       }),
     newTvSession: (slideshowId) => new TvSession(slideshowId, tvPorts),
     tvAtStart: openTvAtStart(window, () => new TvSession(null, tvPorts)),

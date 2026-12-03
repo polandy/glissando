@@ -2,6 +2,7 @@
   import { tick } from "svelte";
   import Icon from "../components/Icon.svelte";
   import { getTranslator } from "../i18n/context";
+  import { inBackground } from "../errors/background";
 
   /** The card's ⋯ button and its menu: a popover on wide screens, a bottom sheet on narrow ones. */
   let {
@@ -42,7 +43,7 @@
     const menu = event.currentTarget as HTMLElement;
     if (event.key === "Escape" || event.key === "Tab") {
       event.preventDefault();
-      void close();
+      inBackground(close());
       return;
     }
     const items = [...menu.querySelectorAll<HTMLElement>('[role="menuitem"]')];
@@ -78,7 +79,7 @@
       type="button"
       tabindex="-1"
       aria-hidden="true"
-      onclick={() => void close()}
+      onclick={() => inBackground(close())}
     ></button>
     <div class="menu" role="menu" tabindex="-1" use:focusFirstItem onkeydown={keydown}>
       <span class="sheet-title">{title}</span>
