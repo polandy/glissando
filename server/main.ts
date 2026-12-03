@@ -6,7 +6,7 @@ import { DatabaseSync } from "node:sqlite";
 import { backupDatabase } from "./backup";
 import { InvalidLibraryConfigError, parseDataDir, parseLibraryConfig } from "./config";
 import { createLibraryHandler } from "./library-handler";
-import { openFsMusicFileStore } from "./music-files-fs";
+import { openFsMusicFileStore } from "./music-files";
 import { openSqliteRepository } from "./sqlite-repository";
 import { serve, type Handlers } from "./serve";
 import type { Repeat } from "./tv/event-stream";
