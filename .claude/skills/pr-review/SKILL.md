@@ -91,7 +91,9 @@ types only), push. Repeat until green. Check once, don't watch-poll.
 ## 7. Branch freshness
 
 `git fetch origin && git rev-list --count <head>..origin/<base>`. If behind, **merge** the base in
-(no rebase, no force-push — the PR is squash-merged anyway) and push. Then re-run sections 1–6: a
+by default and push. A rebase onto the base is allowed where it pays (e.g. restoring a test-first
+commit order), pushed with `git push --force-with-lease`; never force-push main. A review must be
+newer than the rewritten head. Then re-run sections 1–6: a
 clean git merge can still collide semantically (a taken ADR number or case id, shared visual
 baselines — regenerate those once with both changes present).
 

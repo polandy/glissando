@@ -48,6 +48,9 @@ here; this file is the full text.
   After the merge, unasked: remove the worktree, delete the branch locally and remotely,
   `git fetch --prune`. The prompt for the next task goes only into the message reporting the
   merge, never while the PR is open.
+- **Rewriting a feature branch is allowed**: catch up by merging `origin/main` (default); rebase
+  only where it pays (e.g. restoring a test-first order) and push with `git push --force-with-lease`.
+  Never rebase or force-push `main`. After a rewrite the review must be newer than the new head.
 - **The merge is its own grant.** "Commit", "push", "open a PR" never authorise it; green CI is the
   stopping point. A go-ahead for one PR never carries to the next.
 - **The shell's cwd is the hazard**: one `cd` into the main checkout persists, and a later commit
