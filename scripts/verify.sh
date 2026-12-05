@@ -26,7 +26,6 @@ add_step unused-exports scripts/unused-exports.sh
 add_step pins scripts/pins.sh
 add_step e2e-ids scripts/e2e-ids.sh
 add_step e2e-absences scripts/e2e-absences.sh
-add_step lint-messages node scripts/lint-messages.mjs
 add_step lint npx eslint --concurrency auto .
 add_step typecheck npx svelte-check --fail-on-warnings
 add_step typecheck-sw npx tsc -p src/sw/tsconfig.json

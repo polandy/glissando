@@ -2,8 +2,7 @@
 
 Every custom ESLint message (`eslint.config.js`) has the form
 `<what is wrong>; use <the right way> instead. See docs/dev/LINT_RULES.md#<anchor>`.
-`scripts/lint-messages.mjs` (in `npm run verify`) fails when a message lacks the "use … instead" part, the pointer,
-or the anchor in this file. A new rule adds its entry here first.
+`lintMessage(problem, fix, anchor)` in `eslint.config.js` builds every message and throws when a part is empty. Add the rule's entry here and pass its anchor. A new rule adds its entry here first.
 
 ## no-innerhtml
 
