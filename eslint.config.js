@@ -2,6 +2,16 @@ import js from "@eslint/js";
 import svelte from "eslint-plugin-svelte";
 import tseslint from "typescript-eslint";
 
+const LINT_RULES_DOC = "docs/dev/LINT_RULES.md";
+
+// Every custom message names the problem, the fix and the rule's doc entry; a part left empty fails here.
+function lintMessage(problem, fix, anchor) {
+  if (!problem.trim() || !fix.trim() || !anchor.trim()) {
+    throw new Error(`Lint message needs problem, fix and anchor: ${problem}`);
+  }
+  return `${problem}; use ${fix} instead. See ${LINT_RULES_DOC}#${anchor}`;
+}
+
 export default tseslint.config(
   {
     // src/import/libav/ is the built music decoder (ADR-0020).
@@ -55,7 +65,14 @@ export default tseslint.config(
         "error",
         {
           patterns: [
-            { group: ["**/app/**"], message: "The share page must not import from src/app/." },
+            {
+              group: ["**/app/**"],
+              message: lintMessage(
+                "The share page must not import from src/app/",
+                "a module outside src/app/",
+                "share-page-no-app-imports",
+              ),
+            },
           ],
         },
       ],
@@ -90,22 +107,38 @@ export default tseslint.config(
         "error",
         {
           property: "innerHTML",
-          message: "Setting innerHTML bypasses escaping; build DOM nodes or use Svelte binding.",
+          message: lintMessage(
+            "Setting innerHTML bypasses escaping",
+            "textContent, DOM nodes or a Svelte binding",
+            "no-innerhtml",
+          ),
         },
         {
           property: "outerHTML",
-          message: "Setting outerHTML bypasses escaping; build DOM nodes or use Svelte binding.",
+          message: lintMessage(
+            "Setting outerHTML bypasses escaping",
+            "textContent, DOM nodes or a Svelte binding",
+            "no-innerhtml",
+          ),
         },
       ],
       "no-restricted-syntax": [
         "error",
         {
           selector: "CallExpression[callee.property.name='insertAdjacentHTML']",
-          message: "insertAdjacentHTML bypasses escaping; build DOM nodes or use Svelte binding.",
+          message: lintMessage(
+            "insertAdjacentHTML bypasses escaping",
+            "DOM nodes or a Svelte binding",
+            "no-insertadjacenthtml",
+          ),
         },
         {
           selector: "CallExpression[callee.object.name='document'][callee.property.name='write']",
-          message: "document.write bypasses escaping; build DOM nodes or use Svelte binding.",
+          message: lintMessage(
+            "document.write bypasses escaping",
+            "DOM nodes or a Svelte binding",
+            "no-document-write",
+          ),
         },
       ],
     },
