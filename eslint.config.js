@@ -2,6 +2,12 @@ import js from "@eslint/js";
 import svelte from "eslint-plugin-svelte";
 import tseslint from "typescript-eslint";
 import { typeAssertionConfig } from "./scripts/type-assertions/rules.ts";
+import { lazyRepoIndex } from "./scripts/magic-strings/repo-index.ts";
+import {
+  createMagicStringConfig,
+  MAGIC_STRING_FILES,
+  MAGIC_STRING_IGNORES,
+} from "./scripts/magic-strings/rules.ts";
 
 const LINT_RULES_DOC = "docs/dev/LINT_RULES.md";
 
@@ -80,6 +86,9 @@ export default tseslint.config(
     },
   },
   ...typeAssertionConfig,
+  ...createMagicStringConfig(
+    lazyRepoIndex(import.meta.dirname, MAGIC_STRING_FILES, MAGIC_STRING_IGNORES),
+  ),
   {
     files: [".dependency-cruiser.cjs"],
     languageOptions: { globals: { module: "writable" } },
