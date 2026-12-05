@@ -7,6 +7,7 @@ Everything technical: scope, specs, decisions, brand and workflow.
 | [Development](development.md)                         | Running, testing and building Glissando    |
 | [WORKFLOW](WORKFLOW.md)                               | Branching, testing, review and merging     |
 | [CODING_PRINCIPLES](CODING_PRINCIPLES.md)             | How code is written here                   |
+| [LINT_RULES](LINT_RULES.md)                           | Custom lint messages and their rules       |
 | [SCOPE](SCOPE.md)                                     | Product, principles, MVP and roadmap       |
 | [BRAND](BRAND.md), [COPY](COPY.md)                    | Palette, font and the words the UI uses    |
 | [APP](APP.md)                                         | The Svelte UI                              |

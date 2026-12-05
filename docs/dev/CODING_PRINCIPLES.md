@@ -136,7 +136,7 @@ as a fallback.
   `exactOptionalPropertyTypes`); `any` is a lint error.
 - **Tooling**: Prettier formats, ESLint (typescript-eslint strict + eslint-plugin-svelte, with `no-floating-promises` and
   `no-misused-promises` type-aware) lints, a dropped promise is `await`ed or, in `src/app`, handed to `inBackground` (`void` is a lint error there),
-  `svelte-check` type-checks, Vitest runs unit tests next to the code as `*.test.ts`.
+  custom lint messages follow `docs/dev/LINT_RULES.md`, `svelte-check` type-checks, Vitest runs unit tests next to the code as `*.test.ts`.
 - **Read once**: a prop or state read only at creation (a seed for local state, a fixed service) goes
   through `initialOf(() => value)` (`src/app/components/initial-of.ts`), never a
   `svelte-ignore state_referenced_locally`. Where the prop can change, rebuild the component with `{#key}`.
