@@ -1,0 +1,747 @@
+{
+  "build/bundled-notices.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 2
+    }
+  },
+  "e2e/music-resync.spec.ts": {
+    "glissando/no-double-cast": {
+      "count": 1
+    }
+  },
+  "e2e/video-sound.spec.ts": {
+    "glissando/no-double-cast": {
+      "count": 2
+    }
+  },
+  "scripts/unused-exports/analyse.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 2
+    }
+  },
+  "server/music-files.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "server/repository-contract-fixtures.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "server/serve.test.ts": {
+    "glissando/no-double-cast": {
+      "count": 8
+    }
+  },
+  "server/serve.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "server/share-document.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "server/sqlite-music-step.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "server/sqlite-repository.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 4
+    }
+  },
+  "server/sqlite-schema.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/app/add-pictures/after-adding.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/app/composed-duration/duration-stamping-store.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/app/editing/music-settings-editor.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/app/editing/pair-editor.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 2
+    }
+  },
+  "src/app/editing/picture-list-editor.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/app/focus/pictures-focus.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/app/frame/FrameSetupRoute.browser.test.ts": {
+    "glissando/no-double-cast": {
+      "count": 4
+    }
+  },
+  "src/app/frame/browser-frame-device.test.ts": {
+    "glissando/no-double-cast": {
+      "count": 1
+    }
+  },
+  "src/app/frame/frame-preferences.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/app/frame/frame-startup-deep-link.test.ts": {
+    "glissando/no-double-cast": {
+      "count": 1
+    }
+  },
+  "src/app/glissando-file/download-file.test.ts": {
+    "glissando/no-double-cast": {
+      "count": 1
+    }
+  },
+  "src/app/glissando-file/launched-files.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/app/guards/surfaces-touch-targets.browser.test.ts": {
+    "glissando/no-double-cast": {
+      "count": 1
+    }
+  },
+  "src/app/i18n/translator.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/app/immich/immich-browser.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/app/import/existing-slideshows.test.ts": {
+    "glissando/no-double-cast": {
+      "count": 1
+    }
+  },
+  "src/app/import/picture-intake-video.test.ts": {
+    "glissando/no-double-cast": {
+      "count": 1
+    }
+  },
+  "src/app/library-views/library-views.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/app/music-editor/FadeSection.svelte": {
+    "glissando/cast-needs-reason": {
+      "count": 2
+    }
+  },
+  "src/app/music-editor/MusicWaveform.svelte": {
+    "glissando/cast-needs-reason": {
+      "count": 2
+    }
+  },
+  "src/app/music-editor/music-editor-harness.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 25
+    }
+  },
+  "src/app/music-editor/music-editor-view.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/app/music-editor/picture-fit.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/app/music-editor/playlist-view.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/app/music-editor/waveform-scale.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/app/picture-editor/FrameWell.svelte": {
+    "glissando/cast-needs-reason": {
+      "count": 2
+    }
+  },
+  "src/app/picture-editor/picture-editor-duration-basis.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/app/picture-editor/picture-editor-harness.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 9
+    }
+  },
+  "src/app/picture-editor/picture-editor-timing-fixtures.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/app/picture-editor/picture-editor-view.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 9
+    }
+  },
+  "src/app/routes/music-editor-route-harness.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 2
+    }
+  },
+  "src/app/screens/CardMenu.svelte": {
+    "glissando/cast-needs-reason": {
+      "count": 2
+    }
+  },
+  "src/app/screens/slideshow-screen-dom.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/app/screens/slideshow-screen-harness.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 28
+    }
+  },
+  "src/app/screens/slideshow/MoreMenu.svelte": {
+    "glissando/cast-needs-reason": {
+      "count": 2
+    }
+  },
+  "src/app/screens/slideshow/PictureStrip.svelte": {
+    "glissando/cast-needs-reason": {
+      "count": 2
+    }
+  },
+  "src/app/screens/slideshow/TitleEditor.svelte": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/app/screens/slideshow/VideoExportSheet.browser.test.ts": {
+    "glissando/no-double-cast": {
+      "count": 1
+    }
+  },
+  "src/app/screens/slideshow/card-sheet/CardBackgroundPicker.svelte": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/app/screens/slideshow/tile-drag-harness.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 2
+    }
+  },
+  "src/app/screens/slideshow/tile-glide.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/app/settings/bootstrap-settings.browser.test.ts": {
+    "glissando/no-double-cast": {
+      "count": 1
+    }
+  },
+  "src/app/share-link/share-link-session-fixtures.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 3
+    }
+  },
+  "src/app/start/browser-demo-download.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/app/tv-remote/tv-session-fixtures.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/app/video-export/testing/fake-video-export-session.ts": {
+    "glissando/no-double-cast": {
+      "count": 1
+    }
+  },
+  "src/beats/fft.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/beats/music-beats-json.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 2
+    }
+  },
+  "src/compose/auto-transition.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/compose/beat-transition.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/compose/chapter-days.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 3
+    }
+  },
+  "src/compose/chapter-stays.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 2
+    }
+  },
+  "src/compose/chapters-of-slideshow.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/compose/compose-cards.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/compose/compose-chapters.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/compose/compose-closing-card.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/compose/compose-slideshow.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 3
+    }
+  },
+  "src/compose/energy/cut-at-lifts.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 2
+    }
+  },
+  "src/compose/energy/energy-curve.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 2
+    }
+  },
+  "src/compose/energy/lifts.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/compose/energy/pace-by-energy.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 2
+    }
+  },
+  "src/compose/energy/slide-spans.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 2
+    }
+  },
+  "src/compose/inserted-time.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 5
+    }
+  },
+  "src/compose/opening-lead.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/compose/picture-durations-ms.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/compose/picture-layout-summary.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 3
+    }
+  },
+  "src/compose/playlist.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/compose/share-by-weight.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 2
+    }
+  },
+  "src/compose/slide-durations-ms.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/compose/slide-units.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 3
+    }
+  },
+  "src/compose/snap-to-beats.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 7
+    }
+  },
+  "src/export-player/page-data.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/focus/onnx/fuse-silu.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/focus/onnx/run-onnx.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 10
+    }
+  },
+  "src/focus/onnx/tensor-layout.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 5
+    }
+  },
+  "src/focus/onnx/tensor-ops.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 3
+    }
+  },
+  "src/focus/onnx/wasm-module.ts": {
+    "glissando/no-double-cast": {
+      "count": 1
+    }
+  },
+  "src/focus/onnx/wasm-operators.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 3
+    }
+  },
+  "src/frame/frame-deck.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 3
+    }
+  },
+  "src/glissando-file/crc32.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 20
+    }
+  },
+  "src/glissando-file/manifest-video.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 2
+    }
+  },
+  "src/glissando-file/picture-header.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/immich/immich-json.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/import/browser/clip-poster.browser.test.ts": {
+    "glissando/no-double-cast": {
+      "count": 2
+    }
+  },
+  "src/import/browser/libav-flac.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/import/exif-gps.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/import/flac-samples.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 2
+    }
+  },
+  "src/import/picture-dimensions.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/library/device-media-limit.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/library/focus-pass-queue.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/library/group-edits.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/library/group-order.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 4
+    }
+  },
+  "src/library/indexeddb-blob-migration.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 2
+    }
+  },
+  "src/library/indexeddb-blob-probe.browser.test.ts": {
+    "glissando/no-double-cast": {
+      "count": 1
+    }
+  },
+  "src/library/indexeddb-blob-probe.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 2
+    }
+  },
+  "src/library/indexeddb-edit.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/library/indexeddb-media.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 5
+    }
+  },
+  "src/library/indexeddb-store.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 10
+    }
+  },
+  "src/library/music-analysis-pass.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/library/own-ken-burns.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/library/own-music.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/library/read-stored-focus.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 2
+    }
+  },
+  "src/library/shuffle-edits.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 4
+    }
+  },
+  "src/library/slideshow-edits-music.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/library/slideshow-edits-songs.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/library/slideshow-edits.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 3
+    }
+  },
+  "src/library/stored-card.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/loudness/excerpt-loudness.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/loudness/excerpt-peak.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/loudness/k-weighting.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/loudness/loudest-stretch.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 4
+    }
+  },
+  "src/loudness/measure-loudness.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 5
+    }
+  },
+  "src/loudness/music-loudness-json.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/music-analysis/mix-to-detection-rate.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 6
+    }
+  },
+  "src/player/browser/platform.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/player/card-layout.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/player/card-measure.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/player/dom/dom-layer-placement.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/player/dom/dom-renderer.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 2
+    }
+  },
+  "src/player/parse-primitives.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 2
+    }
+  },
+  "src/player/parse-slideshow.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 3
+    }
+  },
+  "src/player/render-frame.test.ts": {
+    "glissando/no-double-cast": {
+      "count": 1
+    }
+  },
+  "src/player/testing/fake-videos.ts": {
+    "glissando/no-double-cast": {
+      "count": 2
+    }
+  },
+  "src/player/webgl/link-program.test.ts": {
+    "glissando/no-double-cast": {
+      "count": 1
+    }
+  },
+  "src/player/webgl/live-frame-versions.test.ts": {
+    "glissando/no-double-cast": {
+      "count": 1
+    }
+  },
+  "src/player/webgl/shader-programs.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/player/webgl/webgl-layout.browser.test.ts": {
+    "glissando/no-double-cast": {
+      "count": 1
+    }
+  },
+  "src/player/webgl/webgl-video.browser.test.ts": {
+    "glissando/no-double-cast": {
+      "count": 1
+    }
+  },
+  "src/remote-page/remote-page-words.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/server-library/http-server-library-client-focus.test.ts": {
+    "glissando/no-double-cast": {
+      "count": 1
+    }
+  },
+  "src/server-library/http-server-library-client.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/server-library/library-api-version.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/server-library/server-document-fixtures.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 2
+    }
+  },
+  "src/server-library/server-library-memory.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 2
+    }
+  },
+  "src/share-page/read-share-words.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/tv-remote/tv-api.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/video-export/browser/file-targets.ts": {
+    "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  }
+}
