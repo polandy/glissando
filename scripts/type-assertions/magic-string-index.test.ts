@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildLiteralIndex } from "./repo-index.ts";
+import { buildLiteralIndex } from "./magic-string-index.ts";
 
 const SHARED = "shared-value";
 

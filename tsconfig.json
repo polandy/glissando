@@ -24,7 +24,6 @@
     "server",
     "scripts/unused-exports",
     "scripts/type-assertions",
-    "scripts/magic-strings",
     "scripts/object-network-timing",
     "scripts/probe-playback-stutter",
     "*.config.ts"

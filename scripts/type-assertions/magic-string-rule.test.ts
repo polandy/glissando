@@ -2,7 +2,7 @@ import { RuleTester } from "eslint";
 import svelte from "eslint-plugin-svelte";
 import tseslint from "typescript-eslint";
 import { describe, it } from "vitest";
-import { createNoMagicString, type LiteralIndex } from "./rules.ts";
+import { createNoMagicString, type LiteralIndex } from "./magic-string-rule.ts";
 
 RuleTester.describe = describe;
 RuleTester.it = it;

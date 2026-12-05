@@ -1,5 +1,5 @@
 import type { Rule } from "eslint";
-import { classifyLiteral, isTestModule, type Node } from "./literals.ts";
+import { classifyLiteral, isTestModule, type Node } from "./magic-string-literals.ts";
 
 // ESLint rule against magic strings; the why is in docs/dev/LINT_RULES.md.
 const LINT_RULES_DOC = "docs/dev/LINT_RULES.md";

@@ -3,8 +3,8 @@ import { join, parse, resolve } from "node:path";
 import { Linter, type Rule } from "eslint";
 import svelte from "eslint-plugin-svelte";
 import tseslint from "typescript-eslint";
-import { classifyLiteral, isTestModule, type Node } from "./literals.ts";
-import type { LiteralIndex } from "./rules.ts";
+import { classifyLiteral, isTestModule, type Node } from "./magic-string-literals.ts";
+import type { LiteralIndex } from "./magic-string-rule.ts";
 
 type SourceFile = { path: string; code: string };
 

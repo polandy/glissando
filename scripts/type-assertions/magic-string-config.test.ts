@@ -1,7 +1,7 @@
 import { ESLint } from "eslint";
 import tseslint from "typescript-eslint";
 import { describe, expect, it } from "vitest";
-import { createMagicStringConfig } from "./rules.ts";
+import { createMagicStringConfig } from "./magic-string-rule.ts";
 
 const RULE = "glissando-strings/no-magic-string";
 const WARN = 1;
