@@ -49,6 +49,32 @@ look at it. `as const`, tests (`*.test.ts`, `testing/`, `e2e/`) are exempt.
 - Bad: `const input = event.target as HTMLInputElement;`
 - Good: `event.target instanceof HTMLInputElement`, or `const input = node as HTMLInputElement; // cast: the template only binds inputs`.
 
+## no-magic-string
+
+`glissando-strings/no-magic-string` (`eslint-rules/magic-string-*.ts`), severity **warn** until the
+cleanup tasks raise it to error.
+
+Why: CODING_PRINCIPLES §4 — a string literal that is compared or switched on, or that recurs across
+files, drifts apart from its twin when one side is renamed; a named constant makes the compiler see both.
+
+It reports a string literal that
+
+- is compared with `===`, `!==`, `==`, `!=` or used as a `case` label (any length but `""`), or
+- has 3 or more characters and also occurs in another file it checks.
+
+It checks `src/` and `server/` production code. Not reported, and not counted across files: tests
+(`*.test.ts`, `testing/`, any module importing `vitest`), i18n catalogues and `t(...)` calls,
+import paths, object and member keys, type positions (`type Kind = "a" | "b"`), `typeof` checks,
+Svelte `class` attributes, tag and event names passed to `createElement` and
+`add/removeEventListener`, the data of an `as const` constant and of an exported `const`.
+
+The cross-file count comes from an index each lint worker builds once from the files on disk
+(`eslint-rules/magic-string-index.ts`); it adds about a third to `npx eslint .`.
+
+- Bad: `if (mode === "edit")`, or `fetch(url, { method: "GET" })` in one file and `"GET"` again in another.
+- Good: `export const EDIT_MODE = "edit";` in the module that owns modes, then `if (mode === EDIT_MODE)`;
+  for a closed set `export const MODES = ["edit", "play"] as const;` with `type Mode = (typeof MODES)[number]`.
+
 ## Baseline
 
 Findings that predate these rules are suppressed in `eslint-suppressions.json` (ESLint's bulk

@@ -99,6 +99,7 @@ constant, next to the concept it names, in the module that owns it — never a `
 
 Exceptions: a test that states its expectation literally on purpose (so a wrong constant shows
 as a mismatch); a serialization key that _is_ the wire contract.
+Lint warns about string literals (`no-magic-string`, `docs/dev/LINT_RULES.md`).
 
 Colours, type, icons and shape come from the design-token tables only — no raw value, not even
 as a fallback.

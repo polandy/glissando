@@ -89,6 +89,7 @@ export default defineConfig({
             "src/**/*.test.ts",
             "build/**/*.test.ts",
             "scripts/**/*.test.ts",
+            "eslint-rules/**/*.test.ts",
             "server/**/*.test.ts",
           ],
           exclude: [BROWSER_TESTS],
