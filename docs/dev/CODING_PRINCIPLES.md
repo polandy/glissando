@@ -85,6 +85,7 @@ Stack-specific conventions are in §7; the stack itself is ADR-0001.
   (ADR-0059).
 - **Persisted state is written atomically** (temp file + rename).
 - **Strict typing.** No `any` (use `unknown` + narrowing); make illegal states unrepresentable.
+  No `as unknown as T` chains; a plain `as T` ends its line with `// cast: <reason>` (`docs/dev/LINT_RULES.md`).
 - **Immutability and pure functions** where reasonable.
 - **Config** only via environment variables, parsed once at startup into a typed, validated
   object.

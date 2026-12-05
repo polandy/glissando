@@ -1,6 +1,7 @@
 import js from "@eslint/js";
 import svelte from "eslint-plugin-svelte";
 import tseslint from "typescript-eslint";
+import { typeAssertionConfig } from "./scripts/type-assertions/rules.ts";
 
 const LINT_RULES_DOC = "docs/dev/LINT_RULES.md";
 
@@ -78,6 +79,7 @@ export default tseslint.config(
       ],
     },
   },
+  ...typeAssertionConfig,
   {
     files: [".dependency-cruiser.cjs"],
     languageOptions: { globals: { module: "writable" } },
