@@ -2,6 +2,7 @@ import js from "@eslint/js";
 import svelte from "eslint-plugin-svelte";
 import tseslint from "typescript-eslint";
 import { typeAssertionConfig } from "./scripts/type-assertions/rules.ts";
+import { unknownSignatureConfig } from "./eslint-rules/unknown-signature-rule.ts";
 import { lazyRepoIndex } from "./eslint-rules/magic-string-index.ts";
 import {
   createMagicStringConfig,
@@ -86,6 +87,7 @@ export default tseslint.config(
     },
   },
   ...typeAssertionConfig,
+  ...unknownSignatureConfig,
   ...createMagicStringConfig(
     lazyRepoIndex(import.meta.dirname, MAGIC_STRING_FILES, MAGIC_STRING_IGNORES),
   ),
