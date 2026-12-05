@@ -51,7 +51,7 @@ look at it. `as const`, tests (`*.test.ts`, `testing/`, `e2e/`) are exempt.
 
 ## no-magic-string
 
-`glissando-strings/no-magic-string` (`scripts/type-assertions/magic-string-*.ts`), severity **warn** until the
+`glissando-strings/no-magic-string` (`eslint-rules/magic-string-*.ts`), severity **warn** until the
 cleanup tasks raise it to error.
 
 Why: CODING_PRINCIPLES §4 — a string literal that is compared or switched on, or that recurs across
@@ -69,7 +69,7 @@ Svelte `class` attributes, tag and event names passed to `createElement` and
 `add/removeEventListener`, the data of an `as const` constant and of an exported `const`.
 
 The cross-file count comes from an index each lint worker builds once from the files on disk
-(`scripts/type-assertions/magic-string-index.ts`); it adds about a third to `npx eslint .`.
+(`eslint-rules/magic-string-index.ts`); it adds about a third to `npx eslint .`.
 
 - Bad: `if (mode === "edit")`, or `fetch(url, { method: "GET" })` in one file and `"GET"` again in another.
 - Good: `export const EDIT_MODE = "edit";` in the module that owns modes, then `if (mode === EDIT_MODE)`;

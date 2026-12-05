@@ -24,6 +24,7 @@
     "server",
     "scripts/unused-exports",
     "scripts/type-assertions",
+    "eslint-rules",
     "scripts/object-network-timing",
     "scripts/probe-playback-stutter",
     "*.config.ts"

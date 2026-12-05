@@ -2,12 +2,12 @@ import js from "@eslint/js";
 import svelte from "eslint-plugin-svelte";
 import tseslint from "typescript-eslint";
 import { typeAssertionConfig } from "./scripts/type-assertions/rules.ts";
-import { lazyRepoIndex } from "./scripts/type-assertions/magic-string-index.ts";
+import { lazyRepoIndex } from "./eslint-rules/magic-string-index.ts";
 import {
   createMagicStringConfig,
   MAGIC_STRING_FILES,
   MAGIC_STRING_IGNORES,
-} from "./scripts/type-assertions/magic-string-rule.ts";
+} from "./eslint-rules/magic-string-rule.ts";
 
 const LINT_RULES_DOC = "docs/dev/LINT_RULES.md";
 
