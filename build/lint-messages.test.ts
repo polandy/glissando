@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import config, { lintMessage } from "../eslint.config.js";
+// @ts-expect-error: eslint.config.js is untyped JavaScript
+import untypedConfig, { lintMessage as untypedLintMessage } from "../eslint.config.js";
+
+const config = untypedConfig as readonly unknown[];
+const lintMessage = untypedLintMessage as (problem: string, fix: string, anchor: string) => string;
 
 const FORM = /^.+; use .+ instead\. See docs\/dev\/LINT_RULES\.md#[a-z0-9-]+$/;
 
