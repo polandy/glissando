@@ -55,7 +55,11 @@ export default tseslint.config(
         "error",
         {
           patterns: [
-            { group: ["**/app/**"], message: "The share page must not import from src/app/." },
+            {
+              group: ["**/app/**"],
+              message:
+                "The share page must not import from src/app/; use a module outside src/app/ instead. See docs/dev/LINT_RULES.md#share-page-no-app-imports",
+            },
           ],
         },
       ],
@@ -90,22 +94,26 @@ export default tseslint.config(
         "error",
         {
           property: "innerHTML",
-          message: "Setting innerHTML bypasses escaping; build DOM nodes or use Svelte binding.",
+          message:
+            "Setting innerHTML bypasses escaping; use textContent, DOM nodes or a Svelte binding instead. See docs/dev/LINT_RULES.md#no-innerhtml",
         },
         {
           property: "outerHTML",
-          message: "Setting outerHTML bypasses escaping; build DOM nodes or use Svelte binding.",
+          message:
+            "Setting outerHTML bypasses escaping; use textContent, DOM nodes or a Svelte binding instead. See docs/dev/LINT_RULES.md#no-innerhtml",
         },
       ],
       "no-restricted-syntax": [
         "error",
         {
           selector: "CallExpression[callee.property.name='insertAdjacentHTML']",
-          message: "insertAdjacentHTML bypasses escaping; build DOM nodes or use Svelte binding.",
+          message:
+            "insertAdjacentHTML bypasses escaping; use DOM nodes or a Svelte binding instead. See docs/dev/LINT_RULES.md#no-insertadjacenthtml",
         },
         {
           selector: "CallExpression[callee.object.name='document'][callee.property.name='write']",
-          message: "document.write bypasses escaping; build DOM nodes or use Svelte binding.",
+          message:
+            "document.write bypasses escaping; use DOM nodes or a Svelte binding instead. See docs/dev/LINT_RULES.md#no-document-write",
         },
       ],
     },
