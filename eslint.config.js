@@ -5,7 +5,7 @@ import tseslint from "typescript-eslint";
 const LINT_RULES_DOC = "docs/dev/LINT_RULES.md";
 
 // Every custom message names the problem, the fix and the rule's doc entry; a part left empty fails here.
-function lintMessage(problem, fix, anchor) {
+export function lintMessage(problem, fix, anchor) {
   if (!problem.trim() || !fix.trim() || !anchor.trim()) {
     throw new Error(`Lint message needs problem, fix and anchor: ${problem}`);
   }
