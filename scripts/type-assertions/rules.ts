@@ -1,8 +1,10 @@
+import type { Rule } from "eslint";
+
 // ESLint rules that keep type assertions honest; the why is in docs/dev/LINT_RULES.md.
 const LINT_RULES_DOC = "docs/dev/LINT_RULES.md";
 const CAST_REASON = /^\s*cast:\s*\S/;
 
-type Position = { line: number };
+type Position = { line: number; column: number };
 type Node = {
   type: string;
   parent?: Node;
@@ -10,11 +12,7 @@ type Node = {
   expression?: Node;
   typeAnnotation?: Node & { typeName?: { name?: string } };
 };
-type SourceCode = { getAllComments(): { type: string; value: string; loc: { start: Position } }[] };
-type Context = {
-  sourceCode: SourceCode;
-  report(descriptor: { node: Node; message: string }): void;
-};
+type Context = Rule.RuleContext;
 
 function message(problem: string, fix: string, anchor: string): string {
   return `${problem}; use ${fix} instead. See ${LINT_RULES_DOC}#${anchor}`;
@@ -50,7 +48,7 @@ const castNeedsReason = {
       context.sourceCode
         .getAllComments()
         .filter((comment) => comment.type === "Line" && CAST_REASON.test(comment.value))
-        .map((comment) => comment.loc.start.line),
+        .map((comment) => comment.loc?.start.line),
     );
     return {
       TSAsExpression(node: Node) {
