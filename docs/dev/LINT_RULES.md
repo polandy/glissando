@@ -75,6 +75,22 @@ The cross-file count comes from an index each lint worker builds once from the f
 - Good: `export const EDIT_MODE = "edit";` in the module that owns modes, then `if (mode === EDIT_MODE)`;
   for a closed set `export const MODES = ["edit", "play"] as const;` with `type Mode = (typeof MODES)[number]`.
 
+## no-unknown-in-exported-signature
+
+`glissando-signatures/no-unknown-in-exported-signature` (`eslint-rules/unknown-signature-rule.ts`),
+severity **warn**, never error. It checks `src/` and `server/` production code.
+
+Why: `unknown` in an exported parameter or return type pushes the type check onto every caller and
+invites casts. A concrete type, a generic, or a parse function at the boundary does the check once.
+
+It reports an exported function (declaration, or `const` arrow or function expression, or default export)
+with `unknown` anywhere in a parameter type, or in the return type. Not reported: type guards and
+assertion functions (`x is T`, `asserts x is T`), tests, and boundary readers that take raw input, named
+`parse…`, `validate…`, `decode…`, `read…`, `check…`, `is…` or `assert…`; they still warn when they return `unknown`.
+
+- Bad: `export function pick(value: unknown): unknown { ... }`
+- Good: `export function pick<T>(value: T[]): T { ... }`, or `export function parseUser(raw: unknown): User`.
+
 ## Baseline
 
 Findings that predate these rules are suppressed in `eslint-suppressions.json` (ESLint's bulk
