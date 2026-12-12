@@ -87,22 +87,34 @@ Apply `CODING_PRINCIPLES.md` to the diff. The judgement calls beyond a flat rule
 Trigger: the diff touches `*.svelte`, `*.css`, `src/styles/tokens.css`, icons, on-screen copy or
 layout under `src/`. Else the verdict says "UI: not touched".
 
-Binding sources: `docs/dev/BRAND.md` (Type, Colours, Icons, touch targets), `docs/dev/COPY.md`
-(wording), `docs/dev/app/SCREENS.md`, `NAVIGATION.md`, `WAITING_AND_ERRORS.md`, `THEMES.md` and
-the spec of the touched screen under `docs/dev/app/`, the approved mockup (`docs/dev/WORKFLOW.md`
-§ UI), UI ADRs in `docs/dev/adr/`. Grep the heading, read that range only, never the whole doc.
+First binding source: `docs/dev/design-concept.md` — its principles and checklist, plus the
+section files under `docs/dev/design-concept/` the diff touches (Layout, Tokens, Depth and motion,
+Components, Patterns, Interaction, Copy and tone, Accessibility); the mockup
+`docs/dev/design-concept/index.html` shows every component and state. Where another source
+disagrees, the concept wins.
 
-Check the change against them:
+Secondary sources, for the detail the concept does not repeat: `docs/dev/BRAND.md` (Type, Colours,
+Icons, touch targets), `docs/dev/COPY.md` (the glossary), `docs/dev/app/SCREENS.md`,
+`NAVIGATION.md`, `WAITING_AND_ERRORS.md`, `THEMES.md` and the spec of the touched screen under
+`docs/dev/app/`, the approved mockup (`docs/dev/WORKFLOW.md` § UI), UI ADRs in `docs/dev/adr/`.
+Grep the heading, read that range only, never the whole doc.
 
-- Tokens: colour, type, icon and spacing from `tokens.css` / BRAND, no raw value (`CODING_PRINCIPLES.md` §4).
+Check the change against them, by the concept's checklist (`design-concept.md` § Checklist):
+
+- Tokens: colour, type, icon, spacing, radius, layer and motion from `tokens.css` / the concept,
+  no raw value (`CODING_PRINCIPLES.md` §4).
 - Reuse: existing components and patterns, no new look-alike.
 - Interaction: touch targets ≥ `--gl-hit-min`, no layout shift after an action, keyboard
   shortcuts, loading / empty / error states.
-- Wording and tone per COPY.md.
+- States: default, hover, focus, active, disabled, loading, empty and error where they can occur.
+- Undo or confirm per the concept's rule; one primary action per view.
+- Wording and tone per the concept's Copy and tone and the COPY.md glossary.
+- Accessibility: contrast, names, announcements, reduced motion.
 - Phone (Pixel 9 Pro) and desktop, judged from the PR's screenshots, not the stylesheet.
 
 A deviation without an ADR or an approved mockup covering it is a **blocker**. A deliberate new
-pattern updates the concept doc in the same PR. No cheap deterministic check exists for raw
+pattern updates the concept and its mockup in the same PR; a fixed item leaves
+`design-concept/FOLLOW_UPS.md`, and a pre-existing departure listed there is not a finding. No cheap deterministic check exists for raw
 values; `src/app/guards/*touch-targets.browser.test.ts` covers touch targets (run in verify/CI).
 
 ## 6. CI — fix failures
