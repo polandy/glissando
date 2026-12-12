@@ -67,7 +67,7 @@ here; this file is the full text.
 - **A feature PR is complete**: logic + the UI that exposes it + docs + an ADR when a real
   tradeoff was decided. Never "UI in a follow-up", never "docs later" — and never a spec- or
   ADR-only PR merged ahead of its code.
-- **UI: mockup first.** A UI feature starts as an interactive HTML mockup published as an
+- **UI: mockup first**, within `docs/dev/design-concept.md`. A UI feature starts as an interactive HTML mockup published as an
   Artifact — clickable states, variants side by side, phone and desktop widths (reference
   device Pixel 9 Pro, every width must look good); specs and code follow only after the owner
   approves it. A UI change ships a running

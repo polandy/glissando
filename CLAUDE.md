@@ -37,13 +37,14 @@ Every tool result is re-read, and paid for, on every later turn.
 
 ## Where things live
 
-| Question                      | File                                                                               |
-| ----------------------------- | ---------------------------------------------------------------------------------- |
-| What is the product?          | `docs/dev/SCOPE.md`                                                                |
-| How do I branch, test, merge? | `docs/dev/WORKFLOW.md` — **binding**, read before the first test or commit         |
-| How do I write code here?     | `docs/dev/CODING_PRINCIPLES.md` — **binding**, read once before writing anything   |
-| Why X over Y?                 | `docs/dev/adr/` — only for a real tradeoff (options weighed, one chosen at a cost) |
-| Owner's open work             | `TODO.md` (the `/todo` skill), **HIGH** first                                      |
+| Question                       | File                                                                                 |
+| ------------------------------ | ------------------------------------------------------------------------------------ |
+| What is the product?           | `docs/dev/SCOPE.md`                                                                  |
+| How do I branch, test, merge?  | `docs/dev/WORKFLOW.md` — **binding**, read before the first test or commit           |
+| How do I write code here?      | `docs/dev/CODING_PRINCIPLES.md` — **binding**, read once before writing anything     |
+| Why X over Y?                  | `docs/dev/adr/` — only for a real tradeoff (options weighed, one chosen at a cost)   |
+| How should UI look and behave? | `docs/dev/design-concept.md` — **binding** for any UI change, read before the mockup |
+| Owner's open work              | `TODO.md` (the `/todo` skill), **HIGH** first                                        |
 
 - `docs/` has exactly two folders: `docs/user/` (user and admin docs: manual, installation, usage,
   operator configuration) and `docs/dev/` (ADRs, specs, plan, architecture, reviews, mockups,
