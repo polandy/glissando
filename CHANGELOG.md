@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.18](https://github.com/polandy/glissando/compare/glissando-v0.1.17...glissando-v0.1.18) (2026-12-12)
+
+
+### Features
+
+* **lint:** warn about magic strings in JS/TS (no-magic-string) ([#503](https://github.com/polandy/glissando/issues/503)) ([24f5804](https://github.com/polandy/glissando/commit/24f5804a2afa43ffc6ee67d4bfaa923516da8ff4))
+
 ## [0.1.17](https://github.com/polandy/glissando/compare/glissando-v0.1.16...glissando-v0.1.17) (2026-12-03)
 
 
