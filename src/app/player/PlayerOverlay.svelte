@@ -25,7 +25,7 @@
     exitFullscreen,
     toggleFullscreen,
   } from "../../ui-kit/fullscreen";
-  import { performPlayerAction, playerActionForKey } from "./player-keys";
+  import { KEY_HINTS, performPlayerAction, playerActionForKey } from "./player-keys";
   import { slideBoundaries, slideIndexAt } from "../../player/slide-boundaries";
   import { slideCaptionText, slideCaptureDate, slideCardShows } from "./slide-heading";
   import "./player-overlay.css";
@@ -100,12 +100,6 @@
   const slideDate = $derived(slideCaptureDate(currentSlide));
   const slideCaption = $derived(slideCaptionText(currentSlide));
   const progress = $derived(boundaries.duration > 0 ? currentTime / boundaries.duration : 0);
-  const KEY_HINTS = [
-    "player.keyPlay",
-    "player.keyPrevious",
-    "player.keyNext",
-    "player.keyClose",
-  ] as const;
 
   onMount(() => {
     const created = createPlayer(stage, slideshow, {
@@ -198,8 +192,13 @@
   {...revealOnInput.handlers}
 >
   <!-- A tap toggles the controls; the keyboard has its own shortcuts. -->
-  <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-  <div bind:this={stage} class="stage" onclick={() => controls.toggle()}></div>
+  <button
+    bind:this={stage}
+    class="stage"
+    type="button"
+    onclick={() => controls.toggle()}
+    aria-label={t("player.toggleControls")}
+  ></button>
   <PlayerCaption
     {player}
     caption={slideCaption}

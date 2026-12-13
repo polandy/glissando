@@ -20,6 +20,7 @@
   import { afterAdding } from "./after-adding";
   import AfterAddingBox from "./AfterAddingBox.svelte";
   import PlacementPreview from "./PlacementPreview.svelte";
+  import { inBackground } from "../errors/background";
 
   /** Adding pictures to a slideshow: the import's pictures step without its steps and music. */
   let {
@@ -115,7 +116,7 @@
 
   function commit(): void {
     committing = true;
-    void onCommit().finally(() => (committing = false));
+    inBackground(onCommit().finally(() => (committing = false)));
   }
 </script>
 

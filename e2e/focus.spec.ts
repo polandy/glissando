@@ -62,7 +62,7 @@ test("E2E-028 the automatic motion's focus is found in the background: a face is
 
   await page.getByRole("button", { name: "Zurück", exact: true }).click();
   await page.getByRole("button", { name: "Zurück", exact: true }).click();
-  const card = page.getByRole("button", { name: /Juli 2025/ });
+  const card = page.getByRole("button", { name: /^Juli 2025/ });
   await expect(card).toContainText("2 Bilder");
   await expect(card.getByRole("progressbar", { name: "Motive werden gesucht" })).toHaveCount(0);
   await expect(card).not.toContainText("Motive werden gesucht");

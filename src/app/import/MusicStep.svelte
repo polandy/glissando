@@ -1,10 +1,10 @@
 <script lang="ts">
+  import { initialOf } from "../components/initial-of";
   import Separated from "../components/Separated.svelte";
   import { onDestroy } from "svelte";
   import {
     distinctTitleForCaptureRange,
     NEW_SLIDESHOW_MOOD,
-    typedTitleOrAutomatic,
     type ExistingSlideshow,
   } from "../../compose";
   import { moodSettings } from "../../compose/mood-settings";
@@ -26,7 +26,6 @@
   import { importSlideDurationsMs, ownDurationsMs, importTiming } from "./music-fit";
   import type { PendingSong } from "./music-pick";
   import MusicTimingPanel from "./MusicTimingPanel.svelte";
-  import TitleField from "./TitleField.svelte";
 
   let {
     session,
@@ -57,24 +56,24 @@
   const moodSeconds = moodSettings(NEW_SLIDESHOW_MOOD, undefined).secondsPerPicture;
 
   // The session and the loader are fixed for the step's lifetime.
-  // svelte-ignore state_referenced_locally
-  let choices = $state.raw(session.choices.current());
-  // svelte-ignore state_referenced_locally
-  let pictureIds = $state.raw(session.pictures.state.pictures.map((picture) => picture.id));
-  // svelte-ignore state_referenced_locally
-  let ownMs = $state.raw(ownDurationsMs(session.pictures.state.pictures));
-  // svelte-ignore state_referenced_locally
-  const automaticTitle = distinctTitleForCaptureRange(
-    session.pictures.state.pictures.map((picture) => picture.capturedAt),
-    language,
-    existingSlideshows,
+  let choices = $state.raw(initialOf(() => session.choices.current()));
+  let pictureIds = $state.raw(
+    initialOf(() => session.pictures.state.pictures.map((picture) => picture.id)),
   );
-  let title = $state(automaticTitle);
+  let ownMs = $state.raw(initialOf(() => ownDurationsMs(session.pictures.state.pictures)));
+  const automaticTitle = initialOf(() =>
+    distinctTitleForCaptureRange(
+      session.pictures.state.pictures.map((picture) => picture.capturedAt),
+      language,
+      existingSlideshows,
+    ),
+  );
   let urls = $state<ReadonlyMap<string, string>>(new Map());
   let pickMusic: HTMLInputElement;
 
-  // svelte-ignore state_referenced_locally
-  const thumbnails = new ObjectUrls({ ...browserObjectUrls, load: loadThumbnail, onError });
+  const thumbnails = initialOf(
+    () => new ObjectUrls({ ...browserObjectUrls, load: loadThumbnail, onError }),
+  );
   onDestroy(() => thumbnails.dispose());
 
   $effect(() => session.choices.subscribe((next) => (choices = next)));
@@ -134,7 +133,7 @@
   const playlist = $derived(importPlaylist(chosen, timing.totalSeconds * MILLISECONDS_PER_SECOND));
 
   function create(): void {
-    if (!reading) onCreate(typedTitleOrAutomatic(title, automaticTitle));
+    if (!reading) onCreate(automaticTitle);
   }
 
   function add(files: readonly File[]): void {
@@ -179,26 +178,7 @@
   {/if}
 {/snippet}
 
-<ImportFrame step="music" {onBack}>
-  <div>
-    <h1 class="title">{t("import.musicTitle")}</h1>
-    <p class="lead">
-      {t("import.musicText")}
-    </p>
-  </div>
-
-  {#if samplePreview !== undefined}
-    <SampleMusicGrid
-      preview={samplePreview}
-      isAdded={sampleTrackAdded}
-      onToggle={toggleSample}
-      {sampleRows}
-      {toaster}
-    />
-    <p class="or">{t("sampleMusicPicker.or")}</p>
-  {/if}
-  <OwnMusicRow onFiles={add} {onError} onChoose={() => pickMusic.click()} />
-
+{#snippet soundtrack()}
   <section class="soundtrack" aria-labelledby={soundtrackTitleId}>
     <h2 class="soundtrack-title" id={soundtrackTitleId}>{t("import.soundtrackTitle")}</h2>
     {#if choices.songs.length > 0}
@@ -216,6 +196,35 @@
       <p class="soundtrack-empty">{t("import.soundtrackEmpty")}</p>
     {/if}
   </section>
+{/snippet}
+
+<ImportFrame step="music" {onBack}>
+  <div>
+    <h1 class="title">{t("import.musicTitle")}</h1>
+    <p class="lead">
+      {t("import.musicText")}
+    </p>
+  </div>
+
+  {#if choices.songs.length > 0}
+    {@render soundtrack()}
+  {/if}
+
+  {#if samplePreview !== undefined}
+    <SampleMusicGrid
+      preview={samplePreview}
+      isAdded={sampleTrackAdded}
+      onToggle={toggleSample}
+      {sampleRows}
+      {toaster}
+    />
+    <p class="or">{t("sampleMusicPicker.or")}</p>
+  {/if}
+  <OwnMusicRow onFiles={add} {onError} onChoose={() => pickMusic.click()} />
+
+  {#if choices.songs.length === 0}
+    {@render soundtrack()}
+  {/if}
 
   <MusicTimingPanel
     mood={NEW_SLIDESHOW_MOOD}
@@ -231,7 +240,6 @@
   />
 
   {#snippet actions()}
-    <TitleField bind:value={title} onEnter={create} />
     <button class="btn" type="button" onclick={onBack}>
       <Icon name="back" />{t("import.backToPictures")}
     </button>

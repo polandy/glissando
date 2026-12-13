@@ -181,6 +181,11 @@ grep -q -F "glissando-library: PUT /api/library/slideshows/$id 412" "$WORK/log-l
 	pass "the library service logs its requests" || fail "the library service logs its requests"
 grep -q -F "Stale" "$WORK/log-library" && fail "the library log has a body" ||
 	pass "the library log never has a body"
+docker exec "$LIBRARY" node /usr/local/lib/glissando/glissando-library.mjs backup /data/backup.sqlite >/dev/null 2>&1
+expect_equal "docker exec backup copies the running library into a SQLite file" "SQLite format 3" \
+	"$(docker exec "$LIBRARY" head -c 15 /data/backup.sqlite)"
+docker exec "$LIBRARY" node /usr/local/lib/glissando/glissando-library.mjs backup /data/backup.sqlite >/dev/null 2>&1 &&
+	fail "a backup overwrites an existing file" || pass "a backup refuses to overwrite an existing file"
 docker stop "$LIBRARY" >/dev/null
 expect_equal "docker stop ends the container with status 0" 0 \
 	"$(docker inspect --format '{{.State.ExitCode}}' "$LIBRARY")"

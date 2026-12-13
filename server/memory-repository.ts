@@ -87,6 +87,8 @@ export function createMemoryRepository(): LibraryRepository {
     insertMusic(record) {
       music.set(record.id, record);
     },
+    countMusicWithHash: (hash) =>
+      [...music.values()].filter((record) => record.hash === hash).length,
     deleteMusic(id) {
       music.delete(id);
       musicBeats.delete(id);

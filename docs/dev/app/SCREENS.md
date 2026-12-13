@@ -9,16 +9,15 @@
   file". With slideshows: "Library / Your slideshows" with an "Open file" button beside it and a
   card grid —
   a cover of the first three pictures (one large, two small), the title, "12 pictures · 1:00", a
-  music icon and a muted "Created 2 Nov" line (the day in the viewer's time zone, the year only when it is not the current one; a
-  server card remembered offline has no creation date and leaves the line out) — ending in a dashed "New slideshow" card. While the background search for the
+  music icon and a muted "Created 2 Nov" line (the viewer's day, the year only when not the current one; a
+  server card remembered offline leaves the line out) — ending in a dashed "New slideshow" card. Device cards have a ⋯ menu ([LIBRARY_CARD_MENU](LIBRARY_CARD_MENU.md)). While the background search for the
   focus (docs/dev/library/FOCUS_SEARCH.md) has pictures of a slideshow left, its card
   adds the line "Looking for subjects · 12 of 40" (every picture already having a record:
   "Looking again · 12 of 40") over a 2 px mint hairline filling with the
   progress (`screens/FocusSearchLine.svelte`); the line and bar go once the slideshow is done. A
   slideshow done searching with pictures the pass could not look at instead keeps the line, without
   a bar: "3 pictures couldn't be looked at" (singular "1 picture couldn't be looked at"); this, too,
-  goes once a later look succeeds. The card stays fully usable meanwhile; both lines show the same
-  way on a device or a server card. A status bar at the bottom
+  goes once a later look succeeds. Both lines show the same way on a device or a server card. A status bar at the bottom
   (`pwa/StatusBar.svelte`): "Offline · stored on this device", or what
   [Installing and offline](INSTALLING_AND_OFFLINE.md) says. A file dragged over the library shows
   the layer "Drop to open the slideshow"; dropped, it opens (below). With the server library on
@@ -38,7 +37,7 @@
   motion), a hint once a motion is chosen, and where the result is kept ("Stored on
   this device." or "Shared with every device on your Glissando server."); a 16:9
   cover of the first picture, the only Play control (a tap anywhere on it plays; a "▶ Play · 0:56" pill bottom left), then the pictures in play
-  order, each with its order number and capture date, under "Sorted by capture date" or, once
+  order, each with its number and day-change date (one day: time), under "Sorted by capture date" or, once
   the user reordered, "Your order" (with "Drag to reorder", narrow: "Hold and drag to reorder"); right of the
   count "Add media" (narrow: "Add"; the only way in, the strip has no add tile; [ADDING_PICTURES.md](slideshow-editing/ADDING_PICTURES.md), Adding pictures). Beside it (up to 1024 px: under the play preview, above the strip's header) an
   info panel (ADR-0048, below): title with a ✎ button and, right of it, the outlined "Share" pill, date range, the Music/Mood/Look tiles and "Fine settings". A tile carries small

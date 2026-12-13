@@ -166,6 +166,23 @@ describe("MusicOutput", () => {
     expect(element.volume).toBe(0.4);
   });
 
+  it("logs a refused resume instead of swallowing it", async () => {
+    const refusal = new Error("not allowed");
+    const logged: unknown[] = [];
+    const context = new FakeAudioContext();
+    context.resume = () => Promise.reject(refusal);
+    const output = new MusicOutput<VolumeElement>(
+      () => context,
+      (error) => logged.push(error),
+    );
+
+    output.unlock();
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(logged).toEqual([refusal]);
+  });
+
   it("logs why Web Audio could not be created", () => {
     const failure = new Error("no audio hardware");
     const logged: unknown[] = [];

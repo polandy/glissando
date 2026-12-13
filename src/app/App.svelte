@@ -1,16 +1,17 @@
 <script lang="ts">
+  import { initialOf } from "./components/initial-of";
   import { onMount } from "svelte";
   import { statusBarView, type PwaState } from "../pwa/status-bar-view";
   import type { ImmichAvailabilityState } from "../immich/immich-availability";
-  import { createAppActions } from "./app-actions";
+  import { createAppActions } from "./wiring/app-actions";
   import type { AddedPictures } from "./add-pictures/add-pictures-flow";
   import type { AddPicturesSession } from "./add-pictures/add-pictures-session";
-  import { createAppFlows } from "./app-flows";
-  import { subscribeAppState } from "./app-subscriptions";
+  import { createAppFlows } from "./wiring/app-flows";
+  import { subscribeAppState } from "./wiring/app-subscriptions";
   import AppOverlays from "./AppOverlays.svelte";
   import type { ExportProgress } from "./glissando-file/export-job";
   import { runningInHeader, setExportStatus } from "./glissando-file/export-status";
-  import { setFocusSearchStatus } from "./focus-search-status";
+  import { setFocusSearchStatus } from "./focus/focus-search-status";
   import type { OpenFlowState, OpenOrigin } from "./glissando-file/open-flow";
   import { getTranslator } from "./i18n/context";
   import ImportRoute from "./import/ImportRoute.svelte";
@@ -28,50 +29,51 @@
   import RouteSkeleton from "./routes/RouteSkeleton.svelte";
   import { serverRouteStore, type RouteStore } from "./routes/slideshow-home";
   import type { SlideshowHome } from "./routes/slideshow-storage";
-  import type { AppServices } from "./services";
+  import type { AppServices } from "./wiring/services";
   import type { SettingsState } from "./settings/app-settings";
   import { effectivePlaybackQuality } from "./settings/playback-quality";
   import type { ToastMessage } from "./toast/toaster";
   import { ServerCopyFlows } from "./server-library/server-copy-flows";
   import type { ServerLibraryState } from "../server-library/server-library-availability";
   import type { RunningSearch } from "../library/running-search";
+  import { inBackground } from "./errors/background";
 
   let { services, playStartAnimation }: { services: AppServices; playStartAnimation: boolean } =
     $props();
 
   // The services are wired once, by the composition root.
-  // svelte-ignore state_referenced_locally
   const { store, navigator, toaster, reportError, settings, newId, now, random, pwa, immich } =
-    services;
+    initialOf(() => services);
   const translator = getTranslator();
   const { t } = translator;
-  // svelte-ignore state_referenced_locally
-  const { importFlow, addFlow, exportJob, openFlow, immichBrowsers, demoSlideshowFlow } =
-    createAppFlows(services, translator);
+  const { importFlow, addFlow, exportJob, openFlow, immichBrowsers, demoSlideshowFlow } = initialOf(
+    () => createAppFlows(services, translator),
+  );
 
-  // svelte-ignore state_referenced_locally
-  const serverCopies = new ServerCopyFlows({
-    serverLibrary: services.serverLibrary,
-    deviceStore: store,
-    toaster,
-    open: (slideshowId) => navigator.open({ screen: "slideshow", slideshowId }),
-    addFiles: (copy, files) => addFlow.open(copy, "device", files),
-    reportError,
-    log: services.log,
-    translator,
-  });
-  // svelte-ignore state_referenced_locally
-  const serverRoute = serverRouteStore(services.serverLibrary.store);
+  const serverCopies = initialOf(
+    () =>
+      new ServerCopyFlows({
+        serverLibrary: services.serverLibrary,
+        deviceStore: store,
+        toaster,
+        open: (slideshowId) => navigator.open({ screen: "slideshow", slideshowId }),
+        addFiles: (copy, files) => addFlow.open(copy, "device", files),
+        reportError,
+        log: services.log,
+        translator,
+      }),
+  );
+  const serverRoute = initialOf(() => serverRouteStore(services.serverLibrary.store));
   const openedSlideshow = openedSlideshowOf({
     device: store,
     server: serverRoute,
     reportError,
     leave: () => navigator.back(),
   });
-  // svelte-ignore state_referenced_locally
-  let serverState = $state.raw<ServerLibraryState>(services.serverLibrary.availability.state);
-  // svelte-ignore state_referenced_locally
-  let frameCardShown = $state(services.frameCardPreference.shown);
+  let serverState = $state.raw<ServerLibraryState>(
+    initialOf(() => services.serverLibrary.availability.state),
+  );
+  let frameCardShown = $state(initialOf(() => services.frameCardPreference.shown));
 
   let route = $state.raw<Route>(navigator.route);
   let exportProgress = $state.raw<ExportProgress | null>(null);
@@ -97,8 +99,7 @@
   let pwaState = $state.raw<PwaState>(pwa.state);
   let pwaSheet = $state.raw<PwaSheetContent | null>(null);
   // The logo animates on the first launch only, not on every return to the start screen.
-  // svelte-ignore state_referenced_locally
-  let logoPlays = $state(playStartAnimation);
+  let logoPlays = $state(initialOf(() => playStartAnimation));
 
   onMount(() =>
     subscribeAppState(
@@ -134,10 +135,8 @@
   const noticeFor = (origin: OpenOrigin) =>
     openState.notice?.origin === origin ? openState.notice : null;
 
-  // svelte-ignore state_referenced_locally
-  const actions = createAppActions(services, t, (sheet) => (pwaSheet = sheet));
-  // svelte-ignore state_referenced_locally
-  const serverMemory = services.serverLibrary.memory;
+  const actions = initialOf(() => createAppActions(services, t, (sheet) => (pwaSheet = sheet)));
+  const serverMemory = initialOf(() => services.serverLibrary.memory);
   let rememberedHome = $state<SlideshowHome>(serverMemory.newSlideshowHome());
 
   function homeChosen(home: SlideshowHome): void {
@@ -181,6 +180,8 @@
     notice={noticeFor("library")}
     onDismissNotice={() => openFlow.dismissNotice()}
     demoSlideshow={demoSlideshowFlow}
+    onSaveAsFile={(slideshowId) => inBackground(exportJob.start(slideshowId))}
+    onSaveAll={() => inBackground(exportJob.startAll())}
   />
 {:else if route.screen === "import" && importSession !== null}
   <ImportRoute
@@ -197,9 +198,9 @@
     onToMusic={() => navigator.open({ screen: "import", step: "music" })}
     onBack={() => navigator.back()}
     guardLeave={(guard) => navigator.guardLeave(guard)}
-    onDiscard={(leave) => void importFlow.discard(leave)}
-    onCreated={(slideshow) => void importFlow.created(slideshow.id)}
-    onOpenFile={(file) => void openFlow.open(file, "pictures")}
+    onDiscard={(leave) => inBackground(importFlow.discard(leave))}
+    onCreated={(slideshow) => inBackground(importFlow.created(slideshow.id))}
+    onOpenFile={(file) => inBackground(openFlow.open(file, "pictures"))}
     notice={noticeFor("pictures")}
     onDismissNotice={() => openFlow.dismissNotice()}
     onReload={services.reload}
@@ -218,7 +219,7 @@
     {immichBrowsers}
     {services}
     {immichState}
-    onCopyAndAdd={(slideshow, files) => void serverCopies.keepCopyAndAdd(slideshow, files)}
+    onCopyAndAdd={(slideshow, files) => inBackground(serverCopies.keepCopyAndAdd(slideshow, files))}
   />
 {:else if route.screen === "slideshow" || route.screen === "player" || route.screen === "picture" || route.screen === "music"}
   {@const slideshowId = route.slideshowId}
@@ -270,8 +271,8 @@
         log={services.log}
         home={opened.home}
         serverOn={serverState.kind === "on"}
-        onKeepCopy={(slideshow) => void serverCopies.keepCopy(slideshow)}
-        onSaveOnServer={(slideshow) => void serverCopies.saveOnServer(slideshow)}
+        onKeepCopy={(slideshow) => inBackground(serverCopies.keepCopy(slideshow))}
+        onSaveOnServer={(slideshow) => inBackground(serverCopies.saveOnServer(slideshow))}
         serverSessions={services}
       />
     {:catch}

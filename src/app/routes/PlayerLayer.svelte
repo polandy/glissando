@@ -5,7 +5,7 @@
   import type { StoredSlideshow } from "../../library/stored-slideshow";
   import { performanceClock, type DecodeClipSound, type MusicOutput } from "../../player";
   import { getTranslator } from "../i18n/context";
-  import { playingMusic } from "../library-views";
+  import { playingMusic } from "../library-views/library-views";
   import { browserObjectUrls } from "../media/object-urls";
   import type { PlayerFailure } from "../player/player-failure";
   import PlayerOverlay from "../player/PlayerOverlay.svelte";

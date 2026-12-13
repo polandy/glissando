@@ -1,7 +1,15 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { collectBody } from "./collect-body";
+import { pipeline } from "node:stream/promises";
+import { collectBody, DRAIN_BUDGET_BYTES } from "./collect-body";
 import type { LibraryHandler } from "./library-handler";
-import { errorResponse, HTTP_STATUS, maxBodyBytes, type RequestBody } from "./library-http";
+import {
+  errorResponse,
+  HTTP_STATUS,
+  isStreamedBody,
+  maxBodyBytes,
+  MUSIC_PATH,
+  type RequestBody,
+} from "./library-http";
 import { redactShareTokens } from "./share-token";
 import { pipeEventStream, type Repeat } from "./tv/event-stream";
 import { redactTvSecrets } from "./tv/tv-redaction";
@@ -54,13 +62,27 @@ export async function serve(
   let closeAfter = false;
   let destroyAfter = false;
   try {
-    const collected = await collectBody(request, maxBodyBytes(path));
-    destroyAfter = collected.kind === "tooLargeUnread";
-    const body: RequestBody =
-      collected.kind === "tooLargeUnread" ? { kind: "tooLarge" } : collected;
-    closeAfter = body.kind === "tooLarge";
+    const limit = maxBodyBytes(path);
     const handle = isTvPath(path) ? handlers.tv : handlers.library;
-    answer = handle({ method, path, headers, body });
+    if (isStreamedUpload(method, path)) {
+      const upload = trackReading(request);
+      answer = await handle({
+        method,
+        path,
+        headers,
+        body: { kind: "stream", chunks: upload.chunks, limit },
+      });
+      // What the route left unread is dropped, within the budget, so the answer reaches the client.
+      destroyAfter = !(await upload.drain(DRAIN_BUDGET_BYTES));
+      closeAfter = destroyAfter || answer.status === HTTP_STATUS.tooLarge;
+    } else {
+      const collected = await collectBody(request, limit);
+      destroyAfter = collected.kind === "tooLargeUnread";
+      const body: RequestBody =
+        collected.kind === "tooLargeUnread" ? { kind: "tooLarge" } : collected;
+      closeAfter = body.kind === "tooLarge";
+      answer = await handle({ method, path, headers, body });
+    }
   } catch (error) {
     fail(error);
     answer = errorResponse(
@@ -77,10 +99,15 @@ export async function serve(
       response.once("close", () => handlers.openStreams.delete(end));
       return;
     }
-    response.writeHead(
-      answer.status,
-      closeAfter ? { ...answer.headers, connection: "close" } : answer.headers,
-    );
+    const head = closeAfter ? { ...answer.headers, connection: "close" } : answer.headers;
+    if (isStreamedBody(answer.body)) {
+      const { readable, length } = answer.body;
+      response.writeHead(answer.status, { ...head, "content-length": String(length) });
+      // pipeline waits for drain on the socket and destroys both ends on a failure or a hang-up.
+      await pipeline(readable, response).catch(fail);
+      return;
+    }
+    response.writeHead(answer.status, head);
     // A body left unread past the drain budget would otherwise keep the socket open for the rest.
     response.end(answer.body, () => {
       if (destroyAfter) request.destroy();
@@ -89,6 +116,38 @@ export async function serve(
     fail(error);
     response.destroy();
   }
+}
+
+/** Music is the one body too large to hold whole; its route reads the chunks as they come. */
+function isStreamedUpload(method: string, path: string): boolean {
+  return method === "POST" && path === MUSIC_PATH;
+}
+
+/** The request's chunks, noting whether they have all been read, and a way to drop the rest. */
+function trackReading(chunks: AsyncIterable<Uint8Array>) {
+  const reading = chunks[Symbol.asyncIterator]();
+  let finished = false;
+  return {
+    chunks: {
+      [Symbol.asyncIterator]: () => ({
+        next: async () => {
+          const next = await reading.next();
+          finished = next.done === true;
+          return next;
+        },
+      }),
+    } as AsyncIterable<Uint8Array>,
+    /** Reads and drops up to `budget` more bytes; true when the body then ended. */
+    async drain(budget: number): Promise<boolean> {
+      let dropped = 0;
+      while (!finished && dropped <= budget) {
+        const next = await reading.next();
+        finished = next.done === true;
+        dropped += next.done === true ? 0 : next.value.byteLength;
+      }
+      return finished;
+    },
+  };
 }
 
 function singleValued(

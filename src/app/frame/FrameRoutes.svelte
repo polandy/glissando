@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Route } from "../navigation/route";
   import type { Navigator } from "../navigation/navigator";
-  import type { AppServices } from "../services";
+  import type { AppServices } from "../wiring/services";
   import FrameLayer from "./FrameLayer.svelte";
   import FrameSetupRoute from "./FrameSetupRoute.svelte";
 

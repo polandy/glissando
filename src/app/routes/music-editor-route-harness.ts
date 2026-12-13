@@ -11,6 +11,7 @@ import { Toaster } from "../toast/toaster";
 import MusicEditorRoute from "./MusicEditorRoute.svelte";
 import { songIntakeStoringIn } from "../music-editor/testing/song-intake-device";
 import { shownDetailsStore } from "../music-editor/music-editor-harness";
+import { inBackground } from "../errors/background";
 
 const SHOW: StoredSlideshow = {
   id: "show",
@@ -63,7 +64,7 @@ function fakeAudio() {
     },
     createUrl: (blob) => {
       const index = openedCount++;
-      void blobAt(index);
+      inBackground(blobAt(index));
       opened[index]?.(blob);
       return "blob:music";
     },

@@ -42,7 +42,7 @@ test.describe("with the service worker", () => {
     await page.reload();
 
     await expect(page.getByRole("heading", { name: "Deine Diashows" })).toBeVisible();
-    await expect(page.getByRole("button", { name: /Juli 2025/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: /^Juli 2025/ })).toBeVisible();
     await expect(statusBar(page)).toContainText(OFFLINE_STATUS);
   });
 

@@ -15,9 +15,11 @@ import {
   SHARE_PATH,
   SHARE_PICTURE_CHECK_PATH,
   SLIDESHOWS_PATH,
+  type LibraryAnswer,
   type LibraryRequest,
   type LibraryResponse,
 } from "./library-http";
+import type { MusicFileStore } from "./music-files";
 import { musicRoutes } from "./music-routes";
 import { shareRoutes } from "./share-routes";
 import { redactShareTokens, type RandomBytes } from "./share-token";
@@ -25,6 +27,8 @@ import { slideshowRoutes } from "./slideshow-routes";
 
 export interface LibraryHandlerDependencies {
   readonly repository: LibraryRepository;
+  /** Where the music files live (`server/music-files.ts`). */
+  readonly musicFiles: MusicFileStore;
   /** Milliseconds since the epoch. */
   readonly now: () => number;
   /** A new, unique id for a slideshow or music. */
@@ -35,7 +39,7 @@ export interface LibraryHandlerDependencies {
   readonly log: (line: string) => void;
 }
 
-export type LibraryHandler = (request: LibraryRequest) => LibraryResponse;
+export type LibraryHandler = (request: LibraryRequest) => LibraryAnswer;
 
 /** The handler of each method a path answers. */
 type MethodRoutes = Readonly<Partial<Record<string, LibraryHandler>>>;
@@ -89,7 +93,8 @@ export function createLibraryHandler(dependencies: LibraryHandlerDependencies): 
     }
     const [musicId, musicPart, ...beyondMusic] = segmentsUnder(MUSIC_PATH, path);
     if (musicId !== undefined && musicPart === undefined) {
-      return { GET: () => music.read(musicId) };
+      const read = (request: LibraryRequest) => music.read(musicId, request);
+      return { GET: read, HEAD: read };
     }
     if (musicId !== undefined && musicPart === BEATS_PART && beyondMusic.length === 0) {
       return {
@@ -108,7 +113,9 @@ export function createLibraryHandler(dependencies: LibraryHandlerDependencies): 
       return { GET: () => share.document(token) };
     }
     if (token !== undefined && sharePart === SONGS_PART && songPosition !== undefined) {
-      return beyondShare.length === 0 ? { GET: () => share.song(token, songPosition) } : {};
+      if (beyondShare.length > 0) return {};
+      const song = (request: LibraryRequest) => share.song(token, songPosition, request);
+      return { GET: song, HEAD: song };
     }
     const [checkedToken, picturePosition, ...beyondCheck] = segmentsUnder(
       SHARE_PICTURE_CHECK_PATH,
@@ -124,9 +131,12 @@ export function createLibraryHandler(dependencies: LibraryHandlerDependencies): 
     const routes = routesFor(request.path);
     // Own keys only: a method named like an Object.prototype member is no route.
     const chosen = Object.hasOwn(routes, request.method) ? routes[request.method] : undefined;
-    const response = chosen ? chosen(request) : notFound();
-    dependencies.log(`${request.method} ${redactShareTokens(request.path)} ${response.status}`);
-    return response;
+    const answer = chosen ? chosen(request) : notFound();
+    const logged = (response: LibraryResponse) => {
+      dependencies.log(`${request.method} ${redactShareTokens(request.path)} ${response.status}`);
+      return response;
+    };
+    return answer instanceof Promise ? answer.then(logged) : logged(answer);
   };
 }
 

@@ -49,9 +49,9 @@ describe("StartScreen's demo slideshow card", () => {
     });
 
     const card = demoCard(target);
-    expect(card?.getAttribute("aria-label")).toBe("Demo-Slideshow laden");
+    expect(card?.getAttribute("aria-label")).toBe("Demo-Diashow laden");
     expect(card?.textContent).toContain("Glissando in Aktion sehen");
-    expect(card?.textContent).toContain("Demo-Slideshow laden");
+    expect(card?.textContent).toContain("Demo-Diashow laden");
     expect(card?.disabled).toBe(false);
 
     card?.click();

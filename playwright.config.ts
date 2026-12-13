@@ -11,6 +11,8 @@ import { NEXT_BUILD_DIR, NEXT_BUILD_PORT, NEXT_BUILD_URL } from "./e2e/support/n
 
 const PREVIEW_PORT = 4173;
 const WITH_TV_STREAM = `${E2E_TV_STREAM_ENV}=1`;
+// Vite allows one preview per project unless bypassed; these three run side by side on purpose.
+const VITE_PREVIEW = "npx vite preview --bypass-lock";
 const BASE_URL = `http://localhost:${PREVIEW_PORT}`;
 const PREVIEW_ENV = { GLISSANDO_PUBLIC_INSTALL: "true", GLISSANDO_DEMO_URL: DEMO_URL };
 
@@ -36,20 +38,20 @@ export default defineConfig({
   // Started in order, so the second preview serves the build the first one made.
   webServer: [
     {
-      command: `npx vite build && ${WITH_TV_STREAM} npx vite preview --port ${PREVIEW_PORT} --strictPort`,
+      command: `npx vite build && ${WITH_TV_STREAM} ${VITE_PREVIEW} --port ${PREVIEW_PORT} --strictPort`,
       url: BASE_URL,
       // The demo card shows on every empty library; a case that needs it intercepts DEMO_URL.
       env: PREVIEW_ENV,
     },
     {
-      command: `${WITH_TV_STREAM} npx vite preview --port ${String(BELOW_PATH_PORT)} --strictPort --base ${BELOW_PATH}`,
+      command: `${WITH_TV_STREAM} ${VITE_PREVIEW} --port ${String(BELOW_PATH_PORT)} --strictPort --base ${BELOW_PATH}`,
       url: BELOW_PATH_URL,
     },
     {
       // The same sources built again as another commit: the version an installed app updates to.
       command:
         `npx vite build --outDir ${NEXT_BUILD_DIR} --emptyOutDir && ` +
-        `${E2E_NEXT_BUILD_ENV}=${NEXT_BUILD_DIR} npx vite preview --port ${String(NEXT_BUILD_PORT)} --strictPort`,
+        `${E2E_NEXT_BUILD_ENV}=${NEXT_BUILD_DIR} ${VITE_PREVIEW} --port ${String(NEXT_BUILD_PORT)} --strictPort`,
       url: NEXT_BUILD_URL,
       env: {
         ...PREVIEW_ENV,

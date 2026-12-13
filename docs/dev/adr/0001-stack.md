@@ -32,6 +32,9 @@ drop and a timeline follows.
 
 ## Consequences
 
+- The "no Rust" half of the options below was later narrowed: the object network's kernels are an own
+  Rust module compiled to WebAssembly, ADR-0060. The app and the server stay TypeScript.
+
 - A larger server image than Go would give — only for those who run the optional server.
 - The engine/app boundary is a rule (CODING_PRINCIPLES §7), enforced in review.
 - PWA features require installing from an HTTPS host (or `localhost`).

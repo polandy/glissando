@@ -3,8 +3,10 @@ import { createServer } from "node:http";
 import { join } from "node:path";
 import process from "node:process";
 import { DatabaseSync } from "node:sqlite";
-import { InvalidLibraryConfigError, parseLibraryConfig } from "./config";
+import { backupDatabase } from "./backup";
+import { InvalidLibraryConfigError, parseDataDir, parseLibraryConfig } from "./config";
 import { createLibraryHandler } from "./library-handler";
+import { openFsMusicFileStore } from "./music-files";
 import { openSqliteRepository } from "./sqlite-repository";
 import { serve, type Handlers } from "./serve";
 import type { Repeat } from "./tv/event-stream";
@@ -16,6 +18,8 @@ import { createTvHandler } from "./tv/tv-routes";
 
 const LOOPBACK = "127.0.0.1";
 const DATABASE_FILE = "library.sqlite";
+const MUSIC_DIRECTORY = "music";
+const BACKUP_SUFFIX = ".pre-v4";
 const LOG_PREFIX = "glissando-library:";
 const SHUTDOWN_SIGNALS = ["SIGTERM", "SIGINT"] as const;
 const FAILED_START = 1;
@@ -30,10 +34,33 @@ const repeatEvery: Repeat = (everyMs, action) => {
   return () => clearInterval(timer);
 };
 
-function start(): void {
+const BACKUP_COMMAND = "backup";
+const BAD_USAGE = 2;
+
+/** `backup <file>` copies the library while the service keeps running, then exits. */
+function backup(target: string | undefined): void {
+  if (target === undefined) {
+    logError(`usage: ${BACKUP_COMMAND} <new file>`);
+    process.exit(BAD_USAGE);
+  }
+  const database = new DatabaseSync(join(parseDataDir(process.env), DATABASE_FILE));
+  try {
+    backupDatabase(database, target);
+  } finally {
+    database.close();
+  }
+  log(`backed up to ${target}`);
+}
+
+async function start(): Promise<void> {
   const config = parseLibraryConfig(process.env);
   const database = new DatabaseSync(join(config.dataDir, DATABASE_FILE));
-  const repository = openSqliteRepository(database, log);
+  const musicDirectory = join(config.dataDir, MUSIC_DIRECTORY);
+  const repository = openSqliteRepository(database, log, {
+    musicDirectory,
+    backupPath: join(config.dataDir, `${DATABASE_FILE}${BACKUP_SUFFIX}`),
+  });
+  const musicFiles = await openFsMusicFileStore(musicDirectory);
   const now = () => Date.now();
   const isHealthy = () => {
     try {
@@ -45,8 +72,21 @@ function start(): void {
     }
   };
   const handlers: Handlers = {
-    library: createLibraryHandler({ repository, now, newId: randomUUID, randomBytes, log }),
-    tv: createTvHandler({ repository, hub: createTvHub({ now, randomBytes }), now, log }),
+    library: createLibraryHandler({
+      repository,
+      musicFiles,
+      now,
+      newId: randomUUID,
+      randomBytes,
+      log,
+    }),
+    tv: createTvHandler({
+      repository,
+      musicFiles,
+      hub: createTvHub({ now, randomBytes }),
+      now,
+      log,
+    }),
     openStreams: new Set(),
     isHealthy,
   };
@@ -68,12 +108,22 @@ function start(): void {
 
 installCrashHandlers(process, logError, (status) => process.exit(status));
 
-try {
-  start();
-} catch (error) {
+const [command, argument] = process.argv.slice(2);
+
+function failStart(error: unknown): never {
   if (error instanceof InvalidLibraryConfigError) {
     process.stderr.write(`${LOG_PREFIX} ${error.message}\n`);
     process.exit(FAILED_START);
   }
   throw error;
+}
+
+if (command === BACKUP_COMMAND) {
+  try {
+    backup(argument);
+  } catch (error) {
+    failStart(error);
+  }
+} else {
+  start().catch(failStart);
 }

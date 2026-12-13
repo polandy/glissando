@@ -1,5 +1,5 @@
 import { flushSync, mount, unmount, type Component } from "svelte";
-import { appContext } from "../app-context";
+import { appContext } from "../wiring/app-context";
 import type { TranslatorSource } from "../i18n/context";
 import { createTranslator } from "../i18n/translator";
 import type { NavigatorSource } from "../navigation/context";

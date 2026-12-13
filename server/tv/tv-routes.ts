@@ -3,6 +3,7 @@ import {
   readObject,
   readText,
 } from "../../src/glissando-file/document-values";
+import type { MusicFileStore } from "../music-files";
 import { readCommand, readPlaybackState } from "../../src/tv-remote/tv-protocol";
 import type { LibraryRepository, SlideshowRecord } from "../library-repository";
 import {
@@ -18,6 +19,7 @@ import {
   SHARE_PATH,
   TV_PATH,
   type ErrorCode,
+  type LibraryAnswer,
   type LibraryRequest,
   type LibraryResponse,
 } from "../library-http";
@@ -30,6 +32,7 @@ import {
 import { redactShareTokens } from "../share-token";
 import { streamAnswer, type StreamAnswer, type StreamEvent } from "./event-stream";
 import { UNKNOWN_ORIGIN, type CloseStream, type EventSink, type TvHub } from "./tv-hub";
+import { noSuchTv, notShown, tooManyAttempts, tvFull } from "./tv-errors";
 import { redactTvSecrets } from "./tv-redaction";
 
 /** The TV remote's HTTP layer: plain responses or streams, so it is tested without sockets. */
@@ -52,10 +55,12 @@ const CODE_PATTERN = /^[A-Za-z]{4}$/;
 const SECRET_HEADERS = { "cache-control": "no-store" } as const;
 
 export type TvAnswer = LibraryResponse | StreamAnswer;
-export type TvHandler = (request: LibraryRequest) => TvAnswer;
+/** The song route answers after reading its file, so an answer may come later. */
+export type TvHandler = (request: LibraryRequest) => TvAnswer | Promise<TvAnswer>;
 
 export interface TvHandlerDependencies {
   readonly repository: LibraryRepository;
+  readonly musicFiles: MusicFileStore;
   readonly hub: TvHub;
   readonly now: () => number;
   /** One line per request, never with a key, secret, code or share token. */
@@ -84,22 +89,6 @@ const noContent = (headers: Readonly<Record<string, string>> = {}): LibraryRespo
   headers,
   body: "",
 });
-const noSuchTv = () =>
-  errorResponse(HTTP_STATUS.notFound, "noSuchTv", "no TV session has this key or secret");
-const tvFull = () =>
-  errorResponse(
-    HTTP_STATUS.serviceUnavailable,
-    "tvFull",
-    "every TV session is in use; try again once a TV has left",
-  );
-const tooManyAttempts = () =>
-  errorResponse(
-    HTTP_STATUS.tooManyRequests,
-    "tooManyAttempts",
-    "too many wrong codes from this address; try again later",
-  );
-const notShown = () =>
-  errorResponse(HTTP_STATUS.notFound, "notShown", "the TV is showing no slideshow yet");
 const tooLargeDetail = `a TV request is at most ${MAX_TV_REQUEST_BYTES} bytes`;
 
 /** `request`'s JSON body read by `reader`, or the response refusing it with `badCode`. */
@@ -145,9 +134,15 @@ function endedStream(sink: EventSink<StreamEvent>): CloseStream {
 const originOf = (request: LibraryRequest): string =>
   request.headers[ORIGIN_HEADER] ?? UNKNOWN_ORIGIN;
 
-export function createTvHandler({ repository, hub, now, log }: TvHandlerDependencies): TvHandler {
+export function createTvHandler({
+  repository,
+  musicFiles,
+  hub,
+  now,
+  log,
+}: TvHandlerDependencies): TvHandler {
   /** The slideshow a way A TV shows, or the 404 it answers before one is chosen. */
-  const shownTo = (tvKey: string, answer: (record: SlideshowRecord) => LibraryResponse) => {
+  const shownTo = (tvKey: string, answer: (record: SlideshowRecord) => LibraryAnswer) => {
     const source = hub.sourceOf(tvKey);
     if (source === undefined) return noSuchTv();
     const record =
@@ -261,9 +256,11 @@ export function createTvHandler({ repository, hub, now, log }: TvHandlerDependen
         return { GET: () => shownTo(first, (record) => shareDocumentAnswer(repository, record)) };
       }
       if (second === SHOW_PART && third === SONGS_PART && fourth !== undefined) {
-        return {
-          GET: () => shownTo(first, (record) => shareSongAnswer(repository, record, fourth)),
-        };
+        const song = (request: LibraryRequest) =>
+          shownTo(first, (record) =>
+            shareSongAnswer(repository, musicFiles, record, fourth, request),
+          );
+        return { GET: song, HEAD: song };
       }
     }
     const [token, sharePart, ...shareBeyond] = segmentsUnder(SHARE_PATH, path);
@@ -285,7 +282,10 @@ export function createTvHandler({ repository, hub, now, log }: TvHandlerDependen
     const chosen = Object.hasOwn(routes, request.method) ? routes[request.method] : undefined;
     const answer = chosen ? chosen(request) : notFound();
     const path = redactTvSecrets(redactShareTokens(request.path));
-    log(`${request.method} ${path} ${answer.status}`);
-    return answer;
+    const logged = (settled: TvAnswer) => {
+      log(`${request.method} ${path} ${settled.status}`);
+      return settled;
+    };
+    return answer instanceof Promise ? answer.then(logged) : logged(answer);
   };
 }

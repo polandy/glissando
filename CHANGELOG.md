@@ -1,5 +1,67 @@
 # Changelog
 
+## [0.1.18](https://github.com/polandy/glissando/compare/glissando-v0.1.17...glissando-v0.1.18) (2026-12-12)
+
+
+### Features
+
+* **lint:** warn about magic strings in JS/TS (no-magic-string) ([#503](https://github.com/polandy/glissando/issues/503)) ([24f5804](https://github.com/polandy/glissando/commit/24f5804a2afa43ffc6ee67d4bfaa923516da8ff4))
+
+## [0.1.17](https://github.com/polandy/glissando/compare/glissando-v0.1.16...glissando-v0.1.17) (2026-12-03)
+
+
+### Features
+
+* **server:** music upload by stream and read with Range/206 from the file store ([#495](https://github.com/polandy/glissando/issues/495)) ([78210e3](https://github.com/polandy/glissando/commit/78210e3d257e6a9b891489614c5b69e38be51f1e))
+* **server:** SQLite step 4 moves music to hash-named files and adds file_hash ([#492](https://github.com/polandy/glissando/issues/492)) ([ccfd864](https://github.com/polandy/glissando/commit/ccfd8645789df313a7643ada20f9ec54c58f4992))
+* **server:** SQLite step 5 verifies the music files, drops bytes and vacuums ([#496](https://github.com/polandy/glissando/issues/496)) ([1cb3983](https://github.com/polandy/glissando/commit/1cb398384dd1dd9ec83cbf41e851b9cc4b5e5417))
+* **server:** streaming request and response bodies at the HTTP edge ([#493](https://github.com/polandy/glissando/issues/493)) ([852cfa9](https://github.com/polandy/glissando/commit/852cfa9278f4025b4575b1d32eac55f98f5906f6))
+
+
+### Bug Fixes
+
+* **scripts:** count whole days in fix-classes so the result ignores the time of day ([#497](https://github.com/polandy/glissando/issues/497)) ([5ed97df](https://github.com/polandy/glissando/commit/5ed97df33cd0eec5e1400b479265b74447c5c4e5))
+
+## [0.1.16](https://github.com/polandy/glissando/compare/glissando-v0.1.15...glissando-v0.1.16) (2026-12-03)
+
+
+### Features
+
+* **library:** read stored media as bytes or Blob ([#488](https://github.com/polandy/glissando/issues/488)) ([c3ed9fb](https://github.com/polandy/glissando/commit/c3ed9fb90e733d847579d6127054653d72795195))
+* **library:** store media as Blobs and migrate schema v8 to v9 ([#489](https://github.com/polandy/glissando/issues/489)) ([35cfd8e](https://github.com/polandy/glissando/commit/35cfd8e1be3335d14454d71a67c400f604786a7f))
+* online server backup and Save all slideshows, roadmap doc drift (review A9) ([#484](https://github.com/polandy/glissando/issues/484)) ([8897ac6](https://github.com/polandy/glissando/commit/8897ac6bb1b47d769334b3df6835695ae57972f5))
+* **server:** hash-named music file store, injected ([#490](https://github.com/polandy/glissando/issues/490)) ([70928a1](https://github.com/polandy/glissando/commit/70928a1be3f3dd96bd0f5bfda159417ccda7a04d))
+
+## [0.1.15](https://github.com/polandy/glissando/compare/glissando-v0.1.14...glissando-v0.1.15) (2026-12-03)
+
+
+### Features
+
+* build(arch): enforce module boundaries with a baseline (review A2). eslint.confi ([#456](https://github.com/polandy/glissando/issues/456)) ([0069556](https://github.com/polandy/glissando/commit/0069556182447089fee2b16bb2108aaeb4486f47))
+* build(deps): one dependency rule (owner approved): Dependabot version updates gr ([#477](https://github.com/polandy/glissando/issues/477)) ([6f92b7e](https://github.com/polandy/glissando/commit/6f92b7ee35b59ebef8ed37876c6d4ee9c1937a57))
+* **library:** actions menu on the library card ([#475](https://github.com/polandy/glissando/issues/475)) ([8aeb1ce](https://github.com/polandy/glissando/commit/8aeb1ce363c8d533c81ff54f98cb3ae39821cb7e))
+* perf(build): split the 1.17 MB JS chunk (review A8). Measure first: parse/eval t ([#483](https://github.com/polandy/glissando/issues/483)) ([353ca8b](https://github.com/polandy/glissando/commit/353ca8bcc836ba8134a29f134a698e9c7fae025e))
+* **server:** version handshake between PWA and server, SQLite migration chain ([#455](https://github.com/polandy/glissando/issues/455)) ([e3369f2](https://github.com/polandy/glissando/commit/e3369f20cbadde69dd6267de5abfe637005ac7aa))
+* **share:** optional expiry for share links, default none ([#465](https://github.com/polandy/glissando/issues/465)) ([e1d3ce1](https://github.com/polandy/glissando/commit/e1d3ce1baff9736da59315e0559e9339c3193e81))
+
+
+### Bug Fixes
+
+* **a11y:** accent text, focus and field-border tokens with a contrast test ([#459](https://github.com/polandy/glissando/issues/459)) ([6a9617a](https://github.com/polandy/glissando/commit/6a9617a5a1bb9bbb716178f8e2ee6fdcc861e505))
+* **a11y:** accessibility leftovers (review U8) ([#481](https://github.com/polandy/glissando/issues/481)) ([5eccee9](https://github.com/polandy/glissando/commit/5eccee91aacbefb87140cf3d1b9120d7089f0c7f))
+* **copy:** German address "du" and wording ([#470](https://github.com/polandy/glissando/issues/470)) ([cb28c62](https://github.com/polandy/glissando/commit/cb28c62e0bc2fe4f04ef3c278c10a9e4972ffbdd))
+* **duration:** one total duration everywhere ([#452](https://github.com/polandy/glissando/issues/452)) ([489e4e7](https://github.com/polandy/glissando/commit/489e4e7798276d346f42a3b68c55708d6ce266e7))
+* **errors:** background action errors show in the sheet, not a generic toast ([#476](https://github.com/polandy/glissando/issues/476)) ([1753d98](https://github.com/polandy/glissando/commit/1753d983cff18f5e81f9cc5610a1e8e465da96c9))
+* **import:** draw a poster at once when the element already shows the requested time ([#478](https://github.com/polandy/glissando/issues/478)) ([97f3a56](https://github.com/polandy/glissando/commit/97f3a562f23871ccd0256f6f212e178e49c38435))
+* **layout:** no overflow at 1440 px in the detail column and the music editor ([#458](https://github.com/polandy/glissando/issues/458)) ([d4433e4](https://github.com/polandy/glissando/commit/d4433e460c637614619c7bbe3aab86998a71e41a))
+* **media:** device-based size limit for large media with a clear message ([#463](https://github.com/polandy/glissando/issues/463)) ([4feb419](https://github.com/polandy/glissando/commit/4feb419cf9bc2fee9ca62168c2c27ba432df1147))
+* **server:** hardening C2, C4, C8 (TV limits, security headers, healthcheck, shutdown) ([#460](https://github.com/polandy/glissando/issues/460)) ([e4054c0](https://github.com/polandy/glissando/commit/e4054c098479addf14821512f8cc3d9bfe113007))
+* silent long-lived states C5, C7, C9 from the review ([#461](https://github.com/polandy/glissando/issues/461)) ([c40257d](https://github.com/polandy/glissando/commit/c40257dccf930eb29e260711dce4c1f5adf32152))
+* small review findings (C12) ([#474](https://github.com/polandy/glissando/issues/474)) ([eb2f197](https://github.com/polandy/glissando/commit/eb2f197635d8a800d97db830345c9d7e5dd9c40c))
+* **ui:** music step and library date noise (review D4, D5) ([#482](https://github.com/polandy/glissando/issues/482)) ([20d6a84](https://github.com/polandy/glissando/commit/20d6a8489b71377e164217c65fe4f22f9227c8dc))
+* **ux:** first-contact fixes U2 and U3 ([#457](https://github.com/polandy/glissando/issues/457)) ([1156cb1](https://github.com/polandy/glissando/commit/1156cb16ecfd6bf6c62d196f20d4be8313bc3676))
+* **video:** Apple-device warning on the Video share row ([#466](https://github.com/polandy/glissando/issues/466)) ([7ab688d](https://github.com/polandy/glissando/commit/7ab688d032d2ec6687809047d61ad416fe16eb20))
+
 ## [0.1.14](https://github.com/polandy/glissando/compare/glissando-v0.1.13...glissando-v0.1.14) (2026-11-24)
 
 

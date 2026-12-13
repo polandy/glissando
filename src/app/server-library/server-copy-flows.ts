@@ -10,6 +10,7 @@ import { PictureMissingFromImmichError } from "../../server-library/server-slide
 import type { ExportProgress } from "../glissando-file/export-job";
 import type { Translator } from "../i18n/translator";
 import type { Toaster } from "../toast/toaster";
+import { inBackground } from "../errors/background";
 
 export interface ServerCopyFlowsPorts {
   readonly serverLibrary: Pick<ServerLibrary, "keepCopy" | "saveOnServer">;
@@ -136,7 +137,7 @@ export class ServerCopyFlows {
         this.#ports.log(error);
         const retry = {
           label: t("common.retry"),
-          run: () => void this.keepCopy(serverSlideshow),
+          run: () => inBackground(this.keepCopy(serverSlideshow)),
         };
         toaster.show({
           text: t("server.copyFailed"),

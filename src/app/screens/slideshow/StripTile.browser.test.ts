@@ -30,6 +30,7 @@ function picture(overrides: Partial<PictureTile> = {}): PictureTile {
 function mountTile(pictureOverrides: Partial<PictureTile> = {}, number = 1, lookFilter = "") {
   const mounted = mountWithTranslator(StripTile, {
     picture: picture(pictureOverrides),
+    stamp: "02.12.2026",
     number,
     selected: false,
     selecting: false,
@@ -108,6 +109,12 @@ describe("StripTile, the alone and blurred fill badges (ADR-0028)", () => {
     expect(target.querySelector("img")?.getAttribute("alt")).not.toMatch(/allein|Füllung/);
     expect(target.querySelector(ALONE)).toBeNull();
     expect(target.querySelector(BLURRED_FILL)).toBeNull();
+  });
+});
+
+describe("StripTile, its stamp", () => {
+  it("shows the given stamp under the tile", () => {
+    expect(mountTile().querySelector(".date")?.textContent).toBe("02.12.2026");
   });
 });
 

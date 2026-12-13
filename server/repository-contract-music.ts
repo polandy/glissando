@@ -11,11 +11,22 @@ import {
 
 /** Music, its beats and loudness, and which music is referenced. */
 export function describeMusicContract(createRepository: () => LibraryRepository): void {
-  it("keeps music's bytes and content type", () => {
+  it("keeps music's hash, size and content type", () => {
     const repository = createRepository();
     repository.insertMusic(music("music-a", 1000));
     expect(repository.findMusic("music-a")).toEqual(music("music-a", 1000));
     expect(repository.findMusic("music-b")).toBeUndefined();
+  });
+
+  it("counts the music rows that share a file hash", () => {
+    const repository = createRepository();
+    const { hash } = music("music-a", 1000);
+    expect(repository.countMusicWithHash(hash)).toBe(0);
+    repository.insertMusic(music("music-a", 1000));
+    repository.insertMusic(music("music-b", 1000));
+    expect(repository.countMusicWithHash(hash)).toBe(2);
+    repository.deleteMusic("music-a");
+    expect(repository.countMusicWithHash(hash)).toBe(1);
   });
 
   it("deletes music and keeps the rest", () => {

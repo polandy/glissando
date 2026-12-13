@@ -5,6 +5,7 @@ import {
 } from "../../server-library/server-library-client";
 import { isHomeNetworkOrigin } from "./home-network-origin";
 import { DOM_EXCEPTION, isDomException } from "../../dom-exception/dom-exception";
+import { inBackground } from "../errors/background";
 
 /** How long "Copy" reads "Copied" after copying the link. */
 export const COPIED_FEEDBACK_MS = 2000;
@@ -42,6 +43,7 @@ export interface ShareLinkSessionPorts extends ShareLinkDevice {
   /** The link was turned off and the sheet closed: the toast "Link turned off". */
   onTurnedOff(): void;
   onError(error: unknown): void;
+  log(error: unknown): void;
 }
 
 /** The link as the row and the sheet show it. */
@@ -132,7 +134,7 @@ export class ShareLinkSession {
 
   open(): void {
     this.#set({ sheet: "share" });
-    if (this.#state.link === undefined && this.#state.pending === null) void this.load();
+    if (this.#state.link === undefined && this.#state.pending === null) inBackground(this.load());
   }
 
   close(): void {
@@ -180,6 +182,11 @@ export class ShareLinkSession {
       if (isDomException(error, DOM_EXCEPTION.aborted)) return;
       this.#ports.onError(error);
     }
+  }
+
+  /** Writes an error to the log without telling the person. */
+  log(error: unknown): void {
+    this.#ports.log(error);
   }
 
   openAsViewer(): void {

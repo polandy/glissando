@@ -37,6 +37,7 @@ export function harness({
     shareSheet: withShareSheet ? (data) => (sharedVia.push(data), shareSheet(data)) : null,
     openTab: (url) => tabs.push(url),
     onTurnedOff: () => turnedOff.push("toast"),
+    log: () => {},
     onError: (error) => errors.push(error),
   });
   return { api, scheduler, session, copied, sharedVia, tabs, turnedOff, errors };

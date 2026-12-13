@@ -8,7 +8,7 @@ Needs the Node version range in `engines` of `package.json`.
 npm ci            # frozen install
 npm run dev       # dev server on the LAN
 npm run build     # static app in dist/
-npm run verify    # everything CI runs; steps run in parallel, the unit tests last and alone
+npm run verify    # the CI verify job; parallel steps, unit tests last and alone; prints what it skipped
 ```
 
 Fast unit tests: `npx vitest run --project unit <path>`. Browser tests and e2e run in the same
@@ -16,13 +16,22 @@ pinned image as CI: `scripts/browser-tests.sh`, `scripts/e2e.sh`.
 
 ## Dependency and security upkeep
 
-Dependabot opens weekly update PRs for npm, GitHub Actions and the base images in
-`deploy/Dockerfile`. `engines.node` in `package.json` is a range; minor and patch
+Dependabot opens weekly update PRs for npm, GitHub Actions, the Rust crates of
+`wasm/object-kernels` and the base images in `deploy/Dockerfile`. A patch or minor update
+auto-merges once the required checks on `main` are green (`dependabot-auto-merge.yml`; it needs
+branch protection with the `CI gate` check required (the one job of `ci.yml` that runs on every PR and fails when any other job failed or was cancelled; a skipped job passes), else GitHub refuses `--auto`); a major update stays open
+and becomes its own task. `engines.node` in `package.json` is a range; minor and patch
 Node bumps stay inside it, and a new Node major is bumped by hand: `engines.node`, `.node-version`
 and both `node` stages of the Dockerfile together (`build/node-version.test.ts` checks them).
 The `security-scan` workflow
-runs weekly (and on demand): `npm audit` and a Trivy filesystem scan. Both only report in the job
-log; neither gates a PR.
+runs weekly (and on demand): `npm audit` and a Trivy filesystem scan. `npm audit` fails the run on a
+moderate or worse finding (the accepted low one stays below the bar), Trivy on a high or critical
+one. The scan is scheduled, so it gates no PR. Dependabot groups every ecosystem and waits seven
+days after a release before proposing it.
+
+`scripts/workflow-lint.sh` (a `verify` step, needs Docker) lints `.github/workflows` with
+actionlint and zizmor from digest-pinned images; a new workflow passes both and pins its
+Actions by commit SHA (`scripts/pins.sh`).
 
 ## Build the server image
 
@@ -33,7 +42,8 @@ docker run --rm -p 8080:8080 glissando:dev
 
 The image is Caddy serving the built app plus the optional Immich proxy and library server
 (`deploy/`, `server/`). Releases are cut by release-please: merging its PR publishes
-`ghcr.io/polandy/glissando:<version>` and the GitHub Pages site.
+`ghcr.io/polandy/glissando:<version>` and the GitHub Pages site. The release PR needs CI
+to run: see `docs/dev/RELEASE_APP.md`.
 
 Sample music (`docs/dev/library/SAMPLE_MUSIC.md`) is on by default; `build-image.sh` forwards
 extra `docker build` flags, so turn it off or point it at a mirror with:

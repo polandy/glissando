@@ -2,6 +2,7 @@
   import { onMount, tick } from "svelte";
   import { getTranslator } from "../i18n/context";
   import { TV_CODE_LENGTH } from "./tv-code";
+  import { inBackground } from "../errors/background";
 
   /** The TV's code as four boxes (tv_remote/IN_THE_APP.md); input replaces the code from there. */
   let {
@@ -22,7 +23,7 @@
   const boxes: HTMLInputElement[] = [];
 
   // After the sheet's dialog opened, which focuses its first button.
-  onMount(() => void tick().then(focusNext));
+  onMount(() => inBackground(tick().then(focusNext)));
 
   /** The box the next letter goes into. */
   function focusNext(): void {
@@ -45,7 +46,7 @@
       onEnter();
     } else if (event.key === "Backspace" && code[index] === undefined && index > 0) {
       event.preventDefault();
-      void typed(index - 1, "");
+      inBackground(typed(index - 1, ""));
     }
   }
 </script>
@@ -62,7 +63,7 @@
       spellcheck="false"
       enterkeyhint="go"
       placeholder="·"
-      oninput={(event) => void typed(index, event.currentTarget.value)}
+      oninput={(event) => inBackground(typed(index, event.currentTarget.value))}
       onkeydown={(event) => keydown(index, event)}
       onfocus={(event) => event.currentTarget.select()}
     />

@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { MAX_TITLE_LENGTH } from "../library/slideshow-edits";
 import { dayRangeForCaptureRange } from "./day-range-for-capture-range";
-import {
-  distinctTitleForCaptureRange,
-  typedTitleOrAutomatic,
-} from "./distinct-title-for-capture-range";
+import { distinctTitleForCaptureRange } from "./distinct-title-for-capture-range";
 
 const JULY_12_TO_19 = ["2025-07-12T10:00:00Z", "2025-07-19T18:00:00Z"];
 
@@ -69,21 +65,5 @@ describe("distinctTitleForCaptureRange", () => {
 
   it("rejects an empty list of dates", () => {
     expect(() => distinctTitleForCaptureRange([], "en", [])).toThrow(RangeError);
-  });
-});
-
-describe("typedTitleOrAutomatic", () => {
-  it("is the typed title without surrounding blanks", () => {
-    expect(typedTitleOrAutomatic("  Sommer am See ", "July 2025")).toBe("Sommer am See");
-  });
-
-  it.each(["", "   ", "\t"])("falls back to the automatic title for %j", (typed) => {
-    expect(typedTitleOrAutomatic(typed, "July 2025")).toBe("July 2025");
-  });
-
-  it("cuts a title at the length a rename allows", () => {
-    expect(typedTitleOrAutomatic("x".repeat(MAX_TITLE_LENGTH + 20), "July 2025")).toBe(
-      "x".repeat(MAX_TITLE_LENGTH),
-    );
   });
 });

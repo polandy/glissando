@@ -42,7 +42,7 @@ https://polandy.github.io/glissando-assets/mockups/video-slides/.
 
 | Field       | Meaning                                                                           |
 | ----------- | --------------------------------------------------------------------------------- |
-| `mediaId`   | the original file in the `videos` object store (bytes + type)                     |
+| `mediaId`   | the original file in the `videos` object store (Blob, or bytes where refused)     |
 | `sourceMs`  | the whole clip's length up to where its picture ends, whole ms                    |
 | `startMs`   | where the excerpt starts, whole ms of the clip                                    |
 | `endMs`     | where it ends; `endMs − startMs` is 500 to 300000                                 |
