@@ -35,6 +35,11 @@ export function parseLibraryConfig(env: Environment): LibraryConfig {
   return { dataDir: readDataDir(required(env, DATA_DIR)), port: readPort(required(env, PORT)) };
 }
 
+/** The data directory alone, for a command run beside the service with the container's environment. */
+export function parseDataDir(env: Environment): string {
+  return readDataDir(required(env, DATA_DIR));
+}
+
 function required(env: Environment, name: string): string {
   const value = env[name];
   if (value === undefined) {

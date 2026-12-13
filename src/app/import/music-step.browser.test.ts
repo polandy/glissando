@@ -112,6 +112,27 @@ describe("MusicStep, the import's song list", () => {
   });
 });
 
+describe("MusicStep, where the song list stands", () => {
+  const precedes = (first: Element | null, second: Element | null): boolean =>
+    first !== null &&
+    second !== null &&
+    (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+
+  it("puts the songs above the pickers once one is chosen, below them while none is", async () => {
+    const { session } = await withTwoPictures();
+    const target = mountStep(session);
+    const soundtrack = () => target.querySelector(".soundtrack");
+    const choose = () => buttonNamed(target, "Choose files");
+
+    expect(precedes(choose(), soundtrack())).toBe(true);
+
+    await session.addSongs([song("Low Tide.mp3")]);
+    flushSync();
+
+    expect(precedes(soundtrack(), choose())).toBe(true);
+  });
+});
+
 describe("MusicStep, the pace a new slideshow starts on (ADR-0050)", () => {
   const paceLine = (target: HTMLElement) =>
     target.querySelector(".pace")?.textContent.replace(/\s+/g, " ").trim();

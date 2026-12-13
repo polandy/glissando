@@ -30,3 +30,11 @@ level). Closing destroys the player.
 - At the end an "End" card offers "Again" and "Close"; it never jumps back by itself.
 - A picture that fails to load shows a short message with "Close". Music the browser refuses
   to start leaves the player paused with the controls showing; play retries.
+
+## Accessibility
+
+The picture area is a button named "Show or hide controls"; a tap or Enter toggles the controls. Long
+jobs (import, subject search, video and web page export) announce their progress through
+`ProgressAnnouncer`, a hidden live region that speaks in steps of 10 %. The page language is set from
+the stored setting before the first render (`bootstrapSettings`). The hand test for VoiceOver and
+TalkBack is `docs/dev/SCREEN_READER_CHECKLIST.md`.

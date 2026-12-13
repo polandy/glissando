@@ -3,6 +3,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import { FocusPass } from "../../library/focus-pass";
 import { FakeFocusDetector } from "../../library/testing/fake-focus-detector";
 import { MemoryLibraryStore } from "../../library/testing/memory-store";
+import { FakeScheduler } from "../../ui-kit/testing/fake-scheduler";
+import { Toaster } from "../toast/toaster";
 import { whenRendered } from "../testing/when-rendered";
 import { mountWithTranslator } from "../testing/mount-with-translator";
 import StartRoute from "./StartRoute.svelte";
@@ -68,6 +70,9 @@ function mountStart(store: MemoryLibraryStore) {
       start: async () => {},
     },
     publicInstall: false,
+    toaster: new Toaster(new FakeScheduler()),
+    newId: () => "new-id",
+    onSaveAsFile: () => {},
   });
   destroy = mounted.destroy;
   return mounted.target;

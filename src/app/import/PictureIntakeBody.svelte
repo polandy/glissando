@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { initialOf } from "../components/initial-of";
   import { onDestroy, type Snippet } from "svelte";
   import type { ImmichAvailabilityState } from "../../immich/immich-availability";
   import type { DuplicateReason } from "../../import/picture-import";
@@ -70,23 +71,22 @@
   const { t } = getTranslator();
 
   // The intake and the loader are fixed for the body's lifetime.
-  // svelte-ignore state_referenced_locally
-  let importState = $state.raw(intake.pictures.state);
-  // svelte-ignore state_referenced_locally
-  let previousPictureCount = importState.pictures.length;
-  // svelte-ignore state_referenced_locally
-  let cullingState = $state.raw(intake.culling.state);
+  let importState = $state.raw(initialOf(() => intake.pictures.state));
+  let previousPictureCount = initialOf(() => importState.pictures.length);
+  let cullingState = $state.raw(initialOf(() => intake.culling.state));
   let urls = $state<ReadonlyMap<string, string>>(new Map());
   let pickFiles: HTMLInputElement;
   let pickFolder: HTMLInputElement;
   let emptyStep: ReturnType<typeof PictureIntakeEmpty> | undefined = $state();
   let strip: ReturnType<typeof ImportPicturesStrip> | undefined = $state();
   let viewing: string | null = $state(null);
-  // svelte-ignore state_referenced_locally
-  let arrangementState = $state.raw<ArrangementState | null>(arrangement?.state ?? null);
+  let arrangementState = $state.raw<ArrangementState | null>(
+    initialOf(() => arrangement?.state ?? null),
+  );
 
-  // svelte-ignore state_referenced_locally
-  const thumbnails = new ObjectUrls({ ...browserObjectUrls, load: loadThumbnail, onError });
+  const thumbnails = initialOf(
+    () => new ObjectUrls({ ...browserObjectUrls, load: loadThumbnail, onError }),
+  );
   onDestroy(() => thumbnails.dispose());
   // Leaving the step makes the removals final.
   onDestroy(() => intake.endRemovals());

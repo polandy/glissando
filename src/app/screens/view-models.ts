@@ -21,6 +21,20 @@ export interface SlideshowSummary {
   readonly createdAt?: string;
 }
 
+/** What a device slideshow's card menu does, by slideshow id. */
+export interface CardActions {
+  /** Asks for the new title first. */
+  readonly onRename: (slideshowId: string) => void;
+  readonly onDuplicate: (slideshowId: string) => void;
+  readonly onSaveAsFile: (slideshowId: string) => void;
+  readonly onDelete: (slideshowId: string) => void;
+}
+
+/** The start screen's card actions: a rename arrives with the title typed in its dialog. */
+export type StartCardActions = Omit<CardActions, "onRename"> & {
+  readonly onRename: (slideshowId: string, typed: string) => void;
+};
+
 /** The library's section of server slideshows (`docs/dev/server_library/IN_THE_APP.md`). */
 export interface ServerShelf {
   /** The device cannot reach the server: the cards show what it remembers, greyed out. */

@@ -69,19 +69,19 @@ describe("the shared document", () => {
 });
 
 describe("a shared song", () => {
-  it("answers the bytes of the song at its position with their Content-Type, kept a day", () => {
+  it("answers the bytes of the song at its position with their Content-Type, kept a day", async () => {
     const { library, token } = sharedLibrary();
-    const response = library.send("GET", `/api/share/${token}/songs/1`);
+    const response = await library.sendLater("GET", `/api/share/${token}/songs/1`);
     expect(response.status).toBe(200);
     expect(response.headers["content-type"]).toBe("audio/mpeg");
     expect(response.headers["cache-control"]).toBe("private, max-age=86400");
     expect(response.body).toEqual(new Uint8Array([1, 2, 3]));
   });
 
-  it.each(["2", "-1", "01", "1.0", "x"])("answers position %s 404 noSuchSong", (position) => {
+  it.each(["2", "-1", "01", "1.0", "x"])("answers position %s 404 noSuchSong", async (position) => {
     const { library, token } = sharedLibrary();
-    expect(library.send("GET", `/api/share/${token}/songs/0`).status).toBe(200);
-    const response = library.send("GET", `/api/share/${token}/songs/${position}`);
+    expect((await library.sendLater("GET", `/api/share/${token}/songs/0`)).status).toBe(200);
+    const response = await library.sendLater("GET", `/api/share/${token}/songs/${position}`);
     expect(response.status).toBe(404);
     expect(response.json["error"]).toBe("noSuchSong");
   });
@@ -153,10 +153,10 @@ describe("every other method or path under /api/share/", () => {
 });
 
 describe("the log of share requests", () => {
-  it("names each request with the token replaced by …", () => {
+  it("names each request with the token replaced by …", async () => {
     const { library, token } = sharedLibrary();
     library.send("GET", `/api/share/${token}`);
-    library.send("GET", `/api/share/${token}/songs/0`);
+    await library.sendLater("GET", `/api/share/${token}/songs/0`);
     library.send("GET", `/internal/share-picture/${token}/0`);
     expect(library.logged.slice(-3)).toEqual([
       "GET /api/share/… 200",

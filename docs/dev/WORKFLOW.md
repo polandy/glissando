@@ -48,6 +48,9 @@ here; this file is the full text.
   After the merge, unasked: remove the worktree, delete the branch locally and remotely,
   `git fetch --prune`. The prompt for the next task goes only into the message reporting the
   merge, never while the PR is open.
+- **Rewriting a feature branch is allowed**: catch up by merging `origin/main` (default); rebase
+  only where it pays (e.g. restoring a test-first order) and push with `git push --force-with-lease`.
+  Never rebase or force-push `main`. After a rewrite the review must be newer than the new head.
 - **The merge is its own grant.** "Commit", "push", "open a PR" never authorise it; green CI is the
   stopping point. A go-ahead for one PR never carries to the next.
 - **The shell's cwd is the hazard**: one `cd` into the main checkout persists, and a later commit
@@ -64,7 +67,7 @@ here; this file is the full text.
 - **A feature PR is complete**: logic + the UI that exposes it + docs + an ADR when a real
   tradeoff was decided. Never "UI in a follow-up", never "docs later" — and never a spec- or
   ADR-only PR merged ahead of its code.
-- **UI: mockup first.** A UI feature starts as an interactive HTML mockup published as an
+- **UI: mockup first**, within `docs/dev/design-concept.md`. A UI feature starts as an interactive HTML mockup published as an
   Artifact — clickable states, variants side by side, phone and desktop widths (reference
   device Pixel 9 Pro, every width must look good); specs and code follow only after the owner
   approves it. A UI change ships a running
@@ -73,7 +76,7 @@ here; this file is the full text.
   shows its change as 2–3 small cropped screenshots, not prose — hosted in
   `polandy/glissando-assets` (`pr-<n>/`), never committed here.
 - **Before push**: the verify target plus every job the diff can obviously break (the affected
-  e2e cases, visual baselines when a screen moved). The rest stays on GitHub, without
+  e2e cases). The rest stays on GitHub, without
   watch-polling. Targeted checks (one failing test, a suspected flake, one e2e case) run locally
   first in the pinned image — the owner's machine is faster than the CI runners; rerun on GitHub
   only after the local run answered the question.
@@ -86,3 +89,14 @@ here; this file is the full text.
   `git log origin/main..HEAD --format=%B | grep -i co-authored` is empty.
 - **Conventional Commits** with exactly `feat`, `fix`, `docs`, `chore`, `refactor`, `test`, `ci`
   (`build:` only from Dependabot), type by user-facing impact; releases by release-please.
+- **Docs duty**: `docs/dev/docs-duty.map` maps code paths to the documents they are specified in;
+  a PR that changes a mapped non-test file without changing one of its documents is red
+  (`scripts/docs-duty.sh`, the `docs-duty` CI job, a step of `npm run verify`). A change that
+  needs no doc says so with a `Docs-Exempt: <code prefix>: <reason>` line in the PR body.
+- **Fix-Class trailer**: every `fix` PR body (and so its squash commit) ends with
+  `Fix-Class: <class>`, one of `stale-state` (a view or cache showing outdated data),
+  `missed-mapping` (a case, key or id left out of a table or switch), `engine-difference`
+  (browser, GPU or OS behaving differently), `layout` (sizing, overflow, responsive), `other`.
+  The `pr-message` CI job enforces it on the PR; the hand-written squash message must carry the trailer too. `scripts/fix-classes.sh count --since 2026-12-01 --until 2026-12-31`
+  counts the classes of fix commits, both dates inclusive whole days (`unclassified` = no trailer); the biggest class after four
+  weeks is the one to attack structurally.

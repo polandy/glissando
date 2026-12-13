@@ -1,5 +1,7 @@
 /** The library database's object stores and how an older schema version migrates (ADR-0059). */
 
+import { migrateMediaBytesToBlobs } from "./indexeddb-blob-migration";
+
 /** Records and media share one database so a transaction can span both (see ADR-0003). */
 export const LIBRARY_DATABASE_NAME = "glissando";
 
@@ -36,7 +38,7 @@ export const MEDIA_KEYED_STORES: readonly StoreName[] = [
 ];
 
 /** Rewrites a library one schema version up, inside the upgrade's transaction. */
-export type SchemaStep = (transaction: IDBTransaction) => void;
+export type SchemaStep = (transaction: IDBTransaction, storeBlobs: boolean) => void;
 
 /** A schema history: `steps[i]` takes version `oldest + i` to `oldest + i + 1`. */
 export interface SchemaChain {
@@ -46,7 +48,15 @@ export interface SchemaChain {
 
 /** The oldest library an upgrade migrates; raising it needs an owner decision (ADR-0059). */
 export const OLDEST_MIGRATABLE_SCHEMA_VERSION = 8;
-const LIBRARY_SCHEMA_CHAIN: SchemaChain = { oldest: OLDEST_MIGRATABLE_SCHEMA_VERSION, steps: [] };
+const LIBRARY_SCHEMA_CHAIN: SchemaChain = {
+  oldest: OLDEST_MIGRATABLE_SCHEMA_VERSION,
+  steps: [
+    (transaction, storeBlobs) => {
+      // Without Blob support a new library keeps writing bytes, so the records stay as they are.
+      if (storeBlobs) migrateMediaBytesToBlobs(transaction, PICTURES, [VIDEOS, MUSIC]);
+    },
+  ],
+};
 export const SCHEMA_VERSION = LIBRARY_SCHEMA_CHAIN.oldest + LIBRARY_SCHEMA_CHAIN.steps.length;
 
 /** A library older than the oldest version the chain migrates; it is left as it was. */
@@ -66,6 +76,7 @@ export function upgradeLibraryDatabase(
   transaction: IDBTransaction,
   oldVersion: number,
   chain: SchemaChain = LIBRARY_SCHEMA_CHAIN,
+  storeBlobs = true,
 ): void {
   if (oldVersion === 0) {
     createLibraryStores(transaction.db);
@@ -75,7 +86,7 @@ export function upgradeLibraryDatabase(
     throw new UnmigratableLibraryError(oldVersion, chain.oldest);
   }
   for (const step of chain.steps.slice(oldVersion - chain.oldest)) {
-    step(transaction);
+    step(transaction, storeBlobs);
   }
 }
 

@@ -6,7 +6,7 @@ import { NO_SONG_LOUDNESS } from "../../compose/song-loudness";
 import type { PictureFocus } from "../../library/picture-focus";
 import type { StoredPicture, StoredSlideshow } from "../../library/stored-slideshow";
 import { MemoryLibraryStore } from "../../library/testing/memory-store";
-import { slideshowDetails, slideshowSummary } from "../library-views";
+import { slideshowDetails, slideshowSummary } from "../library-views/library-views";
 import { slideshowTimes } from "../music-editor/slideshow-times";
 import { shareSummary } from "../share-link/share-summary";
 import { createTranslator } from "../i18n/translator";

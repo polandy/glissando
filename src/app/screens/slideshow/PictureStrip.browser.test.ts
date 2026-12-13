@@ -44,10 +44,13 @@ function chapter(overrides: Partial<SlideshowChapter> = {}): SlideshowChapter {
   };
 }
 
-function mountStrip(chapters: readonly SlideshowChapter[]) {
+function mountStrip(
+  chapters: readonly SlideshowChapter[],
+  pictures: readonly PictureTile[] = [picture("p1"), picture("p2")],
+) {
   const openedChapters: string[] = [];
   const mounted = mountWithTranslator(PictureStrip, {
-    pictures: [picture("p1"), picture("p2")],
+    pictures,
     look: "none" as const,
     newPictureIds: new Set<string>(),
     selection: NO_SELECTION,
@@ -93,5 +96,34 @@ describe("PictureStrip: trip chapters", () => {
     target.querySelector<HTMLButtonElement>(".chip")?.click();
 
     expect(openedChapters).toEqual(["p2"]);
+  });
+});
+
+describe("PictureStrip: tile stamps", () => {
+  const takenAt = (id: string, capturedAt: string): PictureTile => ({ ...picture(id), capturedAt });
+  const stamps = (target: HTMLElement) =>
+    [...target.querySelectorAll(".date")].map((date) => date.textContent.trim());
+
+  it("shows the date only on the first tile and where the day changes", () => {
+    const { target } = mountStrip(
+      [],
+      [
+        takenAt("a", "2025-07-01T10:00:00Z"),
+        takenAt("b", "2025-07-01T11:00:00Z"),
+        takenAt("c", "2025-07-02T10:00:00Z"),
+      ],
+    );
+
+    expect(stamps(target)).toEqual(["01.07.2025", "", "02.07.2025"]);
+  });
+
+  it("shows each tile's time when all pictures share one day", () => {
+    const { target } = mountStrip(
+      [],
+      [takenAt("a", "2025-07-01T10:00:00Z"), takenAt("b", "2025-07-01T11:30:00Z")],
+    );
+
+    expect(stamps(target).every((stamp) => /\d:\d\d/.test(stamp))).toBe(true);
+    expect(new Set(stamps(target)).size).toBe(2);
   });
 });

@@ -2,6 +2,7 @@
   import { tick } from "svelte";
   import Icon from "../components/Icon.svelte";
   import { getTranslator } from "../i18n/context";
+  import { inBackground } from "../errors/background";
 
   /** Opened by the strip head's button; "From Immich" only where Immich can be opened. */
   let {
@@ -27,7 +28,7 @@
   function keydown(event: KeyboardEvent): void {
     if (event.key === "Escape") {
       event.preventDefault();
-      void close();
+      inBackground(close());
     }
   }
 
@@ -60,7 +61,7 @@
       type="button"
       tabindex="-1"
       aria-hidden="true"
-      onclick={() => void close()}
+      onclick={() => inBackground(close())}
     ></button>
     <div class="menu" role="menu" tabindex="-1" use:openMenu onkeydown={keydown}>
       {#if onAddMore !== null}

@@ -1,6 +1,24 @@
 import js from "@eslint/js";
 import svelte from "eslint-plugin-svelte";
 import tseslint from "typescript-eslint";
+import { typeAssertionConfig } from "./scripts/type-assertions/rules.ts";
+import { unknownSignatureConfig } from "./eslint-rules/unknown-signature-rule.ts";
+import { lazyRepoIndex } from "./eslint-rules/magic-string-index.ts";
+import {
+  createMagicStringConfig,
+  MAGIC_STRING_FILES,
+  MAGIC_STRING_IGNORES,
+} from "./eslint-rules/magic-string-rule.ts";
+
+const LINT_RULES_DOC = "docs/dev/LINT_RULES.md";
+
+// Every custom message names the problem, the fix and the rule's doc entry; a part left empty fails here.
+export function lintMessage(problem, fix, anchor) {
+  if (!problem.trim() || !fix.trim() || !anchor.trim()) {
+    throw new Error(`Lint message needs problem, fix and anchor: ${problem}`);
+  }
+  return `${problem}; use ${fix} instead. See ${LINT_RULES_DOC}#${anchor}`;
+}
 
 export default tseslint.config(
   {
@@ -31,6 +49,12 @@ export default tseslint.config(
     },
   },
   {
+    // In the app a dropped promise is handled, never silenced with `void`: it would end as a generic toast.
+    files: ["src/app/**/*.ts", "src/app/**/*.svelte"],
+    ignores: ["**/*.test.ts", "**/testing/**"],
+    rules: { "@typescript-eslint/no-floating-promises": ["error", { ignoreVoid: false }] },
+  },
+  {
     files: ["**/*.svelte", "**/*.svelte.ts"],
     languageOptions: { parserOptions: { parser: tseslint.parser } },
     // TypeScript resolves globals (svelte-check); no-undef only knows a fixed list.
@@ -49,12 +73,24 @@ export default tseslint.config(
         "error",
         {
           patterns: [
-            { group: ["**/app/**"], message: "The share page must not import from src/app/." },
+            {
+              group: ["**/app/**"],
+              message: lintMessage(
+                "The share page must not import from src/app/",
+                "a module outside src/app/",
+                "share-page-no-app-imports",
+              ),
+            },
           ],
         },
       ],
     },
   },
+  ...typeAssertionConfig,
+  ...unknownSignatureConfig,
+  ...createMagicStringConfig(
+    lazyRepoIndex(import.meta.dirname, MAGIC_STRING_FILES, MAGIC_STRING_IGNORES),
+  ),
   {
     files: [".dependency-cruiser.cjs"],
     languageOptions: { globals: { module: "writable" } },
@@ -84,22 +120,38 @@ export default tseslint.config(
         "error",
         {
           property: "innerHTML",
-          message: "Setting innerHTML bypasses escaping; build DOM nodes or use Svelte binding.",
+          message: lintMessage(
+            "Setting innerHTML bypasses escaping",
+            "textContent, DOM nodes or a Svelte binding",
+            "no-innerhtml",
+          ),
         },
         {
           property: "outerHTML",
-          message: "Setting outerHTML bypasses escaping; build DOM nodes or use Svelte binding.",
+          message: lintMessage(
+            "Setting outerHTML bypasses escaping",
+            "textContent, DOM nodes or a Svelte binding",
+            "no-innerhtml",
+          ),
         },
       ],
       "no-restricted-syntax": [
         "error",
         {
           selector: "CallExpression[callee.property.name='insertAdjacentHTML']",
-          message: "insertAdjacentHTML bypasses escaping; build DOM nodes or use Svelte binding.",
+          message: lintMessage(
+            "insertAdjacentHTML bypasses escaping",
+            "DOM nodes or a Svelte binding",
+            "no-insertadjacenthtml",
+          ),
         },
         {
           selector: "CallExpression[callee.object.name='document'][callee.property.name='write']",
-          message: "document.write bypasses escaping; build DOM nodes or use Svelte binding.",
+          message: lintMessage(
+            "document.write bypasses escaping",
+            "DOM nodes or a Svelte binding",
+            "no-document-write",
+          ),
         },
       ],
     },

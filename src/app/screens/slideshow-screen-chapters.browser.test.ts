@@ -2,7 +2,7 @@ import { flushSync } from "svelte";
 import { afterEach, describe, expect, it } from "vitest";
 import type { StoredSlideshow } from "../../library/stored-slideshow";
 import type { Place } from "../../places/nearest-place";
-import { slideshowDetails } from "../library-views";
+import { slideshowDetails } from "../library-views/library-views";
 import { ChapterSettingsEditor } from "../editing/chapter-settings-editor";
 import { ResetUndo } from "../editing/reset-undo";
 import { Toaster } from "../toast/toaster";

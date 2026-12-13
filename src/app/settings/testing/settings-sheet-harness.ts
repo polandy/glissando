@@ -38,6 +38,7 @@ export function mountSheet(
     frameCardShown: [] as boolean[],
   };
   let frameSetUps = 0;
+  let saveAlls = 0;
   let closes = 0;
   let updates = 0;
   const mounted = mountWithTranslator(SettingsSheet, {
@@ -47,6 +48,7 @@ export function mountSheet(
     onUpdate: () => (updates += 1),
     immich: { kind: "notSetUp" },
     onCheckImmich: () => undefined,
+    onSaveAll: () => (saveAlls += 1),
     onReload: () => undefined,
     onTheme: (theme: ThemePreference) => chosen.themes.push(theme),
     onLanguage: (language: LanguagePreference) => chosen.languages.push(language),
@@ -69,6 +71,7 @@ export function mountSheet(
     closes: () => closes,
     updates: () => updates,
     frameSetUps: () => frameSetUps,
+    saveAlls: () => saveAlls,
   };
 }
 

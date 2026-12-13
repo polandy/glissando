@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ProgressAnnouncer from "../../../components/ProgressAnnouncer.svelte";
   import { getTranslator } from "../../../i18n/context";
   import type { HtmlExportState } from "../../../html-export/html-export-state";
 
@@ -18,6 +19,7 @@
   const fraction = $derived(view.pictureCount === 0 ? 0 : view.picturesDone / view.pictureCount);
 </script>
 
+<ProgressAnnouncer label={t("htmlExport.runningTitle")} {fraction} />
 <div class="thumbs" aria-hidden="true">
   {#each thumbnailUrls as url, index (index)}
     <span class:done={index < view.picturesDone}><img alt="" src={url} /></span>

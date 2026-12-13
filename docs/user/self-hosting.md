@@ -167,8 +167,17 @@ directory of the host instead (`./glissando-data:/data`), make it writable for u
 **Everyone who can open your Glissando can change and delete the slideshows on the server** — the
 app asks before deleting, but there is no sign-in of its own; protect it as described above.
 **Back up the volume** with your other backups: a deleted or changed slideshow cannot be restored
-from Glissando. Copy the volume while the container is stopped, or back up the whole directory
-including `library.sqlite-wal` together. An update keeps the slideshows on the server; an older
+from Glissando. Glissando can copy the database while it runs: with `docker exec`, replace
+`glissando` by your container's name and the file name by one that does not exist yet:
+
+```sh
+docker exec glissando node /usr/local/lib/glissando/glissando-library.mjs backup /data/backup-2026-01-01.sqlite
+```
+
+The copy is one consistent file (SQLite's `VACUUM INTO`), taken without stopping the container;
+it refuses to overwrite a file. Back it up with your other backups, and delete old copies
+yourself. To restore, stop the container and put the copy in the volume as `library.sqlite`
+(remove a leftover `library.sqlite-wal` and `library.sqlite-shm`). An update keeps the slideshows on the server; an older
 Glissando does not start on a database a newer one has changed, so restore the backup from
 before the update if you go back.
 

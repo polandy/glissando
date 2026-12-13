@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import { BackgroundAction } from "../components/background-action.svelte";
   import Icon from "../components/Icon.svelte";
   import Notice from "../components/Notice.svelte";
   import { getTranslator } from "../i18n/context";
@@ -26,6 +27,7 @@
 
   const translator = getTranslator();
   const { t } = translator;
+  const background = new BackgroundAction((error) => session.log(error));
 
   // svelte-ignore state_referenced_locally
   let view = $state.raw<ShareLinkState>(session.state);
@@ -82,7 +84,17 @@
     <Notice tone="error">
       {t(FAILED_TEXT[view.unanswered])}
       {#snippet actions()}
-        <button class="btn" type="button" onclick={() => void session.retry()}>
+        <button class="btn" type="button" onclick={() => background.run(() => session.retry())}>
+          {t("server.tryAgain")}
+        </button>
+      {/snippet}
+    </Notice>
+  {/if}
+  {#if background.failed}
+    <Notice tone="error">
+      {t("common.unexpectedError")}
+      {#snippet actions()}
+        <button class="btn" type="button" onclick={() => background.retry()}>
           {t("server.tryAgain")}
         </button>
       {/snippet}
@@ -97,7 +109,7 @@
         class="btn danger"
         type="button"
         disabled={view.pending !== null}
-        onclick={() => void session.turnOff()}
+        onclick={() => background.run(() => session.turnOff())}
       >
         {t("share.turnOff")}
       </button>
@@ -111,7 +123,7 @@
         class="btn primary"
         type="button"
         disabled={view.pending !== null}
-        onclick={() => void session.create(secondsOfExpiry(expiry))}
+        onclick={() => background.run(() => session.create(secondsOfExpiry(expiry)))}
       >
         <Icon name="link" />{t("share.create")}
       </button>

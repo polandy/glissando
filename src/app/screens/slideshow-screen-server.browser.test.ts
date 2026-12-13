@@ -35,6 +35,7 @@ function serverRows() {
     shareSheet: null,
     openTab: () => {},
     onTurnedOff: () => {},
+    log: () => {},
     onError: (error) => {
       throw error;
     },

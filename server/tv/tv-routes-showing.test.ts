@@ -103,9 +103,9 @@ describe("the slideshow a way A TV shows", () => {
     return { tv, ...session, slideshowId };
   }
 
-  it("answers a song's bytes and a picture's Immich asset for Caddy", () => {
+  it("answers a song's bytes and a picture's Immich asset for Caddy", async () => {
     const { tv, tvKey } = showing();
-    const song = tv.send("GET", `/api/tv/${tvKey}/show/songs/0`);
+    const song = await tv.sendLater("GET", `/api/tv/${tvKey}/show/songs/0`);
     expect([song.status, song.headers["content-type"]]).toEqual([200, "audio/mp4"]);
     expect(song.body).toEqual(new Uint8Array([1, 2, 3]));
     const picture = tv.send("GET", `/internal/tv-picture/${tvKey}/0`);
@@ -115,9 +115,9 @@ describe("the slideshow a way A TV shows", () => {
   it.each([
     ["a song it does not have", "/show/songs/1", 404, "noSuchSong"],
     ["a song position with a leading zero", "/show/songs/00", 404, "noSuchSong"],
-  ])("answers %s with %i %s", (_, suffix, status, error) => {
+  ])("answers %s with %i %s", async (_, suffix, status, error) => {
     const { tv, tvKey } = showing();
-    const response = tv.send("GET", `/api/tv/${tvKey}${suffix}`);
+    const response = await tv.sendLater("GET", `/api/tv/${tvKey}${suffix}`);
     expect([response.status, response.json["error"]]).toEqual([status, error]);
   });
 

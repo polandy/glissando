@@ -18,7 +18,9 @@ export interface SlideshowRecord {
 export interface MusicRecord {
   readonly id: string;
   readonly contentType: string;
-  readonly bytes: Uint8Array;
+  /** Hex SHA-256 of the content, the name of its file (ADR-0065). */
+  readonly hash: string;
+  readonly size: number;
   readonly uploadedAt: number;
 }
 
@@ -49,7 +51,10 @@ export interface LibraryRepository {
   /** The slideshow whose share link has `token`, if one has. */
   slideshowByShareToken(token: string): SlideshowRecord | undefined;
   findMusic(id: string): MusicRecord | undefined;
+  /** The file is the caller's; the legacy `bytes` column is left empty (ADR-0065). */
   insertMusic(record: MusicRecord): void;
+  /** How many music rows name the file `hash`. */
+  countMusicWithHash(hash: string): number;
   /** Deletes the music `id` and the beats and loudness found for it, if any. */
   deleteMusic(id: string): void;
   /** The beats found for the music `id`, or `undefined` while no device has listened yet. */

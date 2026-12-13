@@ -1,6 +1,7 @@
 import { ServerLibraryUnavailableError } from "../../server-library/server-library-client";
 import { TvRefusedError, type TvClient } from "../../server-library/tv-client";
 import { isCompleteTvCode, normaliseTvCode } from "./tv-code";
+import { inBackground } from "../errors/background";
 
 /** Where the remote page opens (tv_remote/REMOTE_PAGE.md). */
 const REMOTE_PATH = "/r/";
@@ -105,7 +106,7 @@ export class TvSession {
   /** Opens the sheet; a complete `code` (the TV's QR code) connects at once. */
   open(code = ""): void {
     this.#set({ ...CLOSED, step: "code", code: normaliseTvCode(code) });
-    if (this.canConnect) void this.connect();
+    if (this.canConnect) inBackground(this.connect());
   }
 
   type(typed: string): void {
@@ -134,7 +135,7 @@ export class TvSession {
       }
       this.#remoteSecret = secret;
       this.#set({ step: "pick", connectedCode: code, pending: null });
-      void this.#list();
+      inBackground(this.#list());
     });
   }
 
@@ -167,7 +168,7 @@ export class TvSession {
         if (error.refusal !== "notFound") throw error;
         if (closedSince()) return;
         this.#set({ pending: null });
-        void this.#list();
+        inBackground(this.#list());
         return;
       }
       if (closedSince()) return;
@@ -183,6 +184,11 @@ export class TvSession {
     this.#remoteSecret = null;
     if (secret !== null) this.#disconnect(secret);
     this.#set(CLOSED);
+  }
+
+  /** Writes an error to the log without telling the person. */
+  log(error: unknown): void {
+    this.#ports.log(error);
   }
 
   /** "Try again": repeats the request the server did not answer. */

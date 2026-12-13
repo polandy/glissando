@@ -13,6 +13,7 @@
   import ExportRunning from "./video-export/ExportRunning.svelte";
   import ExportDialog from "./export-sheet/ExportDialog.svelte";
   import ExportFailure from "./export-sheet/ExportFailure.svelte";
+  import { inBackground } from "../../errors/background";
 
   /** "Save as video" (video_export/SHEET.md); closing it cancels and discards a private file. */
   let {
@@ -43,7 +44,7 @@
   onMount(() => {
     const stop = session.subscribe((next) => (view = next));
     session.onPreview = (frame) => running?.showPreview(frame);
-    void session.open();
+    inBackground(session.open());
     return () => {
       stop();
       session.onPreview = null;
@@ -111,7 +112,7 @@
       {view}
       estimate={(preset) => session.estimate(preset)}
       onSelect={(preset) => session.select(preset)}
-      onStart={() => void session.start()}
+      onStart={() => inBackground(session.start())}
       onCancel={close}
     />
   {:else if view.kind === "running"}
@@ -121,14 +122,14 @@
       {view}
       {durationSeconds}
       {coverUrl}
-      onDeliver={() => void session.deliver()}
+      onDeliver={() => inBackground(session.deliver())}
       onClose={close}
     />
   {:else}
     <ExportFailure
       description={describeExportProblem(view, "video")}
       onClose={close}
-      onRetry={() => void session.retry()}
+      onRetry={() => inBackground(session.retry())}
       onChooseSize={() => session.backToChoose()}
     />
   {/if}

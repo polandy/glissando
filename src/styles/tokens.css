@@ -142,6 +142,10 @@
   --gl-player-scrim-top: rgb(0 0 0 / 0.5);
   --gl-player-scrim-bottom: rgb(0 0 0 / 0.65);
   --gl-player-scrim-end: rgb(0 0 0 / 0.6);
+  /* A round button over a cover picture, readable on any of them. */
+  --gl-cover-button-bg: rgb(0 0 0 / 0.45);
+  --gl-cover-button-bg-active: rgb(0 0 0 / 0.7);
+  --gl-cover-button-ink: #ffffff;
 
   --gl-font-ui: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
   --gl-font-display: "Bricolage Grotesque", "Instrument Sans", system-ui, sans-serif;

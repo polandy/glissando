@@ -33,9 +33,16 @@ export { LIBRARY_DATABASE_NAME } from "./indexeddb-schema";
 /** A `LibraryStore` over IndexedDB: slideshow records keyed by id, media blobs keyed by media id. */
 export class IndexedDbLibraryStore implements LibraryStore {
   readonly #database: IDBDatabase;
+  readonly #storeBlobs: boolean;
 
-  constructor(database: IDBDatabase, onNewerVersion: () => void = () => undefined) {
+  /** `storeBlobs` writes media as Blobs; false writes bytes, for browsers that refuse Blobs. */
+  constructor(
+    database: IDBDatabase,
+    onNewerVersion: () => void = () => undefined,
+    storeBlobs = true,
+  ) {
     this.#database = database;
+    this.#storeBlobs = storeBlobs;
     // Another tab upgrading the schema must not stay blocked behind this connection.
     database.onversionchange = () => {
       database.close();
@@ -49,8 +56,8 @@ export class IndexedDbLibraryStore implements LibraryStore {
 
   async putPicture(id: string, blobs: PictureBlobs): Promise<void> {
     const record: StoredPictureMedia = {
-      display: await toStoredMedia(blobs.display),
-      thumbnail: await toStoredMedia(blobs.thumbnail),
+      display: await toStoredMedia(blobs.display, this.#storeBlobs),
+      thumbnail: await toStoredMedia(blobs.thumbnail, this.#storeBlobs),
     };
     return this.#write([PICTURES], (transaction) => {
       transaction.objectStore(PICTURES).put(record, id);
@@ -58,14 +65,14 @@ export class IndexedDbLibraryStore implements LibraryStore {
   }
 
   async putMusic(id: string, blob: Blob): Promise<void> {
-    const record = await toStoredMedia(blob);
+    const record = await toStoredMedia(blob, this.#storeBlobs);
     return this.#write([MUSIC], (transaction) => {
       transaction.objectStore(MUSIC).put(record, id);
     });
   }
 
   async putVideo(id: string, blob: Blob): Promise<void> {
-    const record = await toStoredMedia(blob);
+    const record = await toStoredMedia(blob, this.#storeBlobs);
     return this.#write([VIDEOS], (transaction) => {
       transaction.objectStore(VIDEOS).put(record, id);
     });

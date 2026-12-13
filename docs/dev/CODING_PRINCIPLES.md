@@ -51,7 +51,7 @@ Stack-specific conventions are in §7; the stack itself is ADR-0001.
 - **Motion is waited on, never timed** — e2e runs with reduced motion; a spec about the motion
   waits on its end state.
 - **A CSS animation is guarded** with `@media (prefers-reduced-motion: reduce)` in the same file;
-  `src/app/reduced-motion-guard.test.ts` fails otherwise.
+  `src/app/guards/reduced-motion-guard.test.ts` fails otherwise.
 - **Coverage is a smoke detector, not a goal.** A count says how many promises have no test,
   never how many deserve one.
 - **E2e follows the owner's OK**: unit/integration tests are test-first; the e2e case for a UI
@@ -85,6 +85,7 @@ Stack-specific conventions are in §7; the stack itself is ADR-0001.
   (ADR-0059).
 - **Persisted state is written atomically** (temp file + rename).
 - **Strict typing.** No `any` (use `unknown` + narrowing); make illegal states unrepresentable.
+  No `as unknown as T` chains; a plain `as T` ends its line with `// cast: <reason>` (`docs/dev/LINT_RULES.md`).
 - **Immutability and pure functions** where reasonable.
 - **Config** only via environment variables, parsed once at startup into a typed, validated
   object.
@@ -98,6 +99,7 @@ constant, next to the concept it names, in the module that owns it — never a `
 
 Exceptions: a test that states its expectation literally on purpose (so a wrong constant shows
 as a mismatch); a serialization key that _is_ the wire contract.
+Lint warns about string literals (`no-magic-string`, `docs/dev/LINT_RULES.md`).
 
 Colours, type, icons and shape come from the design-token tables only — no raw value, not even
 as a fallback.
@@ -135,8 +137,12 @@ as a fallback.
 - **Strict TypeScript** (`tsconfig.json`: `strict`, `noUncheckedIndexedAccess`,
   `exactOptionalPropertyTypes`); `any` is a lint error.
 - **Tooling**: Prettier formats, ESLint (typescript-eslint strict + eslint-plugin-svelte, with `no-floating-promises` and
-  `no-misused-promises` type-aware) lints, a dropped promise is `await`ed or marked `void`,
-  `svelte-check` type-checks, Vitest runs unit tests next to the code as `*.test.ts`.
+  `no-misused-promises` type-aware) lints, a dropped promise is `await`ed or, in `src/app`, handed to `inBackground` (`void` is a lint error there),
+  custom lint messages follow `docs/dev/LINT_RULES.md`, `svelte-check` type-checks, Vitest runs unit tests next to the code as `*.test.ts`.
+- **Read once**: a prop or state read only at creation (a seed for local state, a fixed service) goes
+  through `initialOf(() => value)` (`src/app/components/initial-of.ts`), never a
+  `svelte-ignore state_referenced_locally`. Where the prop can change, rebuild the component with `{#key}`.
+  `scripts/svelte-ignore-cap.sh` caps the remaining ignores so the count only goes down.
 - **npm** with `package-lock.json` (integrity hashes) and `npm ci`; Node pinned in `.node-version`.
 - **UI copy** comes from the message catalogue (German and English), never a literal in a
   component.

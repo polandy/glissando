@@ -121,9 +121,8 @@ Not in the MVP: per-slide settings, detection, Immich, video export, audio conve
 
 1. **Editor** — per slide: duration, transition, Ken Burns from/to; music trim and fade.
    Mockup: https://polandy.github.io/glissando-assets/mockups/editor/. One PR each, in this
-   order: 1. Ken Burns per picture (the picture editor), 2. picture captions (edited in the same
-   editor, below the motion; drawn into the slide, ADR-0007), 3. duration and transition per
-   picture, 4. music trim and fade (the music editor, ADR-0009).
+   order: Ken Burns per picture, picture captions (ADR-0007), duration and transition per
+   picture, music trim and fade (ADR-0009).
 2. **Automatic focus** — Ken Burns aims at people, the main object or sweeps scenery; Immich photos use
    Immich's faces, others get on-device detection.
 3. **Immich** — browse and pick albums and photos via the Immich API, through the self-hosted
@@ -156,5 +155,6 @@ Not in the MVP: per-slide settings, detection, Immich, video export, audio conve
     ADR-0034, ADR-0035.
 13. **Sample music** — `docs/dev/library/SAMPLE_MUSIC.md`, ADR-0042.
 14. **Trip chapters** — `docs/dev/player/TRIP_CHAPTERS.md`.
+15. **Mood, look, energy pacing** — `docs/dev/app/slideshow-editing/`, ADR-0044 to 0046.
 
 Each step goes through the UI flow in `CLAUDE.md` (mockup first, owner OK, then specs and code).

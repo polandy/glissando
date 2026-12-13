@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ProgressAnnouncer from "../components/ProgressAnnouncer.svelte";
   import Separator from "../components/Separator.svelte";
   import Separated from "../components/Separated.svelte";
   import Icon from "../components/Icon.svelte";
@@ -41,6 +42,11 @@
 </script>
 
 <div class="progress">
+  <ProgressAnnouncer
+    label={t("import.announceLabel")}
+    fraction={share}
+    active={importing || checking !== null}
+  />
   {#if importing}
     <div class="queue">
       <div class="queue-head">
@@ -92,14 +98,13 @@
       </span>
     </div>
   {:else if range !== null}
+    {@const from = formatDate(range.from)}
+    {@const to = formatDate(range.to)}
     <div class="progress-row">
       <span>
         <b>{t("units.pictures", { count: state.pictures.length })}</b>
         <span class="muted">
-          <Separator />{t("import.dateRange", {
-            from: formatDate(range.from),
-            to: formatDate(range.to),
-          })}
+          <Separator />{from === to ? from : t("import.dateRange", { from, to })}
         </span>
       </span>
     </div>

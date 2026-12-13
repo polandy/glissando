@@ -1,10 +1,11 @@
-import type { RequestBody } from "./library-http";
-
 /** How many bytes past the limit are still read and dropped so the 413 reaches the client. */
 export const DRAIN_BUDGET_BYTES = 1024 * 1024;
 
 /** `tooLargeUnread` means the drain budget ran out: the caller closes the connection itself. */
-export type CollectedBody = RequestBody | { readonly kind: "tooLargeUnread" };
+export type CollectedBody =
+  | { readonly kind: "received"; readonly bytes: Uint8Array }
+  | { readonly kind: "tooLarge" }
+  | { readonly kind: "tooLargeUnread" };
 
 /** Reads at most `limit` bytes, draining past it so the 413 lands; never closes the stream. */
 export async function collectBody(

@@ -7,7 +7,7 @@ import {
   type BackgroundMusicPasses,
   type BackgroundMusicPassesPorts,
   startBackgroundMusicPasses,
-} from "./app/background-music-passes";
+} from "./app/wiring/background-music-passes";
 import {
   createFullRateDecoder,
   probeDeviceSampleRate,

@@ -1,6 +1,6 @@
 # ADR-0003: Slideshows and their media live in IndexedDB
 
-**Status:** accepted
+**Status:** accepted; its "bytes, not Blobs" decision is superseded by ADR-0065 (OPFS stays rejected)
 
 ## Context
 

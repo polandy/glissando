@@ -24,6 +24,7 @@ function screenStorage(home: SlideshowHome) {
           shareSheet: null,
           openTab: () => {},
           onTurnedOff: () => {},
+          log: () => {},
           onError: (error) => {
             throw error;
           },

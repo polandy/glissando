@@ -8,7 +8,7 @@ import { pictureTakenOn } from "./support/media";
 test.use(GERMAN_BROWSER);
 
 const SERVER_TITLE = "Sommer auf dem Server";
-const SERVER_TITLE_CARD = { name: new RegExp(SERVER_TITLE) };
+const SERVER_TITLE_CARD = { name: new RegExp(`^(Server )?${SERVER_TITLE}`) };
 const SLIDESHOW_URL = /\/api\/library\/slideshows\/[^/]+$/;
 
 function serverSection(page: Page): Locator {

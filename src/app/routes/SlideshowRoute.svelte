@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { initialOf } from "../components/initial-of";
   import { onDestroy, onMount, untrack } from "svelte";
   import { MediaQuery } from "svelte/reactivity";
   import { NO_SONG_BEATS } from "../../compose/playlist";
@@ -9,9 +10,8 @@
   import SlideshowScreen from "../screens/SlideshowScreen.svelte";
   import { animationFrames, performanceClock } from "../../player";
   import { REDUCED_MOTION_QUERY } from "../../ui-kit/reduced-motion";
-  import MusicEditorRoute from "./MusicEditorRoute.svelte";
+  import ChunkLoadFailed from "./ChunkLoadFailed.svelte";
   import RouteSkeleton from "./RouteSkeleton.svelte";
-  import PictureEditorRoute from "./PictureEditorRoute.svelte";
   import PlayerLayer from "./PlayerLayer.svelte";
   import ServerCopyConfirm from "./ServerCopyConfirm.svelte";
   import { deleteShownSlideshow } from "./slideshow-exits";
@@ -87,39 +87,41 @@
   );
   const left = new AbortController();
   // The pass, the store and the export ports are fixed for the screen's lifetime.
-  // svelte-ignore state_referenced_locally
-  const screenFocus = new ScreenFocus(focusPass, store, onError, left.signal);
+  const screenFocus = initialOf(() => new ScreenFocus(focusPass, store, onError, left.signal));
   const focus = $derived(screenFocus.current);
   // The ports are fixed for the screen's lifetime.
-  // svelte-ignore state_referenced_locally
-  const screenSlideshow = new ScreenSlideshow({
-    store,
-    slideshowId,
-    translator,
-    thumbnails,
-    focus: screenFocus,
-    editorPorts: { toaster, newId, now, random, onError, onGone },
-    addedPictureIds,
-    onBack,
-    onError,
-    left: left.signal,
-  });
+  const screenSlideshow = initialOf(
+    () =>
+      new ScreenSlideshow({
+        store,
+        slideshowId,
+        translator,
+        thumbnails,
+        focus: screenFocus,
+        editorPorts: { toaster, newId, now, random, onError, onGone },
+        addedPictureIds,
+        onBack,
+        onError,
+        left: left.signal,
+      }),
+  );
   const stored = $derived(screenSlideshow.stored);
   const editor = $derived(screenSlideshow.editor);
   const saving = $derived(screenSlideshow.saving);
-  // svelte-ignore state_referenced_locally
-  const exports = new ScreenExports({
-    store,
-    home,
-    videoExport,
-    htmlExport,
-    translator,
-    shown: () => stored,
-    onError,
-    left: left.signal,
-  });
-  // svelte-ignore state_referenced_locally
-  const screenMoodBpm = new ScreenMoodBpm(analysisPass, store, log);
+  const exports = initialOf(
+    () =>
+      new ScreenExports({
+        store,
+        home,
+        videoExport,
+        htmlExport,
+        translator,
+        shown: () => stored,
+        onError,
+        left: left.signal,
+      }),
+  );
+  const screenMoodBpm = initialOf(() => new ScreenMoodBpm(analysisPass, store, log));
   onMount(() => {
     const stops = [screenFocus.follow(), screenMoodBpm.follow()];
     screenSlideshow.load();
@@ -132,17 +134,18 @@
     screenStorage.dispose();
   });
   // The slideshow and where it lives are fixed for the screen's lifetime.
-  // svelte-ignore state_referenced_locally
-  const screenStorage = new ScreenStorage({
-    home,
-    slideshowId,
-    sessions: serverSessions,
-    thumbnails,
-    editor: () => editor,
-  });
+  const screenStorage = initialOf(
+    () =>
+      new ScreenStorage({
+        home,
+        slideshowId,
+        sessions: serverSessions,
+        thumbnails,
+        editor: () => editor,
+      }),
+  );
   // The ids are handed over once, when the screen opens after adding.
-  // svelte-ignore state_referenced_locally
-  const newPictureIds: ReadonlySet<string> = new Set(addedPictureIds);
+  const newPictureIds: ReadonlySet<string> = initialOf(() => new Set(addedPictureIds));
   const pictureActions = slideshowRoutePictureActions(() => editor);
   const editorActions = slideshowRouteEditorActions(() => editor);
   const details = $derived(
@@ -167,39 +170,51 @@
 </script>
 
 {#if editingPictureId !== null && stored !== null && editor !== null}
-  <PictureEditorRoute
-    {store}
-    {stored}
-    {focus}
-    {focusPass}
-    passPaused={screenFocus.passPaused}
-    {analysisPass}
-    {editor}
-    pictureId={editingPictureId}
-    {saving}
-    {onBack}
-    onOpen={onEdit}
-    {onPlayFrom}
-    {onError}
-    {log}
-    {readClipPeaks}
-  />
+  {#await import("./PictureEditorRoute.svelte")}
+    <RouteSkeleton variant="strip" />
+  {:then { default: PictureEditorRoute }}
+    <PictureEditorRoute
+      {store}
+      {stored}
+      {focus}
+      {focusPass}
+      passPaused={screenFocus.passPaused}
+      {analysisPass}
+      {editor}
+      pictureId={editingPictureId}
+      {saving}
+      {onBack}
+      onOpen={onEdit}
+      {onPlayFrom}
+      {onError}
+      {log}
+      {readClipPeaks}
+    />
+  {:catch error}
+    <ChunkLoadFailed {error} {onError} {onBack} />
+  {/await}
 {:else if editingMusic && stored !== null && editor !== null}
-  <MusicEditorRoute
-    {store}
-    {stored}
-    {editor}
-    {analysisPass}
-    audio={musicAudio}
-    {songIntake}
-    {samplePreview}
-    detailsStore={musicEditorDetails}
-    {toaster}
-    {saving}
-    {onBack}
-    {onError}
-    {log}
-  />
+  {#await import("./MusicEditorRoute.svelte")}
+    <RouteSkeleton variant="strip" />
+  {:then { default: MusicEditorRoute }}
+    <MusicEditorRoute
+      {store}
+      {stored}
+      {editor}
+      {analysisPass}
+      audio={musicAudio}
+      {songIntake}
+      {samplePreview}
+      detailsStore={musicEditorDetails}
+      {toaster}
+      {saving}
+      {onBack}
+      {onError}
+      {log}
+    />
+  {:catch error}
+    <ChunkLoadFailed {error} {onError} {onBack} />
+  {/await}
 {:else if details !== null}
   <SlideshowScreen
     bind:selection

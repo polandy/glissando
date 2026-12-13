@@ -21,6 +21,7 @@
   import type { MusicEditorDetailsStore } from "../music-editor/music-editor-details";
   import type { SamplePreview } from "../sample-music/sample-preview";
   import type { Toaster } from "../toast/toaster";
+  import { inBackground } from "../errors/background";
 
   /** The music editor over the slideshow screen's editor: its edits are stored the same way. */
   let {
@@ -168,7 +169,7 @@
   {onBack}
   {onError}
   onSelectSong={(songId) => (selectedSongId = songId)}
-  onAddSongs={(files) => void intake.add(files)}
+  onAddSongs={(files) => inBackground(intake.add(files))}
   onRemoveSong={(songId) => editor.removeSong(songId)}
   onMoveSong={(songId, toIndex) => editor.moveSong(songId, toIndex)}
   onDismissPending={(key) => intake.dismiss(key)}

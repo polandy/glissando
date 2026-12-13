@@ -4,6 +4,7 @@ import { fakeMediaDecoders } from "../../glissando-file/testing/fake-media-decod
 import { entryTexts, tinyPicture } from "../../glissando-file/testing/glissando-fixtures";
 import { MemoryLibraryStore } from "../../library/testing/memory-store";
 import type { ToastMessage } from "../toast/toaster";
+import { readZipDirectory } from "../../glissando-file/zip-reader";
 import { ExportJob, type ExportJobPorts, type ExportProgress } from "./export-job";
 
 const SHOW: StoredSlideshow = {
@@ -49,6 +50,8 @@ async function setUp(
     now: () => new Date("2026-01-01T00:00:00Z"),
     downloadedText: (fileName, bytes) => `${fileName} downloaded · ${bytes}`,
     failedText: () => "Export failed",
+    nothingToSaveText: () => "Nothing to save",
+    listSlideshows: () => store.listSlideshows(),
     tryAgainLabel: () => "Try again",
     playerPage: async (slideshow) => playerPageFor(slideshow),
     mediaDecoders: fakeMediaDecoders(),
@@ -166,6 +169,50 @@ describe("ExportJob", () => {
     expect(errors).toHaveLength(1);
     expect(toasts).toEqual([]);
     expect(job.running).toBeNull();
+  });
+});
+
+describe("ExportJob.startAll", () => {
+  it("downloads one ZIP with a .glissando file per slideshow, same titles told apart", async () => {
+    const { job, store, downloads, toasts } = await setUp();
+    await store.saveSlideshow({ ...SHOW, id: "show-2" });
+    await store.saveSlideshow({ ...SHOW, id: "show-3", title: "Sommer" });
+
+    const outcome = await job.startAll();
+
+    expect(outcome).toBe("saved");
+    expect(downloads.map((download) => download.fileName)).toEqual([
+      "Glissando slideshows 2026-01-01.zip",
+    ]);
+    const entries = (await readZipDirectory(downloads[0]?.file ?? new Blob())) ?? [];
+    expect(entries.map((entry) => entry.name).sort()).toEqual([
+      "Herbst- in Wien (2).glissando",
+      "Herbst- in Wien.glissando",
+      "Sommer.glissando",
+    ]);
+    expect(toasts).toHaveLength(1);
+  });
+
+  it("publishes progress across all slideshows, then nothing", async () => {
+    const { job, store, states } = await setUp();
+    await store.saveSlideshow({ ...SHOW, id: "show-2", title: "Sommer" });
+
+    await job.startAll();
+
+    const fractions = states.flatMap((state) => (state === null ? [] : [state.fraction]));
+    expect(fractions).toEqual([...fractions].sort((a, b) => a - b));
+    expect(fractions.at(-1)).toBeGreaterThan(0.5);
+    expect(states.at(-1)).toBeNull();
+  });
+
+  it("says so, and downloads nothing, when there is no slideshow", async () => {
+    const { job, store, downloads, toasts } = await setUp();
+    await store.deleteSlideshow("show-1");
+
+    await job.startAll();
+
+    expect(downloads).toEqual([]);
+    expect(toasts).toEqual([{ text: "Nothing to save", tone: "info" }]);
   });
 });
 

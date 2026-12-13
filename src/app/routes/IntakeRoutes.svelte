@@ -7,10 +7,12 @@
   import AddPicturesRoute from "../add-pictures/AddPicturesRoute.svelte";
   import { getTranslator } from "../i18n/context";
   import type { ImmichBrowsers } from "../immich/immich-browsers";
-  import ImmichIntakeRoute from "../immich/ImmichIntakeRoute.svelte";
   import type { ImportSession } from "../import/import-session";
   import type { Route } from "../navigation/route";
-  import type { AppServices } from "../services";
+  import type { AppServices } from "../wiring/services";
+  import ChunkLoadFailed from "./ChunkLoadFailed.svelte";
+  import RouteSkeleton from "./RouteSkeleton.svelte";
+  import { inBackground } from "../errors/background";
 
   /** The add screen and Immich browser; feeds the intake of the screen that opened it. */
   let {
@@ -42,7 +44,7 @@
   const { store, serverLibrary, navigator, immich, reportError, reload } = services;
 
   function copyAndAdd(serverSlideshow: StoredSlideshow, files: readonly File[]): void {
-    void addFlow.discard(true);
+    inBackground(addFlow.discard(true));
     onCopyAndAdd(serverSlideshow, files);
   }
 
@@ -81,7 +83,7 @@
       (adding.home === "server" ? serverLibrary.store : store).playbackPictureBlob(id)}
     onError={reportError}
     guardLeave={(guard) => navigator.guardLeave(guard)}
-    onDiscard={(leave) => void addFlow.discard(leave)}
+    onDiscard={(leave) => inBackground(addFlow.discard(leave))}
     onCommit={() => addFlow.commit()}
     onCopyAndAdd={(files) => copyAndAdd(adding.slideshow, files)}
     immich={immichState}
@@ -91,32 +93,42 @@
 {:else if route.screen === "immich" && feed !== null}
   {@const { opened, slideshowId } = route}
   {#key feed.intake}
-    <ImmichIntakeRoute
-      intake={feed.intake}
-      addPhotos={feed.addPhotos}
-      browser={immichBrowsers.for(feed.intake, feed.withVideos)}
-      parentCrumbs={feed.crumbs}
-      {opened}
-      missingPermissions={immichState.kind === "available" ? immichState.missingPermissions : []}
-      thumbnailUrl={(photoId) => immich.client.thumbnailUrl(photoId)}
-      faceUrl={(personId) => immich.client.personThumbnailUrl(personId)}
-      onBack={() => navigator.back()}
-      onOpenAlbum={(album) =>
-        navigator.open({ screen: "immich", opened: { kind: "album", id: album.id }, slideshowId })}
-      onOpenPerson={(person) =>
-        navigator.open({
-          screen: "immich",
-          opened: { kind: "person", id: person.id },
-          slideshowId,
-        })}
-      onAdded={() =>
-        navigator.open(
-          slideshowId === null
-            ? { screen: "import", step: "pictures" }
-            : { screen: "add", slideshowId },
-        )}
-      onError={reportError}
-      onReload={reload}
-    />
+    {#await import("../immich/ImmichIntakeRoute.svelte")}
+      <RouteSkeleton variant="strip" />
+    {:then { default: ImmichIntakeRoute }}
+      <ImmichIntakeRoute
+        intake={feed.intake}
+        addPhotos={feed.addPhotos}
+        browser={immichBrowsers.for(feed.intake, feed.withVideos)}
+        parentCrumbs={feed.crumbs}
+        {opened}
+        missingPermissions={immichState.kind === "available" ? immichState.missingPermissions : []}
+        thumbnailUrl={(photoId) => immich.client.thumbnailUrl(photoId)}
+        faceUrl={(personId) => immich.client.personThumbnailUrl(personId)}
+        onBack={() => navigator.back()}
+        onOpenAlbum={(album) =>
+          navigator.open({
+            screen: "immich",
+            opened: { kind: "album", id: album.id },
+            slideshowId,
+          })}
+        onOpenPerson={(person) =>
+          navigator.open({
+            screen: "immich",
+            opened: { kind: "person", id: person.id },
+            slideshowId,
+          })}
+        onAdded={() =>
+          navigator.open(
+            slideshowId === null
+              ? { screen: "import", step: "pictures" }
+              : { screen: "add", slideshowId },
+          )}
+        onError={reportError}
+        onReload={reload}
+      />
+    {:catch error}
+      <ChunkLoadFailed {error} onError={reportError} onBack={() => navigator.back()} />
+    {/await}
   {/key}
 {/if}

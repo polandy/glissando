@@ -4,6 +4,9 @@ The Svelte UI in `src/app/`: screens, navigation, feedback and the player overla
 are in [SCOPE.md](SCOPE.md) (MVP, interaction rules); the engine the overlay drives is in
 [PLAYER.md](PLAYER.md). Screens are presentational: data in via props, events out via callback
 props; `App.svelte` and the route components in `routes/` load data and wire the callbacks.
+The `src/app/` root holds only `App.svelte` and `AppOverlays.svelte`; wiring (`wiring/`), view
+models of the library (`library-views/`) and cross-cutting guard tests (`guards/`) have folders.
+Domain rules shared by app code live in `src/compose`, not here.
 
 One file per section in `app/`; open only the one a change touches.
 
@@ -11,6 +14,7 @@ One file per section in `app/`; open only the one a change touches.
 | ------------------------------------------------------- | --------------------------------------------------------------------- |
 | [Header](app/HEADER.md)                                 | The bar on every screen, the export's and the search's progress       |
 | [Screens](app/SCREENS.md)                               | Start, slideshow screen, export, opening a `.glissando` file          |
+| [Library card menu](app/LIBRARY_CARD_MENU.md)           | The ⋯ menu on a start-screen card: rename, duplicate, save, delete    |
 | [Editing the slideshow](app/SLIDESHOW_EDITING.md)       | Remove, select and reorder, move, add pictures, rename, transitions   |
 | [Picture editor](app/PICTURE_EDITOR.md)                 | Ken Burns frames, focus, caption, duration and transition per picture |
 | [Music editor](app/MUSIC_EDITOR.md)                     | Waveform, trim, fades                                                 |

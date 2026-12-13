@@ -36,11 +36,3 @@ export function mountMusicStep(
   );
   return { target: step.target, created, destroy: step.destroy };
 }
-
-export function titleField(target: HTMLElement): HTMLInputElement {
-  const field = [...target.querySelectorAll("input")].find(
-    (input) => input.labels?.[0]?.textContent.includes("Title") ?? false,
-  );
-  if (field === undefined) throw new Error("no Title field");
-  return field;
-}

@@ -2,8 +2,9 @@
   import type { SlideshowSearch } from "../../library/focus-pass";
   import Icon from "../components/Icon.svelte";
   import { getTranslator } from "../i18n/context";
+  import CardMenu from "./CardMenu.svelte";
   import FocusSearchLine from "./FocusSearchLine.svelte";
-  import type { SlideshowSummary } from "./view-models";
+  import type { CardActions, SlideshowSummary } from "./view-models";
 
   let {
     slideshow,
@@ -11,6 +12,7 @@
     today,
     onServer = false,
     offline = false,
+    menu,
     onOpen,
   }: {
     slideshow: SlideshowSummary;
@@ -21,59 +23,76 @@
     onServer?: boolean;
     /** The server is out of reach: the card is greyed out and does not open. */
     offline?: boolean;
+    /** What the ⋯ menu does; without it the card has no menu. */
+    menu?: CardActions | undefined;
     onOpen: (slideshowId: string) => void;
   } = $props();
 
   const { t, formatTotalDuration, formatShortDate } = getTranslator();
 </script>
 
-<button
-  class="show"
-  class:offline
-  type="button"
-  aria-disabled={offline ? "true" : undefined}
-  onclick={() => {
-    if (!offline) onOpen(slideshow.id);
-  }}
->
-  <span class="cover pictures-{slideshow.coverUrls.length}">
-    {#each slideshow.coverUrls as coverUrl, index (index)}
-      <img src={coverUrl} alt="" />
-    {/each}
-    {#if onServer}
-      <span class="chip"><Icon name="server" />{t("server.chip")}</span>
-    {/if}
-  </span>
-  <span class="meta">
-    <span class="name">{slideshow.title}</span>
-    <span class="facts">
-      <span>
-        {t("units.pictures", { count: slideshow.pictureCount })}
-      </span>
-      <span class="mono">
-        {formatTotalDuration(slideshow.durationSeconds, slideshow.durationApproximate)}
-      </span>
-      {#if slideshow.hasMusic}
-        <span class="music" role="img" aria-label={t("start.withMusic")}>
-          <Icon name="music" />
-        </span>
+<div class="card">
+  <button
+    class="show"
+    class:offline
+    type="button"
+    aria-disabled={offline ? "true" : undefined}
+    onclick={() => {
+      if (!offline) onOpen(slideshow.id);
+    }}
+  >
+    <span class="cover pictures-{slideshow.coverUrls.length}">
+      {#each slideshow.coverUrls as coverUrl, index (index)}
+        <img src={coverUrl} alt="" />
+      {/each}
+      {#if onServer}
+        <span class="chip"><Icon name="server" />{t("server.chip")}</span>
       {/if}
     </span>
-    {#if slideshow.createdAt !== undefined}
-      <span class="created">
-        {t("start.created", { date: formatShortDate(slideshow.createdAt, today) })}
+    <span class="meta">
+      <span class="name">{slideshow.title}</span>
+      <span class="facts">
+        <span>
+          {t("units.pictures", { count: slideshow.pictureCount })}
+        </span>
+        <span class="mono">
+          {formatTotalDuration(slideshow.durationSeconds, slideshow.durationApproximate)}
+        </span>
+        {#if slideshow.hasMusic}
+          <span class="music" role="img" aria-label={t("start.withMusic")}>
+            <Icon name="music" />
+          </span>
+        {/if}
       </span>
-    {/if}
-    {#if offline}
-      <span class="facts"><Icon name="cloudOff" />{t("server.needsServer")}</span>
-    {/if}
-    {#if search !== undefined}
-      <FocusSearchLine {search} />
-    {/if}
-  </span>
-</button>
+      {#if slideshow.createdAt !== undefined}
+        <span class="created">
+          {t("start.created", { date: formatShortDate(slideshow.createdAt, today) })}
+        </span>
+      {/if}
+      {#if offline}
+        <span class="facts"><Icon name="cloudOff" />{t("server.needsServer")}</span>
+      {/if}
+      {#if search !== undefined}
+        <FocusSearchLine {search} />
+      {/if}
+    </span>
+  </button>
+  {#if menu !== undefined}
+    <CardMenu
+      title={slideshow.title}
+      onRename={() => menu.onRename(slideshow.id)}
+      onDuplicate={() => menu.onDuplicate(slideshow.id)}
+      onSaveAsFile={() => menu.onSaveAsFile(slideshow.id)}
+      onDelete={() => menu.onDelete(slideshow.id)}
+    />
+  {/if}
+</div>
 
 <style>
+  .card {
+    position: relative;
+    display: grid;
+  }
   .show {
     display: grid;
     padding: 0;
