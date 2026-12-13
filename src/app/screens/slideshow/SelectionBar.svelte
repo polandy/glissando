@@ -182,7 +182,7 @@
     position: fixed;
     left: 50%;
     bottom: var(--selection-bar-inset);
-    z-index: 10;
+    z-index: var(--gl-layer-selection);
     display: grid;
     justify-items: center;
     gap: 8px;

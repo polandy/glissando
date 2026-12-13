@@ -62,7 +62,7 @@
     height: 100%;
     border-radius: var(--gl-radius-pill);
     background: var(--gl-mint);
-    transition: width 0.5s ease;
+    transition: width var(--gl-motion-slow) var(--gl-ease);
   }
   @media (prefers-reduced-motion: reduce) {
     .hairline i {

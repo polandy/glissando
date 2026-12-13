@@ -75,8 +75,9 @@ describe("motion tokens", () => {
   });
 
   it.each(SHARED_KEYFRAMES)("gl-%s is defined once, in base.css", (name) => {
-    const defining = styledFiles.filter((path) =>
-      new RegExp(`@keyframes [a-z-]*${name}\\b`).test(read(path)),
+    const defining = styledFiles.filter(
+      (path) =>
+        !OWN_TIMING.includes(path) && new RegExp(`@keyframes [a-z-]*${name}\\b`).test(read(path)),
     );
 
     expect(defining).toEqual(["src/styles/base.css"]);

@@ -68,9 +68,9 @@
     font-weight: var(--gl-weight-medium);
   }
   .pill.pulse {
-    animation: pulse 1s ease-out 1;
+    animation: nudge calc(5 * var(--gl-motion-base)) var(--gl-ease) 1;
   }
-  @keyframes pulse {
+  @keyframes nudge {
     0% {
       box-shadow: 0 0 0 0 color-mix(in srgb, var(--gl-accent) 90%, transparent);
       transform: scale(1);

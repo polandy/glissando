@@ -66,7 +66,7 @@
     bottom: -1px;
     height: 3px;
     background: var(--gl-mint);
-    transition: width 0.3s;
+    transition: width var(--gl-motion-slow) var(--gl-ease);
   }
   @media (prefers-reduced-motion: reduce) {
     .line {

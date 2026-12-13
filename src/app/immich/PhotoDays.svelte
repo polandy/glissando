@@ -144,7 +144,7 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 0.12s;
+    transition: transform var(--gl-motion-fast) var(--gl-ease);
   }
   .ph.on {
     background: color-mix(in srgb, var(--gl-accent) 22%, var(--gl-surface));

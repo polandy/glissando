@@ -188,7 +188,33 @@
   /* Room on each side of a " · " between parts; the font's dot and spaces are narrow. */
   --gl-separator-room: 3px;
 
+  /* Spacing, named by pixels; layers in stacking order; motion (docs/dev/design-concept/). */
+  --gl-space-2: 2px;
+  --gl-space-4: 4px;
+  --gl-space-6: 6px;
+  --gl-space-8: 8px;
+  --gl-space-10: 10px;
+  --gl-space-12: 12px;
+  --gl-space-16: 16px;
+  --gl-space-20: 20px;
+  --gl-space-24: 24px;
+  --gl-space-32: 32px;
+  --gl-space-40: 40px;
   --gl-layer-bar: 5;
+  --gl-layer-selection: 10;
+  --gl-layer-toast: 20;
+  --gl-layer-blocking: 30;
+  --gl-layer-player: 40;
+  --gl-layer-drag: 50;
+  --gl-motion-fast: 120ms;
+  --gl-motion-base: 200ms;
+  --gl-motion-slow: 300ms;
+  --gl-ease: ease-out;
+  --gl-loop-spin: 1s;
+  --gl-loop-spin-reduced: 3s;
+  --gl-loop-shimmer: 1.4s;
+  --gl-loop-pulse: 1.6s;
+  --gl-loop-sweep: 1.2s;
   --gl-radius-tiny: 3px;
   --gl-radius-small: 6px;
   --gl-radius-tile: 8px;

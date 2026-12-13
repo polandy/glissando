@@ -22,15 +22,7 @@
       transparent 100%
     );
     background-size: 200% 100%;
-    animation: reading-shimmer 1.6s linear infinite;
-  }
-  @keyframes reading-shimmer {
-    from {
-      background-position: 200% 0;
-    }
-    to {
-      background-position: -200% 0;
-    }
+    animation: gl-shimmer var(--gl-loop-shimmer) linear infinite;
   }
   @media (prefers-reduced-motion: reduce) {
     .reading {

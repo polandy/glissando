@@ -34,7 +34,7 @@
     position: absolute;
     z-index: 1;
     color: var(--gl-player-text);
-    transition: opacity 0.2s;
+    transition: opacity var(--gl-motion-base) var(--gl-ease);
   }
   .idle .exit,
   .idle .bar {

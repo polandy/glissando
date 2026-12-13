@@ -23,12 +23,7 @@
     inset: 0;
     background: linear-gradient(100deg, transparent 30%, var(--gl-scrim) 50%, transparent 70%);
     background-size: 200% 100%;
-    animation: shimmer 1.4s infinite linear;
-  }
-  @keyframes shimmer {
-    to {
-      background-position: -200% 0;
-    }
+    animation: gl-shimmer var(--gl-loop-shimmer) linear infinite;
   }
   .bar {
     position: absolute;
@@ -48,7 +43,7 @@
     width: 40%;
     border-radius: var(--gl-radius-pill);
     background: var(--gl-mint);
-    animation: run 1.2s infinite ease-in-out;
+    animation: run var(--gl-loop-sweep) infinite ease-in-out;
   }
   @keyframes run {
     0% {

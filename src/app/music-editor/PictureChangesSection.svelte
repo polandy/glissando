@@ -138,12 +138,7 @@
     margin-right: 6px;
     border-radius: 50%;
     background: var(--gl-accent);
-    animation: breathe 1s ease-in-out infinite alternate;
-  }
-  @keyframes breathe {
-    to {
-      opacity: 0.25;
-    }
+    animation: gl-pulse var(--gl-loop-pulse) ease-in-out infinite;
   }
   @media (prefers-reduced-motion: reduce) {
     .pulse {

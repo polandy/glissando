@@ -83,7 +83,7 @@
     bottom: -1px;
     height: 2px;
     background: var(--gl-searching);
-    transition: width 0.3s;
+    transition: width var(--gl-motion-slow) var(--gl-ease);
   }
   .line.raised {
     bottom: 2px;

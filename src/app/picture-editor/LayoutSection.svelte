@@ -82,7 +82,7 @@
     height: 22px;
     border-radius: var(--gl-radius-pill);
     background: var(--gl-line);
-    transition: background-color 0.15s;
+    transition: background-color var(--gl-motion-fast) var(--gl-ease);
   }
   .track::after {
     content: "";
@@ -94,7 +94,7 @@
     border-radius: var(--gl-radius-pill);
     background: var(--gl-surface);
     box-shadow: var(--gl-shadow);
-    transition: transform 0.15s;
+    transition: transform var(--gl-motion-fast) var(--gl-ease);
   }
   .switch input:checked + .track {
     background: var(--gl-accent);

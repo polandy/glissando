@@ -194,17 +194,12 @@
     position: fixed;
     inset: 0;
     /* Below the toasts, so that "Undo" stays reachable. */
-    z-index: 10;
+    z-index: var(--gl-layer-selection);
     display: grid;
     background: var(--gl-player-bg);
     color: var(--gl-player-text);
     overscroll-behavior: contain;
-    animation: fade 0.16s ease-out;
-  }
-  @keyframes fade {
-    from {
-      opacity: 0;
-    }
+    animation: gl-fade var(--gl-motion-base) var(--gl-ease);
   }
   @media (prefers-reduced-motion: reduce) {
     .viewer {
@@ -231,7 +226,7 @@
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
-    transition: opacity 0.2s;
+    transition: opacity var(--gl-motion-base) var(--gl-ease);
   }
   .previous {
     left: 12px;

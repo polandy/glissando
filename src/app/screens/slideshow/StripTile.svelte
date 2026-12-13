@@ -264,7 +264,7 @@
     filter: saturate(0.8) brightness(0.92);
   }
   .tile.selecting-mode .pick img {
-    transition: scale 0.12s;
+    transition: scale var(--gl-motion-fast) var(--gl-ease);
   }
   .tile.selecting-mode.selected .pick img {
     scale: 0.94;

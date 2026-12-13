@@ -37,7 +37,7 @@ button {
 /* The scrolling middle of a screen between its header bar and its bottom bar. */
 .content {
   flex: 1;
-  padding: 24px;
+  padding: var(--gl-space-24);
   display: grid;
   gap: 22px;
   align-content: start;
@@ -71,7 +71,7 @@ button {
 }
 
 .lead {
-  margin: 6px 0 0;
+  margin: var(--gl-space-6) 0 0;
   max-width: 60ch;
   line-height: 1.5;
   color: var(--gl-muted);
@@ -81,7 +81,7 @@ button {
   background: var(--gl-surface);
   border: 1px solid var(--gl-line);
   border-radius: var(--gl-radius-large);
-  padding: 16px;
+  padding: var(--gl-space-16);
 }
 
 /* Buttons: .primary carries the accent, .ghost is quiet, .danger names a destructive step. */
@@ -89,7 +89,7 @@ button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: var(--gl-space-8);
   height: 38px;
   padding: 0 15px;
   border: 1px solid var(--gl-line);
@@ -132,7 +132,7 @@ button {
 }
 .btn.large {
   height: 44px;
-  padding: 0 20px;
+  padding: 0 var(--gl-space-20);
   font-size: var(--gl-size-button-large);
 }
 /* `aria-disabled` looks off yet stays focusable and clickable, to say why it is off. */
@@ -177,7 +177,7 @@ button {
   border-radius: 50%;
   border: 2px solid var(--gl-line);
   border-top-color: var(--gl-mint);
-  animation: gl-spin 1s linear infinite;
+  animation: gl-spin var(--gl-loop-spin) linear infinite;
 }
 
 @keyframes gl-spin {
@@ -185,10 +185,33 @@ button {
     transform: rotate(360deg);
   }
 }
+@keyframes gl-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+@keyframes gl-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+@keyframes gl-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes gl-sweep {
+  from {
+    transform: translateX(-20%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
 
 @container (max-width: 720px) {
   .content {
-    padding: 18px 16px;
+    padding: 18px var(--gl-space-16);
     gap: 18px;
   }
   .title {
@@ -198,15 +221,15 @@ button {
 
 @media (prefers-reduced-motion: reduce) {
   .ring {
-    animation-duration: 3s;
+    animation-duration: var(--gl-loop-spin-reduced);
   }
 }
 
 /* Small buttons sit in dense bars, such as the start screen's status bar. */
 .btn.small {
   height: 30px;
-  padding: 0 10px;
-  gap: 6px;
+  padding: 0 var(--gl-space-10);
+  gap: var(--gl-space-6);
   font-size: var(--gl-size-label);
 }
 .icon-btn.small {

@@ -19,7 +19,7 @@
     color: var(--gl-on-photo);
     backdrop-filter: blur(6px);
     opacity: 0;
-    transition: opacity 0.12s;
+    transition: opacity var(--gl-motion-fast) var(--gl-ease);
     cursor: grab;
     pointer-events: none;
     --gl-icon-size: var(--gl-size-icon-small);

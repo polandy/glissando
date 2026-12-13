@@ -60,7 +60,7 @@
     align-items: center;
     gap: 12px;
     padding: 10px 12px;
-    transition: opacity 0.2s;
+    transition: opacity var(--gl-motion-base) var(--gl-ease);
   }
   .top {
     top: 0;

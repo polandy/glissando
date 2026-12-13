@@ -176,19 +176,11 @@
     height: 100%;
     border-radius: var(--gl-radius-pill);
     background: var(--gl-mint);
-    transition: width 0.35s ease;
+    transition: width var(--gl-motion-slow) var(--gl-ease);
   }
   .fill.measuring {
     width: 30%;
-    animation: sweep 1.2s ease-in-out infinite alternate;
-  }
-  @keyframes sweep {
-    from {
-      transform: translateX(-20%);
-    }
-    to {
-      transform: translateX(250%);
-    }
+    animation: gl-sweep var(--gl-loop-sweep) ease-in-out infinite alternate;
   }
   .nums {
     display: flex;

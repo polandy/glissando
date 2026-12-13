@@ -82,7 +82,7 @@
     gap: 12px;
     padding: 10px 12px 14px;
     background: linear-gradient(transparent, var(--gl-photo-fade));
-    transition: opacity 0.2s;
+    transition: opacity var(--gl-motion-base) var(--gl-ease);
   }
   .hidden {
     opacity: 0;

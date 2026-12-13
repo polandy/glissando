@@ -3,7 +3,7 @@
   container-type: inline-size;
   position: fixed;
   inset: 0;
-  z-index: 40;
+  z-index: var(--gl-layer-player);
   overflow: hidden;
   background: var(--gl-player-bg);
   color: var(--gl-player-text);

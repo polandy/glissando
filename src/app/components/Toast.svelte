@@ -33,7 +33,7 @@
     right: 12px;
     /* Raised above a bottom action bar while one is shown; see toast-clearance.ts. */
     bottom: calc(16px + var(--gl-toast-clearance, 0px));
-    z-index: 20;
+    z-index: var(--gl-layer-toast);
     display: flex;
     align-items: center;
     gap: 10px;
@@ -45,7 +45,7 @@
     box-shadow: var(--gl-shadow);
     font-size: var(--gl-size-body);
     line-height: 1.4;
-    animation: rise 0.2s ease-out;
+    animation: rise var(--gl-motion-base) var(--gl-ease);
   }
   .toast.error {
     border-color: color-mix(in srgb, var(--gl-coral) 55%, var(--gl-line));

@@ -96,8 +96,8 @@
   @media (prefers-reduced-motion: no-preference) {
     .split {
       transition:
-        opacity 0.12s,
-        transform 0.12s;
+        opacity var(--gl-motion-fast) var(--gl-ease),
+        transform var(--gl-motion-fast) var(--gl-ease);
     }
   }
 </style>

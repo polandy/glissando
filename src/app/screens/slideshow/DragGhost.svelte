@@ -35,7 +35,7 @@
 <style>
   .ghost {
     position: fixed;
-    z-index: 50;
+    z-index: var(--gl-layer-drag);
     width: 120px;
     height: 100px;
     pointer-events: none;
