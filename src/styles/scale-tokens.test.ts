@@ -1,14 +1,15 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { themes, token } from "./token-contrast";
 
-const ROOT = new URL("../../", import.meta.url);
-const read = (path: string) => readFileSync(new URL(path, ROOT), "utf8");
 const light = themes[0].css;
 
-const styledFiles = readdirSync(new URL("src/", ROOT), { recursive: true, encoding: "utf8" })
-  .filter((file) => /\.(svelte|css)$/.test(file))
-  .map((file) => `src/${file}`);
+/** Every stylesheet and component under src/, by its repo path; read from disk, as CSS imports arrive empty here. */
+const GLOBBED = import.meta.glob("../**/*.{svelte,css}", { query: "?url" });
+const repoPath = (key: string) => key.replace(/^\.\.\//, "src/").replace(/^\.\//, "src/styles/");
+const styledFiles = Object.keys(GLOBBED).map(repoPath);
+const read = (path: string): string =>
+  readFileSync(new URL(path.replace(/^src\//, "../"), import.meta.url), "utf8");
 
 describe("spacing tokens", () => {
   const SCALE = [2, 4, 6, 8, 10, 12, 16, 20, 24, 32, 40];

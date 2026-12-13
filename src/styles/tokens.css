@@ -59,7 +59,8 @@
   --gl-focus-ring: var(--gl-focus-width) solid var(--gl-focus);
   --gl-focus-ring-photo: var(--gl-focus-width) solid var(--gl-on-photo);
   --gl-focus-band: rgb(0 0 0 / 0.55);
-  --gl-focus-band-photo: 0 0 0 calc(var(--gl-focus-offset) + 2 * var(--gl-focus-width)) var(--gl-focus-band);
+  --gl-focus-band-photo: 0 0 0 calc(var(--gl-focus-offset) + 2 * var(--gl-focus-width))
+    var(--gl-focus-band);
   --gl-field-line: #857f98;
   /* The accent as a quiet fill, its edge and a glow around a dot: a waiting new version. */
   --gl-accent-tint: color-mix(in srgb, var(--gl-accent) 22%, var(--gl-surface));

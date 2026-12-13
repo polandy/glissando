@@ -57,18 +57,20 @@ export function parseColor(themeBlock: string, value: string): Rgba {
     const at = (i: number) => parseInt(hex.slice(i, i + 2), 16);
     return { r: at(0), g: at(2), b: at(4), a: 1 };
   }
-  const rgb = /^rgb\((\d+) (\d+) (\d+)(?: \/ ([\d.]+))?\)$/.exec(text);
-  if (rgb) return { r: +rgb[1]!, g: +rgb[2]!, b: +rgb[3]!, a: rgb[4] ? +rgb[4] : 1 };
-  const mix = /^color-mix\(in srgb, (.+?) (\d+)%, (.+?)(?: (\d+)%)?\)$/.exec(text);
+  const rgb = /^rgb\((?<r>\d+) (?<g>\d+) (?<b>\d+)(?: \/ (?<a>[\d.]+))?\)$/.exec(text)?.groups;
+  if (rgb) return { r: Number(rgb.r), g: Number(rgb.g), b: Number(rgb.b), a: Number(rgb.a ?? 1) };
+  const mix = /^color-mix\(in srgb, (?<a>.+?) (?<pa>\d+)%, (?<b>.+?)(?: (?<pb>\d+)%)?\)$/.exec(
+    text,
+  )?.groups;
   if (mix) return colorMix(themeBlock, mix);
   throw new Error(`cannot read the colour ${text}`);
 }
 
-function colorMix(themeBlock: string, mix: RegExpExecArray): Rgba {
-  const a = parseColor(themeBlock, mix[1]!);
-  const b = parseColor(themeBlock, mix[3]!);
-  const pa = +mix[2]! / 100;
-  const pb = mix[4] ? +mix[4] / 100 : 1 - pa;
+function colorMix(themeBlock: string, mix: Record<string, string | undefined>): Rgba {
+  const a = parseColor(themeBlock, mix.a ?? "");
+  const b = parseColor(themeBlock, mix.b ?? "");
+  const pa = Number(mix.pa) / 100;
+  const pb = mix.pb ? Number(mix.pb) / 100 : 1 - pa;
   const alpha = a.a * pa + b.a * pb;
   const channel = (key: "r" | "g" | "b") =>
     alpha === 0 ? 0 : (a[key] * a.a * pa + b[key] * b.a * pb) / alpha;

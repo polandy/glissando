@@ -1,6 +1,14 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { contrast, NON_TEXT_MIN, over, parseColor, type Rgba, themes, token } from "./token-contrast";
+import {
+  contrast,
+  NON_TEXT_MIN,
+  over,
+  parseColor,
+  type Rgba,
+  themes,
+  token,
+} from "./token-contrast";
 
 type Ring = "app" | "photo" | "player";
 
@@ -46,13 +54,19 @@ const RINGS: Record<string, Ring> = {
   "src/share-page/tv-page.css": "player",
 };
 
-const ROOT = new URL("../../", import.meta.url);
 const STYLE = /<style[^>]*>([\s\S]*?)<\/style>/g;
 const RULE = /([^{}]+)\{([^{}]*)\}/g;
 const OUTLINE = /(?:^|;)\s*outline(?:-color)?\s*:\s*([^;]+)/g;
 
+/** Every stylesheet and component under src/, by its repo path; read from disk, as CSS imports arrive empty here. */
+const GLOBBED = import.meta.glob("../**/*.{svelte,css}", { query: "?url" });
+const repoPath = (key: string) => key.replace(/^\.\.\//, "src/").replace(/^\.\//, "src/styles/");
+const styledFiles = Object.keys(GLOBBED).map(repoPath);
+const read = (path: string): string =>
+  readFileSync(new URL(path.replace(/^src\//, "../"), import.meta.url), "utf8");
+
 function styleOf(path: string): string {
-  const text = readFileSync(new URL(path, ROOT), "utf8");
+  const text = read(path);
   return path.endsWith(".css") ? text : [...text.matchAll(STYLE)].map((m) => m[1]).join("\n");
 }
 
@@ -63,10 +77,6 @@ function focusOutlines(path: string): string[] {
     .flatMap(([, , body]) => [...(body ?? "").matchAll(OUTLINE)].map((m) => (m[1] ?? "").trim()))
     .filter((value) => value !== "none");
 }
-
-const styledFiles = readdirSync(new URL("src/", ROOT), { recursive: true, encoding: "utf8" })
-  .filter((file) => /\.(svelte|css)$/.test(file))
-  .map((file) => `src/${file}`);
 
 /** The colour inside a ring shorthand such as `var(--gl-focus-width) solid var(--gl-focus)`. */
 function ringColor(css: string, ring: Ring): Rgba {
@@ -80,7 +90,9 @@ describe("every focus ring in the app", () => {
   it("is drawn with a focus ring token", () => {
     const strays = styledFiles.flatMap((path) =>
       focusOutlines(path)
-        .filter((value) => !Object.values(RING_TOKEN).some((ring) => value.includes(`var(${ring})`)))
+        .filter(
+          (value) => !Object.values(RING_TOKEN).some((ring) => value.includes(`var(${ring})`)),
+        )
         .map((value) => `${path}: ${value}`),
     );
 
@@ -105,9 +117,9 @@ describe.each(themes)("the focus ring in the $name theme", ({ css }) => {
   const get = (name: string) => parseColor(css, `var(${name})`);
 
   it.each(APP_GROUNDS)("shows 3:1 on %s", (ground) => {
-    expect(contrast(ringColor(css, "app"), over(get(ground), get("--gl-surface")))).toBeGreaterThanOrEqual(
-      NON_TEXT_MIN,
-    );
+    expect(
+      contrast(ringColor(css, "app"), over(get(ground), get("--gl-surface"))),
+    ).toBeGreaterThanOrEqual(NON_TEXT_MIN);
   });
 
   it.each(["white", "black"])("shows 3:1 over a %s picture, on its band", (picture) => {
@@ -119,7 +131,9 @@ describe.each(themes)("the focus ring in the $name theme", ({ css }) => {
   it("shows 3:1 on the black player", () => {
     const player = get("--gl-player-bg");
 
-    expect(contrast(over(ringColor(css, "player"), player), player)).toBeGreaterThanOrEqual(NON_TEXT_MIN);
+    expect(contrast(over(ringColor(css, "player"), player), player)).toBeGreaterThanOrEqual(
+      NON_TEXT_MIN,
+    );
   });
 
   it("is never the accent, so focused and selected stay apart", () => {
