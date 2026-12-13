@@ -117,7 +117,7 @@ noscript p {
   border-radius: var(--gl-radius-large);
   background: var(--gl-photo-badge);
   backdrop-filter: blur(10px);
-  transition: opacity 0.3s;
+  transition: opacity var(--gl-motion-slow) var(--gl-ease);
 }
 
 [data-controls="hidden"] .controls {

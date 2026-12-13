@@ -20,7 +20,7 @@ hex value is [BRAND.md](../BRAND.md) § Colours; the roles are:
 | Hover          | `--gl-hover`                                       | Hover fill, an empty meter, a pending tile      |
 | Accent         | `--gl-accent`, `-hover`, `-ink`, `-tint`, `-line`  | Main action, playhead, selected, "Chosen"       |
 | Accent text    | `--gl-accent-text`                                 | A link in running text                          |
-| Focus          | `--gl-focus`                                       | The focus ring (the ink)                        |
+| Focus          | `--gl-focus`, `--gl-focus-ring` (`-photo`)         | The focus ring (the ink); see § Focus ring      |
 | Done, progress | `--gl-mint`, `-ink`, `-tint`                       | A finished step, a running bar, "On"            |
 | Warning        | `--gl-lemon`, `--gl-warn-icon`                     | A warning notice and its icon                   |
 | Error, danger  | `--gl-coral`, `-hover`, `-ink`, `--gl-danger-text` | Error notice, destructive button and menu label |
@@ -42,10 +42,19 @@ Rules:
 - A tint is a `color-mix` of a token into the surface, defined as its own token, never mixed
   in a component.
 
-## Spacing — new
+## Focus ring
 
-The app spaces with raw pixels today. The scale is the values it already uses most; a token is
-named by its pixel value.
+One ring, drawn as `outline: var(--gl-focus-ring)` with `outline-offset: var(--gl-focus-offset)`
+(2 px each, `--gl-focus-width`); `base.css` gives it to every `:focus-visible`, and a component
+that redraws it uses the same tokens. Over a picture, in the viewer and on the TV page the ring
+is `--gl-focus-ring-photo` (white) on `--gl-focus-band-photo`, a box-shadow of
+`--gl-focus-band` that keeps 3:1 over any picture. `src/styles/focus-ring.test.ts` lists every
+file that draws a ring and checks it against each surface it sits on, in both themes.
+
+## Spacing
+
+The scale is the values the app already uses most; a token is named by its pixel value.
+Components still written in raw px move to it as they are rebuilt ([Follow-ups](FOLLOW_UPS.md) T1).
 
 | Token           | px  | Typical use                                       |
 | --------------- | --- | ------------------------------------------------- |

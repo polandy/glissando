@@ -40,7 +40,8 @@
     cursor: default;
   }
   .round:focus-visible {
-    outline: 2px solid var(--gl-player-outline);
-    outline-offset: 2px;
+    outline: var(--gl-focus-ring-photo);
+    outline-offset: var(--gl-focus-offset);
+    box-shadow: var(--gl-focus-band-photo);
   }
 </style>

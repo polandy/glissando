@@ -106,12 +106,7 @@
     inset: 0;
     background: linear-gradient(100deg, transparent 30%, var(--gl-scrim) 50%, transparent 70%);
     background-size: 200% 100%;
-    animation: shimmer 1.4s infinite linear;
-  }
-  @keyframes shimmer {
-    to {
-      background-position: -200% 0;
-    }
+    animation: gl-shimmer var(--gl-loop-shimmer) linear infinite;
   }
   @media (prefers-reduced-motion: reduce) {
     .pending::after {

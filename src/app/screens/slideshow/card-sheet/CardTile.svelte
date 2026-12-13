@@ -77,8 +77,8 @@
     color: var(--gl-muted);
   }
   .card-tile:focus-visible {
-    outline: 3px solid var(--gl-accent);
-    outline-offset: 2px;
+    outline: var(--gl-focus-ring);
+    outline-offset: var(--gl-focus-offset);
   }
   .still {
     position: absolute;

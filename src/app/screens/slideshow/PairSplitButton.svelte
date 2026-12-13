@@ -77,8 +77,8 @@
     transform: translate(0, -50%);
   }
   .split:focus-visible {
-    outline: 3px solid var(--gl-accent);
-    outline-offset: 2px;
+    outline: var(--gl-focus-ring);
+    outline-offset: var(--gl-focus-offset);
   }
   /* A mouse over either tile of the pair. Selecting several hides it: a click there picks. */
   @media (hover: hover) and (pointer: fine) {
@@ -96,8 +96,8 @@
   @media (prefers-reduced-motion: no-preference) {
     .split {
       transition:
-        opacity 0.12s,
-        transform 0.12s;
+        opacity var(--gl-motion-fast) var(--gl-ease),
+        transform var(--gl-motion-fast) var(--gl-ease);
     }
   }
 </style>

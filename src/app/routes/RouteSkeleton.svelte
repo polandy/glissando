@@ -64,12 +64,7 @@
       var(--gl-line) 100%
     );
     background-size: 200% 100%;
-    animation: shimmer 1.6s linear infinite;
-  }
-  @keyframes shimmer {
-    to {
-      background-position: -200% 0;
-    }
+    animation: gl-shimmer var(--gl-loop-shimmer) linear infinite;
   }
   @media (prefers-reduced-motion: reduce) {
     .block {

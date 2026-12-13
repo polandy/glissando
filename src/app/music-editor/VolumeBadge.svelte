@@ -41,12 +41,7 @@
     height: 7px;
     border-radius: 50%;
     background: var(--gl-accent);
-    animation: badge-pulse 1s infinite;
-  }
-  @keyframes badge-pulse {
-    50% {
-      opacity: 0.25;
-    }
+    animation: gl-pulse var(--gl-loop-pulse) ease-in-out infinite;
   }
   @media (prefers-reduced-motion: reduce) {
     .badge .dot {

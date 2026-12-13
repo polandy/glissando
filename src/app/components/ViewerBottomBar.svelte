@@ -82,7 +82,7 @@
     gap: 12px;
     padding: 10px 12px 14px;
     background: linear-gradient(transparent, var(--gl-photo-fade));
-    transition: opacity 0.2s;
+    transition: opacity var(--gl-motion-base) var(--gl-ease);
   }
   .hidden {
     opacity: 0;
@@ -146,7 +146,8 @@
   }
   .pill:focus-visible,
   .film button:focus-visible {
-    outline: 2px solid var(--gl-player-outline);
-    outline-offset: 2px;
+    outline: var(--gl-focus-ring-photo);
+    outline-offset: var(--gl-focus-offset);
+    box-shadow: var(--gl-focus-band-photo);
   }
 </style>

@@ -104,8 +104,8 @@
     text-align: left;
     cursor: pointer;
     transition:
-      transform 0.15s,
-      box-shadow 0.15s;
+      transform var(--gl-motion-fast) var(--gl-ease),
+      box-shadow var(--gl-motion-fast) var(--gl-ease);
   }
   .show:hover:not(.offline) {
     box-shadow: var(--gl-shadow);

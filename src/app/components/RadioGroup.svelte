@@ -106,7 +106,8 @@
   }
   /* The group clips its corners, so the focus ring sits inside the option. */
   .option:focus-visible {
-    outline-offset: -2px;
+    outline: var(--gl-focus-ring);
+    outline-offset: calc(-1 * var(--gl-focus-width));
   }
   .text {
     flex: 1;

@@ -50,12 +50,7 @@
     height: 7px;
     border-radius: 50%;
     background: var(--gl-mint);
-    animation: pulse 1.6s ease-in-out infinite;
-  }
-  @keyframes pulse {
-    50% {
-      opacity: 0.3;
-    }
+    animation: gl-pulse var(--gl-loop-pulse) ease-in-out infinite;
   }
   @media (prefers-reduced-motion: reduce) {
     .dot {

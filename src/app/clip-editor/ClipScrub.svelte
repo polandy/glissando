@@ -50,8 +50,8 @@
     }
   }
   .scrub:focus-visible {
-    outline: 3px solid var(--gl-accent-halo);
-    outline-offset: 2px;
+    outline: var(--gl-focus-ring);
+    outline-offset: var(--gl-focus-offset);
   }
   /* The rail, filled up to the player's place by a gradient driven by --scrub-pct. */
   .scrub::-webkit-slider-runnable-track {

@@ -4,7 +4,8 @@ Local-first **slideshow software**: a web app, installable as a PWA, made for of
 
 - Scope, product principles, MVP and ordered roadmap: `docs/dev/SCOPE.md`
 - Stack — TypeScript, Svelte 5, Vite; framework-free WebGL2 player engine: `docs/dev/adr/0001-stack.md`
-- Brand, palette "Sorbet", font: `docs/dev/BRAND.md`; the words the UI uses: `docs/dev/COPY.md`
+- How the UI looks and behaves (tokens, components, layout, motion), **binding**: `docs/dev/design-concept.md`;
+  brand, palette, font: `docs/dev/BRAND.md`; the words the UI uses: `docs/dev/COPY.md`
 
 This file is loaded in full by every session and every subagent, so it holds the rules and
 pointers only. Detail lives in `docs/dev/`. **Don't grow it** — move detail out, keep a pointer.

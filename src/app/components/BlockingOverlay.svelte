@@ -53,12 +53,12 @@
   .overlay {
     position: fixed;
     inset: 0;
-    z-index: 30;
+    z-index: var(--gl-layer-blocking);
     display: grid;
     place-items: center;
     padding: 20px;
     background: var(--gl-backdrop);
-    animation: fade 0.15s;
+    animation: gl-fade var(--gl-motion-base) var(--gl-ease);
   }
   .box {
     display: grid;
@@ -90,7 +90,7 @@
     height: 100%;
     border-radius: 3px;
     background: var(--gl-mint);
-    transition: width 0.3s;
+    transition: width var(--gl-motion-slow) var(--gl-ease);
   }
   .row {
     display: flex;
@@ -123,11 +123,6 @@
   small {
     color: var(--gl-muted);
     font-size: var(--gl-size-meta);
-  }
-  @keyframes fade {
-    from {
-      opacity: 0;
-    }
   }
   @media (prefers-reduced-motion: reduce) {
     .overlay,

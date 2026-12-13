@@ -240,7 +240,7 @@
   .chevron {
     display: grid;
     place-items: center;
-    transition: transform 0.2s ease;
+    transition: transform var(--gl-motion-base) var(--gl-ease);
   }
   .chevron.open {
     transform: rotate(180deg);
@@ -254,7 +254,7 @@
     display: grid;
     grid-template-rows: 0fr;
     overflow: hidden;
-    transition: grid-template-rows 0.25s ease;
+    transition: grid-template-rows var(--gl-motion-base) var(--gl-ease);
   }
   .more.open {
     grid-template-rows: 1fr;

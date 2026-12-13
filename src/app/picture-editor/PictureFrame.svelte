@@ -88,8 +88,9 @@
     border: var(--active-border) solid var(--gl-on-photo);
   }
   .frame:focus-visible {
-    outline: 2px solid var(--gl-accent);
-    outline-offset: 2px;
+    outline: var(--gl-focus-ring-photo);
+    outline-offset: var(--gl-focus-offset);
+    box-shadow: var(--gl-focus-band-photo);
   }
   .chip {
     position: absolute;

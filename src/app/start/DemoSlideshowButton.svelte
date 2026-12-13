@@ -138,19 +138,11 @@
     display: block;
     height: 100%;
     background: var(--gl-mint);
-    transition: width 0.3s;
+    transition: width var(--gl-motion-slow) var(--gl-ease);
   }
   .meter i.indeterminate {
     width: 30%;
-    animation: sweep 1.2s ease-in-out infinite alternate;
-  }
-  @keyframes sweep {
-    from {
-      transform: translateX(-20%);
-    }
-    to {
-      transform: translateX(250%);
-    }
+    animation: gl-sweep var(--gl-loop-sweep) ease-in-out infinite alternate;
   }
   @media (prefers-reduced-motion: reduce) {
     .meter i {

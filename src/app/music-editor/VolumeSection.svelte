@@ -200,12 +200,7 @@
     flex-shrink: 0;
     border-radius: 50%;
     background: var(--gl-accent);
-    animation: volume-hint-pulse 1s infinite;
-  }
-  @keyframes volume-hint-pulse {
-    50% {
-      opacity: 0.25;
-    }
+    animation: gl-pulse var(--gl-loop-pulse) ease-in-out infinite;
   }
   .hint .warn {
     display: flex;

@@ -224,8 +224,8 @@
     user-select: none;
   }
   .pick:focus-visible {
-    outline: 3px solid var(--gl-accent);
-    outline-offset: 2px;
+    outline: var(--gl-focus-ring);
+    outline-offset: var(--gl-focus-offset);
   }
   .missing {
     position: absolute;
@@ -264,7 +264,7 @@
     filter: saturate(0.8) brightness(0.92);
   }
   .tile.selecting-mode .pick img {
-    transition: scale 0.12s;
+    transition: scale var(--gl-motion-fast) var(--gl-ease);
   }
   .tile.selecting-mode.selected .pick img {
     scale: 0.94;

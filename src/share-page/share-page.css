@@ -59,7 +59,7 @@
   border: 3px solid var(--gl-player-track);
   border-top-color: var(--gl-accent);
   border-radius: 50%;
-  animation: ring-turn 0.9s linear infinite;
+  animation: ring-turn var(--gl-loop-spin) linear infinite;
 }
 
 .late {
