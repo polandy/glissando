@@ -61,8 +61,8 @@
     cursor: pointer;
   }
   .tile:focus-visible {
-    outline: 2px solid var(--gl-accent);
-    outline-offset: 3px;
+    outline: var(--gl-focus-ring);
+    outline-offset: var(--gl-focus-offset);
     border-radius: var(--gl-radius-small);
   }
   .sw {

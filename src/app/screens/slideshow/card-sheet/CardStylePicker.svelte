@@ -82,8 +82,8 @@
     background: color-mix(in srgb, var(--gl-accent) 14%, var(--gl-raised));
   }
   .option:focus-visible {
-    outline: 3px solid var(--gl-accent);
-    outline-offset: 2px;
+    outline: var(--gl-focus-ring);
+    outline-offset: var(--gl-focus-offset);
   }
   .preview {
     font-size: var(--gl-size-style-sample);

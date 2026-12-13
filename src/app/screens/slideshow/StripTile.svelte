@@ -224,8 +224,8 @@
     user-select: none;
   }
   .pick:focus-visible {
-    outline: 3px solid var(--gl-accent);
-    outline-offset: 2px;
+    outline: var(--gl-focus-ring);
+    outline-offset: var(--gl-focus-offset);
   }
   .missing {
     position: absolute;

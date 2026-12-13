@@ -52,8 +52,8 @@
     background: var(--gl-hover);
   }
   .mood:focus-visible {
-    outline: 2px solid var(--gl-accent);
-    outline-offset: 2px;
+    outline: var(--gl-focus-ring);
+    outline-offset: var(--gl-focus-offset);
   }
   .mood[aria-checked="true"] {
     border-color: var(--gl-accent);

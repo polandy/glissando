@@ -263,9 +263,12 @@
       inset: -4px calc((100% - var(--gl-hit-min)) / 2);
     }
   }
-  .handle:focus-visible,
   .handle.active {
     outline: 3px solid var(--gl-accent-halo);
     outline-offset: 2px;
+  }
+  .handle:focus-visible {
+    outline: var(--gl-focus-ring);
+    outline-offset: var(--gl-focus-offset);
   }
 </style>

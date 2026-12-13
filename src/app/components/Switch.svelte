@@ -87,7 +87,7 @@
     }
   }
   .switch input:focus-visible + .track {
-    outline: 2px solid var(--gl-accent);
-    outline-offset: 2px;
+    outline: var(--gl-focus-ring);
+    outline-offset: var(--gl-focus-offset);
   }
 </style>

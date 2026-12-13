@@ -146,7 +146,7 @@
   }
   .pill:focus-visible,
   .film button:focus-visible {
-    outline: 2px solid var(--gl-player-outline);
-    outline-offset: 2px;
+    outline: var(--gl-focus-ring-player);
+    outline-offset: var(--gl-focus-offset);
   }
 </style>
