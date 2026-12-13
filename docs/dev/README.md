@@ -10,6 +10,7 @@ Everything technical: scope, specs, decisions, brand and workflow.
 | [LINT_RULES](LINT_RULES.md)                           | Custom lint messages and their rules       |
 | [SCOPE](SCOPE.md)                                     | Product, principles, MVP and roadmap       |
 | [BRAND](BRAND.md), [COPY](COPY.md)                    | Palette, font and the words the UI uses    |
+| [design-concept](design-concept.md)                   | The binding UI concept, with its mockup    |
 | [APP](APP.md)                                         | The Svelte UI                              |
 | [PLAYER](PLAYER.md)                                   | The WebGL2 player engine                   |
 | [COMPOSITION](COMPOSITION.md)                         | Turning a slideshow into slides and timing |

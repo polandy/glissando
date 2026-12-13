@@ -82,6 +82,41 @@ Apply `CODING_PRINCIPLES.md` to the diff. The judgement calls beyond a flat rule
   and every id a doc cites exists (`scripts/e2e-ids.sh`).
 - The PR shows the change as small cropped screenshots.
 
+### 5a. Design concept
+
+Trigger: the diff touches `*.svelte`, `*.css`, `src/styles/tokens.css`, icons, on-screen copy or
+layout under `src/`. Else the verdict says "UI: not touched".
+
+First binding source: `docs/dev/design-concept.md` — its principles and checklist, plus the
+section files under `docs/dev/design-concept/` the diff touches (Layout, Tokens, Depth and motion,
+Components, Patterns, Interaction, Copy and tone, Accessibility); the mockup
+`docs/dev/design-concept/index.html` shows every component and state. Where another source
+disagrees, the concept wins.
+
+Secondary sources, for the detail the concept does not repeat: `docs/dev/BRAND.md` (Type, Colours,
+Icons, touch targets), `docs/dev/COPY.md` (the glossary), `docs/dev/app/SCREENS.md`,
+`NAVIGATION.md`, `WAITING_AND_ERRORS.md`, `THEMES.md` and the spec of the touched screen under
+`docs/dev/app/`, the approved mockup (`docs/dev/WORKFLOW.md` § UI), UI ADRs in `docs/dev/adr/`.
+Grep the heading, read that range only, never the whole doc.
+
+Check the change against them, by the concept's checklist (`design-concept.md` § Checklist):
+
+- Tokens: colour, type, icon, spacing, radius, layer and motion from `tokens.css` / the concept,
+  no raw value (`CODING_PRINCIPLES.md` §4).
+- Reuse: existing components and patterns, no new look-alike.
+- Interaction: touch targets ≥ `--gl-hit-min`, no layout shift after an action, keyboard
+  shortcuts, loading / empty / error states.
+- States: default, hover, focus, active, disabled, loading, empty and error where they can occur.
+- Undo or confirm per the concept's rule; one primary action per view.
+- Wording and tone per the concept's Copy and tone and the COPY.md glossary.
+- Accessibility: contrast, names, announcements, reduced motion.
+- Phone (Pixel 9 Pro) and desktop, judged from the PR's screenshots, not the stylesheet.
+
+A deviation without an ADR or an approved mockup covering it is a **blocker**. A deliberate new
+pattern updates the concept and its mockup in the same PR; a fixed item leaves
+`design-concept/FOLLOW_UPS.md`, and a pre-existing departure listed there is not a finding. No cheap deterministic check exists for raw
+values; `src/app/guards/*touch-targets.browser.test.ts` covers touch targets (run in verify/CI).
+
 ## 6. CI — fix failures
 
 `gh pr checks <PR>`. All green. If red: read only the failures (the CI-failures script from
@@ -100,7 +135,7 @@ baselines — regenerate those once with both changes present).
 ## 8. Verdict
 
 1. **Summary** — what the PR does, one paragraph.
-2. **Findings** — per section: ✅ ok / ⚠️ issue (`file:line`) / 🔧 fixed (commit); §4 carries the
+2. **Findings** — per section (§5a names the concept sections checked, or "UI: not touched"): ✅ ok / ⚠️ issue (`file:line`) / 🔧 fixed (commit); §4 carries the
    spec ↔ e2e table (spec section → case id or test level, one-line reason), posted, not just
    claimed.
 3. **Blockers** — what must change before merge that you could not fix (missing owner OK,
