@@ -7,14 +7,13 @@ with `src/` or `docs/`.
 
 ## Tokens
 
-- T1 No spacing tokens; every padding, margin and gap is raw px — add `--gl-space-*` to `src/styles/tokens.css`, then migrate.
+- T1 The `--gl-space-*` scale exists and `src/styles/base.css` and `app-shell.css` use it; the components still space in raw px (about 700 declarations) — migrate each one as C2–C12 rebuild it.
 - T2 Off-scale spacing (3, 5, 7, 9, 11, 14, 18, 22 px), e.g. `components/Notice.svelte` (11/14), `components/ChipRow.svelte` (7/10), `components/Header.svelte` (gap 9), `src/styles/base.css` `.content` (gap 22, 18).
 - T3 `--gl-size-meta` (12.5 px) next to small (12) and label (13) — retire it.
 - T4 Raw font weights: `components/ChipRow.svelte`, `picture-editor/ViewSwitch.svelte`, `picture-editor/MotionPanel.svelte`.
 - T5 Raw radius 2/3/7/20 px beside the tokens: `components/BlockingOverlay.svelte`, `music-editor/MusicFit.svelte`, `import/PicturesProgress.svelte`, `music-editor/MusicWaveform.svelte`, `start/CardMenu.svelte` (20 px sheet).
 - T6 `50%` written about 45 times — add `--gl-radius-round`.
-- T7 Only `--gl-layer-bar` exists; z-index 10–50 is raw in `components/Toast.svelte`, `components/BlockingOverlay.svelte`, `components/PictureViewer.svelte`, the selection bar, the drag ghost, `player/player-overlay.css`.
-- T8 No motion tokens; nine durations (0.12–0.5 s) and mixed easing; `@keyframes shimmer` defined in five files (1.4 s, `RouteSkeleton` 1.6 s), `fade` / `pulse` / `sweep` in two or three each.
+- T7 `frame/FrameLayer.svelte` stays at a raw z-index 20: on `--gl-layer-player` it would cover the toast — decide whether the running frame may.
 - T9 Raw `text-shadow` colour in `frame/FrameCaption.svelte` and `frame/FrameLayer.svelte`; raw font sizes in `frame/FrameLayer.svelte` and `src/export-player/page.css`.
 - T10 No line-height tokens.
 
@@ -27,7 +26,6 @@ with `src/` or `docs/`.
 
 ## Components
 
-- C1 Focus ring: 19 components override the ink ring with the accent (2 or 3 px), which fails 3:1 on light (`src/styles/contrast.test.ts` says so): `ChipRow`, `Switch`, `RadioGroup` (offset −2), the tiles (`TransitionTile`, `LookTile`, `MoodTile`, `CardTile`, `ChapterTile`, `StripTile`), `PairSplitButton`, `ClipScrub`, `LayoutSection`, `PictureFrame`.
 - C2 Menu exists four times with different sizes and keys: `MoreMenu`, `AddPicturesMenu` (no arrow keys), `start/CardMenu`, `music-editor/InfoButton` — build `Menu`.
 - C3 Text field exists seven times (38 px with and without the coarse 44 px, 1.5 px accent borders, focus by border colour): `FilterField`, `CaptionField`, `ChapterSheet`, `CardTitleFields`, `TitleEditor`, `RenameDialog` — build `TextField`.
 - C4 Slider exists six times (`ClipScrub`, `PictureLengthSlider`, `ClipSoundPanel`, `VolumeSection`, `CardFadeSlider` unstyled) — build `Slider`.
@@ -78,4 +76,3 @@ with `src/` or `docs/`.
 
 - P1 `scripts/ux-tour` is stale ("Choose media", "Fine settings") and captures light only — refresh it and add dark and 820 px, so the checklist's screenshots come from one command.
 - P2 No cheap check for raw values — a lint for raw px spacing, z-index and durations in `*.svelte` once T1, T7 and T8 are in.
-- P3 `CLAUDE.md` § "Where things live" and `docs/dev/BRAND.md` do not point to the concept yet.

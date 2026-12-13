@@ -5,6 +5,9 @@ transitions from one picture to the next. Character: a calm, professional tool �
 logo keeps the playful touch. The words the app uses, one per concept in English and German:
 [COPY.md](COPY.md).
 
+The binding source for how the UI looks and behaves — tokens, components, layout, motion — is
+the [design concept](design-concept.md); this file holds the brand: name, logo, palette, type.
+
 ## Logo
 
 Three fanned, slightly rotated picture cards (peach, mint, lemon) with an outline; the front card
