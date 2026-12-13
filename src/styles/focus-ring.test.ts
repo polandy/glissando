@@ -7,7 +7,7 @@ type Ring = "app" | "photo" | "player";
 const RING_TOKEN: Record<Ring, string> = {
   app: "--gl-focus-ring",
   photo: "--gl-focus-ring-photo",
-  player: "--gl-focus-ring-player",
+  player: "--gl-focus-ring-photo",
 };
 
 /** Every surface a focusable control of the app sits on, with the ring around it. */
@@ -41,8 +41,8 @@ const RINGS: Record<string, Ring> = {
   "src/app/screens/slideshow/card-sheet/CardStylePicker.svelte": "app",
   "src/app/clip-editor/ClipScrub.svelte": "app",
   "src/app/clip-editor/ExcerptStrip.svelte": "app",
-  "src/app/components/ViewerBottomBar.svelte": "player",
-  "src/app/components/ViewerRoundButton.svelte": "player",
+  "src/app/components/ViewerBottomBar.svelte": "photo",
+  "src/app/components/ViewerRoundButton.svelte": "photo",
   "src/share-page/tv-page.css": "player",
 };
 

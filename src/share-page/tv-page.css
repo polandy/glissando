@@ -88,7 +88,7 @@
 .tv-card .again:focus-visible,
 .phone-offer:focus-visible,
 .controls button:focus-visible {
-  outline: var(--gl-focus-ring-player);
+  outline: var(--gl-focus-ring-photo);
   outline-width: calc(2 * var(--gl-focus-width) * var(--tv-scale));
   outline-offset: calc(4px * var(--tv-scale));
 }

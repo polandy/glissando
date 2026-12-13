@@ -52,7 +52,7 @@
   --gl-accent-ink: #2a1a14;
   --gl-accent-hover: #ff8f6b;
   --gl-accent-text: #b83f1a;
-  /* The focus ring: ink on every surface; over a picture white on a dark band; white on the player. */
+  /* The focus ring: ink on every surface; over a picture or the player, white on a dark band. */
   --gl-focus: var(--gl-ink);
   --gl-focus-width: 2px;
   --gl-focus-offset: 2px;
@@ -60,7 +60,6 @@
   --gl-focus-ring-photo: var(--gl-focus-width) solid var(--gl-on-photo);
   --gl-focus-band: rgb(0 0 0 / 0.55);
   --gl-focus-band-photo: 0 0 0 calc(var(--gl-focus-offset) + 2 * var(--gl-focus-width)) var(--gl-focus-band);
-  --gl-focus-ring-player: var(--gl-focus-width) solid var(--gl-player-outline);
   --gl-field-line: #857f98;
   /* The accent as a quiet fill, its edge and a glow around a dot: a waiting new version. */
   --gl-accent-tint: color-mix(in srgb, var(--gl-accent) 22%, var(--gl-surface));
