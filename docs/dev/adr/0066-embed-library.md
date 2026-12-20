@@ -1,6 +1,6 @@
 # ADR-0066: Glissando's player ships as an embed library, `glissando-embed`
 
-**Status:** proposed
+**Status:** accepted (owner 2026-12-20)
 
 ## Context
 
