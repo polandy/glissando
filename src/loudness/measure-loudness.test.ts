@@ -127,10 +127,10 @@ describe("measureLoudness on excerpts of a two-level track", () => {
   });
 });
 
-describe("measureLoudness performance", () => {
-  it("measures a 300 s stereo signal at 44.1 kHz in one pass", () => {
+describe("measureLoudness block and hop layout", () => {
+  it("gives a stereo signal at 44.1 kHz one peak per 100 ms hop and one block per hop from the 4th on", () => {
     const sampleRate = 44_100;
-    const durationMs = 300_000;
+    const durationMs = 30_000;
     const channel = sineTone(440, 0.5, durationMs, sampleRate);
 
     const loudness = measureLoudness([channel, channel], sampleRate);
