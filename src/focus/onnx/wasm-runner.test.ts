@@ -11,6 +11,10 @@ import { loadWasmNetwork, type WasmNetwork } from "./wasm-runner";
 const TOLERANCE = 1e-4;
 const INPUT_DIMS = [1, 3, 416, 416];
 const PIXEL_RANGE = [0, 255] as const;
+// The graph takes any input side divisible by its stride 32; the agreement check runs at 96 px so
+// the TypeScript reference costs a fraction of a second instead of seconds at 416 px. 96 still
+// walks every node, and its feature maps (48 down to 3) hit both whole and partial SIMD lanes.
+const REFERENCE_INPUT_DIMS = [1, 3, 96, 96];
 // A run peaks at 22.7 MB, 4.7 MB of it weights.
 const PEAK_BUDGET_BYTES = 24 * 1024 * 1024;
 
@@ -18,6 +22,7 @@ let kernelBytes: ArrayBuffer;
 let graph: OnnxGraph;
 let network: WasmNetwork;
 let input: Tensor;
+let referenceInput: Tensor;
 let reference: Tensor;
 
 beforeAll(async () => {
@@ -25,12 +30,13 @@ beforeAll(async () => {
   graph = parseOnnx(new Uint8Array(await (await fetch(modelDataUrl)).arrayBuffer()));
   network = await loadWasmNetwork(graph, kernelBytes);
   input = seededTensor(INPUT_DIMS, 1, PIXEL_RANGE);
-  reference = runOnnx(graph, input);
+  referenceInput = seededTensor(REFERENCE_INPUT_DIMS, 1, PIXEL_RANGE);
+  reference = runOnnx(graph, referenceInput);
 });
 
 describe("the WASM object network", () => {
   it("computes the network's output like the TypeScript runner", () => {
-    const output = network(input);
+    const output = network(referenceInput);
 
     expect(output.dims).toEqual(reference.dims);
     expect(largestDifference(output.data, reference.data)).toBeLessThan(TOLERANCE);
