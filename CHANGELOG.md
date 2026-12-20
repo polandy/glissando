@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.1.19](https://github.com/polandy/glissando/compare/glissando-v0.1.18...glissando-v0.1.19) (2026-12-20)
+
+
+### Features
+
+* **ui:** focus ring meets 3:1 everywhere; spacing, layer and motion tokens ([#513](https://github.com/polandy/glissando/issues/513)) ([45156c0](https://github.com/polandy/glissando/commit/45156c0c5c99e4b17e5b2fdd0d39733da2c000e8))
+
+
+### Bug Fixes
+
+* **deps:** raise the minimatch override to 11.0.10 ([#512](https://github.com/polandy/glissando/issues/512)) ([88b860b](https://github.com/polandy/glissando/commit/88b860be71bf6c317de06d7e383e10403a8a5670))
+
 ## [0.1.18](https://github.com/polandy/glissando/compare/glissando-v0.1.17...glissando-v0.1.18) (2026-12-12)
 
 
