@@ -7,6 +7,8 @@ import type { Size } from "./ken-burns.ts";
 export const CAPTION_FONT_NAME = "Instrument Sans";
 export const CAPTION_FONT_FAMILY = `"${CAPTION_FONT_NAME}", sans-serif`;
 export const CAPTION_FONT_WEIGHT = 600;
+/** The weights the bundled variable caption font covers. */
+export const CAPTION_FONT_WEIGHTS = "400 600";
 export const CAPTION_LINE_HEIGHT_EM = 1.22;
 const CAPTION_LEFT_EM = 1.2;
 const CAPTION_BOTTOM_EM = 1.1;
