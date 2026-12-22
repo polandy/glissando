@@ -11,9 +11,11 @@ interface EmbedFocusAssets {
   readonly kernelsUrl: string;
 }
 
+export const EMBED_FOCUS_START = "assets";
+
 /** The worker's first message: where its files are. It gets no reply. */
 export interface EmbedFocusStart {
-  readonly kind: "assets";
+  readonly kind: typeof EMBED_FOCUS_START;
   readonly assets: EmbedFocusAssets;
 }
 

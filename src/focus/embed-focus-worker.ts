@@ -1,8 +1,13 @@
 // The embed's focus worker (ADR-0066): its first message names its files; the object network runs on the Rust kernels only.
 import { answerFocusRequest, download, loadFocusModels } from "./answer-focus-requests";
-import type { EmbedFocusStart } from "./embed-focus-assets";
-import type { FocusReply, FocusRequest } from "./focus-worker-protocol";
-import { loadWasmNetwork } from "./onnx/wasm-runner";
+import { EMBED_FOCUS_START, type EmbedFocusStart } from "./embed-focus-assets";
+import {
+  FOCUS_UNAVAILABLE,
+  WASM_RUNNER,
+  type FocusReply,
+  type FocusRequest,
+} from "./focus-worker-protocol";
+import { loadWasmNetwork, OBJECT_KERNELS } from "./onnx/wasm-runner";
 import { postReply } from "./post-reply";
 
 let models: ReturnType<typeof loadFocusModels> | null = null;
@@ -11,8 +16,8 @@ function load({ assets }: EmbedFocusStart): ReturnType<typeof loadFocusModels> {
   return loadFocusModels(
     { cascade: assets.cascadeUrl, objects: assets.objectsUrl },
     async (graph) => ({
-      kind: "wasm",
-      network: await loadWasmNetwork(graph, await download(assets.kernelsUrl, "object kernels")),
+      kind: WASM_RUNNER,
+      network: await loadWasmNetwork(graph, await download(assets.kernelsUrl, OBJECT_KERNELS)),
     }),
   );
 }
@@ -21,7 +26,7 @@ async function answer(request: FocusRequest): Promise<FocusReply> {
   if (models === null) {
     return {
       id: request.id,
-      kind: "unavailable",
+      kind: FOCUS_UNAVAILABLE,
       message: "The focus worker was not told where its files are; post the assets message first",
     };
   }
@@ -30,7 +35,7 @@ async function answer(request: FocusRequest): Promise<FocusReply> {
 
 self.addEventListener("message", (event: MessageEvent<EmbedFocusStart | FocusRequest>) => {
   const message = event.data;
-  if (message.kind === "assets") {
+  if (message.kind === EMBED_FOCUS_START) {
     models ??= load(message);
     return;
   }
