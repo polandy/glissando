@@ -12,7 +12,7 @@
   unexpected error.
 - **Open a .glissando file** (`glissando-file/open-flow.ts`): from the library ("Open file",
   the hero's button, a drop), import step 1 ([SCREENS.md](SCREENS.md)), or a double-click on the file on the desktop
-  ([SCREENS.md](SCREENS.md)). It blocks under the overlay "Opening
+  ([INSTALLING_AND_OFFLINE.md](INSTALLING_AND_OFFLINE.md)). It blocks under the overlay "Opening
   slideshow …" with a bar, the line "Checking file …", then "Picture 12 of 48", then "Music",
   the file name and "Cancel". Then the new slideshow's screen opens with the toast "“title”
   opened", or, when the title was taken, "Opened as “title (2)”, “title” stays unchanged."
