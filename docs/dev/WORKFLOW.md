@@ -6,8 +6,13 @@ here; this file is the full text.
 ## Testing
 
 - **Test-first**: every behaviour starts as a failing test whose name reads as its specification.
-  See it fail once, then make it pass. `scripts/test-first.sh` (in the verify target) fails a
-  branch whose first production change has no test-only commit before it.
+  See it fail once, then make it pass. `scripts/test-first.sh` (in `npm run verify`, and the
+  `test-first` CI job on a pull request) fails a branch whose first production change (`src/`,
+  `server/`, `eslint-rules/`) has no test-only commit before it. Test paths: `*.test.ts`,
+  `*.test.sh`, `e2e/` and `testing/` directories, `*-fixture(s).ts`,
+  `server/repository-contract*.ts`. The whole branch is exempt when every commit is `docs:`,
+  `ci:`, `build:` or `chore(deps…):`, or when any commit message has a line
+  `Test-First: none (<reason>)`.
 - **No test may race**: no sleeps, fixed waits or polling for an effect that only probably lands;
   no wall clock, no ambient randomness. Give the production code a seam (injected clock, a
   settled/completion signal) instead.
