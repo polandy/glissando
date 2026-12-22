@@ -1,4 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
+import "../../styles/tokens.css";
+import "../../styles/base.css";
 import type { InstallOffer, StatusBarAction, StatusBarView } from "../../pwa/status-bar-view";
 import { createTranslator } from "../i18n/translator";
 import { mountWithTranslator } from "../testing/mount-with-translator";
@@ -7,22 +9,29 @@ import StatusBar from "./StatusBar.svelte";
 import { buttonNamed } from "../testing/by-role";
 
 let destroy = () => {};
-afterEach(() => destroy());
+afterEach(() => {
+  destroy();
+  document.documentElement.removeAttribute("data-theme");
+});
 
 const HIDE_HINT = "Hinweis ausblenden";
 
-function mountStatusBar(view: StatusBarView, { narrow = false } = {}) {
+function mountStatusBar(view: StatusBarView, { language = "de" as "de" | "en" } = {}) {
   const actions: StatusBarAction[] = [];
   let dismissed = 0;
-  const mounted = mountWithTranslator(StatusBar, {
-    view,
-    onAction: (action: StatusBarAction) => actions.push(action),
-    onDismissHint: () => (dismissed += 1),
-  });
+  const mounted = mountWithTranslator(
+    StatusBar,
+    {
+      view,
+      onAction: (action: StatusBarAction) => actions.push(action),
+      onDismissHint: () => (dismissed += 1),
+    },
+    { current: createTranslator(language) },
+  );
   destroy = mounted.destroy;
   // The screen is the query container; narrower than 720 px is the phone layout.
   mounted.target.style.containerType = "inline-size";
-  mounted.target.style.width = narrow ? "400px" : "1000px";
+  mounted.target.style.width = "1000px";
   return { target: mounted.target, actions, dismissed: () => dismissed };
 }
 
@@ -37,8 +46,8 @@ describe("StatusBar", () => {
     },
     {
       status: "offline",
-      wide: "Offline · gespeichert auf diesem Gerät",
-      narrow: "Offline · auf diesem Gerät",
+      wide: "Funktioniert offline · gespeichert auf diesem Gerät",
+      narrow: "Funktioniert offline · auf diesem Gerät",
     },
     {
       status: "insecure",
@@ -62,9 +71,31 @@ describe("StatusBar", () => {
     expect(target.innerText.trim()).toBe(narrow);
   });
 
+  it.each(
+    (["light", "dark"] as const).flatMap((theme) => [
+      { theme, language: "de" as const, narrow: "Funktioniert offline · auf diesem Gerät" },
+      { theme, language: "en" as const, narrow: "Works offline · on this device" },
+    ]),
+  )(
+    "keeps the whole narrow status text readable in a 320 px wide bar ($language, $theme)",
+    ({ theme, language, narrow }) => {
+      document.documentElement.setAttribute("data-theme", theme);
+      // The install hint is what leaves the text the least room.
+      const action = { kind: "installPrompt", dismissible: true } as const;
+      const { target } = mountStatusBar({ status: "offline", action }, { language });
+      target.style.width = "320px";
+      const text = target.querySelector("footer")?.firstElementChild;
+      if (!(text instanceof HTMLElement)) {
+        throw new Error("no status text");
+      }
+      expect(text.innerText.replace(/\s+/g, " ").trim()).toBe(narrow);
+      expect(text.scrollWidth).toBeLessThanOrEqual(text.clientWidth);
+    },
+  );
+
   it("offers no button when there is nothing to do", () => {
     const { target } = mountStatusBar({ status: "offline", action: NONE });
-    expect(target.textContent).toContain("Offline");
+    expect(target.textContent).toContain("Funktioniert offline");
     expect(target.querySelector("button")).toBeNull();
   });
 

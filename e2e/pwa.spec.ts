@@ -8,7 +8,8 @@ import { NEXT_BUILD_COMMIT, NEXT_BUILD_COOKIE } from "./support/next-build-plugi
 
 test.use(GERMAN_BROWSER);
 
-const OFFLINE_STATUS = "Offline · gespeichert auf diesem Gerät";
+const OFFLINE_STATUS = "Funktioniert offline · gespeichert auf diesem Gerät";
+const OFFLINE_STATUS_NARROW = "Funktioniert offline · auf diesem Gerät";
 
 function statusBar(page: Page) {
   return page.getByRole("contentinfo");
@@ -153,3 +154,33 @@ test("E2E-019 the start screen footer offers the install guide where the browser
     ]);
   }
 });
+
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`E2E-165 the status line never makes the library scroll sideways (${colorScheme})`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme });
+    await openApp(page);
+    for (const { width, height, status } of [
+      { width: 320, height: 640, status: OFFLINE_STATUS_NARROW },
+      { width: 360, height: 800, status: OFFLINE_STATUS_NARROW },
+      { width: 390, height: 844, status: OFFLINE_STATUS_NARROW },
+      { width: 412, height: 915, status: OFFLINE_STATUS_NARROW },
+      { width: 1194, height: 834, status: OFFLINE_STATUS },
+    ]) {
+      await page.setViewportSize({ width, height });
+      await expect(statusBar(page)).toContainText(status);
+      const overflow = await page.evaluate(() => {
+        const root = document.documentElement;
+        const past = [...document.querySelectorAll("body *")].filter(
+          (element) => element.getBoundingClientRect().right > root.clientWidth + 0.5,
+        );
+        return {
+          scrolls: root.scrollWidth > root.clientWidth,
+          past: past.map((element) => element.outerHTML.slice(0, 120)),
+        };
+      });
+      expect(overflow, `${width}x${height}`).toEqual({ scrolls: false, past: [] });
+    }
+  });
+}
