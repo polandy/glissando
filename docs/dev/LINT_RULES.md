@@ -95,7 +95,9 @@ assertion functions (`x is T`, `asserts x is T`), tests, and boundary readers th
 
 Findings that predate these rules are suppressed in `eslint-suppressions.json` (ESLint's bulk
 suppressions, per file and rule). The baseline only shrinks: `scripts/type-assertions-baseline.sh`
-(a step of `npm run verify`) fails when a count or an entry is higher than on `origin/main`; a rule with no entry there yet
-(one raised to error) gets its baseline once, and later growth of it fails too. ESLint
+(a step of `npm run verify`) fails when a count or an entry is higher than on `origin/main`. The one
+exception is `no-magic-string` (`FIRST_BASELINE_RULES` in `baseline-growth.ts`): with no entry on
+`origin/main` yet, its findings get a first baseline once; later growth of it fails too. Any other
+rule with no entry there fails on its first finding. ESLint
 fails on a suppression that no longer occurs. After removing casts run
 `npx eslint --prune-suppressions .` and commit the smaller file; never run `--suppress-all` to silence a new finding.
