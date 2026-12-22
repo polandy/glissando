@@ -152,6 +152,20 @@ describe("SlideshowPlayer.updateUpcoming", () => {
     expect(frames.hasPendingFrame).toBe(false);
   });
 
+  it("keeps the look and end fade of the shown slideshow", async () => {
+    const { player, pictures, renderer, ready } = setUp();
+    await ready();
+
+    player.updateUpcoming({ ...RECOMPOSED, title: "August 2025", look: "warm", endFadeMs: 3000 });
+    const seeked = nextEvent(player, "seeked");
+    player.currentTime = 11;
+    pictures.complete("c.jpg");
+    await seeked;
+
+    expect(drawnMotions(renderer.lastFrame)).toEqual([["c.jpg", NEW_MOTION]]);
+    expect(renderer.lastFrame).toMatchObject({ look: "none", endFade: 0 });
+  });
+
   it("prepares an upcoming slide again after the swap", async () => {
     const { player, renderer, advance } = await playing();
     advance(1000);
