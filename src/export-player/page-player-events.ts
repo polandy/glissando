@@ -15,6 +15,8 @@ interface PlayerEventDeps {
   readonly hooks: PagePlayerHooks;
   readonly placeCaptions: (visible: boolean) => void;
   readonly showTime: () => void;
+  /** The index of the slide the player has reached. */
+  readonly slideAt: () => number;
   readonly setPlayRefused: (refused: boolean) => void;
 }
 
@@ -50,6 +52,17 @@ export function attachPlayerEvents(
     on("pause", () => shownPlayer.ended || changed("pause"));
     on("ended", () => changed("ended"));
     on("timeupdate", () => changed("time"));
+  }
+  const slide = deps.hooks.slide;
+  if (slide !== undefined) {
+    let told: number | null = null;
+    const tellSlide = () => {
+      const index = deps.slideAt();
+      if (index === told) return;
+      told = index;
+      slide(index);
+    };
+    for (const event of TIME_EVENTS) on(event, tellSlide);
   }
   if (deps.hooks.waiting !== undefined) {
     const waiting = deps.hooks.waiting;

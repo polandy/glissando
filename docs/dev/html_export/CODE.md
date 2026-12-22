@@ -20,7 +20,10 @@
   the data blocks (`page-data.ts`); `page-player.ts` is the part the share page
   (`docs/dev/SHARE_LINK.md`) shares: it creates the player from a `PlayablePage` (the slideshow
   and its `openPicture`) and runs the start card, controls and end card, with hooks for what a
-  page does differently (what Play does, a picture that failed, the player waiting for one).
+  page does differently (what Play does, a picture that failed, the player waiting for one,
+  the slide it has reached: an index into the slideshow's slides, where a card is a slide and a
+  pair is one slide, told once per change and first when the player can play; through a
+  transition it stays the outgoing slide's, and the next one is told when the transition ends).
   `show` replaces the player, so a page can play a changed slideshow on. A Vite plugin
   (`build/export-player-plugin.ts`, modelled on the service worker plugin) bundles it into one
   self-contained script with the decode worker inline (each page passes `startInlineDecodeWorker`

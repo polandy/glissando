@@ -81,8 +81,8 @@ What must change before the facade (G2) can sit on top, all inside `src/export-p
    prepends tokens to `:root`. The embed's stylesheet hangs every rule and token under one root
    class; the exported page keeps its own.
 4. **No close or picture events.** `PageView` has no close control and the player reports time,
-   not pictures; `onPicture` is derived from `pictureStarts` and the `changed` hook, a close
-   button and `Esc` are added for the embed only.
+   not pictures; `onPicture` is derived from the `slide` hook, which tells the slide the player
+   has reached, a close button and `Esc` are added for the embed only.
 5. **`OpenPicture` takes no `AbortSignal`.** The player's loader gets a signal it aborts on
    dispose and on a skipped picture, so a host can cancel its request.
 6. **Fonts:** the exported page carries the caption font as a `data:` URL in its `@font-face`

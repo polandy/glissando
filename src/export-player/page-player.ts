@@ -12,7 +12,7 @@ import type { Slideshow } from "../player/slideshow";
 import type { MutableMusicOutput } from "./mutable-music-output";
 import { attachPlayerEvents } from "./page-player-events";
 import { pageKeyAction, timelineKeyAction, type PageAction } from "./page-keys";
-import { startsOf, wireTimeline } from "./page-timeline";
+import { slideIndexAt, startsOf, wireTimeline } from "./page-timeline";
 import type { PageView } from "./page-view";
 import { SEEK_STEP_SECONDS, seekBy } from "./seek";
 
@@ -33,6 +33,8 @@ export interface PagePlayerHooks {
   readonly waiting?: (waiting: boolean) => void;
   /** The playback changed, for a page that reports it (the TV page). */
   readonly changed?: (change: PageChange) => void;
+  /** The slide the player has reached, by index into the slideshow's slides; told once per change, first when the player can play. */
+  readonly slide?: (index: number) => void;
 }
 
 /** `time` covers every frame and seek; `refused` is the browser refusing to start the music. */
@@ -141,6 +143,7 @@ export function createPagePlayer(
       hooks,
       placeCaptions,
       showTime,
+      slideAt: () => slideIndexAt(pictureStarts, shownPlayer.currentTime),
       setPlayRefused: (refused) => {
         playRefused = refused;
       },
