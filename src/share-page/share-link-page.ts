@@ -1,6 +1,7 @@
 // `/s/<token>`: plays the shared slideshow; its start card offers control by phone (way B).
 import { createMusicAudioContext } from "../player/browser/platform";
 import { MutableMusicOutput } from "../export-player/mutable-music-output";
+import { startInlineDecodeWorker } from "../export-player/inline-decode-worker";
 import { createPagePlayer } from "../export-player/page-player";
 import { loadCaptionFont, showStartFailure } from "../export-player/page-start";
 import { createPageView } from "../export-player/page-view";
@@ -72,7 +73,7 @@ export async function startShareLinkPage(
   await loadCaptionFont();
   const music = new MutableMusicOutput(createMusicAudioContext);
   let tv: TvOffer | null = null;
-  const pagePlayer = createPagePlayer(view, music, {
+  const pagePlayer = createPagePlayer(view, music, startInlineDecodeWorker, {
     start(play) {
       view.showState("starting");
       // Live: each start plays the slideshow as it is now (docs/dev/share_link/THE_LINK.md).

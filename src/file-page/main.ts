@@ -2,6 +2,7 @@
 import { canFullscreen } from "../ui-kit/fullscreen";
 import { createMusicAudioContext } from "../player/browser/platform";
 import { MutableMusicOutput } from "../export-player/mutable-music-output";
+import { startInlineDecodeWorker } from "../export-player/inline-decode-worker";
 import { createPagePlayer } from "../export-player/page-player";
 import { loadCaptionFont, showStartFailure } from "../export-player/page-start";
 import { createPageView } from "../export-player/page-view";
@@ -39,7 +40,11 @@ async function startPage(): Promise<void> {
       withMusic: show.page.slideshow.music !== undefined,
     });
     await loadCaptionFont();
-    createPagePlayer(view, new MutableMusicOutput(createMusicAudioContext)).show(show.page);
+    createPagePlayer(
+      view,
+      new MutableMusicOutput(createMusicAudioContext),
+      startInlineDecodeWorker,
+    ).show(show.page);
     // Only now is a click on Play heard; an error the player raised meanwhile stays shown.
     if (view.state === "loading") view.showState("start");
   };
