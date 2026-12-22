@@ -101,6 +101,17 @@ describe("PixelLoader, the load's signal", () => {
     expect(received[0]).toBe(signal);
   });
 
+  it("hands its own fetch the signal of the load", async () => {
+    const revoked = URL.createObjectURL(new Blob());
+    URL.revokeObjectURL(revoked);
+    const loader = new PixelLoader(recordingDecoder().decoder);
+
+    // Only an aborted fetch fails a dead URL with AbortError instead of a network error.
+    await expect(loader.load(revoked, AbortSignal.abort())).rejects.toMatchObject({
+      name: "AbortError",
+    });
+  });
+
   it("rejects without decoding when the signal aborts before the bytes arrive", async () => {
     const controller = new AbortController();
     const bytes = Promise.withResolvers<Blob>();
