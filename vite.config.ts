@@ -144,6 +144,7 @@ export default defineConfig({
                   "src/player/create-frame-player.browser.test.ts",
                   "src/player/create-frame-player-video.browser.test.ts",
                   "src/compose/compose-chapters.browser.test.ts",
+                  "src/export-player/page-player.browser.test.ts",
                 ],
               },
               { browser: "webkit" },

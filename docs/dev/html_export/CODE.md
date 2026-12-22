@@ -23,8 +23,9 @@
   page does differently (what Play does, a picture that failed, the player waiting for one).
   `show` replaces the player, so a page can play a changed slideshow on. A Vite plugin
   (`build/export-player-plugin.ts`, modelled on the service worker plugin) bundles it into one
-  self-contained script with the decode worker inline (`buildPlayerPage`, which the share page's
-  plugin uses too). `buildPlayerPage` also derives the notices of the npm packages the chunk
+  self-contained script with the decode worker inline (each page passes `startInlineDecodeWorker`
+  from `inline-decode-worker.ts` to `createPagePlayer`, which starts whatever factory it is given)
+  (`buildPlayerPage`, which the share page's plugin uses too). `buildPlayerPage` also derives the notices of the npm packages the chunk
   bundles from its module ids (`build/bundled-notices.ts`), and the page head writes them. The
   app imports it as a virtual module and loads it on the first export, and the service worker
   precaches it.

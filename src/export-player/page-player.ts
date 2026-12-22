@@ -5,9 +5,9 @@ import { toggleFullscreen } from "../ui-kit/fullscreen";
 import { REDUCED_MOTION_QUERY } from "../ui-kit/reduced-motion";
 import { browserScheduler } from "../ui-kit/scheduler";
 import { createBrowserPlayer, type BrowserPlayer } from "../player/browser-player";
-import DecodeWorker from "../player/browser/picture-decode-worker.ts?worker&inline";
 import type { DecodeClipSound } from "../player/browser/open-video";
 import type { OpenPicture } from "../player/browser/picture-loader";
+import type { PictureDecodeWorker } from "../player/browser/worker-picture-decoder";
 import type { Slideshow } from "../player/slideshow";
 import type { MutableMusicOutput } from "./mutable-music-output";
 import { attachPlayerEvents } from "./page-player-events";
@@ -59,10 +59,14 @@ export interface PagePlayer {
   dispose(): void;
 }
 
-/** Wires `view` to a player, which `show` creates and replaces. */
+/**
+ * Wires `view` to a player, which `show` creates and replaces.
+ * startDecodeWorker starts the picture decode worker; a self-contained page passes the inline one.
+ */
 export function createPagePlayer(
   view: PageView,
   music: MutableMusicOutput,
+  startDecodeWorker: () => PictureDecodeWorker,
   hooks: PagePlayerHooks = {},
   decodeClipSound?: DecodeClipSound,
 ): PagePlayer {
@@ -192,7 +196,7 @@ export function createPagePlayer(
       takeDown();
       pictureStarts = startsOf(page.slideshow);
       const created = createBrowserPlayer(view.stage, page.slideshow, {
-        startDecodeWorker: () => new DecodeWorker(),
+        startDecodeWorker,
         mainThreadDecodeFallback: true,
         openPicture: page.openPicture,
         ...(page.readVideo === undefined ? {} : { readVideo: page.readVideo }),

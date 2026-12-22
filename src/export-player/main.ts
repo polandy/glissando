@@ -5,6 +5,7 @@ import { createMusicAudioContext } from "../player/browser/platform";
 import { decodeClipSound } from "../video-export/browser/decode-clip-sound";
 import { MutableMusicOutput } from "./mutable-music-output";
 import { readPageData, withSongUrls, type PageBlock } from "./page-data";
+import { startInlineDecodeWorker } from "./inline-decode-worker";
 import { createPagePlayer } from "./page-player";
 import { loadCaptionFont, showStartFailure } from "./page-start";
 import { createPageView } from "./page-view";
@@ -29,7 +30,7 @@ async function startPage(): Promise<void> {
   });
   await loadCaptionFont();
   const music = new MutableMusicOutput(createMusicAudioContext);
-  createPagePlayer(view, music, {}, decodeClipSound).show({
+  createPagePlayer(view, music, startInlineDecodeWorker, {}, decodeClipSound).show({
     slideshow,
     openPicture: data.openPicture,
     readVideo: data.readVideo,

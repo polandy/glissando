@@ -1,6 +1,7 @@
 // `/tv` (way A): pairs with a phone by a code, then plays what the phone chooses and commands.
 import { createMusicAudioContext } from "../player/browser/platform";
 import { MutableMusicOutput } from "../export-player/mutable-music-output";
+import { startInlineDecodeWorker } from "../export-player/inline-decode-worker";
 import { createPagePlayer, type PagePlayer } from "../export-player/page-player";
 import { loadCaptionFont, showStartFailure } from "../export-player/page-start";
 import { createPageView, type PageView } from "../export-player/page-view";
@@ -172,7 +173,7 @@ export async function startTvPairingPage(
       }),
       shareParts,
     );
-    const player = createPagePlayer(view, music, {
+    const player = createPagePlayer(view, music, startInlineDecodeWorker, {
       pictureFailed(cause) {
         if (cause instanceof SharedPictureMissingError) {
           const skip = skipMissingPicture(show, skipped, cause.pictureKey);
