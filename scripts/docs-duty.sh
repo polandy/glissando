@@ -16,7 +16,7 @@ else
 fi
 [ -t 0 ] || messages="$messages"$'\n'"$(timeout 5 cat)"
 
-is_test() { [[ "$1" =~ \.(test|browser\.test)\.ts$ || "$1" =~ (^|/)testing/ || "$1" =~ -fixtures?\.ts$ ]]; }
+. scripts/is-test.sh
 touches() { # file path...: does the file lie under one of the doc paths?
   local file="$1" doc
   shift

@@ -10,7 +10,8 @@ here; this file is the full text.
   `test-first` CI job on a pull request) fails a branch whose first production change (`src/`,
   `server/`, `eslint-rules/`) has no test-only commit before it. Test paths: `*.test.ts`,
   `*.test.sh`, `e2e/` and `testing/` directories, `*-fixture(s).ts`,
-  `*-harness.ts`, `*-harness-cards.ts`, `*-rig.ts`, `server/repository-contract*.ts`. The whole branch is exempt when every commit is `docs:`,
+  `*-harness.ts`, `*-harness-cards.ts`, `*-rig.ts`, `server/repository-contract*.ts`.
+  The whole branch is exempt when every commit is `docs:`,
   `ci:`, `build:` or `chore(deps…):`, or when any commit message has a line
   `Test-First: none (<reason>)`.
 - **No test may race**: no sleeps, fixed waits or polling for an effect that only probably lands;
@@ -98,7 +99,8 @@ here; this file is the full text.
 - **Docs duty**: `docs/dev/docs-duty.map` maps code paths to the documents they are specified in;
   a PR that changes a mapped non-test file without changing one of its documents is red
   (`scripts/docs-duty.sh`, the `docs-duty` CI job, a step of `npm run verify`). A change that
-  needs no doc says so with a `Docs-Exempt: <code prefix>: <reason>` line in the PR body.
+  needs no doc says so with a `Docs-Exempt: <code prefix>: <reason>` line in the PR body. Test code is what
+  test-first counts as such (Testing above); both scripts take it from `scripts/is-test.sh`.
 - **Fix-Class trailer**: every `fix` PR body (and so its squash commit) ends with
   `Fix-Class: <class>`, one of `stale-state` (a view or cache showing outdated data),
   `missed-mapping` (a case, key or id left out of a table or switch), `engine-difference`
