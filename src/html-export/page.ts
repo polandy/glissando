@@ -1,4 +1,4 @@
-import { CAPTION_FONT_NAME } from "../player/caption-layout.ts";
+import { CAPTION_FONT_NAME, CAPTION_FONT_WEIGHTS } from "../player/caption-layout.ts";
 import { cardFontFaceRule, type CardFontFile } from "../player/card-fonts.ts";
 import type { Slideshow } from "../player/slideshow.ts";
 import {
@@ -19,9 +19,6 @@ import type { BundledNotice } from "./ports.ts";
 export const PAGE_CONTENT_SECURITY_POLICY =
   "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; " +
   "img-src data: blob:; media-src data: blob:; font-src data:; worker-src blob:";
-
-/** The weights the bundled variable caption font covers. */
-const CAPTION_FONT_WEIGHTS = "400 600";
 
 /** Everything the page holds before its media. */
 export interface PageFrame {
