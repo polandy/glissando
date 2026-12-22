@@ -20,6 +20,7 @@ add_step doc-sizes scripts/doc-sizes.sh
 add_step source-sizes scripts/source-sizes.sh
 add_step fix-classes scripts/fix-classes.test.sh
 add_step docs-duty-test scripts/docs-duty.test.sh
+add_step test-first-test scripts/test-first.test.sh
 add_step code-map scripts/code-map.sh
 add_step code-map-test scripts/code-map.test.sh
 add_step raw-error-text scripts/no-raw-error-text.sh
@@ -44,8 +45,9 @@ fi
 if git merge-base origin/main HEAD >/dev/null 2>&1; then
   add_step type-assertion-baseline scripts/type-assertions-baseline.sh origin/main
   add_step docs-duty bash -c 'scripts/docs-duty.sh origin/main </dev/null'
+  add_step test-first scripts/test-first.sh origin/main
 else
-  skipped+=("docs-duty, type-assertion-baseline (no origin/main history)")
+  skipped+=("docs-duty, type-assertion-baseline, test-first (no origin/main history)")
 fi
 # Only CI runs these.
 skipped+=("image (deploy/test-image.sh)" "browser tests and e2e, three engines (scripts/browser-tests.sh, scripts/e2e.sh)")
