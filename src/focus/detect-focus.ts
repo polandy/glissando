@@ -13,8 +13,17 @@ export interface FocusModels {
 
 /** Faces, else the main object, else scenery (ADR-0037), else nothing; objects only if no face. */
 export function detectFocus(image: RgbaImage, { cascade, objects }: FocusModels): PictureFocus {
+  return faceFocus(image, cascade) ?? focusWithoutFace(image, objects);
+}
+
+/** The faces' focus; `null` when the picture shows none. */
+export function faceFocus(image: RgbaImage, cascade: Cascade): PictureFocus | null {
   const faces = findFocus(greyFromRgba(image.data, image.width, image.height), cascade);
-  if (faces.kind === "subject") return faces;
-  const object = objectFocus(image, objects);
-  return object.kind === "subject" ? object : sceneryFocus(image);
+  return faces.kind === "subject" ? faces : null;
+}
+
+/** The main object, else scenery; `null` skips the object step. */
+export function focusWithoutFace(image: RgbaImage, objects: ObjectNetwork | null): PictureFocus {
+  const object = objects === null ? null : objectFocus(image, objects);
+  return object?.kind === "subject" ? object : sceneryFocus(image);
 }
