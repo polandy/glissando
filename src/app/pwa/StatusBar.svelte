@@ -145,6 +145,7 @@
     }
     .narrow {
       display: inline;
+      overflow-wrap: anywhere;
     }
   }
 </style>

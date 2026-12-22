@@ -18,7 +18,7 @@
   slideshow done searching with pictures the pass could not look at instead keeps the line, without
   a bar: "3 pictures couldn't be looked at" (singular "1 picture couldn't be looked at"); this, too,
   goes once a later look succeeds. Both lines show the same way on a device or a server card. A status bar at the bottom
-  (`pwa/StatusBar.svelte`): "Offline · stored on this device", or what
+  (`pwa/StatusBar.svelte`): "Works offline · stored on this device", or what
   [Installing and offline](INSTALLING_AND_OFFLINE.md) says. A file dragged over the library shows
   the layer "Drop to open the slideshow"; dropped, it opens ([GLISSANDO_FILE_SCREENS.md](GLISSANDO_FILE_SCREENS.md)). With the server library on
   or offline, the library splits into "On this device" and "On your Glissando server", the
