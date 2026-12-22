@@ -9,7 +9,7 @@ that ADR lists to the code that provides it; a seam without a row is not built.
 | 1    | The caller passes the decode worker's factory      | `createPagePlayer`, `src/export-player/page-player.ts` | [html_export/CODE.md](html_export/CODE.md)         |
 | 2    | The view builds into a container                   | `createPageView`, `src/export-player/page-view.ts`     | [html_export/CODE.md](html_export/CODE.md)         |
 | 5    | A picture load carries an `AbortSignal`            | `OpenPicture`, `src/player/browser/picture-loader.ts`  | [player/PLAYER_API.md](player/PLAYER_API.md)       |
-| 8    | The focus worker is told its file URLs             | `src/focus/embed-focus-worker.ts`, `embedFocusAssets`  | [library/FOCUS_SEARCH.md](library/FOCUS_SEARCH.md) |
+| 8    | The focus worker is told its file URLs             | `embedFocusAssets`, `src/focus/embed-focus-assets.ts`  | [library/FOCUS_SEARCH.md](library/FOCUS_SEARCH.md) |
 | 9    | Each model loads when it is first needed           | `src/focus/embed-focus-models.ts`                      | [library/FOCUS_SEARCH.md](library/FOCUS_SEARCH.md) |
 | 10   | The focus worker downsizes the picture it is given | `detectionPixels`, `src/focus/answer-embed-focus.ts`   | [library/FOCUS_SEARCH.md](library/FOCUS_SEARCH.md) |
 
