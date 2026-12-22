@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { turnedByExif } from "../../import/testing/turned-by-exif";
 import { openingOnly, PICTURE_ID } from "../testing/opened-pictures";
-import { PixelLoader } from "./pixel-loader";
+import { PixelLoader, type PictureDecoder } from "./pixel-loader";
 import { startPictureDecodeWorker } from "./start-picture-decode-worker";
 import { PictureDecodeError, WorkerPictureDecoder } from "./worker-picture-decoder";
 
@@ -70,5 +70,50 @@ describe("PixelLoader", () => {
     const loader = loaderOpening(new Blob(["not a picture"], { type: "image/jpeg" }));
 
     await expect(loader.load(PICTURE_ID)).rejects.toBeInstanceOf(PictureDecodeError);
+  });
+});
+
+describe("PixelLoader, the load's signal", () => {
+  /** A decoder that records what it is asked to decode. */
+  function recordingDecoder() {
+    const decoded: Blob[] = [];
+    const decoder: PictureDecoder = {
+      decode: (bytes) => {
+        decoded.push(bytes);
+        return Promise.resolve({ ...WIDE, data: new Uint8ClampedArray() });
+      },
+      dispose: () => undefined,
+    };
+    return { decoder, decoded };
+  }
+
+  it("hands openPicture the signal of the load", async () => {
+    const { signal } = new AbortController();
+    const received: (AbortSignal | undefined)[] = [];
+    const loader = new PixelLoader(recordingDecoder().decoder, (_src, handed) => {
+      received.push(handed);
+      return Promise.resolve(new Blob());
+    });
+
+    await loader.load(PICTURE_ID, signal);
+
+    expect(received).toHaveLength(1);
+    expect(received[0]).toBe(signal);
+  });
+
+  it("rejects without decoding when the signal aborts before the bytes arrive", async () => {
+    const controller = new AbortController();
+    const bytes = Promise.withResolvers<Blob>();
+    const { decoder, decoded } = recordingDecoder();
+    const loading = new PixelLoader(decoder, () => bytes.promise).load(
+      PICTURE_ID,
+      controller.signal,
+    );
+
+    controller.abort();
+    bytes.resolve(new Blob());
+
+    await expect(loading).rejects.toMatchObject({ name: "AbortError" });
+    expect(decoded).toEqual([]);
   });
 });
