@@ -34,6 +34,11 @@ describe("findGrowth", () => {
     expect(findGrowth(base, head)).toEqual([]);
   });
 
+  it("reports a first baseline for a rule not exempted from the guard", () => {
+    const head = { "src/a.ts": { ...entry(2), "glissando/no-explicit-any": { count: 1 } } };
+    expect(findGrowth(base, head)).toEqual(["src/a.ts glissando/no-explicit-any: 0 -> 1"]);
+  });
+
   it("reports a baselined rule grown by one", () => {
     const withMagic = { "src/a.ts": { ...entry(2), ...magic(2) } };
     const head = { "src/a.ts": { ...entry(2), ...magic(3) } };
