@@ -1,7 +1,6 @@
 import { encodeBase64 } from "../src/html-export/base64.ts";
 import { assertInlineableScript } from "../src/html-export/inline-script.ts";
-import type { PlayerBundle } from "../src/html-export/ports.ts";
-import type { PlayerPageParts } from "./export-player-plugin.ts";
+import type { BundledNotice, PlayerBundle } from "../src/html-export/ports.ts";
 
 const FONT_DATA_URL_PREFIX = "data:font/woff2;base64,";
 /** The design tokens' first `:root` block holds every token with its light value. */
@@ -72,6 +71,16 @@ export function bundleParts(files: readonly BuiltPlayerFile[]): {
   const css =
     typeof style.source === "string" ? style.source : new TextDecoder().decode(style.source);
   return { script: chunk.code, style: css, moduleIds: chunk.moduleIds };
+}
+
+/** Script, token CSS and fonts by asset path; share/TV embeds all card fonts, export its own. */
+export interface PlayerPageParts {
+  readonly script: string;
+  readonly style: string;
+  readonly fontBytes: Uint8Array;
+  readonly cardFontBytes: Readonly<Record<string, Uint8Array>>;
+  /** The npm packages the script bundles, named in the exported page's head. */
+  readonly notices: readonly BundledNotice[];
 }
 
 /** The `PlayerBundle` of a built player page, its fonts as `data:` URLs. */

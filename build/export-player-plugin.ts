@@ -1,5 +1,4 @@
 import { build, type Plugin, type Rolldown } from "vite";
-import type { BundledNotice } from "../src/html-export/ports.ts";
 import { CARD_FONT_FILES } from "../src/player/card-fonts.ts";
 import { bundledNotices } from "./bundled-notices.ts";
 import {
@@ -7,6 +6,7 @@ import {
   playerBundleModule,
   tokenDeclarations,
   type BuiltPlayerFile,
+  type PlayerPageParts,
 } from "./export-player-bundle.ts";
 
 /** The module the app imports the export player from; typed in src/html-export/browser/. */
@@ -35,16 +35,6 @@ export function exportPlayerPlugin(): Plugin {
       return playerBundleModule(await buildPlayerPage(root, EXPORT_PLAYER_ENTRY, readFile));
     },
   };
-}
-
-/** Script, token CSS and fonts by asset path; share/TV embeds all card fonts, export its own. */
-export interface PlayerPageParts {
-  readonly script: string;
-  readonly style: string;
-  readonly fontBytes: Uint8Array;
-  readonly cardFontBytes: Readonly<Record<string, Uint8Array>>;
-  /** The npm packages the script bundles, named in the exported page's head. */
-  readonly notices: readonly BundledNotice[];
 }
 
 /** Builds the player page whose script starts at `entry` into one script and stylesheet. */
