@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { createMagicStringConfig } from "./magic-string-rule.ts";
 
 const RULE = "glissando-strings/no-magic-string";
-const WARN = 1;
+const ERROR = 2;
 const SHARED = "shared-value";
 
 const eslint = new ESLint({
@@ -24,14 +24,18 @@ describe("no-magic-string config", () => {
   it.each([
     ["a comparison", `if (mode === "edit") {}`, "no-magic-string"],
     ["a literal shared across files", `f("${SHARED}");`, "no-magic-string"],
-  ])("warns about %s and states the fix", async (_name, code, anchor) => {
+  ])("reports %s and states the fix", async (_name, code, anchor) => {
     const [hit] = await lint(code, "src/a.ts");
-    expect(hit?.severity).toBe(WARN);
     expect(hit?.message).toMatch(
       new RegExp(
         `; use a named exported constant .+ instead\\. See docs/dev/LINT_RULES\\.md#${anchor}$`,
       ),
     );
+  });
+
+  it("reports a finding as an error, never a warning", async () => {
+    const [hit] = await lint(`if (mode === "edit") {}`, "src/a.ts");
+    expect(hit?.severity).toBe(ERROR);
   });
 
   it("checks server code too", async () => {
