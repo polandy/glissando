@@ -65,7 +65,7 @@ export function createMagicStringConfig(index: LiteralIndex) {
       plugins: {
         "glissando-strings": { rules: { "no-magic-string": createNoMagicString(index) } },
       },
-      rules: { "glissando-strings/no-magic-string": "warn" },
+      rules: { "glissando-strings/no-magic-string": "error" },
     },
   ] as const;
 }
