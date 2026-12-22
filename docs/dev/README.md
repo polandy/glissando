@@ -5,6 +5,7 @@ Everything technical: scope, specs, decisions, brand and workflow.
 | Document                                              | What it covers                             |
 | ----------------------------------------------------- | ------------------------------------------ |
 | [Development](development.md)                         | Running, testing and building Glissando    |
+| [code-map](code-map.md)                               | Which folder, and what to copy from        |
 | [WORKFLOW](WORKFLOW.md)                               | Branching, testing, review and merging     |
 | [CODING_PRINCIPLES](CODING_PRINCIPLES.md)             | How code is written here                   |
 | [LINT_RULES](LINT_RULES.md)                           | Custom lint messages and their rules       |
