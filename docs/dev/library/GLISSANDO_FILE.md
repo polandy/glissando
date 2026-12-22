@@ -9,7 +9,7 @@ hostile (ADR-0038):
 
 The export starts from the Share sheet's "Glissando-Datei" row, which opens a sheet with the file's
 name, facts and size and "Datei sichern" (`screens/slideshow/share/GlissandoFileSheet.svelte`,
-app/SCREENS.md).
+app/GLISSANDO_FILE_SCREENS.md).
 
 | Entry                   | Content                                                                                                                        |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------ |

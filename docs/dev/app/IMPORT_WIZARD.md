@@ -34,7 +34,7 @@ Immich photos, and is created on the server
   "unexpected error" toast besides). "Next" is enabled once nothing is in flight, every picture is checked (Culling) and at least one picture is stored; until then the footer says why ("12 still importing", "Checking pictures …").
   Cancel and ← with a selection ask "Discard selection?" (Keep choosing / Discard). The start
   screen's "Open file" is the one button for a .glissando file; a single one chosen or dropped
-  on the drop zone opens it ([SCREENS.md](SCREENS.md)) instead of being
+  on the drop zone opens it ([GLISSANDO_FILE_SCREENS.md](GLISSANDO_FILE_SCREENS.md)) instead of being
   imported as a picture. **Duplicates** (ADR-0016): a picture already in the slideshow being
   added to, or already taken in by this import, is skipped before it is downscaled and counts
   as done; a lemon notice per kind names them, "2 pictures are already in the slideshow and were

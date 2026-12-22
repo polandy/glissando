@@ -20,7 +20,7 @@
   goes once a later look succeeds. Both lines show the same way on a device or a server card. A status bar at the bottom
   (`pwa/StatusBar.svelte`): "Offline · stored on this device", or what
   [Installing and offline](INSTALLING_AND_OFFLINE.md) says. A file dragged over the library shows
-  the layer "Drop to open the slideshow"; dropped, it opens (below). With the server library on
+  the layer "Drop to open the slideshow"; dropped, it opens ([GLISSANDO_FILE_SCREENS.md](GLISSANDO_FILE_SCREENS.md)). With the server library on
   or offline, the library splits into "On this device" and "On your Glissando server", the
   server cards from the last list this device remembers while offline
   (server_library/IN_THE_APP.md).
@@ -56,31 +56,8 @@
   Back control returns to it, and Close gives the focus back to the Share button. The file row's
   subtitle reads "A .glissando file, about 184 MB" (a server slideshow: its Immich hint), measured
   when the sheet opens, again only after its pictures or music changed.
-- **Glissando file sheet** (`share/GlissandoFileSheet.svelte`): name, facts, size and "Save file",
-  which starts the export below; then progress, "Saved to Downloads." with "Done", or "Try again".
-  Saving is disabled while another slideshow exports.
-- **Export** (`glissando-file/export-job.ts`): runs in the background, one at a time; the app
-  stays usable, also on other screens. While it runs, the chooser's file row reads
-  "Exporting … 34 %" (for another slideshow: "Once the running export is
-  done"). At the end the browser downloads "title.glissando" and the toast "“title.glissando”
-  downloaded · 184 MB" follows. A device out of storage or memory ends it with the coral toast
-  "Export failed: not enough storage on the device." and "Try again"; any other failure is an
-  unexpected error.
-- **Open a .glissando file** (`glissando-file/open-flow.ts`): from the library ("Open file",
-  the hero's button, a drop), import step 1 (below), or a double-click on the file on the desktop
-  (below). It blocks under the overlay "Opening
-  slideshow …" with a bar, the line "Checking file …", then "Picture 12 of 48", then "Music",
-  the file name and "Cancel". Then the new slideshow's screen opens with the toast "“title”
-  opened", or, when the title was taken, "Opened as “title (2)”, “title” stays unchanged."
-  Cancel ends with the toast "Opening cancelled, nothing saved." A refused file is a coral
-  notice with a ✕ at the top of the screen it was opened from, gone when that screen is left:
-  - foreign: "“name” is not a Glissando slideshow." — "Choose another file" and, in the
-    library, "New slideshow";
-  - damaged or incomplete: "“name” is damaged." — "Choose another file";
-  - newer: "“name” comes from a newer Glissando version." — "Reload app";
-  - too large: "Not enough storage." with "needs 2.1 GB, this device has 640 MB free" (without
-    the numbers where the browser cannot tell the free space) — "Choose another file". A
-    storage running full while writing ends the same way, after everything written is removed.
+- **Glissando file** ([GLISSANDO_FILE_SCREENS.md](GLISSANDO_FILE_SCREENS.md)): its sheet, the background export and opening a `.glissando` file.
+- **Open notice**: an open's notice shows on the screen the open started from ([GLISSANDO_FILE_SCREENS.md](GLISSANDO_FILE_SCREENS.md)).
 - **Import** (`import/`, [IMPORT_WIZARD.md](IMPORT_WIZARD.md)) and the **player** ([PLAYER_OVERLAY.md](PLAYER_OVERLAY.md)) open from these.
 - **Picture frame** (`frame/`, [FRAME.md](FRAME.md)): a "Picture frame" card on the start screen
   while the server library is on (it can be hidden with its ✕ and is brought back in Settings),
