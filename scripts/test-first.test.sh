@@ -59,14 +59,15 @@ commit 'fix: a' src/a.ts src/a.test.ts
 check "test and fix in one commit fail" 1 "$(violation HEAD)"
 
 for file in src/a.browser.test.ts scripts/a.test.sh tests/e2e/a.spec.ts src/testing/a.ts \
-  src/a-fixture.ts src/a-fixtures.ts server/repository-contract.ts server/repository-contract-music.ts; do
+  src/a-fixture.ts src/a-fixtures.ts src/a-harness.ts src/a-harness-cards.ts src/a-rig.ts \
+  server/repository-contract.ts server/repository-contract-music.ts; do
   new_repo
   commit 'test: a' "$file"
   commit 'fix: a' server/a.ts
   check "$file counts as a test" 0 ''
 done
 
-for file in src/a.ts server/a.ts eslint-rules/a.js; do
+for file in src/a.ts server/a.ts eslint-rules/a.js src/a-origin.ts src/a-rigging.ts src/harness/a.ts; do
   new_repo
   commit 'fix: a' "$file"
   check "$file counts as production" 1 "$(violation HEAD)"
