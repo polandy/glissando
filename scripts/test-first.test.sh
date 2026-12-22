@@ -36,7 +36,7 @@ check() { # description want-exit want-output [base]
   printf 'FAIL: %s (exit %s, want %s)\n  got:  %s\n  want: %s\n' "$1" "$got" "$2" "$out" "$3" >&2
   failed=1
 }
-fix="  fix: put the failing test in its own commit before it (git rebase, then git push --force-with-lease), or add 'Test-First: none (<reason>)' to a commit message for a pure refactor"
+fix="  fix: put the failing test in its own commit before it (git rebase, then git push --force-with-lease); a refactor too starts with a test commit"
 violation() { # revision
   printf 'FAIL %s changes production code before any test-only commit\n%s' "$(git log -1 --format='%h %s' "$1")" "$fix"
 }
@@ -96,11 +96,7 @@ check "one commit of another type ends the exemption" 1 "$(violation HEAD~1)"
 
 new_repo
 commit $'refactor: a\n\nTest-First: none (pure rename)' src/a.ts
-check "the trailer with a reason passes" 0 ''
-
-new_repo
-commit $'refactor: a\n\nTest-First: none (   )' src/a.ts
-check "the trailer with an empty reason fails" 1 "$(violation HEAD)"
+check "a trailer does not exempt a production change" 1 "$(violation HEAD)"
 
 new_repo
 git checkout -q -b feature
