@@ -9,9 +9,7 @@ if [ -z "$base" ] || ! git rev-parse --verify --quiet "$base^{commit}" >/dev/nul
   exit 2
 fi
 
-is_test() { # fixtures, harnesses, rigs and the repository contracts are test code too
-  [[ "$1" == *.test.ts || "$1" =~ -(harness(-cards)?|rig)\.ts$ || "$1" == *.test.sh || "$1" =~ (^|/)(e2e|testing)/ || "$1" =~ -fixtures?\.ts$ || "$1" =~ ^server/repository-contract[^/]*\.ts$ ]]
-}
+. "$(dirname "${BASH_SOURCE[0]}")/is-test.sh"
 is_production() { [[ "$1" =~ ^(src|server|eslint-rules)/ ]]; } # asked after is_test
 exempt_subject='^((docs|ci|build)(\([^)]*\))?!?: |chore\(deps[^)]*\)!?: )'
 exempt_trailer='^Test-First: none \(.*[^ ].*\)$'
