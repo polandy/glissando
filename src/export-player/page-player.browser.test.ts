@@ -8,6 +8,7 @@ import {
   PICTURE_ID,
   redPng,
 } from "../player/testing/opened-pictures";
+import { TimelineChangedError } from "../player/same-timeline";
 import type { Slideshow } from "../player/slideshow";
 import { MutableMusicOutput } from "./mutable-music-output";
 import { createPagePlayer, type PagePlayer } from "./page-player";
@@ -136,5 +137,27 @@ describe("createPagePlayer", () => {
 
     await telling.told(2);
     expect(telling.slides).toEqual([0, 0]);
+  });
+
+  it("hands a recomposed page to the shown player, which refuses another timeline", async () => {
+    const telling = playerTellingSlides();
+    const openPicture = openingOnly(PICTURE_ID, await redPng());
+    const page = { slideshow: TWO_SLIDES, openPicture };
+    telling.player.show(page);
+    await telling.told(1);
+
+    expect(() => telling.player.updateUpcoming(page)).not.toThrow();
+    expect(() =>
+      telling.player.updateUpcoming({ slideshow: OPENED_PICTURE_SHOW, openPicture }),
+    ).toThrow(TimelineChangedError);
+  });
+
+  it("refuses a recomposed page before the first show", async () => {
+    const { player: unshown } = playerTellingSlides();
+    const openPicture = openingOnly(PICTURE_ID, await redPng());
+
+    expect(() => unshown.updateUpcoming({ slideshow: TWO_SLIDES, openPicture })).toThrow(
+      /no player yet/,
+    );
   });
 });
