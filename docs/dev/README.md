@@ -17,6 +17,7 @@ Everything technical: scope, specs, decisions, brand and workflow.
 | [COMPOSITION](COMPOSITION.md)                         | Turning a slideshow into slides and timing |
 | [LIBRARY](LIBRARY.md)                                 | Import, storage and the `.glissando` file  |
 | [HTML_EXPORT](HTML_EXPORT.md)                         | The exported page                          |
+| [EMBED](EMBED.md)                                     | The embed library's seams, by file         |
 | [VIDEO_EXPORT](VIDEO_EXPORT.md)                       | Saving as video                            |
 | [SERVER_LIBRARY](SERVER_LIBRARY.md)                   | The optional library server                |
 | [SHARE_LINK](SHARE_LINK.md)                           | Share links                                |
