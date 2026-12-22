@@ -63,7 +63,7 @@ with `src/` or `docs/`.
 - W4 Ellipsis in three forms: no-break space (14), plain space (23), none (11: "Loading demo…", "Measuring…").
 - W5 Percent as "34 %" and "34%"; straight apostrophes in about 70 strings beside curly quotes.
 - W6 Toasts end with and without a full stop ("Saved to Downloads." / "Slideshow deleted" / "Couldn't copy the slideshow.").
-- W7 `docs/dev/app/SCREENS.md` still says "Fine settings", "Add media" and "Exporting … 34 %"; the app says "More settings", "Add pictures", "Saving … 34 %". The catalogue key `slideshow.fineSettings` and `FineSettings.svelte` keep the old name.
+- W7 `docs/dev/app/SCREENS.md` still says "Fine settings" and "Add media"; `docs/dev/app/GLISSANDO_FILE_SCREENS.md` still says "Exporting … 34 %"; the app says "More settings", "Add pictures", "Saving … 34 %". The catalogue key `slideshow.fineSettings` and `FineSettings.svelte` keep the old name.
 - W8 The separator in "or choose a folder · on a desktop, drop them here too" (import step 1) has uneven room around the dot at 390 px.
 - W9 Dates in the strip are numeric ("01/07/2025"), on the card "2 Nov".
 
