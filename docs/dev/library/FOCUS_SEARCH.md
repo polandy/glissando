@@ -71,5 +71,16 @@ at once.
 The embed library (ADR-0066) has a worker entry of its own, `src/focus/embed-focus-worker.ts`. It
 imports no model: its first message, `{ kind: 'assets', assets }`, names the URLs of the face
 cascade, the object network and the kernels, which `embedFocusAssets(assetBaseUrl)` builds from the
-host's base URL. It answers the app worker's requests, runs the object network on the Rust kernels
-only, and answers `unavailable` until it was told its files.
+host's base URL. It answers `unavailable` until it was told its files.
+
+- **Requests.** `detect` carries `picture`, the picture as the host hands it over, not a thumbnail.
+  The worker draws it down to the 480 px thumbnail bound to detect on, and measures sharpness on
+  screen on the full picture. `measure` and `runner` are the app worker's.
+- **Models.** The cascade is fetched on the first `detect`; the kernels and the object network for
+  the first picture without a face (or a `runner` request).
+- **Without the object step.** The network runs on the Rust kernels only. If they do not compile,
+  or they or the network do not load, faces and scenery remain: a `found` reply for a picture that
+  needed the network says why in `objectsSkipped`, and `runner` answers `unavailable`. The kernels
+  are compiled before the network is fetched, so refused kernels cost no 3.3 MiB download. The
+  failure holds for the worker's lifetime. Only a cascade that does not load makes `detect`
+  `unavailable`.

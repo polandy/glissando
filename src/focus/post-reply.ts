@@ -1,4 +1,4 @@
-import type { FocusReply, FocusRequest } from "./focus-worker-protocol";
+import type { FocusReply } from "./focus-worker-protocol";
 
 export function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
@@ -6,7 +6,7 @@ export function messageOf(error: unknown): string {
 
 /** Posts the answer to a request; when posting it throws, posts a `failed` reply so the request settles. */
 export async function postReply(
-  { id }: FocusRequest,
+  { id }: { readonly id: number },
   answer: () => Promise<FocusReply>,
   post: (reply: FocusReply) => void,
 ): Promise<void> {

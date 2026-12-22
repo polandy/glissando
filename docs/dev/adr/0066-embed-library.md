@@ -102,7 +102,7 @@ And inside `src/focus/`, for the focus part (the app's worker entry keeps its be
    first detection and the object network only for the first picture without a face, so a set
    where every detected picture has a face never downloads the 3.3 MiB network.
 10. **The worker detects on a prepared 480 px thumbnail.** The embed's worker downsizes the picture
-    it is handed to the thumbnail bound itself (`createImageBitmap` with a resize) and measures
+    it is handed to the thumbnail bound itself (drawn onto a canvas, as the import draws thumbnails) and measures
     sharpness on screen (ADR-0061) on the full picture.
 
 Document-level listeners (`pointermove`, keys, `resize`) are already tied to the player's

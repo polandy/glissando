@@ -1,11 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { loadFocusModels } from "./answer-focus-requests";
 import type { OnnxGraph } from "./onnx/onnx-model";
-
-// A cascade header naming trees of depth 2, and no trees.
-const CASCADE = [0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0];
-// An ONNX model whose graph has no nodes, the input "x" and the output "y".
-const MODEL = [0x3a, 10, 0x5a, 3, 0x0a, 1, 0x78, 0x62, 3, 0x0a, 1, 0x79];
+import { TINY_CASCADE as CASCADE, TINY_MODEL as MODEL } from "./testing/tiny-model-files";
 
 const dataUrl = (bytes: number[]) =>
   `data:application/octet-stream;base64,${btoa(String.fromCharCode(...bytes))}`;

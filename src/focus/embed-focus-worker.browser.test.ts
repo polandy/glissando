@@ -1,10 +1,12 @@
 import { afterEach, describe, expect, it } from "vitest";
 import type { EmbedFocusStart } from "./embed-focus-assets";
 import cascadeUrl from "./facefinder.bin?url";
-import type { FocusReply, FocusRequest } from "./focus-worker-protocol";
+import type { EmbedFocusRequest, FocusReply } from "./focus-worker-protocol";
 import kernelsUrl from "./onnx/object-kernels.wasm?url";
+import { screenSharpness } from "./screen-sharpness";
 import astronautJpegUrl from "./testing/astronaut-128.jpg?url";
 import chelseaJpegUrl from "./testing/chelsea-160.jpg?url";
+import { landscapePicture } from "./testing/landscape-picture";
 import objectNetworkUrl from "./yolox-nano.bin?url";
 
 const absolute = (url: string): string => new URL(url, location.href).href;
@@ -18,7 +20,7 @@ const FILES: EmbedFocusStart = {
   },
 };
 
-async function thumbnail(url: string): Promise<Blob> {
+async function pictureAt(url: string): Promise<Blob> {
   return (await fetch(url)).blob();
 }
 
@@ -28,6 +30,12 @@ function revokedUrl(): string {
   URL.revokeObjectURL(url);
   return url;
 }
+
+/** Kernels that do not compile, as under a host CSP without 'wasm-unsafe-eval'. */
+const REFUSED_KERNELS: EmbedFocusStart = {
+  kind: "assets",
+  assets: { ...FILES.assets, kernelsUrl: absolute(cascadeUrl) },
+};
 
 const workers: Worker[] = [];
 
@@ -41,7 +49,7 @@ function startWorker(start?: EmbedFocusStart): Worker {
 }
 
 /** Sends one raw request and resolves with the reply that carries its id. */
-function ask(worker: Worker, request: FocusRequest): Promise<FocusReply> {
+function ask(worker: Worker, request: EmbedFocusRequest): Promise<FocusReply> {
   return new Promise((resolve, reject) => {
     worker.onmessage = (event: MessageEvent<FocusReply>) => {
       if (event.data.id === request.id) resolve(event.data);
@@ -51,8 +59,8 @@ function ask(worker: Worker, request: FocusRequest): Promise<FocusReply> {
   });
 }
 
-async function detect(worker: Worker, pictureUrl: string): Promise<FocusReply> {
-  return ask(worker, { id: 1, kind: "detect", thumbnail: await thumbnail(pictureUrl) });
+async function detect(worker: Worker, picture: Blob): Promise<FocusReply> {
+  return ask(worker, { id: 1, kind: "detect", picture });
 }
 
 afterEach(() => {
@@ -60,24 +68,55 @@ afterEach(() => {
 });
 
 describe("the embed's focus worker", () => {
-  it("finds the face in a portrait thumbnail with the files it was told", async () => {
-    const reply = await detect(startWorker(FILES), astronautJpegUrl);
+  it("finds the face in a portrait with the files it was told", async () => {
+    const reply = await detect(startWorker(FILES), await pictureAt(astronautJpegUrl));
 
-    expect(reply).toMatchObject({ kind: "found", focus: { kind: "subject" } });
+    expect(reply).toMatchObject({ kind: "found", focus: { kind: "subject", foundBy: "face" } });
   });
 
-  it("finds the object in a thumbnail without a face on the Rust kernels", async () => {
+  it("finds the object in a picture without a face on the Rust kernels", async () => {
     const worker = startWorker(FILES);
 
-    const reply = await detect(worker, chelseaJpegUrl);
+    const reply = await detect(worker, await pictureAt(chelseaJpegUrl));
     const runner = await ask(worker, { id: 2, kind: "runner" });
 
-    expect(reply).toMatchObject({ kind: "found", focus: { kind: "subject" } });
+    expect(reply).toMatchObject({ kind: "found", focus: { kind: "subject", foundBy: "object" } });
     expect(runner).toMatchObject({ kind: "runner", runner: "wasm" });
   });
 
+  it("measures sharpness on screen on the picture it was handed, not its thumbnail", async () => {
+    const picture = await landscapePicture();
+
+    const reply = await detect(startWorker(FILES), picture);
+
+    if (reply.kind !== "found") throw new Error(`The reply is ${reply.kind}`);
+    expect(reply.focus.sharpness).toBe(await screenSharpness(picture, reply.focus));
+  });
+
+  it("still finds faces and scenery when the kernels are refused, and says why", async () => {
+    const worker = startWorker(REFUSED_KERNELS);
+
+    const face = await detect(worker, await pictureAt(astronautJpegUrl));
+    const scenery = await detect(worker, await landscapePicture());
+
+    expect(face).toMatchObject({ kind: "found", focus: { kind: "subject", foundBy: "face" } });
+    expect(face).not.toHaveProperty("objectsSkipped");
+    expect(scenery).toMatchObject({
+      kind: "found",
+      focus: { kind: "scenery" },
+      // Each engine words its refusal to compile differently.
+      objectsSkipped: expect.stringMatching(/./),
+    });
+  });
+
+  it("answers that there is no runner when the kernels are refused", async () => {
+    const reply = await ask(startWorker(REFUSED_KERNELS), { id: 1, kind: "runner" });
+
+    expect(reply).toMatchObject({ kind: "unavailable" });
+  });
+
   it("answers unavailable to a request that comes before its files are named", async () => {
-    const reply = await detect(startWorker(), astronautJpegUrl);
+    const reply = await detect(startWorker(), await pictureAt(astronautJpegUrl));
 
     expect(reply).toEqual({
       id: 1,
@@ -86,13 +125,13 @@ describe("the embed's focus worker", () => {
     });
   });
 
-  it("answers unavailable when a model file does not load", async () => {
+  it("answers unavailable when the face cascade does not load", async () => {
     const worker = startWorker({
       kind: "assets",
       assets: { ...FILES.assets, cascadeUrl: revokedUrl() },
     });
 
-    const reply = await detect(worker, astronautJpegUrl);
+    const reply = await detect(worker, await pictureAt(astronautJpegUrl));
 
     expect(reply).toMatchObject({ id: 1, kind: "unavailable" });
   });
