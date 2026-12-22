@@ -12,6 +12,7 @@ while IFS= read -r -d '' file; do
   bytes="$(wc -c <"$file")"
   if ((bytes > limit_bytes)); then
     echo "FAIL $file is $bytes bytes, over the ${limit_bytes}-byte limit"
+    echo "  fix: split the document into one file per section and link them from its index"
     failed=1
   fi
 done < <(find docs/dev -name '*.md' -not -path 'docs/dev/adr/*' -print0)

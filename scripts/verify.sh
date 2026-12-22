@@ -20,6 +20,7 @@ add_step doc-sizes scripts/doc-sizes.sh
 add_step source-sizes scripts/source-sizes.sh
 add_step fix-classes scripts/fix-classes.test.sh
 add_step docs-duty-test scripts/docs-duty.test.sh
+add_step fail-messages scripts/fail-messages.test.sh
 add_step test-first-test scripts/test-first.test.sh
 add_step code-map scripts/code-map.sh
 add_step code-map-test scripts/code-map.test.sh
@@ -68,6 +69,7 @@ run_group() {
       echo "ok   ${group_names[$i]}"
     else
       echo "FAIL ${group_names[$i]}"
+      echo "  fix: follow the output below, then run npm run verify again"
       cat "$outdir/$i"
       failed=1
     fi

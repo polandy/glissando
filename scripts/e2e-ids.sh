@@ -12,6 +12,7 @@ duplicates="$(grep -rhoE "[\"'\`]E2E-[0-9]+" e2e |
 if [[ -n "$duplicates" ]]; then
   while IFS= read -r id; do
     echo "FAIL $id names more than one e2e case:"
+    echo "  fix: give one of the cases the next free id (git fetch first; check open PRs)"
     grep -rnE "[\"'\`]$id\b" e2e
   done <<<"$duplicates"
   exit 1
@@ -24,6 +25,7 @@ missing="$(comm -13 <(echo "$defined") <(echo "$cited"))"
 if [[ -n "$missing" ]]; then
   while IFS= read -r id; do
     echo "FAIL $id is cited in the docs but no e2e case carries it:"
+    echo "  fix: add the case, or remove the citation from the doc"
     grep -rnE "$id\b" docs README.md
   done <<<"$missing"
   exit 1

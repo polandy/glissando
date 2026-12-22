@@ -19,9 +19,8 @@ curl --fail --silent --show-error --location --output "$archive" "$SOURCE_URL"
 actual_sha256="$(sha256sum "$archive" | cut -d' ' -f1)"
 if [[ "$actual_sha256" != "$EXPECTED_SHA256" ]]; then
   echo "FAIL cities15000.zip's sha256 is $actual_sha256, expected $EXPECTED_SHA256." >&2
+  echo "  fix: review the new dump at $SOURCE_URL, then set EXPECTED_SHA256 in $(basename "$0") to $actual_sha256 and re-run" >&2
   echo "GeoNames regenerates this dump daily, so this can be a legitimate new dump, not tampering." >&2
-  echo "Review the new dump's content at $SOURCE_URL, then update EXPECTED_SHA256 in" >&2
-  echo "$(basename "$0") to $actual_sha256 and re-run deliberately." >&2
   exit 1
 fi
 
