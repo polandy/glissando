@@ -18,8 +18,8 @@ class PictureFetchError extends Error {
   }
 }
 
-async function fetchPicture(src: string): Promise<Blob> {
-  const response = await fetch(src);
+async function fetchPicture(src: string, signal?: AbortSignal): Promise<Blob> {
+  const response = await fetch(src, { signal: signal ?? null });
   if (!response.ok) {
     throw new PictureFetchError(src, response.status);
   }
