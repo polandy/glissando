@@ -1,7 +1,12 @@
 // What a focus worker answers; its entry names the model URLs.
 import type { PictureFocus } from "../library/picture-focus";
 import { detectFocus, type FocusModels } from "./detect-focus";
-import type { FocusReply, FocusRequest, FocusRunnerKind } from "./focus-worker-protocol";
+import {
+  FOCUS_UNAVAILABLE,
+  type FocusReply,
+  type FocusRequest,
+  type FocusRunnerKind,
+} from "./focus-worker-protocol";
 import type { RgbaImage } from "./object-focus";
 import type { ObjectRunner } from "./onnx/object-runner";
 import { parseOnnx, type OnnxGraph } from "./onnx/onnx-model";
@@ -10,7 +15,7 @@ import { messageOf } from "./post-reply";
 import { screenSharpness } from "./screen-sharpness";
 
 const REQUEST = { runner: "runner", measure: "measure" } as const;
-const REPLY = { found: "found", failed: "failed", unavailable: "unavailable" } as const;
+const REPLY = { found: "found", failed: "failed", unavailable: FOCUS_UNAVAILABLE } as const;
 
 /** Builds what runs the parsed object network: the Rust kernels or the TypeScript runner (ADR-0060). */
 export type LoadObjectRunner = (graph: OnnxGraph) => Promise<ObjectRunner>;
