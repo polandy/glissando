@@ -21,6 +21,9 @@ export type FocusRequest =
 /** What runs the object network in the worker (ADR-0060). */
 export type FocusRunnerKind = "wasm" | "js";
 
+export const FOCUS_UNAVAILABLE = "unavailable";
+export const WASM_RUNNER = "wasm";
+
 /** `failed` for this thumbnail alone; `unavailable` when the face cascade did not load. */
 export type FocusReply =
   | { readonly id: number; readonly kind: "found"; readonly focus: PictureFocus }

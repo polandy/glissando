@@ -65,3 +65,11 @@ slideshows with pictures left over the device's and the server's pass, for the h
 ([HEADER.md](../app/HEADER.md)). The slideshow screen merges
 `found` into the focus it read on opening, so the editors' automatic motions and focus marks follow
 at once.
+
+## The embed's focus worker
+
+The embed library (ADR-0066) has a worker entry of its own, `src/focus/embed-focus-worker.ts`. It
+imports no model: its first message, `{ kind: 'assets', assets }`, names the URLs of the face
+cascade, the object network and the kernels, which `embedFocusAssets(assetBaseUrl)` builds from the
+host's base URL. It answers the app worker's requests, runs the object network on the Rust kernels
+only, and answers `unavailable` until it was told its files.

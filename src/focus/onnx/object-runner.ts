@@ -1,3 +1,4 @@
+import { WASM_RUNNER } from "../focus-worker-protocol";
 import type { ObjectNetwork } from "../object-focus";
 import type { OnnxGraph } from "./onnx-model";
 import { messageOf } from "../post-reply";
@@ -20,7 +21,7 @@ export async function chooseObjectRunner(
 ): Promise<ObjectRunner> {
   if (!simdSupported) return jsRunner(graph, "WebAssembly SIMD is not supported");
   try {
-    return { kind: "wasm", network: await loadWasm(graph) };
+    return { kind: WASM_RUNNER, network: await loadWasm(graph) };
   } catch (error) {
     return jsRunner(graph, messageOf(error));
   }

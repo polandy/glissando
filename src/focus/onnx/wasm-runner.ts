@@ -6,6 +6,8 @@ import type { Tensor } from "./tensor-ops";
 import { instantiateKernels } from "./wasm-module";
 import { arenaOperators, hosted, readOut, toArena, type ArenaTensor } from "./wasm-operators";
 
+export const OBJECT_KERNELS = "object kernels";
+
 export interface WasmNetwork {
   (input: Tensor): Tensor;
   /** How far the arena reaches into the module's memory, in bytes. */
