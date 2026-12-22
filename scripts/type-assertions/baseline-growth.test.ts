@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { findGrowth } from "./baseline-growth.ts";
 
 const entry = (count: number) => ({ "glissando/no-double-cast": { count } });
+const MAGIC = "glissando-strings/no-magic-string";
+const magic = (count: number) => ({ [MAGIC]: { count } });
 
 describe("findGrowth", () => {
   const base = { "src/a.ts": entry(2) };
@@ -27,8 +29,20 @@ describe("findGrowth", () => {
     ]);
   });
 
-  it("reports a new rule in a known file", () => {
-    const head = { "src/a.ts": { ...entry(2), "glissando/cast-needs-reason": { count: 1 } } };
-    expect(findGrowth(base, head)).toEqual(["src/a.ts glissando/cast-needs-reason: 0 -> 1"]);
+  it("accepts a rule new to the base as its first baseline", () => {
+    const head = { "src/a.ts": { ...entry(2), ...magic(3) } };
+    expect(findGrowth(base, head)).toEqual([]);
+  });
+
+  it("reports a baselined rule grown by one", () => {
+    const withMagic = { "src/a.ts": { ...entry(2), ...magic(2) } };
+    const head = { "src/a.ts": { ...entry(2), ...magic(3) } };
+    expect(findGrowth(withMagic, head)).toEqual([`src/a.ts ${MAGIC}: 2 -> 3`]);
+  });
+
+  it("reports a baselined rule in a new file", () => {
+    const withMagic = { "src/a.ts": magic(2) };
+    const head = { ...withMagic, "src/b.ts": magic(1) };
+    expect(findGrowth(withMagic, head)).toEqual([`src/b.ts ${MAGIC}: 0 -> 1`]);
   });
 });
