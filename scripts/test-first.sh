@@ -12,12 +12,9 @@ fi
 . "$(dirname "${BASH_SOURCE[0]}")/is-test.sh"
 is_production() { [[ "$1" =~ ^(src|server|eslint-rules)/ ]]; } # asked after is_test
 exempt_subject='^((docs|ci|build)(\([^)]*\))?!?: |chore\(deps[^)]*\)!?: )'
-exempt_trailer='^Test-First: none \(.*[^ ].*\)$'
 
 commits="$(git log --reverse --no-merges --format=%H "$base..HEAD")" || exit 2
 [ -z "$commits" ] && exit 0
-messages="$(git log --format=%B "$base..HEAD")" || exit 2
-grep -Eq "$exempt_trailer" <<<"$messages" && exit 0
 
 tested=0
 all_exempt=1
@@ -43,5 +40,5 @@ done
 
 [ -z "$offender" ] || [ "$all_exempt" -eq 1 ] && exit 0
 git log -1 --format='FAIL %h %s changes production code before any test-only commit' "$offender"
-echo "  fix: put the failing test in its own commit before it (git rebase, then git push --force-with-lease), or add 'Test-First: none (<reason>)' to a commit message for a pure refactor"
+echo "  fix: put the failing test in its own commit before it (git rebase, then git push --force-with-lease); a refactor too starts with a test commit"
 exit 1

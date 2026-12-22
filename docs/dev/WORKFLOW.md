@@ -12,8 +12,8 @@ here; this file is the full text.
   `*.test.sh`, `e2e/` and `testing/` directories, `*-fixture(s).ts`,
   `*-harness.ts`, `*-harness-cards.ts`, `*-rig.ts`, `server/repository-contract*.ts`.
   The whole branch is exempt when every commit is `docs:`,
-  `ci:`, `build:` or `chore(deps…):`, or when any commit message has a line
-  `Test-First: none (<reason>)`.
+  `ci:`, `build:` or `chore(deps…):`. No commit message line exempts it: a refactor too starts
+  with a test commit.
 - **No test may race**: no sleeps, fixed waits or polling for an effect that only probably lands;
   no wall clock, no ambient randomness. Give the production code a seam (injected clock, a
   settled/completion signal) instead.
