@@ -10,7 +10,7 @@ here; this file is the full text.
   `test-first` CI job on a pull request) fails a branch whose first production change (`src/`,
   `server/`, `eslint-rules/`) has no test-only commit before it. Test paths: `*.test.ts`,
   `*.test.sh`, `e2e/` and `testing/` directories, `*-fixture(s).ts`,
-  `server/repository-contract*.ts`. The whole branch is exempt when every commit is `docs:`,
+  `*-harness.ts`, `*-harness-cards.ts`, `*-rig.ts`, `server/repository-contract*.ts`. The whole branch is exempt when every commit is `docs:`,
   `ci:`, `build:` or `chore(deps…):`, or when any commit message has a line
   `Test-First: none (<reason>)`.
 - **No test may race**: no sleeps, fixed waits or polling for an effect that only probably lands;
