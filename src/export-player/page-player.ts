@@ -44,6 +44,8 @@ export type PageChange = "playing" | "pause" | "ended" | "time" | "refused";
 export interface PagePlayer {
   /** Plays `page` from now on: from `atSeconds` (0), at once when `play`, else paused. */
   show(page: PlayablePage, from?: { readonly atSeconds: number; readonly play: boolean }): void;
+  /** Shows `page`, the shown one composed again, on the slides that have not begun. */
+  updateUpcoming(page: PlayablePage): void;
   readonly paused: boolean;
   readonly ended: boolean;
   readonly currentTime: number;
@@ -214,6 +216,7 @@ export function createPagePlayer(
       showTime();
       if (from.play) created.play();
     },
+    updateUpcoming: (page) => player().updateUpcoming(page.slideshow),
     get paused() {
       return player().paused;
     },

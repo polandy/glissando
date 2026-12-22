@@ -15,7 +15,7 @@ export interface LiveSlideFrames {
 
 /** Spreads the work for the next pictures over the frames before they come on screen. */
 export class FramePictures<Picture extends Size> {
-  readonly #slideshow: Slideshow;
+  #slideshow: Slideshow;
   readonly #currentFrame: () => TimelineFrame;
   readonly #context: () => RenderFrameContext;
   readonly #renderer: SlideRenderer<Picture>;
@@ -134,6 +134,14 @@ export class FramePictures<Picture extends Size> {
         this.#renderer.prepare({ picture: partnerPicture });
       }
     }
+  }
+
+  /** Takes the slides from `fromIndex` on; they must show the same pictures, which stay loaded. */
+  replaceUpcoming(slideshow: Slideshow, fromIndex: number): void {
+    this.#slideshow = {
+      ...this.#slideshow,
+      slides: [...this.#slideshow.slides.slice(0, fromIndex), ...slideshow.slides.slice(fromIndex)],
+    };
   }
 
   clear(): void {

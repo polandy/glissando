@@ -6,6 +6,7 @@ import type { Size } from "./ken-burns";
 import { PlaybackLoop } from "./playback-loop";
 import { PlayerMedia } from "./player-media";
 import type { PlayerDependencies } from "./ports";
+import { sameTimeline, TimelineChangedError } from "./same-timeline";
 import { MILLISECONDS_PER_SECOND, type Slideshow } from "./slideshow";
 import { createTimeline, type Timeline } from "./timeline";
 import type { PlayerEvent } from "./player-events";
@@ -14,6 +15,8 @@ const warnInConsole = (error: unknown): void => console.warn(error);
 
 /** Mirrors the HTML video element API, in seconds, with the events in `PLAYER_EVENTS`. */
 export class SlideshowPlayer<Picture extends Size> extends EventTarget {
+  /** The slideshow first shown; its timeline holds for every later one. */
+  readonly #slideshow: Slideshow;
   readonly #timeline: Timeline;
   readonly #deps: PlayerDependencies<Picture>;
   readonly #pictures: FramePictures<Picture>;
@@ -30,6 +33,7 @@ export class SlideshowPlayer<Picture extends Size> extends EventTarget {
 
   constructor(slideshow: Slideshow, dependencies: PlayerDependencies<Picture>) {
     super();
+    this.#slideshow = slideshow;
     this.#timeline = createTimeline(slideshow.slides);
     this.#time = new PlaybackTime(dependencies.clock, this.#timeline.durationMs);
     this.#deps = dependencies;
@@ -183,6 +187,17 @@ export class SlideshowPlayer<Picture extends Size> extends EventTarget {
     }
     this.#pictures.draw(this.#captionInset.current);
     this.#pictures.prepareUpcoming();
+  }
+
+  /** Shows `slideshow`, the shown one composed again, on every slide that has not begun. */
+  updateUpcoming(slideshow: Slideshow): void {
+    this.#assertAlive();
+    if (!sameTimeline(this.#slideshow, slideshow)) {
+      throw new TimelineChangedError(this.#slideshow, slideshow);
+    }
+    const frame = this.#timeline.frameAt(this.#time.frameMs);
+    const lastOnScreen = "to" in frame ? frame.to : frame.slide;
+    this.#pictures.replaceUpcoming(slideshow, lastOnScreen.index + 1);
   }
 
   /** Draws the current frame again, e.g. after the viewport changed size. */
