@@ -3,9 +3,11 @@
 `createPlayer(container, slideshow, { webGl2Context?, openPicture?, picturesAhead? })` fills a
 positioned `container` and returns a `SlideshowPlayer`, modelled on an HTML video element. Options:
 
-- `openPicture(src): Promise<Blob>` reads a slide's picture when the player loads it, so
+- `openPicture(src, signal): Promise<Blob>` reads a slide's picture when the player loads it, so
   `image.src` can be a key such as a stored media id. Each blob gets an object URL for its
   decode, revoked when the picture is released or fails to decode. Without it, `src` is a URL.
+  `signal` aborts when the player stops wanting the picture before it arrived: it moved past the
+  slide or was destroyed.
 - `webGl2Context(canvas)` supplies the WebGL2 context; `null` selects the DOM fallback.
 - `readVideo(src): Promise<Blob>` reads a video slide's clip when the player opens it (`video.src`
   can then be a media id); the object URL lives until the clip is released. Without it, `src` is a URL.
@@ -80,7 +82,8 @@ Behaviour:
   play control, and every `play()` of a track unlocks it too. A refused `play()` of a music track is
   an `error` and pauses; a start interrupted by a pause (a quick seek) is not a refusal.
 - **Pictures** are loaded for the slides on screen plus the next `picturesAhead`; all others are
-  released, so memory stays bounded. When a frame needs a picture that is not loaded yet, time
+  released, so memory stays bounded. A load still running for a slide that is released is
+  aborted through its signal, and whatever it still delivers is released. When a frame needs a picture that is not loaded yet, time
   stops, `waiting` fires, and playback goes on from the same moment with `playing`. A frame that
   lands past the end (a busy main thread, a hidden tab) holds at the end, fires `waiting` while
   the last frame's pictures load, then ends as usual.

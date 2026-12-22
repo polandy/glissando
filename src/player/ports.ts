@@ -78,7 +78,8 @@ export interface SlideRenderer<Picture extends Size> {
 }
 
 export interface PictureLoader<Picture extends Size> {
-  load(src: string): Promise<Picture>;
+  /** `signal` aborts when the picture is no longer wanted; the load may then reject or still resolve, and a picture it resolves with is released. */
+  load(src: string, signal: AbortSignal): Promise<Picture>;
   release(picture: Picture): void;
   /** No picture will be loaded again; free what the loader holds, e.g. its worker. */
   dispose(): void;

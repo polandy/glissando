@@ -7,8 +7,12 @@ export interface BrowserPicture {
   readonly height: number;
 }
 
-/** Reads a picture's bytes for a slide's `image.src`, e.g. from local storage by media id. */
-export type OpenPicture = (src: string) => Promise<Blob>;
+/**
+ * Reads a picture's bytes for a slide's `image.src`, e.g. from local storage by media id.
+ * `signal` aborts when the player no longer wants the picture (it moved on or was destroyed);
+ * the player always passes one.
+ */
+export type OpenPicture = (src: string, signal?: AbortSignal) => Promise<Blob>;
 
 export interface ObjectUrlPort {
   create(blob: Blob): string;
@@ -30,14 +34,16 @@ export class ImageElementLoader implements PictureLoader<BrowserPicture> {
     this.#source = source;
   }
 
-  async load(src: string): Promise<BrowserPicture> {
+  async load(src: string, signal?: AbortSignal): Promise<BrowserPicture> {
     const element = new Image();
     element.decoding = "async";
     if (this.#source === null) {
       element.src = src;
       await element.decode();
     } else {
-      const url = this.#source.urls.create(await this.#source.openPicture(src));
+      const bytes = await this.#source.openPicture(src, signal);
+      signal?.throwIfAborted();
+      const url = this.#source.urls.create(bytes);
       this.#objectUrls.set(element, url);
       element.src = url;
       try {

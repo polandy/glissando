@@ -20,6 +20,7 @@ export class PictureBuffer<Picture extends Size> {
   readonly #picturesAhead: number;
   readonly #loading = new Map<number, Promise<void>>();
   readonly #loaded = new Map<number, readonly Picture[]>();
+  readonly #aborts = new Map<number, AbortController>();
   #wanted = new Set<number>();
 
   constructor(
@@ -60,6 +61,9 @@ export class PictureBuffer<Picture extends Size> {
     const first = Math.min(...onScreen);
     const last = Math.min(this.#sources.length - 1, Math.max(...onScreen) + this.#picturesAhead);
     this.#wanted = new Set(Array.from({ length: last - first + 1 }, (_, offset) => first + offset));
+    for (const index of [...this.#aborts.keys()].filter((running) => !this.#wanted.has(running))) {
+      this.#cancel(index);
+    }
     for (const index of [...this.#loaded.keys()].filter((loaded) => !this.#wanted.has(loaded))) {
       this.#unload(index);
     }
@@ -71,6 +75,9 @@ export class PictureBuffer<Picture extends Size> {
 
   clear(): void {
     this.#wanted = new Set();
+    for (const index of [...this.#aborts.keys()]) {
+      this.#cancel(index);
+    }
     for (const index of [...this.#loaded.keys()]) {
       this.#unload(index);
     }
@@ -85,11 +92,19 @@ export class PictureBuffer<Picture extends Size> {
     if (srcs === undefined) {
       throw new RangeError(`no slide at index ${index}`);
     }
+    const controller = new AbortController();
+    this.#aborts.set(index, controller);
+    const loads = srcs.map((src) => this.#loadOne(src, controller.signal));
     // Settles every load first, so a pair whose partner fails still releases the loaded picture.
-    const loading = Promise.allSettled(srcs.map((src) => this.#loadOne(src))).then((results) => {
+    const loading = Promise.allSettled(loads).then((results) => {
       const pictures = results.flatMap((result) =>
         result.status === "fulfilled" ? [result.value] : [],
       );
+      if (controller.signal.aborted) {
+        pictures.forEach((picture) => this.#loader.release(picture));
+        return;
+      }
+      this.#aborts.delete(index);
       const failure = results.find((result) => result.status === "rejected");
       if (failure === undefined && this.#wanted.has(index)) {
         this.#loaded.set(index, pictures);
@@ -105,10 +120,16 @@ export class PictureBuffer<Picture extends Size> {
     return loading;
   }
 
-  #loadOne(src: string): Promise<Picture> {
-    return this.#loader.load(src).catch((cause: unknown) => {
+  #loadOne(src: string, signal: AbortSignal): Promise<Picture> {
+    return this.#loader.load(src, signal).catch((cause: unknown) => {
       throw new SlideshowLoadError(src, cause);
     });
+  }
+
+  #cancel(index: number): void {
+    this.#aborts.get(index)?.abort();
+    this.#aborts.delete(index);
+    this.#loading.delete(index);
   }
 
   #unload(index: number): void {
