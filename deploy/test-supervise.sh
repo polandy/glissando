@@ -27,11 +27,10 @@ fail() {
 status=0
 sh -eu -c '
 	. "$1"
-	read -r supervising_pid _ </proc/self/stat
 	interrupted_once=false
 	wait() {
-		read -r own_pid _ </proc/self/stat
-		if [ "$own_pid" != "$supervising_pid" ] || [ "$interrupted_once" = true ]; then
+		# Only a supervisor has `stopping`; reading /proc here would race its stop signal.
+		if [ -n "${stopping+set}" ] || [ "$interrupted_once" = true ]; then
 			command wait "$1"
 			return
 		fi

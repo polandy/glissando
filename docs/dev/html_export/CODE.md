@@ -28,7 +28,9 @@
   (`buildPlayerPage`, which the share page's plugin uses too). `buildPlayerPage` also derives the notices of the npm packages the chunk
   bundles from its module ids (`build/bundled-notices.ts`), and the page head writes them. The
   app imports it as a virtual module and loads it on the first export, and the service worker
-  precaches it.
+  precaches it. `createPageView` builds the cards and controls into the container it is given and
+  sets the state attributes on its `stateRoot`; every page passes `document.body` and the document
+  element.
 - `src/export-player/` imports only `src/player/`, `src/html-export/page-contract.ts`,
   `src/html-export/base64.ts` (the media blocks' encoding, the other half of that contract) and
   `src/ui-kit/` (icons, scheduler, controls visibility, caption inset, fullscreen), which the app

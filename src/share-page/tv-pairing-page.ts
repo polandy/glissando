@@ -165,7 +165,8 @@ export async function startTvPairingPage(
     const title = show.stored.title;
     document.title = title;
     const view = withShareParts(
-      createPageView(document, {
+      createPageView(document.body, {
+        stateRoot: document.documentElement,
         title,
         copy: pageCopyFor(words, language, shareSummary(show, playable.slideshow)),
         withFullScreen: canFullscreen(),

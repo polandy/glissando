@@ -17,7 +17,7 @@ const COPY: PageCopy = {
   cannotPlay: "This slideshow cannot play.",
 };
 
-const OPTIONS: PageViewOptions = {
+const OPTIONS: Omit<PageViewOptions, "stateRoot"> = {
   title: "Rome",
   copy: COPY,
   withFullScreen: true,
@@ -26,7 +26,23 @@ const OPTIONS: PageViewOptions = {
 
 function view(options: Partial<PageViewOptions> = {}) {
   const document = window.document.implementation.createHTMLDocument("page");
-  return { document, view: createPageView(document, { ...OPTIONS, ...options }) };
+  const view = createPageView(document.body, {
+    ...OPTIONS,
+    stateRoot: document.documentElement,
+    ...options,
+  });
+  return { document, view };
+}
+
+function inContainer() {
+  const document = window.document.implementation.createHTMLDocument("page");
+  const container = document.createElement("div");
+  document.body.append(container);
+  return {
+    document,
+    container,
+    view: createPageView(container, { ...OPTIONS, stateRoot: container }),
+  };
 }
 
 describe("createPageView", () => {
@@ -93,5 +109,32 @@ describe("createPageView", () => {
 
     const made = document.querySelector(".made");
     expect(made?.textContent).toBe(`${COPY.madeWith}Music: Glissando, CC BY-NC 4.0`);
+  });
+
+  it("builds its elements inside the container it is given and leaves the body alone", () => {
+    const { document, container } = inContainer();
+
+    expect(container.children).toHaveLength(4);
+    expect([...document.body.children]).toEqual([container]);
+  });
+
+  it("shows its state and its controls on the state root it is given, not on the document", () => {
+    const { document, container, view: page } = inContainer();
+
+    page.showControls(false);
+
+    expect(container.getAttribute("data-state")).toBe("loading");
+    expect(container.getAttribute("data-controls")).toBe("hidden");
+    expect(document.documentElement.hasAttribute("data-state")).toBe(false);
+    expect(document.documentElement.hasAttribute("data-controls")).toBe(false);
+  });
+
+  it("takes its elements out of the container on remove", () => {
+    const { document, container, view: page } = inContainer();
+
+    page.remove();
+
+    expect(container.children).toHaveLength(0);
+    expect([...document.body.children]).toEqual([container]);
   });
 });

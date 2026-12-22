@@ -61,7 +61,8 @@ export async function startShareLinkPage(
   const first = playableShow(show, api, skipped);
   document.title = show.stored.title;
   const view = withShareParts(
-    createPageView(document, {
+    createPageView(document.body, {
+      stateRoot: document.documentElement,
       title: show.stored.title,
       copy: pageCopyFor(words, language, shareSummary(show, first.slideshow)),
       withFullScreen: canFullscreen(),
