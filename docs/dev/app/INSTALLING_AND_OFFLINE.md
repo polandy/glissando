@@ -32,7 +32,8 @@ manifest and icons in `public/`; the PNG icons come from `scripts/brand/icons.sh
     "Offline · not stored permanently").
   - _running installed_ (display mode standalone, or iOS `navigator.standalone`): mint dot,
     "Installed · ready offline · stored on this device" (narrow: "Installed · ready offline").
-  - otherwise mint dot, "Offline · stored on this device" (narrow: "Offline · on this device").
+  - otherwise mint dot, "Works offline · stored on this device" (narrow: "Works offline · on this device",
+    which wraps inside the bar where the room is short).
 - **Action** (first match): the filled accent button "Reload now" while a new version waits;
   while storage is refused and the app is not running installed, "How to keep it safe";
   otherwise the install hint while installing is possible, the app is not running installed and
