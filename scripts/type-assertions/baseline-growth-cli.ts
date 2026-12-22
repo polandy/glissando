@@ -21,7 +21,7 @@ try {
 const grown = findGrowth(base, JSON.parse(readFileSync(BASELINE_FILE, "utf8")));
 if (grown.length > 0) {
   console.log(
-    `FAIL ${BASELINE_FILE} grew; fix the new findings (a type guard, or a \`// cast: <reason>\` comment) instead of baselining them:`,
+    `FAIL ${BASELINE_FILE} grew; fix the new findings (a type guard, a named constant, or a \`// cast: <reason>\` comment) instead of baselining them:`,
   );
   for (const line of grown) console.log(`  ${line}`);
   process.exit(1);

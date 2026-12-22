@@ -19,9 +19,62 @@
       "count": 2
     }
   },
+  "server/backup.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "server/collect-body.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "server/focus-routes.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 4
+    }
+  },
+  "server/library-handler.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 4
+    }
+  },
+  "server/library-http.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 9
+    }
+  },
+  "server/main.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "server/memory-repository.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "server/music-files-sync.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 4
+    }
+  },
   "server/music-files.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 5
+    },
     "glissando/cast-needs-reason": {
       "count": 1
+    }
+  },
+  "server/music-read.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 7
+    }
+  },
+  "server/music-routes.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 8
     }
   },
   "server/repository-contract-fixtures.ts": {
@@ -35,6 +88,9 @@
     }
   },
   "server/serve.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 9
+    },
     "glissando/cast-needs-reason": {
       "count": 1
     }
@@ -44,23 +100,177 @@
       "count": 1
     }
   },
+  "server/share-routes.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 9
+    }
+  },
+  "server/slideshow-routes.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 7
+    }
+  },
   "server/sqlite-music-step.ts": {
     "glissando/cast-needs-reason": {
       "count": 1
     }
   },
   "server/sqlite-repository.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 11
+    },
     "glissando/cast-needs-reason": {
       "count": 4
     }
   },
   "server/sqlite-schema.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 6
+    },
     "glissando/cast-needs-reason": {
       "count": 1
     }
   },
+  "server/tv/event-stream.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "server/tv/tv-errors.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "server/tv/tv-hub.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 22
+    }
+  },
+  "server/tv/tv-routes.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 36
+    }
+  },
+  "src/app/App.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 32
+    }
+  },
+  "src/app/add-pictures/AddPicturesRoute.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 4
+    }
+  },
+  "src/app/add-pictures/AfterAddingBox.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
+    }
+  },
+  "src/app/add-pictures/add-pictures-flow.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 10
+    }
+  },
+  "src/app/add-pictures/add-pictures-session.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
+    }
+  },
   "src/app/add-pictures/after-adding.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    },
     "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/app/beats/music-beats-known.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 4
+    }
+  },
+  "src/app/clip-editor/ClipEditorScreen.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/app/clip-editor/ClipPreview.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/app/clip-editor/ClipSoundPanel.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 7
+    }
+  },
+  "src/app/clip-editor/ClipWaveform.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
+    }
+  },
+  "src/app/clip-editor/ExcerptStrip.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 4
+    }
+  },
+  "src/app/clip-editor/clip-excerpt.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 4
+    }
+  },
+  "src/app/components/Dialog.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
+    }
+  },
+  "src/app/components/FocusSearchIndicator.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/app/components/Icon.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/app/components/Notice.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 6
+    }
+  },
+  "src/app/components/PictureLengthSection.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/app/components/PictureViewer.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 7
+    }
+  },
+  "src/app/components/Sheet.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 5
+    }
+  },
+  "src/app/components/Toast.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 4
+    }
+  },
+  "src/app/components/ViewerTopBar.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/app/components/radio-keys.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/app/components/seconds-step.ts": {
+    "glissando-strings/no-magic-string": {
       "count": 1
     }
   },
@@ -69,24 +279,123 @@
       "count": 1
     }
   },
+  "src/app/composed-duration/stamp-duration.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/app/editing/add-undo.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/app/editing/card-settings-editor.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 4
+    }
+  },
+  "src/app/editing/edit-refusal.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 5
+    }
+  },
+  "src/app/editing/edit-saver.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 4
+    }
+  },
+  "src/app/editing/editor-test-harness.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 32
+    }
+  },
+  "src/app/editing/mood-left-undo.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/app/editing/mood-settings-editor.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
   "src/app/editing/music-settings-editor.ts": {
     "glissando/cast-needs-reason": {
       "count": 1
     }
   },
+  "src/app/editing/order-undo.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
   "src/app/editing/pair-editor.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    },
     "glissando/cast-needs-reason": {
       "count": 2
     }
   },
   "src/app/editing/picture-list-editor.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 4
+    },
     "glissando/cast-needs-reason": {
       "count": 1
     }
   },
+  "src/app/editing/picture-settings-editor.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 4
+    }
+  },
+  "src/app/editing/removal-undo.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/app/editing/reset-undo.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/app/editing/song-removal-undo.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/app/errors/error-reporter.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/app/export-errors/describe-export-failure.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 12
+    }
+  },
   "src/app/focus/pictures-focus.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 18
+    },
     "glissando/cast-needs-reason": {
       "count": 1
+    }
+  },
+  "src/app/focus/server-focus-start.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/app/frame/FrameLayer.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 9
+    }
+  },
+  "src/app/frame/FrameRoutes.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
     }
   },
   "src/app/frame/FrameSetupRoute.browser.test.ts": {
@@ -99,8 +408,31 @@
       "count": 1
     }
   },
+  "src/app/frame/browser-frame-device.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/app/frame/frame-card-actions.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/app/frame/frame-card-preference.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 4
+    }
+  },
   "src/app/frame/frame-preferences.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 4
+    },
     "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/app/frame/frame-round-handover-ports.ts": {
+    "glissando-strings/no-magic-string": {
       "count": 1
     }
   },
@@ -109,9 +441,34 @@
       "count": 1
     }
   },
+  "src/app/frame/frame-startup-deep-link.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 4
+    }
+  },
+  "src/app/glissando-file/OpenNotice.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 6
+    }
+  },
+  "src/app/glissando-file/OpeningOverlay.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
+    }
+  },
   "src/app/glissando-file/download-file.test.ts": {
     "glissando/no-double-cast": {
       "count": 1
+    }
+  },
+  "src/app/glissando-file/export-job.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 12
+    }
+  },
+  "src/app/glissando-file/export-menu.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
     }
   },
   "src/app/glissando-file/launched-files.ts": {
@@ -119,18 +476,174 @@
       "count": 1
     }
   },
+  "src/app/glissando-file/open-flow.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 10
+    }
+  },
   "src/app/guards/surfaces-touch-targets.browser.test.ts": {
     "glissando/no-double-cast": {
       "count": 1
     }
   },
+  "src/app/html-export/browser-html-export-device.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
+    }
+  },
+  "src/app/html-export/html-export-session-fixtures.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/app/html-export/html-export-session.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 21
+    }
+  },
+  "src/app/html-export/sandboxed-page.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
+    }
+  },
+  "src/app/html-export/size-note.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/app/html-export/slideshow-html-export.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
   "src/app/i18n/translator.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 29
+    },
     "glissando/cast-needs-reason": {
       "count": 1
     }
   },
+  "src/app/immich/AlbumGrid.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/app/immich/BrowseFailed.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/app/immich/ImmichBox.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 7
+    }
+  },
+  "src/app/immich/ImmichFooter.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 4
+    }
+  },
+  "src/app/immich/ImmichRoute.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 16
+    }
+  },
+  "src/app/immich/ImmichSettingsGroup.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 9
+    }
+  },
+  "src/app/immich/MonthList.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/app/immich/PhotoDays.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/app/immich/browse-source.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 9
+    }
+  },
   "src/app/immich/immich-browser.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    },
     "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/app/immich/immich-tools.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 4
+    }
+  },
+  "src/app/immich/immich-view.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 21
+    }
+  },
+  "src/app/immich/tool-list.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/app/import/AddPicturesMenu.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/app/import/ImportFrame.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/app/import/ImportRoute.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
+    }
+  },
+  "src/app/import/MusicFit.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 4
+    }
+  },
+  "src/app/import/MusicStep.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 7
+    }
+  },
+  "src/app/import/PictureIntakeBody.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 7
+    }
+  },
+  "src/app/import/PicturesProgress.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
+    }
+  },
+  "src/app/import/PicturesStep.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
+    }
+  },
+  "src/app/import/SetAsidePictures.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/app/import/WhereItLives.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 4
+    }
+  },
+  "src/app/import/browser-intake-ports.ts": {
+    "glissando-strings/no-magic-string": {
       "count": 1
     }
   },
@@ -139,34 +652,189 @@
       "count": 1
     }
   },
+  "src/app/import/import-flow.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/app/import/import-session-types.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/app/import/import-session.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 7
+    }
+  },
+  "src/app/import/import-view.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 16
+    }
+  },
+  "src/app/import/music-fit.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
+    }
+  },
+  "src/app/import/music-pick.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 10
+    }
+  },
+  "src/app/import/picked-song-intake.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/app/import/picture-culling.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 4
+    }
+  },
   "src/app/import/picture-intake-video.test.ts": {
     "glissando/no-double-cast": {
       "count": 1
     }
   },
+  "src/app/import/picture-intake.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 5
+    }
+  },
+  "src/app/import/picture-queue.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/app/import/picture-removals.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/app/import/sample-track-intake.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 8
+    }
+  },
   "src/app/library-views/library-views.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    },
     "glissando/cast-needs-reason": {
       "count": 1
     }
   },
+  "src/app/loudness/music-loudness-known.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 4
+    }
+  },
+  "src/app/music-editor/AddSongSheet.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
   "src/app/music-editor/FadeSection.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    },
     "glissando/cast-needs-reason": {
       "count": 2
+    }
+  },
+  "src/app/music-editor/InfoButton.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/app/music-editor/MoodPictureTimesSection.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/app/music-editor/MusicEditorScreen.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
     }
   },
   "src/app/music-editor/MusicWaveform.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
+    },
     "glissando/cast-needs-reason": {
       "count": 2
     }
   },
+  "src/app/music-editor/PictureChangesSection.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 6
+    }
+  },
+  "src/app/music-editor/PictureLengthNotice.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 6
+    }
+  },
+  "src/app/music-editor/SelectedSong.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
+    }
+  },
+  "src/app/music-editor/SongList.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 10
+    }
+  },
+  "src/app/music-editor/TrimSection.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 5
+    }
+  },
+  "src/app/music-editor/VolumeBadge.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/app/music-editor/VolumeSection.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 9
+    }
+  },
+  "src/app/music-editor/listen-preview.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 8
+    }
+  },
+  "src/app/music-editor/mood-picture-times-text.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/app/music-editor/music-editor-details.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
   "src/app/music-editor/music-editor-harness.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 12
+    },
     "glissando/cast-needs-reason": {
       "count": 25
     }
   },
   "src/app/music-editor/music-editor-view.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    },
     "glissando/cast-needs-reason": {
       "count": 1
+    }
+  },
+  "src/app/music-editor/picture-changes-view.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 7
     }
   },
   "src/app/music-editor/picture-fit.ts": {
@@ -174,9 +842,42 @@
       "count": 1
     }
   },
+  "src/app/music-editor/picture-length-notice.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
+    }
+  },
   "src/app/music-editor/playlist-view.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
+    },
     "glissando/cast-needs-reason": {
       "count": 1
+    }
+  },
+  "src/app/music-editor/slideshow-times.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/app/music-editor/song-drag.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/app/music-editor/song-intake.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 9
+    }
+  },
+  "src/app/music-editor/trim-edges.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 5
+    }
+  },
+  "src/app/music-editor/volume-view.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 8
     }
   },
   "src/app/music-editor/waveform-scale.ts": {
@@ -184,22 +885,99 @@
       "count": 1
     }
   },
+  "src/app/navigation/route.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 50
+    }
+  },
+  "src/app/navigation/start-playing.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/app/picture-editor/CaptionField.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/app/picture-editor/FocusMarker.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
+    }
+  },
   "src/app/picture-editor/FrameWell.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 10
+    },
     "glissando/cast-needs-reason": {
       "count": 2
     }
   },
+  "src/app/picture-editor/MotionPreviewScreen.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 16
+    }
+  },
+  "src/app/picture-editor/PictureEditorScreen.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 7
+    }
+  },
+  "src/app/picture-editor/PictureEditorWell.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/app/picture-editor/TimingSection.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/app/picture-editor/TransitionTile.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/app/picture-editor/editor-preview.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/app/picture-editor/focus-indication.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 22
+    }
+  },
+  "src/app/picture-editor/frame-geometry.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 7
+    }
+  },
+  "src/app/picture-editor/frame-gesture.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 7
+    }
+  },
   "src/app/picture-editor/picture-editor-duration-basis.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
+    },
     "glissando/cast-needs-reason": {
       "count": 1
     }
   },
   "src/app/picture-editor/picture-editor-harness.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 15
+    },
     "glissando/cast-needs-reason": {
       "count": 9
     }
   },
   "src/app/picture-editor/picture-editor-timing-fixtures.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
+    },
     "glissando/cast-needs-reason": {
       "count": 1
     }
@@ -209,37 +987,368 @@
       "count": 9
     }
   },
+  "src/app/picture-editor/timing/preview-timeline.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 5
+    }
+  },
+  "src/app/picture-editor/timing/transition-styles.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 10
+    }
+  },
+  "src/app/player/PlayerCaption.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/app/player/PlayerOverlay.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 8
+    }
+  },
+  "src/app/player/PreparePictures.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 4
+    }
+  },
+  "src/app/player/player-error.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/app/player/player-keys.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 11
+    }
+  },
+  "src/app/player/player-reveal-handlers.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/app/player/prepare/prepare-flow.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 6
+    }
+  },
+  "src/app/player/prepare/prepared-pictures.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 14
+    }
+  },
+  "src/app/pwa/PwaSheet.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 5
+    }
+  },
+  "src/app/pwa/StatusBar.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 9
+    }
+  },
+  "src/app/routes/HomeRoutes.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 12
+    }
+  },
+  "src/app/routes/IntakeRoutes.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 16
+    }
+  },
+  "src/app/routes/MusicEditorRoute.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
+    }
+  },
+  "src/app/routes/PictureEditorRoute.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/app/routes/PlayerLayer.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 14
+    }
+  },
+  "src/app/routes/RouteSkeleton.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/app/routes/ServerCopyConfirm.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 4
+    }
+  },
+  "src/app/routes/StartRoute.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/app/routes/library-card-actions.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
   "src/app/routes/music-editor-route-harness.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 34
+    },
     "glissando/cast-needs-reason": {
       "count": 2
+    }
+  },
+  "src/app/routes/opened-slideshow.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/app/routes/picture-editor-route-harness.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 28
+    }
+  },
+  "src/app/routes/screen-exports.svelte.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/app/routes/screen-storage.svelte.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/app/routes/server-playing.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 4
+    }
+  },
+  "src/app/routes/server-shelf-loading.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/app/routes/slideshow-exits.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/app/routes/slideshow-home.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/app/routes/slideshow-route-harness.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 8
+    }
+  },
+  "src/app/routes/slideshow-storage.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
+    }
+  },
+  "src/app/sample-music/SampleMusicGrid.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 8
+    }
+  },
+  "src/app/sample-music/SampleTrackCard.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 4
+    }
+  },
+  "src/app/sample-music/sample-music-view.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/app/sample-music/sample-preview.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 10
+    }
+  },
+  "src/app/sample-music/sample-song-pick.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 10
     }
   },
   "src/app/screens/CardMenu.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 4
+    },
     "glissando/cast-needs-reason": {
       "count": 2
     }
   },
+  "src/app/screens/FocusSearchLine.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/app/screens/RenameDialog.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/app/screens/SlideshowCard.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/app/screens/SlideshowScreen.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 19
+    }
+  },
+  "src/app/screens/StartScreen.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
   "src/app/screens/slideshow-screen-dom.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 6
+    },
     "glissando/cast-needs-reason": {
       "count": 1
     }
   },
   "src/app/screens/slideshow-screen-harness.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 22
+    },
     "glissando/cast-needs-reason": {
       "count": 28
     }
   },
+  "src/app/screens/slideshow/DeleteDialog.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/app/screens/slideshow/FineSettings.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 4
+    }
+  },
+  "src/app/screens/slideshow/FocusSheet.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/app/screens/slideshow/FocusSheetFooter.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
+    }
+  },
+  "src/app/screens/slideshow/FocusSheetLegend.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/app/screens/slideshow/FocusSheetStatus.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
+    }
+  },
+  "src/app/screens/slideshow/HtmlExportSheet.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 13
+    }
+  },
+  "src/app/screens/slideshow/LookPreview.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 4
+    }
+  },
+  "src/app/screens/slideshow/MoodPreview.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/app/screens/slideshow/MoodSheet.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/app/screens/slideshow/MoodTile.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
   "src/app/screens/slideshow/MoreMenu.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 9
+    },
     "glissando/cast-needs-reason": {
       "count": 2
     }
   },
+  "src/app/screens/slideshow/MoveToSheet.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 8
+    }
+  },
   "src/app/screens/slideshow/PictureStrip.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 6
+    },
     "glissando/cast-needs-reason": {
+      "count": 2
+    }
+  },
+  "src/app/screens/slideshow/PicturesColumn.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/app/screens/slideshow/PortraitPictureTile.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/app/screens/slideshow/SelectionBar.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
+    }
+  },
+  "src/app/screens/slideshow/SelectionBarItem.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 9
+    }
+  },
+  "src/app/screens/slideshow/SlideshowEditSheets.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 7
+    }
+  },
+  "src/app/screens/slideshow/SlideshowScreenOverlays.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 4
+    }
+  },
+  "src/app/screens/slideshow/StorageRow.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 6
+    }
+  },
+  "src/app/screens/slideshow/StripHead.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/app/screens/slideshow/StripTile.svelte": {
+    "glissando-strings/no-magic-string": {
       "count": 2
     }
   },
   "src/app/screens/slideshow/TitleEditor.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    },
     "glissando/cast-needs-reason": {
       "count": 1
     }
@@ -249,9 +1358,142 @@
       "count": 1
     }
   },
+  "src/app/screens/slideshow/VideoExportSheet.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 13
+    }
+  },
+  "src/app/screens/slideshow/action-lines.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
   "src/app/screens/slideshow/card-sheet/CardBackgroundPicker.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 17
+    },
     "glissando/cast-needs-reason": {
       "count": 1
+    }
+  },
+  "src/app/screens/slideshow/card-sheet/CardFace.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 5
+    }
+  },
+  "src/app/screens/slideshow/card-sheet/CardSheet.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 13
+    }
+  },
+  "src/app/screens/slideshow/card-sheet/CardStylePicker.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
+    }
+  },
+  "src/app/screens/slideshow/card-sheet/CardTitleFields.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/app/screens/slideshow/card-sheet/card-preview-model.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 4
+    }
+  },
+  "src/app/screens/slideshow/chapter-sheet/ChapterSheet.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/app/screens/slideshow/chapter-sheet/chapter-preview-model.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
+    }
+  },
+  "src/app/screens/slideshow/chapter-sheet/chapter-sheet-edits.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 4
+    }
+  },
+  "src/app/screens/slideshow/export-sheet/ExportFailure.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 7
+    }
+  },
+  "src/app/screens/slideshow/fine-settings-fold.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/app/screens/slideshow/focus-sheet-view.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 15
+    }
+  },
+  "src/app/screens/slideshow/html-export/PageDone.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 4
+    }
+  },
+  "src/app/screens/slideshow/look-filter-id.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/app/screens/slideshow/mood-preview-ports-fixture.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/app/screens/slideshow/mood-sheet-browser-harness.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 7
+    }
+  },
+  "src/app/screens/slideshow/mood-text.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 4
+    }
+  },
+  "src/app/screens/slideshow/move-target.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
+    }
+  },
+  "src/app/screens/slideshow/pair-action.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/app/screens/slideshow/share/GlissandoFileSheet.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 9
+    }
+  },
+  "src/app/screens/slideshow/share/ShareChooser.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 5
+    }
+  },
+  "src/app/screens/slideshow/share/ShareFlow.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 19
+    }
+  },
+  "src/app/screens/slideshow/strip-hit-test.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/app/screens/slideshow/strip-keydown.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 11
+    }
+  },
+  "src/app/screens/slideshow/strip-keys.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 8
     }
   },
   "src/app/screens/slideshow/tile-drag-harness.ts": {
@@ -259,8 +1501,41 @@
       "count": 2
     }
   },
+  "src/app/screens/slideshow/tile-drag.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 23
+    }
+  },
   "src/app/screens/slideshow/tile-glide.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    },
     "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/app/screens/slideshow/video-export/ExportChoose.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/app/screens/slideshow/video-export/ExportDone.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
+    }
+  },
+  "src/app/server-library/server-copy-flows.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 7
+    }
+  },
+  "src/app/settings/SettingsSheet.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 6
+    }
+  },
+  "src/app/settings/app-settings.ts": {
+    "glissando-strings/no-magic-string": {
       "count": 1
     }
   },
@@ -269,14 +1544,100 @@
       "count": 1
     }
   },
+  "src/app/settings/language.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/app/settings/playback-quality.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
+    }
+  },
+  "src/app/settings/theme.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/app/share-link/ShareSheet.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/app/share-link/SharedLinkBody.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/app/share-link/browser-share-link-device.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
+    }
+  },
   "src/app/share-link/share-link-session-fixtures.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    },
     "glissando/cast-needs-reason": {
       "count": 3
     }
   },
+  "src/app/share-link/share-link-session.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 9
+    }
+  },
+  "src/app/shell/app-shell.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 4
+    }
+  },
+  "src/app/start/DemoSlideshowButton.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 5
+    }
+  },
+  "src/app/start/StartLogo.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 4
+    }
+  },
   "src/app/start/browser-demo-download.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    },
     "glissando/cast-needs-reason": {
       "count": 1
+    }
+  },
+  "src/app/start/demo-slideshow-flow.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 6
+    }
+  },
+  "src/app/start/first-launch.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/app/storage/persistence-prompt.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/app/tv-remote/TvCodeBoxes.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/app/tv-remote/TvControl.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
+    }
+  },
+  "src/app/tv-remote/TvSheet.svelte": {
+    "glissando-strings/no-magic-string": {
+      "count": 7
     }
   },
   "src/app/tv-remote/tv-session-fixtures.ts": {
@@ -284,8 +1645,68 @@
       "count": 1
     }
   },
+  "src/app/tv-remote/tv-session.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 14
+    }
+  },
+  "src/app/video-export/browser-video-export-device.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/app/video-export/deliver-file.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/app/video-export/screen-awake.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
+    }
+  },
+  "src/app/video-export/sheet-states.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 16
+    }
+  },
   "src/app/video-export/testing/fake-video-export-session.ts": {
     "glissando/no-double-cast": {
+      "count": 1
+    }
+  },
+  "src/app/video-export/video-export-session-fixtures.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/app/video-export/video-export-session.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 13
+    }
+  },
+  "src/app/wiring/app-actions.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 8
+    }
+  },
+  "src/app/wiring/app-flows.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/app/wiring/app-subscriptions.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 8
+    }
+  },
+  "src/app/wiring/session-factories.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/beats/detect-beats.ts": {
+    "glissando-strings/no-magic-string": {
       "count": 1
     }
   },
@@ -295,8 +1716,16 @@
     }
   },
   "src/beats/music-beats-json.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 6
+    },
     "glissando/cast-needs-reason": {
       "count": 2
+    }
+  },
+  "src/compose/auto-ken-burns.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
     }
   },
   "src/compose/auto-transition.ts": {
@@ -309,6 +1738,11 @@
       "count": 1
     }
   },
+  "src/compose/card-slide.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
+    }
+  },
   "src/compose/chapter-days.ts": {
     "glissando/cast-needs-reason": {
       "count": 3
@@ -319,29 +1753,59 @@
       "count": 2
     }
   },
+  "src/compose/chapter-text.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 5
+    }
+  },
   "src/compose/chapters-of-slideshow.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    },
     "glissando/cast-needs-reason": {
       "count": 1
     }
   },
   "src/compose/compose-cards.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    },
     "glissando/cast-needs-reason": {
       "count": 1
     }
   },
   "src/compose/compose-chapters.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 4
+    },
     "glissando/cast-needs-reason": {
       "count": 1
     }
   },
   "src/compose/compose-closing-card.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    },
     "glissando/cast-needs-reason": {
       "count": 1
     }
   },
   "src/compose/compose-slideshow.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
+    },
     "glissando/cast-needs-reason": {
       "count": 3
+    }
+  },
+  "src/compose/day-range-for-capture-range.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 5
+    }
+  },
+  "src/compose/distinct-title-for-capture-range.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
     }
   },
   "src/compose/energy/cut-at-lifts.ts": {
@@ -369,12 +1833,25 @@
       "count": 2
     }
   },
+  "src/compose/excerpt-beats.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
   "src/compose/inserted-time.ts": {
     "glissando/cast-needs-reason": {
       "count": 5
     }
   },
+  "src/compose/mood-settings.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
   "src/compose/opening-lead.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    },
     "glissando/cast-needs-reason": {
       "count": 1
     }
@@ -385,6 +1862,9 @@
     }
   },
   "src/compose/picture-layout-summary.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    },
     "glissando/cast-needs-reason": {
       "count": 3
     }
@@ -414,17 +1894,123 @@
       "count": 7
     }
   },
+  "src/compose/title-for-capture-range.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 4
+    }
+  },
+  "src/culling/check-worker.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/culling/cull.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/culling/worker-picture-checker.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 4
+    }
+  },
+  "src/export-player/main.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
   "src/export-player/page-data.ts": {
     "glissando/cast-needs-reason": {
       "count": 1
     }
   },
+  "src/export-player/page-keys.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 13
+    }
+  },
+  "src/export-player/page-player-events.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 19
+    }
+  },
+  "src/export-player/page-player.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 9
+    }
+  },
+  "src/export-player/page-start.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/export-player/page-view.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 52
+    }
+  },
+  "src/file-page/check-folder.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 5
+    }
+  },
+  "src/file-page/choose-card.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 20
+    }
+  },
+  "src/file-page/file-page-html.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 6
+    }
+  },
+  "src/file-page/file-page-words.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 7
+    }
+  },
+  "src/file-page/folder-show.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/file-page/main.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 6
+    }
+  },
+  "src/focus/detect-focus.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/focus/find-focus.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
+    }
+  },
+  "src/focus/focus-worker.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/focus/object-focus.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
+    }
+  },
   "src/focus/onnx/fuse-silu.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
+    },
     "glissando/cast-needs-reason": {
       "count": 1
     }
   },
   "src/focus/onnx/run-onnx.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 10
+    },
     "glissando/cast-needs-reason": {
       "count": 10
     }
@@ -449,9 +2035,57 @@
       "count": 3
     }
   },
+  "src/focus/post-reply.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/focus/scenery-focus.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
+    }
+  },
+  "src/focus/screen-sharpness.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/focus/serve-focus-requests.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 8
+    }
+  },
+  "src/focus/worker-focus-detector.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 11
+    }
+  },
+  "src/frame/frame-album-pictures.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
   "src/frame/frame-deck.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    },
     "glissando/cast-needs-reason": {
       "count": 3
+    }
+  },
+  "src/frame/round-handover.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/glissando-file/check-glissando-file.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 13
+    }
+  },
+  "src/glissando-file/check-media-file.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 4
     }
   },
   "src/glissando-file/crc32.ts": {
@@ -459,18 +2093,177 @@
       "count": 20
     }
   },
+  "src/glissando-file/document-values.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 5
+    }
+  },
+  "src/glissando-file/entry-layout.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
+    }
+  },
+  "src/glissando-file/export-slideshow.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/glissando-file/manifest-card.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 22
+    }
+  },
+  "src/glissando-file/manifest-chapters.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 13
+    }
+  },
+  "src/glissando-file/manifest-migrations.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 5
+    }
+  },
+  "src/glissando-file/manifest-schema-card.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 13
+    }
+  },
+  "src/glissando-file/manifest-schema-music.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 8
+    }
+  },
+  "src/glissando-file/manifest-schema-picture.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 33
+    }
+  },
+  "src/glissando-file/manifest-schema.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 7
+    }
+  },
   "src/glissando-file/manifest-video.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 7
+    },
     "glissando/cast-needs-reason": {
       "count": 2
     }
   },
+  "src/glissando-file/media-descriptors.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 5
+    }
+  },
   "src/glissando-file/picture-header.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 5
+    },
     "glissando/cast-needs-reason": {
       "count": 1
     }
   },
+  "src/glissando-file/read-manifest.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 15
+    }
+  },
+  "src/glissando-file/slideshow-fields-media.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 30
+    }
+  },
+  "src/glissando-file/slideshow-fields.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 19
+    }
+  },
+  "src/glissando-file/write-glissando-file.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 5
+    }
+  },
+  "src/glissando-file/zip-reader.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/html-export/browser/canvas-picture-scaler.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/html-export/browser/page-sinks.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 6
+    }
+  },
+  "src/html-export/export-page-fixtures.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 6
+    }
+  },
+  "src/html-export/export-page.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/html-export/page.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 7
+    }
+  },
+  "src/html-export/plan.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/immich/http-immich-client.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 28
+    }
+  },
+  "src/immich/immich-availability.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
+    }
+  },
+  "src/immich/immich-focus.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
   "src/immich/immich-json.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 4
+    },
     "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/immich/immich-library-readers.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 5
+    }
+  },
+  "src/immich/immich-paths.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
+    }
+  },
+  "src/immich/photo-days.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/immich/photo-page-reader.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 8
+    }
+  },
+  "src/import/browser/clip-metadata.ts": {
+    "glissando-strings/no-magic-string": {
       "count": 1
     }
   },
@@ -479,8 +2272,46 @@
       "count": 2
     }
   },
+  "src/import/browser/clip-poster.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
   "src/import/browser/libav-flac.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
+    },
     "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/import/browser/picture-renditions-worker.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
+    }
+  },
+  "src/import/browser/start-picture-renditions-worker.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/import/browser/video-clip.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/import/browser/worker-picture-renditions.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/import/downscale.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 6
+    }
+  },
+  "src/import/exif-capture-date.ts": {
+    "glissando-strings/no-magic-string": {
       "count": 1
     }
   },
@@ -490,13 +2321,84 @@
     }
   },
   "src/import/flac-samples.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    },
     "glissando/cast-needs-reason": {
       "count": 2
     }
   },
+  "src/import/immich-picture-source.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
+    }
+  },
+  "src/import/local-picture-source.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/import/music-format.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 16
+    }
+  },
+  "src/import/music-limits.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
+    }
+  },
+  "src/import/music-probe.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
+    }
+  },
   "src/import/picture-dimensions.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    },
     "glissando/cast-needs-reason": {
       "count": 1
+    }
+  },
+  "src/import/picture-import-apply.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 5
+    }
+  },
+  "src/import/picture-import-outcome.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 6
+    }
+  },
+  "src/import/picture-import.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
+    }
+  },
+  "src/import/picture-limits.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/import/sample-picture-colours.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/import/unreadable-picture.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/import/video-read.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
+    }
+  },
+  "src/library/default-cards.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 11
     }
   },
   "src/library/device-media-limit.ts": {
@@ -504,9 +2406,24 @@
       "count": 1
     }
   },
+  "src/library/focus-pass-fixtures.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
+    }
+  },
   "src/library/focus-pass-queue.ts": {
     "glissando/cast-needs-reason": {
       "count": 1
+    }
+  },
+  "src/library/focus-pass-types.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/library/focus-pass.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 4
     }
   },
   "src/library/group-edits.ts": {
@@ -520,6 +2437,9 @@
     }
   },
   "src/library/indexeddb-blob-migration.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    },
     "glissando/cast-needs-reason": {
       "count": 2
     }
@@ -530,11 +2450,17 @@
     }
   },
   "src/library/indexeddb-blob-probe.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
+    },
     "glissando/cast-needs-reason": {
       "count": 2
     }
   },
   "src/library/indexeddb-edit.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    },
     "glissando/cast-needs-reason": {
       "count": 1
     }
@@ -544,7 +2470,20 @@
       "count": 5
     }
   },
+  "src/library/indexeddb-open.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/library/indexeddb-records.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
   "src/library/indexeddb-store.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    },
     "glissando/cast-needs-reason": {
       "count": 10
     }
@@ -555,16 +2494,40 @@
     }
   },
   "src/library/own-ken-burns.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 4
+    },
     "glissando/cast-needs-reason": {
       "count": 1
     }
   },
   "src/library/own-music.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 10
+    },
     "glissando/cast-needs-reason": {
       "count": 1
     }
   },
+  "src/library/own-timing.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
+    }
+  },
+  "src/library/own-video.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 4
+    }
+  },
+  "src/library/persistent-storage.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
   "src/library/read-stored-focus.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 5
+    },
     "glissando/cast-needs-reason": {
       "count": 2
     }
@@ -574,7 +2537,20 @@
       "count": 4
     }
   },
+  "src/library/slideshow-edits-cards.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 4
+    }
+  },
+  "src/library/slideshow-edits-chapters.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 10
+    }
+  },
   "src/library/slideshow-edits-music.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    },
     "glissando/cast-needs-reason": {
       "count": 1
     }
@@ -585,13 +2561,24 @@
     }
   },
   "src/library/slideshow-edits.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    },
     "glissando/cast-needs-reason": {
       "count": 3
     }
   },
   "src/library/stored-card.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 16
+    },
     "glissando/cast-needs-reason": {
       "count": 1
+    }
+  },
+  "src/library/stored-chapters.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 11
     }
   },
   "src/loudness/excerpt-loudness.ts": {
@@ -624,44 +2611,215 @@
       "count": 1
     }
   },
+  "src/main.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
+    }
+  },
+  "src/music-analysis/analysis-worker.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
   "src/music-analysis/mix-to-detection-rate.ts": {
     "glissando/cast-needs-reason": {
       "count": 6
     }
   },
+  "src/music-analysis/worker-music-analyser.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 4
+    }
+  },
+  "src/player/browser-player.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 6
+    }
+  },
+  "src/player/browser/fallback-picture-decoder.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/player/browser/music-output.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/player/browser/picture-decode-worker.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
+    }
+  },
+  "src/player/browser/picture-loader.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
   "src/player/browser/platform.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
+    },
     "glissando/cast-needs-reason": {
       "count": 1
     }
   },
+  "src/player/browser/start-picture-decode-worker.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/player/browser/video-playback.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/player/browser/worker-picture-decoder.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/player/caption-style.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
+    }
+  },
+  "src/player/card-fonts.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 4
+    }
+  },
+  "src/player/card-item-layout.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 6
+    }
+  },
+  "src/player/card-items.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 6
+    }
+  },
   "src/player/card-layout.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 6
+    },
     "glissando/cast-needs-reason": {
       "count": 1
     }
   },
   "src/player/card-measure.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    },
     "glissando/cast-needs-reason": {
       "count": 1
+    }
+  },
+  "src/player/card-palette.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/player/card-style.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 8
+    }
+  },
+  "src/player/card-timing.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 7
+    }
+  },
+  "src/player/create-frame-player.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/player/dom/dom-card-items.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 7
+    }
+  },
+  "src/player/dom/dom-card.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 11
     }
   },
   "src/player/dom/dom-layer-placement.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 12
+    },
     "glissando/cast-needs-reason": {
       "count": 1
     }
   },
+  "src/player/dom/dom-look-filters.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 6
+    }
+  },
   "src/player/dom/dom-renderer.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 13
+    },
     "glissando/cast-needs-reason": {
       "count": 2
     }
   },
+  "src/player/fonts.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/player/frame-pictures.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/player/parse-card.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 12
+    }
+  },
+  "src/player/parse-ken-burns.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 4
+    }
+  },
+  "src/player/parse-music.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
   "src/player/parse-primitives.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 6
+    },
     "glissando/cast-needs-reason": {
       "count": 2
     }
   },
   "src/player/parse-slideshow.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 22
+    },
     "glissando/cast-needs-reason": {
       "count": 3
+    }
+  },
+  "src/player/parse-video.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 6
+    }
+  },
+  "src/player/picture-buffer.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/player/playback-loop.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 5
     }
   },
   "src/player/render-frame.test.ts": {
@@ -669,9 +2827,99 @@
       "count": 1
     }
   },
+  "src/player/render-frame.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 6
+    }
+  },
+  "src/player/settle-seek.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/player/slide-layout.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/player/slideshow-player-fixtures.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 8
+    }
+  },
+  "src/player/slideshow-player.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 6
+    }
+  },
+  "src/player/slideshow.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
   "src/player/testing/fake-videos.ts": {
     "glissando/no-double-cast": {
       "count": 2
+    }
+  },
+  "src/player/timeline.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/player/video-clip-plan.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
+    }
+  },
+  "src/player/video-clips.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/player/video-frames.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/player/webgl/bind-layer.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/player/webgl/bind-overlays.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/player/webgl/caption-raster.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/player/webgl/caption-textures.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/player/webgl/card-item-program.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/player/webgl/card-raster.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 4
+    }
+  },
+  "src/player/webgl/card-textures.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/player/webgl/layer-uniforms.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 4
     }
   },
   "src/player/webgl/link-program.test.ts": {
@@ -684,7 +2932,20 @@
       "count": 1
     }
   },
+  "src/player/webgl/live-frame-versions.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/player/webgl/prepare-slide.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
   "src/player/webgl/shader-programs.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    },
     "glissando/cast-needs-reason": {
       "count": 1
     }
@@ -694,13 +2955,71 @@
       "count": 1
     }
   },
+  "src/player/webgl/webgl-renderer.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
+    }
+  },
   "src/player/webgl/webgl-video.browser.test.ts": {
     "glissando/no-double-cast": {
       "count": 1
     }
   },
+  "src/pwa/pwa-status.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
+    }
+  },
+  "src/pwa/service-worker-updates.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/pwa/status-bar-view.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 8
+    }
+  },
+  "src/remote-page/main.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 4
+    }
+  },
+  "src/remote-page/remote-model.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 17
+    }
+  },
+  "src/remote-page/remote-page-html.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 11
+    }
+  },
   "src/remote-page/remote-page-words.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
+    },
     "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/remote-page/remote-stream.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 18
+    }
+  },
+  "src/remote-page/remote-view.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 57
+    }
+  },
+  "src/sample-music/sample-download.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 6
+    }
+  },
+  "src/sample-music/sample-tracks.ts": {
+    "glissando-strings/no-magic-string": {
       "count": 1
     }
   },
@@ -710,8 +3029,16 @@
     }
   },
   "src/server-library/http-server-library-client.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 40
+    },
     "glissando/cast-needs-reason": {
       "count": 1
+    }
+  },
+  "src/server-library/http-tv-client.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 10
     }
   },
   "src/server-library/library-api-version.ts": {
@@ -719,29 +3046,221 @@
       "count": 1
     }
   },
+  "src/server-library/link-immich-photos.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
   "src/server-library/server-document-fixtures.ts": {
     "glissando/cast-needs-reason": {
       "count": 2
     }
   },
+  "src/server-library/server-document-versions.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 6
+    }
+  },
+  "src/server-library/server-document.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 6
+    }
+  },
+  "src/server-library/server-focus-detection.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
+    }
+  },
+  "src/server-library/server-library-availability.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 29
+    }
+  },
+  "src/server-library/server-library-client.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
   "src/server-library/server-library-memory.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 4
+    },
     "glissando/cast-needs-reason": {
       "count": 2
     }
   },
+  "src/server-library/server-library-wire-values.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 12
+    }
+  },
+  "src/server-library/server-picture-focus.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/server-library/server-slideshow-store.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/share-page/qr-svg.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 5
+    }
+  },
   "src/share-page/read-share-words.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    },
     "glissando/cast-needs-reason": {
+      "count": 1
+    }
+  },
+  "src/share-page/share-answer.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 10
+    }
+  },
+  "src/share-page/share-api.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 5
+    }
+  },
+  "src/share-page/share-link-page.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 7
+    }
+  },
+  "src/share-page/share-page-html.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 10
+    }
+  },
+  "src/share-page/share-page-words.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 3
+    }
+  },
+  "src/share-page/share-parts.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 26
+    }
+  },
+  "src/share-page/tv-offer.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 10
+    }
+  },
+  "src/share-page/tv-pairing-page.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 15
+    }
+  },
+  "src/share-page/tv-parts.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 25
+    }
+  },
+  "src/share-page/tv-session.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/sw/lifecycle.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/sw/precache.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/sw/respond.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/sw/service-worker.ts": {
+    "glissando-strings/no-magic-string": {
       "count": 1
     }
   },
   "src/tv-remote/tv-api.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 17
+    },
     "glissando/cast-needs-reason": {
       "count": 1
     }
   },
+  "src/tv-remote/tv-controller.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 15
+    }
+  },
+  "src/tv-remote/tv-protocol.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 8
+    }
+  },
+  "src/video-export/browser/audio-mixer.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/video-export/browser/capability-probe.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/video-export/browser/encoders.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
   "src/video-export/browser/file-targets.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    },
     "glissando/cast-needs-reason": {
       "count": 1
+    }
+  },
+  "src/video-export/browser/mp4-muxer.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/video-export/browser/run-video-export.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 7
+    }
+  },
+  "src/video-export/capabilities.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 1
+    }
+  },
+  "src/video-export/duck-ramps.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
+    }
+  },
+  "src/video-export/export-video.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 5
+    }
+  },
+  "src/video-export/music-ramps.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 4
+    }
+  },
+  "src/worker-requests/worker-request-client.ts": {
+    "glissando-strings/no-magic-string": {
+      "count": 2
     }
   }
 }
