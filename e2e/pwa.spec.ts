@@ -177,7 +177,7 @@ for (const colorScheme of ["light", "dark"] as const) {
         );
         return {
           scrolls: root.scrollWidth > root.clientWidth,
-          past: past.map((element) => element.outerHTML.slice(0, 120)),
+          past: past.map((element) => `${element.tagName} ${element.textContent.slice(0, 80)}`),
         };
       });
       expect(overflow, `${width}x${height}`).toEqual({ scrolls: false, past: [] });
