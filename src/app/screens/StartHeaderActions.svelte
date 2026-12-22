@@ -1,0 +1,52 @@
+<script lang="ts">
+  import Icon from "../components/Icon.svelte";
+  import { getTranslator } from "../i18n/context";
+
+  let {
+    updateWaiting,
+    showNew,
+    onSettings,
+    onCreate,
+  }: {
+    updateWaiting: boolean;
+    showNew: boolean;
+    onSettings: () => void;
+    onCreate: () => void;
+  } = $props();
+
+  const { t } = getTranslator();
+  const gearLabel = $derived(updateWaiting ? "settings.openUpdateReady" : "settings.open");
+</script>
+
+<button
+  class="icon-btn gear"
+  type="button"
+  title={t(gearLabel)}
+  aria-label={t(gearLabel)}
+  onclick={onSettings}
+>
+  <Icon name="gear" />
+  {#if updateWaiting}<span class="badge"></span>{/if}
+</button>
+<!-- An empty library has the large button in the hero instead. -->
+{#if showNew}
+  <button class="btn primary" type="button" onclick={onCreate}>
+    <Icon name="plus" />{t("start.newSlideshow")}
+  </button>
+{/if}
+
+<style>
+  .gear {
+    position: relative;
+  }
+  .badge {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--gl-accent);
+    box-shadow: 0 0 0 2px var(--gl-surface);
+  }
+</style>

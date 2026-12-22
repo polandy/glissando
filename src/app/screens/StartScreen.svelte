@@ -13,6 +13,7 @@
   import { getTranslator } from "../i18n/context";
   import NewSlideshowCard from "./NewSlideshowCard.svelte";
   import SlideshowCard from "./SlideshowCard.svelte";
+  import StartHeaderActions from "./StartHeaderActions.svelte";
   import type { CardActions, ServerShelf, SlideshowSummary, StartCardActions } from "./view-models";
   import type { DemoSlideshowState } from "../start/demo-slideshow-flow";
   import StartHero from "../start/StartHero.svelte";
@@ -86,31 +87,18 @@
       onRename: (id) => (renaming = slideshows.find((show) => show.id === id) ?? null),
     },
   );
-  const gearLabel = $derived(updateWaiting ? "settings.openUpdateReady" : "settings.open");
 </script>
 
 <GlissandoFilePicker bind:this={picker} onFile={onOpenFile} />
 
 <div class="screen">
   <Header crumbs={[]} {actions} />
-  {#snippet actions()}
-    <button
-      class="icon-btn gear"
-      type="button"
-      title={t(gearLabel)}
-      aria-label={t(gearLabel)}
-      onclick={onSettings}
-    >
-      <Icon name="gear" />
-      {#if updateWaiting}<span class="badge"></span>{/if}
-    </button>
-    <!-- An empty library has the large button in the hero instead. -->
-    {#if slideshows.length > 0 || server !== null}
-      <button class="btn primary" type="button" onclick={onCreate}>
-        <Icon name="plus" />{t("start.newSlideshow")}
-      </button>
-    {/if}
-  {/snippet}
+  {#snippet actions()}<StartHeaderActions
+      {updateWaiting}
+      showNew={slideshows.length > 0 || server !== null}
+      {onSettings}
+      {onCreate}
+    />{/snippet}
   <main
     class="content"
     use:fileDrop={{ onDragging: (next) => (dragging = next), onFile: onOpenFile }}
@@ -221,19 +209,6 @@
 </div>
 
 <style>
-  .gear {
-    position: relative;
-  }
-  .badge {
-    position: absolute;
-    top: 7px;
-    right: 7px;
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: var(--gl-accent);
-    box-shadow: 0 0 0 2px var(--gl-surface);
-  }
   main {
     position: relative;
   }
