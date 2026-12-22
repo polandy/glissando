@@ -37,10 +37,13 @@ export interface PageViewOptions {
   readonly copy: PageCopy;
   readonly withFullScreen: boolean;
   readonly withMusic: boolean;
+  /** Carries the state and controls attributes: the document element for a whole page, the container for a view inside another page. */
+  readonly stateRoot: HTMLElement;
 }
 
-/** Builds the page inside `document.body`, start card showing. */
-export function createPageView(document: Document, options: PageViewOptions): PageView {
+/** Builds the page inside container, start card showing. */
+export function createPageView(container: HTMLElement, options: PageViewOptions): PageView {
+  const document = container.ownerDocument;
   const { copy, title } = options;
   const make = <Tag extends keyof HTMLElementTagNameMap>(
     tag: Tag,
@@ -101,8 +104,8 @@ export function createPageView(document: Document, options: PageViewOptions): Pa
   if (toggleMute !== null) controls.append(toggleMute);
   if (fullScreen !== null) controls.append(fullScreen);
 
-  document.body.append(stage, controls, start, end);
-  const root = document.documentElement;
+  container.append(stage, controls, start, end);
+  const root = options.stateRoot;
   let state: PageState = "loading";
   const showState = (shown: PageState) => {
     state = shown;

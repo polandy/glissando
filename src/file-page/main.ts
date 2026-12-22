@@ -33,7 +33,8 @@ async function startPage(): Promise<void> {
     // Each song played becomes one `blob:` URL for the page's lifetime.
     const show = await folderShow(manifest, folder, (song) => URL.createObjectURL(song), language);
     document.title = show.title;
-    const view = createPageView(document, {
+    const view = createPageView(document.body, {
+      stateRoot: document.documentElement,
       title: show.title,
       copy: pageCopyFor(words, language, show.summary),
       withFullScreen: canFullscreen(),

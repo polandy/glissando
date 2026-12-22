@@ -22,7 +22,8 @@ async function startPage(): Promise<void> {
   const data = readPageData(readBlock);
   // Each embedded song becomes one `blob:` URL for the page's lifetime.
   const slideshow = withSongUrls(data.slideshow, data.songs, (song) => URL.createObjectURL(song));
-  const view = createPageView(document, {
+  const view = createPageView(document.body, {
+    stateRoot: document.documentElement,
     title: data.slideshow.title,
     copy: data.copy,
     withFullScreen: canFullscreen(),
