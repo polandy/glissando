@@ -60,6 +60,41 @@ describe("ImageElementLoader with openPicture", () => {
   });
 });
 
+describe("ImageElementLoader, the load's signal", () => {
+  it("hands openPicture the signal of the load", async () => {
+    const { signal } = new AbortController();
+    const png = await redPng();
+    const received: (AbortSignal | undefined)[] = [];
+    const loader = new ImageElementLoader({
+      openPicture: (_src, handed) => {
+        received.push(handed);
+        return Promise.resolve(png);
+      },
+      urls: new RecordingUrls(),
+    });
+
+    loader.release(await loader.load(PICTURE_ID, signal));
+
+    expect(received).toHaveLength(1);
+    expect(received[0]).toBe(signal);
+  });
+
+  it("creates no object URL when the signal aborts before the bytes arrive", async () => {
+    const controller = new AbortController();
+    const png = await redPng();
+    const bytes = Promise.withResolvers<Blob>();
+    const urls = new RecordingUrls();
+    const loader = new ImageElementLoader({ openPicture: () => bytes.promise, urls });
+    const loading = loader.load(PICTURE_ID, controller.signal);
+
+    controller.abort();
+    bytes.resolve(png);
+
+    await expect(loading).rejects.toMatchObject({ name: "AbortError" });
+    expect(urls.created).toEqual([]);
+  });
+});
+
 describe("createPlayer with openPicture", () => {
   it("draws a picture opened by id in the DOM fallback", async () => {
     box = viewportBox({ width: 32, height: 32 });

@@ -36,8 +36,10 @@ export class PixelLoader implements PictureLoader<PixelPicture> {
     this.#open = openPicture;
   }
 
-  async load(src: string): Promise<PixelPicture> {
-    return this.#decoder.decode(await this.#open(src));
+  async load(src: string, signal?: AbortSignal): Promise<PixelPicture> {
+    const bytes = await this.#open(src, signal);
+    signal?.throwIfAborted();
+    return this.#decoder.decode(bytes);
   }
 
   release(): void {
