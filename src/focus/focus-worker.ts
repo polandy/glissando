@@ -3,7 +3,8 @@ import { chooseObjectRunner } from "./onnx/object-runner";
 import kernelsUrl from "./onnx/object-kernels.wasm?url";
 import { supportsWasmSimd } from "./onnx/wasm-simd";
 import { loadWasmNetwork } from "./onnx/wasm-runner";
-import { download, serveFocusRequests } from "./serve-focus-requests";
+import { download } from "./answer-focus-requests";
+import { serveFocusRequests } from "./serve-focus-requests";
 
 serveFocusRequests(async (graph) => {
   const runner = await chooseObjectRunner(graph, {
