@@ -36,7 +36,8 @@ afterEach(() => {
 
 describe("createPagePlayer", () => {
   it("starts the decode worker with the factory it is given", async () => {
-    view = createPageView(document, {
+    view = createPageView(document.body, {
+      stateRoot: document.documentElement,
       title: OPENED_PICTURE_SHOW.title,
       copy: COPY,
       withFullScreen: false,
