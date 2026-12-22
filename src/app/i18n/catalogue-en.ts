@@ -296,6 +296,8 @@ export const en: Catalogue = {
   "pwa.status.offlineNarrow": "Works offline · on this device",
   "pwa.status.insecure": "Online only · no offline mode and no installing at this address",
   "pwa.status.insecureNarrow": "Online only · no offline mode",
+  "pwa.status.noConnection": "No connection · slideshows on this device still work",
+  "pwa.status.noConnectionNarrow": "No connection · still works on this device",
   "pwa.status.storageRefused": "Offline · on this device, but not stored permanently",
   "pwa.status.storageRefusedNarrow": "Offline · not stored permanently",
   "pwa.status.installed": "Installed · ready offline · stored on this device",

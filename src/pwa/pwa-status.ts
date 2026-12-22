@@ -37,6 +37,11 @@ export interface PwaPorts {
     /** Lets the waiting version take over and reloads this tab. */
     apply(): void;
   };
+  readonly network: {
+    isOnline(): boolean;
+    /** Calls `listener` on every change; returns the unsubscribe function. */
+    onChange(listener: (online: boolean) => void): () => void;
+  };
 }
 
 const HINT_DISMISSED_KEY = "glissando.installHintDismissed";
@@ -53,12 +58,13 @@ export function createStorageHintDismissalStore(
 
 const ACCEPTED: InstallChoice["outcome"] = "accepted";
 
-/** Whether Glissando is installable, installed, kept and up to date, for the status bar. */
+/** Whether Glissando is installable, installed, kept, up to date and online, for the status bar. */
 export class PwaStatus {
   readonly #ports: PwaPorts;
   readonly #listeners = new Set<(state: PwaState) => void>();
   #state: PwaState;
   #installPrompt: InstallPromptEvent | null = null;
+  readonly #stopFollowingNetwork: () => void;
 
   constructor(ports: PwaPorts) {
     this.#ports = ports;
@@ -70,7 +76,9 @@ export class PwaStatus {
       hintDismissed: ports.hintDismissal.wasDismissed(),
       storageRefused: false,
       updateWaiting: false,
+      online: ports.network.isOnline(),
     };
+    this.#stopFollowingNetwork = ports.network.onChange((online) => this.#set({ online }));
     ports.onInstallPrompt((event) => {
       // Kept for the hint's button rather than shown by the browser on its own.
       event.preventDefault();
@@ -88,6 +96,10 @@ export class PwaStatus {
 
   get state(): PwaState {
     return this.#state;
+  }
+
+  dispose(): void {
+    this.#stopFollowingNetwork();
   }
 
   /** Called with every change; returns the unsubscribe function. */

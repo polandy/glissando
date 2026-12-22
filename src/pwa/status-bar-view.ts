@@ -12,6 +12,7 @@ export interface PwaState {
   /** The refusal of persistent storage was told and storage is still not persistent. */
   readonly storageRefused: boolean;
   readonly updateWaiting: boolean;
+  readonly online: boolean;
 }
 
 export type InstallOffer =
@@ -25,8 +26,11 @@ export type StatusBarAction =
   | { readonly kind: "keepSafe"; readonly offer: InstallOffer | null }
   | (InstallOffer & { readonly dismissible: boolean });
 
+export const NO_CONNECTION = "noConnection";
+
 export interface StatusBarView {
-  readonly status: "updateReady" | "insecure" | "storageRefused" | "installed" | "offline";
+  readonly status:
+    "updateReady" | "insecure" | typeof NO_CONNECTION | "storageRefused" | "installed" | "offline";
   readonly action: StatusBarAction;
 }
 
@@ -52,6 +56,9 @@ function statusOf(state: PwaState): StatusBarView["status"] {
   }
   if (!state.secureContext) {
     return "insecure";
+  }
+  if (!state.online) {
+    return NO_CONNECTION;
   }
   if (state.installed) {
     return "installed";

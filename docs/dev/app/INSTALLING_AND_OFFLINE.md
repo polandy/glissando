@@ -27,6 +27,9 @@ manifest and icons in `public/`; the PNG icons come from `scripts/brand/icons.sh
     secure connection, slideshows stay stored on the device, the app itself needs the network to
     open; remedy: an `https://` address, or `localhost` on the device itself (at home e.g. Caddy
     or Tailscale).
+  - _no connection_ (`navigator.onLine` is false, followed live by the `online` and `offline`
+    events): lemon dot, "No connection · slideshows on this device still work" (narrow: "No
+    connection · still works on this device").
   - _storage refused_ (the refusal was told, `persisted()` is still false, not running
     installed): lemon dot, "Offline · on this device, but not stored permanently" (narrow:
     "Offline · not stored permanently").
