@@ -3,6 +3,7 @@
 Every custom ESLint message (`eslint.config.js`) has the form
 `<what is wrong>; use <the right way> instead. See docs/dev/LINT_RULES.md#<anchor>`.
 `lintMessage(problem, fix, anchor)` in `eslint.config.js` builds every message and throws when a part is empty. Add the rule's entry here and pass its anchor. A new rule adds its entry here first.
+Check scripts follow the same idea: every `echo "FAIL …"` line in a non-test shell script under `scripts/` is followed by a fix line (`scripts/fail-messages.test.sh`).
 
 ## no-innerhtml
 

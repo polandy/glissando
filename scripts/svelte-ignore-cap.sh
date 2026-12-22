@@ -10,10 +10,12 @@ count="$(grep -rn 'svelte-ignore state_referenced_locally' src | wc -l)"
 
 if ((count > CAP)); then
   echo "FAIL $count svelte-ignore state_referenced_locally comments, cap is $CAP; use initialOf(() => value):"
+  echo "  fix: use initialOf(() => value)"
   grep -rn 'svelte-ignore state_referenced_locally' src
   exit 1
 fi
 if ((count < CAP)); then
   echo "FAIL only $count svelte-ignore state_referenced_locally comments left; lower CAP in scripts/svelte-ignore-cap.sh from $CAP to $count"
+  echo "  fix: lower CAP in scripts/svelte-ignore-cap.sh from $CAP to $count"
   exit 1
 fi
