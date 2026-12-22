@@ -6,7 +6,8 @@
   Its pictures are RGBA bytes decoded in a worker (`PixelLoader`,
   `WorkerPictureDecoder`, which rejects every decode once its worker could not start, crashed or
   was disposed), upright by their EXIF orientation; a released picture's bytes are left to the
-  garbage collector. Each becomes a mipmapped texture (`picture-textures.ts`), uploaded by `prepare` in
+  garbage collector. Without an `openPicture`, the loader fetches the `src`, and the load's
+  signal aborts that fetch. Each becomes a mipmapped texture (`picture-textures.ts`), uploaded by `prepare` in
   steps: the storage for the whole mip chain with a first slice of rows, one slice of at most
   `UPLOAD_PIXELS_PER_FRAME` pixels per call, each from a view of its own rows' bytes, the mipmaps in a call of their own, the blurred
   fill's small backdrop texture in another, then the caption. Drawing a picture not fully prepared (after a seek) uploads the rest at once
