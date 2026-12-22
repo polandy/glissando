@@ -6,7 +6,8 @@ here; this file is the full text.
 ## Testing
 
 - **Test-first**: every behaviour starts as a failing test whose name reads as its specification.
-  See it fail once, then make it pass.
+  See it fail once, then make it pass. `scripts/test-first.sh` (in the verify target) fails a
+  branch whose first production change has no test-only commit before it.
 - **No test may race**: no sleeps, fixed waits or polling for an effect that only probably lands;
   no wall clock, no ambient randomness. Give the production code a seam (injected clock, a
   settled/completion signal) instead.
