@@ -2050,11 +2050,6 @@
       "count": 2
     }
   },
-  "src/focus/serve-focus-requests.ts": {
-    "glissando-strings/no-magic-string": {
-      "count": 8
-    }
-  },
   "src/focus/worker-focus-detector.ts": {
     "glissando-strings/no-magic-string": {
       "count": 11
@@ -2618,7 +2613,7 @@
   },
   "src/music-analysis/analysis-worker.ts": {
     "glissando-strings/no-magic-string": {
-      "count": 2
+      "count": 1
     }
   },
   "src/music-analysis/mix-to-detection-rate.ts": {
