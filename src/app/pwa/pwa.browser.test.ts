@@ -93,6 +93,18 @@ describe("StatusBar", () => {
     },
   );
 
+  it("breaks a word of the narrow status text rather than clipping it", () => {
+    const { target } = mountStatusBar({ status: "offline", action: NONE });
+    // Narrower than "Funktioniert" leaves room for.
+    target.style.width = "100px";
+    const text = target.querySelector("footer")?.firstElementChild;
+    if (!(text instanceof HTMLElement)) {
+      throw new Error("no status text");
+    }
+    expect(text.innerText).toContain("Funktioniert");
+    expect(text.scrollWidth).toBeLessThanOrEqual(text.clientWidth);
+  });
+
   it("offers no button when there is nothing to do", () => {
     const { target } = mountStatusBar({ status: "offline", action: NONE });
     expect(target.textContent).toContain("Funktioniert offline");
