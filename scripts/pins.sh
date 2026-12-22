@@ -10,6 +10,7 @@ cd "$(dirname "$0")/.."
 failed=0
 fail() {
   echo "FAIL $1"
+  echo "  fix: pin the exact version or digest named above"
   failed=1
 }
 

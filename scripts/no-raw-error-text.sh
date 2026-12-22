@@ -18,6 +18,7 @@ hits="$(
 
 if [[ -n "$hits" ]]; then
   echo "FAIL an error's message reaches the user; map it with describeExportFailure instead:"
+  echo "  fix: map it with describeExportFailure"
   echo "$hits"
   exit 1
 fi

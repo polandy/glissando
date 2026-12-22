@@ -16,6 +16,7 @@ if [ "$status" -eq 0 ]; then
   echo "ok   $name: $summary"
 else
   echo "FAIL $name"
+  echo "  fix: fix the failures in the output below, then run the command again"
   grep -vE "$noise_pattern" <<<"$output" | cat -s
 fi
 exit "$status"

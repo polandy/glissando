@@ -14,6 +14,7 @@ while IFS= read -r -d '' file; do
   lines="$(wc -l <"$file")"
   if ((lines > limit_lines)); then
     echo "FAIL $file is $lines lines, over the ${limit_lines}-line limit"
+    echo "  fix: split the file along its seams: a pure helper module, a sub-component, or one test file per behaviour group"
     failed=1
   fi
 done < <(find src e2e scripts server build deploy -type f \
