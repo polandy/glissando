@@ -14,7 +14,8 @@
   expires, which is what a request without `expiresInSeconds` makes.
 - **`expiresInSeconds`** is a whole number of seconds from 1 to ten years (315 360 000), or `null`; anything else is 400
   `invalidExpiry`. The server adds it to its own clock, so a phone's clock never matters. An
-  expired link stays in the owner's `share` (the sheet shows "expired") until it is turned off.
+  expired link stays in the owner's `share` (the sheet shows "expired") until it is turned off or
+  gets a new end.
 - **`PUT` changes when the link ends**: `expiresInSeconds` from now, or never with `null` (or
   without it, as in `POST`). The token stays, so the address does too, and an expired link works
   again.
