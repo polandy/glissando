@@ -17,6 +17,7 @@ describe("VideoExportSession — running", () => {
       framesDone: 0,
       framesTotal: FRAMES,
       remainingMs: null,
+      pausedInBackground: false,
     });
     run.onProgress({ framesDone: 120, framesTotal: FRAMES, remainingMs: 4_500 }, { frame: 119 });
 
@@ -79,5 +80,56 @@ describe("VideoExportSession — running", () => {
 
     expect(sheet.state.kind).toBe("done");
     expect(ports.awake).toBe(0);
+  });
+
+  it("marks the run paused after a hidden stretch without progress, and OK clears it", async () => {
+    const ports = new FakeExportPorts();
+    const sheet = await opened(ports);
+    const { run } = await running(ports, sheet);
+
+    ports.visibility.hide();
+    ports.clock.ms += 60_000;
+    expect(run.clock.now()).toBe(0);
+    ports.visibility.show();
+
+    expect(sheet.state).toMatchObject({ kind: "running", pausedInBackground: true });
+    sheet.acknowledgePause();
+    expect(sheet.state).toMatchObject({ kind: "running", pausedInBackground: false });
+  });
+
+  it("marks a run that starts on a hidden page paused when it is shown", async () => {
+    const ports = new FakeExportPorts();
+    const sheet = await opened(ports);
+    ports.visibility.hide();
+    await running(ports, sheet);
+
+    ports.visibility.show();
+
+    expect(sheet.state).toMatchObject({ pausedInBackground: true });
+  });
+
+  it("does not listen to visibility before a run starts or after it ends", async () => {
+    const ports = new FakeExportPorts();
+    const sheet = await opened(ports);
+    expect(ports.visibility.listeners).toBe(0);
+
+    const { ended } = await running(ports, sheet);
+    expect(ports.visibility.listeners).toBe(1);
+    ports.finish({ kind: "done", frames: FRAMES, file: new File(["mp4"], "x.mp4") });
+    await ended;
+
+    expect(sheet.state.kind).toBe("done");
+    expect(ports.visibility.listeners).toBe(0);
+  });
+
+  it("stops listening to visibility when the sheet closes on a running export", async () => {
+    const ports = new FakeExportPorts();
+    const sheet = await opened(ports);
+    await running(ports, sheet);
+    expect(ports.visibility.listeners).toBe(1);
+
+    sheet.close();
+
+    expect(ports.visibility.listeners).toBe(0);
   });
 });
