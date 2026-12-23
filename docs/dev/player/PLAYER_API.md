@@ -50,7 +50,8 @@ The player:
 - `updateUpcoming(slideshow)` takes the shown slideshow composed again, e.g. with focus found while
   it plays. Every slide above the highest one on screen at the current frame (in a transition, the
   slide faded to) is replaced by the new slideshow's; the slides on screen and before keep their
-  motion, caption and card, also after a later seek back. Loaded pictures stay, the time and the
+  motion, caption and card, also after a later seek back. The renderer frees what it holds for a
+  replaced card that no slide shows any more. Loaded pictures stay, the time and the
   music go on, no event fires, and a paused player draws nothing new. Only the slides are taken:
   title, look and end fade stay the shown slideshow's. A slideshow with another timeline is refused with a
   `TimelineChangedError` that names the first difference, and the shown one plays on. The timeline

@@ -74,6 +74,8 @@ export interface SlideRenderer<Picture extends Size> {
   setCaptionInset(cssPixels: number): void;
   /** The picture will not be drawn again; free what the renderer holds for it. */
   forget(picture: Picture): void;
+  /** No slide shows the card any more; free what the renderer holds for it. */
+  forgetCard(card: Card): void;
   dispose(): void;
 }
 
