@@ -182,8 +182,11 @@ test("E2E-174 on a narrow phone the install hint takes its own line below the st
   await page.setViewportSize({ width: 320, height: 640 });
   const text = statusBar(page).getByText("auf diesem Gerät").filter({ visible: true });
   await expect(text).toBeVisible();
-  const textBox = (await text.boundingBox())!;
-  const buttonBox = (await install.boundingBox())!;
+  const textBox = await text.boundingBox();
+  const buttonBox = await install.boundingBox();
+  if (textBox === null || buttonBox === null) {
+    throw new Error("the status bar is not laid out");
+  }
   expect(buttonBox.y).toBeGreaterThanOrEqual(textBox.y + textBox.height);
 
   for (const { width, height } of [

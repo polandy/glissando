@@ -66,9 +66,11 @@ describe("StatusBar beside the install hint", () => {
     async (status) => {
       const { target, text, hint } = await mountAt(320, status, "de");
 
-      const [bar, textBox, hintBox] = [target, text, hint].map((el) => el.getBoundingClientRect());
-      expect(hintBox!.top).toBeGreaterThanOrEqual(textBox!.bottom);
-      expect(bar!.right - hintBox!.right).toBeLessThan(textBox!.left - bar!.left);
+      const bar = target.getBoundingClientRect();
+      const textBox = text.getBoundingClientRect();
+      const hintBox = hint.getBoundingClientRect();
+      expect(hintBox.top).toBeGreaterThanOrEqual(textBox.bottom);
+      expect(bar.right - hintBox.right).toBeLessThan(textBox.left - bar.left);
     },
   );
 
@@ -86,7 +88,11 @@ describe("StatusBar beside the install hint", () => {
 
       const { text } = await mountAt(320, status, lang);
 
-      expect(brokenWords(text.querySelector(".narrow")!)).toEqual([]);
+      const narrow = text.querySelector(".narrow");
+      if (narrow === null) {
+        throw new Error("no narrow status text");
+      }
+      expect(brokenWords(narrow)).toEqual([]);
     },
   );
 });
