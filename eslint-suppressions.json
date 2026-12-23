@@ -2216,7 +2216,7 @@
   },
   "src/immich/http-immich-client.ts": {
     "glissando-strings/no-magic-string": {
-      "count": 28
+      "count": 27
     }
   },
   "src/immich/immich-availability.ts": {
@@ -3025,7 +3025,7 @@
   },
   "src/server-library/http-server-library-client.ts": {
     "glissando-strings/no-magic-string": {
-      "count": 40
+      "count": 30
     },
     "glissando/cast-needs-reason": {
       "count": 1
@@ -3086,7 +3086,7 @@
   },
   "src/server-library/server-library-wire-values.ts": {
     "glissando-strings/no-magic-string": {
-      "count": 12
+      "count": 11
     }
   },
   "src/server-library/server-picture-focus.ts": {

@@ -6,6 +6,7 @@ import type { LibraryStore } from "./library/library-store";
 import type { Navigator } from "./app/navigation/navigator";
 import type { Scheduler } from "./ui-kit/scheduler";
 import { HttpServerLibraryClient } from "./server-library/http-server-library-client";
+import { HttpShareLinkClient } from "./server-library/http-share-link-client";
 import { createServerLibrary, type ServerLibrary } from "./server-library/server-library";
 import { createStorageServerLibraryMemory } from "./server-library/server-library-memory";
 import {
@@ -44,10 +45,11 @@ export interface ServerWiring {
 export function wireServer(window: Window, ports: ServerWiringPorts): ServerWiring {
   const { immichReaders, newId, now, log, reportError } = ports;
   // Same origin: the self-hosted Glissando routes ./api/library to its library service (ADR-0018).
-  const client = new HttpServerLibraryClient({
+  const api = {
     appUrl: new URL("./", window.location.href),
     fetch: window.fetch.bind(window),
-  });
+  };
+  const client = new HttpServerLibraryClient(api);
   const serverLibraryForAdding = createServerLibrary({
     client,
     immichAvailability: ports.immichAvailability,
@@ -59,7 +61,7 @@ export function wireServer(window: Window, ports: ServerWiringPorts): ServerWiri
     log,
   });
   const sessions = serverSlideshowSessions(window, {
-    shareApi: client,
+    shareApi: new HttpShareLinkClient(api),
     slideshows: serverLibraryForAdding.store,
     scheduler: ports.scheduler,
     onTurnedOff: ports.onShareTurnedOff,
