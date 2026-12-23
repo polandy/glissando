@@ -2812,7 +2812,7 @@
           "file",
           "files",
           "Save the whole slideshow",
-          `To carry on at another device, or as a backup${SEP}about ${NBSP}184${NBSP}MB`,
+          `To carry on at another device, or as a backup${SEP}about${NBSP}184${NBSP}MB`,
           "Save file",
         ],
         [
@@ -2831,7 +2831,7 @@
         let body;
         if (step === "choose") {
           const row = ([id, icon, title, text]) =>
-            `<button class="row boxed" data-step="${id}" ${state.saving !== null && id !== "video" ? 'aria-disabled="true" style="opacity:.45"' : ""}><span class="well">${ic(icon)}</span><span><b>${title}</b><small>${state.saving !== null ? (id === "video" ? `Saving${NBSP}…${NBSP}${state.saving}${NBSP}%` : "Once the running save is done") : text}</small></span>${id === "link" ? '<span class="badge accent">Best</span>' : ""}${ic("right")}</button>`;
+            `<button class="row boxed" data-step="${id}" ${state.saving !== null && state.savingStep !== "file" && id === "file" ? 'aria-disabled="true" style="opacity:.45"' : ""}><span class="well">${ic(icon)}</span><span><b>${title}</b><small>${state.saving !== null && id === "file" ? (state.savingStep === "file" ? `Saving${NBSP}…${NBSP}${state.saving}${NBSP}%` : "Once the running save is done") : text}</small></span>${id === "link" ? '<span class="badge accent">Best</span>' : ""}${ic("right")}</button>`;
           const group = (title, rows) =>
             `<span class="eyebrow">${title}</span><div class="dc-group" style="gap:var(--gl-space-8)">${rows.map(row).join("")}</div>`;
           body = `${head("Share")}<div class="sheet-body">${group("Send to someone", SHARE_ROWS.slice(0, 2))}${group("Keep or move", SHARE_ROWS.slice(2))}</div>`;
@@ -2849,7 +2849,7 @@
                     ? `<p class="helper">Anyone with the link can watch in a browser, without signing in.</p>`
                     : `<div class="radios" role="radiogroup" aria-label="Size"><button class="radio" role="radio" aria-checked="true"><span><b>Full HD</b><small class="helper">Plays everywhere, ca.${NBSP}120${NBSP}MB</small></span>${ic("check")}</button><button class="radio" role="radio" aria-checked="false"><span><b>4K</b><small class="helper">For a large TV, ca.${NBSP}410${NBSP}MB</small></span>${ic("check")}</button></div>`
             }</div>
-            <div class="actions">${done ? `<button class="btn primary" data-close>Done</button>` : running ? `<button class="btn ghost" data-cancel>Cancel</button>` : `<button class="btn ghost" data-step="choose">Back</button><button class="btn primary" data-save="${step}">${action}</button>`}</div>`;
+            <div class="actions">${done ? `<button class="btn primary" data-close>Done</button>` : running ? `<button class="btn ghost" data-cancel>Cancel</button>` : `<button class="btn ghost" data-step="choose">Back</button><button class="btn primary" ${step === "link" ? "data-close" : `data-save="${step}"`}>${action}</button>`}</div>`;
         }
         const sheet = layer(
           `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="share-title">${body}</div>`,
@@ -2877,6 +2877,7 @@
       }
       function startSave(step) {
         state.saving = 0;
+        state.savingStep = step;
         state.saved = null;
         renderSlideshow();
         openShare(step);
