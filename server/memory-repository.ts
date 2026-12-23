@@ -75,6 +75,12 @@ export function createMemoryRepository(): LibraryRepository {
     share(id, link) {
       shareLinks.set(id, link);
     },
+    changeShareExpiry(id, expiresAt) {
+      const link = shareLinks.get(id);
+      if (link === undefined) throw new Error(`slideshow "${id}" has no share link to change`);
+      const { token, createdAt } = link;
+      shareLinks.set(id, { token, createdAt, ...(expiresAt !== undefined && { expiresAt }) });
+    },
     unshare(id) {
       shareLinks.delete(id);
     },

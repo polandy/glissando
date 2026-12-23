@@ -4,6 +4,7 @@ import type { ServerSlideshowRecord, ShareLink } from "./server-library-client";
 /** A damaged or foreign answer throws, naming what differed. */
 
 export const JSON_MEDIA_TYPE = "application/json";
+export const CONTENT_TYPE = "content-type";
 const UNKNOWN_CODE = "unknown";
 /** 16 random bytes as base64url without padding. */
 const SHARE_TOKEN = /^[A-Za-z0-9_-]{22}$/;
@@ -13,7 +14,7 @@ export function isRecord(value: unknown): value is Readonly<Record<string, unkno
 }
 
 export function isJson(response: Response): boolean {
-  return response.headers.get("content-type")?.startsWith(JSON_MEDIA_TYPE) ?? false;
+  return response.headers.get(CONTENT_TYPE)?.startsWith(JSON_MEDIA_TYPE) ?? false;
 }
 
 export function mismatch(path: string, name: string, expected: string, got: unknown): Error {

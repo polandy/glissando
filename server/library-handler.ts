@@ -79,6 +79,7 @@ export function createLibraryHandler(dependencies: LibraryHandlerDependencies): 
     if (slideshowId !== undefined && slideshowPart === SHARE_PART && beyondSlideshow.length === 0) {
       return {
         POST: (request) => share.share(slideshowId, request),
+        PUT: (request) => share.changeExpiry(slideshowId, request),
         DELETE: () => share.unshare(slideshowId),
       };
     }

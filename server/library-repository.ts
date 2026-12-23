@@ -45,6 +45,11 @@ export interface LibraryRepository {
   deleteSlideshow(id: string): void;
   /** Gives the slideshow `id`, which exists and has no share link, the share link `link`. */
   share(id: string, link: ShareLink): void;
+  /**
+   * Ends the share link of the slideshow `id`, which exists and has one, at `expiresAt`,
+   * or never when that is `undefined`.
+   */
+  changeShareExpiry(id: string, expiresAt: number | undefined): void;
   /** Deletes the share link of the slideshow `id`, if it has one. */
   unshare(id: string): void;
   shareOf(id: string): ShareLink | undefined;

@@ -36,6 +36,7 @@
   const FAILED_TEXT: Readonly<Record<ShareLinkRequest, MessageKey>> = {
     load: "share.loadFailed",
     create: "share.createFailed",
+    changeExpiry: "share.changeFailed",
     turnOff: "share.turnOffFailed",
   };
 

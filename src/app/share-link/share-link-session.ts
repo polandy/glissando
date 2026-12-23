@@ -6,6 +6,7 @@ import {
 import { isHomeNetworkOrigin } from "./home-network-origin";
 import { DOM_EXCEPTION, isDomException } from "../../dom-exception/dom-exception";
 import { inBackground } from "../errors/background";
+import { secondsOfExpiry, type ShareExpiryId } from "./share-expiry";
 
 /** How long "Copy" reads "Copied" after copying the link. */
 export const COPIED_FEEDBACK_MS = 2000;
@@ -19,6 +20,8 @@ export interface ShareLinkApi {
   shareOf(slideshowId: string): Promise<ShareLink | null>;
   /** Makes the link, ending after `expiresInSeconds` if given, or answers the one there is. */
   share(slideshowId: string, expiresInSeconds: number | null): Promise<ShareLink>;
+  /** Ends the link `expiresInSeconds` from now, or never when that is null; its token stays. */
+  changeExpiry(slideshowId: string, expiresInSeconds: number | null): Promise<ShareLink>;
   /** Deletes the link; a link already off stays off. */
   unshare(slideshowId: string): Promise<void>;
 }
@@ -57,7 +60,7 @@ export interface SharedLink {
   readonly expired: boolean;
 }
 
-export type ShareLinkRequest = "load" | "create" | "turnOff";
+export type ShareLinkRequest = "load" | "create" | "changeExpiry" | "turnOff";
 
 export type ShareSheetView = "closed" | "share" | "confirmTurnOff";
 
@@ -89,8 +92,8 @@ export class ShareLinkSession {
   readonly #ports: ShareLinkSessionPorts;
   readonly #listeners = new Set<(state: ShareLinkState) => void>();
   #state: ShareLinkState = INITIAL_STATE;
-  /** The expiry the last create asked for, repeated by "Try again". */
-  #askedExpiry: number | null = null;
+  /** The request `state.unanswered` names, with what it asked for: "Try again" calls it. */
+  #repeatUnanswered: (() => Promise<void>) | null = null;
   #cancelCopied: (() => void) | null = null;
   /** Counts the sheet's closings, so a copy that lands after one says nothing. */
   #closings = 0;
@@ -145,9 +148,17 @@ export class ShareLinkSession {
 
   /** Makes the link; it ends after `expiresInSeconds`, or never when that is null. */
   create(expiresInSeconds: number | null): Promise<void> {
-    this.#askedExpiry = expiresInSeconds;
     return this.#request("create", async () => {
       const link = await this.#ports.api.share(this.#slideshowId, expiresInSeconds);
+      this.#set({ link: this.#shown(link) });
+    });
+  }
+
+  /** Gives the link a new end, counted from now; its address stays. */
+  changeExpiry(expiry: ShareExpiryId): Promise<void> {
+    return this.#request("changeExpiry", async () => {
+      const seconds = secondsOfExpiry(expiry);
+      const link = await this.#ports.api.changeExpiry(this.#slideshowId, seconds);
       this.#set({ link: this.#shown(link) });
     });
   }
@@ -217,16 +228,10 @@ export class ShareLinkSession {
 
   /** "Try again": repeats the request the server did not answer. */
   retry(): Promise<void> {
-    switch (this.#state.unanswered) {
-      case "load":
-        return this.load();
-      case "create":
-        return this.create(this.#askedExpiry);
-      case "turnOff":
-        return this.turnOff();
-      case null:
-        throw new Error("no request to try again: the server answered the last one");
+    if (this.#state.unanswered === null || this.#repeatUnanswered === null) {
+      throw new Error("no request to try again: the server answered the last one");
     }
+    return this.#repeatUnanswered();
   }
 
   /** The screen closed: nothing is scheduled any more. */
@@ -244,6 +249,7 @@ export class ShareLinkSession {
       this.#set({ pending: null });
     } catch (error) {
       if (error instanceof ServerLibraryUnavailableError) {
+        this.#repeatUnanswered = () => this.#request(request, call);
         this.#set({ pending: null, unanswered: request });
         return;
       }

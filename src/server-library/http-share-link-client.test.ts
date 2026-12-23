@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HttpServerLibraryClient } from "./http-server-library-client";
+import { HttpShareLinkClient } from "./http-share-link-client";
 import { ServerLibraryNotFoundError, ServerLibraryUnavailableError } from "./server-library-client";
 
 const APP_URL = "https://glissando.example/";
@@ -29,7 +29,7 @@ function answering(answer: () => Response) {
     });
     return answer();
   };
-  return { client: new HttpServerLibraryClient({ appUrl: APP_URL, fetch }), seen };
+  return { client: new HttpShareLinkClient({ appUrl: APP_URL, fetch }), seen };
 }
 
 const notFound = (error: string) => () => Response.json({ error, detail: "x" }, { status: 404 });
@@ -41,7 +41,7 @@ async function rejection(promise: Promise<unknown>): Promise<unknown> {
   );
 }
 
-describe("HttpServerLibraryClient's share link (share_link/HTTP_API.md, Private)", () => {
+describe("HttpShareLinkClient (share_link/HTTP_API.md, Private)", () => {
   it("reads a slideshow's link from its share field", async () => {
     const { client, seen } = answering(() =>
       Response.json({ id: "a b", revision: 2, document: {}, share: LINK }),
@@ -102,6 +102,26 @@ describe("HttpServerLibraryClient's share link (share_link/HTTP_API.md, Private)
 
     expect(await client.share("s")).toEqual(LINK);
   });
+
+  it.each([
+    { expiresInSeconds: 86_400, expiresAt: "2026-10-12T09:30:00.000Z" },
+    { expiresInSeconds: null, expiresAt: null },
+  ])(
+    "sends the new end date with PUT and reads the link back ($expiresInSeconds)",
+    async ({ expiresInSeconds, expiresAt }) => {
+      const { client, seen } = answering(() => Response.json({ ...LINK, expiresAt }));
+
+      expect(await client.changeExpiry("a b", expiresInSeconds)).toEqual({ ...LINK, expiresAt });
+      expect(seen).toEqual([
+        {
+          method: "PUT",
+          url: "https://glissando.example/api/library/slideshows/a%20b/share",
+          contentType: "application/json",
+          body: JSON.stringify({ expiresInSeconds }),
+        },
+      ]);
+    },
+  );
 
   it("turns the link off with a DELETE", async () => {
     const { client, seen } = answering(() => new Response(null, { status: 204 }));
