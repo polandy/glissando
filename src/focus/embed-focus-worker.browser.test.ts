@@ -135,4 +135,29 @@ describe("the embed's focus worker", () => {
 
     expect(reply).toMatchObject({ id: 1, kind: "unavailable" });
   });
+
+  it("measures a focus found elsewhere on a worker whose model files cannot load", async () => {
+    const worker = startWorker({
+      kind: "assets",
+      assets: {
+        cascadeUrl: revokedUrl(),
+        objectsUrl: revokedUrl(),
+        kernelsUrl: revokedUrl(),
+      },
+    });
+    const picture = await landscapePicture();
+    const focus = { kind: "scenery" } as const;
+
+    const reply = await ask(worker, { id: 1, kind: "measure", display: picture, focus });
+
+    if (reply.kind !== "found") throw new Error(`The reply is ${reply.kind}`);
+    expect(reply.focus.sharpness).toBe(await screenSharpness(picture, reply.focus));
+    expect(reply).not.toHaveProperty("objectsSkipped");
+  });
+
+  it("answers failed for a file that is no picture", async () => {
+    const reply = await detect(startWorker(FILES), new Blob(["no picture"]));
+
+    expect(reply.kind).toBe("failed");
+  });
 });
