@@ -9,6 +9,7 @@ import type {
   RenderFrame,
   SlideRenderer,
 } from "../ports";
+import type { Card } from "../slideshow";
 
 export interface FakePicture extends Size {
   readonly src: string;
@@ -114,6 +115,7 @@ export interface FakeRenderCosts {
 export class FakeRenderer implements SlideRenderer<FakePicture> {
   readonly frames: RenderFrame<FakePicture>[] = [];
   readonly forgotten: string[] = [];
+  readonly forgottenCards: Card[] = [];
   readonly prepared: PreparedSlide<FakePicture>[] = [];
   disposed = false;
   captionInset = 0;
@@ -157,6 +159,9 @@ export class FakeRenderer implements SlideRenderer<FakePicture> {
   forget(picture: FakePicture): void {
     this.forgotten.push(picture.src);
     this.#slicesDone.delete(picture.src);
+  }
+  forgetCard(card: Card): void {
+    this.forgottenCards.push(card);
   }
   dispose(): void {
     this.disposed = true;

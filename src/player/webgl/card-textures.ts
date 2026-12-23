@@ -21,7 +21,7 @@ function toFontSpec(spec: CardTextSpec): FontSpec {
   };
 }
 
-/** Kept for the renderer's lifetime: a show has at most an opening and a closing card. */
+/** Kept until the card is forgotten: a show has at most an opening and a closing card. */
 export class CardTextures {
   readonly #gl: WebGL2RenderingContext;
   readonly #canvas = document.createElement("canvas");
@@ -103,6 +103,16 @@ export class CardTextures {
   /** The transparent texture a layer without a card binds, so nothing draws. */
   transparent(): WebGLTexture {
     return this.#transparent;
+  }
+
+  forget(card: Card): void {
+    for (const textures of [this.#textures, this.#blurredTextures]) {
+      const existing = textures.get(card);
+      if (existing !== undefined) {
+        this.#gl.deleteTexture(existing.texture);
+        textures.delete(card);
+      }
+    }
   }
 
   /** The context was restored: every texture is gone with the old one and is drawn anew. */

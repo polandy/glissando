@@ -4,7 +4,7 @@ import { canvasCardMeasure } from "../card-measure";
 import type { Fonts } from "../fonts";
 import type { Size } from "../ken-burns";
 import type { PreparedSlide, RenderFrame, SlideRenderer } from "../ports";
-import type { CardStyle, TransitionEffect } from "../slideshow";
+import type { Card, CardStyle, TransitionEffect } from "../slideshow";
 import { bindFrame } from "./bind-frame";
 import { CaptionTextures } from "./caption-textures";
 import { EmptyCardTexture } from "./empty-card-texture";
@@ -44,7 +44,6 @@ export class WebGlRenderer implements SlideRenderer<PixelPicture> {
   readonly #pictures: PictureTextures;
   readonly #pixelRatio: () => number;
   readonly #captions: CaptionTextures;
-  /** Never released per slide: a show has at most an opening and a closing card (ADR-0032). */
   readonly #cards: CardTextures;
   /** Draws a card's per-item quads (ADR-0032 § Entrances) into a `CardRenderTarget`. */
   #cardItems!: CardItemProgram;
@@ -213,6 +212,10 @@ export class WebGlRenderer implements SlideRenderer<PixelPicture> {
   forget(picture: PixelPicture): void {
     this.#captions.forget(picture);
     this.#pictures.forget(picture);
+  }
+
+  forgetCard(card: Card): void {
+    this.#cards.forget(card);
   }
 
   dispose(): void {

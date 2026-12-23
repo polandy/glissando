@@ -100,6 +100,11 @@ export class DomRenderer implements SlideRenderer<BrowserPicture> {
     this.#videos.forget(picture.element);
   }
 
+  /** Nothing to do: every render sweeps the elements of cards it does not draw. */
+  forgetCard(): void {
+    return;
+  }
+
   dispose(): void {
     this.#resizeObserver.disconnect();
     this.#lookFilters.dispose();
