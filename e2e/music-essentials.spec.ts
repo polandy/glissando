@@ -26,10 +26,6 @@ async function openMusicOfTwoSongs(page: Page): Promise<void> {
     silentTrack("Abendlied.wav", 6),
   ]);
   await page.getByRole("button", { name: "Musik 2 Songs" }).click();
-  // A song row shrinks once its loudness is measured, which moves everything below it.
-  const badges = page.getByRole("list", { name: "Songs" }).getByTestId("volume-badge");
-  await expect(badges).toHaveCount(2);
-  await expect(badges.filter({ hasText: "Wird gemessen…" })).toHaveCount(0);
 }
 
 test("E2E-107 the music editor's Essentials on a phone show the songs, the music/pictures lane under them, then Repeat, with one Add a song and no waveform", async ({

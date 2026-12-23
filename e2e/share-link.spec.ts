@@ -115,7 +115,7 @@ test("E2E-160 a link made with an end date plays until then, and the recipient s
   await expect(recipient.getByRole("button", { name: "Abspielen" })).toHaveCount(0);
 });
 
-test("E2E-168 the start card of a shared slideshow with music says that it plays with sound", async ({
+test("E2E-170 the start card of a shared slideshow with music says that it plays with sound", async ({
   page,
 }) => {
   let jpeg: Uint8Array | null = null;
