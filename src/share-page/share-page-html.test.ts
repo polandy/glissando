@@ -37,7 +37,8 @@ function words(noscript: string): SharePageWords {
     noscript,
     appName: word,
     tvPairTitle: word,
-    tvPairText: word,
+    tvScanCaption: word,
+    tvCodeCaption: word,
     tvAllowSound: word,
     tvSoundAllowed: word,
     tvConnectedTitle: word,
@@ -61,11 +62,15 @@ const CARD_FONT_FACE_RULE =
   '@font-face{font-family:"Bricolage Grotesque";font-weight:700;font-style:normal;' +
   'src:url(data:font/woff2;base64,BBBB) format("woff2")}';
 
+const WORDMARK_FONT_FACE_RULE =
+  '@font-face{font-family:"Baloo 2";src:url(data:font/woff2;base64,CCCC)}';
+
 const PAGE = sharePageHtml({
   languages: { de: words("Braucht JavaScript."), en: words("Needs JavaScript.") },
   style: ".stage{inset:0}",
   captionFontDataUrl: "data:font/woff2;base64,AAAA",
   cardFontFaceRules: [CARD_FONT_FACE_RULE],
+  wordmarkFontFaces: WORDMARK_FONT_FACE_RULE,
   script: "console.log('share page');",
 });
 
@@ -111,6 +116,10 @@ describe("sharePageHtml", () => {
 
   it("inlines every card font face rule it is given, since any card style may be shown", () => {
     expect(PAGE).toContain(CARD_FONT_FACE_RULE);
+  });
+
+  it("inlines the wordmark face it is given", () => {
+    expect(PAGE).toContain(WORDMARK_FONT_FACE_RULE);
   });
 });
 

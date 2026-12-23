@@ -11,6 +11,11 @@ import { chooseShareRow } from "./support/share";
 test.use(GERMAN_BROWSER);
 
 const TV_CODE_LENGTH = 4;
+const TV_SCREENS = [
+  { width: 400, height: 320 },
+  { width: 1280, height: 720 },
+  { width: 1920, height: 1080 },
+];
 
 /** The 4-letter code the TV page shows while unpaired (`tv-parts.ts`'s `tv-code` test id). */
 function tvCode(tv: Page) {
@@ -242,4 +247,25 @@ test("E2E-144 a code whose TV never connected idles out, and the phone is told i
 
   await sheet.getByRole("button", { name: "Neu eingeben" }).click();
   await expect(boxes.first()).toHaveValue("");
+});
+
+test("E2E-176 the TV's pairing screen captions its QR code and code, without sideways scrolling", async ({
+  page,
+}) => {
+  await fakeGlissandoServer(page, () => {
+    throw new Error("the pairing screen asks for no photo");
+  });
+  await page.goto("/tv");
+  await expect(tvCode(page)).toHaveText(new RegExp(`^.{${TV_CODE_LENGTH}}$`));
+
+  for (const size of TV_SCREENS) {
+    await page.setViewportSize(size);
+    await expect(page.getByText("Mit der Handykamera scannen")).toBeInViewport({ ratio: 1 });
+    await expect(page.getByText(/Auf dem Fernseher zeigen.*Buchstaben/)).toBeInViewport();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+      ),
+    ).toBe(true);
+  }
 });
