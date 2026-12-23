@@ -80,6 +80,29 @@ describe.each(THEMES)("the library's cards on a phone, %s theme", (theme) => {
     expectNoSidewaysScroll();
   });
 
+  it("gives the cover the whole width of its grid cell at 320 px", async () => {
+    await mountStart(320, 640, theme);
+    await expect.element(show(/^Sommerferien/)).toBeVisible();
+
+    const card = show(/^Sommerferien/).element();
+    const cell = card.closest("li")?.getBoundingClientRect().width;
+    expect(card.getBoundingClientRect().width).toBe(cell);
+  });
+
+  it("keeps the name on one line and wraps the facts inside the card at 320 px", async () => {
+    await mountStart(320, 640, theme);
+    await expect.element(show(/^Sommerferien/)).toBeVisible();
+
+    const card = box(show(/^Sommerferien/));
+    const name = page.getByText("Sommerferien am Bodensee", { exact: true }).element();
+    const count = page.getByText("140 Bilder", { exact: true }).first().element();
+    const music = page.getByRole("img", { name: "mit Musik" }).first().element();
+    expect(getComputedStyle(name).textOverflow).toBe("ellipsis");
+    expect(name.scrollWidth).toBeGreaterThan(name.clientWidth);
+    expect(music.getBoundingClientRect().top).toBeGreaterThan(count.getBoundingClientRect().top);
+    expect(music.getBoundingClientRect().right).toBeLessThanOrEqual(card.right);
+  });
+
   it("keeps the chip and the menu button apart on a 320 px screen", async () => {
     await page.viewport(320, 640);
     document.documentElement.setAttribute("data-theme", theme);
