@@ -30,6 +30,7 @@ export const de = {
   "start.heroText":
     "Wähle Bilder und ein Musikstück — Reihenfolge, Zoom und Übergänge macht Glissando. Alles bleibt auf diesem Gerät.",
   "start.newSlideshow": "Neue Diashow",
+  "start.newShort": "Neu",
   "start.library": "Bibliothek",
   "start.yourSlideshows": "Deine Diashows",
   "start.withMusic": "mit Musik",

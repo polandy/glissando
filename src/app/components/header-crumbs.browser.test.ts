@@ -109,3 +109,54 @@ describe("Header while a search runs", () => {
     },
   );
 });
+
+describe.each(["light", "dark"])("Header crumbs by width, %s theme", (theme) => {
+  afterEach(() => document.documentElement.removeAttribute("data-theme"));
+
+  async function mountAt(width: number, height: number) {
+    await page.viewport(width, height);
+    document.documentElement.dataset["theme"] = theme;
+    const mounted = mountWithTranslator(Header, {
+      crumbs: ["Bibliothek", "Sommer am See", "Bild 12"],
+      onBack: () => {},
+    });
+    destroy = mounted.destroy;
+    mounted.target.style.cssText = `container-type: inline-size; width: ${width}px`;
+    const current = mounted.target.querySelector('[aria-current="page"]');
+    if (current === null) {
+      throw new Error("the header has no current crumb");
+    }
+    return current;
+  }
+
+  const link = (name: string) => page.getByRole("button", { name, exact: true });
+  const expectNoSidewaysScroll = () =>
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
+      document.documentElement.clientWidth,
+    );
+
+  it.each([
+    [320, 640],
+    [412, 915],
+  ])(
+    "hides every earlier crumb up to 720 px and shows the current one in full (%i px)",
+    async (width, height) => {
+      const current = await mountAt(width, height);
+
+      await expect.element(link("Zurück")).toBeVisible();
+      expect(current.textContent).toBe("Bild 12");
+      expect(current.scrollWidth).toBeLessThanOrEqual(current.clientWidth);
+      expect(link("Bibliothek").query()).toBeNull();
+      expect(link("Sommer am See").query()).toBeNull();
+      expectNoSidewaysScroll();
+    },
+  );
+
+  it("shows all crumbs above 720 px", async () => {
+    await mountAt(1194, 834);
+
+    await expect.element(link("Bibliothek")).toBeVisible();
+    await expect.element(link("Sommer am See")).toBeVisible();
+    expectNoSidewaysScroll();
+  });
+});

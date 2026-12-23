@@ -30,8 +30,10 @@
 </button>
 <!-- An empty library has the large button in the hero instead. -->
 {#if showNew}
-  <button class="btn primary" type="button" onclick={onCreate}>
-    <Icon name="plus" />{t("start.newSlideshow")}
+  <button class="btn primary" type="button" aria-label={t("start.newSlideshow")} onclick={onCreate}>
+    <Icon name="plus" />
+    <span class="full">{t("start.newSlideshow")}</span>
+    <span class="short">{t("start.newShort")}</span>
   </button>
 {/if}
 
@@ -48,5 +50,16 @@
     border-radius: 50%;
     background: var(--gl-accent);
     box-shadow: 0 0 0 2px var(--gl-surface);
+  }
+  .short {
+    display: none;
+  }
+  @container (max-width: 720px) {
+    .full {
+      display: none;
+    }
+    .short {
+      display: inline;
+    }
   }
 </style>

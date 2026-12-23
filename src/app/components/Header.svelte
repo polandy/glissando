@@ -53,7 +53,7 @@
       {#if index < crumbs.length - 1}
         {#if isCrumbLink(crumbs, index)}
           <button
-            class={["crumb-link", index === 0 && "root"]}
+            class="crumb-link"
             type="button"
             onclick={() => navigator.backTo(crumbTarget(crumbs, index, navigator.route))}
           >
@@ -62,7 +62,7 @@
         {:else}
           <span class="earlier">{crumbLabel(crumb)}</span>
         {/if}
-        <span class={["separator", index > 0 && "earlier"]} aria-hidden="true">/</span>
+        <span class="separator" aria-hidden="true">/</span>
       {:else}
         <span class="here" aria-current="page">{crumbLabel(crumb)}</span>
       {/if}
@@ -175,7 +175,8 @@
       padding: 0 12px;
     }
     .earlier,
-    .crumb-link:not(.root) {
+    .crumb-link,
+    .separator {
       display: none;
     }
   }

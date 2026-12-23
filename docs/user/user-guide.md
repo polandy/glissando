@@ -129,7 +129,7 @@ groups; choose a row and its sheet opens, with **Back** (or Esc) to the list and
   Firefox), less on a small phone. A larger one is skipped or refused with a message naming the
   limit; nothing is saved.
 - The path at the top (Library / your slideshow / …) is tappable: **Library** brings you home from
-  any screen.
+  any screen. A phone shows only where you are; the back arrow takes you up.
 - If the music is a little shorter than the pictures, they shrink to fit it on their own. If it
   ends well before the pictures do, the music editor says so and offers **Repeat the music**; you
   can also add a song.

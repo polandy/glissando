@@ -3,6 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { createSlideshow, GERMAN_BROWSER } from "./support/app";
 import { BELOW_PATH, BELOW_PATH_URL } from "./support/below-path";
 import { openApp } from "./support/browser";
+import { expectNoSidewaysOverflow } from "./support/overflow";
 import { NEXT_BUILD_URL } from "./support/next-build";
 import { NEXT_BUILD_COMMIT, NEXT_BUILD_COOKIE } from "./support/next-build-plugin";
 
@@ -206,18 +207,4 @@ for (const colorScheme of ["light", "dark"] as const) {
     await context.setOffline(false);
     await expect(statusBar(page)).toContainText(OFFLINE_STATUS);
   });
-}
-
-async function expectNoSidewaysOverflow(page: Page, size: string): Promise<void> {
-  const overflow = await page.evaluate(() => {
-    const root = document.documentElement;
-    const past = [...document.querySelectorAll("body *")].filter(
-      (element) => element.getBoundingClientRect().right > root.clientWidth + 0.5,
-    );
-    return {
-      scrolls: root.scrollWidth > root.clientWidth,
-      past: past.map((element) => `${element.tagName} ${element.textContent.slice(0, 80)}`),
-    };
-  });
-  expect(overflow, size).toEqual({ scrolls: false, past: [] });
 }
