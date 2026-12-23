@@ -40,6 +40,13 @@ export class HttpShareLinkClient {
     return readShareLink(await this.#requests.json(HTTP_METHOD.post, path, jsonBody(body)), path);
   }
 
+  /** Ends the slideshow's link `expiresInSeconds` from now, or never when that is null. */
+  async changeExpiry(id: string, expiresInSeconds: number | null): Promise<ShareLink> {
+    const path = sharePath(id);
+    const body = jsonBody({ expiresInSeconds });
+    return readShareLink(await this.#requests.json(HTTP_METHOD.put, path, body), path);
+  }
+
   /** Deletes the slideshow's link; a link already off stays off. */
   async unshare(id: string): Promise<void> {
     const path = sharePath(id);

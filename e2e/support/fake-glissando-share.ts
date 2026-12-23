@@ -27,27 +27,36 @@ export function answerShare(
     if (created) {
       server.linksMade += 1;
       const count = String(server.linksMade).padStart(FAKE_SHARE_TOKEN_COUNT_DIGITS, "0");
-      const body = (route.request().postDataJSON() ?? {}) as { expiresInSeconds?: number | null };
-      const seconds = body.expiresInSeconds ?? null;
       record.share = {
         token: FAKE_SHARE_TOKEN_PREFIX + count,
         createdAt: FAKE_SHARE_CREATED_AT,
-        expiresAt:
-          seconds === null
-            ? null
-            : new Date(server.shareNowMs + seconds * MS_PER_SECOND).toISOString(),
+        expiresAt: requestedEnd(route, server),
       };
     }
     return route.fulfill({ status: created ? HTTP_CREATED : HTTP_OK, json: record.share });
   }
-  if (method === "DELETE") {
+  const changes = method === "PUT";
+  if (changes || method === "DELETE") {
     if (record.share === null) {
       return route.fulfill({ status: HTTP_NOT_FOUND, json: { error: "notShared", detail: path } });
+    }
+    if (changes) {
+      record.share = { ...record.share, expiresAt: requestedEnd(route, server) };
+      return route.fulfill({ json: record.share });
     }
     record.share = null;
     return route.fulfill({ status: HTTP_NO_CONTENT });
   }
   return route.fulfill({ status: HTTP_NOT_FOUND, json: { error: "notFound", detail: path } });
+}
+
+/** When a link ends that the request asks for: ISO 8601, or null for never. */
+function requestedEnd(route: Route, server: FakeGlissandoServer): string | null {
+  const body = (route.request().postDataJSON() ?? {}) as { expiresInSeconds?: number | null };
+  const seconds = body.expiresInSeconds ?? null;
+  return seconds === null
+    ? null
+    : new Date(server.shareNowMs + seconds * MS_PER_SECOND).toISOString();
 }
 
 /** The public share API: the document, the pictures and the songs, each song silent. */

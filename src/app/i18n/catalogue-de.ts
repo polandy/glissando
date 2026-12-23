@@ -1337,6 +1337,8 @@ export const de = {
     "Der Link konnte nicht gelesen werden. Dein Glissando-Server antwortet nicht.",
   "share.createFailed":
     "Der Link konnte nicht erstellt werden. Dein Glissando-Server antwortet nicht.",
+  "share.changeFailed":
+    "Der Link konnte nicht geändert werden. Dein Glissando-Server antwortet nicht.",
   "share.turnOffFailed":
     "Der Link konnte nicht ausgeschaltet werden. Dein Glissando-Server antwortet nicht.",
   "sizeScale.small": "Klein",
