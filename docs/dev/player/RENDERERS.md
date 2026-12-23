@@ -5,7 +5,8 @@
   device pixel ratio, or keeps a fixed `drawingSize` (the video export's, with pixel ratio 1).
   Its pictures are RGBA bytes decoded in a worker (`PixelLoader`,
   `WorkerPictureDecoder`, which rejects every decode once its worker could not start, crashed or
-  was disposed), upright by their EXIF orientation; a released picture's bytes are left to the
+  was disposed; a disposed decoder's worker is terminated once it has answered the decodes it was
+  asked for), upright by their EXIF orientation; a released picture's bytes are left to the
   garbage collector. Without an `openPicture`, the loader fetches the `src`, and the load's
   signal aborts that fetch. Each becomes a mipmapped texture (`picture-textures.ts`), uploaded by `prepare` in
   steps: the storage for the whole mip chain with a first slice of rows, one slice of at most
