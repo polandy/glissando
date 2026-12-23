@@ -244,6 +244,23 @@ describe("The link row and sheet (share_link/IN_THE_APP.md)", () => {
     expect(dialog()?.querySelector("output")).not.toBeNull();
   });
 
+  it("says that the link could not be changed, and Erneut versuchen changes it", async () => {
+    const { openSheet, click, dialog, api, session } = await mountControl({ shared: LINK });
+    await openSheet();
+    api.down = true;
+
+    await session.changeExpiry("week");
+    flushSync();
+    expect(dialog()?.querySelector('[role="alert"]')?.textContent).toContain(
+      "Der Link konnte nicht geändert werden. Dein Glissando-Server antwortet nicht.",
+    );
+    api.down = false;
+    await click("Erneut versuchen");
+
+    expect(dialog()?.querySelector(".since")?.textContent).toContain("gilt bis 18.10.2026");
+    expect(dialog()?.querySelector('[role="alert"]')).toBeNull();
+  });
+
   it("shows an unexpected failure in the sheet with Erneut versuchen, which creates the link", async () => {
     const { openSheet, click, dialog, api } = await mountControl();
     await openSheet();

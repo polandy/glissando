@@ -95,6 +95,23 @@ export function describeSlideshowsContract(createRepository: () => LibraryReposi
     expect(repository.shareOf("show-b")).toEqual({ token: TOKEN_B, createdAt: 5000 });
   });
 
+  it("changes a link's end and keeps its token and creation date", () => {
+    const repository = createRepository();
+    repository.insertSlideshow(slideshow("show-a", 1000));
+    repository.insertSlideshow(slideshow("show-b", 2000));
+    repository.share("show-a", { token: TOKEN_A, createdAt: 5000 });
+    repository.share("show-b", { token: TOKEN_B, createdAt: 5000 });
+    repository.changeShareExpiry("show-a", 9000);
+    expect(repository.shareOf("show-a")).toEqual({
+      token: TOKEN_A,
+      createdAt: 5000,
+      expiresAt: 9000,
+    });
+    expect(repository.shareOf("show-b")).toEqual({ token: TOKEN_B, createdAt: 5000 });
+    repository.changeShareExpiry("show-a", undefined);
+    expect(repository.shareOf("show-a")).toEqual({ token: TOKEN_A, createdAt: 5000 });
+  });
+
   it("deletes a share link on unshare, keeping the slideshow and other links", () => {
     const repository = createRepository();
     repository.insertSlideshow(slideshow("show-a", 1000));
