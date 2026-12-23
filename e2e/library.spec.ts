@@ -166,7 +166,7 @@ test("E2E-163 a card's menu deletes the slideshow, and Rückgängig brings it ba
 });
 
 // Spec: docs/dev/design-concept/LAYOUT.md
-test("E2E-168 on a phone the library shows two slideshows side by side", async ({ page }) => {
+test("E2E-169 on a phone the library shows two slideshows side by side", async ({ page }) => {
   await page.setViewportSize({ width: 412, height: 915 });
   await openApp(page);
   const library = page.getByRole("heading", { name: "Deine Diashows" });
