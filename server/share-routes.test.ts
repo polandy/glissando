@@ -151,6 +151,40 @@ describe("changing when a share link ends", () => {
     expect(library.send("GET", `${SLIDESHOWS}/${id}`).json["share"]).toBeNull();
   });
 
+  it("answers 404 notFound for a slideshow that does not exist", () => {
+    const response = libraryHarness().send("PUT", shareOf("no-such-slideshow"), {
+      body: { expiresInSeconds: HOUR_SECONDS },
+    });
+    expect(response.status).toBe(404);
+    expect(response.json["error"]).toBe("notFound");
+  });
+
+  it("takes the end date away with an empty object, as with null", () => {
+    const library = libraryHarness();
+    const id = library.create();
+    const made = library.send("POST", shareOf(id), { body: { expiresInSeconds: HOUR_SECONDS } });
+
+    const changed = library.send("PUT", shareOf(id), { body: {} });
+
+    expect(changed.status).toBe(200);
+    expect(changed.json).toEqual({ ...made.json, expiresAt: null });
+  });
+
+  it("refuses a request that is not application/json with 415 notJson, changing nothing", () => {
+    const library = libraryHarness();
+    const id = library.create();
+    const made = library.send("POST", shareOf(id), { body: { expiresInSeconds: HOUR_SECONDS } });
+
+    const response = library.send("PUT", shareOf(id), {
+      body: { expiresInSeconds: null },
+      headers: { "content-type": "text/plain" },
+    });
+
+    expect(response.status).toBe(415);
+    expect(response.json["error"]).toBe("notJson");
+    expect(library.send("GET", `${SLIDESHOWS}/${id}`).json["share"]).toEqual(made.json);
+  });
+
   it.each([
     ["zero seconds", 0],
     ["a fraction", 1.5],
