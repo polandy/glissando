@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { RenderFrame, SlideLayer } from "./ports";
 import { TimelineChangedError } from "./same-timeline";
-import type { KenBurns, PictureSlide, Slideshow } from "./slideshow";
+import type { Card, KenBurns, PictureSlide, Slideshow } from "./slideshow";
 import { nextEvent, setUp, slide } from "./slideshow-player-fixtures";
 import type { FakePicture } from "./testing/fakes";
 
@@ -199,5 +199,45 @@ describe("SlideshowPlayer.updateUpcoming", () => {
     player.destroy();
 
     expect(() => player.updateUpcoming(RECOMPOSED)).toThrow(/destroyed/);
+  });
+});
+
+describe("SlideshowPlayer.updateUpcoming, cards", () => {
+  function card(title: string): Card {
+    return { title, style: "modern", position: "centre", ink: "light", entrance: "rise" };
+  }
+
+  /** `RECOMPOSED` with a card on the slide at each given index. */
+  function withCards(cards: Readonly<Record<number, Card>>): Slideshow {
+    return {
+      ...RECOMPOSED,
+      slides: RECOMPOSED.slides.map((upcoming, index) => {
+        const added = cards[index];
+        return added === undefined ? upcoming : { ...upcoming, card: added };
+      }),
+    };
+  }
+
+  it("has the renderer forget the card of a replaced slide", async () => {
+    const { player, renderer } = await playing();
+    const replaced = card("Before");
+    player.updateUpcoming(withCards({ 2: replaced }));
+
+    player.updateUpcoming(withCards({ 2: card("After") }));
+
+    expect(renderer.forgottenCards).toHaveLength(1);
+    expect(renderer.forgottenCards[0]).toBe(replaced);
+  });
+
+  it("keeps a card the new slides still show", async () => {
+    const { player, renderer } = await playing();
+    const moved = card("Kept");
+    const replaced = card("Before");
+    player.updateUpcoming(withCards({ 1: replaced, 2: moved }));
+
+    player.updateUpcoming(withCards({ 1: moved }));
+
+    expect(renderer.forgottenCards).toHaveLength(1);
+    expect(renderer.forgottenCards[0]).toBe(replaced);
   });
 });
