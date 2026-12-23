@@ -103,7 +103,11 @@ test("E2E-179 the library header hides its wordmark while a save, a server copy 
   await expect(banner.getByRole("status").filter({ hasText: "Speichere" })).toBeAttached();
   const search = banner.getByRole("progressbar", { name: "Motive werden gesucht" });
 
+  // The picture-frame card arrives once Immich answers; the overflow check needs it laid out.
+  await expect(page.getByRole("button", { name: "Einrichten" })).toBeVisible();
+
   for (const { width, height } of [
+    { width: 320, height: 640 },
     { width: 360, height: 800 },
     { width: 390, height: 844 },
     { width: 1194, height: 834 },
