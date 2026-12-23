@@ -101,7 +101,7 @@
   left: 12px;
   display: none;
   width: fit-content;
-  margin-inline: auto;
+  margin: 0 auto;
   padding: 6px 12px;
   border-radius: var(--gl-radius-pill);
   background: var(--gl-photo-badge);

@@ -66,7 +66,7 @@ export function createShareParts(document: Document, words: SharePageWords): Sha
   const late = make("div", "late", ring(), words.loadingLate);
   late.setAttribute("role", "status");
   // Shown by the stylesheet alone, on an upright phone.
-  const turn = make("div", "turn", words.turnPhone);
+  const turn = make("p", "turn", words.turnPhone);
   document.body.append(starting, late, turn, gone, expired, unreachable);
 
   let state: PageState = "loading";
