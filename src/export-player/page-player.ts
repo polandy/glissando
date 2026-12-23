@@ -9,11 +9,12 @@ import type { DecodeClipSound } from "../player/browser/open-video";
 import type { OpenPicture } from "../player/browser/picture-loader";
 import type { PictureDecodeWorker } from "../player/browser/worker-picture-decoder";
 import type { Slideshow } from "../player/slideshow";
+import { slideIndexAt } from "../player/slide-boundaries";
 import type { MutableMusicOutput } from "./mutable-music-output";
 import { onSizeChange } from "./on-size-change";
 import { attachPlayerEvents } from "./page-player-events";
 import { pageKeyAction, timelineKeyAction, type PageAction } from "./page-keys";
-import { slideIndexAt, startsOf, wireTimeline } from "./page-timeline";
+import { startsOf, wireTimeline } from "./page-timeline";
 import type { PageView } from "./page-view";
 import { SEEK_STEP_SECONDS, seekBy } from "./seek";
 

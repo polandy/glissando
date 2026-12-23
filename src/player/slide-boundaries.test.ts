@@ -35,7 +35,11 @@ describe("slide boundaries", () => {
     [99, 2],
     [-1, 0],
   ])("at %d s shows slide index %d", (seconds, index) => {
-    expect(slideIndexAt(boundaries, seconds)).toBe(index);
+    expect(slideIndexAt(boundaries.starts, seconds)).toBe(index);
+  });
+
+  it("is the first slide for a slideshow without slides", () => {
+    expect(slideIndexAt([], 3)).toBe(0);
   });
 
   it.each([

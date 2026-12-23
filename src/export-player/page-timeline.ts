@@ -12,14 +12,6 @@ export function startsOf(slideshow: Slideshow): readonly number[] {
   });
 }
 
-/** The slide `seconds` falls in: the last one started by then, the first before any has. */
-export function slideIndexAt(starts: readonly number[], seconds: number): number {
-  return Math.max(
-    0,
-    starts.findLastIndex((start) => start <= seconds),
-  );
-}
-
 /** Click or drag along the timeline to seek. */
 export function wireTimeline(
   track: HTMLElement,
