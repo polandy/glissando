@@ -15,7 +15,8 @@ const HALF = 2;
 
 /** The list's badge for a song's own volume (ADR-0040). */
 export type SongVolumeBadge =
-  | { readonly kind: "none" }
+  /** `holdsPlace`: a levelled song, not a list where nothing is measured (the import step). */
+  | { readonly kind: "none"; readonly holdsPlace?: true }
   | { readonly kind: "measuring" }
   | { readonly kind: "own"; readonly ownDb: number };
 
@@ -146,7 +147,7 @@ function moodSecondsPerPicture(
   return moodSettings(stored.mood, moodTempo(stored, songBeats(beats))).secondsPerPicture;
 }
 
-/** The list's badge for a song's own volume: still measuring, its own dB, or none (ADR-0040). */
+/** The list's badge for a song's own volume: still measuring, its own dB, or levelled (ADR-0040). */
 function songVolumeBadge(
   loudness: SongsLoudnessStatus,
   songId: string,
@@ -155,7 +156,7 @@ function songVolumeBadge(
   if (songLoudnessStatus(loudness, songId).kind === "listening") {
     return { kind: "measuring" };
   }
-  return ownDb === undefined ? { kind: "none" } : { kind: "own", ownDb };
+  return ownDb === undefined ? { kind: "none", holdsPlace: true } : { kind: "own", ownDb };
 }
 
 type PlacedSong = Omit<PlaylistSongView, "laneAtMs" | "laneMs">;
