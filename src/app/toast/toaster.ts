@@ -16,11 +16,11 @@ export interface ToastMessage {
   readonly action?: ToastAction;
   /** The screen the toast speaks about; it ends once the app leaves it (see `follow`). */
   readonly route?: Route;
-  /** Called once the toast leaves without its action run: it expired, or was dismissed or replaced. */
+  /** Called once the toast goes without its action run: expired, dismissed, replaced or left. */
   readonly onClosed?: () => void;
 }
 
-/** One toast at a time: a new one replaces the shown one; each dismisses itself after 6 s. */
+/** One toast at a time: a new one replaces the shown one; one without an action expires. */
 export class Toaster {
   readonly #scheduler: Scheduler;
   readonly #listeners = new Set<(toast: ToastMessage | null) => void>();
@@ -37,7 +37,10 @@ export class Toaster {
 
   show(toast: ToastMessage): void {
     this.#cancelTimeout?.();
-    this.#cancelTimeout = this.#scheduler.after(TOAST_DURATION_MS, () => this.dismiss());
+    this.#cancelTimeout =
+      toast.action === undefined
+        ? this.#scheduler.after(TOAST_DURATION_MS, () => this.dismiss())
+        : null;
     this.#set(toast);
   }
 

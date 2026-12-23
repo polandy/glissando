@@ -8,16 +8,20 @@ export function keepToastsClear(bar: HTMLElement): { destroy(): void } {
   const publish = () =>
     root.style.setProperty(
       TOAST_CLEARANCE_PROPERTY,
-      `${root.clientHeight - bar.getBoundingClientRect().top}px`,
+      `${Math.max(0, root.clientHeight - bar.getBoundingClientRect().top)}px`,
     );
   publish();
   const observer = new ResizeObserver(publish);
   observer.observe(bar);
+  // A bar in the page's flow also moves when the page scrolls or its content changes height.
+  observer.observe(bar.ownerDocument.body);
   view?.addEventListener("resize", publish);
+  view?.addEventListener("scroll", publish, { passive: true });
   return {
     destroy() {
       observer.disconnect();
       view?.removeEventListener("resize", publish);
+      view?.removeEventListener("scroll", publish);
       root.style.removeProperty(TOAST_CLEARANCE_PROPERTY);
     },
   };

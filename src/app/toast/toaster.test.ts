@@ -65,17 +65,15 @@ describe("Toaster", () => {
     toaster.show(undoable);
 
     expect(scheduler.pending).toBe(0);
-    scheduler.advance(TOAST_DURATION_MS);
     expect(toaster.current).toEqual(undoable);
     toaster.dismiss();
     expect(toaster.current).toBeNull();
   });
 
   it("ends a toast with an action when another replaces it, and calls onClosed", () => {
-    const { scheduler, toaster } = setUp();
+    const { toaster } = setUp();
     let closed = 0;
     toaster.show({ ...undoable, onClosed: () => (closed += 1) });
-    scheduler.advance(TOAST_DURATION_MS);
 
     toaster.show(SAVED);
 
@@ -84,9 +82,8 @@ describe("Toaster", () => {
   });
 
   it("ends a toast with an action when the app leaves its screen", () => {
-    const { scheduler, toaster } = setUp();
+    const { toaster } = setUp();
     toaster.show({ ...undoable, route: { screen: "start" } });
-    scheduler.advance(TOAST_DURATION_MS);
     expect(toaster.current?.text).toBe("Bild entfernt");
 
     toaster.follow({ screen: "settings" });

@@ -5,9 +5,11 @@
   file name) and "Cancel".
 - **Notice** (`Notice`): inline at the cause; lemon for warnings, coral for errors. Links in its
   text, optionally buttons below it and a ✕ that dismisses it.
-- **Toast** (`Toast` + `toast/toaster.ts`): one at a time, bottom (right from 700 px viewport width), gone after
-  6 s; an optional action and a close button. A new toast replaces the shown one. While the import wizard's
-  bottom actions or the slideshow's selection bar are shown, it rises above them.
+- **Toast** (`Toast` + `toast/toaster.ts`): one at a time, bottom (right from 700 px viewport width); an optional
+  action and a close button. A toast without an action is gone after 6 s; one with an action stays until the
+  action is used, it is dismissed, another replaces it or its screen is left. It rises above a bottom bar
+  (the import wizard's actions, the slideshow's selection bar, the start screen's status line) as far as
+  that bar is in view.
   A toast about one screen (`route`) ends once the app leaves that screen; one saying why the app
   moved, such as "Slideshow deleted", stays.
 - **Dialog** (`Dialog`): a native modal dialog, only when the user must decide.

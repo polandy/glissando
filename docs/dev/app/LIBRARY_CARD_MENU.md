@@ -8,8 +8,9 @@ Every device card on the start screen carries a round ⋯ button on the cover's 
 - **Duplicate** makes a copy titled "<title> copy" that shares the media; toast "Duplicated as …".
 - **Save as file** runs the export job of the slideshow screen's Save.
 - **Delete**, after a divider, hides the card at once and shows the toast "Slideshow deleted · Undo".
-  The slideshow is removed from the store when the toast leaves unanswered (expired, dismissed or
-  replaced), so Undo only brings the card back and a closed tab deletes nothing
+  The toast does not expire. The slideshow is removed from the store when the toast closes without Undo
+  (dismissed, replaced, or the library left), so Undo only brings the card back; a tab closed while the
+  toast shows keeps the slideshow
   (`routes/library-card-actions.ts`).
 
 Server cards have no menu.

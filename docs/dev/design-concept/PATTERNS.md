@@ -75,11 +75,11 @@ the user just did, never above a control under the finger.
 The answer to an action, on the inverse surface, radius 14 px, bottom (bottom right from
 720 px), above any bottom bar. One at a time; a new one replaces the shown one.
 
-| Kind        | Stays                                 | Has                                 |
-| ----------- | ------------------------------------- | ----------------------------------- |
-| Plain       | 6 s                                   | ✕                                   |
-| With action | 10 s, paused while hovered or focused | One ghost action ("Undo"), ✕        |
-| Error       | Until dismissed                       | Coral mark, optional "Try again", ✕ |
+| Kind        | Stays                                                 | Has                                 |
+| ----------- | ----------------------------------------------------- | ----------------------------------- |
+| Plain       | 6 s                                                   | ✕                                   |
+| With action | Until used, dismissed, replaced or its screen is left | One ghost action ("Undo"), ✕        |
+| Error       | Until dismissed                                       | Coral mark, optional "Try again", ✕ |
 
 One line where it fits, two at most. It never carries the only copy of something the user
 must read; that is a notice. `role="status"`, an error `role="alert"`.
