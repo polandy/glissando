@@ -30,7 +30,7 @@ test("E2E-033 a slideshow saved as a web page from its menu downloads as one .ht
   await createSlideshowWithMusic(page, MUSIC, { days: DAYS });
 
   await chooseShareRow(page, "page");
-  const sheet = page.getByRole("dialog", { name: "Webseite" });
+  const sheet = page.getByRole("dialog", { name: "Als Webseite speichern" });
   // The default size: small is kept as is, so the page fits the usual estimate.
   await expect(sheet.getByRole("radio", { name: /^Klein/ })).toHaveAttribute(
     "aria-checked",
@@ -100,7 +100,7 @@ test("E2E-101 the web page export preselects Standard for a slideshow with a cli
   await createSlideshowFromFiles(page, [clip]);
 
   await chooseShareRow(page, "page");
-  const sheet = page.getByRole("dialog", { name: "Webseite" });
+  const sheet = page.getByRole("dialog", { name: "Als Webseite speichern" });
   await expect(sheet.getByRole("radio", { name: /^Standard/ })).toHaveAttribute(
     "aria-checked",
     "true",
@@ -117,7 +117,7 @@ test("E2E-103 Esc in the web page sheet steps back to the Share sheet and leaves
   await openApp(page);
   await createSlideshowWithMusic(page, MUSIC, { days: DAYS });
   await chooseShareRow(page, "page");
-  const sheet = page.getByRole("dialog", { name: "Webseite" });
+  const sheet = page.getByRole("dialog", { name: "Als Webseite speichern" });
   await expect(sheet.getByRole("button", { name: "Webseite erstellen" })).toBeVisible();
 
   await page.keyboard.press("Escape");

@@ -4,10 +4,8 @@ import { flushSync, tick } from "svelte";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import type { ShareLink } from "../../../../server-library/server-library-client";
-import { FakeScheduler } from "../../../../ui-kit/testing/fake-scheduler";
-import { FakeHtmlExportPorts } from "../../../html-export/testing/fake-html-export-ports";
-import { HtmlExportSession } from "../../../html-export/html-export-session";
-import { ShareLinkSession } from "../../../share-link/share-link-session";
+import { fakeHtmlExportSession } from "../../../html-export/testing/fake-html-export-session";
+import { fakeShareLinkSession } from "../../../share-link/testing/fake-share-link-session";
 import { FakeShareLinkApi } from "../../../share-link/testing/fake-share-link-api";
 import { mountWithTranslator } from "../../../testing/mount-with-translator";
 import { fakeVideoExportSession } from "../../../video-export/testing/fake-video-export-session";
@@ -40,20 +38,7 @@ async function mountShare({
   audioCodec = "aac" as "aac" | "opus" | null,
 } = {}) {
   const api = new FakeShareLinkApi("show", shared);
-  const session = new ShareLinkSession("show", {
-    api,
-    origin: "https://photos.example.org",
-    scheduler: new FakeScheduler(),
-    now: () => 0,
-    clipboard: null,
-    shareSheet: null,
-    openTab: () => {},
-    onTurnedOff: () => {},
-    log: () => {},
-    onError: (error) => {
-      throw error;
-    },
-  });
+  const session = fakeShareLinkSession(api);
   const calls = { opened: 0, closed: 0, saved: 0 };
   const mounted = mountWithTranslator(ShareFlowHost, {
     slideshow: details(["a", "b", "c"], { title: "Sommer am See", songCount: 1 }),
@@ -66,18 +51,7 @@ async function mountShare({
     },
     onOpened: () => (calls.opened += 1),
     newVideoExport: () => fakeVideoExportSession(audioCodec),
-    newHtmlExport: () =>
-      new HtmlExportSession(
-        {
-          title: "Sommer am See",
-          durationMs: 10_000,
-          withMusic: true,
-          pictureCount: 3,
-          picturesFromImmich: false,
-          clipCount: 0,
-        },
-        new FakeHtmlExportPorts(),
-      ),
+    newHtmlExport: fakeHtmlExportSession,
     onClose: () => (calls.closed += 1),
   });
   destroy = mounted.destroy;
@@ -97,6 +71,10 @@ async function mountShare({
   };
   const eyebrows = () =>
     [...(dialog()?.querySelectorAll(".eyebrow") ?? [])].map((node) => node.textContent);
+  const groups = () =>
+    [...(dialog()?.querySelectorAll(".group") ?? [])].map((group) =>
+      [...group.querySelectorAll(".option strong")].map((title) => title.textContent),
+    );
   const press = async (element: HTMLElement | undefined) => {
     element?.click();
     await tick();
@@ -106,79 +84,112 @@ async function mountShare({
   };
   const shareButton = () => target.querySelector<HTMLButtonElement>(".share-button");
   await press(shareButton() ?? undefined);
-  return { target, calls, dialog, heading, labelled, option, eyebrows, press, shareButton };
+  return { target, calls, dialog, heading, labelled, option, eyebrows, groups, press, shareButton };
 }
 
 describe("The Share chooser", () => {
-  it("names the slideshow and groups the link above the copies", async () => {
-    const { dialog, heading, eyebrows, option, calls } = await mountShare();
+  it("names the slideshow and says what each row does", async () => {
+    const { dialog, heading, option, calls } = await mountShare();
 
     expect(heading()).toBe("Teilen");
     expect(dialog()?.textContent).toContain("Sommer am See · 3 Bilder · 1:00 · mit Musik");
-    expect(eyebrows()).toEqual([
-      "Per Link ansehen · bleibt aktuell",
-      "Kopie sichern · so wie sie jetzt ist",
-    ]);
-    expect(option("Link teilen").textContent).toContain("Alle mit dem Link können zuschauen");
-    expect(option("Video").textContent).toContain("Ein MP4 für jeden Player oder einen Messenger");
-    expect(option("Webseite").textContent).toContain("auch offline");
-    expect(option("Glissando-Datei").textContent).toContain(
+    expect(option("Link schicken").textContent).toContain(
+      "Antippen und im Browser ansehen. Nichts zu installieren.",
+    );
+    expect(option("Video schicken").textContent).toContain(
+      "Eine Datei für einen Messenger · dauert etwa so lange wie die Diashow",
+    );
+    expect(option("Ganze Diashow speichern").textContent).toContain(
       "Eine .glissando-Datei, Bilder aus Immich heruntergeladen",
+    );
+    expect(option("Als Webseite speichern").textContent).toContain(
+      "Eine Datei, die im Browser ohne Glissando läuft",
     );
     expect(calls.opened).toBe(1);
   });
 
-  it("warns on the Video row when the sound would be Opus", async () => {
-    const { option } = await mountShare({ audioCodec: "opus" });
+  it("groups the rows under Jemandem schicken and Behalten oder umziehen", async () => {
+    const { eyebrows, groups } = await mountShare();
+
+    expect(eyebrows()).toEqual(["Jemandem schicken", "Behalten oder umziehen"]);
+    expect(groups()).toEqual([
+      ["Link schicken", "Video schicken"],
+      ["Ganze Diashow speichern", "Als Webseite speichern"],
+    ]);
+  });
+
+  it.each([
+    { storage: SERVER as SlideshowStorage | null, row: "Link schicken", other: "Video schicken" },
+    { storage: DEVICE as SlideshowStorage | null, row: "Video schicken", other: "Link schicken" },
+    { storage: null, row: "Video schicken", other: "Ganze Diashow speichern" },
+  ])(
+    "marks the link row Empfohlen, and the video row when there is no link row ($row)",
+    async ({ storage, row, other }) => {
+      const { option } = await mountShare({ storage });
+
+      expect(option(row).textContent).toContain("Empfohlen");
+      expect(option(other).textContent).not.toContain("Empfohlen");
+    },
+  );
+
+  it.each([
+    { audioCodec: "opus" as const, warned: true },
+    { audioCodec: "aac" as const, warned: false },
+    { audioCodec: null, warned: false },
+  ])("warns on the video row: $warned (sound $audioCodec)", async ({ audioCodec, warned }) => {
+    const { option } = await mountShare({ audioCodec });
     await tick();
     await new Promise<void>((resolve) => setTimeout(resolve));
     flushSync();
 
-    expect(option("Video").textContent).toContain("iPhone, iPad oder Apple TV");
+    expect(option("Video schicken").textContent?.includes("iPhone, iPad oder Apple TV")).toBe(
+      warned,
+    );
   });
 
-  it("has no warning on the Video row when the sound is AAC", async () => {
-    const { option } = await mountShare({ audioCodec: "aac" });
-    await tick();
-    await new Promise<void>((resolve) => setTimeout(resolve));
-    flushSync();
-
-    expect(option("Video").textContent).not.toContain("Apple TV");
-  });
-
-  it("has no warning on the Video row for a slideshow without sound", async () => {
-    const { option } = await mountShare({ audioCodec: null });
-    await tick();
-    await new Promise<void>((resolve) => setTimeout(resolve));
-    flushSync();
-
-    expect(option("Video").textContent).not.toContain("Apple TV");
-  });
-
-  it("shows a shared link without its scheme and the On pill", async () => {
+  it("shows Link ist an with the An badge once a link exists", async () => {
     const { option } = await mountShare({ shared: LINK });
     await tick();
     await new Promise<void>((resolve) => queueMicrotask(resolve));
     flushSync();
 
-    expect(option("Per Link geteilt").querySelector(".on-pill")?.textContent).toBe("An");
+    const row = option("Link ist an");
+    expect(row.querySelector(".pill")?.textContent).toBe("An");
+    expect(row.querySelector("small")?.textContent).toBe(
+      "Alle mit dem Link können zuschauen. Kopiere ihn oder schalte ihn aus.",
+    );
+    expect(row.textContent).not.toContain("photos.example.org");
+    expect(row.textContent).not.toContain("Empfohlen");
   });
 
-  it("leaves the link group out when there is no server library", async () => {
-    const { eyebrows, option } = await mountShare({ storage: null });
+  it("says an expired link has expired, with no An badge", async () => {
+    const { option, groups } = await mountShare({
+      shared: { ...LINK, expiresAt: "1969-12-31T00:00:00.000Z" },
+    });
+    await tick();
+    await new Promise<void>((resolve) => queueMicrotask(resolve));
+    flushSync();
 
-    expect(option("Video")).toBeDefined();
-    expect(eyebrows()).toEqual(["Kopie sichern · so wie sie jetzt ist"]);
+    const row = option("Link ist abgelaufen");
+    expect(row.querySelector("small")?.textContent).toBe(
+      "Schalte ihn aus, um einen neuen zu erstellen.",
+    );
+    expect(row.querySelector(".pill")).toBeNull();
+    expect(groups()[0]).toEqual(["Link ist abgelaufen", "Video schicken"]);
   });
 
-  it("dims the link row of a device slideshow, saying how to share it", async () => {
-    const { option } = await mountShare({ storage: DEVICE });
+  it("has no link row without a server, and keeps the hint on a device beside one", async () => {
+    const none = await mountShare({ storage: null });
+    expect(none.groups()[0]).toEqual(["Video schicken"]);
+    destroy();
 
-    const row = option("Link teilen");
+    const { option, groups } = await mountShare({ storage: DEVICE });
+    const row = option("Link schicken");
     expect(row.tagName).toBe("DIV");
     expect(row.textContent).toContain(
-      "Speichere sie auf deinem Glissando-Server, um sie per Link zu teilen.",
+      "Speichere sie auf deinem Glissando-Server, um einen Link zu schicken.",
     );
+    expect(groups()[0]).toEqual(["Video schicken", "Link schicken"]);
   });
 
   it.each([
@@ -193,25 +204,29 @@ describe("The Share chooser", () => {
   ])("tells the file row's state: $text", async ({ state, text }) => {
     const { option } = await mountShare({ exportState: state });
 
-    expect(option("Glissando-Datei").querySelector("small")?.textContent).toBe(text);
+    expect(option("Ganze Diashow speichern").querySelector("small")?.textContent).toBe(text);
   });
 
   it("gives the size of the file of a device slideshow, or says nothing of it when unknown", async () => {
     const sized = await mountShare({ storage: DEVICE });
-    expect(sized.option("Glissando-Datei").querySelector("small")?.textContent).toMatch(/30/);
+    expect(sized.option("Ganze Diashow speichern").querySelector("small")?.textContent).toMatch(
+      /30/,
+    );
     destroy();
     const unknown = await mountShare({
       storage: DEVICE,
       exportState: { kind: "idle", sizeBytes: null },
     });
-    expect(unknown.option("Glissando-Datei").querySelector("small")?.textContent).not.toMatch(/\d/);
+    expect(
+      unknown.option("Ganze Diashow speichern").querySelector("small")?.textContent,
+    ).not.toMatch(/\d/);
   });
 
   it.each([
-    { row: "Link teilen", sheet: "Per Link teilen" },
-    { row: "Video", sheet: "Video" },
-    { row: "Webseite", sheet: "Webseite" },
-    { row: "Glissando-Datei", sheet: "Glissando-Datei" },
+    { row: "Link schicken", sheet: "Link schicken" },
+    { row: "Video schicken", sheet: "Video schicken" },
+    { row: "Als Webseite speichern", sheet: "Als Webseite speichern" },
+    { row: "Ganze Diashow speichern", sheet: "Ganze Diashow speichern" },
   ])("opens $row's own sheet, and Zurück returns to the chooser", async ({ row, sheet }) => {
     const { heading, option, labelled, press, eyebrows } = await mountShare();
 
@@ -225,7 +240,7 @@ describe("The Share chooser", () => {
 
   it("closes everything with Schließen and gives the focus back to the Share button", async () => {
     const { dialog, option, labelled, press, calls, shareButton } = await mountShare();
-    await press(option("Video"));
+    await press(option("Video schicken"));
 
     await press(labelled("Schließen"));
 
@@ -236,7 +251,7 @@ describe("The Share chooser", () => {
 
   it("goes back to the chooser with Esc in a nested sheet, and closes with the next Esc", async () => {
     const { dialog, option, heading, press, calls } = await mountShare();
-    await press(option("Video"));
+    await press(option("Video schicken"));
     expect(heading()).not.toBe("Teilen");
 
     dialog()?.dispatchEvent(new Event("cancel", { cancelable: true }));
@@ -244,7 +259,7 @@ describe("The Share chooser", () => {
     flushSync();
 
     expect(heading()).toBe("Teilen");
-    expect(option("Video")).toBeDefined();
+    expect(option("Video schicken")).toBeDefined();
     expect(calls.closed).toBe(0);
 
     dialog()?.dispatchEvent(new Event("cancel", { cancelable: true }));
@@ -255,10 +270,10 @@ describe("The Share chooser", () => {
     expect(calls.closed).toBe(1);
   });
 
-  it("goes back to the chooser with Esc in the Glissando file sheet", async () => {
+  it("goes back to the chooser with Esc in the file sheet", async () => {
     const { dialog, option, heading, press } = await mountShare();
-    await press(option("Glissando-Datei"));
-    expect(heading()).toBe("Glissando-Datei");
+    await press(option("Ganze Diashow speichern"));
+    expect(heading()).toBe("Ganze Diashow speichern");
 
     dialog()?.dispatchEvent(new Event("cancel", { cancelable: true }));
     await tick();
@@ -269,7 +284,7 @@ describe("The Share chooser", () => {
 
   it("closes everything with a tap on the scrim in a nested sheet", async () => {
     const { dialog, option, press, calls } = await mountShare();
-    await press(option("Glissando-Datei"));
+    await press(option("Ganze Diashow speichern"));
 
     dialog()?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     await tick();
@@ -279,18 +294,25 @@ describe("The Share chooser", () => {
     expect(calls.closed).toBe(1);
   });
 
-  const views = ["light", "dark"].flatMap((theme) => [320, 412].map((width) => ({ theme, width })));
+  const sheets = [
+    { name: "a link that is on", storage: SERVER, shared: LINK },
+    { name: "the Empfohlen link row", storage: SERVER, shared: null },
+    { name: "the device hint", storage: DEVICE, shared: null },
+  ];
+  const views = sheets.flatMap((sheet) =>
+    ["light", "dark"].flatMap((theme) => [320, 412].map((width) => ({ ...sheet, theme, width }))),
+  );
   it.each(views)(
-    "wraps a row's description instead of cutting it at $width px in $theme",
+    "wraps a row's description instead of cutting it with $name at $width px in $theme",
     async (at) => {
       await page.viewport(at.width, 915);
       document.documentElement.setAttribute("data-theme", at.theme);
-      const { option, dialog } = await mountShare({ shared: LINK });
+      const { option, dialog } = await mountShare({ storage: at.storage, shared: at.shared });
       for (const text of dialog()?.querySelectorAll(".option small") ?? []) {
         expect(text.scrollWidth).toBeLessThanOrEqual(text.clientWidth);
       }
       const lines = document.createRange();
-      lines.selectNodeContents(option("Glissando-Datei").querySelector("small") as Node);
+      lines.selectNodeContents(option("Ganze Diashow speichern").querySelector("small") as Node);
       if (at.width === 320) expect(lines.getClientRects().length).toBeGreaterThan(1);
       const root = document.documentElement;
       expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth);

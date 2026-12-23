@@ -90,25 +90,25 @@ describe("The link row and sheet (share_link/IN_THE_APP.md)", () => {
     const { row } = await mountControl();
 
     expect(row()?.tagName).toBe("BUTTON");
-    expect(row()?.textContent).toContain("Link teilen");
-    expect(row()?.textContent).toContain("Alle mit dem Link können zuschauen");
+    expect(row()?.textContent).toContain("Link schicken");
+    expect(row()?.textContent).toContain("Antippen und im Browser ansehen.");
   });
 
-  it("shows a shared slideshow's link without its scheme and the On pill", async () => {
+  it("says that a shared slideshow's link is on, with the On pill", async () => {
     const { row } = await mountControl({ shared: LINK });
 
-    expect(row()?.textContent).toContain("Per Link geteilt");
+    expect(row()?.textContent).toContain("Link ist an");
     expect(row()?.querySelector("small")?.textContent).toBe(
-      "photos.example.org/s/q7Rk2vN8xT4mWp1Lc9Hb3A",
+      "Alle mit dem Link können zuschauen. Kopiere ihn oder schalte ihn aus.",
     );
-    expect(row()?.querySelector(".on-pill")?.textContent).toBe("An");
+    expect(row()?.querySelector(".pill")?.textContent).toBe("An");
   });
 
   it("explains the link before making it, then shows it once made", async () => {
     const { dialog, click, openSheet, api } = await mountControl();
 
     await openSheet();
-    expect(dialog()?.querySelector("h2")?.textContent).toBe("Per Link teilen");
+    expect(dialog()?.querySelector("h2")?.textContent).toBe("Link schicken");
     expect(dialog()?.textContent).toContain("Sommer 2025 · 50 Bilder · 4:10 · mit Musik");
     expect(dialog()?.textContent).toContain("Sonst nichts");
     await click("Link erstellen");
@@ -129,7 +129,7 @@ describe("The link row and sheet (share_link/IN_THE_APP.md)", () => {
     flushSync();
 
     expect(dialog()?.querySelector("h2")?.textContent).toBe("Teilen");
-    expect(row()?.textContent).toContain("Per Link geteilt");
+    expect(row()?.textContent).toContain("Link ist an");
   });
 
   it("says when the link was made, in the app's date format", async () => {
@@ -192,13 +192,13 @@ describe("The link row and sheet (share_link/IN_THE_APP.md)", () => {
     { withShareSheet: true, shown: true },
     { withShareSheet: false, shown: false },
   ])(
-    "offers Teilen … only where the browser has a share sheet ($withShareSheet)",
+    "offers Schicken … only where the browser has a share sheet ($withShareSheet)",
     async ({ withShareSheet, shown }) => {
       const { openSheet, dialog } = await mountControl({ shared: LINK, withShareSheet });
       await openSheet();
 
       expect(dialog()?.textContent).toContain("Als Zuschauer öffnen");
-      expect(dialog()?.textContent?.includes("Teilen …")).toBe(shown);
+      expect(dialog()?.textContent?.includes("Schicken …")).toBe(shown);
     },
   );
 
@@ -213,7 +213,7 @@ describe("The link row and sheet (share_link/IN_THE_APP.md)", () => {
 
     expect(toasts).toEqual(["Link ausgeschaltet"]);
     expect(api.shared).toBeNull();
-    expect(row()?.textContent).toContain("Link teilen");
+    expect(row()?.textContent).toContain("Link schicken");
     expect(dialog()?.querySelector("h2")?.textContent).toBe("Teilen");
   });
 

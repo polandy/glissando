@@ -49,7 +49,7 @@ test("E2E-030 a slideshow saved as a 720p video from its menu downloads as an MP
   await createSlideshowWithMusic(page, MUSIC, { days: DAYS, fill: true });
 
   await chooseShareRow(page, "video");
-  const sheet = page.getByRole("dialog", { name: "Video" });
+  const sheet = page.getByRole("dialog", { name: "Video schicken" });
   const small = sheet.getByRole("radio", { name: /^Für einen Messenger/ });
   await expect(small).toHaveAttribute("aria-disabled", "false");
   await small.click();
@@ -100,7 +100,7 @@ test("E2E-100 the video sheet notes that the Opus sound does not play on Apple d
   await createSlideshowWithMusic(page, MUSIC, { days: DAYS, fill: true });
 
   await chooseShareRow(page, "video");
-  const sheet = page.getByRole("dialog", { name: "Video" });
+  const sheet = page.getByRole("dialog", { name: "Video schicken" });
   await expect(sheet.getByRole("button", { name: "Video erstellen" })).toBeVisible();
   await expect(
     sheet.getByText(
@@ -129,7 +129,7 @@ test("E2E-173 the video sheet names each size by its purpose and says before the
   await createSlideshowWithMusic(page, MUSIC, { days: DAYS, fill: true });
 
   await chooseShareRow(page, "video");
-  const sheet = page.getByRole("dialog", { name: "Video" });
+  const sheet = page.getByRole("dialog", { name: "Video schicken" });
   await expect(sheet.getByRole("radiogroup", { name: "Wofür ist es?" })).toBeVisible();
   for (const name of [
     /^Für einen Messenger.*Klein/,
@@ -185,7 +185,7 @@ test("E2E-142 a slideshow with a clip and a title card saved as a video download
   await editsStored(page);
 
   await chooseShareRow(page, "video");
-  const sheet = page.getByRole("dialog", { name: "Video" });
+  const sheet = page.getByRole("dialog", { name: "Video schicken" });
   const small = sheet.getByRole("radio", { name: /^Für einen Messenger/ });
   await expect(small).toHaveAttribute("aria-disabled", "false");
   await small.click();
