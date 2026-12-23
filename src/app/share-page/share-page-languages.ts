@@ -27,6 +27,8 @@ function sharePageWords(catalogue: Catalogue): SharePageWords {
     cannotPlay: catalogue["htmlPage.cannotPlay"],
     playWithSound: catalogue["sharePage.playWithSound"],
     playsWithSound: catalogue["sharePage.playsWithSound"],
+    remoteOffer: catalogue["sharePage.remoteOffer"],
+    turnPhone: catalogue["sharePage.turnPhone"],
     loadingFirst: catalogue["sharePage.loadingFirst"],
     loadingLate: catalogue["sharePage.loadingLate"],
     goneTitle: catalogue["sharePage.goneTitle"],

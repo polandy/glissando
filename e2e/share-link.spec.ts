@@ -8,6 +8,8 @@ import { chooseShareRow, openShare } from "./support/share";
 import { expectNoSidewaysOverflow } from "./support/overflow";
 import { createServerSlideshow } from "./support/server-slideshow";
 
+/** The player's backdrop covers the stage, which crops it. */
+const CROPPED_BACKDROP = "img[data-backdrop]";
 const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
 test.use(GERMAN_BROWSER);
@@ -223,12 +225,12 @@ test("E2E-172 on an upright phone the share page offers no remote and says to tu
     for (const size of PHONE_SIZES) {
       await guest.setViewportSize(size);
       await expect(hint).toBeVisible();
-      await expectNoSidewaysOverflow(guest, `${size.width} ${colorScheme}`);
+      await expectNoSidewaysOverflow(guest, `${size.width} ${colorScheme}`, CROPPED_BACKDROP);
     }
   }
 
   await guest.setViewportSize({ width: 1194, height: 834 });
-  await expect(guest.getByRole("button", { name: "Pause" })).toBeAttached();
+  await expect(guest.locator("html")).toHaveAttribute("data-state", "paused");
   await expect(hint).toBeHidden();
   await guest.reload();
   await expect(offer).toBeVisible();

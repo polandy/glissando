@@ -51,6 +51,10 @@ export interface SharePageWords extends PlayerPageWords, TvPageWords {
   readonly playWithSound: string;
   /** The line under that Play. */
   readonly playsWithSound: string;
+  /** The start card's phone-remote offer, on a wide screen. */
+  readonly remoteOffer: string;
+  /** The chip on an upright phone while the slideshow plays or is paused. */
+  readonly turnPhone: string;
   /** After Play, until the player plays. */
   readonly loadingFirst: string;
   /** The chip while the player waits for a late picture. */
@@ -69,6 +73,8 @@ export const SHARE_TEXT_KEYS = [
   ...PLAYER_TEXT_KEYS,
   "playWithSound",
   "playsWithSound",
+  "remoteOffer",
+  "turnPhone",
   "loadingFirst",
   "loadingLate",
   "goneTitle",

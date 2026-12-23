@@ -17,7 +17,8 @@ The share page (share_link/RECIPIENTS_PAGE.md) is also the TV page: `share.html`
   meanwhile goes back to "Phone connected"; an unreachable server shows "Can't reach the
   server" and tries again after `TV_RETRY_MS` (5 s).
 - **Way B, `/s/<token>`**: the page is as before. Under the start card's play button sits a
-  "Control with your phone" button; pressing it makes the session (`POST /api/share/{token}/tv`)
+  "On a TV? Use your phone as the remote" button, on a wide screen only
+  (share_link/RECIPIENTS_PAGE.md, States); pressing it makes the session (`POST /api/share/{token}/tv`)
   and puts the QR code of `<origin>/r/<remoteSecret>` with "Scan the code with your phone to control the slideshow." in
   the button's place. While a session exists and no remote is present (the snapshot's
   `remotePresent`, then the stream's `remote` event `{ "present": boolean }`), a corner chip with

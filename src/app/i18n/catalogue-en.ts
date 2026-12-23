@@ -1049,6 +1049,8 @@ export const en: Catalogue = {
   "sharePage.eyebrow": "A slideshow for you",
   "sharePage.playWithSound": "Play with sound",
   "sharePage.playsWithSound": "Plays with sound",
+  "sharePage.remoteOffer": "On a TV? Use your phone as the remote",
+  "sharePage.turnPhone": "Turn your phone sideways for a bigger picture",
   "sharePage.madeWith": "Shared with Glissando",
   "sharePage.loadingFirst": "Loading the first pictures …",
   "sharePage.loadingLate": "Loading",

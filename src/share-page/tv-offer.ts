@@ -9,6 +9,8 @@ import { openTvSession, type TvPorts, type TvSession } from "./tv-session";
 export interface TvOfferOptions {
   readonly document: Document;
   readonly words: TvPageWords;
+  /** The start card button's label. */
+  readonly offerLabel: string;
   readonly view: PageView;
   readonly player: PagePlayer;
   readonly title: string;
@@ -29,7 +31,7 @@ const REMOTE_PATH = "/r/";
 
 export function offerTvControl(options: TvOfferOptions): TvOffer {
   const { document, words, view, player, ports } = options;
-  const offer = offerPhone(document, words, view.bigPlay);
+  const offer = offerPhone(document, words, options.offerLabel, view.bigPlay);
   const parts = createTvParts(document, words, ports.scheduler);
   let session: TvSession | null = null;
   let link: string | null = null;
