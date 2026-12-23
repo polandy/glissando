@@ -40,6 +40,20 @@ function barBelowTheFold() {
   return { content };
 }
 
+/** A bar stuck to the bottom of the viewport; `remove` unmounts it. */
+function fixedBar(height: number) {
+  const bar = document.createElement("footer");
+  bar.style.cssText = `position: fixed; bottom: 0; height: ${height}px; width: 100%`;
+  document.body.append(bar);
+  const action = keepToastsClear(bar);
+  return {
+    remove() {
+      action.destroy();
+      bar.remove();
+    },
+  };
+}
+
 describe("keepToastsClear", () => {
   it("asks for no room while the bar is below the fold", async () => {
     barBelowTheFold();
@@ -65,5 +79,17 @@ describe("keepToastsClear", () => {
 
     await publishes("40px");
     expect(clearance()).toBe("40px");
+  });
+
+  it("keeps the room of a bar that stays when another bar goes", async () => {
+    const lasting = fixedBar(40);
+    const passing = fixedBar(60);
+    await publishes("60px");
+
+    passing.remove();
+
+    expect(clearance()).toBe("40px");
+    lasting.remove();
+    expect(clearance()).toBe("");
   });
 });
