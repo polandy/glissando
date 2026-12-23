@@ -1,8 +1,12 @@
-/** A refusal is expected (no gesture, iPhone Safari), so it is logged at debug, never thrown. */
 export function enterFullscreen(element: HTMLElement): void {
   if (!document.fullscreenEnabled || document.fullscreenElement !== null) {
     return;
   }
+  requestFullscreen(element);
+}
+
+/** A refusal is expected (no gesture, iPhone Safari), so it is logged at debug, never thrown. */
+function requestFullscreen(element: HTMLElement): void {
   element.requestFullscreen().catch((error: unknown) => {
     console.debug("the browser refused fullscreen", error);
   });
@@ -17,11 +21,12 @@ export function exitFullscreen(): void {
   });
 }
 
+/** Another element's full screen, such as a host page's, stays: the browser stacks the two. */
 export function toggleFullscreen(element: HTMLElement): void {
-  if (document.fullscreenElement === null) {
-    enterFullscreen(element);
-  } else {
+  if (document.fullscreenElement === element) {
     exitFullscreen();
+  } else if (document.fullscreenEnabled) {
+    requestFullscreen(element);
   }
 }
 

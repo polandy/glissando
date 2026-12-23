@@ -136,7 +136,7 @@ export function createPagePlayer(
         music.muted = !music.muted;
         return view.showMuted(music.muted);
       case "toggle-fullscreen":
-        return toggleFullscreen(document.documentElement);
+        return toggleFullscreen(view.root);
     }
   };
 
@@ -176,8 +176,8 @@ export function createPagePlayer(
     controls.reveal();
     perform(action);
   });
-  document.addEventListener("pointermove", () => controls.reveal(), listening);
-  document.addEventListener(
+  view.root.addEventListener("pointermove", () => controls.reveal(), listening);
+  view.root.addEventListener(
     "keydown",
     (event) => {
       const action = pageKeyAction(event, keyContext);
