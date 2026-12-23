@@ -3,10 +3,9 @@ import { expect, test } from "@playwright/test";
 import {
   choosePictures,
   createSlideshow,
-  expectSlideshowScreen,
+  createSlideshowFromFiles,
   definitionOf,
   GERMAN_BROWSER,
-  openImport,
   picturesTakenOn,
 } from "./support/app";
 import { openApp } from "./support/browser";
@@ -32,11 +31,7 @@ test("E2E-032 adding pictures skips a duplicate and sorts the new ones in by cap
     throw new Error("expected three test pictures");
   }
 
-  await openImport(page);
-  await choosePictures(page, originals, 3);
-  await page.getByRole("button", { name: "Weiter" }).click();
-  await page.getByRole("button", { name: "Ohne Musik erstellen" }).click();
-  await expectSlideshowScreen(page);
+  await createSlideshowFromFiles(page, originals);
 
   await page.getByRole("button", { name: "Bilder hinzufügen" }).click();
   await expect(page.getByRole("heading", { name: "Bilder hinzufügen" })).toBeVisible();

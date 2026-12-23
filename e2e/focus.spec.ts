@@ -1,13 +1,6 @@
 // Spec: docs/dev/library/FOCUS_SEARCH.md
 import { expect, test } from "@playwright/test";
-import {
-  choosePictures,
-  expectSlideshowScreen,
-  editPicture,
-  GERMAN_BROWSER,
-  leaveEditor,
-  openImport,
-} from "./support/app";
+import { createSlideshowFromFiles, editPicture, GERMAN_BROWSER, leaveEditor } from "./support/app";
 import { openApp } from "./support/browser";
 import { holdObjectNetwork } from "./support/hold-object-network";
 import { portraitTakenOn, stripedPictureTakenOn } from "./support/media";
@@ -24,18 +17,10 @@ test("E2E-028 the automatic motion's focus is found in the background: a face is
   const frames = page.getByRole("group", { name: "Rahmen" });
   const kenBurns = page.getByRole("region", { name: "Bewegung" });
   await openApp(page);
-  await openImport(page);
-  await choosePictures(
-    page,
-    [
-      portraitTakenOn("portrait.jpg", "2025-07-12"),
-      await stripedPictureTakenOn(page, "stripes.jpg", "2025-07-14", "#4db6ac"),
-    ],
-    2,
-  );
-  await page.getByRole("button", { name: "Weiter" }).click();
-  await page.getByRole("button", { name: "Ohne Musik erstellen" }).click();
-  await expectSlideshowScreen(page);
+  await createSlideshowFromFiles(page, [
+    portraitTakenOn("portrait.jpg", "2025-07-12"),
+    await stripedPictureTakenOn(page, "stripes.jpg", "2025-07-14", "#4db6ac"),
+  ]);
 
   await editPicture(page, "Bild 1, aufgenommen am 12.07.2025, über einer unscharfen Füllung");
   await expect(picture).toBeVisible();
@@ -72,18 +57,10 @@ test("E2E-074 the More menu's faces-and-subjects sheet sums a face and a faceles
   page,
 }) => {
   await openApp(page);
-  await openImport(page);
-  await choosePictures(
-    page,
-    [
-      portraitTakenOn("portrait.jpg", "2025-07-12"),
-      await stripedPictureTakenOn(page, "stripes.jpg", "2025-07-14", "#4db6ac"),
-    ],
-    2,
-  );
-  await page.getByRole("button", { name: "Weiter" }).click();
-  await page.getByRole("button", { name: "Ohne Musik erstellen" }).click();
-  await expectSlideshowScreen(page);
+  await createSlideshowFromFiles(page, [
+    portraitTakenOn("portrait.jpg", "2025-07-12"),
+    await stripedPictureTakenOn(page, "stripes.jpg", "2025-07-14", "#4db6ac"),
+  ]);
 
   await page.getByRole("button", { name: "Mehr" }).click();
   await page.getByRole("menuitem", { name: /^Gesichter und Motive/ }).click();
@@ -122,18 +99,10 @@ test("E2E-096 the header shows the running faces-and-subjects search with its co
     .getByRole("banner")
     .getByRole("progressbar", { name: "Motive werden gesucht" });
   await openApp(page);
-  await openImport(page);
-  await choosePictures(
-    page,
-    [
-      portraitTakenOn("portrait.jpg", "2025-07-12"),
-      await stripedPictureTakenOn(page, "stripes.jpg", "2025-07-14", "#4db6ac"),
-    ],
-    2,
-  );
-  await page.getByRole("button", { name: "Weiter" }).click();
-  await page.getByRole("button", { name: "Ohne Musik erstellen" }).click();
-  await expectSlideshowScreen(page);
+  await createSlideshowFromFiles(page, [
+    portraitTakenOn("portrait.jpg", "2025-07-12"),
+    await stripedPictureTakenOn(page, "stripes.jpg", "2025-07-14", "#4db6ac"),
+  ]);
 
   await expect(search).toBeVisible();
   await expect(search).toContainText("Motive werden gesucht · 0 von 2");
