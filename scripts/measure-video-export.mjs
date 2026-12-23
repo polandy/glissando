@@ -146,7 +146,7 @@ async function exportOnce(page, presetId, workDir) {
   await page.getByRole("button", { name: "Teilen", exact: true }).click();
   await page.getByRole("button", { name: /^Video/ }).click();
   const sheet = page.getByRole("dialog", { name: "Video" });
-  const radio = sheet.getByRole("radio", { name: new RegExp(`^${PRESET_NAMES[presetId]}`) });
+  const radio = sheet.getByRole("radio", { name: new RegExp(PRESET_NAMES[presetId]) });
   await radio.waitFor();
   if ((await radio.getAttribute("aria-disabled")) === "true") {
     await sheet.getByRole("button", { name: "Schließen" }).first().click();

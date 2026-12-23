@@ -1,5 +1,6 @@
 <script lang="ts">
   import { VIDEO_PRESETS, type PresetId } from "../../../../video-export";
+  import { SEPARATOR } from "../../../components/separator";
   import { getTranslator } from "../../../i18n/context";
   import { PRESET_NAME_KEY } from "../../../video-export/size-scale";
   import SizeRadios from "../export-sheet/SizeRadios.svelte";
@@ -28,17 +29,18 @@
   const options = $derived(
     VIDEO_PRESETS.map(({ id, size }) => {
       const usable = available.includes(id);
+      const line = t("videoExport.sizeLine", {
+        size: t(PRESET_NAME_KEY[id]),
+        resolution: t("videoExport.resolution", {
+          width: String(size.width),
+          height: String(size.height),
+        }),
+      });
       return {
         id,
-        name: t(PRESET_NAME_KEY[id]),
+        name: t(`videoExport.use-${id}`),
         size: usable ? t("videoExport.about", { size: formatBytes(estimate(id)) }) : "",
-        use: t("videoExport.sizeLine", {
-          resolution: t("videoExport.resolution", {
-            width: String(size.width),
-            height: String(size.height),
-          }),
-          use: usable ? t(`videoExport.use-${id}`) : t("videoExport.cannotEncode"),
-        }),
+        use: usable ? line : [line, t("videoExport.cannotEncode")].join(SEPARATOR),
         usable,
       };
     }),

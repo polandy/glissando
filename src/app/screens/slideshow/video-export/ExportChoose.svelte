@@ -11,12 +11,15 @@
   /** The size, the format and the notes before the start. */
   let {
     view,
+    duration,
     estimate,
     onSelect,
     onStart,
     onCancel,
   }: {
     view: Extract<ExportSheetState, { readonly kind: "choose" }>;
+    /** The slideshow's length as the sheet's subtitle writes it. */
+    duration: string;
     estimate: (preset: PresetId) => number;
     onSelect: (preset: PresetId) => void;
     onStart: () => void;
@@ -53,8 +56,10 @@
     {/if}
   </Notice>
 {/if}
+<Notice tone="mint" live={false}>
+  <b>{t("videoExport.hintStrong", { duration })}</b>{t("videoExport.hintText")}
+</Notice>
 <footer>
-  <p class="hint footnote">{t("videoExport.hint")}</p>
   <button class="btn ghost" type="button" onclick={onCancel}>{t("common.cancel")}</button>
   <button class="btn primary" type="button" disabled={view.starting} onclick={onStart}>
     <Icon name="film" />{t("videoExport.start")}
@@ -69,17 +74,6 @@
   }
   .note :global(.icon) {
     margin-top: 2px;
-  }
-  .footnote {
-    flex: 1 1 0;
-    align-self: center;
-    min-width: 0;
-  }
-  /* The same breakpoint as the dialog: on a phone the line sits above the buttons. */
-  @media (max-width: 720px) {
-    .footnote {
-      flex-basis: 100%;
-    }
   }
   b {
     font-weight: var(--gl-weight-semibold);

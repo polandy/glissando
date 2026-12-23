@@ -36,6 +36,7 @@
   // svelte-ignore state_referenced_locally
   const subject = session.subject;
   const durationSeconds = subject.durationMs / MILLISECONDS_PER_SECOND;
+  const duration = $derived(formatTotalDuration(durationSeconds, subject.durationApproximate));
 
   // svelte-ignore state_referenced_locally
   let view = $state.raw<ExportSheetState>(session.state);
@@ -87,7 +88,7 @@
           title: t("videoExport.title"),
           subtitle: t("videoExport.subtitle", {
             title: subject.title,
-            duration: formatTotalDuration(durationSeconds, subject.durationApproximate),
+            duration,
             music: subject.withMusic ? t("videoExport.withMusic") : t("videoExport.withoutMusic"),
           }),
         };
@@ -110,6 +111,7 @@
   {:else if view.kind === "choose"}
     <ExportChoose
       {view}
+      {duration}
       estimate={(preset) => session.estimate(preset)}
       onSelect={(preset) => session.select(preset)}
       onStart={() => inBackground(session.start())}
