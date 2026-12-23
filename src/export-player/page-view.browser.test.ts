@@ -74,6 +74,19 @@ describe("createPageView", () => {
     expect(silent.document.querySelector(`[aria-label="${COPY.mute}"]`)).toBeNull();
   });
 
+  it("names the big Play by the start label it is given, and the bar's button by the copy", () => {
+    const { view: page } = view({ startLabel: "Play with sound" });
+
+    expect(page.bigPlay.getAttribute("aria-label")).toBe("Play with sound");
+    expect(page.togglePlay.getAttribute("aria-label")).toBe(COPY.play);
+  });
+
+  it("names the big Play by the copy when no start label is given", () => {
+    const { view: page } = view();
+
+    expect(page.bigPlay.getAttribute("aria-label")).toBe(COPY.play);
+  });
+
   it("offers a close button only when it is given a label", () => {
     const closable = view({ closeLabel: "Close" });
     const plain = view();
