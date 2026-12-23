@@ -8,13 +8,15 @@ import {
 
 const press = (
   key: string,
-  modifiers: Partial<Record<"altKey" | "ctrlKey" | "metaKey", boolean>> = {},
+  held: Partial<Record<"altKey" | "ctrlKey" | "metaKey" | "shiftKey" | "repeat", boolean>> = {},
 ) => ({
   key,
   altKey: false,
   ctrlKey: false,
   metaKey: false,
-  ...modifiers,
+  shiftKey: false,
+  repeat: false,
+  ...held,
 });
 
 describe("pageActionForKey", () => {
@@ -40,7 +42,14 @@ describe("pageActionForKey", () => {
   });
 });
 
-const PLAYING: PageKeyContext = { state: "playing", withMusic: true, withFullScreen: true };
+const PLAYING: PageKeyContext = {
+  state: "playing",
+  withMusic: true,
+  withFullScreen: true,
+  withClose: false,
+};
+const CLOSABLE: PageKeyContext = { ...PLAYING, withClose: true };
+const EVERY_STATE = ["loading", "start", "playing", "paused", "ended", "error"] as const;
 
 describe("pageKeyAction", () => {
   it("acts on a key while the slideshow plays or is paused", () => {
@@ -68,6 +77,23 @@ describe("pageKeyAction", () => {
     expect(pageKeyAction(press("f"), PLAYING)).toBe("toggle-fullscreen");
     expect(pageKeyAction(press("f"), { ...PLAYING, withFullScreen: false })).toBeNull();
   });
+
+  it.each(EVERY_STATE)("maps Escape to close on a page with a close control: %s", (state) => {
+    expect(pageKeyAction(press("Escape"), { ...CLOSABLE, state })).toBe("close");
+  });
+
+  it.each(EVERY_STATE)("leaves Escape alone on a page without one: %s", (state) => {
+    expect(pageKeyAction(press("Escape"), { ...CLOSABLE, state })).toBe("close");
+    expect(pageKeyAction(press("Escape"), { ...PLAYING, state })).toBeNull();
+  });
+
+  it.each(["altKey", "ctrlKey", "metaKey", "shiftKey", "repeat"] as const)(
+    "leaves Escape with %s to the browser",
+    (held) => {
+      expect(pageKeyAction(press("Escape"), CLOSABLE)).toBe("close");
+      expect(pageKeyAction(press("Escape", { [held]: true }), CLOSABLE)).toBeNull();
+    },
+  );
 });
 
 describe("timelineKeyAction", () => {
