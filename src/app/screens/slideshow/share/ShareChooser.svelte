@@ -6,7 +6,7 @@
     | {
         readonly kind: "server";
         /** Null while the slideshow is not shared (or not yet known). */
-        readonly shared: "on" | "expired" | null;
+        readonly shared: { readonly expired: boolean } | null;
       };
 </script>
 
@@ -87,7 +87,7 @@
         badge={best}
         onChoose={onChooseLink}
       />
-    {:else if server?.shared === "expired"}
+    {:else if server?.shared?.expired}
       <ShareOption
         icon="link"
         title={t("share.rowExpiredTitle")}
