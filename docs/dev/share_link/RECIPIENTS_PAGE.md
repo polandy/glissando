@@ -19,10 +19,12 @@
 - **States** (`<html data-state>`): those of the export page, plus `starting` (after Play, until
   the player plays), `gone` (404 `notShared`, also from a picture or song), `expired` (404 `expired`) and `unreachable` (no
   network, or a 5xx). Any other answer is a fault and shows as `error`.
-  - **Start card**: the first picture behind the veil, eyebrow "Shared slideshow", the title,
+  - **Start card**: the first picture behind the veil, eyebrow "A slideshow for you", the title,
     "50 pictures · 4:10 · with music", Play, and "Shared with Glissando" at the bottom — with
     the sample-music credit below it when a played song is a sample track
-    (library/SAMPLE_MUSIC.md).
+    (library/SAMPLE_MUSIC.md). With music, Play is named "Play with sound" and a line under it,
+    with a speaker icon, says "Plays with sound"; without music it is "Play" and there is no
+    line. The line stands above the phone-control offer.
   - **Loading**: after Play, "Loading the first pictures …" with a ring until the player is
     playing.
   - **A late picture**: while the player waits for a picture it hasn't prepared yet (its

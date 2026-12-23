@@ -29,7 +29,8 @@ export async function sharedSlideshow(
   {
     revision = 1,
     pictureCount = PICTURE_SIZES.length,
-  }: { revision?: number; pictureCount?: number } = {},
+    withMusic = true,
+  }: { revision?: number; pictureCount?: number; withMusic?: boolean } = {},
 ): Promise<FakeShareApi> {
   const sizes = PICTURE_SIZES.slice(0, pictureCount);
   return {
@@ -50,18 +51,25 @@ export async function sharedSlideshow(
           durationMs: SLIDE_MS,
           colours: { veil: "#404040", accent: "#C0C0C0" },
         })),
-        songs: [{ durationMs: MUSIC_MS, mimeType: "audio/wav" }],
+        songs: withMusic ? [{ durationMs: MUSIC_MS, mimeType: "audio/wav" }] : [],
       },
-      beats: [null],
-      loudness: [null],
+      beats: withMusic ? [null] : [],
+      loudness: withMusic ? [null] : [],
     },
     pictures: await Promise.all(
       sizes.map(async ([width, height], index) =>
         medium(await drawnJpeg(width, height, index * 90)),
       ),
     ),
-    songs: [await medium(new Blob([silentWav(MUSIC_MS)], { type: "audio/wav" }))],
+    songs: withMusic ? [await medium(new Blob([silentWav(MUSIC_MS)], { type: "audio/wav" }))] : [],
   };
+}
+
+/** `fake`, its page opened by a browser set to German. */
+export function inGerman(fake: FakeShareApi): FakeShareApi {
+  const speakGerman =
+    "<script>Object.defineProperty(navigator, 'language', { value: 'de-DE' });</script>";
+  return { ...fake, sharePage: fake.sharePage.replace("<head>", () => `<head>${speakGerman}`) };
 }
 
 /** Resolves once `element` is no longer hidden. */

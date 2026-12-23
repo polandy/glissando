@@ -3,7 +3,13 @@ import { commands, page } from "vitest/browser";
 import { stateReached } from "../export-player/testing/page-frame";
 import { PAGE_STATE_ATTRIBUTE } from "../html-export/page-contract";
 import type { FakeShareApi } from "./testing/fake-share-api";
-import { openedShare, sharedSlideshow, shown, TIMEOUT_MS } from "./testing/share-page-fixture";
+import {
+  inGerman,
+  openedShare,
+  sharedSlideshow,
+  shown,
+  TIMEOUT_MS,
+} from "./testing/share-page-fixture";
 
 describe("the share page", () => {
   const cleanups: (() => Promise<void> | void)[] = [];
@@ -27,7 +33,7 @@ describe("the share page", () => {
       const ended = stateReached(shareDocument, "ended", seen);
       await page
         .frameLocator(page.elementLocator(frame))
-        .getByRole("button", { name: "Play" })
+        .getByRole("button", { name: "Play with sound" })
         .click();
       await ended;
 
@@ -55,7 +61,7 @@ describe("the share page", () => {
 
       await page
         .frameLocator(page.elementLocator(frame))
-        .getByRole("button", { name: "Play" })
+        .getByRole("button", { name: "Play with sound" })
         .click();
       await chipShown;
       expect(shareDocument.documentElement.getAttribute(PAGE_STATE_ATTRIBUTE)).toBe("playing");
@@ -79,7 +85,7 @@ describe("the share page", () => {
       const ended = stateReached(shareDocument, "ended", seen);
       await page
         .frameLocator(page.elementLocator(frame))
-        .getByRole("button", { name: "Play" })
+        .getByRole("button", { name: "Play with sound" })
         .click();
       await ended;
 
@@ -96,7 +102,7 @@ describe("the share page", () => {
       await stateReached(shareDocument, "start", seen);
       const player = page.frameLocator(page.elementLocator(frame));
       const firstEnd = stateReached(shareDocument, "ended", seen);
-      await player.getByRole("button", { name: "Play" }).click();
+      await player.getByRole("button", { name: "Play with sound" }).click();
       await firstEnd;
       expect(shareDocument.querySelector(".time")?.textContent).toBe("0:06 / 0:06");
 
@@ -112,6 +118,73 @@ describe("the share page", () => {
 
       expect(seen).toEqual(["ended", "starting", "playing", "ended"]);
       expect(shareDocument.querySelector(".time")?.textContent).toBe("0:04 / 0:04");
+    },
+  );
+
+  it(
+    "names the big Play 'Mit Ton abspielen' and says 'Spielt mit Ton' for a slideshow with music",
+    { timeout: TIMEOUT_MS },
+    async () => {
+      const { frame, shareDocument, seen } = await opened(inGerman(await sharedSlideshow("sound")));
+      await stateReached(shareDocument, "start", seen);
+      const player = page.frameLocator(page.elementLocator(frame));
+
+      await expect.element(player.getByRole("button", { name: "Mit Ton abspielen" })).toBeVisible();
+      await expect.element(player.getByText("Spielt mit Ton", { exact: true })).toBeVisible();
+      const afterPlay = shareDocument.querySelector(".big-play")?.nextElementSibling;
+      expect(afterPlay?.textContent).toBe("Spielt mit Ton");
+    },
+  );
+
+  it("says the same in English, under 'A slideshow for you'", { timeout: TIMEOUT_MS }, async () => {
+    const { frame, shareDocument, seen } = await opened(await sharedSlideshow("english"));
+    await stateReached(shareDocument, "start", seen);
+    const player = page.frameLocator(page.elementLocator(frame));
+
+    await expect.element(player.getByRole("button", { name: "Play with sound" })).toBeVisible();
+    await expect.element(player.getByText("Plays with sound", { exact: true })).toBeVisible();
+    await expect.element(player.getByText("A slideshow for you", { exact: true })).toBeVisible();
+  });
+
+  it("shows neither for a slideshow without music", { timeout: TIMEOUT_MS }, async () => {
+    const { frame, shareDocument, seen } = await opened(
+      inGerman(await sharedSlideshow("silent", { withMusic: false })),
+    );
+    await stateReached(shareDocument, "start", seen);
+    const player = page.frameLocator(page.elementLocator(frame));
+
+    await expect
+      .element(player.getByRole("button", { name: "Abspielen", exact: true }))
+      .toBeVisible();
+    expect(shareDocument.querySelector(".start")?.textContent).not.toContain("Spielt mit Ton");
+  });
+
+  it.each([
+    { width: 320, theme: "light" },
+    { width: 320, theme: "dark" },
+    { width: 412, theme: "light" },
+    { width: 412, theme: "dark" },
+  ])(
+    "keeps the start card inside $width px in $theme",
+    { timeout: TIMEOUT_MS },
+    async ({ width, theme }) => {
+      const { frame, shareDocument, seen } = await opened(
+        inGerman(await sharedSlideshow(`width-${width}-${theme}`)),
+      );
+      await stateReached(shareDocument, "start", seen);
+      shareDocument.documentElement.dataset["theme"] = theme;
+      frame.style.width = `${width}px`;
+      const player = page.frameLocator(page.elementLocator(frame));
+      await expect.element(player.getByText("Spielt mit Ton", { exact: true })).toBeVisible();
+
+      // The card is fixed, so the document's own width says nothing about what it holds.
+      for (const element of [
+        shareDocument.documentElement,
+        shareDocument.querySelector(".start"),
+      ]) {
+        expect(element?.clientWidth).toBe(width);
+        expect(element?.scrollWidth).toBeLessThanOrEqual(width);
+      }
     },
   );
 });

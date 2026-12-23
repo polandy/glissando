@@ -14,7 +14,7 @@ import {
 } from "./share-api";
 import { shareToken } from "./share-page-contract";
 import { pageCopyFor, type SharePageLanguage, type SharePageWords } from "./share-page-words";
-import { createShareParts, withShareParts } from "./share-parts";
+import { createShareParts, soundLine, withShareParts } from "./share-parts";
 import {
   loadSharedShow,
   playableShow,
@@ -60,13 +60,15 @@ export async function startShareLinkPage(
   let skipped: ReadonlySet<string> = new Set();
   const first = playableShow(show, api, skipped);
   document.title = show.stored.title;
+  const withMusic = first.slideshow.music !== undefined;
   const view = withShareParts(
     createPageView(document.body, {
       stateRoot: document.documentElement,
       title: show.stored.title,
       copy: pageCopyFor(words, language, shareSummary(show, first.slideshow)),
       withFullScreen: canFullscreen(),
-      withMusic: first.slideshow.music !== undefined,
+      withMusic,
+      ...(withMusic ? { startLabel: words.playWithSound } : {}),
     }),
     parts,
   );
@@ -120,6 +122,8 @@ export async function startShareLinkPage(
     ports,
     failed: (state) => showState(state),
   });
+  // After the offer, so that the line stands between Play and it.
+  if (withMusic) view.bigPlay.after(soundLine(document, words));
   // Only now is a click on Play heard; an error the player raised meanwhile stays shown.
   if (view.state === "loading") view.showState("start");
 }

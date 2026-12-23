@@ -1058,7 +1058,9 @@ export const de = {
   "htmlPage.noscript":
     "Diese Diashow braucht JavaScript. Öffne die Datei in einem Browser wie Safari, Chrome oder Firefox.",
   // German copy of a share link's page, built in with the export page's `htmlPage.*` words.
-  "sharePage.eyebrow": "Geteilte Diashow",
+  "sharePage.eyebrow": "Eine Diashow für dich",
+  "sharePage.playWithSound": "Mit Ton abspielen",
+  "sharePage.playsWithSound": "Spielt mit Ton",
   "sharePage.madeWith": "Geteilt mit Glissando",
   "sharePage.loadingFirst": "Die ersten Bilder werden geladen …",
   "sharePage.loadingLate": "Lädt",

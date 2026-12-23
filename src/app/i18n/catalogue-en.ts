@@ -1046,7 +1046,9 @@ export const en: Catalogue = {
   "htmlPage.noscript":
     "This slideshow needs JavaScript. Open the file in a browser such as Safari, Chrome or Firefox.",
   // English copy of the page a shared slideshow's link opens; typed to the German keys.
-  "sharePage.eyebrow": "Shared slideshow",
+  "sharePage.eyebrow": "A slideshow for you",
+  "sharePage.playWithSound": "Play with sound",
+  "sharePage.playsWithSound": "Plays with sound",
   "sharePage.madeWith": "Shared with Glissando",
   "sharePage.loadingFirst": "Loading the first pictures …",
   "sharePage.loadingLate": "Loading",

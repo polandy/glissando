@@ -17,6 +17,8 @@ const WORDS: SharePageWords = {
   timeline: "Timeline",
   playAgain: "Play again",
   cannotPlay: "This slideshow cannot play here.",
+  playWithSound: "Play with sound",
+  playsWithSound: "Plays with sound",
   loadingFirst: "Loading the first pictures …",
   loadingLate: "Loading",
   goneTitle: "This link doesn't work any more",

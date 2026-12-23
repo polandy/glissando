@@ -14,6 +14,16 @@ export interface ShareParts {
   showLate(late: boolean): void;
 }
 
+const SOUND_ICON = "volume" as const;
+
+/** The start card's line under Play, for a slideshow that has music. */
+export function soundLine(document: Document, words: SharePageWords): HTMLElement {
+  const line = document.createElement("p");
+  line.className = "sound";
+  line.append(iconSvg(document, SOUND_ICON), words.playsWithSound);
+  return line;
+}
+
 export function createShareParts(document: Document, words: SharePageWords): ShareParts {
   const make = <Tag extends keyof HTMLElementTagNameMap>(
     tag: Tag,
