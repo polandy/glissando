@@ -138,10 +138,17 @@ export class FramePictures<Picture extends Size> {
 
   /** Takes the slides from `fromIndex` on; they must show the same pictures, which stay loaded. */
   replaceUpcoming(slideshow: Slideshow, fromIndex: number): void {
+    const replaced = this.#slideshow.slides.slice(fromIndex);
     this.#slideshow = {
       ...this.#slideshow,
       slides: [...this.#slideshow.slides.slice(0, fromIndex), ...slideshow.slides.slice(fromIndex)],
     };
+    const shown = new Set(this.#slideshow.slides.map((slide) => slide.card));
+    for (const { card } of replaced) {
+      if (card !== undefined && !shown.has(card)) {
+        this.#renderer.forgetCard(card);
+      }
+    }
   }
 
   clear(): void {
