@@ -76,6 +76,37 @@ export function loaded(frame: HTMLIFrameElement): Promise<Document> {
   });
 }
 
+const RECORDED_AUDIOS = "recordedAudios";
+
+type RecordingWindow = Window & { readonly [RECORDED_AUDIOS]?: readonly HTMLAudioElement[] };
+
+/** The exported page, noting each audio element it creates: they are in no document to query. */
+export async function recordingAudios(page: Blob): Promise<Blob> {
+  const recorder = `<script>{ const Native = Audio; const made = (window.${RECORDED_AUDIOS} = []);
+window.Audio = function (src) { const audio = new Native(src); made.push(audio); return audio; }; }</script>`;
+  const html = await page.text();
+  if (!html.includes("<head>")) throw new Error("the page has no head to record its audio in");
+  return new Blob([html.replace("<head>", `<head>${recorder}`)], { type: page.type });
+}
+
+export function recordedAudios(frame: HTMLIFrameElement): readonly HTMLAudioElement[] {
+  return (frame.contentWindow as RecordingWindow | null)?.[RECORDED_AUDIOS] ?? [];
+}
+
+/** Await before removing the frame: WebKit can hang when a frame goes while its audio loads. */
+export async function audiosPastLoading(frame: HTMLIFrameElement): Promise<void> {
+  await Promise.all(
+    recordedAudios(frame).map(
+      (audio) =>
+        new Promise<void>((resolve) => {
+          if (audio.readyState > 0 || audio.error !== null) resolve();
+          audio.addEventListener("loadedmetadata", () => resolve());
+          audio.addEventListener("error", () => resolve());
+        }),
+    ),
+  );
+}
+
 /** Counts a window's animation frames until stopped; `report` says how many, the last when. */
 function countAnimationFrames(window: Window): { report(): string; stop(): void } {
   let count = 0;
