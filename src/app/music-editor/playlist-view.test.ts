@@ -146,7 +146,7 @@ describe("playlistView (ADR-0023)", () => {
       const view = playlistView(slideshow(songs, 6), new Map(), loudness);
       expect(view.songs.map((s) => s.volumeBadge)).toEqual([
         { kind: "own", ownDb: 3 },
-        { kind: "none" },
+        { kind: "none", holdsPlace: true },
       ]);
     });
   });

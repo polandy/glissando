@@ -8,6 +8,7 @@ import {
 } from "./support/app";
 import { openApp } from "./support/browser";
 import { silentTrack } from "./support/media";
+import { expectSongsMeasured } from "./support/music-measuring";
 import { clickSwitch, showMusicDetails } from "./support/switch";
 
 test.use(GERMAN_BROWSER);
@@ -122,6 +123,7 @@ test("E2E-061 listening to the excerpt draws one playhead through both lanes wit
   await page.getByRole("button", { name: /^Musik Sommerwind\.wav/ }).click();
   // The lane is a detail; the switch's input is hidden behind its track, so its label is clicked.
   await clickSwitch(page.getByRole("switch", { name: "Details" }));
+  await expectSongsMeasured(page, 1);
 
   // A non-zero excerpt start, so the chip's time is compared against something other than 0.
   await startLater.click();
@@ -139,14 +141,18 @@ test("E2E-061 listening to the excerpt draws one playhead through both lanes wit
   await expect(chip).toBeVisible();
   await expect(current).toBeVisible();
 
-  const laneBox = await lane.boundingBox();
   await expect
-    .poll(async () => {
-      const head = await playhead.boundingBox();
-      return head !== null && laneBox !== null
-        ? head.y < laneBox.y && head.y + head.height > laneBox.y + laneBox.height
-        : false;
-    })
+    .poll(() =>
+      page.evaluate(() => {
+        const rect = (id: string) =>
+          document.querySelector(`[data-testid="${id}"]`)?.getBoundingClientRect();
+        const head = rect("music-playhead");
+        const bar = rect("slideshow-lane");
+        return (
+          head !== undefined && bar !== undefined && head.top < bar.top && head.bottom > bar.bottom
+        );
+      }),
+    )
     .toBe(true);
 
   const chipSeconds = tenthsToSeconds((await chip.textContent()) ?? "");
