@@ -30,7 +30,11 @@ interface PendingDecode {
   reject(error: Error): void;
 }
 
-/** Once the worker fails to start, crashes or is disposed, every decode rejects. */
+/**
+ * Once the worker fails to start, crashes or is disposed, every decode rejects. The worker itself
+ * ends only when it has answered every decode, so never while its module loads: that can take down
+ * WebKit's network process (docs/dev/WORKFLOW.md, Testing).
+ */
 export class WorkerPictureDecoder implements PictureDecoder {
   readonly #startWorker: () => PictureDecodeWorker;
   readonly #pending = new Map<number, PendingDecode>();
@@ -66,9 +70,9 @@ export class WorkerPictureDecoder implements PictureDecoder {
     if (this.#worker) return this.#worker;
     const worker = this.#startWorker();
     worker.onmessage = (event) => this.#settle(event.data);
-    worker.onerror = () => this.#goneWith("The picture decode worker crashed");
+    worker.onerror = () => this.#failedWith("The picture decode worker crashed");
     worker.onmessageerror = () =>
-      this.#goneWith("A decoded picture could not be read from the picture decode worker");
+      this.#failedWith("A decoded picture could not be read from the picture decode worker");
     this.#worker = worker;
     return worker;
   }
@@ -76,15 +80,30 @@ export class WorkerPictureDecoder implements PictureDecoder {
   #settle(reply: DecodeReply): void {
     const pending = this.#pending.get(reply.id);
     this.#pending.delete(reply.id);
-    // A reply to a request already rejected is nobody's and dropped.
+    // Settling a request already rejected does nothing.
     if (reply.kind === "failed") pending?.reject(new PictureDecodeError(reply.message));
     else pending?.resolve(reply.picture);
+    if (this.#gone) this.#endIdleWorker();
+  }
+
+  /** The worker answers nothing more, so nothing is left to wait for. */
+  #failedWith(message: string): void {
+    this.#goneWith(message);
+    this.#pending.clear();
+    this.#endIdleWorker();
   }
 
   #goneWith(message: string, options?: ErrorOptions): void {
     this.#gone ??= new PictureDecodeError(message, options);
-    this.#worker?.terminate();
     for (const pending of this.#pending.values()) pending.reject(this.#gone);
-    this.#pending.clear();
+    this.#endIdleWorker();
+  }
+
+  #endIdleWorker(): void {
+    if (this.#pending.size > 0) return;
+    const worker = this.#worker;
+    this.#worker = undefined;
+    // In a later task, so that a worker is never ended from inside its own message.
+    if (worker) setTimeout(() => worker.terminate(), 0);
   }
 }

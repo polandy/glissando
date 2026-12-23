@@ -38,7 +38,8 @@ in WebKit and well under 1 ms in Chromium.
   100 ms right before each slide change on the reference host. Reading from a canvas copy also keeps WebKit from handing decodes
   running at once of equally sized pictures (photos of one camera) each other's bitmaps; a
   decode in a chain inside the worker did not help. A released picture's bytes are left to the
-  garbage collector; destroying the player terminates the worker.
+  garbage collector; destroying the player terminates the worker,
+  once it has answered the decodes under way.
 - **Upload in slices before the picture is needed.** `SlideRenderer.prepare` does a bounded
   step of the work to draw a picture later. In WebGL: storage for the whole mip chain with a
   first slice, then one slice of at most `UPLOAD_PIXELS_PER_FRAME` (1 Mi pixels, ~4 ms in the
