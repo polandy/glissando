@@ -30,6 +30,7 @@ export const en: Catalogue = {
   "start.heroText":
     "Choose pictures and a piece of music — Glissando takes care of order, zoom and transitions. Everything stays on this device.",
   "start.newSlideshow": "New slideshow",
+  "start.newShort": "New",
   "start.library": "Library",
   "start.yourSlideshows": "Your slideshows",
   "start.withMusic": "with music",

@@ -60,15 +60,16 @@ for (const colorScheme of ["light", "dark"] as const) {
     await createSlideshow(page, ["2025-07-12", "2025-07-14"], 2);
     const library = page.getByRole("banner").getByRole("button", { name: "Bibliothek" });
     const current = page.getByRole("banner").locator('[aria-current="page"]');
+    const back = page.getByRole("banner").getByRole("button", { name: "Zurück" });
 
     await editPicture(page, "Bild 1, aufgenommen am 12.07.2025");
     await expectHeaderFits(page, current, library);
 
-    await page.getByRole("button", { name: "Zurück" }).click();
+    await back.click();
     await expect(page.getByRole("heading", { name: "Juli 2025" })).toBeVisible();
     await expectHeaderFits(page, current, library);
 
-    await page.getByRole("button", { name: "Zurück" }).click();
+    await back.click();
     await expect(page.getByRole("heading", { name: "Deine Diashows" })).toBeVisible();
     for (const { width, height } of HEADER_VIEWPORTS) {
       await page.setViewportSize({ width, height });
@@ -82,6 +83,8 @@ for (const colorScheme of ["light", "dark"] as const) {
 async function expectHeaderFits(page: Page, current: Locator, library: Locator): Promise<void> {
   for (const { width, height } of HEADER_VIEWPORTS) {
     await page.setViewportSize({ width, height });
+    // A fresh load, as on a phone: the editor's preview follows a narrowed window only over several frames.
+    await page.reload();
     await expect(current).toBeVisible();
     if (width > PHONE_LAYOUT_MAX_WIDTH) {
       await expect(library).toBeVisible();

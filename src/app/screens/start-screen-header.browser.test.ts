@@ -64,7 +64,7 @@ describe.each(["light", "dark"])("the library header on a phone, %s theme", (the
 
     await expect.element(create()).toBeVisible();
     await expect.element(header().getByText("Neu", { exact: true })).toBeVisible();
-    expect(header().getByText("Neue Diashow", { exact: true }).query()).toBeNull();
+    await expect.element(header().getByText("Neue Diashow", { exact: true })).not.toBeVisible();
 
     const boxes = [wordmark(), gear(), create()].map((part) =>
       part.element().getBoundingClientRect(),
@@ -84,7 +84,7 @@ describe.each(["light", "dark"])("the library header above 720 px, %s theme", (t
 
     await expect.element(header().getByText("Neue Diashow", { exact: true })).toBeVisible();
     await expect.element(create()).toBeVisible();
-    expect(header().getByText("Neu", { exact: true }).query()).toBeNull();
+    await expect.element(header().getByText("Neu", { exact: true })).not.toBeVisible();
     expectNoSidewaysScroll();
   });
 });
