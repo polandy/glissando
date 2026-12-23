@@ -86,7 +86,7 @@ async function expectHeaderFits(
 ): Promise<void> {
   for (const { width, height } of HEADER_VIEWPORTS) {
     await page.setViewportSize({ width, height });
-    // A fresh load, as on a phone: the editor's preview follows a narrowed window only over several frames.
+    // A fresh load, as on a phone.
     await page.reload();
     await expect(current).toBeVisible();
     await expect(content).toBeVisible();
