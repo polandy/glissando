@@ -4,6 +4,7 @@ import {
   chooseCustomMood,
   createSlideshow,
   createSlideshowWithMusic,
+  editPicture,
   editsStored,
   GERMAN_BROWSER,
 } from "./support/app";
@@ -14,6 +15,13 @@ import { clickTrackWav } from "./support/media";
 import { showMusicDetails } from "./support/switch";
 
 test.use(GERMAN_BROWSER);
+
+const WIDE_VIEWPORT = { width: 1194, height: 834 };
+const PHONE_VIEWPORTS = [
+  { width: 320, height: 640 },
+  { width: 360, height: 800 },
+  { width: 390, height: 844 },
+];
 
 /** A page point given in picture coordinates (0–1 across and down the shown picture). */
 async function onPicture(page: Page, x: number, y: number): Promise<{ x: number; y: number }> {
@@ -214,3 +222,38 @@ test("E2E-124 the picture editor says a picture whose length follows the music s
     timingSection.getByText(`Folgt der Musik: ${length}.`, { exact: true }),
   ).toBeVisible();
 });
+
+test("E2E-175 the picture editor never scrolls sideways while a narrowed window settles", async ({
+  page,
+}) => {
+  await openApp(page);
+  await createSlideshow(page, ["2025-07-12", "2025-07-14"], 2);
+  await editPicture(page, "Bild 1, aufgenommen am 12.07.2025");
+  const picture = page.getByTestId("frame-well-picture");
+
+  for (const phone of PHONE_VIEWPORTS) {
+    await page.setViewportSize(WIDE_VIEWPORT);
+    await expect
+      .poll(async () => (await picture.boundingBox())?.width)
+      .toBeGreaterThan(phone.width);
+    await recordFirstNarrowedLayout(page);
+
+    await page.setViewportSize(phone);
+
+    await page.waitForFunction(() => document.body.dataset["firstLayout"] !== undefined);
+    const first = await page.evaluate(() => document.body.dataset["firstLayout"]);
+    expect(first, `${phone.width}x${phone.height}`).toBe(`${phone.width}/${phone.width}`);
+  }
+});
+
+/** Reads the page's width in the resize event, before any script has followed the new size. */
+async function recordFirstNarrowedLayout(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    delete document.body.dataset["firstLayout"];
+    const record = () => {
+      const root = document.documentElement;
+      document.body.dataset["firstLayout"] = `${root.scrollWidth}/${root.clientWidth}`;
+    };
+    window.addEventListener("resize", record, { once: true });
+  });
+}

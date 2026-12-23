@@ -13,7 +13,9 @@
   the slideshow screen with that picture selected. Desktop: a dark well with the whole picture
   left, a 340 px panel right; up to 720 px one view spans the width on top — the well (as high
   as the picture, at most 440 px, always the full width) or the preview, never both — with a
-  "Frame | Play" switch under it, the panel below (see [Preview](picture-editor/PREVIEW.md)).
+  "Frame | Play" switch under it, the panel below (see [Preview](picture-editor/PREVIEW.md)). The well's picture is sized
+  by CSS alone, so a narrowed window never scrolls sideways, not even in its first layout
+  (E2E-175).
 
 A **video slide** opens the clip editor instead (ADR-0034, `docs/dev/player/VIDEO_SLIDES.md`):
 a preview that plays the excerpt in a loop, with a slider under it to move within the excerpt by
