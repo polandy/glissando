@@ -182,21 +182,28 @@ describe("formatShortDate", () => {
   );
   describe("in the viewer's time zone", () => {
     afterEach(() => {
-      vi.unstubAllEnvs();
+      vi.restoreAllMocks();
     });
 
-    it("reads a moment shortly after midnight in Zurich as that day, not the UTC day before", () => {
-      vi.stubEnv("TZ", "Europe/Zurich");
-      expect(
-        createTranslator("en").formatShortDate("2025-11-01T23:30:00Z", "2025-12-01T10:00:00Z"),
-      ).toBe("2 Nov");
-    });
+    it.each([
+      ["2025-11-01T23:30:00Z", "2025-12-01T10:00:00Z", "2 Nov"],
+      ["2025-12-31T23:30:00Z", "2026-01-05T10:00:00Z", "1 Jan"],
+    ] as const)(
+      "reads %s, seen on %s, in Zurich as %s: the day and year there, not the UTC ones",
+      (date, relativeTo, expected) => {
+        const translator = createTranslator("en", "Europe/Zurich");
+        expect(translator.formatShortDate(date, relativeTo)).toBe(expected);
+      },
+    );
 
-    it("reads New Year's Eve in UTC as the new year in Zurich, so the year is left out", () => {
-      vi.stubEnv("TZ", "Europe/Zurich");
-      expect(
-        createTranslator("en").formatShortDate("2025-12-31T23:30:00Z", "2026-01-05T10:00:00Z"),
-      ).toBe("1 Jan");
+    it("leaves the zone to the runtime when none is given", () => {
+      const formats = vi.spyOn(Intl, "DateTimeFormat");
+      createTranslator("en");
+      expect(formats).toHaveBeenCalledWith("en-GB", {
+        day: "numeric",
+        month: "short",
+        timeZone: undefined,
+      });
     });
   });
 });
