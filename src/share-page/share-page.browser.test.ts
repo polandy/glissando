@@ -11,12 +11,37 @@ import {
   TIMEOUT_MS,
 } from "./testing/share-page-fixture";
 
+const WORDS = [
+  {
+    language: "German",
+    speak: inGerman,
+    play: "Mit Ton abspielen",
+    offer: "Am Fernseher? Nimm dein Handy als Fernbedienung",
+    turn: "Dreh dein Handy quer für ein größeres Bild",
+  },
+  {
+    language: "English",
+    speak: (fake: FakeShareApi) => fake,
+    play: "Play with sound",
+    offer: "On a TV? Use your phone as the remote",
+    turn: "Turn your phone sideways for a bigger picture",
+  },
+];
+
+/** The frame at `width` × `height`, inside a viewport that holds it. */
+async function sized(frame: HTMLIFrameElement, width: number, height: number): Promise<void> {
+  await page.viewport(Math.max(width, window.innerWidth), Math.max(height, window.innerHeight));
+  Object.assign(frame.style, { width: `${width}px`, height: `${height}px` });
+}
+
 describe("the share page", () => {
   const cleanups: (() => Promise<void> | void)[] = [];
   afterEach(async () => {
     for (const cleanup of cleanups.splice(0).reverse()) await cleanup();
   });
   const opened = (fake: FakeShareApi) => openedShare(fake, cleanups);
+  const viewport = { width: window.innerWidth, height: window.innerHeight };
+  afterEach(() => page.viewport(viewport.width, viewport.height));
 
   it(
     "plays the shared slideshow from the start card to the end card",
@@ -184,6 +209,78 @@ describe("the share page", () => {
       ]) {
         expect(element?.clientWidth).toBe(width);
         expect(element?.scrollWidth).toBeLessThanOrEqual(width);
+      }
+    },
+  );
+
+  it.each(WORDS)(
+    "hides the phone-remote offer at 412 × 915 and at 844 × 390, and shows it at 1280 × 720 in $language",
+    { timeout: TIMEOUT_MS },
+    async ({ language, speak, offer }) => {
+      const { frame, shareDocument, seen } = await opened(
+        speak(await sharedSlideshow(`offer-${language}`)),
+      );
+      await stateReached(shareDocument, "start", seen);
+      const button = page.frameLocator(page.elementLocator(frame)).getByText(offer);
+
+      for (const [width, height] of [
+        [412, 915],
+        [844, 390],
+      ] as const) {
+        await sized(frame, width, height);
+        await expect.element(button).not.toBeVisible();
+      }
+      await sized(frame, 1280, 720);
+      await expect.element(button).toBeVisible();
+    },
+  );
+
+  it.each(WORDS)(
+    "shows the turn hint only while playing or paused on an upright phone in $language",
+    { timeout: TIMEOUT_MS },
+    async ({ language, speak, play, turn }) => {
+      const fake = { ...(await sharedSlideshow(`turn-${language}`)), heldPicture: 2 };
+      const { frame, shareDocument, seen } = await opened(speak(fake));
+      await stateReached(shareDocument, "start", seen);
+      await sized(frame, 412, 915);
+      const player = page.frameLocator(page.elementLocator(frame));
+      const hint = player.getByText(turn);
+      await expect.element(player.getByRole("button", { name: play })).toBeVisible();
+      await expect.element(hint).not.toBeVisible();
+
+      // The held picture keeps the player playing for as long as the case looks.
+      const playing = stateReached(shareDocument, "playing", seen);
+      await player.getByRole("button", { name: play }).click();
+      await playing;
+      await expect.element(hint).toBeVisible();
+      const controls = shareDocument.querySelector(".controls");
+      expect(hint.element().getBoundingClientRect().bottom).toBeLessThanOrEqual(
+        controls?.getBoundingClientRect().top ?? 0,
+      );
+      await sized(frame, 1280, 720);
+      await expect.element(hint).not.toBeVisible();
+
+      await sized(frame, 412, 915);
+      const paused = stateReached(shareDocument, "paused", seen);
+      shareDocument.querySelector<HTMLButtonElement>(".controls button")?.click();
+      await paused;
+      await expect.element(hint).toBeVisible();
+
+      for (const theme of ["light", "dark"]) {
+        shareDocument.documentElement.dataset["theme"] = theme;
+        for (const [width, height] of [
+          [320, 640],
+          [412, 915],
+        ] as const) {
+          await sized(frame, width, height);
+          await expect.element(hint).toBeVisible();
+          const root = shareDocument.documentElement;
+          expect(root.clientWidth).toBe(width);
+          expect(root.scrollWidth).toBeLessThanOrEqual(width);
+          const box = hint.element().getBoundingClientRect();
+          expect(box.left).toBeGreaterThanOrEqual(0);
+          expect(box.right).toBeLessThanOrEqual(width);
+        }
       }
     },
   );
