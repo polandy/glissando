@@ -40,8 +40,15 @@ tree_of() { # commit
 }
 tree_of "$commit"
 readonly tree="$value"
+read_json '.parents[0].sha | strings | select(. != "")'
+readonly parent="$value"
 tree_of "$head"
 [ "$value" = "$tree" ] || full "tree differs from the pull request head $head"
+
+# The run tested the head merged with the base of then, which is the head tree only if the head has it.
+fetch "repos/$repo/compare/$parent...$head?per_page=1"
+read_json '.status | strings'
+[ "$value" = ahead ] || [ "$value" = identical ] || full "head $head does not contain the parent $parent"
 
 fetch "repos/$repo/actions/workflows/$WORKFLOW/runs?head_sha=$head&event=$EVENT&per_page=100"
 read_json --arg head "$head" --arg event "$EVENT" \

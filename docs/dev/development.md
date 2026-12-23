@@ -40,13 +40,16 @@ A push to `main` runs `changes`, `verify` and `CI gate` of the `CI` workflow, an
 
 - exactly one merged pull request into `main` has the pushed commit as its merge commit;
 - that commit and the pull request head have the same git tree;
+- the pull request head contains the commit's parent: the run tests the head merged with the base,
+  which is that tree only then;
 - the newest `ci.yml` run of the `pull_request` event on that head completed with success;
 - every job of that run, all received in one page, ended with success; a skipped job is not proven.
 
 Anything unproven, an API error or a pending run included, is a full run; the script does not
 wait or retry. A direct push has no pull request, and a documentation-only pull request skipped
 jobs on its head, so both lead to a full run. `verify` always runs: it keeps one real check on
-every `main` commit and refreshes the npm download cache that later pull requests read.
+every `main` commit and refreshes the npm download cache that the `verify` job of later pull
+requests reads.
 `release-please.yml` is its own workflow and does not depend on any of this.
 
 ## Build the server image
