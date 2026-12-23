@@ -77,7 +77,8 @@ host's base URL. It answers `unavailable` until it was told its files.
   The worker draws it down to the 480 px thumbnail bound to detect on, and measures sharpness on
   screen on the full picture. `measure` and `runner` are the app worker's.
 - **Models.** The cascade is fetched on the first `detect`; the kernels and the object network for
-  the first picture without a face (or a `runner` request).
+  the first picture without a face (or a `runner` request). A cascade that does not load is not
+  fetched again: every later `detect` of this worker answers `unavailable`.
 - **Without the object step.** The network runs on the Rust kernels only. If they do not compile,
   or they or the network do not load, faces and scenery remain: a `found` reply for a picture that
   needed the network says why in `objectsSkipped`, and `runner` answers `unavailable`. The kernels

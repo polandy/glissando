@@ -64,3 +64,5 @@ to 4 are still read.
   it silent; the music then also follows iOS's media session rather than the ring/silent switch
   (`navigator.audioSession.type = "playback"` where Safari has it). In the fallback, fades are
   lost on iOS only.
+- WebKit on GStreamer (Linux) deadlocks the page when a loading audio element is torn down, so
+  `releaseAudio` takes the source off only once the metadata (or an error) has arrived.

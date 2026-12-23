@@ -79,7 +79,7 @@ test("E2E-052 a guest on the share page scans the QR, and the remote pauses and 
   jpeg = (await pictureTakenOn(page, "photo.jpg", "2019-07-02", "#4db6ac")).buffer;
   await createServerSlideshow(page);
 
-  await chooseShareRow(page, /^Link teilen/);
+  await chooseShareRow(page, "link");
   const sheet = page.getByRole("dialog", { name: "Per Link teilen" });
   await sheet.getByRole("button", { name: "Link erstellen" }).click();
   const link = sheet.getByRole("status", { name: "Link" });

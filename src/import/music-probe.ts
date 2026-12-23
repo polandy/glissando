@@ -1,3 +1,4 @@
+import { releaseAudio } from "../player/browser/release-audio";
 import { MILLISECONDS_PER_SECOND } from "../player/slideshow";
 
 export interface MusicProbe {
@@ -33,8 +34,7 @@ export async function probeMusic(file: File, signal?: AbortSignal): Promise<Musi
     }
     return { durationMs: Math.round(durationSeconds * MILLISECONDS_PER_SECOND) };
   } finally {
-    audio.removeAttribute("src");
-    audio.load();
+    releaseAudio(audio);
     URL.revokeObjectURL(url);
   }
 }

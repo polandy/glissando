@@ -69,7 +69,8 @@ The player:
   `jumpCaptionInset(cssPixels)` sets it at once and redraws, e.g. under reduced motion. A
   `RangeError` refuses a negative or non-finite value. A video export leaves it at 0.
 - `redraw()` draws the current frame again; the renderers call it on resize.
-- `destroy()` frees pictures, textures, music and the drawing surface.
+- `destroy()` frees pictures, textures, music and the drawing surface. A song still loading keeps
+  its source until its metadata or an error arrives (`releaseAudio`, ADR-0009).
 
 Behaviour:
 
