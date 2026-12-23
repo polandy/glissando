@@ -1,5 +1,8 @@
+import "../../styles/tokens.css";
+import "../../styles/base.css";
 import { createRawSnippet } from "svelte";
 import { afterEach, describe, expect, it } from "vitest";
+import { page } from "vitest/browser";
 import { FocusPass } from "../../library/focus-pass";
 import { FakeFocusDetector } from "../../library/testing/fake-focus-detector";
 import { MemoryLibraryStore } from "../../library/testing/memory-store";
@@ -113,5 +116,17 @@ describe("the start route while the slideshows load", () => {
     );
     const cardHeight = present(grid.firstElementChild, "first card").getBoundingClientRect().height;
     expect(Math.abs(cardHeight - blockHeight)).toBeLessThanOrEqual(CARD_HEIGHT_TOLERANCE);
+  });
+
+  it("stands two skeleton cards in a row on a phone", async () => {
+    await page.viewport(412, 915);
+    const { store } = await delayedStore();
+    const target = mountStart(store);
+
+    const skeleton = present(target.querySelector<HTMLElement>("ul.skeleton"), "skeleton");
+    const [first, second] = [...skeleton.children].map((card) => card.getBoundingClientRect());
+
+    expect(second?.top).toBe(first?.top);
+    expect(second?.left).toBeGreaterThan(first?.right ?? Number.POSITIVE_INFINITY);
   });
 });

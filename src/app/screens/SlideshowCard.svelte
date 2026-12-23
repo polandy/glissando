@@ -89,9 +89,13 @@
 </div>
 
 <style>
+  /* Unboxes base.css's .card: the button below draws the card. */
   .card {
     position: relative;
     display: grid;
+    padding: 0;
+    border: 0;
+    background: none;
   }
   .show {
     display: grid;
@@ -174,8 +178,9 @@
   }
   .facts {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 10px;
+    gap: 0 var(--gl-space-10);
     color: var(--gl-muted);
     font-size: var(--gl-size-meta);
     --gl-icon-size: var(--gl-size-icon-small);

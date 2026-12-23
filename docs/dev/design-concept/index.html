@@ -1449,14 +1449,14 @@
       }
       .lib-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
         gap: var(--gl-space-16);
       }
       .lib-card {
         position: relative;
         display: grid;
-        gap: var(--gl-space-12);
-        padding: var(--gl-space-12);
+        align-content: start;
+        padding: 0;
         cursor: pointer;
         text-align: left;
       }
@@ -1469,7 +1469,7 @@
         grid-template-rows: 1fr 1fr;
         gap: var(--gl-space-4);
         aspect-ratio: 16 / 9;
-        border-radius: var(--gl-radius-tile);
+        border-radius: calc(var(--gl-radius-large) - 1px) calc(var(--gl-radius-large) - 1px) 0 0;
         overflow: hidden;
       }
       .lib-card .cover .pic:first-child {
@@ -1479,6 +1479,7 @@
         display: flex;
         align-items: flex-start;
         gap: var(--gl-space-8);
+        padding: var(--gl-space-12);
       }
       .lib-card .meta > div {
         flex: 1;
@@ -1490,9 +1491,20 @@
         font-family: var(--gl-font-display);
         font-size: var(--gl-size-name);
         letter-spacing: -0.015em;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+      .lib-card .icon-btn {
+        position: absolute;
+        top: var(--gl-space-8);
+        right: var(--gl-space-8);
+        border-radius: 50%;
+        background: var(--gl-surface);
       }
       .lib-card small {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
         font-size: var(--gl-size-small);
         color: var(--gl-muted);
@@ -1732,7 +1744,7 @@
           font-size: var(--gl-size-heading-narrow);
         }
         .lib-grid {
-          grid-template-columns: 1fr;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
           gap: var(--gl-space-12);
         }
         .strip {

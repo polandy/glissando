@@ -8,18 +8,24 @@
 
 <!-- Stands where the loaded content will be, so it is replaced in place. A busy region, not a
      live one: the toasts are the page's only live status. -->
-<ul class="skeleton {variant}" aria-busy="true" aria-label={t("route.loading")}>
-  {#each { length: COUNT[variant] }, index (index)}
-    <li class={variant === "start" ? "slideshow" : "block"}>
-      {#if variant === "start"}
-        <span class="block cover"></span>
-        <span class="block meta"></span>
-      {/if}
-    </li>
-  {/each}
-</ul>
+<div class="query">
+  <ul class="skeleton {variant}" aria-busy="true" aria-label={t("route.loading")}>
+    {#each { length: COUNT[variant] }, index (index)}
+      <li class={variant === "start" ? "slideshow" : "block"}>
+        {#if variant === "start"}
+          <span class="block cover"></span>
+          <span class="block meta"></span>
+        {/if}
+      </li>
+    {/each}
+  </ul>
+</div>
 
 <style>
+  /* No `.screen` stands around a loading route, so the narrow rules need their own container. */
+  .query {
+    container-type: inline-size;
+  }
   .skeleton {
     display: grid;
     margin: 0;
@@ -73,8 +79,8 @@
   }
   @container (max-width: 720px) {
     .start {
-      grid-template-columns: 1fr;
-      gap: 14px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--gl-space-12);
     }
     .strip {
       grid-template-columns: repeat(3, 1fr);
