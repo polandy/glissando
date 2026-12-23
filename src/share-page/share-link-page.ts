@@ -114,6 +114,7 @@ export async function startShareLinkPage(
   tv = offerTvControl({
     document,
     words,
+    offerLabel: words.remoteOffer,
     view,
     player: pagePlayer,
     title: show.stored.title,

@@ -141,12 +141,17 @@ export interface PhoneOffer {
   reset(): void;
 }
 
-/** Puts the offer on the start card, after `bigPlay`. */
-export function offerPhone(document: Document, words: TvPageWords, bigPlay: Element): PhoneOffer {
+/** Puts the offer, named `label`, on the start card, after `bigPlay`. */
+export function offerPhone(
+  document: Document,
+  words: TvPageWords,
+  label: string,
+  bigPlay: Element,
+): PhoneOffer {
   const button = document.createElement("button");
   button.type = "button";
   button.className = "again phone-offer";
-  button.textContent = words.tvControlWithPhone;
+  button.textContent = label;
   const linkShown = document.createElement("div");
   linkShown.className = "phone-link";
   bigPlay.after(button);
