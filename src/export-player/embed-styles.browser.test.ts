@@ -34,9 +34,9 @@ afterEach(() => {
   for (const element of mounted.splice(0)) element.remove();
 });
 
-function addEmbedStyles() {
+function addEmbedStyles(css = pageCss) {
   const style = document.createElement("style");
-  style.textContent = embedStyles(pageCss, tokensCss, ROOT_CLASS);
+  style.textContent = embedStyles(css, tokensCss, ROOT_CLASS);
   mount(style, document.head);
 }
 
@@ -231,6 +231,20 @@ describe("the page's view under the embed's stylesheet", () => {
       }
     },
   );
+
+  it("keeps a closable card's title out of the side safe areas", () => {
+    const inset = 47;
+    const { container, view } = embeddedView({ closeLabel: "Close", title: LONG_TITLE });
+    // Stands in for the side insets, which are 0 on a desktop browser.
+    addEmbedStyles(pageCss.replace(/env\(safe-area-inset-(left|right)\)/g, `${inset}px`));
+    container.style.cssText = "width: 480px; height: 320px";
+    view.showState("start");
+
+    const title = box(find(container, ".start .title"));
+
+    expect(title.left - box(container).left).toBe(CARD_PADDING + inset);
+    expect(box(container).right - title.right).toBe(CARD_PADDING + inset);
+  });
 
   it("keeps the end card's long title below the close button", () => {
     const { container, view } = embeddedView({ closeLabel: "Close", title: LONG_TITLE });
