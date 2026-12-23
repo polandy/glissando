@@ -32,21 +32,25 @@ The package carries Instrument Sans and Bricolage Grotesque, each with its OFL f
 tokens into the embed's stylesheet. The caller passes the root class; the host's container carries
 it and is also the view's `stateRoot`. The exported page keeps `page.css` as it is.
 
-| In `page.css`                                                     | In the embed's stylesheet                                                  |
-| ----------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| the page's tokens on `:root`                                      | on `.<root>`                                                               |
-| `html, body`                                                      | `.<root>`, without `height`, with `position: relative` and `outline: none` |
-| `noscript p`                                                      | left out                                                                   |
-| `[data-state="…"]`, `[data-controls="…"]` or both, before a class | the same on `.<root>`, e.g. `.<root>[data-controls="hidden"] .controls`    |
-| `[data-controls="hidden"] body`                                   | `.<root>[data-controls="hidden"]`                                          |
-| any other selector, each part of a list                           | `.<root> ` in front                                                        |
-| `position: fixed`                                                 | `position: absolute`                                                       |
-| `@media`                                                          | kept, its rules rewritten the same way                                     |
+| In `page.css`                                                          | In the embed's stylesheet                                                  |
+| ---------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| the page's tokens on `:root`                                           | on `.<root>`                                                               |
+| `html, body`                                                           | `.<root>`, without `height`, with `position: relative` and `outline: none` |
+| `noscript p`                                                           | left out                                                                   |
+| `[data-state="…"]`, `[data-controls="…"]` or both, before a descendant | the same on `.<root>`, e.g. `.<root>[data-controls="hidden"] .controls`    |
+| `[data-controls="hidden"] body`                                        | `.<root>[data-controls="hidden"]`                                          |
+| any other selector, each part of a list                                | `.<root> ` in front                                                        |
+| `position: fixed`                                                      | `position: absolute`                                                       |
+| `@media`                                                               | kept, its rules rewritten the same way                                     |
 
 The root draws no focus ring because it only holds the focus for its buttons, which keep theirs.
 
 Anything else that names the page (`html`, `body`, `:root`), another at-rule, a nested rule or a
-`position: fixed` it cannot rewrite fails with an error that names the rule.
+`position: fixed` it cannot rewrite fails with an error that names the rule. So does `data-state`
+or `data-controls` in any other shape (`>`, `+` or `~` after it, `:hover` or a class on it, no
+value, an unquoted value, inside `:not(…)`): these attributes sit on the root itself, so a
+guessed scope would never match. A selector list is split only at a comma outside brackets and
+strings.
 
 What the stylesheet leaves to the host:
 
