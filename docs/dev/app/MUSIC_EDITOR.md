@@ -47,8 +47,12 @@
     (ADR-0047; the playlist lane below shows the repeats) — a grip, its number on the
     song's colour (`--gl-song-1` … `-6` in turn), the file name over "3:24" (trimmed "3:24 ·
     trimmed to 2:18"), "from 0:57" where it starts in the slideshow, and × (removes it, with
-    the undo toast). A badge by the length (`VolumeBadge.svelte`) shows the own dB once set, or
-    pulses "Measuring…" until the loudness is known; a levelled song shows none. A song starting
+    the undo toast). A badge on the length's line (`VolumeBadge.svelte`) shows the own dB once set, or
+    pulses "Measuring…" until the loudness is known; a levelled song shows none. The badge's
+    place is always as wide and tall as "Measuring…" and no taller than the length's line, so a
+    row never re-wraps or changes height when the measured volume arrives (on a phone so narrow
+    that the two do not fit side by side, the place takes a second line in every state); the
+    import step's rows have no badge. A song starting
     after the slideshow's end is dimmed and reads "Not
     reached"; it stays and plays once the slideshow grows. Tapping a row selects the song; the
     first is selected on opening and when the selected one goes. The grip
