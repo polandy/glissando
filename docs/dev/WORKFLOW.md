@@ -80,8 +80,9 @@ here; this file is the full text.
   approves it. A UI change ships a running
   e2e case, written **after** the owner's OK on the built change, in the feature's own PR.
   Judge rendering from pixels (a screenshot), never by reasoning about the stylesheet; a UI PR
-  shows its change as 2–3 small cropped screenshots, not prose — hosted in
-  `polandy/glissando-assets` (`pr-<n>/`), never committed here.
+  shows its change as 2–3 small cropped screenshots, not prose — hosted on a branch
+  `assets/pr-<n>-<slug>` of this repo, linked by commit SHA, and never committed on the feature
+  branch.
 - **Before push**: the verify target plus every job the diff can obviously break (the affected
   e2e cases). The rest stays on GitHub, without
   watch-polling. Targeted checks (one failing test, a suspected flake, one e2e case) run locally
