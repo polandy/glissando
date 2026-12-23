@@ -174,3 +174,35 @@ test("E2E-163 a card's menu deletes the slideshow, and Rückgängig brings it ba
   await page.reload();
   await expect(page.getByRole("button", { name: /^Juli 2025/ })).toBeVisible();
 });
+
+test("E2E-168 on a phone the library shows two slideshows side by side", async ({ page }) => {
+  await page.setViewportSize({ width: 412, height: 915 });
+  await openApp(page);
+  const library = page.getByRole("heading", { name: "Deine Diashows" });
+  const back = page.getByRole("banner").getByRole("button", { name: "Zurück" });
+  await createSlideshow(page, ["2025-07-12", "2025-07-14"], 2);
+  await back.click();
+  await expect(library).toBeVisible();
+  await createSlideshow(page, ["2025-08-02", "2025-08-04"], 2);
+  await back.click();
+  await expect(library).toBeVisible();
+  const july = page.getByRole("main").getByRole("button", { name: /^Juli 2025/ });
+  const august = page.getByRole("main").getByRole("button", { name: /^August 2025/ });
+
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    for (const size of [
+      { width: 320, height: 640 },
+      { width: 412, height: 915 },
+    ]) {
+      await page.setViewportSize(size);
+      await expect(july).toBeVisible();
+      await expect(august).toBeVisible();
+      const first = await july.boundingBox();
+      const second = await august.boundingBox();
+      expect(first?.y).toBe(second?.y);
+      expect(first?.x).not.toBe(second?.x);
+      await expectNoSidewaysOverflow(page, `${String(size.width)} ${colorScheme}`);
+    }
+  }
+});
