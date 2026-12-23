@@ -27,7 +27,7 @@ describe("the share page, once the link is gone or the server is unreachable", (
       const gone = stateReached(shareDocument, "gone", seen);
       await page
         .frameLocator(page.elementLocator(frame))
-        .getByRole("button", { name: "Play" })
+        .getByRole("button", { name: "Play with sound" })
         .click();
       await gone;
 
@@ -44,7 +44,7 @@ describe("the share page, once the link is gone or the server is unreachable", (
       await stateReached(shareDocument, "start", seen);
       const player = page.frameLocator(page.elementLocator(frame));
       const ended = stateReached(shareDocument, "ended", seen);
-      await player.getByRole("button", { name: "Play" }).click();
+      await player.getByRole("button", { name: "Play with sound" }).click();
       await ended;
 
       await commands.serveFakeShareApi({

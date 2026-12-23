@@ -21,6 +21,8 @@ function words(noscript: string): SharePageWords {
     timeline: word,
     playAgain: word,
     cannotPlay: word,
+    playWithSound: word,
+    playsWithSound: word,
     loadingFirst: word,
     loadingLate: word,
     goneTitle: "</script><b>",

@@ -52,6 +52,16 @@
   font-size: var(--gl-size-label);
 }
 
+.sound {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--gl-space-6);
+  margin: var(--gl-space-12) 0 0;
+  font-size: var(--gl-size-small);
+  opacity: 0.82;
+}
+
 .ring {
   width: 38px;
   height: 38px;

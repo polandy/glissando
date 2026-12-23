@@ -21,3 +21,5 @@
 - E2E-160 shares a server slideshow for 7 days from the share sheet's "Link works" choice, opens
   the link in a second page (`start`), moves the fake share clock on by seven days and sees the
   `expired` card ("This link has expired") on reload, with no Play button.
+- E2E-168 opens a shared slideshow with music and sees the start card's eyebrow, "Play with
+  sound" and "Plays with sound", with no sideways scrolling, then presses Play.

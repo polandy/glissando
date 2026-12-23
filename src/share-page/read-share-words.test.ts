@@ -17,6 +17,8 @@ const WORD_KEYS = [
   "timeline",
   "playAgain",
   "cannotPlay",
+  "playWithSound",
+  "playsWithSound",
   "loadingFirst",
   "loadingLate",
   "goneTitle",

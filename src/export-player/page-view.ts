@@ -42,6 +42,8 @@ export interface PageViewOptions {
   readonly copy: PageCopy;
   readonly withFullScreen: boolean;
   readonly withMusic: boolean;
+  /** The big Play's accessible name; the copy's play word when absent. */
+  readonly startLabel?: string;
   /** Names the close button; without it the page has none. */
   readonly closeLabel?: string;
   /** Carries the state and controls attributes: the document element for a whole page, the container for a view inside another page. */
@@ -73,7 +75,7 @@ export function createPageView(container: HTMLElement, options: PageViewOptions)
   };
 
   const stage = make("div", "stage");
-  const bigPlay = button("big-play", copy.play, icon("play"));
+  const bigPlay = button("big-play", options.startLabel ?? copy.play, icon("play"));
   const error = make("p", "error");
   error.hidden = true;
   error.setAttribute("role", "alert");

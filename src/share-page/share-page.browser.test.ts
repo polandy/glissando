@@ -33,7 +33,7 @@ describe("the share page", () => {
       const ended = stateReached(shareDocument, "ended", seen);
       await page
         .frameLocator(page.elementLocator(frame))
-        .getByRole("button", { name: "Play" })
+        .getByRole("button", { name: "Play with sound" })
         .click();
       await ended;
 
@@ -61,7 +61,7 @@ describe("the share page", () => {
 
       await page
         .frameLocator(page.elementLocator(frame))
-        .getByRole("button", { name: "Play" })
+        .getByRole("button", { name: "Play with sound" })
         .click();
       await chipShown;
       expect(shareDocument.documentElement.getAttribute(PAGE_STATE_ATTRIBUTE)).toBe("playing");
@@ -85,7 +85,7 @@ describe("the share page", () => {
       const ended = stateReached(shareDocument, "ended", seen);
       await page
         .frameLocator(page.elementLocator(frame))
-        .getByRole("button", { name: "Play" })
+        .getByRole("button", { name: "Play with sound" })
         .click();
       await ended;
 
@@ -102,7 +102,7 @@ describe("the share page", () => {
       await stateReached(shareDocument, "start", seen);
       const player = page.frameLocator(page.elementLocator(frame));
       const firstEnd = stateReached(shareDocument, "ended", seen);
-      await player.getByRole("button", { name: "Play" }).click();
+      await player.getByRole("button", { name: "Play with sound" }).click();
       await firstEnd;
       expect(shareDocument.querySelector(".time")?.textContent).toBe("0:06 / 0:06");
 
@@ -131,6 +131,8 @@ describe("the share page", () => {
 
       await expect.element(player.getByRole("button", { name: "Mit Ton abspielen" })).toBeVisible();
       await expect.element(player.getByText("Spielt mit Ton", { exact: true })).toBeVisible();
+      const afterPlay = shareDocument.querySelector(".big-play")?.nextElementSibling;
+      expect(afterPlay?.textContent).toBe("Spielt mit Ton");
     },
   );
 

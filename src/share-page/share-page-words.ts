@@ -47,6 +47,10 @@ export const PLAYER_TEXT_KEYS = [
 
 /** Built in for both languages, filled in once the slideshow loads (docs/dev/SHARE_LINK.md). */
 export interface SharePageWords extends PlayerPageWords, TvPageWords {
+  /** The big Play's name for a slideshow with music. */
+  readonly playWithSound: string;
+  /** The line under that Play. */
+  readonly playsWithSound: string;
   /** After Play, until the player plays. */
   readonly loadingFirst: string;
   /** The chip while the player waits for a late picture. */
@@ -63,6 +67,8 @@ export interface SharePageWords extends PlayerPageWords, TvPageWords {
 /** Every word that is plain text; `pictures` is the one plural. */
 export const SHARE_TEXT_KEYS = [
   ...PLAYER_TEXT_KEYS,
+  "playWithSound",
+  "playsWithSound",
   "loadingFirst",
   "loadingLate",
   "goneTitle",
