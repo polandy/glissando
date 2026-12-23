@@ -95,6 +95,8 @@ the wordmark alone.
 
 - `--gl-size-meta` (12.5 px) is retired into `--gl-size-small`: three sizes within one pixel
   do not read as a hierarchy.
+- One size is fluid: the TV page's pairing code, `clamp(48px, min(16vw, 30vh), 320px)`, as
+  large as the screen allows so it reads from the sofa ([TV page](../tv_remote/TV_PAGE.md)).
 - Weights: regular 400 for text, medium 500 for values and labels, semibold 600 for buttons
   and titles in the UI font, 700 only in the display font. Always by `--gl-weight-*`.
 - Line height — **new**: `--gl-leading-tight` 1.2 (titles), `--gl-leading-ui` 1.35 (labels,

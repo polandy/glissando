@@ -36,6 +36,8 @@ export interface SharePageParts {
   readonly captionFontDataUrl: string;
   /** Every card font beyond the caption font (ADR-0032): the page cannot know which a show uses. */
   readonly cardFontFaceRules: readonly string[];
+  /** The `@font-face` rules of the wordmark on the TV's cards. */
+  readonly wordmarkFontFaces: string;
   readonly script: string;
 }
 
@@ -56,7 +58,7 @@ export function sharePageHtml(parts: SharePageParts): string {
     '<meta name="referrer" content="no-referrer">',
     `<title>${DEFAULT_TITLE}</title>`,
     `<style>${captionFontFace(parts.captionFontDataUrl)}\n${parts.cardFontFaceRules.join("\n")}\n` +
-      `${escapeStyle(parts.style)}</style>`,
+      `${parts.wordmarkFontFaces}\n${escapeStyle(parts.style)}</style>`,
     "</head>",
     "<body>",
     `<noscript>${noscript}</noscript>`,

@@ -42,43 +42,48 @@ export function createTvParts(
     node.append(...children);
     return node;
   };
+  const div = (className: string, ...children: (Node | string)[]) =>
+    make("div", className, ...children);
   const codeBox = (code: string) => {
-    const box = make("div", "tv-code", code);
+    const box = div("tv-code", code);
     box.dataset["testid"] = "tv-code";
     return box;
   };
-  const qr = (link: string) => make("div", "qr-frame", qrSvg(document, link, words.tvQrCode));
+  const qr = (link: string) => div("qr-frame", qrSvg(document, link, words.tvQrCode));
 
   const allowSound = make("button", "again allow-sound", words.tvAllowSound);
   allowSound.type = "button";
-  const card = make("div", "card tv-card");
-  const note = make("div", "tv-note");
+  const card = div("card tv-card");
+  const note = div("tv-note");
   note.setAttribute("role", "status");
-  const chip = make("div", "tv-chip");
+  const chip = div("tv-chip");
   document.body.append(card, note, chip);
 
-  const body = (title: string, text: string, ...more: Node[]) =>
-    make(
-      "div",
-      "tv-text",
-      make("div", "wordmark", words.appName),
-      make("h2", "title", title),
-      make("p", "", text),
-      ...more,
-    );
+  const column = (title: string, ...more: Node[]) =>
+    div("tv-column", div("wordmark", words.appName), make("h2", "title", title), ...more);
+  const message = (title: string, text: string) => column(title, make("p", "", text));
+  const block = (shown: Node, caption: string) =>
+    div("tv-block", shown, make("p", "tv-caption", caption));
   const content = (shown: TvCard): Node[] => {
     switch (shown.kind) {
       case "pairing":
         return [
-          body(words.tvPairTitle, words.tvPairText, codeBox(shown.code), allowSound),
-          qr(shown.link),
+          column(
+            words.tvPairTitle,
+            div(
+              "tv-ways",
+              block(qr(shown.link), words.tvScanCaption),
+              block(codeBox(shown.code), words.tvCodeCaption),
+            ),
+            allowSound,
+          ),
         ];
       case "connected":
-        return [body(words.tvConnectedTitle, words.tvConnectedText)];
+        return [message(words.tvConnectedTitle, words.tvConnectedText)];
       case "ended":
-        return [body(fill(words.tvEndedTitle, { title: shown.title }), words.tvEndedText)];
+        return [message(fill(words.tvEndedTitle, { title: shown.title }), words.tvEndedText)];
       case "unreachable":
-        return [body(words.tvUnreachableTitle, words.tvUnreachableText)];
+        return [message(words.tvUnreachableTitle, words.tvUnreachableText)];
     }
   };
   const noteText = (shown: CommandNote): string => {

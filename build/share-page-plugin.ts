@@ -3,7 +3,8 @@ import { sharePageLanguages } from "../src/app/share-page/share-page-languages.t
 import { CARD_FONT_FILES, cardFontFaceRule } from "../src/player/card-fonts.ts";
 import { sharePageHtml } from "../src/share-page/share-page-html.ts";
 import { captionFontDataUrl, fontDataUrl } from "./export-player-bundle.ts";
-import { buildPlayerPage } from "./export-player-plugin.ts";
+import { buildPlayerPage, DESIGN_TOKENS } from "./export-player-plugin.ts";
+import { fontFacesOf, inlineFontFaces } from "./remote-page-styles.ts";
 
 /** Caddy answers every `/s/<token>` with this file (docs/dev/SHARE_LINK.md). */
 export const SHARE_PAGE_FILE = "share.html";
@@ -11,6 +12,7 @@ export const SHARE_PAGE_FILE = "share.html";
 export const SHARE_PAGE_MODULE = "virtual:glissando-share-page";
 const RESOLVED_SHARE_PAGE_MODULE = `\0${SHARE_PAGE_MODULE}`;
 const SHARE_PAGE_ENTRY = "src/share-page/main.ts";
+const WORDMARK_FONT_TOKEN = "--gl-font-wordmark";
 
 /** Builds the share link page as `share.html`, all inline; the virtual module is for its test. */
 export function sharePagePlugin(): Plugin {
@@ -44,7 +46,10 @@ async function sharePage(
     SHARE_PAGE_ENTRY,
     readFile,
   );
+  const tokens = new TextDecoder().decode(await readFile(`${root}/${DESIGN_TOKENS}`));
+  const wordmarkFaces = fontFacesOf(tokens, WORDMARK_FONT_TOKEN);
   return sharePageHtml({
+    wordmarkFontFaces: await inlineFontFaces(wordmarkFaces, root, readFile),
     languages: sharePageLanguages(),
     style,
     captionFontDataUrl: captionFontDataUrl(fontBytes),

@@ -101,6 +101,11 @@ describe("the remote page", () => {
     );
   });
 
+  it("writes the wordmark with a capital G", async () => {
+    const remote = await openRemote(SECRET);
+    expect(text(remote.document, ".wordmark")).toBe("Glissando");
+  });
+
   it("sends a press of pause to the TV", async () => {
     const remote = await openRemote(SECRET);
     await connected(remote);

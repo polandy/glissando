@@ -1083,8 +1083,9 @@ export const de = {
     "Diese Diashow braucht JavaScript. Öffne den Link in einem Browser wie Safari, Chrome oder Firefox.",
   // German copy of the share page as the TV page, built in with the share page's words.
   "tvPage.pairTitle": "Hier eine Diashow zeigen",
-  "tvPage.pairText":
-    "Öffne auf dem Handy eine Diashow und tippe auf „Auf dem Fernseher zeigen“. Scanne den Code oder tippe ihn ein.",
+  "tvPage.scanCaption": "Mit der Handykamera scannen",
+  "tvPage.codeCaption":
+    "oder öffne auf dem Handy eine Diashow, tippe auf „Auf dem Fernseher zeigen“ und gib diese Buchstaben ein",
   "tvPage.allowSound": "Ton erlauben",
   "tvPage.soundAllowed": "Ton ist erlaubt",
   "tvPage.connectedTitle": "Handy verbunden",

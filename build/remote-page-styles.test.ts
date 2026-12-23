@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { darkTokenDeclarations, inlineFontFaces } from "./remote-page-styles.ts";
+import { darkTokenDeclarations, fontFacesOf, inlineFontFaces } from "./remote-page-styles.ts";
 
 const TOKENS = `@font-face {
   font-family: "Instrument Sans";
@@ -69,5 +69,19 @@ describe("inlineFontFaces", () => {
     await expect(
       inlineFontFaces(":root{}", "/repo", () => Promise.resolve(new Uint8Array())),
     ).rejects.toThrow(/font/);
+  });
+});
+
+describe("fontFacesOf", () => {
+  const tokens = `${TOKENS}:root { --gl-font-wordmark: "Baloo 2", "Instrument Sans", sans-serif; }`;
+
+  it("keeps only the faces of the token's first family", () => {
+    const faces = fontFacesOf(tokens, "--gl-font-wordmark");
+    expect(faces).toContain("baloo2.woff2");
+    expect(faces).not.toContain("instrumentsans.woff2");
+  });
+
+  it("fails loud on a token the design tokens do not define", () => {
+    expect(() => fontFacesOf(TOKENS, "--gl-font-none")).toThrow(/--gl-font-none/);
   });
 });
