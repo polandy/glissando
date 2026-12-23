@@ -81,6 +81,40 @@ describe("embedStyles", () => {
     );
   });
 
+  it.each([
+    [".a:is(.b, :not(.c)) { margin: 0; }", ".glissando-embed .a:is(.b, :not(.c)) { margin: 0; }"],
+    [
+      '.a[title=","], .b { margin: 0; }',
+      '.glissando-embed .a[title=","], .glissando-embed .b { margin: 0; }',
+    ],
+  ])("splits a selector list only between its selectors: %s", (pageCss, expected) => {
+    expect(rewritten(pageCss)).toBe(expected);
+  });
+
+  it.each(['[data-state="playing"] .made', '[data-state="playing"] button'])(
+    "scopes a descendant of the root's attribute to the root: %s",
+    (selector) => {
+      expect(rewritten(`${selector} { margin: 0; }`)).toBe(
+        `.glissando-embed${selector} { margin: 0; }`,
+      );
+    },
+  );
+
+  it.each([
+    '[data-state="playing"]',
+    '[data-state="playing"] > .made',
+    '[data-state="playing"]:hover .made',
+    '[data-state="playing"].wide .made',
+    "[data-state=playing] .made",
+    "[data-state] .made",
+    ':not([data-state="playing"]) .made',
+    '.card [data-controls="hidden"] .made',
+  ])("refuses a root attribute in a shape it cannot rewrite: %s", (selector) => {
+    expect(() => styles(`${selector} { margin: 0; }`)).toThrow(
+      `"${selector}": add its rule to embedStyles`,
+    );
+  });
+
   it("keeps the reduced-motion block with its rule scoped", () => {
     expect(
       rewritten("@media (prefers-reduced-motion: reduce) { .controls { transition: none; } }"),
