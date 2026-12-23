@@ -1,4 +1,4 @@
-// Spec: docs/dev/tv_remote/REMOTE_PAGE.md, docs/dev/tv_remote/SESSIONS.md
+// Spec: docs/dev/tv_remote/REMOTE_PAGE.md, docs/dev/tv_remote/SESSIONS.md, docs/dev/tv_remote/TV_PAGE.md
 import { expect, test, type Page } from "@playwright/test";
 import { GERMAN_BROWSER } from "./support/app";
 import { SESSION_IDLE_MS } from "../server/tv/tv-hub";
@@ -11,6 +11,11 @@ import { chooseShareRow } from "./support/share";
 test.use(GERMAN_BROWSER);
 
 const TV_CODE_LENGTH = 4;
+const TV_SCREENS = [
+  { width: 400, height: 320 },
+  { width: 1280, height: 720 },
+  { width: 1920, height: 1080 },
+];
 
 /** The 4-letter code the TV page shows while unpaired (`tv-parts.ts`'s `tv-code` test id). */
 function tvCode(tv: Page) {
@@ -242,4 +247,35 @@ test("E2E-144 a code whose TV never connected idles out, and the phone is told i
 
   await sheet.getByRole("button", { name: "Neu eingeben" }).click();
   await expect(boxes.first()).toHaveValue("");
+});
+
+test("E2E-176 the TV's pairing screen captions its QR code and code, without scrolling", async ({
+  page,
+}) => {
+  await fakeGlissandoServer(page, () => {
+    throw new Error("the pairing screen asks for no photo");
+  });
+  await page.goto("/tv");
+  await expect(tvCode(page)).toHaveText(new RegExp(`^.{${TV_CODE_LENGTH}}$`));
+
+  for (const size of TV_SCREENS) {
+    await page.setViewportSize(size);
+    await expect(page.getByText("Mit der Handykamera scannen")).toBeInViewport({ ratio: 1 });
+    await expect(page.getByText(/Auf dem Fernseher zeigen.*Buchstaben/)).toBeInViewport({
+      ratio: 1,
+    });
+    const sound = page.getByRole("button", { name: "Ton erlauben" });
+    await expect(sound).toBeInViewport({ ratio: 1 });
+    // The card scrolls by itself, so every box around the button counts, not the document alone.
+    expect(
+      await sound.evaluate((button) => {
+        for (let box = button.parentElement; box !== null; box = box.parentElement) {
+          if (box.scrollWidth > box.clientWidth || box.scrollHeight > box.clientHeight) {
+            return false;
+          }
+        }
+        return true;
+      }),
+    ).toBe(true);
+  }
 });

@@ -27,6 +27,17 @@ export function darkTokenDeclarations(tokensCss: string, pageTokens: string): st
   return `@media (prefers-color-scheme: dark){:root{${declarations.join(";")}}}`;
 }
 
+/** The design tokens' `@font-face` rules of the first family `fontToken` names. */
+export function fontFacesOf(tokensCss: string, fontToken: string): string {
+  const family = new RegExp(`${fontToken}\\s*:\\s*("[^"]+")`).exec(tokensCss)?.[1];
+  const faces = (tokensCss.match(FONT_FACE) ?? []).filter(
+    (face) => family !== undefined && face.includes(`font-family: ${family}`),
+  );
+  if (faces.length === 0)
+    throw new Error(`the design tokens declare no @font-face for ${fontToken}`);
+  return faces.join("\n");
+}
+
 /** The design tokens' `@font-face` rules with each font read into a data URL. */
 export async function inlineFontFaces(
   tokensCss: string,

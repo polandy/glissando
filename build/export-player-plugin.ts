@@ -13,7 +13,7 @@ import {
 export const EXPORT_PLAYER_MODULE = "virtual:glissando-export-player";
 const RESOLVED_EXPORT_PLAYER_MODULE = `\0${EXPORT_PLAYER_MODULE}`;
 const EXPORT_PLAYER_ENTRY = "src/export-player/main.ts";
-const DESIGN_TOKENS = "src/styles/tokens.css";
+export const DESIGN_TOKENS = "src/styles/tokens.css";
 const CAPTION_FONT = "assets/fonts/instrumentsans-latin-wght400-600.woff2";
 
 /** Serves `src/export-player/` as `virtual:glissando-export-player`, a chunk of its own. */

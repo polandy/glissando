@@ -1069,8 +1069,9 @@ export const en: Catalogue = {
     "This slideshow needs JavaScript. Open the link in a browser such as Safari, Chrome or Firefox.",
   // English copy of the share page as the TV page; typed to the German keys.
   "tvPage.pairTitle": "Show a slideshow here",
-  "tvPage.pairText":
-    "On your phone, open a slideshow and tap “Show on TV”. Scan the code, or type it.",
+  "tvPage.scanCaption": "Scan with your phone's camera",
+  "tvPage.codeCaption":
+    "or open a slideshow on your phone, tap “Show on TV” and type these letters",
   "tvPage.allowSound": "Allow sound",
   "tvPage.soundAllowed": "Sound is allowed",
   "tvPage.connectedTitle": "Phone connected",

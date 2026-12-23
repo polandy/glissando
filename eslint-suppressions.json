@@ -2095,7 +2095,7 @@
   },
   "src/glissando-file/entry-layout.ts": {
     "glissando-strings/no-magic-string": {
-      "count": 3
+      "count": 2
     }
   },
   "src/glissando-file/export-slideshow.ts": {
@@ -3154,7 +3154,7 @@
   },
   "src/share-page/tv-parts.ts": {
     "glissando-strings/no-magic-string": {
-      "count": 25
+      "count": 19
     }
   },
   "src/share-page/tv-session.ts": {

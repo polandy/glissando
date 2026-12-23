@@ -5,10 +5,7 @@ The share page (share_link/RECIPIENTS_PAGE.md) is also the TV page: `share.html`
 `location.pathname` (`isTvPath`).
 
 - **Way A, `/tv`**: no slideshow yet. It makes a session (`POST /api/tv/sessions`) and shows the
-  pairing card: the wordmark, "Show a slideshow here", "On your phone, open a slideshow and tap
-  Show on TV. Scan the code, or type it.", the code in large mono letters and a QR code of
-  `<origin>/?tv=<code>`, plus an "Allow sound" button (focused, so OK on a TV remote presses it)
-  that unlocks the music and then says "Sound is allowed". When the stream says `show` (or a
+  pairing card (below). When the stream says `show` (or a
   `snapshot` says `showing`) it loads `/api/tv/{tvKey}/show` as the share page loads a share
   link (`createShowApi`), and plays at once. At the end it shows "That was “<title>”" and
   "Press “Play again” on your phone, or pick another slideshow."; `restart` plays again from
@@ -16,6 +13,16 @@ The share page (share_link/RECIPIENTS_PAGE.md) is also the TV page: `share.html`
   "Choose a slideshow on your phone." (the stream's `claimed` event or state). A slideshow gone
   meanwhile goes back to "Phone connected"; an unreachable server shows "Can't reach the
   server" and tries again after `TV_RETRY_MS` (5 s).
+- **Pairing card**: one centred column of the wordmark "Glissando", "Show a slideshow here"
+  (one line from 960 px width), two blocks and an "Allow sound" button (focused, so OK on a TV
+  remote presses it) that unlocks the music and then says "Sound is allowed". The blocks are a
+  QR code of `<origin>/?tv=<code>` with "Scan with your phone's camera", and the code in mono
+  letters at `clamp(48px, min(16vw, 30vh), 320px)` with "or open a slideshow on your phone, tap
+  “Show on TV” and type these letters". They stand side by side; up to 720 px width on a screen
+  at least 600 px high they stack. Below 600 px height everything is closer together, the title
+  smaller and the QR code 30vh, at most 240 px; below 400 px height the captions are
+  body size. The connected, ended and unreachable cards are
+  centred the same way (E2E-176).
 - **Way B, `/s/<token>`**: the page is as before. Under the start card's play button sits a
   "On a TV? Use your phone as the remote" button, on a wide screen only
   (share_link/RECIPIENTS_PAGE.md, States); pressing it makes the session (`POST /api/share/{token}/tv`)
@@ -43,8 +50,9 @@ The share page (share_link/RECIPIENTS_PAGE.md) is also the TV page: `share.html`
   slideshow is taken down, a new session and pairing card; B: the session is dropped, the button
   comes back and the chip goes, while the slideshow plays on.
 - **Volume** is a master gain in `MutableMusicOutput` (0 to 1, default 1), separate from mute.
-- **Sizes** grow with the screen (`--tv-scale` in `tv-page.css`), so the cards read from across
-  the room; the focus a TV remote moves is always outlined.
+- **Sizes** grow with the screen (`--tv-scale` in `tv-page.css`; the wordmark keeps its token
+  size, the code has its own fluid size, design-concept/TOKENS.md § Type), so the cards read from across the room; the page embeds the
+  wordmark face (`build/share-page-plugin.ts`); the focus a TV remote moves is always outlined.
 - **Words**: `tvPage.*` in the catalogue, carried into the page by `share-page-languages.ts`
   (`TvPageWords`, `tv-page-words.ts`).
 - **Code**: `src/tv-remote/` holds the protocol types and readers (`tv-protocol.ts`, shared by
