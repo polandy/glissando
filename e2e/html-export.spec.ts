@@ -1,13 +1,7 @@
 // Spec: docs/dev/html_export/SHEET.md
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import {
-  chooseFiles,
-  createSlideshowWithMusic,
-  expectSlideshowScreen,
-  GERMAN_BROWSER,
-  openImport,
-} from "./support/app";
+import { createSlideshowWithMusic, GERMAN_BROWSER, createSlideshowFromFiles } from "./support/app";
 import { openApp } from "./support/browser";
 import { generatedClip } from "./support/clip";
 import { silentTrack } from "./support/media";
@@ -103,12 +97,7 @@ test("E2E-101 the web page export preselects Standard for a slideshow with a cli
   );
   await openApp(page);
   const clip = await generatedClip(page, "clip.mp4", CLIP_COLOUR, CLIP_SECONDS);
-  await openImport(page);
-  await chooseFiles(page, page.getByRole("button", { name: "Bilder auswählen" }), [clip]);
-  await expect(page.getByText("1 Bilder", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Weiter" }).click();
-  await page.getByRole("button", { name: "Ohne Musik erstellen" }).click();
-  await expectSlideshowScreen(page);
+  await createSlideshowFromFiles(page, [clip]);
 
   await chooseShareRow(page, /^Webseite/);
   const sheet = page.getByRole("dialog", { name: "Webseite" });

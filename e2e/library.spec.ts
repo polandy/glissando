@@ -1,13 +1,6 @@
 // Spec: docs/dev/app/SCREENS.md
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import {
-  choosePictures,
-  createSlideshow,
-  editPicture,
-  GERMAN_BROWSER,
-  openImport,
-  picturesTakenOn,
-} from "./support/app";
+import { createSlideshow, editPicture, GERMAN_BROWSER } from "./support/app";
 import { openApp } from "./support/browser";
 import { expectNoSidewaysOverflow } from "./support/overflow";
 
@@ -115,10 +108,7 @@ test("E2E-109 a second slideshow from the same month gets its day range as a tit
   await createSlideshow(page, ["2025-07-12", "2025-07-14"]);
   await page.getByRole("button", { name: "Bibliothek" }).click();
 
-  await openImport(page);
-  await choosePictures(page, await picturesTakenOn(page, ["2025-07-20", "2025-07-22"]), 2);
-  await page.getByRole("button", { name: "Weiter" }).click();
-  await page.getByRole("button", { name: "Ohne Musik erstellen" }).click();
+  await createSlideshow(page, ["2025-07-20", "2025-07-22"]);
 
   await expect(page.getByRole("heading", { name: "20.–22. Juli 2025" })).toBeVisible();
   await page.getByRole("button", { name: "Bibliothek" }).click();

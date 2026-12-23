@@ -1,13 +1,6 @@
 // Spec: docs/dev/app/MUSIC_EDITOR.md
 import { expect, type Locator, type Page, test } from "@playwright/test";
-import {
-  chooseFiles,
-  choosePictures,
-  expectSlideshowScreen,
-  GERMAN_BROWSER,
-  openImport,
-  picturesTakenOn,
-} from "./support/app";
+import { GERMAN_BROWSER, createSlideshowWithSongs } from "./support/app";
 import { openApp } from "./support/browser";
 import { silentTrack } from "./support/media";
 
@@ -19,19 +12,10 @@ test.use({ ...GERMAN_BROWSER, viewport: PHONE });
 /** Creates a slideshow of three pictures and two songs and opens its music editor. */
 async function openMusicOfTwoSongs(page: Page): Promise<void> {
   await openApp(page);
-  await openImport(page);
-  await choosePictures(
-    page,
-    await picturesTakenOn(page, ["2025-07-12", "2025-07-14", "2025-07-20"]),
-    3,
-  );
-  await page.getByRole("button", { name: "Weiter" }).click();
-  await chooseFiles(page, page.getByRole("button", { name: "Dateien wählen" }), [
+  await createSlideshowWithSongs(page, [
     silentTrack("Morgenlied.wav", 8),
     silentTrack("Abendlied.wav", 6),
   ]);
-  await page.getByRole("button", { name: "Diashow erstellen" }).click();
-  await expectSlideshowScreen(page);
   await page.getByRole("button", { name: "Musik 2 Songs" }).click();
 }
 
