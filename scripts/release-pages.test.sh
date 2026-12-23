@@ -14,6 +14,14 @@ job() { # name: the job's lines, comments left out
   ' "$WORKFLOW"
 }
 
+job_if() { # name: the job's own condition, step conditions left out, on one line
+  job "$1" | awk '
+    /^    if:/ { inside = 1; sub(/^    if: *(>-)?/, ""); print; next }
+    !/^      / { inside = 0 }
+    inside
+  ' | xargs -0 | tr -s ' \n' ' ' | sed 's/^ //; s/ $//'
+}
+
 fail() {
   echo "release-pages: $1" >&2
   exit 1
@@ -23,11 +31,13 @@ grep -qE '^  workflow_dispatch:' "$WORKFLOW" || fail "$WORKFLOW has no manual ru
 jobs="$(awk '/^jobs:/ { in_jobs = 1; next } in_jobs && /^  [A-Za-z0-9_-]+:/' "$WORKFLOW" | tr -d ' :' | xargs)"
 [ "$jobs" = "release-please image pages" ] ||
   fail "jobs are '$jobs': say here whether a manual run may reach the new one"
-job release-please | grep -qF "if: github.event_name == 'push'" ||
+[ "$(job_if release-please)" = "github.event_name == 'push'" ] ||
   fail "job release-please also runs on a manual run"
 # A skipped release-please skips image too, unless a status function overrides that.
 job image | grep -qE '^    needs: release-please$' || fail "job image must need release-please"
 ! job image | grep -qE '(always|cancelled|failure)\(\)' ||
   fail "job image overrides the skip of release-please"
-job pages | grep -qF "github.event_name == 'workflow_dispatch'" ||
-  fail "job pages does not run on a manual run"
+# Without `!cancelled()` the skipped release-please would skip this job too.
+readonly PAGES_IF="!cancelled() && (github.event_name == 'workflow_dispatch' || needs.release-please.outputs.release_created == 'true')"
+[ "$(job_if pages)" = "$PAGES_IF" ] ||
+  fail "job pages must run on a manual run and on a release: if: $PAGES_IF"
