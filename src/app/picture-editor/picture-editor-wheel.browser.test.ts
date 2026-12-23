@@ -41,6 +41,8 @@ function pointer(type: string, x: number, y: number): void {
   flushSync();
 }
 
+const motionReset = () => element<HTMLButtonElement>(".motion .actions .btn.ghost");
+
 describe("picture editor wheel zoom", () => {
   it("zooms the frame on every tick and stores the motion once, after the wheel rests", () => {
     const { calls, scheduler } = mountEditor();
@@ -78,7 +80,7 @@ describe("picture editor wheel zoom", () => {
     const { calls } = mountEditor(view({ ownMotion: true }));
 
     wheelTick();
-    button("Zurück auf automatisch").click();
+    motionReset().click();
     flushSync();
 
     expect(calls.motionEdits).toEqual(["change", "reset"]);

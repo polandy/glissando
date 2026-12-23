@@ -1,6 +1,8 @@
 # Panel, automatic and own
 
-- **Panel**: below the preview "Picture 3 of 8", file name · capture date; "Ken Burns" with the
+- **Panel**: below the preview "Picture 3 of 8", file name · capture date; then, in this order at
+  every width (also the focus order), [Caption](CAPTION.md), [Timing](TIMING.md),
+  [Layout](LAYOUT.md) and the Ken Burns section, which starts after a hairline: "Ken Burns" with the
   state "Automatic" or "Chosen" (accent-tinted); the "Start | End" toggle;
   up to 720 px the hint "Drag anywhere to move the frame; corners or two fingers zoom." (wider,
   under the well: "Drag to move the frame, drag a corner to zoom · mouse wheel zooms · arrow

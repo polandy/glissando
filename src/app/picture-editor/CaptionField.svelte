@@ -111,8 +111,6 @@
   .caption {
     display: grid;
     gap: 10px;
-    padding-top: 18px;
-    border-top: 1px solid var(--gl-line);
   }
   .row {
     display: flex;

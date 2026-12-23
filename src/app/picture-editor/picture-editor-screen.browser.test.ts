@@ -24,6 +24,8 @@ function normalised(transform: string): string {
   return probe.style.transform;
 }
 
+const motionReset = () => element<HTMLButtonElement>(".motion .actions .btn.ghost");
+
 describe("PictureEditorScreen", () => {
   it("names the picture in the breadcrumb and the panel, with its file name and date", () => {
     mountEditor();
@@ -36,11 +38,11 @@ describe("PictureEditorScreen", () => {
 
   it("calls an untouched motion Automatic; Back to automatic looks off and says why", () => {
     const { calls } = mountEditor();
-    const reset = button("Zurück auf automatisch");
+    const reset = motionReset();
 
     reset.click();
 
-    expect(element(".state").textContent?.trim()).toBe("Automatisch");
+    expect(element(".motion .state").textContent?.trim()).toBe("Automatisch");
     expect(reset.getAttribute("aria-disabled")).toBe("true");
     expect(reset.title).toBe("Die Bewegung ist schon automatisch");
     expect(calls.resets).toBe(0);
@@ -49,9 +51,9 @@ describe("PictureEditorScreen", () => {
   it("calls a chosen motion so; Back to automatic resets it", () => {
     const { calls } = mountEditor(view({ ownMotion: true }));
 
-    button("Zurück auf automatisch").click();
+    motionReset().click();
 
-    expect(element(".state").textContent?.trim()).toBe("Gewählt");
+    expect(element(".motion .state").textContent?.trim()).toBe("Gewählt");
     expect(calls.resets).toBe(1);
   });
 
