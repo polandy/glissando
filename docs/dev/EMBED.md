@@ -11,12 +11,14 @@ that ADR lists to the code that provides it; a seam without a row is not built.
 | 3    | Every rule and token of the player page hangs under one root class                                 | `embedStyles`, `build/embed-styles.ts`                                                                                                                                                                     | [The stylesheet](#the-stylesheet)                  |
 | 4    | Picture events: the page is told the slide the player has reached (the close control is not built) | `slideIndexAt`, `src/export-player/page-timeline.ts`; the `slide` hook, `src/export-player/page-player.ts`                                                                                                 | [html_export/CODE.md](html_export/CODE.md)         |
 | 5    | A picture load carries an `AbortSignal`                                                            | `OpenPicture`, `src/player/browser/picture-loader.ts`                                                                                                                                                      | [player/PLAYER_API.md](player/PLAYER_API.md)       |
-| 6    | The caption font loads from a file the host serves, and can be taken out again                     | `loadCaptionFontFile`, `src/export-player/caption-font-file.ts`                                                                                                                                            | [The caption font](#the-caption-font)              |
+| 6    | The fonts load from files the host serves, and can be taken out again                              | `loadFontFile`, `src/export-player/font-file.ts`; `EMBED_FONT_FILES`, `src/export-player/embed-fonts.ts`; `embedFontPackage`, `build/embed-font-package.ts`                                                | [The fonts](#the-fonts)                            |
 | 7    | A shown slideshow takes new motion for the slides that have not begun                              | `updateUpcoming`, `src/player/slideshow-player.ts` and `src/export-player/page-player.ts`                                                                                                                  | [player/PLAYER_API.md](player/PLAYER_API.md)       |
 | 8    | The focus worker is told its file URLs                                                             | `embedFocusAssets`, `src/focus/embed-focus-assets.ts`                                                                                                                                                      | [library/FOCUS_SEARCH.md](library/FOCUS_SEARCH.md) |
 | 9    | Each model loads when it is first needed                                                           | `src/focus/embed-focus-models.ts`                                                                                                                                                                          | [library/FOCUS_SEARCH.md](library/FOCUS_SEARCH.md) |
 | 10   | The focus worker downsizes the picture it is given                                                 | `detectionPixels`, `src/focus/answer-embed-focus.ts`                                                                                                                                                       | [library/FOCUS_SEARCH.md](library/FOCUS_SEARCH.md) |
 | 11   | The player acts only inside its own container, whose root takes the focus a hidden button loses    | `placeCaptions`, `src/export-player/page-player.ts`; `src/export-player/on-size-change.ts`; `view.root` and `holdsFocus`, `src/export-player/page-view.ts`; `toggleFullscreen`, `src/ui-kit/fullscreen.ts` | [html_export/CODE.md](html_export/CODE.md)         |
+
+The package carries Instrument Sans and Bricolage Grotesque, each with its OFL file; a new card style in the embed starts in `EMBED_CARD_STYLES`.
 
 The facade passes `holdsFocus`, focuses the Play button at mount, and on close ends full screen if
 its root has it and gives the focus back to the host.
@@ -53,13 +55,21 @@ What the stylesheet leaves to the host:
 - The title's size follows the viewport's width (`6vw`, 28 to 52 px), not the container's.
 - The host's own rules for bare class names such as `.card` also reach the view's elements.
 
-## The caption font
+## The fonts
 
-`loadCaptionFontFile(url, fonts)` loads the font file at `url`, adds it to `fonts` (the document's
-own by default) under the caption font's family name and weight range, and resolves with a function
-that takes it out again. A host page needs `font-src 'self'` and no `data:` URL for it. Captions are
-drawn into the picture, so the font has to be loaded before the first frame. A file that does not
-load rejects with the browser's error and adds nothing.
+`EMBED_FONT_FILES` lists every font file the package carries: the caption font, then what the card
+styles in `EMBED_CARD_STYLES` need. `embedFontPackage()` derives the package's files from it, each
+font with its licence, all at the package's root. A font without an entry in `COMMITTED_LICENSES`
+fails.
 
-The exported page and the share page keep their `@font-face` with a `data:` URL. The fonts of title
-and chapter cards are not covered.
+`embedFontFilesFor(slideshow)` names the files one slideshow needs: the caption font, and the title
+card's when it has one. It refuses a card whose font is not shipped.
+`embedFontUrl(file, assetBaseUrl)` is the file's address at the host.
+
+`loadFontFile(file, url, fonts)` loads the font file at `url`, adds it to `fonts` (the document's
+own by default) under the file's family name, weight and style, and resolves with a function that
+takes it out again. A host page needs `font-src 'self'` and no `data:` URL for it. Captions and
+cards are drawn into the picture, so their fonts have to be loaded before the first frame. A file
+that does not load rejects with the browser's error and adds nothing.
+
+The exported page and the share page keep their `@font-face` with a `data:` URL.
