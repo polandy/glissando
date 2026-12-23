@@ -26,7 +26,7 @@ the focus back to the host.
 left as well when the container sits inside a shadow tree; `document.fullscreenElement` names the
 shadow host there.
 
-The package carries Instrument Sans and Bricolage Grotesque, each with its OFL file; a new card style in the embed starts in `EMBED_CARD_STYLES`.
+The package carries Instrument Sans and Bricolage Grotesque with OFL files; a new card style starts in `EMBED_CARD_STYLES`.
 
 `node scripts/measure-embed.mjs` prints what the library would ship, by part and kind.
 
@@ -47,7 +47,7 @@ it and is also the view's `stateRoot`. The exported page keeps `page.css` as it 
 | `position: fixed`                                                      | `position: absolute`                                                       |
 | `@media`                                                               | kept, its rules rewritten the same way                                     |
 
-The root draws no focus ring because it only holds the focus for its buttons, which keep theirs.
+The root draws no focus ring: it only holds the focus for its buttons, which keep theirs.
 
 Anything else that names the page (`html`, `body`, `:root`), another at-rule, a nested rule or a
 `position: fixed` it cannot rewrite fails with an error that names the rule. So does `data-state`
@@ -56,11 +56,12 @@ value, an unquoted value, inside `:not(…)`): these attributes sit on the root 
 guessed scope would never match. A selector list is split only at a comma outside brackets and
 strings.
 
+A closable card's title clears the close button and safe areas in any container.
+
 What the stylesheet leaves to the host:
 
-- The container's place and size. The root class is `position: relative`, so an overlay is
-  positioned by an element around the container. The start card needs about 300 px of height; in
-  a lower container its play button is cut off.
+- The container's place and size. The root class is `position: relative`, so an element around
+  it positions overlays. A start card under about 300 px high cuts off its play button.
 - The title's size follows the viewport's width (`6vw`, 28 to 52 px), not the container's.
 - The host's own rules for bare class names such as `.card` also reach the view's elements.
 
