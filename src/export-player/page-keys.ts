@@ -15,7 +15,7 @@ type KeyPress = Pick<
   "key" | "altKey" | "ctrlKey" | "metaKey" | "shiftKey" | "repeat"
 >;
 
-/** Toggles playback on the page, but presses a focused button. */
+/** Playing or paused, it toggles playback even from a focused button; only the close button is pressed. */
 export const SPACE_KEY = " ";
 const CLOSE_KEY = "Escape";
 
