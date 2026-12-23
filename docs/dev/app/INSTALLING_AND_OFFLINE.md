@@ -15,6 +15,8 @@ manifest and icons in `public/`; the PNG icons come from `scripts/brand/icons.sh
   action — never a banner or a pop-up of our own. A waiting new version is the one exception to
   its quiet look (approved mockup:
   https://polandy.github.io/glissando-assets/mockups/version-and-update/, variant A).
+  The status line keeps at least 10 em, and never less than its longest word; where the action
+  does not fit beside that, it takes its own line below, on the right.
 - **Status line** (one of, first match):
   - _a new version waits_ (ADR-0005): the whole bar turns peach (`--gl-accent-tint`, taller,
     semibold), a peach dot with a halo, "New version ready · reload to switch, your slideshows

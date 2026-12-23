@@ -97,12 +97,22 @@
     color: var(--gl-muted);
     font-size: var(--gl-size-meta);
   }
+  /* Never narrower than this or its longest word: the action wraps to the next line instead. */
   .text {
-    flex: 1;
-    min-width: 0;
+    flex: 1 1 10em;
+    min-width: auto;
+    max-width: 100%;
+    overflow-wrap: break-word;
     display: flex;
     align-items: center;
     gap: 8px;
+  }
+  /* Lets a word wider than the whole bar break inside it. */
+  .text > span {
+    min-width: 0;
+  }
+  .text ~ * {
+    margin-left: auto;
   }
   .dot {
     flex: none;
@@ -151,7 +161,6 @@
     }
     .narrow {
       display: inline;
-      overflow-wrap: anywhere;
     }
   }
 </style>
