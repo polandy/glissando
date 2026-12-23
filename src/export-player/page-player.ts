@@ -10,6 +10,7 @@ import type { OpenPicture } from "../player/browser/picture-loader";
 import type { PictureDecodeWorker } from "../player/browser/worker-picture-decoder";
 import type { Slideshow } from "../player/slideshow";
 import type { MutableMusicOutput } from "./mutable-music-output";
+import { onSizeChange } from "./on-size-change";
 import { attachPlayerEvents } from "./page-player-events";
 import { pageKeyAction, timelineKeyAction, type PageAction } from "./page-keys";
 import { slideIndexAt, startsOf, wireTimeline } from "./page-timeline";
@@ -88,7 +89,8 @@ export function createPagePlayer(
   let insetPlaced = false;
   const placeCaptions = (visible: boolean) => {
     if (shown === null) return;
-    const barHeight = window.innerHeight - view.controls.getBoundingClientRect().top;
+    const barHeight =
+      view.stage.getBoundingClientRect().bottom - view.controls.getBoundingClientRect().top;
     const inset = captionInset(
       visible && !view.controls.hidden,
       { height: barHeight, fadeHeight: 0 },
@@ -186,7 +188,7 @@ export function createPagePlayer(
     },
     listening,
   );
-  window.addEventListener("resize", () => placeCaptions(controls.visible), listening);
+  onSizeChange(view.stage, () => placeCaptions(controls.visible), pageListeners.signal);
   view.showMuted(music.muted);
 
   const takeDown = () => {

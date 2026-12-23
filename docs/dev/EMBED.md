@@ -16,6 +16,7 @@ that ADR lists to the code that provides it; a seam without a row is not built.
 | 8    | The focus worker is told its file URLs                                                             | `embedFocusAssets`, `src/focus/embed-focus-assets.ts`                                                      | [library/FOCUS_SEARCH.md](library/FOCUS_SEARCH.md) |
 | 9    | Each model loads when it is first needed                                                           | `src/focus/embed-focus-models.ts`                                                                          | [library/FOCUS_SEARCH.md](library/FOCUS_SEARCH.md) |
 | 10   | The focus worker downsizes the picture it is given                                                 | `detectionPixels`, `src/focus/answer-embed-focus.ts`                                                       | [library/FOCUS_SEARCH.md](library/FOCUS_SEARCH.md) |
+| 11   | The player acts only inside its own container (only the caption inset so far)                      | `placeCaptions`, `src/export-player/page-player.ts`; `src/export-player/on-size-change.ts`                 | [html_export/CODE.md](html_export/CODE.md)         |
 
 `node scripts/measure-embed.mjs` prints what the library would ship, by part and kind.
 
