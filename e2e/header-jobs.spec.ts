@@ -56,5 +56,10 @@ test("E2E-177 at 320 px the library header fits while slideshows are saved and s
   await expect(search).toBeVisible();
   const alone = await banner.getByText("Glissando", { exact: true }).boundingBox();
   expect(alone?.width ?? 0, "wordmark beside one ring").toBeGreaterThan(1);
+  const aloneSpills = await banner
+    .getByRole("navigation")
+    .evaluate((crumbs) => crumbs.scrollWidth > crumbs.clientWidth);
+  expect(aloneSpills, "wordmark under the one ring at 320px").toBe(false);
+  await expectNoSidewaysOverflow(page, "library 320x640 with one ring");
   releaseObjectNetwork();
 });

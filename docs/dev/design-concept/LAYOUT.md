@@ -20,6 +20,9 @@ so these numbers are the only ones allowed.
 - A component may reflow on its **own** container width when its content needs it (a grid that
   drops a column). It then is its own query container and the number sits next to the rule with
   a comment saying which content forces it. It never uses a viewport query for that.
+- One exception: the header (`components/Header.svelte`), not its own container, queries the
+  screen's with `(max-width: 359px)`. Below 360 px two progress rings and the library's buttons
+  leave the wordmark no room ([Patterns § Header](PATTERNS.md#header)).
 - The TV page and the running picture frame are ten-foot surfaces with their own scale
   (`share-page/tv-page.css`); they are outside this table.
 - Reference devices: Pixel 9 Pro (412 × 915 CSS px) and 390 × 844 for the phone, 820 × 1180
