@@ -97,11 +97,27 @@ describe("VideoExportSession — running", () => {
     expect(sheet.state).toMatchObject({ kind: "running", pausedInBackground: false });
   });
 
+  it("marks the run paused when it stalls after a frame finished on the hidden page", async () => {
+    const ports = new FakeExportPorts();
+    const sheet = await opened(ports);
+    const { run } = await running(ports, sheet);
+
+    ports.visibility.hide();
+    ports.clock.ms += 1_000;
+    run.onProgress({ framesDone: 1, framesTotal: FRAMES, remainingMs: 4_500 }, { frame: 0 });
+    ports.clock.ms += 600_000;
+    ports.visibility.show();
+
+    expect(sheet.state).toMatchObject({ kind: "running", pausedInBackground: true });
+    expect(run.clock.now()).toBe(1_000);
+  });
+
   it("marks a run that starts on a hidden page paused when it is shown", async () => {
     const ports = new FakeExportPorts();
     const sheet = await opened(ports);
     ports.visibility.hide();
     await running(ports, sheet);
+    ports.clock.ms += 60_000;
 
     ports.visibility.show();
 
