@@ -1707,6 +1707,9 @@
         right: var(--gl-space-12);
       }
 
+      .hdr .new-short {
+        display: none;
+      }
       /* The phone layout: up to 720 px of the device frame. */
       @container device (max-width: 720px) {
         .hdr {
@@ -1717,6 +1720,9 @@
         .crumbs i,
         .hdr .new-label {
           display: none;
+        }
+        .hdr .new-short {
+          display: inline;
         }
         .content {
           gap: var(--gl-space-16);
@@ -2624,7 +2630,7 @@
           `<span class="wordmark">${logo}Glissando</span>
            ${state.shows.some((show) => show.busy) ? `<span class="work" role="status" aria-label="Looking for subjects, 12 of 48"><span class="ring searching"></span><span>Looking for subjects${SEP}<span class="mono">12</span> of <span class="mono">48</span></span></span>` : ""}
            <button class="icon-btn" aria-label="Settings" data-toast="Settings open as a sheet">${ic("gear")}</button>
-           ${state.shows.length ? `<button class="btn primary" data-new aria-label="New slideshow">${ic("plus")}<span class="new-label">New slideshow</span></button>` : ""}`,
+           ${state.shows.length ? `<button class="btn primary" data-new aria-label="New slideshow">${ic("plus")}<span class="new-label">New slideshow</span><span class="new-short">New</span></button>` : ""}`,
         )}<main class="content">${state.shows.length ? filled : empty}</main>
         <footer class="statusbar"><i></i>Works offline${SEP}stored on this device</footer></div>`;
       }

@@ -8,7 +8,8 @@ inside them are in [Components](COMPONENTS.md).
 A 56 px sticky bar on every screen. Start: logo mark and wordmark. Elsewhere: back arrow, then
 the breadcrumb (earlier crumbs are links and hidden up to 720 px, the current one is ink,
 semibold and ellipsised). Right: background-work indicators, then the screen's own buttons —
-at most two visible, the rest in a "More" menu. Background work shows as a ring with a label
+at most two visible, the rest in a "More" menu. The library's "New slideshow" reads "New" up to
+720 px and keeps its full accessible name. Background work shows as a ring with a label
 (the label hidden up to 720 px, the ring and its accessible name stay) and a 2 px hairline
 along the lower edge. The words are the same at every width.
 

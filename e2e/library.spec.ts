@@ -51,6 +51,7 @@ test("E2E-097 the Bibliothek crumb takes the picture editor back to the library"
   await expect(page.getByRole("heading", { name: "Juli 2025" })).toBeHidden();
 });
 
+// Spec: docs/dev/app/HEADER.md
 for (const colorScheme of ["light", "dark"] as const) {
   test(`E2E-167 the header never makes a screen scroll sideways, and phones show only the current crumb (${colorScheme})`, async ({
     page,
@@ -63,11 +64,14 @@ for (const colorScheme of ["light", "dark"] as const) {
     const back = page.getByRole("banner").getByRole("button", { name: "Zurück" });
 
     await editPicture(page, "Bild 1, aufgenommen am 12.07.2025");
-    await expectHeaderFits(page, current, library);
+    // The editor's preview has no size until its well is measured.
+    const preview = page.getByRole("main").getByRole("img", { name: "Bild 1", exact: true });
+    await expectHeaderFits(page, current, library, preview);
 
     await back.click();
     await expect(page.getByRole("heading", { name: "Juli 2025" })).toBeVisible();
-    await expectHeaderFits(page, current, library);
+    const picture = page.getByRole("img", { name: "Bild 2, aufgenommen am 14.07.2025" });
+    await expectHeaderFits(page, current, library, picture);
 
     await back.click();
     await expect(page.getByRole("heading", { name: "Deine Diashows" })).toBeVisible();
@@ -75,17 +79,24 @@ for (const colorScheme of ["light", "dark"] as const) {
       await page.setViewportSize({ width, height });
       const create = page.getByRole("banner").getByRole("button", { name: "Neue Diashow" });
       await expect(create).toBeVisible();
+      await expect(page.getByRole("button", { name: /^Juli 2025/ })).toBeVisible();
       await expectNoSidewaysOverflow(page, `library ${width}x${height}`);
     }
   });
 }
 
-async function expectHeaderFits(page: Page, current: Locator, library: Locator): Promise<void> {
+async function expectHeaderFits(
+  page: Page,
+  current: Locator,
+  library: Locator,
+  content: Locator,
+): Promise<void> {
   for (const { width, height } of HEADER_VIEWPORTS) {
     await page.setViewportSize({ width, height });
     // A fresh load, as on a phone: the editor's preview follows a narrowed window only over several frames.
     await page.reload();
     await expect(current).toBeVisible();
+    await expect(content).toBeVisible();
     if (width > PHONE_LAYOUT_MAX_WIDTH) {
       await expect(library).toBeVisible();
     } else {
