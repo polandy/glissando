@@ -5,7 +5,8 @@
 its states' parts in `screens/slideshow/video-export/` and the parts it shares with the web page
 export in `screens/slideshow/export-sheet/`. `src/app/video-export/` drives it:
 `video-export-session.ts` (the sheet's flow over the ports and states in `export-sheet-state.ts`,
-unit-tested with fakes), `screen-awake.ts` (the wake lock), `slideshow-video-export.ts` (composes
+unit-tested with fakes), `screen-awake.ts` (the wake lock), `background-pause.ts` (whether a hidden stretch was a pause, and
+the clock that stands still for it), `slideshow-video-export.ts` (composes
 the stored slideshow for the run) and `browser-video-export-device.ts` (the browser ports, wired by `main.ts`).
 
 - `plan.ts`: presets, frame count, timestamps, keyframes, size estimate, packet-count bounds.

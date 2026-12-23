@@ -2,6 +2,7 @@ import {
   createFramePlayer,
   performanceClock,
   videoSoundSpans,
+  type Clock,
   type FramePlayer,
   type OpenPicture,
   type Slideshow,
@@ -44,6 +45,8 @@ export interface RunVideoExportOptions {
   readonly target: ExportTarget;
   /** Aborting stops the export at once and discards the file. */
   readonly signal: AbortSignal;
+  /** What the time left is measured with; the page's own clock unless given. */
+  readonly clock?: Clock;
   /** After every frame; `preview` holds the frame just encoded. */
   readonly onProgress?: (progress: ExportProgress, preview: HTMLCanvasElement) => void;
 }
@@ -114,7 +117,7 @@ export async function runVideoExportWith(
       audio: job.audio,
       muxer: job.muxer.port,
       sink: target,
-      clock: performanceClock,
+      clock: options.clock ?? performanceClock,
       signal,
       onProgress: (progress) => options.onProgress?.(progress, framePlayer.canvas),
     });

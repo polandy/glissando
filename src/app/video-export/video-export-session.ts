@@ -8,7 +8,13 @@ import {
   type PresetId,
   type VideoExportResult,
 } from "../../video-export";
-import type { ExportSheetState, ExportSubject, VideoExportPorts } from "./export-sheet-state";
+import type {
+  ExportRun,
+  ExportSheetState,
+  ExportSubject,
+  VideoExportPorts,
+} from "./export-sheet-state";
+import { createBackgroundPause } from "./background-pause";
 import { deliverFile } from "./deliver-file";
 import {
   type BrowserProbe,
@@ -17,6 +23,7 @@ import {
   failedState,
   outcomeState,
   probeBrowser,
+  runningState,
 } from "./sheet-states";
 import { inBackground } from "../errors/background";
 
@@ -38,7 +45,8 @@ export class VideoExportSession<Preview> {
   #freeBytes: number | null = null;
   #preset: PresetId | null = null;
   #target: ExportTarget | null = null;
-  #awake: { release(): void } | null = null;
+  /** Gives back the wake lock and the visibility listener of the run in progress. */
+  #releaseRun: (() => void) | null = null;
 
   constructor(subject: ExportSubject, ports: VideoExportPorts<Preview>) {
     this.#subject = subject;
@@ -146,13 +154,20 @@ export class VideoExportSession<Preview> {
     await deliverFile(this.#ports, state.delivery, state.file);
   }
 
+  /** "OK" on the note that the work had paused. */
+  acknowledgePause(): void {
+    if (this.#state.kind === "running") {
+      this.#set({ ...this.#state, pausedInBackground: false });
+    }
+  }
+
   /** Cancels a running export at once; a finished private file is discarded. */
   close(): void {
     if (this.#closed.signal.aborted) {
       return;
     }
     this.#closed.abort();
-    this.#releaseScreen();
+    this.#endRun();
     if (this.#state.kind === "done" && this.#target !== null) {
       inBackground(this.#discardPrivate(this.#target));
     }
@@ -160,14 +175,8 @@ export class VideoExportSession<Preview> {
 
   async #run(choice: ChooseState, target: ExportTarget): Promise<void> {
     const framesTotal = frameCount(this.#subject.durationMs);
-    this.#set({
-      kind: "running",
-      preset: choice.preset,
-      framesDone: 0,
-      framesTotal,
-      remainingMs: null,
-    });
-    this.#awake = this.#ports.keepScreenAwake();
+    this.#set(runningState(choice.preset, framesTotal));
+    const clock = this.#beginRun();
     let result: VideoExportResult;
     try {
       result = await this.#ports.run({
@@ -175,6 +184,7 @@ export class VideoExportSession<Preview> {
         audioCodec: choice.audioCodec,
         target,
         signal: this.#closed.signal,
+        clock,
         onProgress: (progress, preview) => {
           if (this.#state.kind === "running") {
             this.#set({ ...this.#state, ...progress });
@@ -188,7 +198,7 @@ export class VideoExportSession<Preview> {
       this.#fail(error);
       return;
     } finally {
-      this.#releaseScreen();
+      this.#endRun();
     }
     if (this.#closed.signal.aborted) {
       if (result.kind === "done") {
@@ -231,9 +241,30 @@ export class VideoExportSession<Preview> {
     this.#set(failedState(error));
   }
 
-  #releaseScreen(): void {
-    this.#awake?.release();
-    this.#awake = null;
+  /** Keeps the screen on and watches for pauses; returns the clock the run measures with. */
+  #beginRun(): ExportRun<Preview>["clock"] {
+    const awake = this.#ports.keepScreenAwake();
+    const pause = createBackgroundPause(this.#ports.clock);
+    const note = (hidden: boolean): void => {
+      if (this.#state.kind !== "running") return;
+      if (hidden) {
+        pause.hidden(this.#state.framesDone);
+      } else if (pause.shown(this.#state.framesDone)) {
+        this.#set({ ...this.#state, pausedInBackground: true });
+      }
+    };
+    const stopWatching = this.#ports.visibility.onChange(note);
+    if (this.#ports.visibility.isHidden()) note(true);
+    this.#releaseRun = () => {
+      stopWatching();
+      awake.release();
+    };
+    return pause.clock;
+  }
+
+  #endRun(): void {
+    this.#releaseRun?.();
+    this.#releaseRun = null;
   }
 
   /** Never rejects: a file left behind is swept at the next app start. */

@@ -47,7 +47,8 @@ describe("the video sheet while the video is made", () => {
     mountRunning(true);
 
     const notice = page.getByRole("status").filter({ hasText: PAUSED });
-    await expect.element(notice).toHaveTextContent("Nichts ist verloren. Jetzt geht es weiter.");
+    await expect.element(notice).toBeVisible();
+    await expect.element(page.getByText(/Nichts ist verloren\. Jetzt geht es weiter\./)).toBeVisible();
     await page.getByRole("button", { name: "OK" }).click();
 
     expect(acknowledged).toBe(1);

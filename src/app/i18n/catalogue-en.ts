@@ -982,8 +982,10 @@ export const en: Catalogue = {
   "videoExport.position": "{at} / {total}",
   "videoExport.frames": "Frame {done} of {total}",
   "videoExport.remaining": "about {time} left",
-  "videoExport.runningHint":
-    "You can switch apps: the rendering pauses and carries on when you come back.",
+  "videoExport.runningHint": "Keep Glissando in front. The screen stays on.",
+  "videoExport.pausedStrong": "Making the video paused while Glissando was in the background.",
+  "videoExport.pausedText": " Nothing is lost. It carries on now that you are back.",
+  "videoExport.pausedOk": "OK",
   "videoExport.doneTitle": "The video is ready",
   "videoExport.fileFacts": "{size} · {duration} · {resolution}",
   "videoExport.savedTitle": "Saved",

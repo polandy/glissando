@@ -58,6 +58,18 @@ export function chooseState(
   };
 }
 
+/** The sheet as an export starts. */
+export function runningState(preset: PresetId, framesTotal: number): ExportSheetState {
+  return {
+    kind: "running",
+    preset,
+    framesDone: 0,
+    framesTotal,
+    remainingMs: null,
+    pausedInBackground: false,
+  };
+}
+
 /** How a finished file reaches the user: saved where picked, else shared or downloaded. */
 export function deliveryOf(target: ExportTarget, canShare: boolean): Delivery {
   if (target.kind === "picked") {
