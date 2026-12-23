@@ -82,10 +82,7 @@ describe("embedStyles", () => {
   });
 
   it.each([
-    [
-      ".a:is(.b, :not(.c)) { margin: 0; }",
-      ".glissando-embed .a:is(.b, :not(.c)) { margin: 0; }",
-    ],
+    [".a:is(.b, :not(.c)) { margin: 0; }", ".glissando-embed .a:is(.b, :not(.c)) { margin: 0; }"],
     [
       '.a[title=","], .b { margin: 0; }',
       '.glissando-embed .a[title=","], .glissando-embed .b { margin: 0; }',
