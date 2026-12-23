@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AudioElementMusic } from "./platform";
+import { SOURCE_ATTRIBUTE } from "./release-audio";
 
 /** What the teardown touches, recording the calls. */
 class FakeAudioElement extends EventTarget {
@@ -26,7 +27,11 @@ describe("AudioElementMusic dispose", () => {
   }
 
   it("takes the source off a song whose metadata has arrived", () => {
-    expect(disposedWhile(1).calls).toEqual(["pause", "removeAttribute src", "load"]);
+    expect(disposedWhile(1).calls).toEqual([
+      "pause",
+      `removeAttribute ${SOURCE_ATTRIBUTE}`,
+      "load",
+    ]);
   });
 
   it.each(["loadedmetadata", "error"])(
@@ -37,7 +42,7 @@ describe("AudioElementMusic dispose", () => {
 
       audio.dispatchEvent(new Event(event));
 
-      expect(audio.calls).toEqual(["pause", "removeAttribute src", "load"]);
+      expect(audio.calls).toEqual(["pause", `removeAttribute ${SOURCE_ATTRIBUTE}`, "load"]);
     },
   );
 });
