@@ -64,6 +64,11 @@ describe("StatusBar", () => {
       wide: "Installiert · offline bereit · gespeichert auf diesem Gerät",
       narrow: "Installiert · offline bereit",
     },
+    {
+      status: "noConnection",
+      wide: "Keine Verbindung · Diashows auf diesem Gerät funktionieren weiter",
+      narrow: "Keine Verbindung · funktioniert auf diesem Gerät weiter",
+    },
   ] as const)("says $status in full, and shorter on a phone", ({ status, wide, narrow }) => {
     const { target } = mountStatusBar({ status, action: NONE });
     expect(target.innerText.trim()).toBe(wide);
@@ -73,16 +78,38 @@ describe("StatusBar", () => {
 
   it.each(
     (["light", "dark"] as const).flatMap((theme) => [
-      { theme, language: "de" as const, narrow: "Funktioniert offline · auf diesem Gerät" },
-      { theme, language: "en" as const, narrow: "Works offline · on this device" },
+      {
+        theme,
+        language: "de" as const,
+        status: "offline" as const,
+        narrow: "Funktioniert offline · auf diesem Gerät",
+      },
+      {
+        theme,
+        language: "en" as const,
+        status: "offline" as const,
+        narrow: "Works offline · on this device",
+      },
+      {
+        theme,
+        language: "de" as const,
+        status: "noConnection" as const,
+        narrow: "Keine Verbindung · funktioniert auf diesem Gerät weiter",
+      },
+      {
+        theme,
+        language: "en" as const,
+        status: "noConnection" as const,
+        narrow: "No connection · still works on this device",
+      },
     ]),
   )(
-    "keeps the whole narrow status text readable in a 320 px wide bar ($language, $theme)",
-    ({ theme, language, narrow }) => {
+    "keeps the whole narrow status text readable in a 320 px wide bar ($status, $language, $theme)",
+    ({ theme, language, status, narrow }) => {
       document.documentElement.setAttribute("data-theme", theme);
       // The install hint is what leaves the text the least room.
       const action = { kind: "installPrompt", dismissible: true } as const;
-      const { target } = mountStatusBar({ status: "offline", action }, { language });
+      const { target } = mountStatusBar({ status, action }, { language });
       target.style.width = "320px";
       const text = target.querySelector("footer")?.firstElementChild;
       if (!(text instanceof HTMLElement)) {
@@ -92,6 +119,18 @@ describe("StatusBar", () => {
       expect(text.scrollWidth).toBeLessThanOrEqual(text.clientWidth);
     },
   );
+
+  it("marks no connection with the warning dot", () => {
+    const { target } = mountStatusBar({ status: "noConnection", action: NONE });
+    const dot = target.querySelector("footer")?.firstElementChild?.firstElementChild;
+    if (!(dot instanceof HTMLElement)) {
+      throw new Error("no status dot");
+    }
+    const lemon = document.createElement("span");
+    lemon.style.background = "var(--gl-lemon)";
+    target.append(lemon);
+    expect(getComputedStyle(dot).backgroundColor).toBe(getComputedStyle(lemon).backgroundColor);
+  });
 
   it("breaks a word of the narrow status text rather than clipping it", () => {
     const { target } = mountStatusBar({ status: "offline", action: NONE });

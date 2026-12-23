@@ -57,6 +57,17 @@ export function browserPwaPorts(
             every: (check, intervalMs) => window.setInterval(check, intervalMs),
           })
         : NO_UPDATES,
+    network: browserNetwork(window),
+  };
+}
+
+function browserNetwork(target: Window): PwaPorts["network"] {
+  return {
+    isOnline: () => target.navigator.onLine,
+    onChange(listener) {
+      target.addEventListener("online", () => listener(true));
+      target.addEventListener("offline", () => listener(false));
+    },
   };
 }
 

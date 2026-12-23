@@ -297,6 +297,8 @@ export const de = {
   "pwa.status.insecure":
     "Nur online · über diese Adresse kein Offline-Modus und keine Installation",
   "pwa.status.insecureNarrow": "Nur online · ohne Offline-Modus",
+  "pwa.status.noConnection": "Keine Verbindung · Diashows auf diesem Gerät funktionieren weiter",
+  "pwa.status.noConnectionNarrow": "Keine Verbindung · funktioniert auf diesem Gerät weiter",
   "pwa.status.storageRefused": "Offline · auf diesem Gerät, aber nicht dauerhaft gespeichert",
   "pwa.status.storageRefusedNarrow": "Offline · nicht dauerhaft gespeichert",
   "pwa.status.installed": "Installiert · offline bereit · gespeichert auf diesem Gerät",

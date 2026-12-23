@@ -27,6 +27,23 @@ class FakeInstallPrompt implements InstallPromptEvent {
   }
 }
 
+function fakeNetwork() {
+  let online = true;
+  const listeners: ((online: boolean) => void)[] = [];
+  return {
+    isOnline: () => online,
+    onChange(listener: (online: boolean) => void) {
+      listeners.push(listener);
+    },
+    set(next: boolean) {
+      online = next;
+      for (const listener of listeners) {
+        listener(next);
+      }
+    },
+  };
+}
+
 function pwaWith(
   overrides: Partial<PwaPorts> = {},
   storage: { told?: boolean; persisted?: boolean; grant?: PersistentStorageResult } = {},
@@ -58,6 +75,7 @@ function pwaWith(
       onWaiting: (listener) => (updateWaiting = listener),
       apply: () => calls.push("apply update"),
     },
+    network: fakeNetwork(),
     ...overrides,
   };
   const pwa = new PwaStatus(ports);
@@ -81,7 +99,22 @@ describe("PwaStatus", () => {
       hintDismissed: false,
       storageRefused: false,
       updateWaiting: false,
+      online: true,
     });
+  });
+
+  it("follows the network port when the connection goes and comes back", () => {
+    const network = fakeNetwork();
+    network.set(false);
+    const { pwa } = pwaWith({ network });
+    expect(pwa.state.online).toBe(false);
+    const seen: boolean[] = [];
+    pwa.subscribe((state) => seen.push(state.online));
+
+    network.set(true);
+    network.set(false);
+
+    expect(seen).toEqual([true, false]);
   });
 
   it("keeps the browser's install prompt for the hint instead of letting the browser show it", () => {

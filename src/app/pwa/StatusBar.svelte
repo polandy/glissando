@@ -1,6 +1,10 @@
 <script lang="ts">
   import Separated from "../components/Separated.svelte";
-  import type { StatusBarAction, StatusBarView } from "../../pwa/status-bar-view";
+  import {
+    NO_CONNECTION,
+    type StatusBarAction,
+    type StatusBarView,
+  } from "../../pwa/status-bar-view";
   import Icon from "../components/Icon.svelte";
   import { getTranslator } from "../i18n/context";
   import type { MessageKey } from "../i18n/messages";
@@ -26,11 +30,13 @@
       wide: "pwa.status.storageRefused",
       narrow: "pwa.status.storageRefusedNarrow",
     },
+    [NO_CONNECTION]: { wide: "pwa.status.noConnection", narrow: "pwa.status.noConnectionNarrow" },
     installed: { wide: "pwa.status.installed", narrow: "pwa.status.installedNarrow" },
     offline: { wide: "pwa.status.offline", narrow: "pwa.status.offlineNarrow" },
   };
   const WARNING_STATUSES: ReadonlySet<StatusBarView["status"]> = new Set([
     "insecure",
+    NO_CONNECTION,
     "storageRefused",
   ]);
 

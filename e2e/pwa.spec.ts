@@ -10,6 +10,8 @@ test.use(GERMAN_BROWSER);
 
 const OFFLINE_STATUS = "Funktioniert offline · gespeichert auf diesem Gerät";
 const OFFLINE_STATUS_NARROW = "Funktioniert offline · auf diesem Gerät";
+const NO_CONNECTION_STATUS = "Keine Verbindung · Diashows auf diesem Gerät funktionieren weiter";
+const NO_CONNECTION_STATUS_NARROW = "Keine Verbindung · funktioniert auf diesem Gerät weiter";
 
 function statusBar(page: Page) {
   return page.getByRole("contentinfo");
@@ -44,6 +46,9 @@ test.describe("with the service worker", () => {
 
     await expect(page.getByRole("heading", { name: "Deine Diashows" })).toBeVisible();
     await expect(page.getByRole("button", { name: /^Juli 2025/ })).toBeVisible();
+    await expect(statusBar(page)).toContainText(NO_CONNECTION_STATUS);
+
+    await context.setOffline(false);
     await expect(statusBar(page)).toContainText(OFFLINE_STATUS);
   });
 
@@ -59,7 +64,7 @@ test.describe("with the service worker", () => {
     await page.reload();
 
     await expect(page.getByRole("heading", { name: "Bilder rein, Diashow raus." })).toBeVisible();
-    await expect(statusBar(page)).toContainText(OFFLINE_STATUS);
+    await expect(statusBar(page)).toContainText(NO_CONNECTION_STATUS);
   });
 });
 
@@ -170,17 +175,49 @@ for (const colorScheme of ["light", "dark"] as const) {
     ]) {
       await page.setViewportSize({ width, height });
       await expect(statusBar(page)).toContainText(status);
-      const overflow = await page.evaluate(() => {
-        const root = document.documentElement;
-        const past = [...document.querySelectorAll("body *")].filter(
-          (element) => element.getBoundingClientRect().right > root.clientWidth + 0.5,
-        );
-        return {
-          scrolls: root.scrollWidth > root.clientWidth,
-          past: past.map((element) => `${element.tagName} ${element.textContent.slice(0, 80)}`),
-        };
-      });
-      expect(overflow, `${width}x${height}`).toEqual({ scrolls: false, past: [] });
+      await expectNoSidewaysOverflow(page, `${width}x${height}`);
     }
   });
+}
+
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`E2E-166 losing the connection changes the status line without a reload or sideways scrolling (${colorScheme})`, async ({
+    page,
+    context,
+  }) => {
+    await page.emulateMedia({ colorScheme });
+    await openApp(page);
+    await expect(statusBar(page)).toContainText(OFFLINE_STATUS);
+
+    await context.setOffline(true);
+
+    for (const { width, height, status } of [
+      { width: 320, height: 640, status: NO_CONNECTION_STATUS_NARROW },
+      { width: 360, height: 800, status: NO_CONNECTION_STATUS_NARROW },
+      { width: 390, height: 844, status: NO_CONNECTION_STATUS_NARROW },
+      { width: 412, height: 915, status: NO_CONNECTION_STATUS_NARROW },
+      { width: 1194, height: 834, status: NO_CONNECTION_STATUS },
+    ]) {
+      await page.setViewportSize({ width, height });
+      await expect(statusBar(page)).toContainText(status);
+      await expectNoSidewaysOverflow(page, `${width}x${height}`);
+    }
+
+    await context.setOffline(false);
+    await expect(statusBar(page)).toContainText(OFFLINE_STATUS);
+  });
+}
+
+async function expectNoSidewaysOverflow(page: Page, size: string): Promise<void> {
+  const overflow = await page.evaluate(() => {
+    const root = document.documentElement;
+    const past = [...document.querySelectorAll("body *")].filter(
+      (element) => element.getBoundingClientRect().right > root.clientWidth + 0.5,
+    );
+    return {
+      scrolls: root.scrollWidth > root.clientWidth,
+      past: past.map((element) => `${element.tagName} ${element.textContent.slice(0, 80)}`),
+    };
+  });
+  expect(overflow, size).toEqual({ scrolls: false, past: [] });
 }

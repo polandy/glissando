@@ -10,6 +10,7 @@ const TAB: PwaState = {
   hintDismissed: false,
   storageRefused: false,
   updateWaiting: false,
+  online: true,
 };
 
 const statusCases: readonly {
@@ -121,6 +122,20 @@ describe("statusBarView", () => {
 
   it.each(actionCases)("action: $rule", ({ state, action }) => {
     expect(statusBarView({ ...TAB, ...state }).action).toEqual(action);
+  });
+});
+
+describe("statusBarView without a connection", () => {
+  it("says there is no connection ahead of installed and of storage refused", () => {
+    for (const state of [{}, { installed: true }, { storageRefused: true }]) {
+      expect(statusBarView({ ...TAB, ...state, online: false }).status).toBe("noConnection");
+    }
+  });
+
+  it("shows the update and the insecure status ahead of no connection", () => {
+    const offline = { ...TAB, online: false };
+    expect(statusBarView({ ...offline, updateWaiting: true }).status).toBe("updateReady");
+    expect(statusBarView({ ...offline, secureContext: false }).status).toBe("insecure");
   });
 });
 
