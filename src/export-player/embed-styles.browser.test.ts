@@ -65,6 +65,9 @@ const PHONES = [
   { width: 844, height: 390 },
 ] as const;
 
+/** page.css's padding of a card. */
+const CARD_PADDING = 24;
+
 function closeButton(view: PageView): HTMLButtonElement {
   if (view.close === null) throw new Error("the view has no close button");
   return view.close;
@@ -181,6 +184,47 @@ describe("the page's view under the embed's stylesheet", () => {
       }
     },
   );
+
+  it.each([
+    { viewport: { width: 390, height: 844 }, container: { width: 360, height: 300 } },
+    { viewport: { width: 390, height: 844 }, container: { width: 390, height: 320 } },
+  ])(
+    "keeps a long title clear in a landscape container $container.width x $container.height inside a portrait viewport",
+    async ({ viewport, container: size }) => {
+      const before = { width: window.innerWidth, height: window.innerHeight };
+      await page.viewport(viewport.width, viewport.height);
+      try {
+        const { container, view } = embeddedView({ closeLabel: "Close", title: LONG_TITLE });
+        container.style.cssText = `width: ${size.width}px; height: ${size.height}px`;
+        view.showState("start");
+        const close = box(closeButton(view));
+
+        const title = box(find(container, ".start .title"));
+
+        expect(title.right).toBeGreaterThan(title.left);
+        expect(title.right <= close.left || title.top >= close.bottom).toBe(true);
+        expect(container.scrollWidth).toBeLessThanOrEqual(container.clientWidth);
+      } finally {
+        await page.viewport(before.width, before.height);
+      }
+    },
+  );
+
+  it("gives a portrait container the card's whole width inside a landscape viewport", async () => {
+    const before = { width: window.innerWidth, height: window.innerHeight };
+    await page.viewport(844, 390);
+    try {
+      const { container, view } = embeddedView({ closeLabel: "Close", title: LONG_TITLE });
+      container.style.cssText = "width: 320px; height: 480px";
+      view.showState("start");
+
+      const title = find(container, ".start .title").getBoundingClientRect();
+
+      expect(title.width).toBe(320 - 2 * CARD_PADDING);
+    } finally {
+      await page.viewport(before.width, before.height);
+    }
+  });
 
   it("leaves the document's own body and a .card outside the container unstyled", () => {
     const outside = document.createElement("div");
