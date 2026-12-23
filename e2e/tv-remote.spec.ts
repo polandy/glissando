@@ -249,7 +249,7 @@ test("E2E-144 a code whose TV never connected idles out, and the phone is told i
   await expect(boxes.first()).toHaveValue("");
 });
 
-test("E2E-176 the TV's pairing screen captions its QR code and code, without sideways scrolling", async ({
+test("E2E-176 the TV's pairing screen captions its QR code and code, without scrolling", async ({
   page,
 }) => {
   await fakeGlissandoServer(page, () => {
@@ -270,7 +270,9 @@ test("E2E-176 the TV's pairing screen captions its QR code and code, without sid
     expect(
       await sound.evaluate((button) => {
         for (let box = button.parentElement; box !== null; box = box.parentElement) {
-          if (box.scrollWidth > box.clientWidth) return false;
+          if (box.scrollWidth > box.clientWidth || box.scrollHeight > box.clientHeight) {
+            return false;
+          }
         }
         return true;
       }),

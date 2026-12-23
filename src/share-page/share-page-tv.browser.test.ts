@@ -226,7 +226,8 @@ describe("the share page as the TV page", () => {
     "keeps QR code, code and the sound button apart at 400 × 320",
     { timeout: TIMEOUT_MS },
     async () => {
-      const { tvDocument } = await paired(SMALL);
+      const { tvDocument, card } = await paired(SMALL);
+      expect(card.scrollHeight).toBeLessThanOrEqual(card.clientHeight);
       const qr = boxOf(tvDocument, ".qr-frame");
       const code = boxOf(tvDocument, ".tv-code");
       const sound = boxOf(tvDocument, ".allow-sound");
