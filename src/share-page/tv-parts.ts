@@ -42,40 +42,35 @@ export function createTvParts(
     node.append(...children);
     return node;
   };
+  const div = (className: string, ...children: (Node | string)[]) =>
+    make("div", className, ...children);
   const codeBox = (code: string) => {
-    const box = make("div", "tv-code", code);
+    const box = div("tv-code", code);
     box.dataset["testid"] = "tv-code";
     return box;
   };
-  const qr = (link: string) => make("div", "qr-frame", qrSvg(document, link, words.tvQrCode));
+  const qr = (link: string) => div("qr-frame", qrSvg(document, link, words.tvQrCode));
 
   const allowSound = make("button", "again allow-sound", words.tvAllowSound);
   allowSound.type = "button";
-  const card = make("div", "card tv-card");
-  const note = make("div", "tv-note");
+  const card = div("card tv-card");
+  const note = div("tv-note");
   note.setAttribute("role", "status");
-  const chip = make("div", "tv-chip");
+  const chip = div("tv-chip");
   document.body.append(card, note, chip);
 
   const column = (title: string, ...more: Node[]) =>
-    make(
-      "div",
-      "tv-column",
-      make("div", "wordmark", words.appName),
-      make("h2", "title", title),
-      ...more,
-    );
+    div("tv-column", div("wordmark", words.appName), make("h2", "title", title), ...more);
   const message = (title: string, text: string) => column(title, make("p", "", text));
   const block = (shown: Node, caption: string) =>
-    make("div", "tv-block", shown, make("p", "tv-caption", caption));
+    div("tv-block", shown, make("p", "tv-caption", caption));
   const content = (shown: TvCard): Node[] => {
     switch (shown.kind) {
       case "pairing":
         return [
           column(
             words.tvPairTitle,
-            make(
-              "div",
+            div(
               "tv-ways",
               block(qr(shown.link), words.tvScanCaption),
               block(codeBox(shown.code), words.tvCodeCaption),
