@@ -20,6 +20,7 @@ add_step doc-sizes scripts/doc-sizes.sh
 add_step source-sizes scripts/source-sizes.sh
 add_step fix-classes scripts/fix-classes.test.sh
 add_step docs-duty-test scripts/docs-duty.test.sh
+add_step ci-tree-reuse-test scripts/ci-tree-reuse.test.sh
 add_step fail-messages scripts/fail-messages.test.sh
 add_step test-first-test scripts/test-first.test.sh
 add_step code-map scripts/code-map.sh

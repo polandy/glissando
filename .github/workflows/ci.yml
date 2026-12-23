@@ -15,25 +15,34 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # Whether a pull request touches anything besides documentation. Browsers, e2e and the image
-  # cannot be affected by docs alone; when in doubt (main, an unreadable diff) everything runs.
+  # Whether browsers, e2e, kernels and the image must run: not for a documentation-only pull
+  # request, nor on main for a tree the pull request proved (docs/dev/development.md).
   changes:
     timeout-minutes: 5
     runs-on: ubuntu-24.04
     permissions:
+      contents: read
+      actions: read
       pull-requests: read
     outputs:
       code: ${{ steps.diff.outputs.code }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
       - id: diff
         env:
           GH_TOKEN: ${{ github.token }}
           EVENT: ${{ github.event_name }}
           PR: ${{ github.event.pull_request.number }}
           REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
           DOCS_ONLY: ^(docs/|\.claude/|[^/]+\.md$)
         run: |
-          if [ "$EVENT" != pull_request ] || ! files="$(gh pr diff "$PR" --repo "$REPO" --name-only)"; then
+          if [ "$EVENT" = push ] && scripts/ci-tree-reuse.sh "$REPO" "$SHA"; then
+            echo code=false >>"$GITHUB_OUTPUT"
+          elif [ "$EVENT" != pull_request ] || ! files="$(gh pr diff "$PR" --repo "$REPO" --name-only)"; then
             echo code=true >>"$GITHUB_OUTPUT"
           elif grep -qvE "$DOCS_ONLY" <<<"$files"; then
             echo code=true >>"$GITHUB_OUTPUT"
