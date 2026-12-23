@@ -203,22 +203,33 @@ export async function chooseCustomMood(page: Page): Promise<void> {
   await expect(sheet).toBeHidden();
 }
 
-/** The capture days `createSlideshowWithMusic` imports unless told otherwise. */
+/** The capture days a slideshow with music imports unless told otherwise. */
 const THREE_JULY_DAYS = ["2025-07-12", "2025-07-14", "2025-07-20"] as const;
+
+/** Imports with `tracks` as the music's songs, in this order, left on Calm (ADR-0050). */
+export async function createSlideshowWithSongs(
+  page: Page,
+  tracks: readonly TestFile[],
+  days: readonly string[] = THREE_JULY_DAYS,
+): Promise<void> {
+  await openImport(page);
+  await choosePictures(page, await picturesTakenOn(page, days), days.length);
+  await page.getByRole("button", { name: "Weiter" }).click();
+  await chooseFiles(page, page.getByRole("button", { name: "Dateien wählen" }), [...tracks]);
+  for (const track of tracks) {
+    await expect(page.getByText(track.name, { exact: true })).toBeVisible();
+  }
+  await page.getByRole("button", { name: "Diashow erstellen" }).click();
+  await expectSlideshowScreen(page);
+}
 
 /** Imports with `track`, left on Calm (ADR-0050); `fill` leaves the mood to fill the music. */
 export async function createSlideshowWithMusic(
   page: Page,
   track: TestFile,
-  { days = THREE_JULY_DAYS, fill = false }: { days?: readonly string[]; fill?: boolean } = {},
+  { days, fill = false }: { days?: readonly string[]; fill?: boolean } = {},
 ): Promise<void> {
-  await openImport(page);
-  await choosePictures(page, await picturesTakenOn(page, days), days.length);
-  await page.getByRole("button", { name: "Weiter" }).click();
-  await chooseFiles(page, page.getByRole("button", { name: "Dateien wählen" }), [track]);
-  await expect(page.getByText(track.name, { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Diashow erstellen" }).click();
-  await expectSlideshowScreen(page);
+  await createSlideshowWithSongs(page, [track], days);
   if (fill) {
     await openMusicEditor(page);
     const lengthSection = await leaveMoodForOwnPictureTimes(page);

@@ -1,6 +1,6 @@
 // Spec: docs/dev/app/picture-editor/TIMING.md
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { chooseFiles, expectSlideshowScreen, GERMAN_BROWSER, openImport } from "./support/app";
+import { createSlideshowFromFiles, GERMAN_BROWSER } from "./support/app";
 import { openApp } from "./support/browser";
 import { generatedClip } from "./support/clip";
 import type { TestFile } from "./support/media";
@@ -41,12 +41,7 @@ async function openClipEditor(
   clip: TestFile,
   beforeOpening: () => Promise<void> = async () => {},
 ): Promise<void> {
-  await openImport(page);
-  await chooseFiles(page, page.getByRole("button", { name: "Bilder auswählen" }), [clip]);
-  await expect(page.getByText("1 Bilder", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Weiter" }).click();
-  await page.getByRole("button", { name: "Ohne Musik erstellen" }).click();
-  await expectSlideshowScreen(page);
+  await createSlideshowFromFiles(page, [clip]);
   await beforeOpening();
 
   const tile = page.getByRole("button", { name: /^Bild 1, aufgenommen am .*, Clip von / });

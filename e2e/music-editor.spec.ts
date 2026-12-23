@@ -1,14 +1,10 @@
 // Spec: docs/dev/app/MUSIC_EDITOR.md
 import { expect, test } from "@playwright/test";
 import {
-  chooseFiles,
-  choosePictures,
-  expectSlideshowScreen,
   createSlideshowWithMusic,
   editsStored,
   GERMAN_BROWSER,
-  openImport,
-  picturesTakenOn,
+  createSlideshowWithSongs,
 } from "./support/app";
 import { openApp } from "./support/browser";
 import { silentTrack } from "./support/media";
@@ -224,19 +220,10 @@ test("E2E-095 the music editor opens simple, and its Details switch shows the vo
   const slideshowLane = page.getByTestId("slideshow-lane-runs");
   const hatching = page.getByTestId("playlist-crossfade");
   await openApp(page);
-  await openImport(page);
-  await choosePictures(
-    page,
-    await picturesTakenOn(page, ["2025-07-12", "2025-07-14", "2025-07-20"]),
-    3,
-  );
-  await page.getByRole("button", { name: "Weiter" }).click();
-  await chooseFiles(page, page.getByRole("button", { name: "Dateien wählen" }), [
+  await createSlideshowWithSongs(page, [
     silentTrack("Morgenlied.wav", 8),
     silentTrack("Abendlied.wav", 6),
   ]);
-  await page.getByRole("button", { name: "Diashow erstellen" }).click();
-  await expectSlideshowScreen(page);
   await page.getByRole("button", { name: "Musik 2 Songs" }).click();
 
   // The list and lane are there before the details are found absent.
