@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { InvalidPictureLengthError, OWN_SECONDS_PICTURE_LENGTH } from "./picture-length";
-import { setPictureLength, setSecondsPerPicture } from "./slideshow-edits-timing";
+import {
+  setPictureLength,
+  setSecondsPerPicture,
+  setSlideshowMotion,
+} from "./slideshow-edits-timing";
 import type { StoredSlideshow } from "./stored-slideshow";
 
 const SLIDESHOW: StoredSlideshow = {
@@ -52,4 +56,19 @@ describe("setSecondsPerPicture", () => {
       expect(() => setSecondsPerPicture(SLIDESHOW, seconds)).toThrow(RangeError);
     },
   );
+});
+
+describe("setSlideshowMotion", () => {
+  it("sets and clears the slideshow's motion", () => {
+    const strong = setSlideshowMotion(SLIDESHOW, "strong");
+
+    expect(strong).toEqual({ ...SLIDESHOW, motion: "strong" });
+    const automatic = setSlideshowMotion(strong, undefined);
+    expect(automatic).toEqual(SLIDESHOW);
+    expect(automatic).not.toHaveProperty("motion");
+  });
+
+  it("refuses a value that is no motion, naming the slideshow", () => {
+    expect(() => setSlideshowMotion(SLIDESHOW, "wild" as never)).toThrow('slideshow "show" motion');
+  });
 });

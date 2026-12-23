@@ -17,6 +17,7 @@ const SHARED_SLIDESHOW_KEYS = [
   "portraitPictures",
   "look",
   "mood",
+  "motion",
   "energyPacing",
   "repeatMusic",
   "openingCard",

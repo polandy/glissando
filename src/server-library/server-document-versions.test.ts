@@ -51,6 +51,12 @@ describe("reading an older server document", () => {
     expect(readServerDocument(stored)).toEqual(stored);
   });
 
+  it("reads a version 7 document as before, its motion automatic", () => {
+    const stored = fixture("07");
+
+    expect(readServerDocument(stored).slideshow).toEqual(stored["slideshow"]);
+  });
+
   it("turns a version 1 slideshow's one music into a playlist of that song", () => {
     const { music } = fixture("01")["slideshow"] as { music: object };
 
@@ -101,6 +107,7 @@ describe("reading an older server document", () => {
     ["04", { mood: "calm" }, "mood"],
     ["05", { energyPacing: true }, "energyPacing"],
     ["06", { repeatMusic: true }, "repeatMusic"],
+    ["07", { motion: "strong" }, "motion"],
   ])("refuses in version %s a field only a later version carries", (name, change, reason) => {
     expect(readFails(withSlideshow(name, change))).toContain(reason);
   });

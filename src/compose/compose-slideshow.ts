@@ -11,6 +11,7 @@ import {
 } from "../player/slideshow";
 import { DEFAULT_VIDEO_VOLUME, type StoredVideo } from "../library/own-video";
 import { isGradedLook } from "../player/looks/slideshow-look";
+import { KEN_BURNS_STRENGTHS } from "./auto-ken-burns";
 import { beatTransitionDurationMs } from "./beat-transition";
 import { composeCards } from "./compose-cards";
 import { composeChapters } from "./compose-chapters";
@@ -59,6 +60,8 @@ export function composeSlideshow(
   const mood =
     stored.mood === undefined ? undefined : moodSettings(stored.mood, moodTempo(stored, beats));
   const defaultTransition = mood?.transition ?? slideshowTransition(stored);
+  const motion = mood?.motion ?? stored.motion;
+  const kenBurnsStrength = motion === undefined ? undefined : KEN_BURNS_STRENGTHS[motion];
   const look = slideshowLook(stored);
   const timedPictures = units.map((unit) => timedUnit(stored.pictures, unit));
   const target = targetSecondsPerPicture(
@@ -117,7 +120,7 @@ export function composeSlideshow(
       focus,
       durationMs,
       fit,
-      mood?.kenBurnsStrength,
+      kenBurnsStrength,
     );
     const picture = pictureOf(stored.pictures, unit.pictureIndices[0]);
     const transitionToNext = pictureTransition(
@@ -187,7 +190,7 @@ function slideFor(
   focus: ReadonlyMap<string, PictureFocus>,
   durationMs: number,
   fit: typeof COVER_FIT | undefined,
-  /** A mood's own Ken Burns strength, in place of the default (ADR-0045). */
+  /** The mood's or the slideshow's own strength, in place of the default (KEN_BURNS.md). */
   kenBurnsStrength?: number,
 ): Slide {
   const first = pictureOf(pictures, unit.pictureIndices[0]);

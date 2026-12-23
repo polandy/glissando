@@ -50,6 +50,13 @@ describe("readShareAnswer", () => {
     expect(read.slideshow.songs[0]?.mimeType).toBe("audio/mpeg");
   });
 
+  it("keeps the slideshow's motion, so the share page plays it", () => {
+    const shared = answer();
+    const slideshow = { ...(shared["slideshow"] as object), motion: "none" };
+
+    expect(readShareAnswer(answer({ slideshow })).slideshow.motion).toBe("none");
+  });
+
   it("keeps the beats of each song that has them, by the song's key", () => {
     const withSong = answer();
     const twoSongs = answer({

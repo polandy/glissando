@@ -37,7 +37,7 @@ const manifest = () => manifestFor(slideshow, [JPEG], new Map(), new Map([["p1",
 describe("a found focus's sharpness in the .glissando file (ADR-0061)", () => {
   it("is written as the format version that carries it", () => {
     expect(SHARPNESS_FROM_VERSION).toBe(23);
-    expect(manifest().formatVersion).toBe(SHARPNESS_FROM_VERSION);
+    expect(manifest().formatVersion).toBeGreaterThanOrEqual(SHARPNESS_FROM_VERSION);
     expect(manifest().slideshow.pictures[0]?.focus).toEqual(MEASURED);
   });
 

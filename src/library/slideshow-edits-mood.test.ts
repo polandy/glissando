@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { setSlideshowTransition } from "./slideshow-edits";
 import { leaveMood, setSlideshowMood } from "./slideshow-edits-mood";
-import { setPictureLength, setSecondsPerPicture } from "./slideshow-edits-timing";
+import {
+  setPictureLength,
+  setSecondsPerPicture,
+  setSlideshowMotion,
+} from "./slideshow-edits-timing";
 import { InvalidSlideshowMoodError } from "./slideshow-mood";
 import type { StoredPicture, StoredSlideshow } from "./stored-slideshow";
 
@@ -85,6 +89,11 @@ describe("leaveMood", () => {
     expect(left.secondsPerPicture).toBe(3);
   });
 
+  it("leaving Calm keeps its gentle motion, leaving Lively its strong motion", () => {
+    expect(leaveMood(slideshow({ mood: "calm", motion: "none" })).motion).toBe("gentle");
+    expect(leaveMood(slideshow({ mood: "lively", motion: "none" })).motion).toBe("strong");
+  });
+
   it("never touches the pictures", () => {
     const stored = slideshow({ mood: "calm" });
 
@@ -117,6 +126,16 @@ describe("changing a single setting while a mood is on", () => {
     expect(edited).not.toHaveProperty("mood");
     expect(edited.pictureLength).toBe("seconds");
     expect(edited.secondsPerPicture).toBe(9);
+  });
+
+  it("a motion set under a mood leaves the mood and keeps its length and transition", () => {
+    const edited = setSlideshowMotion(slideshow({ mood: "lively" }), "none");
+
+    expect(edited).not.toHaveProperty("mood");
+    expect(edited.motion).toBe("none");
+    expect(edited.transition).toBe("alternate");
+    expect(edited.pictureLength).toBe("seconds");
+    expect(edited.secondsPerPicture).toBe(3);
   });
 
   it("leaves nothing when no mood is on", () => {

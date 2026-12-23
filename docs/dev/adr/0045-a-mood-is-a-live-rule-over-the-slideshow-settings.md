@@ -20,10 +20,10 @@ it does to "fill the music" (ADR-0022), and where it is worked out.
   songs or trimming them re-paces the mood with no edit.
 - **The single settings stay stored untouched under a mood.** Choosing Custom brings them back
   as they were. Changing one of them while a mood is on — the default transition, the picture
-  length or the seconds per picture — switches to Custom first and writes the mood's values into
-  them (`leaveMood`: its transition, its target seconds, own seconds), then applies the change,
-  with the editor's undo. The Ken Burns strength and the transition share have no single setting
-  and go back to the standard ones.
+  length, the seconds per picture or the motion — switches to Custom first and writes the mood's
+  values into them (`leaveMood`: its transition, its target seconds, own seconds, its motion), then
+  applies the change, with the editor's undo. The transition share has no single setting and goes
+  back to the standard one.
 - **A picture's own values always win** (ADR-0008): chosen duration, chosen transition and own
   motion are kept under every mood; a chosen duration still snaps to the beat within its slack.
 - **The tempo is the first song's that has beats** (`beatsPerMinute` of the first song in play

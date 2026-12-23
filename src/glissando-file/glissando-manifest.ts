@@ -7,6 +7,7 @@ import type { BetweenSongs, MusicTrim, PictureChanges } from "../library/own-mus
 import type { SlideshowTransition, TransitionChoice } from "../library/own-timing";
 import type { StoredVideo } from "../library/own-video";
 import type { SlideshowMood } from "../library/slideshow-mood";
+import type { SlideshowMotion } from "../library/slideshow-motion";
 import type { StoredSlideshow } from "../library/stored-slideshow";
 import type { GradedSlideshowLook } from "../player/looks/slideshow-look";
 import type { Place } from "../places/nearest-place";
@@ -33,7 +34,7 @@ export {
 
 export const GLISSANDO_FORMAT_ID = "glissando";
 /** Every version is read; `manifest-migrations.ts` reshapes an older slideshow (ADR-0054). */
-export const GLISSANDO_FORMAT_VERSION = 23;
+export const GLISSANDO_FORMAT_VERSION = 24;
 export const OLDEST_READABLE_FORMAT_VERSION = 1;
 /** The first version that carries a picture's chosen motion. */
 export const OWN_KEN_BURNS_FROM_VERSION = 2;
@@ -77,6 +78,8 @@ export const REPEAT_MUSIC_FROM_VERSION = 21;
 export const FOCUS_FROM_VERSION = 22;
 /** The first version that carries a found focus's sharpness. */
 export const SHARPNESS_FROM_VERSION = 23;
+/** The first version that carries the slideshow's motion. */
+export const MOTION_FROM_VERSION = 24;
 export const MANIFEST_ENTRY_NAME = "glissando.json";
 
 export interface ManifestPicture {
@@ -133,6 +136,8 @@ export interface ManifestSlideshow {
   readonly look?: GradedSlideshowLook;
   /** The live rule over the picture times, default transition and Ken Burns strength; absent: Custom (ADR-0045). */
   readonly mood?: SlideshowMood;
+  /** How strongly the automatic motion moves while no mood is on; absent: standard strength. */
+  readonly motion?: SlideshowMotion;
   /** The automatic picture times follow the music's energy, with a cut at each lift; absent: off (ADR-0046). */
   readonly energyPacing?: true;
   readonly pictures: readonly ManifestPicture[];
@@ -228,6 +233,7 @@ export function manifestFor(
         : { portraitPictures: slideshow.portraitPictures }),
       ...(slideshow.look === undefined ? {} : { look: slideshow.look }),
       ...(slideshow.mood === undefined ? {} : { mood: slideshow.mood }),
+      ...(slideshow.motion === undefined ? {} : { motion: slideshow.motion }),
       ...(slideshow.energyPacing ? { energyPacing: true } : {}),
       pictures,
       songs,

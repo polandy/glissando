@@ -4,6 +4,7 @@ import { MIN_KEN_BURNS_ZOOM } from "../player/slideshow";
 import {
   autoKenBurns,
   DEFAULT_KEN_BURNS_STRENGTH,
+  KEN_BURNS_STRENGTHS,
   SCENERY_ZOOM_TIGHT,
   SCENERY_ZOOM_WIDE,
 } from "./auto-ken-burns";
@@ -12,7 +13,32 @@ const PICTURE = { width: 1000, height: 800 };
 
 const SCENERY: PictureFocus = { kind: "scenery" };
 
+const SUBJECT: PictureFocus = {
+  kind: "subject",
+  box: { x: 0.6, y: 0.1, width: 0.2, height: 0.2 },
+  foundBy: "immich-faces",
+  sharpness: 10,
+};
+
 describe("autoKenBurns strength", () => {
+  it("has one strength per slideshow motion", () => {
+    expect(KEN_BURNS_STRENGTHS).toEqual({ gentle: 0.5, strong: 1.4, none: 0 });
+  });
+
+  it.each([
+    ["a picture zooming in", 0, undefined],
+    ["a portrait pair's half", 0, undefined, false],
+    ["a picture zooming out", 1, undefined],
+    ["a blurred subject", 0, SUBJECT],
+    ["scenery panning right", 0, SCENERY],
+    ["scenery panning left", 1, SCENERY],
+  ])("holds %s still at strength 0", (_name, index, focus, pans = true) => {
+    const { from, to } = autoKenBurns(index, PICTURE, focus, pans, 0);
+
+    expect(from.zoom).toBe(MIN_KEN_BURNS_ZOOM);
+    expect(to).toEqual(from);
+  });
+
   it("defaults to a strength of 1, today's unscaled motion", () => {
     expect(DEFAULT_KEN_BURNS_STRENGTH).toBe(1);
     expect(autoKenBurns(0, PICTURE, undefined, true, 1)).toEqual(autoKenBurns(0, PICTURE));
