@@ -56,6 +56,14 @@ describe("a font from a file", () => {
     expect(await availableFaces(TITLE_FONT)).toBe(0);
   });
 
+  it("declares the font in the style its file is drawn in", async () => {
+    const italic = { ...shippedFont("Instrument Sans"), style: "italic" } as const;
+
+    cleanUps.push(await loadFontFile(italic, captionFontUrl));
+
+    expect([...document.fonts].map((face) => face.style)).toEqual(["italic"]);
+  });
+
   it("takes the font out again", async () => {
     const fallbackWidth = drawnCaptionWidth();
     const removeFont = await loadFontFile(shippedFont("Instrument Sans"), captionFontUrl);

@@ -89,4 +89,15 @@ describe("embedFontUrl", () => {
       "https://cloud.example/apps/photos/glissando/bricolagegrotesque-latin-wght700.woff2",
     ]);
   });
+
+  it.each(["/apps/photos/glissando/", "https://cloud.example/apps/photos/glissando"])(
+    "refuses the base URL %s, which is not absolute or does not end in a slash",
+    (assetBaseUrl) => {
+      for (const file of EMBED_FONT_FILES) {
+        expect(() => embedFontUrl(file, assetBaseUrl)).toThrow(
+          `assetBaseUrl is "${assetBaseUrl}"; give an absolute URL that ends in "/"`,
+        );
+      }
+    },
+  );
 });
