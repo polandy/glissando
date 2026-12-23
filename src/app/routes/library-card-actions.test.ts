@@ -3,7 +3,8 @@ import { SlideshowNotFoundError } from "../../library/library-store";
 import type { StoredSlideshow } from "../../library/stored-slideshow";
 import { MemoryLibraryStore } from "../../library/testing/memory-store";
 import { FakeScheduler } from "../../ui-kit/testing/fake-scheduler";
-import { TOAST_DURATION_MS, Toaster } from "../toast/toaster";
+import { Toaster } from "../toast/toaster";
+import { START_ROUTE } from "../navigation/route";
 import { LibraryCardActions } from "./library-card-actions";
 
 const SHOW: StoredSlideshow = {
@@ -25,8 +26,7 @@ const SHOW: StoredSlideshow = {
 };
 
 async function setUp() {
-  const scheduler = new FakeScheduler();
-  const toaster = new Toaster(scheduler);
+  const toaster = new Toaster(new FakeScheduler());
   const store = new MemoryLibraryStore();
   await store.saveSlideshow(SHOW);
   const log = {
@@ -38,6 +38,7 @@ async function setUp() {
   const actions = new LibraryCardActions({
     store,
     toaster,
+    startRoute: START_ROUTE,
     newId: () => "copy-id",
     now: () => new Date("2025-08-01T00:00:00Z"),
     automaticTitle: () => "Automatic",
@@ -48,7 +49,7 @@ async function setUp() {
     onChanged: () => (log.changes += 1),
     onError: (error) => log.errors.push(error),
   });
-  return { actions, store, toaster, scheduler, log };
+  return { actions, store, toaster, log };
 }
 
 const titles = async (store: MemoryLibraryStore) =>
@@ -85,8 +86,8 @@ describe("LibraryCardActions", () => {
     expect(log.changes).toBe(1);
   });
 
-  it("keeps the slideshow stored while its undo toast shows, and deletes it once the toast expires", async () => {
-    const { actions, store, toaster, scheduler } = await setUp();
+  it("keeps the slideshow stored while its undo toast shows, and deletes it once the toast is dismissed", async () => {
+    const { actions, store, toaster } = await setUp();
     const hidden: string[] = [];
 
     actions.remove("show", { hide: (id) => hidden.push(id), restore: () => {} });
@@ -95,18 +96,17 @@ describe("LibraryCardActions", () => {
     expect(toaster.current?.text).toBe("Slideshow deleted");
     expect(toaster.current?.action?.label).toBe("Undo");
     expect(await titles(store)).toEqual(["Juli 2025"]);
-    scheduler.advance(TOAST_DURATION_MS);
+    toaster.dismiss();
     await actions.settled();
     expect(await titles(store)).toEqual([]);
   });
 
   it("brings the card back and deletes nothing when the delete is undone", async () => {
-    const { actions, store, toaster, scheduler } = await setUp();
+    const { actions, store, toaster } = await setUp();
     const restored: string[] = [];
     actions.remove("show", { hide: () => {}, restore: (id) => restored.push(id) });
 
     toaster.act();
-    scheduler.advance(TOAST_DURATION_MS);
     await actions.settled();
 
     expect(restored).toEqual(["show"]);
@@ -123,12 +123,23 @@ describe("LibraryCardActions", () => {
     expect(await titles(store)).toEqual([]);
   });
 
+  it("makes a delete final when the library is left", async () => {
+    const { actions, store, toaster } = await setUp();
+    actions.remove("show", { hide: () => {}, restore: () => {} });
+
+    toaster.follow({ screen: "settings" });
+    await actions.settled();
+
+    expect(toaster.current).toBeNull();
+    expect(await titles(store)).toEqual([]);
+  });
+
   it("counts a slideshow deleted elsewhere as deleted", async () => {
-    const { actions, store, scheduler, log } = await setUp();
+    const { actions, store, toaster, log } = await setUp();
     actions.remove("show", { hide: () => {}, restore: () => {} });
     await store.deleteSlideshow("show");
 
-    scheduler.advance(TOAST_DURATION_MS);
+    toaster.dismiss();
     await actions.settled();
 
     expect(log.errors).toEqual([]);

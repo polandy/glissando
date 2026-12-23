@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { TOAST_DURATION_MS } from "../toast/toaster";
 import { setUp } from "./editor-test-harness";
 
 describe("SlideshowEditor", () => {
@@ -28,9 +27,9 @@ describe("SlideshowEditor", () => {
   });
 
   it("starts a new count once the removal toast has gone", async () => {
-    const { editor, toaster, scheduler, order } = await setUp();
+    const { editor, toaster, order } = await setUp();
     editor.remove("b");
-    scheduler.advance(TOAST_DURATION_MS);
+    toaster.dismiss();
 
     editor.remove("c");
     expect(toaster.current?.text).toBe("Bild entfernt");

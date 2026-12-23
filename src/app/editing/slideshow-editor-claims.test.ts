@@ -1,16 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { SlideshowNotFoundError } from "../../library/library-store";
-import { TOAST_DURATION_MS } from "../toast/toaster";
 import { setUp, stored } from "./editor-test-harness";
 
 describe("SlideshowEditor removal batches and slideshows deleted meanwhile", () => {
-  it("keeps a removed picture's media from any clean-up until its undo toast expires", async () => {
-    const { editor, scheduler, mediaSurvivesCleanUp } = await setUp();
+  it("keeps a removed picture's media from any clean-up until its undo toast is dismissed", async () => {
+    const { editor, toaster, mediaSurvivesCleanUp } = await setUp();
 
     editor.remove("b");
     expect(await mediaSurvivesCleanUp("a")).toBe(true);
     expect(await mediaSurvivesCleanUp("b")).toBe(true);
-    scheduler.advance(TOAST_DURATION_MS);
+    toaster.dismiss();
 
     expect(await mediaSurvivesCleanUp("a")).toBe(true);
     expect(await mediaSurvivesCleanUp("b")).toBe(false);

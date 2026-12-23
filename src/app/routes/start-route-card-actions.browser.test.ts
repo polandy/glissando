@@ -7,7 +7,7 @@ import { FakeScheduler } from "../../ui-kit/testing/fake-scheduler";
 import { createTranslator } from "../i18n/translator";
 import { mountWithTranslator } from "../testing/mount-with-translator";
 import { whenRendered } from "../testing/when-rendered";
-import { TOAST_DURATION_MS, Toaster } from "../toast/toaster";
+import { Toaster } from "../toast/toaster";
 import StartRoute from "./StartRoute.svelte";
 import { storeWithShow } from "./slideshow-route-harness";
 
@@ -21,8 +21,7 @@ function mountStart(store: MemoryLibraryStore) {
     log: () => {},
     reportError: () => {},
   });
-  const scheduler = new FakeScheduler();
-  const toaster = new Toaster(scheduler);
+  const toaster = new Toaster(new FakeScheduler());
   const saved: string[] = [];
   const mounted = mountWithTranslator(
     StartRoute,
@@ -66,7 +65,7 @@ function mountStart(store: MemoryLibraryStore) {
     { current: createTranslator("en") },
   );
   destroy = mounted.destroy;
-  return { target: mounted.target, toaster, scheduler, saved };
+  return { target: mounted.target, toaster, saved };
 }
 
 const names = (target: HTMLElement) =>
@@ -142,7 +141,7 @@ describe("the library card menu", () => {
 
   it("hides the card at once, and undo brings it back with nothing deleted", async () => {
     const store = await storeWithShow();
-    const { target, toaster, scheduler } = mountStart(store);
+    const { target, toaster } = mountStart(store);
     await whenRendered(target, "ul.grid");
 
     await chooseFromMenu(target, "Delete");
@@ -150,13 +149,12 @@ describe("the library card menu", () => {
     expect(names(target)).toEqual([]);
     expect(toaster.current?.action?.label).toBe("Undo");
     toaster.act();
-    scheduler.advance(TOAST_DURATION_MS);
 
     await whenRendered(target, ".card .name");
     expect(await store.listSlideshows()).toHaveLength(1);
   });
 
-  it("deletes the slideshow once its undo toast expires", async () => {
+  it("deletes the slideshow once its undo toast is dismissed", async () => {
     const store = await storeWithShow();
     const deleted = new Promise<void>((resolve) => {
       const remove = store.deleteSlideshow.bind(store);
@@ -165,13 +163,13 @@ describe("the library card menu", () => {
         resolve();
       };
     });
-    const { target, scheduler } = mountStart(store);
+    const { target, toaster } = mountStart(store);
     await whenRendered(target, "ul.grid");
 
     await chooseFromMenu(target, "Delete");
     await whenRendered(target, ".hero");
     expect(await store.listSlideshows()).toHaveLength(1);
-    scheduler.advance(TOAST_DURATION_MS);
+    toaster.dismiss();
 
     await deleted;
     expect(await store.listSlideshows()).toHaveLength(0);

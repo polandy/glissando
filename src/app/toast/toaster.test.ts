@@ -52,6 +52,48 @@ describe("Toaster", () => {
     expect(scheduler.pending).toBe(0);
   });
 
+  const undoable: ToastMessage = {
+    text: "Bild entfernt",
+    tone: "info",
+    action: { label: "Rückgängig", run: () => {} },
+  };
+
+  it("keeps a toast with an action until it is dismissed", () => {
+    const { scheduler, toaster } = setUp();
+    toaster.show(SAVED);
+
+    toaster.show(undoable);
+
+    expect(scheduler.pending).toBe(0);
+    scheduler.advance(TOAST_DURATION_MS);
+    expect(toaster.current).toEqual(undoable);
+    toaster.dismiss();
+    expect(toaster.current).toBeNull();
+  });
+
+  it("ends a toast with an action when another replaces it, and calls onClosed", () => {
+    const { scheduler, toaster } = setUp();
+    let closed = 0;
+    toaster.show({ ...undoable, onClosed: () => (closed += 1) });
+    scheduler.advance(TOAST_DURATION_MS);
+
+    toaster.show(SAVED);
+
+    expect(toaster.current).toEqual(SAVED);
+    expect(closed).toBe(1);
+  });
+
+  it("ends a toast with an action when the app leaves its screen", () => {
+    const { scheduler, toaster } = setUp();
+    toaster.show({ ...undoable, route: { screen: "start" } });
+    scheduler.advance(TOAST_DURATION_MS);
+    expect(toaster.current?.text).toBe("Bild entfernt");
+
+    toaster.follow({ screen: "settings" });
+
+    expect(toaster.current).toBeNull();
+  });
+
   it("runs the action once and dismisses the toast", () => {
     const { scheduler, toaster } = setUp();
     let retries = 0;
