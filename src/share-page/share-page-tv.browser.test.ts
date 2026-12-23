@@ -25,6 +25,8 @@ const SMALL = { width: 400, height: 320 };
 const HD = { width: 1280, height: 720 };
 const FULL_HD = { width: 1920, height: 1080 };
 const CENTRE_SLACK_PX = 8;
+/** `--gl-size-title` times the TV scale of a 1920 px wide screen. */
+const FULL_HD_CAPTION_PX = 25.6;
 
 async function medium(blob: Blob): Promise<FakeMedium> {
   return { base64: encodeBase64(new Uint8Array(await blob.arrayBuffer())), type: blob.type };
@@ -192,6 +194,14 @@ describe("the share page as the TV page", () => {
       "Scan with your phone's camera",
       "or open a slideshow on your phone, tap “Show on TV” and type these letters",
     ]);
+  });
+
+  it("grows the captions with the screen", { timeout: TIMEOUT_MS }, async () => {
+    const { tvDocument } = await paired(FULL_HD);
+    const sizes = [...tvDocument.querySelectorAll(".tv-caption")].map((caption) =>
+      parseFloat(tvDocument.defaultView?.getComputedStyle(caption).fontSize ?? ""),
+    );
+    expect(sizes).toEqual([FULL_HD_CAPTION_PX, FULL_HD_CAPTION_PX]);
   });
 
   it("keeps the heading on one line from 960 px width", { timeout: TIMEOUT_MS }, async () => {

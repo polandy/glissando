@@ -261,12 +261,19 @@ test("E2E-176 the TV's pairing screen captions its QR code and code, without sid
   for (const size of TV_SCREENS) {
     await page.setViewportSize(size);
     await expect(page.getByText("Mit der Handykamera scannen")).toBeInViewport({ ratio: 1 });
-    await expect(page.getByText(/Auf dem Fernseher zeigen.*Buchstaben/)).toBeInViewport();
-    await expect(page.getByRole("button", { name: "Ton erlauben" })).toBeInViewport({ ratio: 1 });
+    await expect(page.getByText(/Auf dem Fernseher zeigen.*Buchstaben/)).toBeInViewport({
+      ratio: 1,
+    });
+    const sound = page.getByRole("button", { name: "Ton erlauben" });
+    await expect(sound).toBeInViewport({ ratio: 1 });
+    // The card scrolls by itself, so every box around the button counts, not the document alone.
     expect(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
-      ),
+      await sound.evaluate((button) => {
+        for (let box = button.parentElement; box !== null; box = box.parentElement) {
+          if (box.scrollWidth > box.clientWidth) return false;
+        }
+        return true;
+      }),
     ).toBe(true);
   }
 });
