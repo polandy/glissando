@@ -75,10 +75,7 @@
     <ExportIndicator {progress} drawsLine={index === 0} />
   {/each}
   {#if focusSearchStatus?.current}
-    <FocusSearchIndicator
-      search={focusSearchStatus.current}
-      besideExport={exportRings > 0}
-    />
+    <FocusSearchIndicator search={focusSearchStatus.current} besideExport={exportRings > 0} />
   {/if}
   {#if actions}
     <div class="actions">{@render actions()}</div>
