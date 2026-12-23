@@ -30,9 +30,11 @@
   const navigator = getNavigator();
   const exportStatus = getExportStatus();
   const focusSearchStatus = getFocusSearchStatus();
+  const exportRings = $derived(exportStatus?.running.length ?? 0);
+  const rings = $derived(exportRings + (focusSearchStatus?.current ? 1 : 0));
 </script>
 
-<header class="bar">
+<header class="bar" class:crowded={rings > 1}>
   {#if onBack}
     <button
       class="icon-btn"
@@ -47,7 +49,7 @@
   {/if}
   <nav class="crumbs" aria-label={t("common.breadcrumb")}>
     {#if crumbs.length === 0}
-      <span class="brand"><LogoMark />{t("app.name")}</span>
+      <span class="brand"><LogoMark /><span class="wordmark">{t("app.name")}</span></span>
     {/if}
     {#each crumbs as crumb, index (index)}
       {#if index < crumbs.length - 1}
@@ -75,7 +77,7 @@
   {#if focusSearchStatus?.current}
     <FocusSearchIndicator
       search={focusSearchStatus.current}
-      besideExport={(exportStatus?.running.length ?? 0) > 0}
+      besideExport={exportRings > 0}
     />
   {/if}
   {#if actions}
@@ -156,6 +158,7 @@
     text-overflow: ellipsis;
   }
   .brand {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 9px;
@@ -178,6 +181,16 @@
     .crumb-link,
     .separator {
       display: none;
+    }
+  }
+  /* Two rings and the library's buttons leave no room for the wordmark; the mark stays. */
+  @container (max-width: 359px) {
+    .crowded .wordmark {
+      position: absolute;
+      overflow: hidden;
+      width: 1px;
+      height: 1px;
+      clip-path: inset(50%);
     }
   }
 </style>

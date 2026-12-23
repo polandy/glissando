@@ -11,7 +11,9 @@ semibold and ellipsised). Right: background-work indicators, then the screen's o
 at most two visible, the rest in a "More" menu. The library's "New slideshow" reads "New" up to
 720 px and keeps its full accessible name. Background work shows as a ring with a label
 (the label hidden up to 720 px, the ring and its accessible name stay) and a 2 px hairline
-along the lower edge. The words are the same at every width.
+along the lower edge. Below 360 px, while two or more rings show, Start's wordmark is hidden
+visually (the logo mark stays), so rings and buttons never overlap. The words are the same at
+every width.
 
 ## Card (`.card`)
 

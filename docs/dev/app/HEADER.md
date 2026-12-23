@@ -12,5 +12,7 @@ search runs, on every screen, after the export's: a lilac ring and "Looking for 
 40" ("Looking again" when every slideshow searched had a focus already; the label hidden up to
 720 px, the ring stays, and the count is the progress bar's value text), summed over the
 device's and the server's slideshows still searched, and a 2 px lilac line, lifted above the
-export's while both run (`components/FocusSearchIndicator.svelte`). It goes once no picture is
+export's while both run (`components/FocusSearchIndicator.svelte`). Below 360 px, while two or
+more rings show, the start screen's wordmark is hidden visually (the logo mark stays and the name
+stays readable to a screen reader), so rings and buttons never overlap. It goes once no picture is
 left; a picture it couldn't look at stays on the card only.
