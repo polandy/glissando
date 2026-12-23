@@ -1,9 +1,10 @@
 import { afterEach, describe, expect, it } from "vitest";
+import { page } from "vitest/browser";
 import { embedStyles } from "../../build/embed-styles.ts";
 import type { PageCopy } from "../html-export/page-contract";
 import tokensCss from "../styles/tokens.css?raw";
 import pageCss from "./page.css?raw";
-import { createPageView } from "./page-view";
+import { createPageView, type PageView } from "./page-view";
 
 const ROOT_CLASS = "glissando-embed";
 const COPY: PageCopy = {
@@ -40,7 +41,7 @@ function addEmbedStyles() {
 }
 
 /** A view in a 320 x 180 px container away from the viewport's corner. */
-function embeddedView() {
+function embeddedView(options: { readonly title?: string; readonly closeLabel?: string } = {}) {
   addEmbedStyles();
   const container = document.createElement("div");
   container.className = ROOT_CLASS;
@@ -52,8 +53,21 @@ function embeddedView() {
     withFullScreen: true,
     withMusic: true,
     stateRoot: container,
+    ...options,
   });
   return { container, view };
+}
+
+const LONG_TITLE = "Three weeks along the coast of Portugal, from Porto to Lagos and back again";
+const PHONES = [
+  { width: 390, height: 844 },
+  { width: 568, height: 320 },
+  { width: 844, height: 390 },
+] as const;
+
+function closeButton(view: PageView): HTMLButtonElement {
+  if (view.close === null) throw new Error("the view has no close button");
+  return view.close;
 }
 
 function find(container: HTMLElement, selector: string): HTMLElement {
@@ -111,6 +125,62 @@ describe("the page's view under the embed's stylesheet", () => {
 
     expect(opacity()).toBe("0");
   });
+
+  it("puts the close button in the container's corner, big enough for a finger", () => {
+    const { container, view } = embeddedView({ closeLabel: "Close" });
+    const close = closeButton(view);
+
+    const { right, top } = box(container);
+
+    expect(box(close)).toEqual({
+      left: right - 56,
+      top: top + 12,
+      right: right - 12,
+      bottom: top + 56,
+    });
+  });
+
+  it.each(["start", "paused", "ended", "error"] as const)(
+    "keeps the close button in the state %s, also with the controls hidden",
+    (state) => {
+      const { view } = embeddedView({ closeLabel: "Close" });
+      const close = closeButton(view);
+      const look = () => {
+        for (const fade of close.getAnimations()) fade.finish();
+        const { opacity, pointerEvents } = getComputedStyle(close);
+        return { opacity, pointerEvents };
+      };
+      view.showState("playing");
+      view.showControls(false);
+      expect(look()).toEqual({ opacity: "0", pointerEvents: "none" });
+
+      view.showState(state);
+
+      expect(look()).toEqual({ opacity: "1", pointerEvents: "auto" });
+    },
+  );
+
+  it.each(PHONES)(
+    "keeps a long title clear of the close button at $width x $height",
+    async ({ width, height }) => {
+      const before = { width: window.innerWidth, height: window.innerHeight };
+      await page.viewport(width, height);
+      try {
+        const { container, view } = embeddedView({ closeLabel: "Close", title: LONG_TITLE });
+        container.style.cssText = `width: ${width}px; height: ${height}px`;
+        view.showState("start");
+        const close = box(closeButton(view));
+
+        const title = box(find(container, ".start .title"));
+
+        expect(title.right).toBeGreaterThan(title.left);
+        expect(title.right <= close.left || title.top >= close.bottom).toBe(true);
+        expect(container.scrollWidth).toBeLessThanOrEqual(container.clientWidth);
+      } finally {
+        await page.viewport(before.width, before.height);
+      }
+    },
+  );
 
   it("leaves the document's own body and a .card outside the container unstyled", () => {
     const outside = document.createElement("div");

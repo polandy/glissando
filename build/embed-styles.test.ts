@@ -75,6 +75,12 @@ describe("embedStyles", () => {
     );
   });
 
+  it("scopes a rule on both of the root's attributes to the root", () => {
+    expect(rewritten('[data-state="playing"][data-controls="hidden"] .close { opacity: 0; }')).toBe(
+      '.glissando-embed[data-state="playing"][data-controls="hidden"] .close { opacity: 0; }',
+    );
+  });
+
   it("keeps the reduced-motion block with its rule scoped", () => {
     expect(
       rewritten("@media (prefers-reduced-motion: reduce) { .controls { transition: none; } }"),

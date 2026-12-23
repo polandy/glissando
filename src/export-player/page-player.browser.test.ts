@@ -1,144 +1,44 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { userEvent } from "vitest/browser";
 import { createMusicAudioContext } from "../player/browser/platform";
 import { startPictureDecodeWorker } from "../player/browser/start-picture-decode-worker";
-import {
-  OPENED_PICTURE_SHOW,
-  openingOnly,
-  PICTURE_ID,
-  redPng,
-} from "../player/testing/opened-pictures";
+import { OPENED_PICTURE_SHOW } from "../player/testing/opened-pictures";
 import { TimelineChangedError } from "../player/same-timeline";
-import type { Slideshow } from "../player/slideshow";
-import { SlideshowPlayer } from "../player/slideshow-player";
 import { MutableMusicOutput } from "./mutable-music-output";
 import { createPagePlayer } from "./page-player";
-import type { PagePlayer, PagePlayerHooks, PlayablePage } from "./page-player";
-import { createPageView, type PageView, type PageViewOptions } from "./page-view";
+import type { PagePlayer } from "./page-player";
+import type { PageView } from "./page-view";
+import { stateReached } from "./testing/page-frame";
+import {
+  addPageStyles,
+  CLOSABLE,
+  closable,
+  closeButton,
+  closePages,
+  embeddedView,
+  ENDLESS,
+  fadedOpacity,
+  fakeFullscreen,
+  heldPicture,
+  openView,
+  playable,
+  playEmbedded,
+  playerIn,
+  playerTellingSlides,
+  press,
+  showPaused,
+  TWO_SLIDES,
+  VIEW_OPTIONS,
+} from "./testing/page-player-harness";
 
 let view: PageView | null = null;
 let player: PagePlayer | null = null;
-let hostElements: readonly HTMLElement[] = [];
 afterEach(() => {
   player?.dispose();
   view?.remove();
-  for (const element of hostElements) element.remove();
-  hostElements = [];
-  Reflect.deleteProperty(document, "fullscreenEnabled");
-  Reflect.deleteProperty(document.documentElement, "requestFullscreen");
+  closePages();
   vi.restoreAllMocks();
 });
-
-const VIEW_OPTIONS: Omit<PageViewOptions, "stateRoot"> = {
-  title: OPENED_PICTURE_SHOW.title,
-  copy: {
-    eyebrow: "Slideshow",
-    summary: "1 picture · 0:05",
-    madeWith: "Made with Glissando",
-    sampleMusicCredit: "",
-    play: "Play",
-    pause: "Pause",
-    mute: "Mute",
-    unmute: "Unmute",
-    fullScreen: "Full screen",
-    timeline: "Timeline",
-    playAgain: "Play again",
-    cannotPlay: "This slideshow cannot play.",
-  },
-  withFullScreen: false,
-  withMusic: false,
-};
-
-function openView(): PageView {
-  const stateRoot = document.documentElement;
-  const opened = createPageView(document.body, { stateRoot, ...VIEW_OPTIONS });
-  opened.stage.style.cssText = "position:fixed;inset:0";
-  return opened;
-}
-
-/** A view in a host's page: its container ends above the window's bottom edge. */
-function embeddedView(options = VIEW_OPTIONS) {
-  const container = document.createElement("div");
-  container.style.cssText = "position:relative;width:320px;height:180px;margin-bottom:2000px";
-  document.body.append(container);
-  hostElements = [container];
-  const embedded = createPageView(container, { stateRoot: container, ...options });
-  embedded.stage.style.cssText = "position:absolute;inset:0";
-  embedded.controls.style.cssText = "position:absolute;left:0;right:0;top:100px;height:40px";
-  return { view: embedded, container };
-}
-
-async function playable(slideshow: Slideshow): Promise<PlayablePage> {
-  return { slideshow, openPicture: openingOnly(PICTURE_ID, await redPng()) };
-}
-
-function playerIn(shownView: PageView, hooks: PagePlayerHooks = {}): PagePlayer {
-  view = shownView;
-  const music = new MutableMusicOutput(createMusicAudioContext);
-  player = createPagePlayer(view, music, startPictureDecodeWorker, hooks);
-  return player;
-}
-
-/** Takes the insets the player is given to glide to; `next` settles at the next one that matches. */
-function captureInsets() {
-  let arrived: (inset: number) => void = () => {};
-  const setter = vi.spyOn(SlideshowPlayer.prototype, "captionInset", "set");
-  setter.mockImplementation((inset) => arrived(inset));
-  return {
-    next: (matches: (inset: number) => boolean) =>
-      new Promise<number>((resolve) => {
-        arrived = (inset) => {
-          if (matches(inset)) resolve(inset);
-        };
-      }),
-  };
-}
-
-/** Plays in an embedded view until the captions are first lifted, by `lifted` pixels. */
-async function playEmbedded() {
-  const embedded = embeddedView();
-  const insets = captureInsets();
-  const created = playerIn(embedded.view);
-  const firstLift = insets.next((inset) => inset > 0);
-  created.show(await playable(OPENED_PICTURE_SHOW), { atSeconds: 0, play: true });
-  return { player: created, container: embedded.container, insets, lifted: await firstLift };
-}
-
-const TWO_SLIDES: Slideshow = {
-  ...OPENED_PICTURE_SHOW,
-  slides: [...OPENED_PICTURE_SHOW.slides, ...OPENED_PICTURE_SHOW.slides],
-};
-
-/** A player in `shownView`, paused at the start, where its keys act. */
-async function showPaused(shownView: PageView): Promise<PagePlayer> {
-  const created = playerIn(shownView);
-  created.show(await playable(TWO_SLIDES));
-  shownView.showState("paused");
-  return created;
-}
-
-/** False when the player took the key: it prevents the default of each key it acts on. */
-function press(target: Element, key: string): boolean {
-  const init = { key, bubbles: true, cancelable: true };
-  return target.dispatchEvent(new KeyboardEvent("keydown", init));
-}
-
-/** A page player that records the slides its hook is told; `told(n)` settles at the n-th. */
-function playerTellingSlides() {
-  const slides: number[] = [];
-  const waiting = new Map<number, () => void>();
-  const created = playerIn(openView(), {
-    slide: (index) => {
-      slides.push(index);
-      waiting.get(slides.length)?.();
-    },
-  });
-  const told = (count: number) =>
-    new Promise<void>((resolve) => {
-      if (slides.length >= count) resolve();
-      else waiting.set(count, resolve);
-    });
-  return { player: created, slides, told };
-}
 
 describe("createPagePlayer", () => {
   it("starts the decode worker with the factory it is given", async () => {
@@ -295,5 +195,106 @@ describe("createPagePlayer", () => {
 
     expect(rootRequest).toHaveBeenCalledOnce();
     expect(documentRequest).not.toHaveBeenCalled();
+  });
+
+  it("tells the close hook on a click and on Escape, once each", async () => {
+    const { button, close } = await closable();
+
+    button.click();
+    expect(close).toHaveBeenCalledTimes(1);
+
+    expect(press(document.body, "Escape")).toBe(false);
+    expect(close).toHaveBeenCalledTimes(2);
+  });
+
+  it("leaves Escape to the browser on a page without a close control", async () => {
+    const close = vi.fn<() => void>();
+    const shownView = openView();
+    await showPaused(shownView, { close });
+    expect(press(document.body, "ArrowRight")).toBe(false);
+
+    expect(press(document.body, "Escape")).toBe(true);
+    expect(close).not.toHaveBeenCalled();
+  });
+
+  it("closes on Space on the close button without pausing", async () => {
+    let closed = () => {};
+    const told = new Promise<void>((resolve) => {
+      closed = resolve;
+    });
+    const shownView = openView(CLOSABLE);
+    const playing = playerIn(shownView, { close: () => closed() });
+    const reached = stateReached(document, "playing", []);
+    playing.show(await playable(ENDLESS), { atSeconds: 0, play: true });
+    await reached;
+    shownView.close?.focus();
+
+    await userEvent.keyboard(" ");
+
+    await told;
+    expect(playing.paused).toBe(false);
+  });
+
+  it("leaves fullscreen on the first Escape and closes on the next", async () => {
+    const { close } = await closable();
+    const { exit } = fakeFullscreen(document.documentElement);
+
+    expect(press(document.body, "Escape")).toBe(false);
+    expect(exit).toHaveBeenCalledOnce();
+    expect(close).not.toHaveBeenCalled();
+
+    expect(press(document.body, "Escape")).toBe(false);
+    expect(exit).toHaveBeenCalledOnce();
+    expect(close).toHaveBeenCalledOnce();
+  });
+
+  it("leaves its own full screen on a click on Close, not the host's", async () => {
+    const { button, close } = await closable();
+    const hosts = fakeFullscreen(document.body);
+    button.click();
+    expect(close).toHaveBeenCalledTimes(1);
+    expect(hosts.exit).not.toHaveBeenCalled();
+
+    const own = fakeFullscreen(document.documentElement);
+    button.click();
+    expect(close).toHaveBeenCalledTimes(2);
+    expect(own.exit).toHaveBeenCalledOnce();
+  });
+
+  it("keeps the controls while the close button has the keyboard focus", async () => {
+    const { view: shownView, button } = await closable();
+    const controls = () => document.documentElement.dataset["controls"];
+    shownView.stage.click();
+    expect(controls()).toBe("hidden");
+    // A key press first, so that the engines show the focus the script then sets.
+    await userEvent.keyboard("{Shift}");
+
+    button.focus();
+    expect(button.matches(":focus-visible")).toBe(true);
+    expect(controls()).toBe("shown");
+    shownView.stage.click();
+    expect(controls()).toBe("shown");
+
+    button.blur();
+    shownView.stage.click();
+    expect(controls()).toBe("hidden");
+  });
+
+  it("keeps the close button visible after an error during faded playback", async () => {
+    addPageStyles();
+    const shownView = openView(CLOSABLE);
+    const button = closeButton(shownView);
+    const picture = heldPicture();
+    playerIn(shownView).show({ slideshow: OPENED_PICTURE_SHOW, openPicture: picture.open });
+    shownView.showState("playing");
+    shownView.stage.click();
+    expect(fadedOpacity(button)).toBe("0");
+
+    const failed = stateReached(document, "error", []);
+    picture.fail();
+    await failed;
+
+    expect(document.documentElement.dataset["controls"]).toBe("hidden");
+    expect(fadedOpacity(button)).toBe("1");
   });
 });

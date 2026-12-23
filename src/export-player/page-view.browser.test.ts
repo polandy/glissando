@@ -74,6 +74,33 @@ describe("createPageView", () => {
     expect(silent.document.querySelector(`[aria-label="${COPY.mute}"]`)).toBeNull();
   });
 
+  it("offers a close button only when it is given a label", () => {
+    const closable = view({ closeLabel: "Close" });
+    const plain = view();
+
+    expect(closable.document.body.firstElementChild).toBe(closable.view.close);
+    expect(closable.view.close?.className).toBe("close");
+    expect(plain.document.querySelector(".controls button")).not.toBeNull();
+    expect(plain.view.close).toBeNull();
+    expect(plain.document.querySelector(".close")).toBeNull();
+  });
+
+  it("names the close button by the label", () => {
+    const { view: page } = view({ closeLabel: "Schließen" });
+
+    expect(page.close?.getAttribute("aria-label")).toBe("Schließen");
+    expect(page.close?.textContent).toBe("");
+  });
+
+  it("takes the close button out on remove", () => {
+    const { document, view: page } = view({ closeLabel: "Close" });
+    expect(page.close?.parentElement).toBe(document.body);
+
+    page.remove();
+
+    expect(document.body.children).toHaveLength(0);
+  });
+
   it("makes the timeline a focusable slider that tells its position", () => {
     const { view: page } = view();
 

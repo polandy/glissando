@@ -51,6 +51,7 @@ const RINGS: Record<string, Ring> = {
   "src/app/clip-editor/ExcerptStrip.svelte": "app",
   "src/app/components/ViewerBottomBar.svelte": "photo",
   "src/app/components/ViewerRoundButton.svelte": "photo",
+  "src/export-player/page.css": "player",
   "src/share-page/tv-page.css": "player",
 };
 
