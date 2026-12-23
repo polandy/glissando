@@ -56,7 +56,13 @@ describe("embedStyles", () => {
 
   it("turns the html and body rule into the root's own", () => {
     expect(rewritten("html,\nbody {\n  margin: 0;\n  height: 100%;\n  line-height: 1;\n}")).toBe(
-      ".glissando-embed { position: relative; margin: 0; line-height: 1; }",
+      ".glissando-embed { position: relative; outline: none; margin: 0; line-height: 1; }",
+    );
+  });
+
+  it("draws no focus ring around the root", () => {
+    expect(rewritten("html, body { margin: 0; }\n.card { margin: 0; }")).toMatch(
+      /^\.glissando-embed \{[^}]*\boutline: none;[^}]*\} \.glissando-embed \.card \{ margin: 0; \}$/,
     );
   });
 

@@ -1,5 +1,4 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { PageCopy } from "../html-export/page-contract";
 import { createMusicAudioContext } from "../player/browser/platform";
 import { startPictureDecodeWorker } from "../player/browser/start-picture-decode-worker";
 import {
@@ -14,22 +13,7 @@ import { SlideshowPlayer } from "../player/slideshow-player";
 import { MutableMusicOutput } from "./mutable-music-output";
 import { createPagePlayer } from "./page-player";
 import type { PagePlayer, PagePlayerHooks, PlayablePage } from "./page-player";
-import { createPageView, type PageView } from "./page-view";
-
-const COPY: PageCopy = {
-  eyebrow: "Slideshow",
-  summary: "1 picture · 0:05",
-  madeWith: "Made with Glissando",
-  sampleMusicCredit: "",
-  play: "Play",
-  pause: "Pause",
-  mute: "Mute",
-  unmute: "Unmute",
-  fullScreen: "Full screen",
-  timeline: "Timeline",
-  playAgain: "Play again",
-  cannotPlay: "This slideshow cannot play.",
-};
+import { createPageView, type PageView, type PageViewOptions } from "./page-view";
 
 let view: PageView | null = null;
 let player: PagePlayer | null = null;
@@ -44,18 +28,29 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const VIEW_OPTIONS = {
+const VIEW_OPTIONS: Omit<PageViewOptions, "stateRoot"> = {
   title: OPENED_PICTURE_SHOW.title,
-  copy: COPY,
+  copy: {
+    eyebrow: "Slideshow",
+    summary: "1 picture · 0:05",
+    madeWith: "Made with Glissando",
+    sampleMusicCredit: "",
+    play: "Play",
+    pause: "Pause",
+    mute: "Mute",
+    unmute: "Unmute",
+    fullScreen: "Full screen",
+    timeline: "Timeline",
+    playAgain: "Play again",
+    cannotPlay: "This slideshow cannot play.",
+  },
   withFullScreen: false,
   withMusic: false,
 };
 
 function openView(): PageView {
-  const opened = createPageView(document.body, {
-    stateRoot: document.documentElement,
-    ...VIEW_OPTIONS,
-  });
+  const stateRoot = document.documentElement;
+  const opened = createPageView(document.body, { stateRoot, ...VIEW_OPTIONS });
   opened.stage.style.cssText = "position:fixed;inset:0";
   return opened;
 }
@@ -63,11 +58,9 @@ function openView(): PageView {
 /** A view in a host's page: its container ends above the window's bottom edge. */
 function embeddedView(options = VIEW_OPTIONS) {
   const container = document.createElement("div");
-  container.style.cssText = "position:relative;width:320px;height:180px";
-  const below = document.createElement("div");
-  below.style.height = "2000px";
-  document.body.append(container, below);
-  hostElements = [container, below];
+  container.style.cssText = "position:relative;width:320px;height:180px;margin-bottom:2000px";
+  document.body.append(container);
+  hostElements = [container];
   const embedded = createPageView(container, { stateRoot: container, ...options });
   embedded.stage.style.cssText = "position:absolute;inset:0";
   embedded.controls.style.cssText = "position:absolute;left:0;right:0;top:100px;height:40px";
@@ -87,17 +80,15 @@ function playerIn(shownView: PageView, hooks: PagePlayerHooks = {}): PagePlayer 
 
 /** Takes the insets the player is given to glide to; `next` settles at the next one that matches. */
 function captureInsets() {
-  let waiting: { matches: (inset: number) => boolean; resolve: (inset: number) => void } | null =
-    null;
-  vi.spyOn(SlideshowPlayer.prototype, "captionInset", "set").mockImplementation((inset) => {
-    if (waiting?.matches(inset) !== true) return;
-    waiting.resolve(inset);
-    waiting = null;
-  });
+  let arrived: (inset: number) => void = () => {};
+  const setter = vi.spyOn(SlideshowPlayer.prototype, "captionInset", "set");
+  setter.mockImplementation((inset) => arrived(inset));
   return {
     next: (matches: (inset: number) => boolean) =>
       new Promise<number>((resolve) => {
-        waiting = { matches, resolve };
+        arrived = (inset) => {
+          if (matches(inset)) resolve(inset);
+        };
       }),
   };
 }
@@ -107,11 +98,9 @@ async function playEmbedded() {
   const embedded = embeddedView();
   const insets = captureInsets();
   const created = playerIn(embedded.view);
-  const page = await playable(OPENED_PICTURE_SHOW);
   const firstLift = insets.next((inset) => inset > 0);
-  created.show(page, { atSeconds: 0, play: true });
-  const lifted = await firstLift;
-  return { player: created, container: embedded.container, insets, lifted };
+  created.show(await playable(OPENED_PICTURE_SHOW), { atSeconds: 0, play: true });
+  return { player: created, container: embedded.container, insets, lifted: await firstLift };
 }
 
 const TWO_SLIDES: Slideshow = {
@@ -128,7 +117,7 @@ async function showPaused(shownView: PageView): Promise<PagePlayer> {
 }
 
 /** False when the player took the key: it prevents the default of each key it acts on. */
-function press(target: HTMLElement, key: string): boolean {
+function press(target: Element, key: string): boolean {
   const init = { key, bubbles: true, cancelable: true };
   return target.dispatchEvent(new KeyboardEvent("keydown", init));
 }
@@ -260,6 +249,17 @@ describe("createPagePlayer", () => {
 
     expect(press(document.body, "ArrowRight")).toBe(true);
     expect(paused.currentTime).toBe(reached);
+  });
+
+  it("takes a key pressed after Play hid the button that had the focus", async () => {
+    const { view: embedded } = embeddedView({ ...VIEW_OPTIONS, holdsFocus: true });
+    await showPaused(embedded);
+    embedded.showState("start");
+    embedded.bigPlay.focus();
+    embedded.showState("playing");
+
+    expect(document.activeElement).not.toBe(embedded.bigPlay);
+    expect(press(document.activeElement ?? document.body, "ArrowRight")).toBe(false);
   });
 
   it("takes a key pressed anywhere on a whole page", async () => {

@@ -38,7 +38,7 @@ function scopedRule({ prelude, body }: Rule, root: string): string {
   const selectors = prelude.split(SELECTOR_SEPARATOR);
   switch (selectors.join(", ")) {
     case "html, body":
-      return `${root} {\n  position: relative;${declarations.replace(HEIGHT_DECLARATION, "")}}`;
+      return `${root} {\n  position: relative;\n  outline: none;${declarations.replace(HEIGHT_DECLARATION, "")}}`;
     case "noscript p":
       return "";
     case '[data-controls="hidden"] .controls':
