@@ -175,6 +175,7 @@ test("E2E-163 a card's menu deletes the slideshow, and Rückgängig brings it ba
   await expect(page.getByRole("button", { name: /^Juli 2025/ })).toBeVisible();
 });
 
+// Spec: docs/dev/design-concept/LAYOUT.md
 test("E2E-168 on a phone the library shows two slideshows side by side", async ({ page }) => {
   await page.setViewportSize({ width: 412, height: 915 });
   await openApp(page);

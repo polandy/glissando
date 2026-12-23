@@ -4,9 +4,8 @@ import { createRawSnippet } from "svelte";
 import { afterEach, describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import { mountWithTranslator } from "../testing/mount-with-translator";
-import SlideshowCard from "./SlideshowCard.svelte";
 import StartScreen from "./StartScreen.svelte";
-import type { SlideshowSummary } from "./view-models";
+import type { ServerShelf, SlideshowSummary } from "./view-models";
 
 // A transparent pixel stands in for the covers.
 const PIXEL = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
@@ -15,10 +14,6 @@ const PHONES = [
   [412, 915],
 ] as const;
 const THEMES = ["light", "dark"] as const;
-/** A card's width on a 320 px screen: two columns, 16 px side padding, a 12 px gap. */
-const CARD_WIDTH_AT_320 = 138;
-const CHIP_TO_MENU_GAP = 8;
-
 let destroy = () => {};
 afterEach(() => {
   destroy();
@@ -36,12 +31,21 @@ const summary = (id: string, title: string): SlideshowSummary => ({
   createdAt: "2025-06-01T00:00:00Z",
 });
 
-async function mountStart(width: number, height: number, theme: string): Promise<void> {
+async function mountStart(
+  width: number,
+  height: number,
+  theme: string,
+  server: ServerShelf | null = null,
+): Promise<void> {
   await page.viewport(width, height);
   document.documentElement.setAttribute("data-theme", theme);
   destroy = mountWithTranslator(StartScreen, {
-    slideshows: [summary("lake", "Sommerferien am Bodensee"), summary("hike", "Wanderung")],
-    server: null,
+    slideshows: [
+      summary("lake", "Sommerferien am Bodensee"),
+      summary("hike", "Wanderung"),
+      summary("rain", "Regen"),
+    ],
+    server,
     focusSearches: new Map(),
     serverFocusSearches: new Map(),
     updateWaiting: false,
@@ -103,34 +107,32 @@ describe.each(THEMES)("the library's cards on a phone, %s theme", (theme) => {
     expect(music.getBoundingClientRect().right).toBeLessThanOrEqual(card.right);
   });
 
-  it("keeps the chip and the menu button apart on a 320 px screen", async () => {
-    await page.viewport(320, 640);
-    document.documentElement.setAttribute("data-theme", theme);
-    const mounted = mountWithTranslator(SlideshowCard, {
-      slideshow: summary("lake", "Sommerferien am Bodensee"),
-      today: "2025-12-01T10:00:00Z",
-      onServer: true,
-      menu: {
-        onRename: () => {},
-        onDuplicate: () => {},
-        onSaveAsFile: () => {},
-        onDelete: () => {},
-      },
-      onOpen: () => {},
+  it("shows the whole word Server on a server card at 320 px", async () => {
+    await mountStart(320, 640, theme, {
+      slideshows: [summary("iceland", "Island")],
+      offline: false,
     });
-    mounted.target.style.width = `${String(CARD_WIDTH_AT_320)}px`;
-    destroy = mounted.destroy;
     const chip = page.getByText("Server", { exact: true });
-    const menu = page.getByRole("button", { name: /Sommerferien am Bodensee/ }).last();
     await expect.element(chip).toBeVisible();
-    await expect.element(menu).toBeVisible();
 
-    const chipBox = chip.element().getBoundingClientRect();
-    const menuBox = menu.element().getBoundingClientRect();
-    expect(menuBox.width).toBe(44);
-    expect(menuBox.left - chipBox.right).toBeGreaterThanOrEqual(CHIP_TO_MENU_GAP);
-    expect(getComputedStyle(chip.element()).textOverflow).toBe("ellipsis");
-    expect(chip.element().scrollWidth).toBeGreaterThan(chip.element().clientWidth);
+    const chipElement = chip.element();
+    expect(chipElement.scrollWidth).toBeLessThanOrEqual(chipElement.clientWidth);
+    expect(chipElement.getBoundingClientRect().right).toBeLessThanOrEqual(
+      box(show(/^Island/)).right,
+    );
     expectNoSidewaysScroll();
   });
+
+  it.each(PHONES)(
+    "makes the new-slideshow card as tall as its row at %i px",
+    async (width, height) => {
+      await mountStart(width, height, theme);
+      const create = page.getByRole("main").getByRole("button", { name: "Neue Diashow" });
+      const neighbour = page.getByRole("button", { name: /^Regen/ }).first();
+      await expect.element(create).toBeVisible();
+
+      expect(box(create).top).toBe(box(neighbour).top);
+      expect(box(create).height).toBe(box(neighbour).height);
+    },
+  );
 });
