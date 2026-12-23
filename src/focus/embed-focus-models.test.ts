@@ -51,6 +51,15 @@ describe("the embed's focus models", () => {
     expect(fetched).toEqual(["kernels"]);
   });
 
+  it("does not fetch a face cascade that failed again", async () => {
+    const { fetched, models } = host({ objects: TINY_MODEL, kernels: EMPTY_WASM });
+
+    await expect(models.cascade()).rejects.toThrow("cascade did not load");
+    await expect(models.cascade()).rejects.toThrow("cascade did not load");
+
+    expect(fetched).toEqual(["cascade"]);
+  });
+
   it("skips the object step when the object network does not load", async () => {
     const { models } = host({ cascade: TINY_CASCADE, kernels: EMPTY_WASM });
 
