@@ -70,9 +70,11 @@ jobs:
   pages:
     needs: release-please
     # A manual run skips release-please, which `!cancelled()` lets this job outlive.
+    # It replaces the implicit success(), and release_created is set even when release-please then fails.
     if: >-
       !cancelled() &&
-      (github.event_name == 'workflow_dispatch' || needs.release-please.outputs.release_created == 'true')
+      (github.event_name == 'workflow_dispatch' ||
+      (needs.release-please.result == 'success' && needs.release-please.outputs.release_created == 'true'))
     timeout-minutes: 10
     runs-on: ubuntu-24.04
     # A later release waits for an earlier deployment instead of racing it.
