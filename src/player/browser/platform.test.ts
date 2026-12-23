@@ -1,0 +1,43 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { AudioElementMusic } from "./platform";
+
+/** What the teardown touches, recording the calls. */
+class FakeAudioElement extends EventTarget {
+  readyState = 0;
+  error: MediaError | null = null;
+  preload = "";
+  readonly calls: string[] = [];
+  pause = () => void this.calls.push("pause");
+  removeAttribute = (name: string) => void this.calls.push(`removeAttribute ${name}`);
+  load = () => void this.calls.push("load");
+}
+
+describe("AudioElementMusic dispose", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  function disposedWhile(readyState: number): FakeAudioElement {
+    const audio = new FakeAudioElement();
+    audio.readyState = readyState;
+    vi.stubGlobal("Audio", function () {
+      return audio;
+    });
+    new AudioElementMusic("blob:song").dispose();
+    return audio;
+  }
+
+  it("takes the source off a song whose metadata has arrived", () => {
+    expect(disposedWhile(1).calls).toEqual(["pause", "removeAttribute src", "load"]);
+  });
+
+  it.each(["loadedmetadata", "error"])(
+    "keeps the source of a song still loading until its %s event",
+    (event) => {
+      const audio = disposedWhile(0);
+      expect(audio.calls).toEqual(["pause"]);
+
+      audio.dispatchEvent(new Event(event));
+
+      expect(audio.calls).toEqual(["pause", "removeAttribute src", "load"]);
+    },
+  );
+});
