@@ -93,7 +93,7 @@
 
   const revealOnInput = playerRevealHandlers(controls, () => root);
   const slideCount = $derived(boundaries.starts.length);
-  const slideNumber = $derived(slideIndexAt(boundaries, currentTime) + 1);
+  const slideNumber = $derived(slideIndexAt(boundaries.starts, currentTime) + 1);
   $effect(() => onSlide?.(slideNumber - 1));
   const currentSlide = $derived(slideshow.slides[slideNumber - 1]);
   const slideHasCard = $derived(slideCardShows(currentSlide));

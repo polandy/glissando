@@ -20,19 +20,20 @@ export function slideBoundaries(slideshow: Pick<Slideshow, "slides">): SlideBoun
 }
 
 /** The slide on screen at `seconds`, clamped to the first and last. */
-export function slideIndexAt(boundaries: SlideBoundaries, seconds: number): number {
-  const following = boundaries.starts.findIndex((start) => start > seconds);
-  const index = following === -1 ? boundaries.starts.length - 1 : following - 1;
-  return Math.max(0, index);
+export function slideIndexAt(starts: readonly number[], seconds: number): number {
+  return Math.max(
+    0,
+    starts.findLastIndex((start) => start <= seconds),
+  );
 }
 
 export function nextSlideStart(boundaries: SlideBoundaries, seconds: number): number | null {
-  return boundaries.starts[slideIndexAt(boundaries, seconds) + 1] ?? null;
+  return boundaries.starts[slideIndexAt(boundaries.starts, seconds) + 1] ?? null;
 }
 
 /** Like a music player: back to the current slide's start, or the one before near its start. */
 export function previousSlideStart(boundaries: SlideBoundaries, seconds: number): number {
-  const index = slideIndexAt(boundaries, seconds);
+  const index = slideIndexAt(boundaries.starts, seconds);
   const currentStart = boundaries.starts[index] ?? 0;
   if (seconds - currentStart > RESTART_SLIDE_AFTER_SECONDS) {
     return currentStart;

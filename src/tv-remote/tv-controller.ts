@@ -1,3 +1,4 @@
+import { slideIndexAt } from "../player/slide-boundaries";
 import type { Scheduler } from "../ui-kit/scheduler";
 import type { Command, PlaybackState } from "./tv-protocol";
 
@@ -72,7 +73,7 @@ export function createTvController(options: TvControllerOptions): TvController {
 
   const perform = (command: Command): CommandNote | null => {
     const starts = control.pictureStarts;
-    const index = pictureIndexAt(starts, control.currentTime);
+    const index = slideIndexAt(starts, control.currentTime);
     switch (command.type) {
       case "play":
         control.play();
@@ -114,7 +115,7 @@ export function createTvController(options: TvControllerOptions): TvController {
     },
     playerChanged(change) {
       if (change !== "time") return report();
-      const picture = pictureIndexAt(control.pictureStarts, control.currentTime);
+      const picture = slideIndexAt(control.pictureStarts, control.currentTime);
       if (picture !== reportedPicture) report();
     },
     report,
@@ -136,15 +137,9 @@ function playbackState(control: PlayerControl, title: string): PlaybackState {
     needsTvOk: control.playRefused,
     positionSeconds: position,
     durationSeconds: duration,
-    pictureIndex: pictureIndexAt(control.pictureStarts, position),
+    pictureIndex: slideIndexAt(control.pictureStarts, position),
     pictureCount: control.pictureStarts.length,
     volume: control.volume,
     title,
   };
-}
-
-/** The picture on screen at `seconds`: the last one started by then. */
-function pictureIndexAt(starts: readonly number[], seconds: number): number {
-  const next = starts.findIndex((start) => start > seconds);
-  return Math.max(0, (next === -1 ? starts.length : next) - 1);
 }
