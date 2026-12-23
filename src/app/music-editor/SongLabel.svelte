@@ -29,22 +29,24 @@
       <span class="badge">{t("music.sampleBadge")}</span>
     {/if}
   </span>
-  {#if detail === undefined}
-    <small>
-      <Separated
-        text={song.trimmed
-          ? t("music.trimmedTo", {
-              duration: duration(song.durationMs),
-              excerpt: duration(song.excerptMs),
-            })
-          : duration(song.durationMs)}
-      />
-    </small>
-  {:else}
-    {@render detail(song)}
-  {/if}
+  <span class="detail">
+    {#if detail === undefined}
+      <small>
+        <Separated
+          text={song.trimmed
+            ? t("music.trimmedTo", {
+                duration: duration(song.durationMs),
+                excerpt: duration(song.excerptMs),
+              })
+            : duration(song.durationMs)}
+        />
+      </small>
+    {:else}
+      {@render detail(song)}
+    {/if}
+    <VolumeBadge badge={song.volumeBadge} />
+  </span>
 </span>
-<VolumeBadge badge={song.volumeBadge} />
 <span class="tag">
   {song.reached ? t("music.songFrom", { time: duration(song.atMs) }) : t("music.notReached")}
 </span>
@@ -80,6 +82,17 @@
     font-weight: var(--gl-weight-semibold);
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  .detail {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 8px;
+    min-width: 0;
+  }
+  /* A second detail line (the import step's) stays a line of its own. */
+  .detail :global(small + small) {
+    flex-basis: 100%;
   }
   .badge {
     padding: 1px 6px;
