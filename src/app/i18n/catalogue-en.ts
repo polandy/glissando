@@ -1318,6 +1318,7 @@ export const en: Catalogue = {
     " Glissando is open at a home address here. To share with someone elsewhere, open Glissando through its public address and share from there.",
   "share.loadFailed": "Couldn't read the link. Your Glissando server isn't answering.",
   "share.createFailed": "Couldn't create the link. Your Glissando server isn't answering.",
+  "share.changeFailed": "Couldn't change the link. Your Glissando server isn't answering.",
   "share.turnOffFailed": "Couldn't turn off the link. Your Glissando server isn't answering.",
   "sizeScale.small": "Small",
   "sizeScale.standard": "Standard",

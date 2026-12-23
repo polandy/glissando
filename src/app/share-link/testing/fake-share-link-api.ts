@@ -1,8 +1,12 @@
 import {
+  ServerLibraryNotFoundError,
   ServerLibraryUnavailableError,
   type ShareLink,
 } from "../../../server-library/server-library-client";
 import type { ShareLinkApi } from "../share-link-session";
+
+/** The fake server's clock, which stands still. */
+const SERVER_TIME = "2026-10-11T12:00:00.000Z";
 
 /** `down` fails every call as a silent server does; `failWith` rejects every call with it. */
 export class FakeShareLinkApi implements ShareLinkApi {
@@ -31,14 +35,21 @@ export class FakeShareLinkApi implements ShareLinkApi {
       this.#tokens += 1;
       this.shared ??= {
         token: `token-${String(this.#tokens)}`,
-        createdAt: "2026-10-11T12:00:00.000Z",
-        expiresAt:
-          expiresInSeconds === null
-            ? null
-            : new Date(
-                Date.parse("2026-10-11T12:00:00.000Z") + expiresInSeconds * 1000,
-              ).toISOString(),
+        createdAt: SERVER_TIME,
+        expiresAt: endAfter(expiresInSeconds),
       };
+      return this.shared;
+    });
+  }
+
+  /** The `expiresInSeconds` of each change of the end date, in order. */
+  readonly expiryChanges: (number | null)[] = [];
+
+  changeExpiry(slideshowId: string, expiresInSeconds: number | null): Promise<ShareLink> {
+    return this.#answer("PUT", slideshowId, () => {
+      if (this.shared === null) throw new ServerLibraryNotFoundError(slideshowId);
+      this.expiryChanges.push(expiresInSeconds);
+      this.shared = { ...this.shared, expiresAt: endAfter(expiresInSeconds) };
       return this.shared;
     });
   }
@@ -65,4 +76,8 @@ export class FakeShareLinkApi implements ShareLinkApi {
     this.#last = result;
     return result;
   }
+}
+
+function endAfter(seconds: number | null): string | null {
+  return seconds === null ? null : new Date(Date.parse(SERVER_TIME) + seconds * 1000).toISOString();
 }

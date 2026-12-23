@@ -41,14 +41,21 @@ here; this file is the full text.
   restyle must not break a test.
 - **A flake under load** is reproduced and its fix proven by repeated overloaded runs in each
   engine: `scripts/browser-stress.sh <engine> <runs> <cpus> <workers> <files…>`.
-- **WebKit "Browser connection was closed"**: the `vitest (webkit)` job logs
-  `pw:browser,vitest:browser:playwright`. `the page crashed` there means WebKit's web process went
-  down (a native crash or an out-of-memory kill), and the `[err]` lines before it are what the
+- **A browser that dies under the browser tests**: the `vitest (webkit)` and `vitest (firefox)` jobs
+  log `pw:browser,vitest:browser:playwright`. `the page crashed` there means the page's own process
+  went down (a native crash or an out-of-memory kill), and the `[err]` lines before it are what the
   browser said. The file named by `Failed to run the test` is the one that page was starting or
   running. On a Linux host running the CI image, `coredumpctl list` shows native crashes with their
-  stacks. Seen there in this image: segfaults and aborts in `libGLdispatch` at thread exit,
-  segfaults in `libLLVM` (software WebGL) and in `libgstreamer`; whether any of them ends a CI run
-  is open.
+  stacks.
+- **WebKit "Browser connection was closed" without a page crash** is WebKit's network process going
+  down, and every page's socket with it. Terminating a module worker while its module still loads
+  can corrupt that process's heap (`malloc_consolidate()` in the `[err]` lines). So a worker is
+  terminated only once it has answered every request or failed (`WorkerPictureDecoder`), and a test
+  that starts one waits for its reply first.
+- **WebKit "the page crashed" while workers start** is another WebKit bug: a null pointer while the
+  page handles a network response, in code that reports to the inspector (Playwright's connection).
+  Workers that are never terminated trigger it too, so no worker lifetime avoids it; it showed about
+  once in 14,000 worker starts of the player's stress runs.
 - **Touch emulation** (`src/app/testing/coarse-pointer.ts`, `touch-input.ts`) leaves Chromium's
   page at `(hover: none)` for good: a file that uses it goes into `TOUCH_EMULATION_TESTS` in
   `vite.config.ts`, which runs on a Chromium page of its own.

@@ -2,10 +2,11 @@
 
 ## Private (under `/api/library/`, behind the owner's sign-in)
 
-| Request                                                                                     | Answer                                                                                                                                                            |
-| ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `POST /api/library/slideshows/{id}/share`, a JSON body, optionally `{ "expiresInSeconds" }` | 201 `{ "token", "createdAt", "expiresAt" }`; 200 with the same when already shared (the body is then ignored); 400 `invalidExpiry`; 404 `notFound`; 415 `notJson` |
-| `DELETE /api/library/slideshows/{id}/share`                                                 | 204; 404 `notFound` (no such slideshow) or `notShared`                                                                                                            |
+| Request                                                                                     | Answer                                                                                                                                                                |
+| ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /api/library/slideshows/{id}/share`, a JSON body, optionally `{ "expiresInSeconds" }` | 201 `{ "token", "createdAt", "expiresAt" }`; 200 with the same when already shared (the body is then ignored); 400 `invalidExpiry`; 404 `notFound`; 415 `notJson`     |
+| `PUT /api/library/slideshows/{id}/share`, a JSON body `{ "expiresInSeconds" }`              | 200 `{ "token", "createdAt", "expiresAt" }`, the first and second as they were; 400 `invalidExpiry`; 404 `notFound` (no such slideshow) or `notShared`; 415 `notJson` |
+| `DELETE /api/library/slideshows/{id}/share`                                                 | 204; 404 `notFound` (no such slideshow) or `notShared`                                                                                                                |
 
 - `GET /api/library/slideshows` (each entry) and `GET /api/library/slideshows/{id}` also carry
   `"share": { "token", "createdAt", "expiresAt" }` or `"share": null`. `createdAt` and
@@ -13,9 +14,13 @@
   expires, which is what a request without `expiresInSeconds` makes.
 - **`expiresInSeconds`** is a whole number of seconds from 1 to ten years (315 360 000), or `null`; anything else is 400
   `invalidExpiry`. The server adds it to its own clock, so a phone's clock never matters. An
-  expired link stays in the owner's `share` (the sheet shows "expired") until it is turned off.
-- `POST` needs `Content-Type: application/json`, like every other write, so another site can't
-  turn a link on through the owner's browser (server_library/HTTP_API.md).
+  expired link stays in the owner's `share` (the sheet shows "expired") until it is turned off or
+  gets a new end.
+- **`PUT` changes when the link ends**: `expiresInSeconds` from now, or never with `null` (or
+  without it, as in `POST`). The token stays, so the address does too, and an expired link works
+  again.
+- `POST` and `PUT` need `Content-Type: application/json`, like every other write, so another site can't
+  turn a link on or prolong it through the owner's browser (server_library/HTTP_API.md).
 
 ## Public (under `/api/share/<token>/`, no sign-in)
 

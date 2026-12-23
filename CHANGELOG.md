@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.1.21](https://github.com/polandy/glissando/compare/glissando-v0.1.20...glissando-v0.1.21) (2026-12-23)
+
+
+### Features
+
+* **picture-editor:** the caption comes first in the panel ([#575](https://github.com/polandy/glissando/issues/575)) ([03a62b6](https://github.com/polandy/glissando/commit/03a62b681bcd4388d65c5be9e31b1f5ff2004b7f))
+* **share:** the Share sheet is sorted by what the user wants to do ([#585](https://github.com/polandy/glissando/issues/585)) ([165428b](https://github.com/polandy/glissando/commit/165428b88bf71955470e9e79977b4e83d5c2b518))
+
+
+### Bug Fixes
+
+* **export-player:** a card's title starts below the close button in a container of any shape ([#581](https://github.com/polandy/glissando/issues/581)) ([d4b9124](https://github.com/polandy/glissando/commit/d4b9124927151a7bff7f76f83b0a9de3b14a682a))
+* **header:** the library header fits at 320 px while two jobs run ([#573](https://github.com/polandy/glissando/issues/573)) ([a5dc5e3](https://github.com/polandy/glissando/commit/a5dc5e3ba38504ce4025121ff89d80dbc309e77f))
+* **player:** a loading song is no longer torn down, which hung WebKit ([#583](https://github.com/polandy/glissando/issues/583)) ([2bf618a](https://github.com/polandy/glissando/commit/2bf618a0c11de48757bdbc7f1139d67161ef4f3b))
+* **release:** the Pages deployment waits for its artifact and can be repeated ([#574](https://github.com/polandy/glissando/issues/574)) ([7bfc061](https://github.com/polandy/glissando/commit/7bfc0616a0389195827eac9d76c9be593d965477))
+
 ## [0.1.20](https://github.com/polandy/glissando/compare/glissando-v0.1.19...glissando-v0.1.20) (2026-12-23)
 
 

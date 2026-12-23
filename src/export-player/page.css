@@ -143,10 +143,17 @@ noscript p {
   }
 }
 
-@media (orientation: landscape) {
-  .close ~ .card {
-    padding-inline: calc(68px + env(safe-area-inset-left)) calc(68px + env(safe-area-inset-right));
-  }
+.close ~ .card {
+  padding-inline: calc(24px + env(safe-area-inset-left)) calc(24px + env(safe-area-inset-right));
+}
+
+/* Tops clear the close button (12px + hit-min), less the title's 6px margin and the 12px+ eyebrow. */
+.close ~ .start {
+  padding-top: calc(12px + var(--gl-hit-min) - 6px - 12px + env(safe-area-inset-top));
+}
+
+.close ~ .end {
+  padding-top: calc(12px + var(--gl-hit-min) - 6px + env(safe-area-inset-top));
 }
 
 .controls {

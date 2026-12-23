@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   PictureDecodeError,
   WorkerPictureDecoder,
@@ -20,6 +20,10 @@ class FakeDecodeWorker implements PictureDecodeWorker {
 
   reply(reply: DecodeReply): void {
     this.onmessage?.(new MessageEvent("message", { data: reply }));
+  }
+
+  answer(index: number): void {
+    this.reply({ id: this.requests[index]?.id ?? -1, kind: "decoded", picture: PICTURE });
   }
 
   terminated = false;
@@ -91,18 +95,6 @@ describe("WorkerPictureDecoder", () => {
     expect((error as PictureDecodeError).cause).toBe(refused);
   });
 
-  it("terminates a worker that crashed", () => {
-    const worker = new FakeDecodeWorker();
-    const decoder = new WorkerPictureDecoder(() => worker);
-    decoder.decode(BYTES).catch(() => {
-      // The crash rejects it; this case is about the worker.
-    });
-
-    worker.crash();
-
-    expect(worker.terminated).toBe(true);
-  });
-
   it("keeps a request rejected when its decoded picture arrives late", async () => {
     const worker = new FakeDecodeWorker();
     const decoder = new WorkerPictureDecoder(() => worker);
@@ -114,14 +106,76 @@ describe("WorkerPictureDecoder", () => {
     await expect(pending).rejects.toBeInstanceOf(PictureDecodeError);
   });
 
-  it("terminates the worker on dispose and rejects what it was decoding", async () => {
-    const worker = new FakeDecodeWorker();
-    const decoder = new WorkerPictureDecoder(() => worker);
+  it("rejects on dispose what it was decoding", async () => {
+    const decoder = new WorkerPictureDecoder(() => new FakeDecodeWorker());
     const pending = decoder.decode(BYTES);
 
     decoder.dispose();
 
-    expect(worker.terminated).toBe(true);
     await expect(pending).rejects.toBeInstanceOf(PictureDecodeError);
+  });
+
+  describe("ending its worker", () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    function decoding(count: number) {
+      const worker = new FakeDecodeWorker();
+      const decoder = new WorkerPictureDecoder(() => worker);
+      for (let index = 0; index < count; index++) {
+        decoder.decode(BYTES).catch(() => {
+          // The end of the decoder rejects it; these cases are about the worker.
+        });
+      }
+      return { worker, decoder };
+    }
+
+    it("leaves a worker that is still loading or decoding alone on dispose, and terminates it in a task after its last answer", () => {
+      const { worker, decoder } = decoding(2);
+
+      decoder.dispose();
+      worker.answer(0);
+      vi.runAllTimers();
+      expect(worker.terminated).toBe(false);
+
+      worker.answer(1);
+      expect(worker.terminated).toBe(false);
+      vi.runAllTimers();
+      expect(worker.terminated).toBe(true);
+    });
+
+    it("terminates a worker with nothing left to decode in a task after dispose", () => {
+      const { worker, decoder } = decoding(1);
+      worker.answer(0);
+
+      decoder.dispose();
+      expect(worker.terminated).toBe(false);
+      vi.runAllTimers();
+
+      expect(worker.terminated).toBe(true);
+    });
+
+    it("terminates a worker that crashed", () => {
+      const { worker } = decoding(1);
+
+      worker.crash();
+      vi.runAllTimers();
+
+      expect(worker.terminated).toBe(true);
+    });
+
+    it("terminates a disposed worker whose module then fails to load", () => {
+      const { worker, decoder } = decoding(1);
+
+      decoder.dispose();
+      worker.crash();
+      vi.runAllTimers();
+
+      expect(worker.terminated).toBe(true);
+    });
   });
 });

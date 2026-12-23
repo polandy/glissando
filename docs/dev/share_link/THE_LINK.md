@@ -5,6 +5,8 @@
   service's injected random source.
 - **One link per slideshow.** It is valid until it is turned off. Turning it off deletes the
   token, and sharing again makes a new one. Deleting the slideshow deletes its link.
+- **Its end date can be changed**, to a later or an earlier one or to none, and the address stays
+  the same. An expired link works again once it has a new end (HTTP_API.md, Private).
 - **Live**: the recipient's page loads the slideshow as it is now whenever it starts (the page
   opens, Play, "Play again"), so edits show up there.
 - The token is stored as it is, so every device of the household can show the link again.
