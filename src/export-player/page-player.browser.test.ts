@@ -12,7 +12,8 @@ import { TimelineChangedError } from "../player/same-timeline";
 import type { Slideshow } from "../player/slideshow";
 import { SlideshowPlayer } from "../player/slideshow-player";
 import { MutableMusicOutput } from "./mutable-music-output";
-import { createPagePlayer, type PagePlayer } from "./page-player";
+import { createPagePlayer } from "./page-player";
+import type { PagePlayer, PagePlayerHooks, PlayablePage } from "./page-player";
 import { createPageView, type PageView } from "./page-view";
 
 const COPY: PageCopy = {
@@ -38,6 +39,8 @@ afterEach(() => {
   view?.remove();
   for (const element of hostElements) element.remove();
   hostElements = [];
+  Reflect.deleteProperty(document, "fullscreenEnabled");
+  Reflect.deleteProperty(document.documentElement, "requestFullscreen");
   vi.restoreAllMocks();
 });
 
@@ -58,17 +61,28 @@ function openView(): PageView {
 }
 
 /** A view in a host's page: its container ends above the window's bottom edge. */
-function embeddedView(): { readonly view: PageView; readonly container: HTMLElement } {
+function embeddedView(options = VIEW_OPTIONS) {
   const container = document.createElement("div");
   container.style.cssText = "position:relative;width:320px;height:180px";
   const below = document.createElement("div");
   below.style.height = "2000px";
   document.body.append(container, below);
   hostElements = [container, below];
-  const embedded = createPageView(container, { stateRoot: container, ...VIEW_OPTIONS });
+  const embedded = createPageView(container, { stateRoot: container, ...options });
   embedded.stage.style.cssText = "position:absolute;inset:0";
   embedded.controls.style.cssText = "position:absolute;left:0;right:0;top:100px;height:40px";
   return { view: embedded, container };
+}
+
+async function playable(slideshow: Slideshow): Promise<PlayablePage> {
+  return { slideshow, openPicture: openingOnly(PICTURE_ID, await redPng()) };
+}
+
+function playerIn(shownView: PageView, hooks: PagePlayerHooks = {}): PagePlayer {
+  view = shownView;
+  const music = new MutableMusicOutput(createMusicAudioContext);
+  player = createPagePlayer(view, music, startPictureDecodeWorker, hooks);
+  return player;
 }
 
 /** Takes the insets the player is given to glide to; `next` settles at the next one that matches. */
@@ -91,17 +105,11 @@ function captureInsets() {
 /** Plays in an embedded view until the captions are first lifted, by `lifted` pixels. */
 async function playEmbedded() {
   const embedded = embeddedView();
-  view = embedded.view;
   const insets = captureInsets();
-  const created = createPagePlayer(
-    view,
-    new MutableMusicOutput(createMusicAudioContext),
-    startPictureDecodeWorker,
-  );
-  player = created;
-  const openPicture = openingOnly(PICTURE_ID, await redPng());
+  const created = playerIn(embedded.view);
+  const page = await playable(OPENED_PICTURE_SHOW);
   const firstLift = insets.next((inset) => inset > 0);
-  created.show({ slideshow: OPENED_PICTURE_SHOW, openPicture }, { atSeconds: 0, play: true });
+  created.show(page, { atSeconds: 0, play: true });
   const lifted = await firstLift;
   return { player: created, container: embedded.container, insets, lifted };
 }
@@ -111,23 +119,30 @@ const TWO_SLIDES: Slideshow = {
   slides: [...OPENED_PICTURE_SHOW.slides, ...OPENED_PICTURE_SHOW.slides],
 };
 
+/** A player in `shownView`, paused at the start, where its keys act. */
+async function showPaused(shownView: PageView): Promise<PagePlayer> {
+  const created = playerIn(shownView);
+  created.show(await playable(TWO_SLIDES));
+  shownView.showState("paused");
+  return created;
+}
+
+/** False when the player took the key: it prevents the default of each key it acts on. */
+function press(target: HTMLElement, key: string): boolean {
+  const init = { key, bubbles: true, cancelable: true };
+  return target.dispatchEvent(new KeyboardEvent("keydown", init));
+}
+
 /** A page player that records the slides its hook is told; `told(n)` settles at the n-th. */
 function playerTellingSlides() {
   const slides: number[] = [];
   const waiting = new Map<number, () => void>();
-  view = openView();
-  const created = createPagePlayer(
-    view,
-    new MutableMusicOutput(createMusicAudioContext),
-    startPictureDecodeWorker,
-    {
-      slide: (index) => {
-        slides.push(index);
-        waiting.get(slides.length)?.();
-      },
+  const created = playerIn(openView(), {
+    slide: (index) => {
+      slides.push(index);
+      waiting.get(slides.length)?.();
     },
-  );
-  player = created;
+  });
   const told = (count: number) =>
     new Promise<void>((resolve) => {
       if (slides.length >= count) resolve();
@@ -148,19 +163,16 @@ describe("createPagePlayer", () => {
       return startPictureDecodeWorker();
     });
 
-    player.show({
-      slideshow: OPENED_PICTURE_SHOW,
-      openPicture: openingOnly(PICTURE_ID, await redPng()),
-    });
+    player.show(await playable(OPENED_PICTURE_SHOW));
 
     await expect(factoryCalled).resolves.toBeUndefined();
   });
 
   it("tells the first slide once the player can play", async () => {
     const telling = playerTellingSlides();
-    const openPicture = openingOnly(PICTURE_ID, await redPng());
+    const page = await playable(TWO_SLIDES);
 
-    telling.player.show({ slideshow: TWO_SLIDES, openPicture });
+    telling.player.show(page);
     expect(telling.slides).toEqual([]);
 
     await telling.told(1);
@@ -169,8 +181,7 @@ describe("createPagePlayer", () => {
 
   it("tells the slide a seek lands on, once", async () => {
     const telling = playerTellingSlides();
-    const openPicture = openingOnly(PICTURE_ID, await redPng());
-    telling.player.show({ slideshow: TWO_SLIDES, openPicture });
+    telling.player.show(await playable(TWO_SLIDES));
     await telling.told(1);
 
     const [, secondStart] = telling.player.pictureStarts;
@@ -184,10 +195,7 @@ describe("createPagePlayer", () => {
 
   it("tells the first slide again for the next slideshow shown", async () => {
     const telling = playerTellingSlides();
-    const page = {
-      slideshow: TWO_SLIDES,
-      openPicture: openingOnly(PICTURE_ID, await redPng()),
-    };
+    const page = await playable(TWO_SLIDES);
     telling.player.show(page);
     await telling.told(1);
 
@@ -199,24 +207,20 @@ describe("createPagePlayer", () => {
 
   it("hands a recomposed page to the shown player, which refuses another timeline", async () => {
     const telling = playerTellingSlides();
-    const openPicture = openingOnly(PICTURE_ID, await redPng());
-    const page = { slideshow: TWO_SLIDES, openPicture };
+    const page = await playable(TWO_SLIDES);
+    const otherTimeline = await playable(OPENED_PICTURE_SHOW);
     telling.player.show(page);
     await telling.told(1);
 
     expect(() => telling.player.updateUpcoming(page)).not.toThrow();
-    expect(() =>
-      telling.player.updateUpcoming({ slideshow: OPENED_PICTURE_SHOW, openPicture }),
-    ).toThrow(TimelineChangedError);
+    expect(() => telling.player.updateUpcoming(otherTimeline)).toThrow(TimelineChangedError);
   });
 
   it("refuses a recomposed page before the first show", async () => {
     const { player: unshown } = playerTellingSlides();
-    const openPicture = openingOnly(PICTURE_ID, await redPng());
+    const page = await playable(TWO_SLIDES);
 
-    expect(() => unshown.updateUpcoming({ slideshow: TWO_SLIDES, openPicture })).toThrow(
-      /no player yet/,
-    );
+    expect(() => unshown.updateUpcoming(page)).toThrow(/no player yet/);
   });
 
   it("lifts the captions above the controls of its own stage, not of the window", async () => {
@@ -238,5 +242,58 @@ describe("createPagePlayer", () => {
     await expect(next).resolves.toBe(60);
     window.removeEventListener("resize", windowResized);
     expect(windowResized).not.toHaveBeenCalled();
+  });
+
+  it("takes a key pressed inside its root", async () => {
+    const { view: embedded } = embeddedView();
+    const paused = await showPaused(embedded);
+
+    expect(press(embedded.stage, "ArrowRight")).toBe(false);
+    expect(paused.currentTime).toBe(5);
+  });
+
+  it("leaves a key pressed outside its root to the host page", async () => {
+    const { view: embedded } = embeddedView();
+    const paused = await showPaused(embedded);
+    expect(press(embedded.stage, "ArrowRight")).toBe(false);
+    const reached = paused.currentTime;
+
+    expect(press(document.body, "ArrowRight")).toBe(true);
+    expect(paused.currentTime).toBe(reached);
+  });
+
+  it("takes a key pressed anywhere on a whole page", async () => {
+    const paused = await showPaused(openView());
+
+    expect(press(document.body, "ArrowRight")).toBe(false);
+    expect(paused.currentTime).toBe(5);
+  });
+
+  it("shows its controls on a pointer move inside its root, not on one outside", async () => {
+    const { view: embedded, container } = embeddedView();
+    await showPaused(embedded);
+    embedded.stage.click();
+    expect(container.dataset["controls"]).toBe("hidden");
+
+    document.body.dispatchEvent(new PointerEvent("pointermove", { bubbles: true }));
+    expect(container.dataset["controls"]).toBe("hidden");
+
+    embedded.stage.dispatchEvent(new PointerEvent("pointermove", { bubbles: true }));
+    expect(container.dataset["controls"]).toBe("shown");
+  });
+
+  it("takes its root full screen, not the document", async () => {
+    const { view: embedded, container } = embeddedView({ ...VIEW_OPTIONS, withFullScreen: true });
+    await showPaused(embedded);
+    Object.defineProperty(document, "fullscreenEnabled", { configurable: true, value: true });
+    const rootRequest = vi.fn(() => Promise.resolve());
+    const documentRequest = vi.fn(() => Promise.resolve());
+    container.requestFullscreen = rootRequest;
+    document.documentElement.requestFullscreen = documentRequest;
+
+    embedded.fullScreen?.click();
+
+    expect(rootRequest).toHaveBeenCalledOnce();
+    expect(documentRequest).not.toHaveBeenCalled();
   });
 });
