@@ -1,8 +1,9 @@
 import type { Route } from "@playwright/test";
 import { shareDocumentOf } from "../../server/share-document";
 import type { FakeGlissandoServer, LibraryRecord } from "./fake-glissando-server";
+import { silentTrack } from "./media";
 
-const SHARE_API_PATH = /^\/api\/share\/([^/]+)(?:\/(\d+)\/pictures\/(\d+))?$/;
+const SHARE_API_PATH = /^\/api\/share\/([^/]+)(?:\/(\d+)\/pictures\/(\d+)|\/songs\/(\d+))?$/;
 const FAKE_SHARE_TOKEN_PREFIX = "fakeShareToken";
 const FAKE_SHARE_TOKEN_COUNT_DIGITS = 8;
 const MS_PER_SECOND = 1000;
@@ -49,19 +50,27 @@ export function answerShare(
   return route.fulfill({ status: HTTP_NOT_FOUND, json: { error: "notFound", detail: path } });
 }
 
-/** The public share API: the document and the pictures; no songs, as no case shares a slideshow with music. */
+/** The public share API: the document, the pictures and the songs, each song silent. */
 export function answerShareApi(route: Route, server: FakeGlissandoServer, photo: () => Uint8Array) {
   const path = new URL(route.request().url()).pathname;
   const notFound = (error: string) =>
     route.fulfill({ status: HTTP_NOT_FOUND, json: { error, detail: path } });
   const match = path.match(SHARE_API_PATH);
   if (match === null) return notFound("notFound");
-  const [, token, revision, position] = match;
+  const [, token, revision, position, songPosition] = match;
   const record = server.slideshows.find((slideshow) => slideshow.share?.token === token);
   if (route.request().method() !== "GET" || record === undefined) return notFound("notShared");
   const expiresAt = record.share?.expiresAt ?? null;
   if (expiresAt !== null && server.shareNowMs >= Date.parse(expiresAt)) return notFound("expired");
   const { slideshow } = record.document;
+  if (songPosition !== undefined) {
+    const song = slideshow.songs[Number(songPosition)];
+    if (song === undefined) return notFound("noSuchSong");
+    return route.fulfill({
+      contentType: song.mimeType,
+      body: silentTrack("song.wav", song.durationMs / MS_PER_SECOND).buffer,
+    });
+  }
   if (revision === undefined) {
     return route.fulfill({
       json: {

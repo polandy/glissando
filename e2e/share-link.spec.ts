@@ -100,3 +100,58 @@ test("E2E-160 a link made with an end date plays until then, and the recipient s
   await expect(recipient.getByText("Dieser Link ist abgelaufen")).toBeVisible();
   await expect(recipient.getByRole("button", { name: "Abspielen" })).toHaveCount(0);
 });
+
+test("E2E-168 the start card of a shared slideshow with music says that it plays with sound", async ({
+  page,
+}) => {
+  let jpeg: Uint8Array | null = null;
+  const server = await fakeGlissandoServer(page, () => {
+    if (jpeg === null) throw new Error("a photo was asked for before the case made one");
+    return jpeg;
+  });
+  await openApp(page);
+  jpeg = (await pictureTakenOn(page, "photo.jpg", "2019-07-02", "#4db6ac")).buffer;
+  await createServerSlideshow(page);
+
+  await chooseShareRow(page, /^Link teilen/);
+  const sheet = page.getByRole("dialog", { name: "Per Link teilen" });
+  await sheet.getByRole("button", { name: "Link erstellen" }).click();
+  const link = sheet.getByRole("status", { name: "Link" });
+  await expect(link).toHaveText(/\/s\/[\w-]{22}$/);
+  const url = (await link.textContent()) ?? "";
+  // The app's import makes no music here, so the server's document gets its song directly.
+  const [record] = server.slideshows;
+  if (record === undefined) throw new Error("the server holds no slideshow");
+  record.document = {
+    ...record.document,
+    slideshow: {
+      ...record.document.slideshow,
+      songs: [{ musicId: "song-1", fileName: "song.wav", durationMs: 8000, mimeType: "audio/wav" }],
+    },
+  };
+
+  const recipient = await page.context().newPage();
+  server.attachPage(recipient);
+  await recipient.goto(url);
+  await expect(recipient.locator("html")).toHaveAttribute("data-state", "start");
+  await expect(recipient.getByText("Eine Diashow für dich", { exact: true })).toBeVisible();
+  await expect(recipient.getByRole("button", { name: "Mit Ton abspielen" })).toBeVisible();
+  await expect(recipient.getByText("Spielt mit Ton", { exact: true })).toBeVisible();
+  for (const viewport of [
+    { width: 320, height: 640 },
+    { width: 360, height: 800 },
+    { width: 390, height: 844 },
+    { width: 412, height: 915 },
+    { width: 1194, height: 834 },
+  ]) {
+    await recipient.setViewportSize(viewport);
+    await expect(recipient.getByText("Spielt mit Ton", { exact: true })).toBeInViewport();
+    expect(
+      await recipient.evaluate(
+        () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+      ),
+    ).toBe(true);
+  }
+  await recipient.getByRole("button", { name: "Mit Ton abspielen" }).click();
+  await expect(recipient.locator("html")).toHaveAttribute("data-state", "playing");
+});
