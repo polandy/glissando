@@ -45,6 +45,7 @@ describe("keepToastsClear", () => {
     barBelowTheFold();
 
     await publishes("0px");
+    expect(clearance()).toBe("0px");
   });
 
   it("makes room once scrolling brings the bar into view", async () => {
@@ -53,6 +54,7 @@ describe("keepToastsClear", () => {
     window.scrollTo(0, root.scrollHeight);
 
     await publishes("40px");
+    expect(clearance()).toBe("40px");
   });
 
   it("makes room once shorter content brings the bar into view", async () => {
@@ -62,5 +64,6 @@ describe("keepToastsClear", () => {
     content.style.height = `${root.clientHeight - 40}px`;
 
     await publishes("40px");
+    expect(clearance()).toBe("40px");
   });
 });
