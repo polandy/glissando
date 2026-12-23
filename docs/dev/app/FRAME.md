@@ -10,7 +10,8 @@ https://polandy.github.io/glissando-assets/mockups/picture-frame/. Roadmap item 
 A "Picture frame" card on the start screen, only while `serverState.kind === "on"`
 (`docs/dev/SERVER_LIBRARY.md`): the frame reads an Immich album through the same server proxy as
 the rest of the server library, so it needs the server exactly as that does. The card is absent
-while the server is off or unreachable (E2E-050).
+while the server is off or unreachable (E2E-050). Where its text and its "Set up" button do not
+fit side by side, the button wraps under the text, so the card never scrolls the page sideways.
 
 The card carries a ✕ ("Hide the picture frame card") that hides it. The choice is kept in this
 browser (`src/app/frame/frame-card-preference.ts`) and survives a reload. Hiding shows the toast
