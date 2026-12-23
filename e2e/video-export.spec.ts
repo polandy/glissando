@@ -117,7 +117,7 @@ const SHEET_VIEWPORTS = [
   { width: 1194, height: 834 },
 ] as const;
 
-test("E2E-172 the video sheet names each size by its purpose and says before the start to keep Glissando in front", async ({
+test("E2E-173 the video sheet names each size by its purpose and says before the start to keep Glissando in front", async ({
   page,
   browserName,
 }) => {
