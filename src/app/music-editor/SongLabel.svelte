@@ -44,9 +44,7 @@
     {:else}
       {@render detail(song)}
     {/if}
-    {#if song.volumeBadge !== undefined}
-      <VolumeBadge badge={song.volumeBadge} />
-    {/if}
+    <VolumeBadge badge={song.volumeBadge} />
   </span>
 </span>
 <span class="tag">
@@ -91,6 +89,10 @@
     align-items: center;
     column-gap: 8px;
     min-width: 0;
+  }
+  /* A second detail line (the import step's) stays a line of its own. */
+  .detail :global(small + small) {
+    flex-basis: 100%;
   }
   .badge {
     padding: 1px 6px;
