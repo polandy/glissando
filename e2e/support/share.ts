@@ -9,10 +9,10 @@ export async function openShare(page: Page): Promise<Locator> {
 export type ShareRow = "link" | "video" | "page" | "file";
 
 const SHARE_ROW_NAMES: Record<ShareRow, RegExp> = {
-  link: /^(Link teilen|Per Link geteilt)/,
-  video: /^Video/,
-  page: /^Webseite/,
-  file: /^Glissando-Datei/,
+  link: /^(Link schicken|Link ist an|Link ist abgelaufen)/,
+  video: /^Video schicken/,
+  page: /^Als Webseite speichern/,
+  file: /^Ganze Diashow speichern/,
 };
 
 /** Opens the Share sheet and chooses the row of one kind. */

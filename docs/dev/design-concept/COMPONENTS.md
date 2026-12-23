@@ -93,7 +93,7 @@ Caption size, semibold, padding 2 px 8 px, pill radius; one line.
 | Tone     | Fill               | Use                                                      |
 | -------- | ------------------ | -------------------------------------------------------- |
 | neutral  | `--gl-hover`       | A count, "Sample", "Automatic"                           |
-| accent   | `--gl-accent-tint` | "Chosen", the current value in a sheet title             |
+| accent   | `--gl-accent-tint` | "Chosen", "Best", the current value in a sheet title     |
 | mint     | `--gl-mint-tint`   | "On", "Done", "Saved"                                    |
 | lemon    | lemon tint         | A warning count                                          |
 | coral    | coral tint         | A failed count                                           |

@@ -7,21 +7,29 @@
   shared link included, and the row grows with it). A row opens its sheet in place of the chooser; Back
   in that sheet's head returns to it, Close closes the whole flow and gives the focus back to the
   Share button. The sheets are `ShareSheet` (link), `VideoExportSheet`, `HtmlExportSheet` and
-  `GlissandoFileSheet`. Group "Watch by link · stays up to date" holds the link row and is absent
-  without a server library; group "Save a copy · as it is now" holds Video, Web page and
-  Glissando file. The Video row carries the Apple note ("won't play on iPhone, iPad or Apple TV
-  from this browser") under its text whenever the browser has no AAC encoder (Opus sound,
-  ADR-0015); the chooser asks the browser when it opens, so the row says it before the sheet does.
-- **Link row** (`ShareOption.svelte` in the chooser):
-  - Server slideshow, not shared: link icon, "Share link", "Anyone with the link can watch",
-    chevron.
-  - Shared: "Shared by link", the link without its scheme, a mint "On" pill,
-    chevron.
-  - Device slideshow: dimmed, not a button, "Save it on your Glissando server to share it by
-    link."
+  `GlissandoFileSheet`, each headed by its row's title (the link sheet: "Send a link"). Group
+  "Send to someone" holds the link row (server slideshows only), then Send a video, then, for a
+  device slideshow with a Glissando server, the link hint. Group "Keep or move" holds Save the
+  whole slideshow, then Save as a web page. The video row carries the Apple note ("won't play on
+  iPhone, iPad or Apple TV from this browser") under its text whenever the browser has no AAC
+  encoder (Opus sound, ADR-0015); the chooser asks the browser when it opens, so the row says it
+  before the sheet does.
+- **Rows** (`ShareOption.svelte` in the chooser):
+  - Link, not shared: link icon, "Send a link", "They tap it and watch in the browser. Nothing to
+    install.", an accent "Best" pill, chevron.
+  - Link, shared: "Link is on", "Anyone with the link can watch. Copy it, or turn it off.", a mint
+    "On" pill, chevron.
+  - Link, expired: "Link expired", "Turn it off to make a new one.", no pill, chevron.
+  - Device slideshow with a Glissando server: dimmed, not a button, "Save it on your Glissando
+    server to send a link."
+  - Video: "A file for a messenger · takes about as long as the slideshow"; it carries the "Best"
+    pill when no link row stands above it.
+  - Save the whole slideshow: "To carry on at another device, or as a backup · about <size>"
+    (without the size while unknown; a server slideshow: its Immich hint).
+  - Save as a web page: "One file that plays in a browser without Glissando".
 - **Share sheet** (`ShareSheet.svelte`; a dialog on desktop, a bottom sheet on the phone; closing
   its Back control and turning the link off return to the Share sheet):
-  - **Not shared**: "Share by link", the summary "<title> · 50 pictures · 4:10 · with music", three
+  - **Not shared**: "Send a link", the summary "<title> · 50 pictures · 4:10 · with music", three
     lines (anyone with the link can watch in a browser, without signing in or installing
     anything; they see the slideshow in 4K with its music and captions, and nothing else; edits
     show up, and it works until it expires or you turn it off), a "Link works" choice (until I
@@ -29,7 +37,7 @@
     "Create link". The choice is sent as `expiresInSeconds`, so the server's clock decides.
   - **Shared**: the link (read-only, mono; a tap or click selects all of it) with "Copy" where
     the browser offers the clipboard, so not over plain `http:` (then "Copied" for 2 s, from the
-    injected scheduler), "Share …" where `navigator.share` exists, "Open as viewer" (a new tab), and
+    injected scheduler), "Send …" where `navigator.share` exists, "Open as viewer" (a new tab), and
     "QR code", which shows or hides the link's QR code. Below that, "Active since <date> · works
     until you turn it off" or, for a link with an end date, "works until <date>" ("expired
     <date>" once it has passed), the dates in the app's date format (`formatDate`, "11.10.2026" in German),

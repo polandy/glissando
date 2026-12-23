@@ -193,7 +193,7 @@ skipped when playing.
 ## 4. Optional: share a slideshow by link
 
 A slideshow on the server can get a link that anyone can open in a browser to watch it, without
-signing in: "Share link" in the slideshow's info panel, then "Create link". Whoever has the link
+signing in: **Share** next to the slideshow's title, then "Send a link", then "Create link". Whoever has the link
 sees that slideshow with its music and captions, and nothing else: not your Immich, not your
 other slideshows, no file names or places. Your edits show up behind the link, and it works until
 you turn it off in the same sheet. When you create it you can also give it an end date (1 day,

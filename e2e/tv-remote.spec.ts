@@ -80,7 +80,7 @@ test("E2E-052 a guest on the share page scans the QR, and the remote pauses and 
   await createServerSlideshow(page);
 
   await chooseShareRow(page, "link");
-  const sheet = page.getByRole("dialog", { name: "Per Link teilen" });
+  const sheet = page.getByRole("dialog", { name: "Link schicken" });
   await sheet.getByRole("button", { name: "Link erstellen" }).click();
   const link = sheet.getByRole("status", { name: "Link" });
   await expect(link).toHaveText(/\/s\/[\w-]{22}$/);

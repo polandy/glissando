@@ -60,7 +60,7 @@
 
   const link = $derived.by((): ShareChooserLink => {
     if (storage === null) return { kind: "absent" };
-    if (linkSession !== null) return { kind: "server", url: linkView?.link?.url ?? null };
+    if (linkSession !== null) return { kind: "server", shared: linkView?.link ?? null };
     return storage.kind === "device" ? { kind: "device" } : { kind: "absent" };
   });
 

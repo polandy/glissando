@@ -47,7 +47,7 @@ describe.skipIf(!canEmulate).each(THEMES)("sheet touch targets, %s theme", (them
   it("gives every control of the share chooser a 44 px square", () => {
     const target = mount(ShareChooser, {
       subject: SUBJECT,
-      link: { kind: "server", url: null },
+      link: { kind: "server", shared: null },
       exportState: IDLE,
       onServer: false,
       videoNoApple: true,

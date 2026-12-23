@@ -105,12 +105,18 @@ chapters on or off for the whole slideshow; chapters you added stay either way.
 All of it is behind the **Share** button next to the slideshow's title. It opens a list in two
 groups; choose a row and its sheet opens, with **Back** (or Esc) to the list and ✕ to close.
 
-- **Watch by link** needs a self-hosted Glissando ([self-hosting](self-hosting.md)): a link anyone
-  can watch, which stays up to date until you turn it off. You can also give it an end date
-  (1, 7 or 30 days) when you create it; after that it shows "This link has expired".
-- **Video**: an MP4 you can send or put on a TV stick. Making it takes about as long as the slideshow, and Glissando has to stay in front meanwhile; if making the video paused because Glissando was in the background, the sheet says so when you come back, nothing is lost, and it carries on. Where the browser cannot make AAC sound (some Chromium builds), the row says the video won't play on iPhone, iPad or Apple TV; create it in Safari for those.
-- **Web page**: one file that plays in any browser, no Glissando needed.
-- **Glissando file**: **Save file** moves a slideshow with its pictures, music and settings to another
+**Send to someone**
+
+- **Send a link** needs a self-hosted Glissando ([self-hosting](self-hosting.md)): the other person
+  taps the link and watches in the browser, with nothing to install. The link stays up to date
+  until you turn it off (the row then reads **Link is on**). You can also give it an end date
+  (1, 7 or 30 days) when you create it; after that it shows "This link has expired" and your row
+  reads **Link expired**: turn the link off to make a new one.
+- **Send a video**: an MP4 you can send with a messenger or put on a TV stick. Making it takes about as long as the slideshow, and Glissando has to stay in front meanwhile; if making the video paused because Glissando was in the background, the sheet says so when you come back, nothing is lost, and it carries on. Where the browser cannot make AAC sound (some Chromium builds), the row says the video won't play on iPhone, iPad or Apple TV; create it in Safari for those.
+
+**Keep or move**
+
+- **Save the whole slideshow**: **Save file** moves a slideshow with its pictures, music and settings to another
   device; import it there. Glissando checks a file whole, every picture and song included, before
   it keeps anything of it, and refuses a file that is damaged or not what it claims to be. The
   file is a ZIP: rename it to `.zip` to look inside. A copy you unpacked, edited and zipped again
@@ -120,6 +126,7 @@ groups; choose a row and its sheet opens, with **Back** (or Esc) to the list and
   Glissando, unpack the whole file and open `index.html` in a browser; Firefox plays at once,
   Chrome, Edge and Safari ask you to choose the unpacked folder first. It plays what
   `glissando.json` says, so your edits show.
+- **Save as a web page**: one file that plays in a browser without Glissando.
 - **TV, picture frame** need a self-hosted Glissando ([self-hosting](self-hosting.md)): a TV you
   control from the phone (`/tv`), and an Immich album played endlessly (the Picture frame card,
   or Settings).

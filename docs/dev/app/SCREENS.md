@@ -51,11 +51,11 @@
   pictures and its own ⋯ menu, and its edits are saved on the server
   (server_library/IN_THE_APP.md).
 - **Share** (`screens/slideshow/share/`, share_link/IN_THE_APP.md): the info panel's Share button
-  opens a chooser with the groups "Watch by link" (link row, only with a server library) and "Save
-  a copy" (Video, Web page, Glissando file); a row opens its sheet in place of the chooser, whose
-  Back control returns to it, and Close gives the focus back to the Share button. The file row's
-  subtitle reads "A .glissando file, about 184 MB" (a server slideshow: its Immich hint), measured
-  when the sheet opens, again only after its pictures or music changed.
+  opens a chooser with the groups "Send to someone" (link, video) and "Keep or move" (whole
+  slideshow, web page); a row opens its sheet in place of the chooser, whose Back control returns
+  to it, and Close gives the focus back to the Share button. The file row's subtitle names the
+  size (a server slideshow: its Immich hint), measured when the sheet opens, again only after its
+  pictures or music changed.
 - **Glissando file** ([GLISSANDO_FILE_SCREENS.md](GLISSANDO_FILE_SCREENS.md)): its sheet, the background export and opening a `.glissando` file.
 - **Open notice**: an open's notice shows on the screen the open started from ([GLISSANDO_FILE_SCREENS.md](GLISSANDO_FILE_SCREENS.md)).
 - **Import** (`import/`, [IMPORT_WIZARD.md](IMPORT_WIZARD.md)) and the **player** ([PLAYER_OVERLAY.md](PLAYER_OVERLAY.md)) open from these.

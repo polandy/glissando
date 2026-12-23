@@ -13,7 +13,7 @@
   import SharedLinkBody from "./SharedLinkBody.svelte";
   import type { ShareLinkRequest, ShareLinkSession, ShareLinkState } from "./share-link-session";
 
-  /** "Share by link" (share_link/IN_THE_APP.md): not shared, shared, "Turn off the link?". */
+  /** "Send a link" (share_link/IN_THE_APP.md): not shared, shared, "Turn off the link?". */
   let {
     session,
     subject,

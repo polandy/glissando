@@ -10,7 +10,7 @@
   import SavedNote from "../export-sheet/SavedNote.svelte";
   import { inBackground } from "../../../errors/background";
 
-  /** "Glissando file" (GLISSANDO_FILE.md); closing the sheet leaves the export running. */
+  /** "Save the whole slideshow" (GLISSANDO_FILE.md); closing the sheet leaves the export running. */
   let {
     subject,
     exportState,
