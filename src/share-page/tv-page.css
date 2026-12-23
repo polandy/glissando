@@ -32,9 +32,8 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: calc(var(--tv-gap) * 2);
+  overflow: auto;
   background: radial-gradient(circle at 30% 30%, var(--gl-player-glass), var(--gl-player-bg) 70%);
-  text-align: start;
 }
 
 .tv-card[hidden],
@@ -43,16 +42,19 @@
   display: none;
 }
 
-.tv-text {
-  display: grid;
-  gap: calc(var(--tv-gap) / 2);
-  max-width: 34ch;
+/* `margin: auto` centres, and keeps the top reachable when the column is taller than the screen. */
+.tv-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gl-space-24);
+  margin: auto;
 }
 
 .wordmark {
   font-family: var(--gl-font-wordmark);
   font-weight: var(--gl-weight-wordmark);
-  font-size: calc(var(--gl-size-display) * var(--tv-scale));
+  font-size: var(--gl-size-wordmark);
   color: var(--gl-accent);
 }
 
@@ -71,15 +73,38 @@
   color: var(--gl-player-muted);
 }
 
+.tv-ways {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: var(--gl-space-24);
+}
+
+.tv-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gl-space-16);
+}
+
+/* As wide as what it captions, so it wraps instead of widening its block. */
+.tv-card .tv-caption {
+  width: 0;
+  min-width: 100%;
+  font-size: var(--gl-size-meta);
+}
+
+/* The padding balances the letter spacing after the last letter. */
 .tv-code {
+  padding-left: 0.18em;
   font-family: var(--gl-font-mono);
-  font-size: calc(var(--gl-size-display) * 1.9 * var(--tv-scale));
+  font-size: clamp(48px, min(16vw, 30vh), 320px);
+  line-height: 1.1;
   letter-spacing: 0.18em;
   color: var(--gl-accent);
 }
 
 .tv-card .again {
-  justify-self: start;
   font-size: calc(var(--gl-size-panel-title) * var(--tv-scale));
   padding: calc(12px * var(--tv-scale)) calc(24px * var(--tv-scale));
 }
@@ -168,13 +193,38 @@
   height: calc(var(--tv-qr-size) * 0.75);
 }
 
-@media (max-width: 720px) {
-  .tv-card {
+@media (max-width: 720px) and (min-height: 600px) {
+  .tv-ways {
     flex-direction: column;
-    text-align: center;
+    align-items: center;
+  }
+}
+
+/* A low screen: QR code and code side by side, everything closer together. */
+@media (max-height: 599px) {
+  .tv-card {
+    --tv-qr-size: min(240px, 30vh);
+    padding: var(--gl-space-8);
+  }
+
+  .tv-column,
+  .tv-block {
+    gap: var(--gl-space-8);
+  }
+
+  .tv-card .qr-frame {
+    padding: var(--gl-space-8);
+  }
+
+  .tv-card .title {
+    font-size: var(--gl-size-heading);
+  }
+
+  .tv-card .tv-caption {
+    line-height: 1.2;
   }
 
   .tv-card .again {
-    justify-self: center;
+    padding-block: var(--gl-space-8);
   }
 }

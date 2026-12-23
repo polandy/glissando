@@ -6,7 +6,7 @@ import type { Pill, RemoteScreen, ShowOnScreen } from "./remote-model";
 import { showLine, type RemotePageLanguage, type RemotePageWords } from "./remote-page-words";
 
 /** The brand's wordmark, the same in every language. */
-const WORDMARK = "glissando";
+const WORDMARK = "Glissando";
 const PERCENT = 100;
 const WARN_PILLS: readonly Pill[] = ["connecting", "reconnecting", "tvAway"];
 

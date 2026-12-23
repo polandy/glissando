@@ -10,7 +10,7 @@ switch) and the brand's fonts are inlined from `tokens.css`. The service worker 
 `/r/` or `/tv` (`SERVER_ROUTES` in `src/sw/respond.ts`). A path that is not `/r/` and 22
 base64url characters shows the ended card without opening a stream.
 
-- **Layout** (as the mockup): a header with the wordmark; a status pill; a card with the title
+- **Layout** (as the mockup): a header with the wordmark "Glissando"; a status pill; a card with the title
   and "Picture 19 of 48 · Playing" (or "Paused", "Finished"); the scrubber over the whole
   slideshow in seconds with both times; previous, a large play/pause, next; a volume slider with its
   percentage; "Start over" and "Disconnect" (destructive text).

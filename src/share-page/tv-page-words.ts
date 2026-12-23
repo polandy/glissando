@@ -3,7 +3,8 @@ export interface TvPageWords {
   /** The wordmark on the TV's cards. */
   readonly appName: string;
   readonly tvPairTitle: string;
-  readonly tvPairText: string;
+  readonly tvScanCaption: string;
+  readonly tvCodeCaption: string;
   readonly tvAllowSound: string;
   readonly tvSoundAllowed: string;
   readonly tvConnectedTitle: string;
@@ -28,7 +29,8 @@ export interface TvPageWords {
 export const TV_TEXT_KEYS = [
   "appName",
   "tvPairTitle",
-  "tvPairText",
+  "tvScanCaption",
+  "tvCodeCaption",
   "tvAllowSound",
   "tvSoundAllowed",
   "tvConnectedTitle",

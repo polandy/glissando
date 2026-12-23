@@ -1,4 +1,4 @@
-// Spec: docs/dev/tv_remote/REMOTE_PAGE.md, docs/dev/tv_remote/SESSIONS.md
+// Spec: docs/dev/tv_remote/REMOTE_PAGE.md, docs/dev/tv_remote/SESSIONS.md, docs/dev/tv_remote/TV_PAGE.md
 import { expect, test, type Page } from "@playwright/test";
 import { GERMAN_BROWSER } from "./support/app";
 import { SESSION_IDLE_MS } from "../server/tv/tv-hub";
@@ -262,6 +262,7 @@ test("E2E-176 the TV's pairing screen captions its QR code and code, without sid
     await page.setViewportSize(size);
     await expect(page.getByText("Mit der Handykamera scannen")).toBeInViewport({ ratio: 1 });
     await expect(page.getByText(/Auf dem Fernseher zeigen.*Buchstaben/)).toBeInViewport();
+    await expect(page.getByRole("button", { name: "Ton erlauben" })).toBeInViewport({ ratio: 1 });
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,

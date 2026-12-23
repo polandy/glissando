@@ -57,28 +57,38 @@ export function createTvParts(
   const chip = make("div", "tv-chip");
   document.body.append(card, note, chip);
 
-  const body = (title: string, text: string, ...more: Node[]) =>
+  const column = (title: string, ...more: Node[]) =>
     make(
       "div",
-      "tv-text",
+      "tv-column",
       make("div", "wordmark", words.appName),
       make("h2", "title", title),
-      make("p", "", text),
       ...more,
     );
+  const message = (title: string, text: string) => column(title, make("p", "", text));
+  const block = (shown: Node, caption: string) =>
+    make("div", "tv-block", shown, make("p", "tv-caption", caption));
   const content = (shown: TvCard): Node[] => {
     switch (shown.kind) {
       case "pairing":
         return [
-          body(words.tvPairTitle, words.tvPairText, codeBox(shown.code), allowSound),
-          qr(shown.link),
+          column(
+            words.tvPairTitle,
+            make(
+              "div",
+              "tv-ways",
+              block(qr(shown.link), words.tvScanCaption),
+              block(codeBox(shown.code), words.tvCodeCaption),
+            ),
+            allowSound,
+          ),
         ];
       case "connected":
-        return [body(words.tvConnectedTitle, words.tvConnectedText)];
+        return [message(words.tvConnectedTitle, words.tvConnectedText)];
       case "ended":
-        return [body(fill(words.tvEndedTitle, { title: shown.title }), words.tvEndedText)];
+        return [message(fill(words.tvEndedTitle, { title: shown.title }), words.tvEndedText)];
       case "unreachable":
-        return [body(words.tvUnreachableTitle, words.tvUnreachableText)];
+        return [message(words.tvUnreachableTitle, words.tvUnreachableText)];
     }
   };
   const noteText = (shown: CommandNote): string => {
