@@ -36,9 +36,9 @@ export function browserVideoExportDevice({
     keepScreenAwake: () => keepScreenAwake(browserScreenAwakePorts(document, navigator, log)),
     clock: performanceClock,
     visibility: {
-      isHidden: () => document.visibilityState === "hidden",
+      isHidden: () => document.hidden,
       onChange: (listener) => {
-        const changed = () => listener(document.visibilityState === "hidden");
+        const changed = () => listener(document.hidden);
         document.addEventListener("visibilitychange", changed);
         return () => document.removeEventListener("visibilitychange", changed);
       },

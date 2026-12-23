@@ -66,6 +66,8 @@ export interface SpaceShortage {
 /** How a finished file reaches the user: already saved, the share sheet or a download. */
 export type Delivery = "saved" | "share" | "download";
 
+export const RUNNING = "running";
+
 export type ExportSheetState =
   | { readonly kind: "probing" }
   | { readonly kind: "unsupported"; readonly reason: UnsupportedReason }
@@ -81,7 +83,7 @@ export type ExportSheetState =
       readonly starting: boolean;
     }
   | {
-      readonly kind: "running";
+      readonly kind: typeof RUNNING;
       readonly preset: PresetId;
       readonly framesDone: number;
       readonly framesTotal: number;

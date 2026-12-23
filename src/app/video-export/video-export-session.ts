@@ -8,11 +8,12 @@ import {
   type PresetId,
   type VideoExportResult,
 } from "../../video-export";
-import type {
-  ExportRun,
-  ExportSheetState,
-  ExportSubject,
-  VideoExportPorts,
+import {
+  type ExportRun,
+  type ExportSheetState,
+  type ExportSubject,
+  RUNNING,
+  type VideoExportPorts,
 } from "./export-sheet-state";
 import { createBackgroundPause } from "./background-pause";
 import { deliverFile } from "./deliver-file";
@@ -156,7 +157,7 @@ export class VideoExportSession<Preview> {
 
   /** "OK" on the note that the work had paused. */
   acknowledgePause(): void {
-    if (this.#state.kind === "running") {
+    if (this.#state.kind === RUNNING) {
       this.#set({ ...this.#state, pausedInBackground: false });
     }
   }
@@ -186,7 +187,7 @@ export class VideoExportSession<Preview> {
         signal: this.#closed.signal,
         clock,
         onProgress: (progress, preview) => {
-          if (this.#state.kind === "running") {
+          if (this.#state.kind === RUNNING) {
             this.#set({ ...this.#state, ...progress });
           }
           this.onPreview?.(preview);
@@ -246,7 +247,7 @@ export class VideoExportSession<Preview> {
     const awake = this.#ports.keepScreenAwake();
     const pause = createBackgroundPause(this.#ports.clock);
     const note = (hidden: boolean): void => {
-      if (this.#state.kind !== "running") return;
+      if (this.#state.kind !== RUNNING) return;
       if (hidden) {
         pause.hidden(this.#state.framesDone);
       } else if (pause.shown(this.#state.framesDone)) {
