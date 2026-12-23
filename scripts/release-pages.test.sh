@@ -37,7 +37,8 @@ jobs="$(awk '/^jobs:/ { in_jobs = 1; next } in_jobs && /^  [A-Za-z0-9_-]+:/' "$W
 job image | grep -qE '^    needs: release-please$' || fail "job image must need release-please"
 ! job image | grep -qE '(always|cancelled|failure)\(\)' ||
   fail "job image overrides the skip of release-please"
-# Without `!cancelled()` the skipped release-please would skip this job too.
-readonly PAGES_IF="!cancelled() && (github.event_name == 'workflow_dispatch' || needs.release-please.outputs.release_created == 'true')"
+job pages | grep -qE '^    needs: release-please$' || fail "job pages must need release-please"
+# `!cancelled()` outlives the skipped release-please of a manual run; a push still needs its success.
+readonly PAGES_IF="!cancelled() && (github.event_name == 'workflow_dispatch' || (needs.release-please.result == 'success' && needs.release-please.outputs.release_created == 'true'))"
 [ "$(job_if pages)" = "$PAGES_IF" ] ||
   fail "job pages must run on a manual run and on a release: if: $PAGES_IF"
