@@ -19,6 +19,8 @@ const WORDS: SharePageWords = {
   cannotPlay: "This slideshow cannot play here.",
   playWithSound: "Play with sound",
   playsWithSound: "Plays with sound",
+  remoteOffer: "On a TV? Use your phone as the remote",
+  turnPhone: "Turn your phone sideways for a bigger picture",
   loadingFirst: "Loading the first pictures …",
   loadingLate: "Loading",
   goneTitle: "This link doesn't work any more",

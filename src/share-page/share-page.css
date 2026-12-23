@@ -3,7 +3,8 @@
 /* Created before the player's stage, yet shown over it. */
 .notice,
 .starting,
-.late {
+.late,
+.turn {
   z-index: 1;
 }
 
@@ -90,6 +91,37 @@
   width: 14px;
   height: 14px;
   border-width: 2px;
+}
+
+.turn {
+  position: fixed;
+  right: 12px;
+  /* Clear of the control bar. */
+  bottom: calc(72px + env(safe-area-inset-bottom));
+  left: 12px;
+  display: none;
+  width: fit-content;
+  margin: 0 auto;
+  padding: 6px 12px;
+  border-radius: var(--gl-radius-pill);
+  background: var(--gl-photo-badge);
+  backdrop-filter: blur(8px);
+  font-size: var(--gl-size-small);
+  text-align: center;
+}
+
+@media (orientation: portrait) and (max-width: 720px) {
+  [data-state="playing"] .turn,
+  [data-state="paused"] .turn {
+    display: block;
+  }
+}
+
+/* A phone, upright or sideways, has no TV to control; two classes outrank `.again`. */
+@media (max-width: 720px), (orientation: landscape) and (max-height: 500px) {
+  .again.phone-offer {
+    display: none;
+  }
 }
 
 @keyframes ring-turn {

@@ -5,11 +5,21 @@ import { openApp } from "./support/browser";
 import { fakeGlissandoServer } from "./support/fake-glissando-server";
 import { pictureTakenOn } from "./support/media";
 import { chooseShareRow, openShare } from "./support/share";
+import { expectNoSidewaysOverflow } from "./support/overflow";
 import { createServerSlideshow } from "./support/server-slideshow";
 
+/** The player's moving pictures reach past the stage, which is the viewport and crops them. */
+const PLAYER_PICTURES = ".stage *";
 const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
 test.use(GERMAN_BROWSER);
+
+const PHONE_SIZES = [
+  { width: 320, height: 640 },
+  { width: 360, height: 800 },
+  { width: 390, height: 844 },
+  { width: 412, height: 915 },
+] as const;
 
 /** The start card is fixed, so its overflow never widens the document: the card is measured. */
 function startCardOverflow(page: Page): Promise<boolean> {
@@ -164,4 +174,65 @@ test("E2E-170 the start card of a shared slideshow with music says that it plays
   }
   await recipient.getByRole("button", { name: "Mit Ton abspielen" }).click();
   await expect(recipient.locator("html")).toHaveAttribute("data-state", "playing");
+});
+
+test("E2E-172 on an upright phone the share page offers no remote and says to turn the phone", async ({
+  page,
+}) => {
+  let jpeg: Uint8Array | null = null;
+  const server = await fakeGlissandoServer(page, () => {
+    if (jpeg === null) throw new Error("a photo was asked for before the case made one");
+    return jpeg;
+  });
+  await openApp(page);
+  jpeg = (await pictureTakenOn(page, "photo.jpg", "2019-07-02", "#4db6ac")).buffer;
+  await createServerSlideshow(page);
+
+  await chooseShareRow(page, /^Link teilen/);
+  const sheet = page.getByRole("dialog", { name: "Per Link teilen" });
+  await sheet.getByRole("button", { name: "Link erstellen" }).click();
+  const link = sheet.getByRole("status", { name: "Link" });
+  await expect(link).toHaveText(/\/s\/[\w-]{22}$/);
+  const url = (await link.textContent()) ?? "";
+  // The app's import makes no music here, so the server's document gets its song directly.
+  const [record] = server.slideshows;
+  if (record === undefined) throw new Error("the server holds no slideshow");
+  record.document = {
+    ...record.document,
+    slideshow: {
+      ...record.document.slideshow,
+      songs: [{ musicId: "song-1", fileName: "song.wav", durationMs: 8000, mimeType: "audio/wav" }],
+    },
+  };
+
+  const guest = await page.context().newPage();
+  server.attachPage(guest);
+  await guest.setViewportSize(PHONE_SIZES[0]);
+  await guest.goto(url);
+  await expect(guest.locator("html")).toHaveAttribute("data-state", "start");
+  const offer = guest.getByText("Am Fernseher? Nimm dein Handy als Fernbedienung");
+  const hint = guest.getByText("Dreh dein Handy quer für ein größeres Bild");
+  await expect(guest.getByRole("button", { name: "Mit Ton abspielen" })).toBeVisible();
+  await expect(offer).toBeHidden();
+  await expect(hint).toBeHidden();
+
+  await guest.getByRole("button", { name: "Mit Ton abspielen" }).click();
+  await expect(guest.locator("html")).toHaveAttribute("data-state", "playing");
+  await guest.getByRole("button", { name: "Pause" }).click();
+  await expect(guest.locator("html")).toHaveAttribute("data-state", "paused");
+  for (const colorScheme of ["light", "dark"] as const) {
+    await guest.emulateMedia({ colorScheme });
+    for (const size of PHONE_SIZES) {
+      await guest.setViewportSize(size);
+      await expect(hint).toBeVisible();
+      await expectNoSidewaysOverflow(guest, `${size.width} ${colorScheme}`, PLAYER_PICTURES);
+    }
+  }
+
+  await guest.setViewportSize({ width: 1194, height: 834 });
+  await expect(guest.locator("html")).toHaveAttribute("data-state", "paused");
+  await expect(hint).toBeHidden();
+  await guest.reload();
+  await expect(offer).toBeVisible();
+  await expectNoSidewaysOverflow(guest, "1194");
 });

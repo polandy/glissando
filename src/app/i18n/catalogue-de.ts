@@ -1063,6 +1063,8 @@ export const de = {
   "sharePage.eyebrow": "Eine Diashow für dich",
   "sharePage.playWithSound": "Mit Ton abspielen",
   "sharePage.playsWithSound": "Spielt mit Ton",
+  "sharePage.remoteOffer": "Am Fernseher? Nimm dein Handy als Fernbedienung",
+  "sharePage.turnPhone": "Dreh dein Handy quer für ein größeres Bild",
   "sharePage.madeWith": "Geteilt mit Glissando",
   "sharePage.loadingFirst": "Die ersten Bilder werden geladen …",
   "sharePage.loadingLate": "Lädt",

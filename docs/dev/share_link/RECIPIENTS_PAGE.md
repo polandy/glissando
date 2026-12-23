@@ -24,7 +24,13 @@
     the sample-music credit below it when a played song is a sample track
     (library/SAMPLE_MUSIC.md). With music, Play is named "Play with sound" and a line under it,
     with a speaker icon, says "Plays with sound"; without music it is "Play" and there is no
-    line. The line stands above the phone-control offer.
+    line. The line stands above the phone-remote offer, "On a TV? Use your phone as the remote"
+    (`sharePage.remoteOffer`), which a stylesheet hides when the viewport is at most 720 px wide,
+    or in landscape at most 500 px high (a phone held sideways).
+  - **An upright phone** (portrait, at most 720 px wide), while `playing` or `paused`: a chip just
+    above the control bar says "Turn your phone sideways for a bigger picture"
+    (`sharePage.turnPhone`). It may lie over the picture's lower edge, never over the controls,
+    and is shown by CSS alone (`.turn`). It stays when the controls fade out.
   - **Loading**: after Play, "Loading the first pictures …" with a ring until the player is
     playing.
   - **A late picture**: while the player waits for a picture it hasn't prepared yet (its
@@ -44,7 +50,8 @@
   - A picture that fails to load (Immich no longer has it) is skipped, as in the app
     (server_library/IN_THE_APP.md).
 - The app's service worker never answers `/s/` or `/api/` navigations (ADR-0005).
-- The same page is the TV page at `/tv`, and offers phone control on `/s/<token>`
+- The same page is the TV page at `/tv`, and offers phone control on `/s/<token>`,
+  on a wide screen only
   (tv_remote/TV_PAGE.md).
 - **Code**: `src/share-page/` holds the page's script (`main.ts`, which picks this page,
   `share-link-page.ts`, or the TV page), the API client (`share-api.ts`: `createShareApi` for a

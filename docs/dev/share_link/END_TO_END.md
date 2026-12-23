@@ -23,3 +23,6 @@
   `expired` card ("This link has expired") on reload, with no Play button.
 - E2E-170 opens a shared slideshow with music and sees the start card's eyebrow, "Play with
   sound" and "Plays with sound", with no sideways scrolling, then presses Play.
+- E2E-172 opens a shared slideshow with music on a phone: no remote offer on the start card, and
+  once paused the turn hint, with no sideways scrolling; at 1194×834 the offer shows and the hint
+  does not.

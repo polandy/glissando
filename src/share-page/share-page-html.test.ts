@@ -23,6 +23,8 @@ function words(noscript: string): SharePageWords {
     cannotPlay: word,
     playWithSound: word,
     playsWithSound: word,
+    remoteOffer: word,
+    turnPhone: word,
     loadingFirst: word,
     loadingLate: word,
     goneTitle: "</script><b>",

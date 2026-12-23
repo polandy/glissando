@@ -19,6 +19,8 @@ const WORD_KEYS = [
   "cannotPlay",
   "playWithSound",
   "playsWithSound",
+  "remoteOffer",
+  "turnPhone",
   "loadingFirst",
   "loadingLate",
   "goneTitle",

@@ -92,7 +92,9 @@ test("E2E-052 a guest on the share page scans the QR, and the remote pauses and 
     (response) =>
       response.request().method() === "POST" && /\/api\/share\/.*\/tv$/.test(response.url()),
   );
-  await guest.getByRole("button", { name: "Mit dem Handy steuern" }).click();
+  await guest
+    .getByRole("button", { name: "Am Fernseher? Nimm dein Handy als Fernbedienung" })
+    .click();
   const { remoteSecret } = (await (await linked).json()) as { remoteSecret: string };
 
   const remote = await page.context().newPage();
