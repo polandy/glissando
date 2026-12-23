@@ -69,9 +69,9 @@ export async function tourEditors({ page, shot, B, wait, step, scrollDown, toTop
     await wait(500);
     await shot("share-list");
     for (const [n, f] of [
-      ["Video", "video"],
-      ["Web page", "web-page"],
-      ["Glissando file", "glissando-file"],
+      ["Send a video", "video"],
+      ["Save as a web page", "web-page"],
+      ["Save the whole slideshow", "glissando-file"],
     ]) {
       await step(n, async () => {
         await page.getByRole("button", { name: new RegExp("^" + n) }).click();
@@ -94,7 +94,7 @@ export async function tourEditors({ page, shot, B, wait, step, scrollDown, toTop
         }
         await page.keyboard.press("Escape");
         await wait(500);
-        if (!(await page.getByRole("button", { name: /^Web page/ }).count()))
+        if (!(await page.getByRole("button", { name: /^Save as a web page/ }).count()))
           await B("Share").click();
         await wait(400);
       });

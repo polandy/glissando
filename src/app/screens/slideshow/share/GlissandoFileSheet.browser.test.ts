@@ -41,7 +41,7 @@ describe("The Glissando file sheet", () => {
     const { dialog } = mountSheet(IDLE, () => Promise.resolve("saved"));
 
     const text = dialog()?.textContent ?? "";
-    expect(dialog()?.querySelector("h2")?.textContent).toBe("Glissando-Datei");
+    expect(dialog()?.querySelector("h2")?.textContent).toBe("Ganze Diashow speichern");
     expect(text).toContain("3 Bilder · Musik · Einstellungen");
     expect(text).toContain("30");
     expect(dialog()?.querySelector(".file b")?.textContent).toMatch(/\.glissando$/);

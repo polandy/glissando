@@ -22,7 +22,8 @@ variants and fails on the first one.
 | taking away, for good             | Delete (a slideshow only)                      | Löschen (nur eine Diashow)                   | Remove                                                |
 | parking a picture                 | Set aside / Take in                            | Beiseitelegen / Aufnehmen                    | Remove, hide                                          |
 | keep & share, the entry           | Share                                          | Teilen                                       | Export                                                |
-| keep & share, the actions         | Save                                           | Speichern                                    | Export, "Exporting…", "Export failed"                 |
+| keep & share, send                | Send                                           | Schicken                                     | "Share" as a row or button action, Export             |
+| keep & share, save                | Save                                           | Speichern                                    | Export, "sichern" in a Share row or sheet title       |
 | the update ask                    | Please update Glissando                        | Bitte aktualisiere Glissando                 | Upgrade                                               |
 | the server                        | Glissando server                               | Glissando-Server                             | server, backend                                       |
 | made smaller for a device         | downscaled                                     | verkleinert                                  | downsized, downscales                                 |

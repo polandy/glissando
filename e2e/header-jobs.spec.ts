@@ -14,7 +14,7 @@ test.use(GERMAN_BROWSER);
 /** Starts saving the open slideshow as a file and leaves for the library while it is held. */
 async function exportInBackground(page: Page): Promise<() => Promise<void>> {
   await chooseShareRow(page, "file");
-  const sheet = page.getByRole("dialog", { name: "Glissando-Datei" });
+  const sheet = page.getByRole("dialog", { name: "Ganze Diashow speichern" });
   await expect(sheet).toContainText(/[\d,]+ MB/);
   const releaseExport = await holdBlobReads(page);
   await sheet.getByRole("button", { name: "Datei sichern" }).click();

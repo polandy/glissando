@@ -5,13 +5,12 @@
     | { readonly kind: "device" }
     | {
         readonly kind: "server";
-        /** The link as shared; null while the slideshow is not shared (or not yet known). */
-        readonly url: string | null;
+        /** Null while the slideshow is not shared (or not yet known). */
+        readonly shared: { readonly expired: boolean } | null;
       };
 </script>
 
 <script lang="ts">
-  import Separated from "../../../components/Separated.svelte";
   import { getTranslator } from "../../../i18n/context";
   import type { ExportMenuState } from "../../../glissando-file/export-menu";
   import { shareSummary } from "../../../share-link/share-summary";
@@ -47,10 +46,10 @@
   } = $props();
 
   const PERCENT = 100;
-  /** The row shows the link without its scheme: the host and the token tell links apart. */
-  const SCHEME = /^https?:\/\//;
   const translator = getTranslator();
   const { t, formatBytes } = translator;
+  const server = $derived(link.kind === "server" ? link : null);
+  const onDevice = $derived(link.kind === "device");
 
   const fileText = $derived.by(() => {
     if (exportState.kind === "this") {
@@ -66,6 +65,10 @@
   });
 </script>
 
+{#snippet best()}
+  <span class="pill best">{t("share.best")}</span>
+{/snippet}
+
 <ExportDialog
   labelId="share-chooser-title"
   title={t("share.sheetTitle")}
@@ -74,53 +77,61 @@
   closeOnScrim
   {onClose}
 >
-  {#if link.kind !== "absent"}
-    <section class="group" aria-labelledby="share-group-link">
-      <h3 class="eyebrow" id="share-group-link"><Separated text={t("share.groupLink")} /></h3>
-      {#if link.kind === "device"}
-        <ShareOption icon="link" title={t("share.rowTitle")} text={t("share.deviceHint")} />
-      {:else if link.url === null}
-        <ShareOption
-          icon="link"
-          title={t("share.rowTitle")}
-          text={t("share.rowText")}
-          onChoose={onChooseLink}
-        />
-      {:else}
-        <ShareOption
-          icon="link"
-          title={t("share.rowSharedTitle")}
-          text={link.url.replace(SCHEME, "")}
-          onChoose={onChooseLink}
-        >
-          {#snippet badge()}
-            <span class="on-pill"><i></i>{t("share.on")}</span>
-          {/snippet}
-        </ShareOption>
-      {/if}
-    </section>
-  {/if}
-  <section class="group" aria-labelledby="share-group-copy">
-    <h3 class="eyebrow" id="share-group-copy"><Separated text={t("share.groupCopy")} /></h3>
+  <section class="group" aria-labelledby="share-group-send">
+    <h3 class="eyebrow" id="share-group-send">{t("share.groupSend")}</h3>
+    {#if server !== null && server.shared === null}
+      <ShareOption
+        icon="link"
+        title={t("share.rowTitle")}
+        text={t("share.rowText")}
+        badge={best}
+        onChoose={onChooseLink}
+      />
+    {:else if server?.shared?.expired}
+      <ShareOption
+        icon="link"
+        title={t("share.rowExpiredTitle")}
+        text={t("share.rowExpiredText")}
+        onChoose={onChooseLink}
+      />
+    {:else if server !== null}
+      <ShareOption
+        icon="link"
+        title={t("share.rowSharedTitle")}
+        text={t("share.rowSharedText")}
+        onChoose={onChooseLink}
+      >
+        {#snippet badge()}
+          <span class="pill on"><i></i>{t("share.on")}</span>
+        {/snippet}
+      </ShareOption>
+    {/if}
     <ShareOption
       icon="film"
       title={t("share.videoTitle")}
       text={t("share.videoText")}
       note={videoNoApple ? t("videoExport.appleNote") : undefined}
+      badge={server === null ? best : undefined}
       onChoose={onChooseVideo}
     />
-    <ShareOption
-      icon="page"
-      title={t("share.pageTitle")}
-      text={t("share.pageText")}
-      onChoose={onChooseWebPage}
-    />
+    {#if onDevice}
+      <ShareOption icon="link" title={t("share.rowTitle")} text={t("share.deviceHint")} />
+    {/if}
+  </section>
+  <section class="group" aria-labelledby="share-group-keep">
+    <h3 class="eyebrow" id="share-group-keep">{t("share.groupKeep")}</h3>
     <ShareOption
       icon="files"
       title={t("share.fileTitle")}
       text={fileText}
       onChoose={onChooseFile}
       waiting={exportState.kind === "other"}
+    />
+    <ShareOption
+      icon="page"
+      title={t("share.pageTitle")}
+      text={t("share.pageText")}
+      onChoose={onChooseWebPage}
     />
   </section>
 </ExportDialog>
@@ -133,18 +144,23 @@
   .eyebrow {
     margin: 0;
   }
-  .on-pill {
+  .pill {
     display: inline-flex;
     align-items: center;
     gap: 5px;
     padding: 2px 8px;
     border-radius: var(--gl-radius-pill);
-    background: var(--gl-mint-tint);
     color: var(--gl-ink);
     font-size: var(--gl-size-small);
     font-weight: var(--gl-weight-semibold);
   }
-  .on-pill i {
+  .on {
+    background: var(--gl-mint-tint);
+  }
+  .best {
+    background: var(--gl-accent-tint);
+  }
+  .pill i {
     width: 6px;
     height: 6px;
     border-radius: 50%;

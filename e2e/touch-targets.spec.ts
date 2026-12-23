@@ -109,14 +109,14 @@ test("E2E-120 on a touch phone every control of the web page and video export sh
   await openSlideshow(page);
 
   await chooseShareRow(page, "page");
-  const webPage = page.getByRole("dialog", { name: "Webseite" });
+  const webPage = page.getByRole("dialog", { name: "Als Webseite speichern" });
   await expect(webPage.getByRole("button", { name: "Webseite erstellen" })).toBeVisible();
   expect(await violationsIn(webPage)).toEqual([]);
   // Closing a format's sheet goes back to the Share sheet's list of formats.
   await page.keyboard.press("Escape");
   const share = page.getByRole("dialog", { name: "Teilen", exact: true });
-  await share.getByRole("button", { name: /^Video/ }).click();
-  const video = page.getByRole("dialog", { name: "Video" });
+  await share.getByRole("button", { name: /^Video schicken/ }).click();
+  const video = page.getByRole("dialog", { name: "Video schicken" });
   // Settled either way: the sizes to choose from, or the note that this browser cannot make videos.
   await expect(video.getByRole("radio").first().or(video.getByRole("status"))).toBeVisible();
   expect(await violationsIn(video)).toEqual([]);

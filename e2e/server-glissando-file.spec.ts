@@ -27,7 +27,7 @@ test("E2E-131 a server slideshow exported as a .glissando file opens again, thou
   await createServerSlideshow(page);
 
   await chooseShareRow(page, "file");
-  const sheet = page.getByRole("dialog", { name: "Glissando-Datei" });
+  const sheet = page.getByRole("dialog", { name: "Ganze Diashow speichern" });
   const download = page.waitForEvent("download");
   await sheet.getByRole("button", { name: "Datei sichern" }).click();
   const file = await download;

@@ -48,15 +48,13 @@ test("E2E-043 a server slideshow shared from its info panel plays from its link 
   await createServerSlideshow(page);
 
   await chooseShareRow(page, "link");
-  const sheet = page.getByRole("dialog", { name: "Per Link teilen" });
+  const sheet = page.getByRole("dialog", { name: "Link schicken" });
   await sheet.getByRole("button", { name: "Link erstellen" }).click();
   const link = sheet.getByRole("status", { name: "Link" });
   await expect(link).toHaveText(/\/s\/[\w-]{22}$/);
   const url = (await link.textContent()) ?? "";
   await sheet.getByRole("button", { name: "Fertig" }).click();
-  await expect(
-    (await openShare(page)).getByRole("button", { name: /^Per Link geteilt/ }),
-  ).toBeVisible();
+  await expect((await openShare(page)).getByRole("button", { name: /^Link ist an/ })).toBeVisible();
   await page.getByRole("button", { name: "Schließen" }).click();
 
   const recipient = await page.context().newPage();
@@ -66,9 +64,7 @@ test("E2E-043 a server slideshow shared from its info panel plays from its link 
   await recipient.getByRole("button", { name: "Abspielen" }).click();
   await expect(recipient.locator("html")).toHaveAttribute("data-state", "playing");
 
-  await expect(
-    (await openShare(page)).getByRole("button", { name: /^Per Link geteilt/ }),
-  ).toBeVisible();
+  await expect((await openShare(page)).getByRole("button", { name: /^Link ist an/ })).toBeVisible();
   await page.getByRole("button", { name: "Schließen" }).click();
   await chooseShareRow(page, "link");
   await sheet.getByRole("button", { name: "Link ausschalten" }).click();
@@ -79,7 +75,7 @@ test("E2E-043 a server slideshow shared from its info panel plays from its link 
   await expect(page.getByRole("status").filter({ hasText: "Link ausgeschaltet" })).toBeVisible();
   await expect(
     page.getByRole("dialog", { name: "Teilen", exact: true }).getByRole("button", {
-      name: /^Link teilen/,
+      name: /^Link schicken/,
     }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Schließen" }).click();
@@ -110,7 +106,7 @@ test("E2E-160 a link made with an end date plays until then, and the recipient s
   await createServerSlideshow(page);
 
   await chooseShareRow(page, "link");
-  const sheet = page.getByRole("dialog", { name: "Per Link teilen" });
+  const sheet = page.getByRole("dialog", { name: "Link schicken" });
   await sheet.getByRole("radio", { name: /^7 Tage lang/ }).click();
   await sheet.getByRole("button", { name: "Link erstellen" }).click();
   const link = sheet.getByRole("status", { name: "Link" });
@@ -127,6 +123,16 @@ test("E2E-160 a link made with an end date plays until then, and the recipient s
   await expect(recipient.locator("html")).toHaveAttribute("data-state", "expired");
   await expect(recipient.getByText("Dieser Link ist abgelaufen")).toBeVisible();
   await expect(recipient.getByRole("button", { name: "Abspielen" })).toHaveCount(0);
+
+  // Past any end date the link can have, so the owner's page needs no real clock.
+  await page.clock.setFixedTime(new Date("2100-01-01T00:00:00Z"));
+  await sheet.getByRole("button", { name: "Schließen" }).click();
+  const chooser = await openShare(page);
+  await expect(
+    chooser.getByRole("button", {
+      name: /^Link ist abgelaufen Schalte ihn aus, um einen neuen zu erstellen\.$/,
+    }),
+  ).toBeVisible();
 });
 
 test("E2E-170 the start card of a shared slideshow with music says that it plays with sound", async ({
@@ -142,7 +148,7 @@ test("E2E-170 the start card of a shared slideshow with music says that it plays
   await createServerSlideshow(page);
 
   await chooseShareRow(page, "link");
-  const sheet = page.getByRole("dialog", { name: "Per Link teilen" });
+  const sheet = page.getByRole("dialog", { name: "Link schicken" });
   await sheet.getByRole("button", { name: "Link erstellen" }).click();
   const link = sheet.getByRole("status", { name: "Link" });
   await expect(link).toHaveText(/\/s\/[\w-]{22}$/);
@@ -193,7 +199,7 @@ test("E2E-172 on an upright phone the share page offers no remote and says to tu
   await createServerSlideshow(page);
 
   await chooseShareRow(page, "link");
-  const sheet = page.getByRole("dialog", { name: "Per Link teilen" });
+  const sheet = page.getByRole("dialog", { name: "Link schicken" });
   await sheet.getByRole("button", { name: "Link erstellen" }).click();
   const link = sheet.getByRole("status", { name: "Link" });
   await expect(link).toHaveText(/\/s\/[\w-]{22}$/);
