@@ -25,6 +25,33 @@ export function fakeTarget(kind: ExportTarget["kind"], fileName: string): FakeTa
   return target;
 }
 
+/** The page's visibility, moved by the test. */
+class FakeVisibility {
+  #hidden = false;
+  readonly #listeners = new Set<(hidden: boolean) => void>();
+
+  get listeners(): number {
+    return this.#listeners.size;
+  }
+  isHidden(): boolean {
+    return this.#hidden;
+  }
+  onChange(listener: (hidden: boolean) => void): () => void {
+    this.#listeners.add(listener);
+    return () => this.#listeners.delete(listener);
+  }
+  hide(): void {
+    this.#move(true);
+  }
+  show(): void {
+    this.#move(false);
+  }
+  #move(hidden: boolean): void {
+    this.#hidden = hidden;
+    for (const listener of this.#listeners) listener(hidden);
+  }
+}
+
 /** Hand-written ports: each records what it was asked and resolves when the test says so. */
 export class FakeExportPorts implements VideoExportPorts<FakePreview> {
   capabilities: ExportCapabilities = {
@@ -49,6 +76,8 @@ export class FakeExportPorts implements VideoExportPorts<FakePreview> {
   readonly logged: unknown[] = [];
   readonly runs: ExportRun<FakePreview>[] = [];
   awake = 0;
+  readonly visibility = new FakeVisibility();
+  readonly clock = { ms: 0, now: (): number => this.clock.ms };
   readonly #results: ((result: VideoExportResult) => void)[] = [];
   #runStarted = Promise.withResolvers<ExportRun<FakePreview>>();
 

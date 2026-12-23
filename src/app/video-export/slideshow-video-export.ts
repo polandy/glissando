@@ -63,6 +63,7 @@ export function slideshowVideoExport(
       audioCodec: job.audioCodec,
       target: job.target,
       signal: job.signal,
+      clock: job.clock,
       onProgress: (progress, preview) => job.onProgress(progress, preview),
     });
   };

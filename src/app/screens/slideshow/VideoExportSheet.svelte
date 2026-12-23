@@ -118,7 +118,13 @@
       onCancel={close}
     />
   {:else if view.kind === "running"}
-    <ExportRunning bind:this={running} {view} {durationSeconds} onCancel={close} />
+    <ExportRunning
+      bind:this={running}
+      {view}
+      {durationSeconds}
+      onCancel={close}
+      onAcknowledgePause={() => session.acknowledgePause()}
+    />
   {:else if view.kind === "done"}
     <ExportDone
       {view}

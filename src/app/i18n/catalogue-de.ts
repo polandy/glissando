@@ -993,8 +993,10 @@ export const de = {
   "videoExport.position": "{at} / {total}",
   "videoExport.frames": "Bild {done} von {total}",
   "videoExport.remaining": "noch etwa {time}",
-  "videoExport.runningHint":
-    "Du kannst die App wechseln: das Rechnen pausiert und läuft danach weiter.",
+  "videoExport.runningHint": "Lass Glissando im Vordergrund. Der Bildschirm bleibt an.",
+  "videoExport.pausedStrong": "Das Erstellen hat pausiert, während Glissando im Hintergrund war.",
+  "videoExport.pausedText": " Nichts ist verloren. Jetzt geht es weiter.",
+  "videoExport.pausedOk": "OK",
   "videoExport.doneTitle": "Video ist fertig",
   "videoExport.fileFacts": "{size} · {duration} · {resolution}",
   "videoExport.savedTitle": "Gespeichert",

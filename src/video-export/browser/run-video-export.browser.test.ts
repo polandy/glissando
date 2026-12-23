@@ -8,6 +8,7 @@ import {
   runVideoExport,
   type ExportProgress,
   type PrivateExportStorage,
+  type RunVideoExportOptions,
 } from "..";
 import { generatedPicture, generatedTone, GENERATED_SLIDESHOW } from "../testing/generated-media";
 import { memoryExportTarget } from "../testing/memory-target";
@@ -22,6 +23,7 @@ const REAL_EXPORT_CEILING_MS = 60_000;
 async function exportGenerated(
   signal: AbortSignal,
   onProgress: (progress: ExportProgress) => void,
+  options: Pick<RunVideoExportOptions, "clock"> = {},
 ) {
   const capabilities = await probeVideoExport({ withAudio: true });
   if (!capabilities.supported) {
@@ -52,6 +54,7 @@ async function exportGenerated(
     target,
     signal,
     onProgress,
+    ...options,
   });
   return { result, target, capabilities };
 }
@@ -117,6 +120,25 @@ describe("runVideoExport", () => {
       expect(await input.computeDuration()).toBeCloseTo(3, 1);
       input.dispose();
       await target.discard();
+    },
+    REAL_EXPORT_CEILING_MS,
+  );
+
+  it(
+    "measures the time left with the caller's clock",
+    async () => {
+      const controller = new AbortController();
+      const progress: ExportProgress[] = [];
+      await exportGenerated(
+        controller.signal,
+        (update) => {
+          progress.push(update);
+          controller.abort();
+        },
+        { clock: { now: () => 0 } },
+      );
+
+      expect(progress[0]?.remainingMs).toBe(0);
     },
     REAL_EXPORT_CEILING_MS,
   );
