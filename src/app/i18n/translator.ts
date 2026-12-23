@@ -65,7 +65,7 @@ export interface Translator {
   formatMonthName(month: string): string;
   /** The days between two date-times, read in UTC, as compact as the locale allows. */
   formatDayRange(fromIsoDateTime: string, toIsoDateTime: string): string;
-  /** A moment's day and month in the local time zone: "2 Nov"; with the year unless it is `relativeTo`'s. */
+  /** A moment's day and month in the viewer's time zone: "2 Nov"; with the year unless it is `relativeTo`'s. */
   formatShortDate(isoDateTime: string, relativeTo: string): string;
   /** A Ken Burns zoom with two decimals in the locale: "1,20×". */
   formatZoom(zoom: number): string;
@@ -79,7 +79,8 @@ export interface Translator {
   formatVolumeDb(db: number): string;
 }
 
-export function createTranslator(language: Language): Translator {
+/** `viewerTimeZone` is an IANA name; without one, the runtime's own zone. */
+export function createTranslator(language: Language, viewerTimeZone?: string): Translator {
   const catalogue = CATALOGUES[language];
   const locale = LOCALES[language];
   const plurals = new Intl.PluralRules(locale);
@@ -134,11 +135,16 @@ export function createTranslator(language: Language): Translator {
   });
   const monthNames = new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" });
   // A moment such as a creation time, unlike a capture date, is read in the viewer's time zone.
-  const shortDates = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" });
-  const shortDatesWithYear = new Intl.DateTimeFormat(locale, {
+  const shortDay: Intl.DateTimeFormatOptions = {
     day: "numeric",
     month: "short",
+    timeZone: viewerTimeZone,
+  };
+  const shortDates = new Intl.DateTimeFormat(locale, shortDay);
+  const shortDatesWithYear = new Intl.DateTimeFormat(locale, { ...shortDay, year: "numeric" });
+  const viewerYears = new Intl.DateTimeFormat(locale, {
     year: "numeric",
+    timeZone: viewerTimeZone,
   });
   const dayRanges = new Intl.DateTimeFormat(locale, {
     day: "numeric",
@@ -210,7 +216,7 @@ export function createTranslator(language: Language): Translator {
     },
     formatShortDate(isoDateTime, relativeTo) {
       const date = parseDate(isoDateTime);
-      const sameYear = date.getFullYear() === parseDate(relativeTo).getFullYear();
+      const sameYear = viewerYears.format(date) === viewerYears.format(parseDate(relativeTo));
       return (sameYear ? shortDates : shortDatesWithYear).format(date);
     },
     formatMinuteRange(fromIsoDateTime, toIsoDateTime) {
