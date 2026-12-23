@@ -4,7 +4,12 @@ import type {
   PresetId,
   VideoExportResult,
 } from "../../video-export";
-import type { Delivery, ExportSheetState, VideoExportPorts } from "./export-sheet-state";
+import {
+  type Delivery,
+  type ExportSheetState,
+  RUNNING,
+  type VideoExportPorts,
+} from "./export-sheet-state";
 import { spaceShortage } from "./space-shortage";
 
 type SupportedCapabilities = Extract<ExportCapabilities, { readonly supported: true }>;
@@ -55,6 +60,18 @@ export function chooseState(
     audioCodec: capabilities.audioCodec,
     spaceShortage: spaceShortage(preset, capabilities.available, freeBytes, estimate),
     starting: false,
+  };
+}
+
+/** The sheet as an export starts. */
+export function runningState(preset: PresetId, framesTotal: number): ExportSheetState {
+  return {
+    kind: RUNNING,
+    preset,
+    framesDone: 0,
+    framesTotal,
+    remainingMs: null,
+    pausedInBackground: false,
   };
 }
 

@@ -7,6 +7,7 @@ import type {
   UnsupportedReason,
   VideoExportResult,
 } from "../../video-export";
+import type { Clock } from "../../player";
 
 /** One export as the sheet starts it; `Preview` is the canvas the export just drew. */
 export interface ExportRun<Preview> {
@@ -14,6 +15,8 @@ export interface ExportRun<Preview> {
   readonly audioCodec: AudioCodecChoice | null;
   readonly target: ExportTarget;
   readonly signal: AbortSignal;
+  /** What the time left is measured with. */
+  readonly clock: Clock;
   onProgress(progress: ExportProgress, preview: Preview): void;
 }
 
@@ -30,6 +33,11 @@ export interface VideoExportPorts<Preview> {
   privateExportTarget(fileName: string): Promise<ExportTarget>;
   run(job: ExportRun<Preview>): Promise<VideoExportResult>;
   keepScreenAwake(): { release(): void };
+  readonly clock: Clock;
+  readonly visibility: {
+    isHidden(): boolean;
+    onChange(listener: (hidden: boolean) => void): () => void;
+  };
   canShare(file: File): boolean;
   /** Rejects with an "AbortError" when the user dismissed the share sheet. */
   share(file: File): Promise<void>;
@@ -58,6 +66,8 @@ export interface SpaceShortage {
 /** How a finished file reaches the user: already saved, the share sheet or a download. */
 export type Delivery = "saved" | "share" | "download";
 
+export const RUNNING = "running";
+
 export type ExportSheetState =
   | { readonly kind: "probing" }
   | { readonly kind: "unsupported"; readonly reason: UnsupportedReason }
@@ -73,12 +83,14 @@ export type ExportSheetState =
       readonly starting: boolean;
     }
   | {
-      readonly kind: "running";
+      readonly kind: typeof RUNNING;
       readonly preset: PresetId;
       readonly framesDone: number;
       readonly framesTotal: number;
       /** Null until the first frame gave a time per frame. */
       readonly remainingMs: number | null;
+      /** The work stood still in the background and the user has not said OK yet. */
+      readonly pausedInBackground: boolean;
     }
   | {
       readonly kind: "done";

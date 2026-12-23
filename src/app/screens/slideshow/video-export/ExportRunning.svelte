@@ -1,20 +1,23 @@
 <script lang="ts">
   import { MILLISECONDS_PER_SECOND } from "../../../../player";
   import { FRAMES_PER_SECOND } from "../../../../video-export";
+  import Notice from "../../../components/Notice.svelte";
   import ProgressAnnouncer from "../../../components/ProgressAnnouncer.svelte";
   import { getTranslator } from "../../../i18n/context";
   import type { ExportPreview } from "../../../video-export/slideshow-video-export";
   import type { ExportSheetState } from "../../../video-export/export-sheet-state";
 
-  /** The frame just encoded, the progress and the time left; only "Cancel". */
+  /** The frame just encoded, the progress, the time left and a pause in the background. */
   let {
     view,
     durationSeconds,
     onCancel,
+    onAcknowledgePause,
   }: {
     view: Extract<ExportSheetState, { readonly kind: "running" }>;
     durationSeconds: number;
     onCancel: () => void;
+    onAcknowledgePause: () => void;
   } = $props();
 
   /** Draws a frame into the preview; the sheet hands it to the session. */
@@ -30,6 +33,13 @@
   const PREVIEW_HEIGHT = 540;
 
   let preview: HTMLCanvasElement;
+  let cancelButton: HTMLButtonElement;
+
+  /** The note goes with its button, so the focus moves on to the one left. */
+  function acknowledgePause(): void {
+    cancelButton.focus();
+    onAcknowledgePause();
+  }
   const fraction = $derived(view.framesTotal === 0 ? 0 : view.framesDone / view.framesTotal);
   const atSeconds = $derived(Math.min(durationSeconds, view.framesDone / FRAMES_PER_SECOND));
 </script>
@@ -63,9 +73,21 @@
     </span>
   {/if}
 </div>
+{#if view.pausedInBackground}
+  <Notice tone="warn">
+    <b>{t("videoExport.pausedStrong")}</b>{t("videoExport.pausedText")}
+    {#snippet actions()}
+      <button class="btn" type="button" onclick={acknowledgePause}>
+        {t("videoExport.pausedOk")}
+      </button>
+    {/snippet}
+  </Notice>
+{/if}
 <p class="hint">{t("videoExport.runningHint")}</p>
 <footer>
-  <button class="btn" type="button" onclick={onCancel}>{t("common.cancel")}</button>
+  <button bind:this={cancelButton} class="btn" type="button" onclick={onCancel}>
+    {t("common.cancel")}
+  </button>
 </footer>
 
 <style>

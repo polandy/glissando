@@ -1,3 +1,4 @@
+import { performanceClock } from "../../player";
 import {
   canPickSaveFile,
   pickSaveTarget,
@@ -33,6 +34,15 @@ export function browserVideoExportDevice({
     pickSaveTarget,
     privateExportTarget: (fileName) => privateExportTarget(privateStorage, fileName),
     keepScreenAwake: () => keepScreenAwake(browserScreenAwakePorts(document, navigator, log)),
+    clock: performanceClock,
+    visibility: {
+      isHidden: () => document.hidden,
+      onChange: (listener) => {
+        const changed = () => listener(document.hidden);
+        document.addEventListener("visibilitychange", changed);
+        return () => document.removeEventListener("visibilitychange", changed);
+      },
+    },
     canShare: (file) => "canShare" in navigator && navigator.canShare({ files: [file] }),
     share: (file) => navigator.share({ files: [file], title: file.name }),
     download: (file) => download(file, file.name),
