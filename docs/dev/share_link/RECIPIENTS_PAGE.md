@@ -30,7 +30,7 @@
   - **An upright phone** (portrait, at most 720 px wide), while `playing` or `paused`: a chip just
     above the control bar says "Turn your phone sideways for a bigger picture"
     (`sharePage.turnPhone`). It may lie over the picture's lower edge, never over the controls,
-    and is shown by CSS alone (`.turn`).
+    and is shown by CSS alone (`.turn`). It stays when the controls fade out.
   - **Loading**: after Play, "Loading the first pictures …" with a ring until the player is
     playing.
   - **A late picture**: while the player waits for a picture it hasn't prepared yet (its
