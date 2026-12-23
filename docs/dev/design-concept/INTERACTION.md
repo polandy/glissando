@@ -82,8 +82,8 @@ One rule: **undo when the step can be taken back, confirm when it cannot; never 
 | Overwrite or replace a stored thing                                                  | Confirm dialog                                                                 |
 | Settings, switches, choices in a sheet                                               | Apply at once, no toast; the control is the undo                               |
 
-- Undo restores everything: place, settings and selection. It stays available for the toast's
-  10 s; after that the step is final and stored data may be freed.
+- Undo restores everything: place, settings and selection. It stays available as long as its
+  toast ([Patterns](PATTERNS.md) § Toast); after that the step is final and stored data may be freed.
 - A menu item or button that opens a dialog or sheet before anything happens ends in "…"
   ("Delete slideshow …"); one that acts at once does not.
 - A confirm dialog names its object and its buttons say the outcome

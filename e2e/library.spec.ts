@@ -165,6 +165,55 @@ test("E2E-163 a card's menu deletes the slideshow, and Rückgängig brings it ba
   await expect(page.getByRole("button", { name: /^Juli 2025/ })).toBeVisible();
 });
 
+// The held page clock: ahead of anything the set-up takes, so pausing only moves it forward.
+const CLOCK_START = Date.parse("2026-01-01T12:00:00Z");
+const CLOCK_HOLD_AT = CLOCK_START + 60 * 60 * 1000;
+const PAST_A_PLAIN_TOAST_MS = 10_000;
+
+// Spec: docs/dev/app/LIBRARY_CARD_MENU.md
+test("E2E-171 a deleted slideshow's Undo is still there after ten seconds and brings it back", async ({
+  page,
+}) => {
+  await page.clock.install({ time: CLOCK_START });
+  await openApp(page);
+  await createSlideshow(page, ["2025-07-12", "2025-07-14"], 2);
+  await page.getByRole("button", { name: "Bibliothek" }).click();
+  await page.clock.pauseAt(CLOCK_HOLD_AT);
+  await openCardMenu(page, "Juli 2025");
+  await page.getByRole("menuitem", { name: "Löschen" }).click();
+  const toast = page.getByRole("status").filter({ hasText: "Diashow gelöscht" });
+  const undo = toast.getByRole("button", { name: "Rückgängig" });
+  await expect(undo).toBeVisible();
+
+  await page.clock.fastForward(PAST_A_PLAIN_TOAST_MS);
+
+  await expect(undo).toBeVisible();
+  const statusLine = page.getByRole("contentinfo");
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    for (const size of [
+      { width: 320, height: 640 },
+      { width: 412, height: 915 },
+    ]) {
+      const at = `${String(size.width)} ${colorScheme}`;
+      await page.setViewportSize(size);
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await expect(undo, at).toBeInViewport({ ratio: 1 });
+      await expectNoSidewaysOverflow(page, at);
+      await statusLine.scrollIntoViewIfNeeded();
+      await expect
+        .poll(async () => {
+          const above = await toast.boundingBox();
+          const below = await statusLine.boundingBox();
+          return (above?.y ?? 0) + (above?.height ?? 0) - (below?.y ?? 0);
+        }, at)
+        .toBeLessThanOrEqual(0);
+    }
+  }
+  await undo.click();
+  await expect(page.getByRole("button", { name: /^Juli 2025/ })).toBeVisible();
+});
+
 // Spec: docs/dev/design-concept/LAYOUT.md
 test("E2E-169 on a phone the library shows two slideshows side by side", async ({ page }) => {
   await page.setViewportSize({ width: 412, height: 915 });

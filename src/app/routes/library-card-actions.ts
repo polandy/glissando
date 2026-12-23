@@ -3,6 +3,7 @@ import { SlideshowNotFoundError } from "../../library/library-store";
 import { copyOfSlideshow } from "../../library/slideshow-copy";
 import { renameSlideshow } from "../../library/slideshow-edits";
 import type { StoredSlideshow } from "../../library/stored-slideshow";
+import type { Route } from "../navigation/route";
 import type { Toaster } from "../toast/toaster";
 import { inBackground } from "../errors/background";
 
@@ -19,6 +20,8 @@ export interface LibraryCardActionsPorts {
   readonly duplicatedText: (title: string) => string;
   readonly deletedText: () => string;
   readonly undoLabel: () => string;
+  /** The screen that shows the cards: leaving it ends the delete's undo toast. */
+  readonly startRoute: Route;
   /** The stored slideshows changed: the screen reloads its cards. */
   readonly onChanged: () => void;
   readonly onError: (error: unknown) => void;
@@ -55,7 +58,7 @@ export class LibraryCardActions {
     ports.toaster.show({ text: ports.duplicatedText(copy.title), tone: "info" });
   }
 
-  /** The card goes at once; the slideshow is deleted when its undo toast leaves unanswered. */
+  /** The card goes at once; the slideshow is deleted when its undo toast closes without Undo. */
   remove(
     slideshowId: string,
     card: { hide: (id: string) => void; restore: (id: string) => void },
@@ -65,6 +68,7 @@ export class LibraryCardActions {
     ports.toaster.show({
       text: ports.deletedText(),
       tone: "info",
+      route: ports.startRoute,
       action: { label: ports.undoLabel(), run: () => card.restore(slideshowId) },
       onClosed: () => this.#track(this.#delete(slideshowId)),
     });

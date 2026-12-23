@@ -15,6 +15,7 @@
   import { getTranslator } from "../i18n/context";
   import type { Toaster } from "../toast/toaster";
   import { LibraryCardActions } from "./library-card-actions";
+  import { START_ROUTE } from "../navigation/route";
   import { loadStartSlideshows } from "./route-loading";
   import RouteSkeleton from "./RouteSkeleton.svelte";
   import {
@@ -150,6 +151,7 @@
     duplicatedText: (title) => translator.t("card.duplicated", { title }),
     deletedText: () => translator.t("slideshow.deleted"),
     undoLabel: () => translator.t("slideshow.undo"),
+    startRoute: START_ROUTE,
     onChanged: reload,
   });
   const cardActions: StartCardActions = {

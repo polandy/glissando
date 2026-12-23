@@ -2,6 +2,7 @@ import { hideFrameCard } from "../frame/frame-card-actions";
 import type { FrameCardPreference } from "../frame/frame-card-preference";
 import type { InstallOffer, StatusBarAction } from "../../pwa/status-bar-view";
 import type { Translator } from "../i18n/translator";
+import { IMPORT_MUSIC_ROUTE } from "../navigation/route";
 import type { PwaSheetContent } from "../pwa/pwa-sheet-content";
 import type { AppServices } from "./services";
 import type { Toaster } from "../toast/toaster";
@@ -57,6 +58,7 @@ export function createAppActions(
     ports.toaster.show({
       text: t("server.createFailed"),
       tone: "error",
+      route: IMPORT_MUSIC_ROUTE,
       action: { label: t("server.tryAgain"), run: retry },
     });
   }

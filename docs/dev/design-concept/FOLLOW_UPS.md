@@ -46,7 +46,7 @@ with `src/` or `docs/`.
 ## Interaction
 
 - I1 Delete a slideshow: a confirm dialog on its screen ("This cannot be undone."), an Undo toast from the library card (`routes/library-card-actions.ts`) — one behaviour: the Undo toast for a device slideshow; the card's "Delete" then keeps no "…", the screen's loses it.
-- I2 The toast stays 6 s also when it carries "Undo" and does not pause on hover or focus; an error toast times out too (`toast/toaster.ts`).
+- I2 A toast without an action times out after 6 s and does not pause on hover or focus; this includes an error toast, against [Patterns](PATTERNS.md) § Toast (`toast/toaster.ts`).
 - I3 "Remove selection" in `immich/ImmichFooter.svelte` has neither confirm nor Undo.
 - I4 Reasons for a disabled control are `title`-only (`components/ResetButton.svelte`).
 - I5 The grab mark and the pair's scissors show on hover or selection only (`StripTileMarks`, `PairSplitButton`) — show them under a coarse pointer.

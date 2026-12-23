@@ -3,6 +3,7 @@
   import type { SlideshowSearch } from "../../library/focus-pass";
   import Header from "../components/Header.svelte";
   import Icon from "../components/Icon.svelte";
+  import { keepToastsClear } from "../components/toast-clearance";
   import DropLayer from "../glissando-file/DropLayer.svelte";
   import { fileDrop } from "../glissando-file/file-drop";
   import FrameCard from "../frame/FrameCard.svelte";
@@ -205,7 +206,7 @@
       />
     {/if}
   </main>
-  {@render statusBar()}
+  <div use:keepToastsClear>{@render statusBar()}</div>
 </div>
 
 <style>

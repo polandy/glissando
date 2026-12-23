@@ -44,4 +44,14 @@ describe("hideFrameCard", () => {
     expect(toaster.current).toBeNull();
     expect(preference.shown).toBe(false);
   });
+
+  it("ends the undo toast when the start screen is left", () => {
+    const { preference, toaster, hide } = setUp();
+    hide();
+
+    toaster.follow({ screen: "settings" });
+
+    expect(toaster.current).toBeNull();
+    expect(preference.shown).toBe(false);
+  });
 });

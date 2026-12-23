@@ -5,7 +5,7 @@ import {
   setUp as setUpImport,
 } from "../../import/testing/picture-import-fixtures";
 import { FakeScheduler } from "../../ui-kit/testing/fake-scheduler";
-import { TOAST_DURATION_MS, Toaster } from "../toast/toaster";
+import { Toaster } from "../toast/toaster";
 import { PictureRemovals } from "./picture-removals";
 
 async function setUp() {
@@ -18,8 +18,7 @@ async function setUp() {
   });
   addFiles([picture("a.jpg"), picture("b.jpg"), picture("c.jpg")]);
   await pictureImport.settled();
-  const scheduler = new FakeScheduler();
-  const toaster = new Toaster(scheduler);
+  const toaster = new Toaster(new FakeScheduler());
   const removals = new PictureRemovals({
     pictures: pictureImport,
     toaster,
@@ -33,7 +32,7 @@ async function setUp() {
     }
     removals.remove(found.id);
   };
-  return { pictureImport, toaster, scheduler, removals, remove };
+  return { pictureImport, toaster, removals, remove };
 }
 
 describe("PictureRemovals", () => {
@@ -59,9 +58,9 @@ describe("PictureRemovals", () => {
   });
 
   it("starts a new count once the toast has gone, and its undo leaves the earlier removal", async () => {
-    const { pictureImport, toaster, scheduler, remove } = await setUp();
+    const { pictureImport, toaster, remove } = await setUp();
     remove("a.jpg");
-    scheduler.advance(TOAST_DURATION_MS);
+    toaster.dismiss();
 
     remove("c.jpg");
     expect(toaster.current?.text).toBe("1 removed");

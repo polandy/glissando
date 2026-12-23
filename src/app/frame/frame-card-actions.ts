@@ -1,4 +1,5 @@
 import type { Translator } from "../i18n/translator";
+import { START_ROUTE } from "../navigation/route";
 import type { Toaster } from "../toast/toaster";
 import type { FrameCardPreference } from "./frame-card-preference";
 
@@ -14,6 +15,7 @@ export function hideFrameCard({ preference, toaster, t }: HideFrameCardPorts): v
   toaster.show({
     text: t("frame.cardHiddenToast"),
     tone: "info",
+    route: START_ROUTE,
     action: { label: t("frame.cardUndo"), run: () => preference.setShown(true) },
   });
 }
