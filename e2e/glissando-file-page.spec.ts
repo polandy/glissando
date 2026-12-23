@@ -24,7 +24,7 @@ test("E2E-071 a .glissando file's index.html, unpacked and opened from file://, 
   await openApp(page);
   await createSlideshowWithMusic(page, silentTrack("Sommerwind.wav", TRACK_SECONDS));
 
-  await chooseShareRow(page, /^Glissando-Datei/);
+  await chooseShareRow(page, "file");
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Datei sichern" }).click();
   const file = await download;

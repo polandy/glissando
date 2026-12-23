@@ -108,7 +108,7 @@ test("E2E-120 on a touch phone every control of the web page and video export sh
 }) => {
   await openSlideshow(page);
 
-  await chooseShareRow(page, /^Webseite/);
+  await chooseShareRow(page, "page");
   const webPage = page.getByRole("dialog", { name: "Webseite" });
   await expect(webPage.getByRole("button", { name: "Webseite erstellen" })).toBeVisible();
   expect(await violationsIn(webPage)).toEqual([]);
