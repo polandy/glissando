@@ -9,7 +9,7 @@ import type { DecodeClipSound } from "../player/browser/open-video";
 import type { OpenPicture } from "../player/browser/picture-loader";
 import type { PictureDecodeWorker } from "../player/browser/worker-picture-decoder";
 import type { Slideshow } from "../player/slideshow";
-import { slideIndexAt } from "../player/slide-boundaries";
+import { slideBoundaries, slideIndexAt } from "../player/slide-boundaries";
 import type { MutableMusicOutput } from "./mutable-music-output";
 import { onSizeChange } from "./on-size-change";
 import { attachPlayerEvents } from "./page-player-events";
@@ -20,7 +20,7 @@ import {
   timelineKeyAction,
   type PageAction,
 } from "./page-keys";
-import { startsOf, wireTimeline } from "./page-timeline";
+import { wireTimeline } from "./page-timeline";
 import type { PageView } from "./page-view";
 import { SEEK_STEP_SECONDS, seekBy } from "./seek";
 
@@ -227,7 +227,7 @@ export function createPagePlayer(
   return {
     show(page, from = { atSeconds: 0, play: false }) {
       takeDown();
-      pictureStarts = startsOf(page.slideshow);
+      pictureStarts = slideBoundaries(page.slideshow).starts;
       const created = createBrowserPlayer(view.stage, page.slideshow, {
         startDecodeWorker,
         mainThreadDecodeFallback: true,
