@@ -65,14 +65,8 @@ function browserNetwork(target: Window): PwaPorts["network"] {
   return {
     isOnline: () => target.navigator.onLine,
     onChange(listener) {
-      const goOnline = () => listener(true);
-      const goOffline = () => listener(false);
-      target.addEventListener("online", goOnline);
-      target.addEventListener("offline", goOffline);
-      return () => {
-        target.removeEventListener("online", goOnline);
-        target.removeEventListener("offline", goOffline);
-      };
+      target.addEventListener("online", () => listener(true));
+      target.addEventListener("offline", () => listener(false));
     },
   };
 }

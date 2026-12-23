@@ -39,8 +39,7 @@ export interface PwaPorts {
   };
   readonly network: {
     isOnline(): boolean;
-    /** Calls `listener` on every change; returns the unsubscribe function. */
-    onChange(listener: (online: boolean) => void): () => void;
+    onChange(listener: (online: boolean) => void): void;
   };
 }
 
@@ -64,7 +63,6 @@ export class PwaStatus {
   readonly #listeners = new Set<(state: PwaState) => void>();
   #state: PwaState;
   #installPrompt: InstallPromptEvent | null = null;
-  readonly #stopFollowingNetwork: () => void;
 
   constructor(ports: PwaPorts) {
     this.#ports = ports;
@@ -78,7 +76,7 @@ export class PwaStatus {
       updateWaiting: false,
       online: ports.network.isOnline(),
     };
-    this.#stopFollowingNetwork = ports.network.onChange((online) => this.#set({ online }));
+    ports.network.onChange((online) => this.#set({ online }));
     ports.onInstallPrompt((event) => {
       // Kept for the hint's button rather than shown by the browser on its own.
       event.preventDefault();
@@ -96,10 +94,6 @@ export class PwaStatus {
 
   get state(): PwaState {
     return this.#state;
-  }
-
-  dispose(): void {
-    this.#stopFollowingNetwork();
   }
 
   /** Called with every change; returns the unsubscribe function. */
