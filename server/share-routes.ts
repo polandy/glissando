@@ -44,6 +44,8 @@ export const shareLinkJson = (link: ShareLink | undefined) =>
 const notShared = () =>
   errorResponse(HTTP_STATUS.notFound, "notShared", "no slideshow is shared by this link");
 
+const noLink = () => errorResponse(HTTP_STATUS.notFound, "notShared", "the slideshow has no link");
+
 const expired = () => errorResponse(HTTP_STATUS.notFound, "expired", "this link has expired");
 
 /** The slideshow shared by `token`, or the 404 an unknown, turned-off or expired token answers. */
@@ -60,11 +62,18 @@ export function liveShare(
 
 /** The expiry a share request asks for: none, or seconds from now; else the response refusing it. */
 function requestedExpiry(
-  body: unknown,
+  request: LibraryRequest,
   nowMs: number,
 ): { readonly expiresAt?: number } | { readonly refusal: LibraryResponse } {
+  const body = readJsonBody(
+    request,
+    `a share request is at most ${MAX_DOCUMENT_BYTES} bytes`,
+    "invalidExpiry",
+  );
+  if (body.kind === "refused") return { refusal: body.response };
+  const { value } = body;
   const asked =
-    typeof body === "object" && body !== null ? Reflect.get(body, "expiresInSeconds") : null;
+    typeof value === "object" && value !== null ? Reflect.get(value, "expiresInSeconds") : null;
   if (asked === undefined || asked === null) return {};
   return typeof asked === "number" &&
     Number.isSafeInteger(asked) &&
@@ -102,13 +111,7 @@ export function shareRoutes({
 
   return {
     share(id: string, request: LibraryRequest): LibraryResponse {
-      const body = readJsonBody(
-        request,
-        `a share request is at most ${MAX_DOCUMENT_BYTES} bytes`,
-        "invalidExpiry",
-      );
-      if (body.kind === "refused") return body.response;
-      const expiry = requestedExpiry(body.value, now());
+      const expiry = requestedExpiry(request, now());
       if ("refusal" in expiry) return expiry.refusal;
       return repository.inTransaction(() => {
         if (repository.findSlideshow(id) === undefined) {
@@ -124,13 +127,31 @@ export function shareRoutes({
       });
     },
 
+    /** Gives the link a new end, also when it has expired; its token and creation date stay. */
+    changeExpiry(id: string, request: LibraryRequest): LibraryResponse {
+      const expiry = requestedExpiry(request, now());
+      if ("refusal" in expiry) return expiry.refusal;
+      return repository.inTransaction(() => {
+        if (repository.findSlideshow(id) === undefined) {
+          return notFound();
+        }
+        const link = repository.shareOf(id);
+        if (link === undefined) {
+          return noLink();
+        }
+        repository.changeShareExpiry(id, expiry.expiresAt);
+        const { token, createdAt } = link;
+        return jsonResponse(HTTP_STATUS.ok, shareLinkJson({ token, createdAt, ...expiry }));
+      });
+    },
+
     unshare(id: string): LibraryResponse {
       return repository.inTransaction(() => {
         if (repository.findSlideshow(id) === undefined) {
           return notFound();
         }
         if (repository.shareOf(id) === undefined) {
-          return errorResponse(HTTP_STATUS.notFound, "notShared", "the slideshow has no link");
+          return noLink();
         }
         repository.unshare(id);
         return { status: HTTP_STATUS.noContent, headers: {}, body: "" };

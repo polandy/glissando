@@ -49,6 +49,7 @@ function tvRepositoryOf(server: FakeGlissandoServer): LibraryRepository {
     updateSlideshow: unsupported("updateSlideshow"),
     deleteSlideshow: unsupported("deleteSlideshow"),
     share: unsupported("share"),
+    changeShareExpiry: unsupported("unshare"),
     unshare: unsupported("unshare"),
     shareOf: (id) => {
       const share = server.slideshows.find((slideshow) => slideshow.id === id)?.share;

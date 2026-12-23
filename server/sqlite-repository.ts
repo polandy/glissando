@@ -48,6 +48,9 @@ export function openSqliteRepository(
   const insertShareLink = statement(
     "INSERT INTO share_links (slideshow_id, token, created_at, expires_at) VALUES (?, ?, ?, ?)",
   );
+  const updateShareExpiry = statement(
+    "UPDATE share_links SET expires_at = ? WHERE slideshow_id = ?",
+  );
   const deleteShareLink = statement("DELETE FROM share_links WHERE slideshow_id = ?");
   const findShareLink = statement(
     "SELECT token, created_at, expires_at FROM share_links WHERE slideshow_id = ?",
@@ -135,6 +138,9 @@ export function openSqliteRepository(
     },
     share(id, { token, createdAt, expiresAt }) {
       insertShareLink.run(id, token, createdAt, expiresAt ?? null);
+    },
+    changeShareExpiry(id, expiresAt) {
+      updateShareExpiry.run(expiresAt ?? null, id);
     },
     unshare(id) {
       deleteShareLink.run(id);
