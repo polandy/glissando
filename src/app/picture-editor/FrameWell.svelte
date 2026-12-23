@@ -36,12 +36,8 @@
     onFraming: (key: FrameKey, framing: Framing, step: FramingStep) => void;
   } = $props();
 
-  let fitWidth = $state(0);
-  let fitHeight = $state(0);
   let pictureElement = $state<HTMLElement>();
   const aspect = $derived(size.width / size.height);
-  /** The picture fitted whole into the well. */
-  const shownWidth = $derived(Math.min(fitWidth, fitHeight * aspect));
 
   // The size is fixed for the well's lifetime: the editor screen is keyed by picture.
   // svelte-ignore state_referenced_locally
@@ -151,15 +147,13 @@
 />
 
 <div class="well" data-testid="frame-well" style:--picture-aspect={aspect}>
-  <div class="fit" bind:clientWidth={fitWidth} bind:clientHeight={fitHeight}>
+  <div class="fit">
     <!-- Pointer gestures on the picture; the keyboard works on the focused frame instead. -->
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div
       class="pic"
       data-testid="frame-well-picture"
       bind:this={pictureElement}
-      style:width="{shownWidth}px"
-      style:height="{shownWidth / aspect}px"
       class:picks-frame={picksFrame}
       onpointerdown={pointerDown}
       onpointermove={hover}
@@ -199,10 +193,14 @@
     place-items: center;
     width: 100%;
     height: 100%;
+    container-type: size;
   }
   /* Not clipped: the active frame's handles reach past the picture's edges. */
+  /* The picture whole in the well, sized by CSS so it follows a resize in the same layout. */
   .pic {
     position: relative;
+    width: min(100cqw, 100cqh * var(--picture-aspect));
+    aspect-ratio: var(--picture-aspect);
     cursor: move;
   }
   .pic.picks-frame {
