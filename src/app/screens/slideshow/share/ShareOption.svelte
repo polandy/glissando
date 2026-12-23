@@ -121,17 +121,13 @@
     font-weight: var(--gl-weight-medium);
   }
   small {
-    overflow: hidden;
     color: var(--gl-muted);
     font-size: var(--gl-size-small);
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
+    white-space: normal;
   }
   .note {
-    overflow: visible;
     color: var(--gl-ink);
-    text-overflow: clip;
-    white-space: normal;
   }
   .go {
     display: flex;

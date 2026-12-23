@@ -1,5 +1,8 @@
+import "../../../../styles/tokens.css";
+import "../../../../styles/base.css";
 import { flushSync, tick } from "svelte";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { page } from "vitest/browser";
 import type { ShareLink } from "../../../../server-library/server-library-client";
 import { FakeScheduler } from "../../../../ui-kit/testing/fake-scheduler";
 import { FakeHtmlExportPorts } from "../../../html-export/testing/fake-html-export-ports";
@@ -23,6 +26,7 @@ const THIRTY_MB = 30_000_000;
 
 let destroy = () => {};
 afterEach(() => destroy());
+afterEach(() => document.documentElement.removeAttribute("data-theme"));
 
 type ExportState =
   | { kind: "idle"; sizeBytes: number | null }
@@ -274,4 +278,22 @@ describe("The Share chooser", () => {
     expect(dialog()).toBeNull();
     expect(calls.closed).toBe(1);
   });
+
+  const views = ["light", "dark"].flatMap((theme) => [320, 412].map((width) => ({ theme, width })));
+  it.each(views)(
+    "wraps a row's description instead of cutting it at $width px in $theme",
+    async (at) => {
+      await page.viewport(at.width, 915);
+      document.documentElement.setAttribute("data-theme", at.theme);
+      const { option, dialog } = await mountShare({ shared: LINK });
+      for (const text of dialog()?.querySelectorAll(".option small") ?? []) {
+        expect(text.scrollWidth).toBeLessThanOrEqual(text.clientWidth);
+      }
+      const lines = document.createRange();
+      lines.selectNodeContents(option("Glissando-Datei").querySelector("small") as Node);
+      if (at.width === 320) expect(lines.getClientRects().length).toBeGreaterThan(1);
+      const root = document.documentElement;
+      expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth);
+    },
+  );
 });

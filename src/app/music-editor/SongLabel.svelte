@@ -62,15 +62,19 @@
   }
   .name {
     display: grid;
+    flex: 1 1 96px;
     min-width: 0;
   }
   .title {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 6px;
     min-width: 0;
   }
   .title b {
+    min-width: 96px;
+    max-width: 100%;
     overflow: hidden;
     font-size: var(--gl-size-body);
     font-weight: var(--gl-weight-semibold);
