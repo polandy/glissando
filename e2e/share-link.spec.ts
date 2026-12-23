@@ -1,5 +1,5 @@
 // Spec: docs/dev/share_link/END_TO_END.md
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import { GERMAN_BROWSER } from "./support/app";
 import { openApp } from "./support/browser";
 import { fakeGlissandoServer } from "./support/fake-glissando-server";
@@ -10,6 +10,20 @@ import { createServerSlideshow } from "./support/server-slideshow";
 const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
 test.use(GERMAN_BROWSER);
+
+/** The start card is fixed, so its overflow never widens the document: the card is measured. */
+function startCardOverflow(page: Page): Promise<boolean> {
+  return page.getByText("Spielt mit Ton", { exact: true }).evaluate((line) => {
+    let card: Element | null = line;
+    while (card !== null && getComputedStyle(card).position !== "fixed") card = card.parentElement;
+    if (card === null) throw new Error("the line stands on no fixed card");
+    const pastViewport = [...card.querySelectorAll("*")].some((element) => {
+      const { left, right } = element.getBoundingClientRect();
+      return left < 0 || right > document.documentElement.clientWidth;
+    });
+    return pastViewport || card.scrollWidth > card.clientWidth;
+  });
+}
 
 test("E2E-043 a server slideshow shared from its info panel plays from its link in another page, and the link shows as gone once turned off, and sharing again makes a new link", async ({
   page,
@@ -146,11 +160,7 @@ test("E2E-168 the start card of a shared slideshow with music says that it plays
   ]) {
     await recipient.setViewportSize(viewport);
     await expect(recipient.getByText("Spielt mit Ton", { exact: true })).toBeInViewport();
-    expect(
-      await recipient.evaluate(
-        () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
-      ),
-    ).toBe(true);
+    expect(await startCardOverflow(recipient)).toBe(false);
   }
   await recipient.getByRole("button", { name: "Mit Ton abspielen" }).click();
   await expect(recipient.locator("html")).toHaveAttribute("data-state", "playing");
