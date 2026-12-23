@@ -10,11 +10,13 @@
 
 <div class="frame-card">
   <span class="frame-ico"><Icon name="frame" /></span>
-  <div class="frame-body">
-    <b>{t("frame.cardTitle")}</b>
-    <p>{t("frame.cardText")}</p>
+  <div class="frame-main">
+    <div class="frame-body">
+      <b>{t("frame.cardTitle")}</b>
+      <p>{t("frame.cardText")}</p>
+    </div>
+    <button class="btn" type="button" onclick={onSetUp}>{t("frame.setUp")}</button>
   </div>
-  <button class="btn" type="button" onclick={onSetUp}>{t("frame.setUp")}</button>
   <button
     class="icon-btn"
     type="button"
@@ -47,8 +49,17 @@
     color: var(--gl-accent-text);
     --gl-icon-size: var(--gl-size-icon);
   }
-  .frame-body {
+  /* The button wraps under the text where both do not fit side by side. */
+  .frame-main {
     flex: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    min-width: 0;
+  }
+  .frame-body {
+    flex: 1 1 160px;
     min-width: 0;
   }
   .frame-body p {
