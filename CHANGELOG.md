@@ -1,5 +1,48 @@
 # Changelog
 
+## [0.1.20](https://github.com/polandy/glissando/compare/glissando-v0.1.19...glissando-v0.1.20) (2026-12-23)
+
+
+### Features
+
+* **build:** the embed's stylesheet hangs every rule and token under one root class ([#540](https://github.com/polandy/glissando/issues/540)) ([0ba2340](https://github.com/polandy/glissando/commit/0ba2340a83494d2047d920d535795394ef1638e4))
+* **export-player:** a view inside another page keeps the focus its hidden buttons lose ([#547](https://github.com/polandy/glissando/issues/547)) ([e188cda](https://github.com/polandy/glissando/commit/e188cda52e78245b41ae025a7be603e9e7ed9af6))
+* **export-player:** the caption font loads from a file URL ([#542](https://github.com/polandy/glissando/issues/542)) ([d60af17](https://github.com/polandy/glissando/commit/d60af178152498bd105d0e540ce09053c0944ef5))
+* **export-player:** the embed names the font files it ships, each with its licence ([#549](https://github.com/polandy/glissando/issues/549)) ([bd856d8](https://github.com/polandy/glissando/commit/bd856d89ea5e8dcc009a2e6bff8b32798ea5dbd2))
+* **export-player:** the page player acts only inside its view's root ([#546](https://github.com/polandy/glissando/issues/546)) ([bfd27e9](https://github.com/polandy/glissando/commit/bfd27e9eaa27c4c144b5bd3bbe68f2c2565ff296))
+* **export-player:** the page player measures the caption inset inside its stage ([#544](https://github.com/polandy/glissando/issues/544)) ([67d9a6b](https://github.com/polandy/glissando/commit/67d9a6b97f5383a4b59bd3262fac3ac1bfc7d2d9))
+* **export-player:** the page player reports the slide on screen ([#536](https://github.com/polandy/glissando/issues/536)) ([469cfcf](https://github.com/polandy/glissando/commit/469cfcf8b2022deffa36837a0658b6dfca0ac9e4))
+* **export-player:** the view has a close control for a page that asks for one ([#551](https://github.com/polandy/glissando/issues/551)) ([4a34427](https://github.com/polandy/glissando/commit/4a344275fe105ba7a0f5fa7b756d028467e57a67))
+* **focus:** the embed's focus worker entry takes its file URLs from its first message ([#531](https://github.com/polandy/glissando/issues/531)) ([7812768](https://github.com/polandy/glissando/commit/7812768bb5cedd6d5468f1e2a318289d28cfb1af))
+* **focus:** the embed's focus worker loads models lazily, downsizes, and survives refused kernels ([#532](https://github.com/polandy/glissando/issues/532)) ([df43479](https://github.com/polandy/glissando/commit/df43479b422af3360c1e50cf15f46b57798f9914))
+* **player:** abort a picture load that is no longer wanted ([#528](https://github.com/polandy/glissando/issues/528)) ([c08a893](https://github.com/polandy/glissando/commit/c08a893333ca596df20cea3a3b63545ed72aa28e))
+* **player:** updateUpcoming takes a recomposed slideshow ([#538](https://github.com/polandy/glissando/issues/538)) ([15c0375](https://github.com/polandy/glissando/commit/15c03753d8267e83c17c827289030fe206798b92))
+* **pwa:** the status line says when there is no connection ([#543](https://github.com/polandy/glissando/issues/543)) ([d20cd5f](https://github.com/polandy/glissando/commit/d20cd5f050908472448ce798413271bc57d863ac))
+* **share-page:** one Play for the receiver, with a line that it plays with sound ([#557](https://github.com/polandy/glissando/issues/557)) ([8377338](https://github.com/polandy/glissando/commit/837733873513dd544646a805ef70e53c88bbe749))
+* **share-page:** the phone-remote offer shows on a wide screen only, and an upright phone gets a turn hint ([#561](https://github.com/polandy/glissando/issues/561)) ([3e35e2d](https://github.com/polandy/glissando/commit/3e35e2da880acd1640ae245f742043123e621e9e))
+* **video:** the sheet says when making the video paused in the background ([#572](https://github.com/polandy/glissando/issues/572)) ([5f3cf5b](https://github.com/polandy/glissando/commit/5f3cf5bb4d7d043c29ae418f493aac7708a3eb4e))
+* **video:** the video sizes are named by what the video is for ([#562](https://github.com/polandy/glissando/issues/562)) ([076e74e](https://github.com/polandy/glissando/commit/076e74ecaf686c9c6e760c0f2be5b106180fb90b))
+
+
+### Bug Fixes
+
+* **build:** the embed's stylesheet no longer rewrites two selector shapes wrongly in silence ([#565](https://github.com/polandy/glissando/issues/565)) ([cf572f9](https://github.com/polandy/glissando/commit/cf572f994f3fd1582ca06a8fc02deefd3c7105a3))
+* **embed:** leave full screen for an element inside a shadow tree ([#569](https://github.com/polandy/glissando/issues/569)) ([1570479](https://github.com/polandy/glissando/commit/1570479b310517c901928447c1f5985aaea66d79))
+* **header:** at 320 px the wordmark, the buttons and the current crumb are readable ([#548](https://github.com/polandy/glissando/issues/548)) ([fd9db0f](https://github.com/polandy/glissando/commit/fd9db0f4b451e3b3e69d6e7a9f713fffa6595504))
+* **header:** background work no longer pushes the slideshow's title out on a phone ([#545](https://github.com/polandy/glissando/issues/545)) ([989950f](https://github.com/polandy/glissando/commit/989950fc887c1d650c99360ced5430c6ccf55cc5))
+* **i18n:** format short dates in a passed time zone, so no test changes the process's ([#559](https://github.com/polandy/glissando/issues/559)) ([a59f4d2](https://github.com/polandy/glissando/commit/a59f4d2685697c3fb3757fcbf0653f9faf4d20fd))
+* **layout:** a song row keeps its height when its measured volume arrives ([#558](https://github.com/polandy/glissando/issues/558)) ([b66b514](https://github.com/polandy/glissando/commit/b66b514a102172fb5d8a0a0540004c9f62508095))
+* **layout:** a song's name and a Share row's description are not cut off at 320 px ([#554](https://github.com/polandy/glissando/issues/554)) ([94213be](https://github.com/polandy/glissando/commit/94213beb31de3c5944db39383616e75e63fdfb9f))
+* **library:** slideshow cards stand two in a row on a phone ([#555](https://github.com/polandy/glissando/issues/555)) ([9dc1b1e](https://github.com/polandy/glissando/commit/9dc1b1ef0c95845398cf9e9a564eb49db5b926ff))
+* **picture-editor:** no sideways scroll while a narrowed window settles ([#570](https://github.com/polandy/glissando/issues/570)) ([4a5f07b](https://github.com/polandy/glissando/commit/4a5f07bdef31430bbbacfe34691f4d9f82e2650a))
+* **player:** free the textures of cards that updateUpcoming replaces ([#563](https://github.com/polandy/glissando/issues/563)) ([be57d11](https://github.com/polandy/glissando/commit/be57d11192f9023d1bcd472653293a8e94e72a79))
+* **player:** the pixel loader's own fetch gets the load signal ([#529](https://github.com/polandy/glissando/issues/529)) ([fa75fdf](https://github.com/polandy/glissando/commit/fa75fdf8a8a198b9701d11b17fc947b99924c6d9))
+* **pwa:** the install hint takes its own line where it would squeeze the status text ([#566](https://github.com/polandy/glissando/issues/566)) ([81f1a89](https://github.com/polandy/glissando/commit/81f1a89af8f566c29eae97ef17077d34577594c5))
+* **pwa:** the status line says "Works offline" ([#541](https://github.com/polandy/glissando/issues/541)) ([ab47fee](https://github.com/polandy/glissando/commit/ab47fee591b406154c2914e20375376c2718d894))
+* **toast:** a toast with an action stays until it is used or dismissed ([#560](https://github.com/polandy/glissando/issues/560)) ([2e63d79](https://github.com/polandy/glissando/commit/2e63d79cb8cedc2ba2e1764dce9accfc32028a3f))
+* **tv-page:** the pairing screen is centred and shows its code large ([#571](https://github.com/polandy/glissando/issues/571)) ([098bf4d](https://github.com/polandy/glissando/commit/098bf4de726f979f3762a7cbe05e9739b078d0c5))
+* **verify:** count harness and rig files as test paths in test-first ([#522](https://github.com/polandy/glissando/issues/522)) ([4b6c850](https://github.com/polandy/glissando/commit/4b6c850b024bce306eb65bbae64288c149c6e8ad))
+
 ## [0.1.19](https://github.com/polandy/glissando/compare/glissando-v0.1.18...glissando-v0.1.19) (2026-12-20)
 
 
