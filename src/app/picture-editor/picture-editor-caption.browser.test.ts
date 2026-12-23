@@ -1,8 +1,21 @@
+import "../../styles/tokens.css";
+import "../../styles/base.css";
 import { flushSync } from "svelte";
 import { afterEach, describe, expect, it } from "vitest";
+import { page, userEvent } from "vitest/browser";
 import { button, element, mountEditor, unmountEditor, view } from "./picture-editor-harness";
 
-afterEach(() => unmountEditor());
+const PHONE_WIDTHS = [412, 320];
+const DESKTOP = { width: 1280, height: 900 };
+
+afterEach(async () => {
+  unmountEditor();
+  await page.viewport(DESKTOP.width, DESKTOP.height);
+});
+
+const top = (selector: string) => element(selector).getBoundingClientRect().top;
+const bottom = (selector: string) => element(selector).getBoundingClientRect().bottom;
+const hairline = (selector: string) => getComputedStyle(element(selector)).borderTopWidth;
 
 /** One grapheme of five code points (eight UTF-16 units). */
 const FAMILY = "👨‍👩‍👧";
@@ -18,17 +31,47 @@ function type(text: string): void {
 }
 
 describe("PictureEditorScreen, the caption", () => {
-  it("offers a one-line caption field below Ken Burns, with its counter and hint", () => {
+  it("offers a one-line caption field first in the panel, with its counter and hint", () => {
     mountEditor(view({ caption: "Am Steg" }));
 
     const section = element(".caption");
-    expect(element(".motion").nextElementSibling).toBe(section);
+    expect(element(".who").nextElementSibling).toBe(section);
     expect(element(".caption label").textContent).toBe("Bildtitel");
     expect(field().value).toBe("Am Steg");
     expect(field().placeholder).toBe("z. B. Abends am Steg");
     expect(field().getAttribute("enterkeyhint")).toBe("done");
     expect(counter()).toBe("7 / 80");
     expect(section.textContent).toContain("Steht im Player unten links");
+  });
+
+  it.each(PHONE_WIDTHS)(
+    "puts the caption above picture length, transition and motion at %i px",
+    async (width) => {
+      await page.viewport(width, 915);
+      mountEditor();
+
+      const timing = '[aria-labelledby="timing-label"]';
+      expect(bottom(".who")).toBeLessThanOrEqual(top(".caption"));
+      expect(bottom(".caption")).toBeLessThanOrEqual(top(timing));
+      expect(bottom(timing)).toBeLessThanOrEqual(top(".motion"));
+    },
+  );
+
+  it("reaches the picture length before any motion control when tabbing on from the caption", async () => {
+    mountEditor();
+    field().focus();
+
+    await userEvent.tab();
+
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("Bilddauer");
+  });
+
+  it("draws no hairline above the caption and one above timing and motion", () => {
+    mountEditor();
+
+    expect(hairline(".caption")).toBe("0px");
+    expect(hairline(".timing-slot")).toBe("1px");
+    expect(hairline(".motion")).toBe("1px");
   });
 
   it("hands every keystroke on as typed and counts its characters", () => {

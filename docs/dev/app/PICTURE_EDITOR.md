@@ -43,9 +43,9 @@ duration section: the excerpt is the slide's length. A clip's strip tile carries
 
 | Section                                                        | What it covers                                   |
 | -------------------------------------------------------------- | ------------------------------------------------ |
-| [Frames, focus and changing a frame](picture-editor/FRAMES.md) | The Start and End frames, the focus, dragging    |
-| [Preview](picture-editor/PREVIEW.md)                           | Playing the motion in the well                   |
-| [Panel, automatic and own](picture-editor/PANEL.md)            | The panel's Ken Burns section, automatic vs. own |
 | [Caption](picture-editor/CAPTION.md)                           | The caption field                                |
 | [Timing](picture-editor/TIMING.md)                             | Picture length, transition, one way back         |
 | [Layout](picture-editor/LAYOUT.md)                             | The "Always alone" switch (ADR-0028)             |
+| [Panel, automatic and own](picture-editor/PANEL.md)            | The panel's Ken Burns section, automatic vs. own |
+| [Frames, focus and changing a frame](picture-editor/FRAMES.md) | The Start and End frames, the focus, dragging    |
+| [Preview](picture-editor/PREVIEW.md)                           | Playing the motion in the well                   |

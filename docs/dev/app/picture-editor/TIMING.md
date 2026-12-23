@@ -1,6 +1,6 @@
 # Timing
 
-- **Timing** (`TimingSection.svelte`): below the caption, the eyebrow "Timing" with the state
+- **Timing** (`TimingSection.svelte`): below the caption, after a hairline, the eyebrow "Timing" with the state
   "Automatic" or "Chosen" (accent-tinted; chosen when the picture's length or its transition
   is chosen), then the picture length, the transition and one full-width "Back to automatic".
 - **Picture length** (`PictureLengthSlider.svelte`): a native range slider from 2 to 15 s in

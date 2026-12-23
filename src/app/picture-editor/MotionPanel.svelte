@@ -11,7 +11,7 @@
   import ResetButton from "../components/ResetButton.svelte";
   import SectionHead from "../components/SectionHead.svelte";
 
-  /** Sticky preview, frame choice, motion actions, focus status, caption, timing. */
+  /** Sticky preview, caption, timing, then frame choice, motion actions and focus status. */
   let {
     picture,
     active,
@@ -59,6 +59,14 @@
       </span>
     </span>
   </div>
+  <CaptionField
+    pictureId={picture.id}
+    stored={picture.caption}
+    bind:value={caption}
+    onInput={onCaption}
+    onClear={onClearCaption}
+  />
+  <div class="timing-slot">{@render timing()}</div>
   <section class="motion" aria-label={t("editor.kenBurns")}>
     <SectionHead
       id="motion-label"
@@ -91,14 +99,6 @@
     </div>
     <FocusLine line={picture.focusLine} {onLookAgain} />
   </section>
-  <CaptionField
-    pictureId={picture.id}
-    stored={picture.caption}
-    bind:value={caption}
-    onInput={onCaption}
-    onClear={onClearCaption}
-  />
-  {@render timing()}
 </aside>
 
 <style>
@@ -136,8 +136,16 @@
   .who span {
     font-size: var(--gl-size-meta);
   }
+  .timing-slot,
   .motion {
     display: grid;
+    padding-top: 18px;
+    border-top: 1px solid var(--gl-line);
+  }
+  .timing-slot {
+    gap: 18px;
+  }
+  .motion {
     gap: 12px;
   }
   .keys {

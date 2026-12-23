@@ -1,8 +1,8 @@
 # Caption
 
-- **Caption** (`CaptionField.svelte`): below the Ken Burns section, after a hairline, the
-  eyebrow "Caption" with the counter "14 / 80" (mono, characters as typed, an emoji counting as one) right of it; a
-  one-line field (typing and pasting stop at 80 characters as the counter counts them, the
+- **Caption** (`CaptionField.svelte`): first in the panel under the picture's name, with no hairline
+  above it (E2E-178): the eyebrow "Caption" with the counter "14 / 80" (mono, characters as typed,
+  an emoji counting as one) right of it; a one-line field (typing and pasting stop at 80 characters as the counter counts them, the
   caret staying put; the counter and hint describe it to a screen reader; placeholder "e.g. Evening on the jetty", Enter key labelled
   "done") with a ✕ inside on the right while it holds text, which empties it and keeps the
   focus; the hint "Shown bottom left in the player, fading in and out with the picture. Empty:
