@@ -10,6 +10,12 @@ manifest and icons in `public/`; the PNG icons come from `scripts/brand/icons.sh
   installed app only offers released versions as updates. There is no server below it: Immich,
   server slideshows, share links and the TV remote never show (ADR-0013). It runs below a path,
   which E2E-053 covers with a second preview at `/glissando/`.
+- **Deploying it**: GitHub can list a fresh artifact late, and `actions/deploy-pages` gives up on
+  an empty list, so `scripts/wait-for-artifact.sh` holds the job until the uploaded artifact is
+  listed, for at most 30 tries 2 s apart; a failing listing call fails the job at once. To deploy again, run the workflow by hand (Actions →
+  release-please → Run workflow on `main`, or `gh workflow run release-please.yml`): it builds the
+  latest published release's tag and deploys it, without release-please and the image. Do not
+  re-run a failed `pages` job: it uploads a second artifact, which the deployment refuses.
 
 - **Where**: only the start screen's status bar. Left a dot and a status line, right at most one
   action — never a banner or a pop-up of our own. A waiting new version is the one exception to

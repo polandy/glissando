@@ -3,11 +3,14 @@ name: release-please
 on:
   push:
     branches: [main]
+  # Deploys the latest published release to Pages again.
+  workflow_dispatch:
 
 permissions: {}
 
 jobs:
   release-please:
+    if: github.event_name == 'push'
     timeout-minutes: 5
     runs-on: ubuntu-24.04
     permissions:
@@ -66,7 +69,10 @@ jobs:
   # server's extras (docs/dev/app/INSTALLING_AND_OFFLINE.md).
   pages:
     needs: release-please
-    if: needs.release-please.outputs.release_created == 'true'
+    # A manual run skips release-please, which `!cancelled()` lets this job outlive.
+    if: >-
+      !cancelled() &&
+      (github.event_name == 'workflow_dispatch' || needs.release-please.outputs.release_created == 'true')
     timeout-minutes: 10
     runs-on: ubuntu-24.04
     # A later release waits for an earlier deployment instead of racing it.
@@ -74,6 +80,7 @@ jobs:
       group: pages
       cancel-in-progress: false
     permissions:
+      actions: read
       contents: read
       pages: write
       id-token: write
@@ -81,8 +88,17 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
+      - id: latest
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          tag="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)"
+          echo "tag=$tag" >>"$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # Empty on a push: the released commit itself.
+          ref: ${{ steps.latest.outputs.tag }}
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -92,8 +108,19 @@ jobs:
       - run: npm run build
         env:
           GLISSANDO_PUBLIC_INSTALL: "true"
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+      - id: upload
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: dist/
+      # The workflow's own scripts: a released tag may not hold them.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: workflow-tools
+          sparse-checkout: scripts
+          persist-credentials: false
+      - run: workflow-tools/scripts/wait-for-artifact.sh "$ARTIFACT_ID"
+        env:
+          ARTIFACT_ID: ${{ steps.upload.outputs.artifact_id }}
+          GH_TOKEN: ${{ github.token }}
       - id: deploy
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
