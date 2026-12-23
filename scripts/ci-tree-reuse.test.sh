@@ -7,9 +7,11 @@ readonly repo=owner/name
 readonly sha=1111111111111111111111111111111111111111
 readonly head_sha=2222222222222222222222222222222222222222
 readonly other_sha=3333333333333333333333333333333333333333
+readonly parent_sha=4444444444444444444444444444444444444444
 readonly pulls="repos/$repo/commits/$sha/pulls?per_page=100"
 readonly commit="repos/$repo/git/commits/$sha"
 readonly head_commit="repos/$repo/git/commits/$head_sha"
+readonly compare="repos/$repo/compare/$parent_sha...$head_sha?per_page=1"
 readonly runs="repos/$repo/actions/workflows/ci.yml/runs?head_sha=$head_sha&event=pull_request&per_page=100"
 readonly jobs="repos/$repo/actions/runs/20/jobs?filter=latest&per_page=100"
 
@@ -49,8 +51,9 @@ job_list() { # total job...
 
 reusable() {
   answer "$pulls" "[$(pull "$sha" main)]"
-  answer "$commit" '{"tree":{"sha":"aaaa"}}'
+  answer "$commit" "{\"tree\":{\"sha\":\"aaaa\"},\"parents\":[{\"sha\":\"$parent_sha\"}]}"
   answer "$head_commit" '{"tree":{"sha":"aaaa"}}'
+  answer "$compare" '{"status":"ahead"}'
   answer "$runs" "{\"workflow_runs\":[$(ci_run 20 completed '"success"')]}"
   answer "$jobs" "$(job_list 2 "$(job verify success)" "$(job image success)")"
 }
@@ -107,6 +110,24 @@ answer "$head_commit" '{"tree":{"sha":"bbbb"}}'
 expect "different tree: full" 1 "tree differs"
 
 reusable
+answer "$compare" '{"status":"identical"}'
+expect "the head is the parent itself: reuse" 0 "reuse: run 20"
+
+for status in diverged behind; do
+  reusable
+  answer "$compare" "{\"status\":\"$status\"}"
+  expect "the head lacks the parent of the commit: full ($status)" 1 "does not contain the parent"
+done
+
+reusable
+answer "$commit" '{"tree":{"sha":"aaaa"},"parents":[]}'
+expect "a field is missing: full (parent)" 1 "unreadable answer: $commit"
+
+reusable
+answer "$compare" '{}'
+expect "a field is missing: full (status)" 1 "unreadable answer: $compare"
+
+reusable
 answer "$pulls" '[]'
 expect "no pull request: full" 1 "0 merged pull requests"
 
@@ -134,13 +155,13 @@ reusable
 answer "$jobs" "$(job_list 0)"
 expect "a run without jobs: full" 1 "0 of 0 jobs"
 
-for path in "$pulls" "$commit" "$head_commit" "$runs" "$jobs"; do
+for path in "$pulls" "$commit" "$head_commit" "$compare" "$runs" "$jobs"; do
   reusable
   unanswered "$path"
   expect "API error: full ($path)" 1 "API error: $path"
 done
 
-for path in "$pulls" "$commit" "$head_commit" "$runs" "$jobs"; do
+for path in "$pulls" "$commit" "$head_commit" "$compare" "$runs" "$jobs"; do
   reusable
   answer "$path" '{"truncated'
   expect "malformed JSON: full ($path)" 1 "unreadable answer: $path"
