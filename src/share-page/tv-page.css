@@ -91,7 +91,7 @@
 .tv-card .tv-caption {
   width: 0;
   min-width: 100%;
-  font-size: var(--gl-size-meta);
+  font-size: calc(var(--gl-size-title) * var(--tv-scale));
 }
 
 /* The padding balances the letter spacing after the last letter. */

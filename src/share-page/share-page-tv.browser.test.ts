@@ -201,7 +201,9 @@ describe("the share page as the TV page", () => {
     const sizes = [...tvDocument.querySelectorAll(".tv-caption")].map((caption) =>
       parseFloat(tvDocument.defaultView?.getComputedStyle(caption).fontSize ?? ""),
     );
-    expect(sizes).toEqual([FULL_HD_CAPTION_PX, FULL_HD_CAPTION_PX]);
+    expect(sizes).toHaveLength(2);
+    // Engines round a font size to their own subpixel grid.
+    for (const size of sizes) expect(size).toBeCloseTo(FULL_HD_CAPTION_PX, 1);
   });
 
   it("keeps the heading on one line from 960 px width", { timeout: TIMEOUT_MS }, async () => {

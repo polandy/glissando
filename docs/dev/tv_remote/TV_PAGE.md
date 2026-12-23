@@ -49,8 +49,8 @@ The share page (share_link/RECIPIENTS_PAGE.md) is also the TV page: `share.html`
   slideshow is taken down, a new session and pairing card; B: the session is dropped, the button
   comes back and the chip goes, while the slideshow plays on.
 - **Volume** is a master gain in `MutableMusicOutput` (0 to 1, default 1), separate from mute.
-- **Sizes** grow with the screen (`--tv-scale` in `tv-page.css`; the wordmark and the pairing
-  captions keep their token size), so the cards read from across the room; the page embeds the
+- **Sizes** grow with the screen (`--tv-scale` in `tv-page.css`; the wordmark keeps its token
+  size, the code has its own fluid size, design-concept/TOKENS.md § Type), so the cards read from across the room; the page embeds the
   wordmark face (`build/share-page-plugin.ts`); the focus a TV remote moves is always outlined.
 - **Words**: `tvPage.*` in the catalogue, carried into the page by `share-page-languages.ts`
   (`TvPageWords`, `tv-page-words.ts`).
