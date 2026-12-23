@@ -33,6 +33,22 @@ days after a release before proposing it.
 actionlint and zizmor from digest-pinned images; a new workflow passes both and pins its
 Actions by commit SHA (`scripts/pins.sh`).
 
+## What a push to main runs
+
+A push to `main` runs `changes`, `verify` and `CI gate` of the `CI` workflow, and skips `image`,
+`object-kernels` and the browser jobs only when `scripts/ci-tree-reuse.sh` proves all of this:
+
+- exactly one merged pull request into `main` has the pushed commit as its merge commit;
+- that commit and the pull request head have the same git tree;
+- the newest `ci.yml` run of the `pull_request` event on that head completed with success;
+- every job of that run, all received in one page, ended with success; a skipped job is not proven.
+
+Anything unproven, an API error or a pending run included, is a full run; the script does not
+wait or retry. A direct push has no pull request, and a documentation-only pull request skipped
+jobs on its head, so both lead to a full run. `verify` always runs: it keeps one real check on
+every `main` commit and refreshes the npm download cache that later pull requests read.
+`release-please.yml` is its own workflow and does not depend on any of this.
+
 ## Build the server image
 
 ```sh
