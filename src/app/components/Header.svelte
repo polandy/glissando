@@ -34,7 +34,7 @@
   const rings = $derived(exportRings + (focusSearchStatus?.current ? 1 : 0));
 </script>
 
-<header class="bar" class:crowded={rings > 1}>
+<header class="bar" class:crowded={rings > 1} class:packed={rings > 2}>
   {#if onBack}
     <button
       class="icon-btn"
@@ -179,8 +179,16 @@
     .separator {
       display: none;
     }
+    /* Each ring takes room from the wordmark; three or more leave none here. */
+    .packed .wordmark {
+      position: absolute;
+      overflow: hidden;
+      width: 1px;
+      height: 1px;
+      clip-path: inset(50%);
+    }
   }
-  /* Two rings and the library's buttons leave no room for the wordmark; the mark stays. */
+  /* Two rings leave none only on the narrowest phones. */
   @container (max-width: 359px) {
     .crowded .wordmark {
       position: absolute;
