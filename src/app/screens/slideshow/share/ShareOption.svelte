@@ -20,8 +20,8 @@
     onChoose?: () => void;
     /** Chosen later: the button stays but does nothing. */
     waiting?: boolean;
-    /** A state pill before the chevron, such as "On". */
-    badge?: Snippet;
+    /** A pill before the chevron, such as "On". */
+    badge?: Snippet | undefined;
     /** A caveat under the text, wrapped in full. */
     note?: string | undefined;
   } = $props();

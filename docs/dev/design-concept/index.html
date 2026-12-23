@@ -1068,6 +1068,10 @@
         gap: var(--gl-space-2);
         min-width: 0;
       }
+      .row > span.badge {
+        flex: none;
+        display: inline-flex;
+      }
       .row b {
         font-weight: var(--gl-weight-medium);
       }
@@ -1881,6 +1885,10 @@
       <symbol id="i-files" viewBox="0 0 24 24">
         <rect x="7" y="3" width="13" height="16" rx="1.5" />
         <path d="M4 7v12.5A1.5 1.5 0 005.5 21H16" />
+      </symbol>
+      <symbol id="i-link" viewBox="0 0 24 24">
+        <path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1" />
+        <path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1" />
       </symbol>
       <symbol id="i-reset" viewBox="0 0 24 24">
         <path d="M4.5 12a7.5 7.5 0 102.2-5.3L4.5 9M4.5 4.5V9H9" />
@@ -2786,20 +2794,33 @@
       }
 
       const SHARE_ROWS = [
-        ["video", "film", "Video", "An MP4 for any player or a messenger", "Save video"],
         [
-          "page",
-          "page",
-          "Web page",
-          "One file that plays in any browser, offline",
-          "Save web page",
+          "link",
+          "link",
+          "Send a link",
+          "They tap it and watch in the browser. Nothing to install.",
+          "Create link",
+        ],
+        [
+          "video",
+          "film",
+          "Send a video",
+          `A file for a messenger${SEP}takes about as long as the slideshow`,
+          "Save video",
         ],
         [
           "file",
           "files",
-          "Glissando file",
-          `To open in Glissando and edit on, ca.${NBSP}184${NBSP}MB`,
+          "Save the whole slideshow",
+          `To carry on at another device, or as a backup${SEP}about ${NBSP}184${NBSP}MB`,
           "Save file",
+        ],
+        [
+          "page",
+          "page",
+          "Save as a web page",
+          "One file that plays in a browser without Glissando",
+          "Save web page",
         ],
       ];
       let saveTimer;
@@ -2809,10 +2830,11 @@
           `<div class="sheet-head">${back ? `<button class="icon-btn" aria-label="Back" data-step="choose">${ic("back")}</button>` : ""}<div><h3 id="share-title">${title}</h3><p class="helper">Summer in the hills${SEP}<span class="mono">30</span>&nbsp;pictures${SEP}<span class="mono">3:25</span>${SEP}with music</p></div><button class="icon-btn" aria-label="Close" data-close>${ic("close")}</button></div>`;
         let body;
         if (step === "choose") {
-          body = `${head("Share")}<div class="sheet-body"><span class="eyebrow">Save a copy${SEP}as it is now</span><div class="dc-group" style="gap:var(--gl-space-8)">${SHARE_ROWS.map(
-            ([id, icon, title, text]) =>
-              `<button class="row boxed" data-step="${id}" ${state.saving !== null && id !== "video" ? 'aria-disabled="true" style="opacity:.45"' : ""}><span class="well">${ic(icon)}</span><span><b>${title}</b><small>${state.saving !== null ? (id === "video" ? `Saving${NBSP}…${NBSP}${state.saving}${NBSP}%` : "Once the running save is done") : text}</small></span>${ic("right")}</button>`,
-          ).join("")}</div></div>`;
+          const row = ([id, icon, title, text]) =>
+            `<button class="row boxed" data-step="${id}" ${state.saving !== null && id !== "video" ? 'aria-disabled="true" style="opacity:.45"' : ""}><span class="well">${ic(icon)}</span><span><b>${title}</b><small>${state.saving !== null ? (id === "video" ? `Saving${NBSP}…${NBSP}${state.saving}${NBSP}%` : "Once the running save is done") : text}</small></span>${id === "link" ? '<span class="badge accent">Best</span>' : ""}${ic("right")}</button>`;
+          const group = (title, rows) =>
+            `<span class="eyebrow">${title}</span><div class="dc-group" style="gap:var(--gl-space-8)">${rows.map(row).join("")}</div>`;
+          body = `${head("Share")}<div class="sheet-body">${group("Send to someone", SHARE_ROWS.slice(0, 2))}${group("Keep or move", SHARE_ROWS.slice(2))}</div>`;
         } else {
           const [, , title, , action] = SHARE_ROWS.find(([id]) => id === step);
           const running = state.saving !== null;
@@ -2823,7 +2845,9 @@
                 ? `<div class="notice mint" role="status">${ic("check")}<div>Saved to Downloads.</div></div>`
                 : running
                   ? `<div><div class="dc-row" style="justify-content:space-between"><span>Saving${NBSP}…</span><span class="mono" id="save-pct">${state.saving}${NBSP}%</span></div><div class="bar" style="margin-top:var(--gl-space-6)"><i id="save-bar" style="width:${state.saving}%"></i></div><p class="helper" style="margin-top:var(--gl-space-8)">You can close this and keep working. The progress stays in the header.</p></div>`
-                  : `<div class="radios" role="radiogroup" aria-label="Size"><button class="radio" role="radio" aria-checked="true"><span><b>Full HD</b><small class="helper">Plays everywhere, ca.${NBSP}120${NBSP}MB</small></span>${ic("check")}</button><button class="radio" role="radio" aria-checked="false"><span><b>4K</b><small class="helper">For a large TV, ca.${NBSP}410${NBSP}MB</small></span>${ic("check")}</button></div>`
+                  : step === "link"
+                    ? `<p class="helper">Anyone with the link can watch in a browser, without signing in.</p>`
+                    : `<div class="radios" role="radiogroup" aria-label="Size"><button class="radio" role="radio" aria-checked="true"><span><b>Full HD</b><small class="helper">Plays everywhere, ca.${NBSP}120${NBSP}MB</small></span>${ic("check")}</button><button class="radio" role="radio" aria-checked="false"><span><b>4K</b><small class="helper">For a large TV, ca.${NBSP}410${NBSP}MB</small></span>${ic("check")}</button></div>`
             }</div>
             <div class="actions">${done ? `<button class="btn primary" data-close>Done</button>` : running ? `<button class="btn ghost" data-cancel>Cancel</button>` : `<button class="btn ghost" data-step="choose">Back</button><button class="btn primary" data-save="${step}">${action}</button>`}</div>`;
         }

@@ -114,7 +114,7 @@ export class ShareLinkSession {
     return this.#ports.clipboard !== null;
   }
 
-  /** "Share …" shows only where the browser has a share sheet. */
+  /** "Send …" shows only where the browser has a share sheet. */
   get canUseShareSheet(): boolean {
     return this.#ports.shareSheet !== null;
   }
