@@ -29,7 +29,7 @@ test("E2E-033 a slideshow saved as a web page from its menu downloads as one .ht
   await openApp(page);
   await createSlideshowWithMusic(page, MUSIC, { days: DAYS });
 
-  await chooseShareRow(page, /^Webseite/);
+  await chooseShareRow(page, "page");
   const sheet = page.getByRole("dialog", { name: "Webseite" });
   // The default size: small is kept as is, so the page fits the usual estimate.
   await expect(sheet.getByRole("radio", { name: /^Klein/ })).toHaveAttribute(
@@ -67,7 +67,7 @@ test("E2E-099 a failed web page export shows its title and sentence, with the ra
   await page.route(PLAYER_CHUNK, (route) => route.abort());
 
   // The sheet loads the player chunk to weigh the sizes, so it fails as soon as it opens.
-  await chooseShareRow(page, /^Webseite/);
+  await chooseShareRow(page, "page");
 
   const failed = page.getByRole("dialog", { name: "Webseite nicht erstellt" });
   await expect(failed.getByText("Webseite nicht erstellt.", { exact: true })).toBeVisible();
@@ -99,7 +99,7 @@ test("E2E-101 the web page export preselects Standard for a slideshow with a cli
   const clip = await generatedClip(page, "clip.mp4", CLIP_COLOUR, CLIP_SECONDS);
   await createSlideshowFromFiles(page, [clip]);
 
-  await chooseShareRow(page, /^Webseite/);
+  await chooseShareRow(page, "page");
   const sheet = page.getByRole("dialog", { name: "Webseite" });
   await expect(sheet.getByRole("radio", { name: /^Standard/ })).toHaveAttribute(
     "aria-checked",
@@ -116,7 +116,7 @@ test("E2E-103 Esc in the web page sheet steps back to the Share sheet and leaves
 }) => {
   await openApp(page);
   await createSlideshowWithMusic(page, MUSIC, { days: DAYS });
-  await chooseShareRow(page, /^Webseite/);
+  await chooseShareRow(page, "page");
   const sheet = page.getByRole("dialog", { name: "Webseite" });
   await expect(sheet.getByRole("button", { name: "Webseite erstellen" })).toBeVisible();
 

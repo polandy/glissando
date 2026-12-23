@@ -35,7 +35,7 @@ test("E2E-015 a slideshow exported from its Share sheet opens again from the lib
   await createSlideshow(page, ["2025-07-12", "2025-07-14"], 2);
   await captionPicture(page, "Bild 1, aufgenommen am 12.07.2025", "Abends am Steg");
 
-  await chooseShareRow(page, /^Glissando-Datei/);
+  await chooseShareRow(page, "file");
   const sheet = page.getByRole("dialog", { name: "Glissando-Datei" });
   await expect(sheet).toContainText(/\.glissando/);
   await expect(sheet).toContainText(/[\d,]+ MB/);
