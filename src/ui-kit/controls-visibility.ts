@@ -2,6 +2,9 @@ import type { Scheduler } from "./scheduler";
 
 export const CONTROLS_HIDE_DELAY_MS = 2500;
 
+/** Matches the focus that holds the controls: a keyboard's, not a click's. */
+export const KEYBOARD_FOCUS = ":focus-visible";
+
 /** A tap toggles; playing, they hide when idle; paused, ended or focused inside, they stay. */
 export class ControlsVisibility {
   readonly #scheduler: Scheduler;

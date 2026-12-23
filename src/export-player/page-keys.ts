@@ -1,7 +1,14 @@
 import type { PageState } from "../html-export/page-contract";
 
+export const CLOSE_ACTION = "close";
+
 export type PageAction =
-  "toggle-play" | "seek-back" | "seek-forward" | "toggle-mute" | "toggle-fullscreen" | "close";
+  | "toggle-play"
+  | "seek-back"
+  | "seek-forward"
+  | "toggle-mute"
+  | "toggle-fullscreen"
+  | typeof CLOSE_ACTION;
 
 type KeyPress = Pick<
   KeyboardEvent,
@@ -43,7 +50,7 @@ export interface PageKeyContext {
 
 /** While a start, end or error card shows, only Escape on a page with a close control acts. */
 export function pageKeyAction(press: KeyPress, page: PageKeyContext): PageAction | null {
-  if (press.key === CLOSE_KEY) return page.withClose && isSinglePress(press) ? "close" : null;
+  if (press.key === CLOSE_KEY) return page.withClose && isSinglePress(press) ? CLOSE_ACTION : null;
   if (page.state !== "playing" && page.state !== "paused") return null;
   const action = pageActionForKey(press);
   if (action === "toggle-mute" && !page.withMusic) return null;

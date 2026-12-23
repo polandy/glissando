@@ -67,7 +67,7 @@ export async function playable(slideshow: Slideshow): Promise<PlayablePage> {
 }
 
 /** Takes the insets the player is given to glide to; `next` settles at the next one that matches. */
-export function captureInsets() {
+function captureInsets() {
   let arrived: (inset: number) => void = () => {};
   const setter = vi.spyOn(SlideshowPlayer.prototype, "captionInset", "set");
   setter.mockImplementation((inset) => arrived(inset));

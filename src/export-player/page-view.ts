@@ -6,6 +6,7 @@ import { formatPlayTime } from "./play-time";
 const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
 const CONTROLS_ATTRIBUTE = "data-controls";
 const PERCENT = 100;
+const CLOSE_BUTTON = { className: "close", icon: "close" } as const;
 
 /** The page's elements: the player's stage, the start and end cards, the controls. */
 export interface PageView {
@@ -113,7 +114,9 @@ export function createPageView(container: HTMLElement, options: PageViewOptions)
   if (fullScreen !== null) controls.append(fullScreen);
 
   const close =
-    options.closeLabel === undefined ? null : button("close", options.closeLabel, icon("close"));
+    options.closeLabel === undefined
+      ? null
+      : button(CLOSE_BUTTON.className, options.closeLabel, icon(CLOSE_BUTTON.icon));
 
   const elements = [...(close === null ? [] : [close]), stage, controls, start, end];
   container.append(...elements);

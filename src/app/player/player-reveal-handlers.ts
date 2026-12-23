@@ -1,5 +1,5 @@
 import { flushSync } from "svelte";
-import type { ControlsVisibility } from "../../ui-kit/controls-visibility";
+import { KEYBOARD_FOCUS, type ControlsVisibility } from "../../ui-kit/controls-visibility";
 
 const FOCUSABLE = "button:not(:disabled), input:not(:disabled)";
 
@@ -25,7 +25,7 @@ export function playerRevealHandlers(controls: ControlsVisibility, root: () => H
   const handlers = {
     onpointermove: () => controls.reveal(),
     onfocusin: (event: FocusEvent) => {
-      controls.hold(event.target instanceof Element && event.target.matches(":focus-visible"));
+      controls.hold(event.target instanceof Element && event.target.matches(KEYBOARD_FOCUS));
     },
     onfocusout: (event: FocusEvent) => {
       if (!(event.relatedTarget instanceof Node && root().contains(event.relatedTarget))) {
