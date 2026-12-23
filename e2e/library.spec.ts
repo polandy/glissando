@@ -1,5 +1,5 @@
 // Spec: docs/dev/app/SCREENS.md
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import {
   choosePictures,
   createSlideshow,
@@ -9,8 +9,18 @@ import {
   picturesTakenOn,
 } from "./support/app";
 import { openApp } from "./support/browser";
+import { expectNoSidewaysOverflow } from "./support/overflow";
 
 test.use(GERMAN_BROWSER);
+
+const PHONE_LAYOUT_MAX_WIDTH = 720;
+const HEADER_VIEWPORTS = [
+  { width: 320, height: 640 },
+  { width: 360, height: 800 },
+  { width: 390, height: 844 },
+  { width: 412, height: 915 },
+  { width: 1194, height: 834 },
+];
 
 test("E2E-008 a created slideshow stays in the library after a reload", async ({ page }) => {
   await openApp(page);
@@ -40,6 +50,49 @@ test("E2E-097 the Bibliothek crumb takes the picture editor back to the library"
   await expect(page.getByRole("heading", { name: "Deine Diashows" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Juli 2025" })).toBeHidden();
 });
+
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`E2E-167 the header never makes a screen scroll sideways, and phones show only the current crumb (${colorScheme})`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme });
+    await openApp(page);
+    await createSlideshow(page, ["2025-07-12", "2025-07-14"], 2);
+    const library = page.getByRole("banner").getByRole("button", { name: "Bibliothek" });
+    const current = page.getByRole("banner").locator('[aria-current="page"]');
+
+    await editPicture(page, "Bild 1, aufgenommen am 12.07.2025");
+    await expectHeaderFits(page, current, library);
+
+    await page.getByRole("button", { name: "Zurück" }).click();
+    await expect(page.getByRole("heading", { name: "Juli 2025" })).toBeVisible();
+    await expectHeaderFits(page, current, library);
+
+    await page.getByRole("button", { name: "Zurück" }).click();
+    await expect(page.getByRole("heading", { name: "Deine Diashows" })).toBeVisible();
+    for (const { width, height } of HEADER_VIEWPORTS) {
+      await page.setViewportSize({ width, height });
+      const create = page.getByRole("banner").getByRole("button", { name: "Neue Diashow" });
+      await expect(create).toBeVisible();
+      await expectNoSidewaysOverflow(page, `library ${width}x${height}`);
+    }
+  });
+}
+
+async function expectHeaderFits(page: Page, current: Locator, library: Locator): Promise<void> {
+  for (const { width, height } of HEADER_VIEWPORTS) {
+    await page.setViewportSize({ width, height });
+    await expect(current).toBeVisible();
+    if (width > PHONE_LAYOUT_MAX_WIDTH) {
+      await expect(library).toBeVisible();
+    } else {
+      await expect(library).toBeHidden();
+      const cut = await current.evaluate((crumb) => crumb.scrollWidth > crumb.clientWidth);
+      expect(cut, `current crumb cut at ${width}px`).toBe(false);
+    }
+    await expectNoSidewaysOverflow(page, `${width}x${height}`);
+  }
+}
 
 test("E2E-109 a second slideshow from the same month gets its day range as a title", async ({
   page,
