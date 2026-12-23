@@ -12,6 +12,12 @@ function requestFullscreen(element: HTMLElement): void {
   });
 }
 
+/** Read from the element's root: the document reports a shadow host for anything inside it. */
+export function isFullscreen(element: HTMLElement): boolean {
+  const root = element.getRootNode();
+  return "fullscreenElement" in root && root.fullscreenElement === element;
+}
+
 export function exitFullscreen(): void {
   if (document.fullscreenElement === null) {
     return;
@@ -23,7 +29,7 @@ export function exitFullscreen(): void {
 
 /** Another element's full screen, such as a host page's, stays: the browser stacks the two. */
 export function toggleFullscreen(element: HTMLElement): void {
-  if (document.fullscreenElement === element) {
+  if (isFullscreen(element)) {
     exitFullscreen();
   } else if (document.fullscreenEnabled) {
     requestFullscreen(element);

@@ -1,7 +1,7 @@
 // Player wiring shared by the exported and the share page; see docs/dev/html_export/CODE.md.
 import { captionInset, captionInsetMotion } from "../ui-kit/caption-inset";
 import { ControlsVisibility, KEYBOARD_FOCUS } from "../ui-kit/controls-visibility";
-import { exitFullscreen, toggleFullscreen } from "../ui-kit/fullscreen";
+import { exitFullscreen, isFullscreen, toggleFullscreen } from "../ui-kit/fullscreen";
 import { REDUCED_MOTION_QUERY } from "../ui-kit/reduced-motion";
 import { browserScheduler } from "../ui-kit/scheduler";
 import { createBrowserPlayer, type BrowserPlayer } from "../player/browser-player";
@@ -152,7 +152,7 @@ export function createPagePlayer(
     }
   };
   const closeByButton = () => {
-    if (document.fullscreenElement === view.root) exitFullscreen();
+    if (isFullscreen(view.root)) exitFullscreen();
     hooks.close?.();
   };
 
