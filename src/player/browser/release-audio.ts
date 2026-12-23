@@ -1,7 +1,9 @@
+export const SOURCE_ATTRIBUTE = "src";
+
 /** Takes the source off an audio element, once it is past loading: earlier can hang WebKit. */
 export function releaseAudio(audio: HTMLAudioElement): void {
   const release = () => {
-    audio.removeAttribute("src");
+    audio.removeAttribute(SOURCE_ATTRIBUTE);
     audio.load();
   };
   if (audio.readyState > 0 || audio.error !== null) {

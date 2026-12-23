@@ -30,6 +30,11 @@ its first song for as long as the slideshow lasts instead of the pictures fittin
 `undefined` deletes the field, so it plays once, ADR-0047). A removed song's media goes with the
 clean-up of unreferenced media.
 
+## Reading a song's length
+
+`probeMusic` opens the file in an `<audio>` element for its metadata. An aborted read rejects at
+once; the element drops the file only once it is past loading (`releaseAudio`, ADR-0009).
+
 ## Loudness levelling and song volume
 
 ADR-0040. Every song plays levelled: brought to `MUSIC_TARGET_LOUDNESS_LUFS` = −14 LUFS, so a quiet and a
