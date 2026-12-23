@@ -2,12 +2,8 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { touchTargetViolations } from "../src/app/testing/touch-target";
 import {
-  chooseFiles,
-  choosePictures,
   createSlideshowFromFiles,
-  expectSlideshowScreen,
   GERMAN_BROWSER,
-  openImport,
   picturesTakenAt,
   selectionBar,
 } from "./support/app";
@@ -33,18 +29,10 @@ async function heightOf(locator: Locator): Promise<number> {
 
 async function openSlideshow(page: Page): Promise<void> {
   await openApp(page);
-  await openImport(page);
-  await choosePictures(
-    page,
-    [
-      portraitTakenOn("portrait.jpg", "2025-07-12"),
-      await stripedPictureTakenOn(page, "stripes.jpg", "2025-07-14", "#4db6ac"),
-    ],
-    2,
-  );
-  await page.getByRole("button", { name: "Weiter" }).click();
-  await page.getByRole("button", { name: "Ohne Musik erstellen" }).click();
-  await expectSlideshowScreen(page);
+  await createSlideshowFromFiles(page, [
+    portraitTakenOn("portrait.jpg", "2025-07-12"),
+    await stripedPictureTakenOn(page, "stripes.jpg", "2025-07-14", "#4db6ac"),
+  ]);
   expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(true);
 }
 
@@ -155,11 +143,7 @@ test("E2E-123 on a touch phone every control of the clip editor owns a 44 px squ
   test.skip(browserName !== "chromium", "only Chromium's test build encodes the H.264 clip");
   await openApp(page);
   const clip = await generatedClip(page, "clip.mp4", "#4db6ac", 3);
-  await openImport(page);
-  await chooseFiles(page, page.getByRole("button", { name: "Bilder auswählen" }), [clip]);
-  await page.getByRole("button", { name: "Weiter" }).click();
-  await page.getByRole("button", { name: "Ohne Musik erstellen" }).click();
-  await expectSlideshowScreen(page);
+  await createSlideshowFromFiles(page, [clip]);
 
   await page.getByRole("button", { name: /^Bild 1, aufgenommen am/ }).click();
   await selectionBar(page).getByRole("button", { name: "Bearbeiten" }).click();

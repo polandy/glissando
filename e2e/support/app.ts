@@ -1,15 +1,21 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import type { ExifGps } from "../../src/import/exif-gps";
+import {
+  chooseFiles,
+  choosePictures,
+  createFromMusicStep,
+  createWithoutMusic,
+  expectSlideshowScreen,
+  openImport,
+  openMusicStep,
+} from "./creation-steps";
 import { pictureTakenOnAt } from "./gps-media";
 import { pictureTakenOn, type TestFile } from "./media";
 
 /** A German browser, so the copy a case asserts is the German catalogue's. */
 export const GERMAN_BROWSER = { locale: "de-DE" } as const;
 
-/** The slideshow screen is shown, as right after creating a slideshow: its Play button is there. */
-export async function expectSlideshowScreen(page: Page): Promise<void> {
-  await expect(page.getByRole("button", { name: "Abspielen" }).first()).toBeVisible();
-}
+export { chooseFiles, choosePictures, expectSlideshowScreen, openImport };
 
 const PICTURE_COLOURS = ["#ff8a65", "#4db6ac", "#ffd54f", "#9575cd"] as const;
 
@@ -51,30 +57,9 @@ export async function picturesTakenAt(
   );
 }
 
-/** Picks files the way a person does: the button opens the file chooser, which takes them. */
-export async function chooseFiles(page: Page, button: Locator, files: TestFile[]): Promise<void> {
-  const chooser = page.waitForEvent("filechooser");
-  await button.click();
-  await (await chooser).setFiles(files);
-}
-
 /** The value a description list gives `term` (a <dt> and the <dd> after it). */
 export function definitionOf(scope: Page | Locator, term: string): Locator {
   return scope.locator(`dt:text-is(${JSON.stringify(term)}) + dd`);
-}
-
-export function openImport(page: Page): Promise<void> {
-  return page.getByRole("button", { name: "Neue Diashow" }).first().click();
-}
-
-/** Chooses `files` on the pictures step and waits until every picture is stored. */
-export async function choosePictures(
-  page: Page,
-  files: TestFile[],
-  storedCount: number,
-): Promise<void> {
-  await chooseFiles(page, page.getByRole("button", { name: "Bilder auswählen" }), files);
-  await expect(page.getByText(`${storedCount} Bilder`, { exact: true })).toBeVisible();
 }
 
 /** A new slideshow's stored own seconds (ADR-0050), what the Mood sheet's "Eigene" brings back. */
@@ -134,11 +119,8 @@ export async function createSlideshowFromFiles(
   files: TestFile[],
   secondsPerPicture?: number,
 ): Promise<void> {
-  await openImport(page);
-  await choosePictures(page, files, files.length);
-  await page.getByRole("button", { name: "Weiter" }).click();
-  await page.getByRole("button", { name: "Ohne Musik erstellen" }).click();
-  await expectSlideshowScreen(page);
+  await openMusicStep(page, files);
+  await createWithoutMusic(page);
   if (secondsPerPicture !== undefined) {
     await setPictureLengthWithoutMusic(page, secondsPerPicture);
   }
@@ -206,21 +188,27 @@ export async function chooseCustomMood(page: Page): Promise<void> {
 /** The capture days a slideshow with music imports unless told otherwise. */
 const THREE_JULY_DAYS = ["2025-07-12", "2025-07-14", "2025-07-20"] as const;
 
-/** Imports with `tracks` as the music's songs, in this order, left on Calm (ADR-0050). */
+/** Imports `files` with `tracks` as the music's songs, in this order, left on Calm (ADR-0050). */
+export async function createSlideshowFromFilesWithSongs(
+  page: Page,
+  files: TestFile[],
+  tracks: readonly TestFile[],
+): Promise<void> {
+  await openMusicStep(page, files);
+  await chooseFiles(page, page.getByRole("button", { name: "Dateien wählen" }), [...tracks]);
+  for (const track of tracks) {
+    await expect(page.getByText(track.name, { exact: true })).toBeVisible();
+  }
+  await createFromMusicStep(page);
+}
+
+/** `createSlideshowFromFilesWithSongs` with one picture per capture day in `days`. */
 export async function createSlideshowWithSongs(
   page: Page,
   tracks: readonly TestFile[],
   days: readonly string[] = THREE_JULY_DAYS,
 ): Promise<void> {
-  await openImport(page);
-  await choosePictures(page, await picturesTakenOn(page, days), days.length);
-  await page.getByRole("button", { name: "Weiter" }).click();
-  await chooseFiles(page, page.getByRole("button", { name: "Dateien wählen" }), [...tracks]);
-  for (const track of tracks) {
-    await expect(page.getByText(track.name, { exact: true })).toBeVisible();
-  }
-  await page.getByRole("button", { name: "Diashow erstellen" }).click();
-  await expectSlideshowScreen(page);
+  await createSlideshowFromFilesWithSongs(page, await picturesTakenOn(page, days), tracks);
 }
 
 /** Imports with `track`, left on Calm (ADR-0050); `fill` leaves the mood to fill the music. */

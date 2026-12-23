@@ -3,14 +3,12 @@ import { showMusicDetails } from "./support/switch";
 import {
   chooseCustomMood,
   chooseFiles,
-  choosePictures,
-  expectSlideshowScreen,
   createSlideshow,
   editsStored,
   GERMAN_BROWSER,
-  openImport,
   picturesTakenOn,
 } from "./support/app";
+import { openMusicStep, createFromMusicStep } from "./support/creation-steps";
 import { openApp } from "./support/browser";
 import { silentTrack } from "./support/media";
 
@@ -42,20 +40,16 @@ test("E2E-041 several songs chosen in the import play as a playlist, reordered, 
   await back.click();
   await back.click();
 
-  await openImport(page);
-  await choosePictures(
+  await openMusicStep(
     page,
     await picturesTakenOn(page, ["2025-07-12", "2025-07-14", "2025-07-20"]),
-    3,
   );
-  await page.getByRole("button", { name: "Weiter" }).click();
   await chooseFiles(page, page.getByRole("button", { name: "Dateien wählen" }), [
     silentTrack(MORNING, 8),
     silentTrack(EVENING, 6),
   ]);
   await expect(songRows).toHaveText([new RegExp(MORNING), new RegExp(EVENING)]);
-  await page.getByRole("button", { name: "Diashow erstellen" }).click();
-  await expectSlideshowScreen(page);
+  await createFromMusicStep(page);
   // New slideshows open on Calm (ADR-0050); this case needs the pictures' own pace.
   await chooseCustomMood(page);
 

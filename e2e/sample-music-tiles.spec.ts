@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page, type Route } from "@playwright/test";
-import { chooseFiles, GERMAN_BROWSER, picturesTakenOn } from "./support/app";
+import { GERMAN_BROWSER, picturesTakenOn } from "./support/app";
+import { openMusicStep } from "./support/creation-steps";
 import { separatorRoom } from "../src/app/testing/separator-room";
 import { openApp } from "./support/browser";
 
@@ -43,15 +44,7 @@ test.beforeEach(async ({ page }) => {
   await page.route(`${SAMPLE_MUSIC_BASE_URL}**`, (route: Route) => route.abort());
   await openApp(page);
   await page.setViewportSize(PHONE);
-  await page.getByRole("button", { name: "Neue Diashow" }).first().click();
-  await chooseFiles(
-    page,
-    page.getByRole("button", { name: "Bilder auswählen" }),
-    await picturesTakenOn(page, ["2025-07-12", "2025-07-14"]),
-  );
-  await expect(page.getByText("2 Bilder", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Weiter" }).click();
-  await expect(page.getByRole("heading", { name: "Welche Musik?" })).toBeVisible();
+  await openMusicStep(page, await picturesTakenOn(page, ["2025-07-12", "2025-07-14"]));
 });
 
 /** Every sample track card of the Glissando-music block. */

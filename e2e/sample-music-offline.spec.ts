@@ -1,6 +1,7 @@
 // Spec: docs/dev/library/SAMPLE_MUSIC.md
 import { expect, test, type Page } from "@playwright/test";
-import { chooseFiles, picturesTakenOn } from "./support/app";
+import { picturesTakenOn } from "./support/app";
+import { openMusicStep } from "./support/creation-steps";
 import { openApp } from "./support/browser";
 import { silentTrack } from "./support/media";
 import { LIBRARY_DATABASE_NAME } from "../src/library/indexeddb-store";
@@ -51,15 +52,7 @@ test("E2E-140 offline, the sample-music block dims the tracks that are not on th
   await openApp(page);
   await page.setViewportSize(PHONE);
   await storeSampleTrackOnDevice(page);
-  await page.getByRole("button", { name: "New slideshow" }).first().click();
-  await chooseFiles(
-    page,
-    page.getByRole("button", { name: "Choose pictures" }),
-    await picturesTakenOn(page, ["2025-07-12", "2025-07-14"]),
-  );
-  await expect(page.getByText("2 pictures", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Next" }).click();
-  await expect(page.getByRole("heading", { name: "Which music?" })).toBeVisible();
+  await openMusicStep(page, await picturesTakenOn(page, ["2025-07-12", "2025-07-14"]), "en");
 
   const block = page.getByRole("region", { name: "Glissando music" });
   const cards = block.getByRole("list").first().getByRole("listitem");

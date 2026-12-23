@@ -1,5 +1,6 @@
 import { expect, test, type Route } from "@playwright/test";
 import { chooseFiles, picturesTakenOn } from "./support/app";
+import { openMusicStep, createWithoutMusic } from "./support/creation-steps";
 import { openApp } from "./support/browser";
 import { silentTrack } from "./support/media";
 
@@ -27,15 +28,7 @@ test.beforeEach(async ({ page }) => {
   );
   await openApp(page);
   await page.setViewportSize(PHONE);
-  await page.getByRole("button", { name: "New slideshow" }).first().click();
-  await chooseFiles(
-    page,
-    page.getByRole("button", { name: "Choose pictures" }),
-    await picturesTakenOn(page, ["2025-07-12", "2025-07-14"]),
-  );
-  await expect(page.getByText("2 pictures", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Next" }).click();
-  await expect(page.getByRole("heading", { name: "Which music?" })).toBeVisible();
+  await openMusicStep(page, await picturesTakenOn(page, ["2025-07-12", "2025-07-14"]), "en");
 });
 
 test("E2E-075 the sample-music block offers 9 tracks behind Show all, and a failed download leaves its card offered again next to an own file", async ({
@@ -94,8 +87,7 @@ test.describe("on a phone, in the music editor's Add song sheet", () => {
   test("E2E-084 tapping a sample track's + adds it to a slideshow that started without music", async ({
     page,
   }) => {
-    await page.getByRole("button", { name: "Create without music" }).click();
-    await expect(page.getByRole("button", { name: "Play", exact: true })).toBeVisible();
+    await createWithoutMusic(page, "en");
 
     await page.getByRole("button", { name: "Music None Add music" }).click();
     await expect(page.getByText("No music yet")).toBeVisible();
