@@ -228,3 +228,10 @@
     padding-block: var(--gl-space-8);
   }
 }
+
+/* Too low even so: the captions give up size, or the card would scroll. */
+@media (max-height: 399px) {
+  .tv-card .tv-caption {
+    font-size: var(--gl-size-body);
+  }
+}
