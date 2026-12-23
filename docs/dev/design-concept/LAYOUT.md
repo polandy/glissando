@@ -44,7 +44,7 @@ A screen is `min-height: 100dvh`; nothing depends on `100vh`.
 
 | Grid                    | narrow                      | medium            | wide                       |
 | ----------------------- | --------------------------- | ----------------- | -------------------------- |
-| Library cards           | 1 column                    | 2 columns         | `auto-fill`, min 280 px    |
+| Library cards           | 2 columns                   | 2 columns         | `auto-fill`, min 230 px    |
 | Picture strip           | 3 columns                   | 6 columns         | `auto-fill`, min 120 px    |
 | Slideshow screen        | cover, panel, strip stacked | the same, stacked | main column + 300 px panel |
 | Editor (music, picture) | stacked, settings below     | two columns       | two columns                |
@@ -52,6 +52,9 @@ A screen is `min-height: 100dvh`; nothing depends on `100vh`.
 
 - Grid gaps: 8 px between picture tiles, 16 px between cards (12 px narrow), 24 px between a
   main column and its side panel.
+- A library card has one frame: its cover reaches the card's edges, the menu button on its corner.
+- On a narrow library card the name stays on one line with an ellipsis, the facts wrap to a
+  second line, and the chip on the cover shortens with an ellipsis before the menu button.
 - A picture tile is 4:3, a cover and a preview 16:9; pictures are cropped to the tile
   (`object-fit: cover`), never stretched.
 - Numbers that change (times, counts, dates) are set in the mono font with tabular figures and

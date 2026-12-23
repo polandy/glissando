@@ -73,8 +73,8 @@
   }
   @container (max-width: 720px) {
     .start {
-      grid-template-columns: 1fr;
-      gap: 14px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--gl-space-12);
     }
     .strip {
       grid-template-columns: repeat(3, 1fr);

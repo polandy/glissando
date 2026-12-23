@@ -16,6 +16,7 @@
     place-content: center;
     justify-items: center;
     gap: 8px;
+    height: 100%;
     min-height: 200px;
     border: 1.5px dashed var(--gl-line);
     border-radius: var(--gl-radius-large);

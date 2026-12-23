@@ -89,9 +89,13 @@
 </div>
 
 <style>
+  /* Unboxes base.css's .card: the button below draws the card. */
   .card {
     position: relative;
     display: grid;
+    padding: 0;
+    border: 0;
+    background: none;
   }
   .show {
     display: grid;
@@ -147,9 +151,12 @@
     position: absolute;
     top: 8px;
     left: 8px;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
+    display: block;
+    /* Ends 8 px before the card's 44 px menu button. */
+    max-width: calc(100% - 44px - 3 * var(--gl-space-8));
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     padding: 3px 8px;
     border-radius: var(--gl-radius-pill);
     background: var(--gl-surface);
@@ -157,6 +164,11 @@
     font-size: var(--gl-size-meta);
     font-weight: var(--gl-weight-semibold);
     --gl-icon-size: var(--gl-size-icon-small);
+  }
+  .chip :global(svg) {
+    display: inline-block;
+    margin-right: var(--gl-space-4);
+    vertical-align: middle;
   }
   .meta {
     display: grid;
@@ -174,8 +186,9 @@
   }
   .facts {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 10px;
+    gap: 0 var(--gl-space-10);
     color: var(--gl-muted);
     font-size: var(--gl-size-meta);
     --gl-icon-size: var(--gl-size-icon-small);
