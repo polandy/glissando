@@ -151,12 +151,9 @@
     position: absolute;
     top: 8px;
     left: 8px;
-    display: block;
-    /* Ends 8 px before the card's 44 px menu button. */
-    max-width: calc(100% - 44px - 3 * var(--gl-space-8));
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
     padding: 3px 8px;
     border-radius: var(--gl-radius-pill);
     background: var(--gl-surface);
@@ -164,11 +161,6 @@
     font-size: var(--gl-size-meta);
     font-weight: var(--gl-weight-semibold);
     --gl-icon-size: var(--gl-size-icon-small);
-  }
-  .chip :global(svg) {
-    display: inline-block;
-    margin-right: var(--gl-space-4);
-    vertical-align: middle;
   }
   .meta {
     display: grid;

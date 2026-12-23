@@ -118,7 +118,7 @@ describe.each(THEMES)("the library's cards on a phone, %s theme", (theme) => {
     const chipElement = chip.element();
     expect(chipElement.scrollWidth).toBeLessThanOrEqual(chipElement.clientWidth);
     expect(chipElement.getBoundingClientRect().right).toBeLessThanOrEqual(
-      box(show(/^Island/)).right,
+      box(show(/Island/)).right,
     );
     expectNoSidewaysScroll();
   });
