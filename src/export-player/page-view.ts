@@ -41,6 +41,8 @@ export interface PageViewOptions {
   readonly withMusic: boolean;
   /** Carries the state and controls attributes: the document element for a whole page, the container for a view inside another page. */
   readonly stateRoot: HTMLElement;
+  /** For a view inside another page: its root can hold the focus and takes it when the focused button is hidden, so keys still arrive. A whole page leaves it out. */
+  readonly holdsFocus?: boolean;
 }
 
 /** Builds the page inside container, start card showing. */
@@ -108,13 +110,24 @@ export function createPageView(container: HTMLElement, options: PageViewOptions)
 
   container.append(stage, controls, start, end);
   const root = options.stateRoot;
+  const holdsFocus = options.holdsFocus === true;
+  if (holdsFocus) root.tabIndex = -1;
+  const keepingFocus = (change: () => void) => {
+    // Read before the change: engines clear the active element at different times.
+    const focused = holdsFocus ? document.activeElement : null;
+    change();
+    if (focused === null || focused === root || !root.contains(focused)) return;
+    if (focused.closest("[hidden]") !== null) root.focus({ preventScroll: true });
+  };
   let state: PageState = "loading";
   const showState = (shown: PageState) => {
     state = shown;
     root.setAttribute(PAGE_STATE_ATTRIBUTE, state);
-    start.hidden = state !== "loading" && state !== "start" && state !== "error";
-    end.hidden = state !== "ended";
-    controls.hidden = state !== "playing" && state !== "paused";
+    keepingFocus(() => {
+      start.hidden = state !== "loading" && state !== "start" && state !== "error";
+      end.hidden = state !== "ended";
+      controls.hidden = state !== "playing" && state !== "paused";
+    });
   };
   showState(state);
 
@@ -155,10 +168,13 @@ export function createPageView(container: HTMLElement, options: PageViewOptions)
     showError(errorName) {
       error.textContent = `${copy.cannotPlay} (${errorName})`;
       error.hidden = false;
-      bigPlay.hidden = true;
+      keepingFocus(() => {
+        bigPlay.hidden = true;
+      });
     },
     remove() {
       for (const element of [stage, controls, start, end]) element.remove();
+      if (holdsFocus) root.removeAttribute("tabindex");
     },
   };
 }
