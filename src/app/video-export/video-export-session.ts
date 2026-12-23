@@ -9,7 +9,6 @@ import {
   type VideoExportResult,
 } from "../../video-export";
 import {
-  type ExportRun,
   type ExportSheetState,
   type ExportSubject,
   RUNNING,
@@ -177,7 +176,7 @@ export class VideoExportSession<Preview> {
   async #run(choice: ChooseState, target: ExportTarget): Promise<void> {
     const framesTotal = frameCount(this.#subject.durationMs);
     this.#set(runningState(choice.preset, framesTotal));
-    const clock = this.#beginRun();
+    const pause = this.#beginRun();
     let result: VideoExportResult;
     try {
       result = await this.#ports.run({
@@ -185,8 +184,9 @@ export class VideoExportSession<Preview> {
         audioCodec: choice.audioCodec,
         target,
         signal: this.#closed.signal,
-        clock,
+        clock: pause.clock,
         onProgress: (progress, preview) => {
+          pause.frame();
           if (this.#state.kind === RUNNING) {
             this.#set({ ...this.#state, ...progress });
           }
@@ -242,15 +242,15 @@ export class VideoExportSession<Preview> {
     this.#set(failedState(error));
   }
 
-  /** Keeps the screen on and watches for pauses; returns the clock the run measures with. */
-  #beginRun(): ExportRun<Preview>["clock"] {
+  /** Keeps the screen on and watches for pauses; returns the watch with the run's clock. */
+  #beginRun(): ReturnType<typeof createBackgroundPause> {
     const awake = this.#ports.keepScreenAwake();
     const pause = createBackgroundPause(this.#ports.clock);
     const note = (hidden: boolean): void => {
       if (this.#state.kind !== RUNNING) return;
       if (hidden) {
-        pause.hidden(this.#state.framesDone);
-      } else if (pause.shown(this.#state.framesDone)) {
+        pause.hidden();
+      } else if (pause.shown()) {
         this.#set({ ...this.#state, pausedInBackground: true });
       }
     };
@@ -260,7 +260,7 @@ export class VideoExportSession<Preview> {
       stopWatching();
       awake.release();
     };
-    return pause.clock;
+    return pause;
   }
 
   #endRun(): void {

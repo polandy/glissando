@@ -19,10 +19,11 @@ size radios, file row and saved note are shared with the web page export.
 - While running, the screen is kept awake (`navigator.wakeLock`, requested again on
   `visibilitychange` when visible).
 - A browser may suspend a hidden page; the work then stands still and carries on by itself when
-  the page is shown. If no frame finished while hidden, the sheet then says "Das Erstellen hat
-  pausiert, während Glissando im Hintergrund war. Nichts ist verloren. Jetzt geht es weiter."
-  until "OK" (focus moves to "Abbrechen"), and the time left does not count that stretch. A
-  stretch in which frames finished counts as usual and shows no note.
+  the page is shown. More than 5 s without a finished frame on a hidden page is such a pause,
+  also after frames finished there. The sheet then says on return "Das Erstellen hat pausiert,
+  während Glissando im Hintergrund war. Nichts ist verloren. Jetzt geht es weiter." until "OK"
+  (focus moves to "Abbrechen"), and the time left does not count that gap. A shorter gap counts
+  as usual and shows no note.
 - "Abbrechen" stops at once: the encoders are closed, the muxer aborts the writable, and the
   OPFS file is deleted. With the picker, only the writer is aborted: File System Access writes
   into a swap file that only `close()` commits, so a file the user chose to overwrite keeps its
