@@ -47,6 +47,6 @@ otherwise be lost. Every edit starts its write synchronously in the event that m
 
 A removal claims the removed picture's media in `imports` (below) before the record without it
 is stored, and releases the claim once its undo toast is gone: undone (after the restoring save
-is queued), expired, replaced by another toast, ended by a move, or the screen left. So a
+is queued), dismissed, replaced by another toast, ended by a move, or the screen left. So a
 clean-up in any tab spares that media while Undo can still bring the picture back; afterwards it
 counts as unreferenced.
