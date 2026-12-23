@@ -56,11 +56,12 @@ value, an unquoted value, inside `:not(…)`): these attributes sit on the root 
 guessed scope would never match. A selector list is split only at a comma outside brackets and
 strings.
 
+Card titles clear the close button and side safe areas in any container.
+
 What the stylesheet leaves to the host:
 
 - The container's place and size. The root class is `position: relative`, so an element around
   it positions overlays. A start card under about 300 px high cuts off its play button.
-- A card's title starts below the close button in a container of any shape.
 - The title's size follows the viewport's width (`6vw`, 28 to 52 px), not the container's.
 - The host's own rules for bare class names such as `.card` also reach the view's elements.
 

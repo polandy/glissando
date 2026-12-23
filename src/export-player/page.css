@@ -143,13 +143,17 @@ noscript p {
   }
 }
 
-/* The title starts below the button in a card of any shape; the start card's eyebrow adds to it. */
+/* Tops clear the close button (12px + hit-min), less the title's 6px margin and the 12px+ eyebrow. */
+.close ~ .card {
+  padding-inline: calc(24px + env(safe-area-inset-left)) calc(24px + env(safe-area-inset-right));
+}
+
 .close ~ .start {
-  padding-top: calc(38px + env(safe-area-inset-top));
+  padding-top: calc(12px + var(--gl-hit-min) - 6px - 12px + env(safe-area-inset-top));
 }
 
 .close ~ .end {
-  padding-top: calc(50px + env(safe-area-inset-top));
+  padding-top: calc(12px + var(--gl-hit-min) - 6px + env(safe-area-inset-top));
 }
 
 .controls {
