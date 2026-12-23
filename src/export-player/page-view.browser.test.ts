@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import type { PageCopy } from "../html-export/page-contract";
 import { createPageView, type PageViewOptions } from "./page-view";
 
@@ -43,6 +43,24 @@ function inContainer() {
     container,
     view: createPageView(container, { ...OPTIONS, stateRoot: container }),
   };
+}
+
+const mounted: HTMLElement[] = [];
+
+function mount<Mounted extends HTMLElement>(element: Mounted): Mounted {
+  document.body.append(element);
+  mounted.push(element);
+  return element;
+}
+
+afterEach(() => {
+  for (const element of mounted.splice(0)) element.remove();
+});
+
+/** A view that holds the focus, in the test page's own document: focus needs a window. */
+function holdingFocus() {
+  const root = mount(document.createElement("div"));
+  return { root, view: createPageView(root, { ...OPTIONS, stateRoot: root, holdsFocus: true }) };
 }
 
 describe("createPageView", () => {
@@ -136,5 +154,66 @@ describe("createPageView", () => {
 
     expect(container.children).toHaveLength(0);
     expect([...document.body.children]).toEqual([container]);
+  });
+
+  it("takes the focus when the button that had it is hidden", () => {
+    const { root, view: page } = holdingFocus();
+    page.showState("start");
+    page.bigPlay.focus();
+    expect(document.activeElement).toBe(page.bigPlay);
+
+    page.showState("playing");
+
+    expect(document.activeElement).toBe(root);
+  });
+
+  it("takes the focus when an error hides the Play button", () => {
+    const { root, view: page } = holdingFocus();
+    page.showState("start");
+    page.bigPlay.focus();
+    expect(document.activeElement).toBe(page.bigPlay);
+
+    page.showError("NotSupportedError");
+
+    expect(document.activeElement).toBe(root);
+  });
+
+  it("leaves a focus outside the view where it is", () => {
+    const { view: page } = holdingFocus();
+    const outside = mount(document.createElement("input"));
+    page.showState("start");
+    outside.focus();
+
+    page.showState("playing");
+
+    expect(page.bigPlay.closest("[hidden]")).not.toBeNull();
+    expect(document.activeElement).toBe(outside);
+  });
+
+  it("leaves the focus on a button that stays", () => {
+    const { view: page } = holdingFocus();
+    page.showState("playing");
+    page.togglePlay.focus();
+
+    page.showState("paused");
+
+    expect(page.state).toBe("paused");
+    expect(document.activeElement).toBe(page.togglePlay);
+  });
+
+  it("gives the root's focusability back on remove", () => {
+    const { root, view: page } = holdingFocus();
+    expect(root.getAttribute("tabindex")).toBe("-1");
+
+    page.remove();
+
+    expect(root.hasAttribute("tabindex")).toBe(false);
+  });
+
+  it("does not make the document element focusable", () => {
+    const { document } = view();
+
+    expect(document.documentElement.getAttribute("data-state")).toBe("loading");
+    expect(document.documentElement.hasAttribute("tabindex")).toBe(false);
   });
 });
