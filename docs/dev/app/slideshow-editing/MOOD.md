@@ -24,8 +24,8 @@ The sheet also holds the switch "Follow the music's energy" ([ENERGY_PACING](ENE
 - **Ken Burns strength** `s` scales the automatic motion (`autoKenBurns`): the largest zoom is
   `1 + (MAX_ZOOM − 1) · s`, still lowered to fit the subject group (ADR-0029) and never below
   `SMALLEST_ZOOM_TRAVEL`; the pan swing is `PAN_OFFSET · s`; the scenery sweep's zooms are
-  `1 + (z − 1) · s`. Custom is `s = 1`, today's motion. A picture-frame round is not a stored
-  slideshow and keeps `s = 1`.
+  `1 + (z − 1) · s`. Custom plays the slideshow's own `motion`, `s = 1` when absent
+  ([KEN_BURNS](../../composition/KEN_BURNS.md)). A picture-frame round is not a stored slideshow and keeps `s = 1`.
 - **Transition length** under a mood: `share × slide duration`, capped, instead of 30 % and
   1000 ms; the beat-aligned handover (`beatTransitionDurationMs`) then works on that length.
 
@@ -42,11 +42,11 @@ its pace otherwise. Chosen duration, chosen transition and chosen motion of a pi
 
 - **Choose**: `setSlideshowMood(slideshow, mood | undefined)`; Custom deletes the field. The
   single settings are not touched, so Custom brings them back as they were.
-- **Leave by a single change** (`leaveMood`): setting the default transition, the picture length
-  or the seconds per picture while a mood is set first writes `transition` = the mood's,
-  `pictureLength` = `"seconds"`, `secondsPerPicture` = its target seconds, deletes `mood`, then
-  applies the change. The toast "Mood is now Custom" offers "Undo", which restores the slideshow
-  as it was before the change.
+- **Leave by a single change** (`leaveMood`): setting the default transition, the motion, the picture
+  length or the seconds per picture while a mood is set first writes `transition` = the mood's,
+  `motion` = its own (Calm `"gentle"`, Lively `"strong"`), `pictureLength` = `"seconds"`,
+  `secondsPerPicture` = its target seconds, deletes `mood`, then applies the change. The toast
+  "Mood is now Custom" offers "Undo", which restores the slideshow as it was before the change.
 - Own values of a picture never leave the mood.
 
 ## UI
@@ -80,4 +80,6 @@ its pace otherwise. Chosen duration, chosen transition and chosen motion of a pi
 
 `StoredSlideshow.mood` (`"calm" | "lively"`, `checkSlideshowMood`), validated at the edit, the
 `.glissando` reader (from format 19, `MOOD_FROM_VERSION`) and the server document reader (from
-version 5). The composed player JSON carries no mood.
+version 5). `StoredSlideshow.motion` (`"gentle" | "strong" | "none"`, `checkSlideshowMotion`)
+applies only while `mood` is absent; it is read from format 24 and server document version 8. The
+composed player JSON carries no mood.

@@ -30,6 +30,7 @@ export function leaveMood(slideshow: StoredSlideshow): StoredSlideshow {
     ...slideshow,
     pictureLength: OWN_SECONDS_PICTURE_LENGTH,
     secondsPerPicture: profile.targetSeconds,
+    motion: profile.motion,
   };
   delete left.mood;
   if (profile.transition === DEFAULT_SLIDESHOW_TRANSITION) {

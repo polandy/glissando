@@ -27,8 +27,8 @@ export const SERVER_SLIDESHOW_KEYS: readonly string[] = CURRENT_KEYS.slideshow;
 export const SERVER_PICTURE_KEYS: readonly string[] = CURRENT_KEYS.picture;
 export const SERVER_MUSIC_KEYS: readonly string[] = CURRENT_KEYS.music;
 
-/** A server document's picture fields: no resolved `place` yet. */
-export interface ServerPicture extends Omit<PictureFields, "place"> {
+/** A server document's picture fields: no resolved `place` yet, the `focus` kept beside it. */
+export interface ServerPicture extends Omit<PictureFields, "place" | "focus"> {
   readonly immichAssetId: string;
 }
 
@@ -156,6 +156,7 @@ export function serverDocumentFor(slideshow: StoredSlideshow): ServerDocument {
         : { portraitPictures: slideshow.portraitPictures }),
       ...(slideshow.look === undefined ? {} : { look: slideshow.look }),
       ...(slideshow.mood === undefined ? {} : { mood: slideshow.mood }),
+      ...(slideshow.motion === undefined ? {} : { motion: slideshow.motion }),
       ...(slideshow.energyPacing ? { energyPacing: true } : {}),
       ...(slideshow.repeatMusic ? { repeatMusic: true } : {}),
       pictures: slideshow.pictures.map(serverPictureFor),

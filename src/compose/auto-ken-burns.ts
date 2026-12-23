@@ -1,5 +1,6 @@
 import { SHARPNESS_FALL_EXPONENT, SOFT_ON_SCREEN_SHARPNESS } from "../focus/screen-sharpness";
 import type { PictureFocus } from "../library/picture-focus";
+import type { SlideshowMotion } from "../library/slideshow-motion";
 import type { Size } from "../player/ken-burns";
 import { MIN_KEN_BURNS_ZOOM, type Easing, type KenBurns } from "../player/slideshow";
 
@@ -29,8 +30,15 @@ export const SCENERY_ZOOM_TIGHT = 1.35;
 /** The group's box grown by this factor is the room its frame keeps around the people. */
 const GROUP_MARGIN = 1.15;
 
-/** Today's unscaled Ken Burns motion: a mood's own strength takes its place (ADR-0045). */
+/** The unscaled motion, played while neither a mood nor the slideshow names another. */
 export const DEFAULT_KEN_BURNS_STRENGTH = 1;
+
+/** The strength of each motion a mood or the slideshow names; 0 holds every picture still. */
+export const KEN_BURNS_STRENGTHS: Readonly<Record<SlideshowMotion, number>> = {
+  gentle: 0.5,
+  strong: 1.4,
+  none: 0,
+};
 
 /** Zoom and pan alternate; `strength` scales travel; focus or sharpness lowers zoom (ADR-0061). */
 export function autoKenBurns(

@@ -2,6 +2,7 @@ import {
   ENERGY_PACING_FROM_VERSION,
   LOOK_FROM_VERSION,
   MOOD_FROM_VERSION,
+  MOTION_FROM_VERSION,
   PORTRAIT_PICTURES_FROM_VERSION,
   REPEAT_MUSIC_FROM_VERSION,
   SAMPLE_TRACK_FROM_VERSION,
@@ -10,7 +11,12 @@ import { TITLE_CARDS_FROM_VERSION } from "../glissando-file/manifest-card";
 import { migrateSlideshow } from "../glissando-file/manifest-migrations";
 import { DocumentFormatError, isObject, type JsonObject } from "../glissando-file/document-values";
 import { slideshowKeys } from "../glissando-file/slideshow-fields";
-import { musicKeys, pictureKeys } from "../glissando-file/slideshow-fields-media";
+import {
+  FOCUS_KEY,
+  musicKeys,
+  pictureKeys,
+  PLACE_KEY,
+} from "../glissando-file/slideshow-fields-media";
 
 /** The newest manifest version each server document version carries (SERVER_DOCUMENT.md). */
 const MANIFEST_FIELDS_BY_VERSION = [
@@ -21,15 +27,18 @@ const MANIFEST_FIELDS_BY_VERSION = [
   MOOD_FROM_VERSION,
   ENERGY_PACING_FROM_VERSION,
   REPEAT_MUSIC_FROM_VERSION,
+  MOTION_FROM_VERSION,
 ] as const;
 
 export const OLDEST_SERVER_DOCUMENT_FORMAT_VERSION = 1;
-export const SERVER_DOCUMENT_FORMAT_VERSION = 7;
+export const SERVER_DOCUMENT_FORMAT_VERSION = 8;
 
 /** The first server document version with a playlist only, no single `music` (ADR-0023). */
 const SONGS_ONLY_FROM_VERSION = 2;
 /** Trip chapters (`docs/dev/player/TRIP_CHAPTERS.md`) are not part of a server document yet. */
 const TRIP_CHAPTER_KEYS = ["automaticChaptersOff", "chapterEdits", "addedChapters"];
+/** A picture's `place` is not part of a server document yet; its `focus` is kept beside it. */
+const WITHHELD_PICTURE_KEYS: readonly string[] = [PLACE_KEY, FOCUS_KEY];
 
 /** Whether `value` is a server document version this app reads. */
 export function isReadableServerVersion(value: unknown): value is number {
@@ -58,8 +67,10 @@ export function serverKeys(version: number): {
   const fields = manifestFieldsVersion(version);
   return {
     slideshow: slideshowKeys(fields).filter((key) => !TRIP_CHAPTER_KEYS.includes(key)),
-    // A picture's resolved `place` is not part of a server document yet, like trip chapters.
-    picture: [...pictureKeys(fields).filter((key) => key !== "place"), "immichAssetId"],
+    picture: [
+      ...pictureKeys(fields).filter((key) => !WITHHELD_PICTURE_KEYS.includes(key)),
+      "immichAssetId",
+    ],
     music: [...musicKeys(fields), "musicId"],
   };
 }
