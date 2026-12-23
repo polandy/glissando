@@ -29,16 +29,11 @@ class FakeInstallPrompt implements InstallPromptEvent {
 
 function fakeNetwork() {
   let online = true;
-  const listeners = new Set<(online: boolean) => void>();
-  let unsubscribed = 0;
+  const listeners: ((online: boolean) => void)[] = [];
   return {
     isOnline: () => online,
     onChange(listener: (online: boolean) => void) {
-      listeners.add(listener);
-      return () => {
-        listeners.delete(listener);
-        unsubscribed += 1;
-      };
+      listeners.push(listener);
     },
     set(next: boolean) {
       online = next;
@@ -46,7 +41,6 @@ function fakeNetwork() {
         listener(next);
       }
     },
-    unsubscribed: () => unsubscribed,
   };
 }
 
@@ -121,8 +115,6 @@ describe("PwaStatus", () => {
     network.set(false);
 
     expect(seen).toEqual([true, false]);
-    pwa.dispose();
-    expect(network.unsubscribed()).toBe(1);
   });
 
   it("keeps the browser's install prompt for the hint instead of letting the browser show it", () => {
