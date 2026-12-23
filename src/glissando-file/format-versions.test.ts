@@ -94,6 +94,7 @@ const NEWEST_FIELD: Readonly<Record<number, (show: StoredSlideshow) => unknown>>
   21: (show) => show.repeatMusic,
   22: (show) => show.title,
   23: (show) => show.title,
+  24: (show) => show.motion,
 };
 
 const NEWEST_VALUE: Readonly<Record<number, unknown>> = {
@@ -120,6 +121,7 @@ const NEWEST_VALUE: Readonly<Record<number, unknown>> = {
   21: true,
   22: "Format version 22",
   23: "Format version 23",
+  24: "strong",
 };
 
 describe("every .glissando format version opens (ADR-0054)", () => {
@@ -144,6 +146,13 @@ describe("every .glissando format version opens (ADR-0054)", () => {
 
     const focus = await store.pictureFocus(slideshow.pictures.map(({ id }) => id));
     expect([...focus.values()].map((stored) => stored.focus.sharpness)).toEqual([182.25, 64]);
+  });
+
+  it("opens a version 23 file unchanged, its motion automatic", async () => {
+    const { slideshow } = await openFixture(fixtureText(23));
+
+    expect(slideshow).toMatchObject({ mood: "calm", energyPacing: true, repeatMusic: true });
+    expect(slideshow).not.toHaveProperty("motion");
   });
 
   it("opens a version 4 file's music with its length in whole milliseconds", async () => {

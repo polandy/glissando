@@ -111,3 +111,40 @@ describe("composeSlideshow with the slideshow's mood", () => {
     expect(pictureSlide(calm).kenBurns.to.zoom).toBeLessThan(pictureSlide(custom).kenBurns.to.zoom);
   });
 });
+
+describe("composeSlideshow with the slideshow's motion", () => {
+  const motionOf = (overrides: Partial<StoredSlideshow>) =>
+    pictureSlide(composed(storedSlideshow(overrides)).slides[0]).kenBurns;
+
+  it("plays gentle, strong and no motion when no mood is on", () => {
+    // The largest zoom, 1.2, scaled by 0.5 and by 1.4.
+    expect(motionOf({ motion: "gentle" }).to.zoom).toBeCloseTo(1.1, 10);
+    expect(motionOf({ motion: "strong" }).to.zoom).toBeCloseTo(1.28, 10);
+    const still = motionOf({ motion: "none" });
+    expect(still.from.zoom).toBe(1);
+    expect(still.to).toEqual(still.from);
+  });
+
+  it("lets a mood's strength win over the stored motion", () => {
+    expect(motionOf({ mood: "calm", motion: "strong" }).to.zoom).toBeCloseTo(1.1, 10);
+    expect(motionOf({ mood: "lively", motion: "none" }).to.zoom).toBeCloseTo(1.28, 10);
+  });
+
+  it("keeps today's motion for a slideshow without the field", () => {
+    const { from, to } = motionOf({});
+    expect(from).toEqual({ zoom: 1, centerX: 0.45, centerY: 0.5 });
+    expect(to).toEqual({ zoom: 1.2, centerX: 0.55, centerY: 0.5 });
+  });
+
+  it.each(["gentle", "strong", "none"] as const)(
+    "leaves a picture's own motion alone under %s motion",
+    (motion) => {
+      const own = {
+        from: { zoom: 2, centerX: 0.5, centerY: 0.5 },
+        to: { zoom: 1, centerX: 0.4, centerY: 0.5 },
+      };
+      const pictures = [picture("a", { kenBurns: own })];
+      expect(motionOf({ motion, pictures })).toEqual({ ...own, easing: "linear" });
+    },
+  );
+});

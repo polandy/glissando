@@ -118,6 +118,7 @@ describe("MANIFEST_SCHEMA: root and slideshow, broken manifests", () => {
       "slideshow: pictureLength an outsider",
       withAt(MINIMAL_MANIFEST, ["slideshow", "pictureLength"], "nonsense"),
     ],
+    ["slideshow: motion an outsider", withAt(MINIMAL_MANIFEST, ["slideshow", "motion"], "calm")],
     [
       "slideshow: portraitPictures an outsider",
       withAt(MINIMAL_MANIFEST, ["slideshow", "portraitPictures"], "nonsense"),

@@ -28,8 +28,8 @@ describe("readServerDocument", () => {
     ],
     [
       "a newer version",
-      { formatVersion: 8 },
-      "formatVersion: expected a whole number from 1 to 7, got 8",
+      { formatVersion: 9 },
+      "formatVersion: expected a whole number from 1 to 8, got 9",
     ],
     ["an unknown key", { extra: true }, "extra: expected one of format, formatVersion, slideshow"],
   ])("refuses %s at the root, naming path and value", (_case, change, reason) => {
@@ -116,6 +116,15 @@ describe("readServerDocument", () => {
 
   it.each(["file", "thumbnail", "fileBytes"])("refuses a picture's %s", (key) => {
     expect(readFails(withFirstPicture({ [key]: "pictures/0001.jpg" }))).toContain(
+      `slideshow.pictures[0].${key}: expected one of`,
+    );
+  });
+
+  it.each([
+    ["focus", { focus: { kind: "scenery" }, detector: 4 }],
+    ["place", { name: "Wien", latitude: 48.2085, longitude: 16.3721 }],
+  ])("refuses a picture's %s, though the .glissando file carries it", (key, value) => {
+    expect(readFails(withFirstPicture({ [key]: value }))).toContain(
       `slideshow.pictures[0].${key}: expected one of`,
     );
   });
