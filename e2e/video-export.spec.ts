@@ -14,6 +14,7 @@ import { CARD_SLIDE_MS } from "../src/compose/card-slide";
 import { openApp } from "./support/browser";
 import { generatedClip } from "./support/clip";
 import { silentTrack } from "./support/media";
+import { expectNoSidewaysOverflow } from "./support/overflow";
 import { chooseShareRow, deliverByDownload } from "./support/share";
 
 test.use(GERMAN_BROWSER);
@@ -49,7 +50,7 @@ test("E2E-030 a slideshow saved as a 720p video from its menu downloads as an MP
 
   await chooseShareRow(page, /^Video/);
   const sheet = page.getByRole("dialog", { name: "Video" });
-  const small = sheet.getByRole("radio", { name: /^Klein/ });
+  const small = sheet.getByRole("radio", { name: /^Für einen Messenger/ });
   await expect(small).toHaveAttribute("aria-disabled", "false");
   await small.click();
   await expect(small).toHaveAttribute("aria-checked", "true");
@@ -108,6 +109,48 @@ test("E2E-100 the video sheet notes that the Opus sound does not play on Apple d
   ).toBeVisible();
 });
 
+const SHEET_VIEWPORTS = [
+  { width: 320, height: 640 },
+  { width: 360, height: 800 },
+  { width: 390, height: 844 },
+  { width: 412, height: 915 },
+  { width: 1194, height: 834 },
+] as const;
+
+test("E2E-172 the video sheet names each size by its purpose and says before the start to keep Glissando in front", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(
+    browserName !== "chromium",
+    "Only Chromium's test build is certain to offer sizes: Firefox encodes none of them",
+  );
+  await openApp(page);
+  await createSlideshowWithMusic(page, MUSIC, { days: DAYS, fill: true });
+
+  await chooseShareRow(page, /^Video/);
+  const sheet = page.getByRole("dialog", { name: "Video" });
+  await expect(sheet.getByRole("radiogroup", { name: "Wofür ist es?" })).toBeVisible();
+  for (const name of [
+    /^Für einen Messenger.*Klein/,
+    /^Für Handy, Tablet und Computer.*Standard/,
+    /^Für einen großen Fernseher.*Groß/,
+  ]) {
+    await expect(sheet.getByRole("radio", { name })).toBeVisible();
+  }
+  await expect(sheet.getByText(/Dauert etwa so lange wie die Diashow: .*\d/)).toBeVisible();
+  await expect(sheet.getByText(/Lass Glissando im Vordergrund/)).toBeVisible();
+
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    for (const viewport of SHEET_VIEWPORTS) {
+      await page.setViewportSize(viewport);
+      await expect(sheet.getByRole("button", { name: "Video erstellen" })).toBeVisible();
+      await expectNoSidewaysOverflow(page, `${viewport.width}x${viewport.height} ${colorScheme}`);
+    }
+  }
+});
+
 const CLIP_SECONDS = 3;
 const CLIP_COLOUR = "#4db6ac";
 const CARD_TITLE = "Sommerurlaub";
@@ -143,7 +186,7 @@ test("E2E-142 a slideshow with a clip and a title card saved as a video download
 
   await chooseShareRow(page, /^Video/);
   const sheet = page.getByRole("dialog", { name: "Video" });
-  const small = sheet.getByRole("radio", { name: /^Klein/ });
+  const small = sheet.getByRole("radio", { name: /^Für einen Messenger/ });
   await expect(small).toHaveAttribute("aria-disabled", "false");
   await small.click();
   await sheet.getByRole("button", { name: "Video erstellen" }).click();
