@@ -87,7 +87,9 @@ What must change before the facade (G2) can sit on top, all inside `src/export-p
    dispose and on a skipped picture, so a host can cancel its request.
 6. **Fonts:** the exported page carries the caption font as a `data:` URL in its `@font-face`
    and `page-start.ts` waits for it, because captions are drawn into the picture. The embed ships
-   the font as a file the host serves (`font-src 'self'`).
+   the font as a file the host serves (`font-src 'self'`). Beside it comes
+   Bricolage Grotesque 700 for the title card, which takes the app's default style "modern"; the
+   fonts of the styles the embed does not compose are not shipped.
 7. **The slideshow is fixed once shown.** Focus found while the slideshow plays must reach the
    pictures not yet on screen. The player gains `updateUpcoming(page)`: it takes a page composed
    again with the same timeline (same slides, starts and durations; only Ken Burns
@@ -248,9 +250,9 @@ lint rule keeps `src/embed/` from importing `src/app`.
 
 ## Consequences
 
-- The host loads about 43 KiB gzip of script plus up to 40 KiB of CSS and font when a slideshow
-  starts. With focus detection on and nothing known: 9 KiB more script, the 9 KiB kernels, the
-  228 KiB cascade and, on the first picture without a face, the 3.3 MiB object network — about
+- The host loads about 43 KiB gzip of script plus up to 40 KiB of CSS and caption font when a
+  slideshow starts, and 25 KiB more for the title card's font when it has a title. With focus
+  detection on and nothing known: 9 KiB more script, the 9 KiB kernels, the 228 KiB cascade and, on the first picture without a face, the 3.3 MiB object network — about
   3.6 MiB gzip in all, once per browser cache. With host faces or the host cache covering every
   picture, it is 9 KiB of script and no model.
 - The host's CSP must allow `'wasm-unsafe-eval'`, `worker-src 'self'` and `connect-src 'self'`
@@ -261,7 +263,8 @@ lint rule keeps `src/embed/` from importing `src/app`.
 - Composing with focus must not change the timeline (only Ken Burns); a
   contract test pins it, because `updateUpcoming` depends on it.
 - The package carries the models' licences (`LICENSE-facefinder.txt`, `LICENSE-picojs.txt`,
-  `LICENSE-yolox.txt`, the kernels' `LICENSE-rust-core.txt`) beside the files.
+  `LICENSE-yolox.txt`, the kernels' `LICENSE-rust-core.txt`) and the fonts' (`OFL-instrument-sans.txt`,
+  `OFL-bricolage-grotesque.txt`) beside the files.
 - A second release-please component and a CI job that builds and attaches the tarball; a smoke
   test installs it into a fixture project and mounts a slideshow.
 - Internal refactors stay free as long as the contract tests pass; a change that breaks them is a

@@ -11,6 +11,7 @@ Put a change in the folder whose row describes it (checked by `scripts/code-map.
 | `src/compose/`         | turning pictures and music into a slideshow's slides and timing |
 | `src/culling/`         | finding blurred and near-duplicate pictures                     |
 | `src/dom-exception/`   | telling `DOMException`s apart                                   |
+| `src/embed/`           | what the embed library's parts share                            |
 | `src/export-player/`   | the player that runs inside an exported HTML page               |
 | `src/file-page/`       | the page that opens a folder of `.glissando` files              |
 | `src/focus/`           | finding the faces and objects a picture is framed on            |

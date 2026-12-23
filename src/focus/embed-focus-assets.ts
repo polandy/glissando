@@ -1,3 +1,5 @@
+import { embedAssetUrl } from "../embed/asset-url";
+
 /** The files the embed's focus worker fetches, as the package ships them under the host's assetBaseUrl (ADR-0066). */
 const EMBED_FOCUS_FILES = {
   cascade: "facefinder.bin",
@@ -20,13 +22,9 @@ export interface EmbedFocusStart {
 }
 
 export function embedFocusAssets(assetBaseUrl: string): EmbedFocusAssets {
-  if (!URL.canParse(assetBaseUrl) || !assetBaseUrl.endsWith("/")) {
-    throw new Error(`assetBaseUrl is "${assetBaseUrl}"; give an absolute URL that ends in "/"`);
-  }
-  const urlOf = (fileName: string): string => new URL(fileName, assetBaseUrl).href;
   return {
-    cascadeUrl: urlOf(EMBED_FOCUS_FILES.cascade),
-    objectsUrl: urlOf(EMBED_FOCUS_FILES.objects),
-    kernelsUrl: urlOf(EMBED_FOCUS_FILES.kernels),
+    cascadeUrl: embedAssetUrl(EMBED_FOCUS_FILES.cascade, assetBaseUrl),
+    objectsUrl: embedAssetUrl(EMBED_FOCUS_FILES.objects, assetBaseUrl),
+    kernelsUrl: embedAssetUrl(EMBED_FOCUS_FILES.kernels, assetBaseUrl),
   };
 }
