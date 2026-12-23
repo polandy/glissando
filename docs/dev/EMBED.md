@@ -18,10 +18,10 @@ that ADR lists to the code that provides it; a seam without a row is not built.
 | 10   | The focus worker downsizes the picture it is given                                                 | `detectionPixels`, `src/focus/answer-embed-focus.ts`                                                                                                                                                       | [library/FOCUS_SEARCH.md](library/FOCUS_SEARCH.md) |
 | 11   | The player acts only inside its own container, whose root takes the focus a hidden button loses    | `placeCaptions`, `src/export-player/page-player.ts`; `src/export-player/on-size-change.ts`; `view.root` and `holdsFocus`, `src/export-player/page-view.ts`; `toggleFullscreen`, `src/ui-kit/fullscreen.ts` | [html_export/CODE.md](html_export/CODE.md)         |
 
-The package carries Instrument Sans and Bricolage Grotesque, each with its OFL file; a new card style in the embed starts in `EMBED_CARD_STYLES`.
-
 The facade passes `holdsFocus`, focuses the Play button at mount, and on close ends full screen if
 its root has it and gives the focus back to the host.
+
+The package carries Instrument Sans and Bricolage Grotesque, each with its OFL file; a new card style in the embed starts in `EMBED_CARD_STYLES`.
 
 `node scripts/measure-embed.mjs` prints what the library would ship, by part and kind.
 
@@ -64,7 +64,9 @@ fails.
 
 `embedFontFilesFor(slideshow)` names the files one slideshow needs: the caption font, and the title
 card's when it has one. It refuses a card whose font is not shipped.
-`embedFontUrl(file, assetBaseUrl)` is the file's address at the host.
+`embedFontUrl(file, assetBaseUrl)` is the file's address at the host. Like
+`embedFocusAssets` it builds it with `embedAssetUrl` (`src/embed/asset-url.ts`), which refuses an
+`assetBaseUrl` that is not absolute or does not end in `/`.
 
 `loadFontFile(file, url, fonts)` loads the font file at `url`, adds it to `fonts` (the document's
 own by default) under the file's family name, weight and style, and resolves with a function that

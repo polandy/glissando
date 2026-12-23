@@ -1,3 +1,4 @@
+import { embedAssetUrl } from "../embed/asset-url.ts";
 import { CAPTION_FONT_NAME, CAPTION_FONT_WEIGHTS } from "../player/caption-layout.ts";
 import { cardFontFilesOf, cardFontFilesUsedBy, type CardFontFile } from "../player/card-fonts.ts";
 import type { CardStyle, Slideshow } from "../player/slideshow.ts";
@@ -38,5 +39,5 @@ export function packagedFileName(path: string): string {
 }
 
 export function embedFontUrl(file: CardFontFile, assetBaseUrl: string): string {
-  return new URL(packagedFileName(file.assetPath), assetBaseUrl).href;
+  return embedAssetUrl(packagedFileName(file.assetPath), assetBaseUrl);
 }
