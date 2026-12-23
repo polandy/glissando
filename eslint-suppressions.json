@@ -2345,7 +2345,7 @@
   },
   "src/import/music-probe.ts": {
     "glissando-strings/no-magic-string": {
-      "count": 3
+      "count": 2
     }
   },
   "src/import/picture-dimensions.ts": {
@@ -2653,7 +2653,7 @@
   },
   "src/player/browser/platform.ts": {
     "glissando-strings/no-magic-string": {
-      "count": 3
+      "count": 2
     },
     "glissando/cast-needs-reason": {
       "count": 1

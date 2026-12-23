@@ -1,5 +1,6 @@
 import type { Clock, FrameScheduler, MusicPlayback } from "../ports";
 import { MusicOutput, type MusicVolume } from "./music-output";
+import { releaseAudio } from "./release-audio";
 import { playingSecondsOf } from "./media-position";
 import { DOM_EXCEPTION, isDomException } from "../../dom-exception/dom-exception";
 import { MILLISECONDS_PER_SECOND } from "../slideshow";
@@ -63,8 +64,7 @@ export class AudioElementMusic implements MusicPlayback {
   dispose(): void {
     this.#volume.dispose();
     this.#audio.pause();
-    this.#audio.removeAttribute("src");
-    this.#audio.load();
+    releaseAudio(this.#audio);
   }
 }
 
