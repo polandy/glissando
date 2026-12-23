@@ -210,20 +210,36 @@ describe("the page's view under the embed's stylesheet", () => {
     },
   );
 
-  it("gives a portrait container the card's whole width inside a landscape viewport", async () => {
-    const before = { width: window.innerWidth, height: window.innerHeight };
-    await page.viewport(844, 390);
-    try {
-      const { container, view } = embeddedView({ closeLabel: "Close", title: LONG_TITLE });
-      container.style.cssText = "width: 320px; height: 480px";
-      view.showState("start");
+  it.each([
+    { width: 320, height: 480 },
+    { width: 480, height: 320 },
+  ])(
+    "gives the title the card's whole width in a $width x $height container",
+    async ({ width, height }) => {
+      const before = { width: window.innerWidth, height: window.innerHeight };
+      await page.viewport(844, 390);
+      try {
+        const { container, view } = embeddedView({ closeLabel: "Close", title: LONG_TITLE });
+        container.style.cssText = `width: ${width}px; height: ${height}px`;
+        view.showState("start");
 
-      const title = find(container, ".start .title").getBoundingClientRect();
+        const title = find(container, ".start .title").getBoundingClientRect();
 
-      expect(title.width).toBe(320 - 2 * CARD_PADDING);
-    } finally {
-      await page.viewport(before.width, before.height);
-    }
+        expect(title.width).toBe(width - 2 * CARD_PADDING);
+      } finally {
+        await page.viewport(before.width, before.height);
+      }
+    },
+  );
+
+  it("keeps the end card's long title below the close button", () => {
+    const { container, view } = embeddedView({ closeLabel: "Close", title: LONG_TITLE });
+    container.style.cssText = "width: 360px; height: 200px";
+    view.showState("ended");
+
+    const title = box(find(container, ".end .title"));
+
+    expect(title.top).toBeGreaterThanOrEqual(box(closeButton(view)).bottom);
   });
 
   it("leaves the document's own body and a .card outside the container unstyled", () => {
