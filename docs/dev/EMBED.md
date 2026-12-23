@@ -56,7 +56,7 @@ value, an unquoted value, inside `:not(…)`): these attributes sit on the root 
 guessed scope would never match. A selector list is split only at a comma outside brackets and
 strings.
 
-Card titles clear the close button and side safe areas in any container.
+A closable card's title clears the close button and safe areas in any container.
 
 What the stylesheet leaves to the host:
 
