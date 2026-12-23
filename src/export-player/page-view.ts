@@ -9,6 +9,8 @@ const PERCENT = 100;
 
 /** The page's elements: the player's stage, the start and end cards, the controls. */
 export interface PageView {
+  /** Where the view's keys, pointer and full screen belong: its stateRoot. */
+  readonly root: HTMLElement;
   readonly stage: HTMLElement;
   readonly bigPlay: HTMLButtonElement;
   readonly playAgain: HTMLButtonElement;
@@ -117,6 +119,7 @@ export function createPageView(container: HTMLElement, options: PageViewOptions)
   showState(state);
 
   return {
+    root,
     stage,
     bigPlay,
     playAgain,
