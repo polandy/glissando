@@ -14,8 +14,8 @@ function requestFullscreen(element: HTMLElement): void {
 
 /** Read from the element's root: the document reports a shadow host for anything inside it. */
 export function isFullscreen(element: HTMLElement): boolean {
-  const root = element.getRootNode() as Partial<DocumentOrShadowRoot>;
-  return root.fullscreenElement === element;
+  const root = element.getRootNode();
+  return "fullscreenElement" in root && root.fullscreenElement === element;
 }
 
 export function exitFullscreen(): void {
