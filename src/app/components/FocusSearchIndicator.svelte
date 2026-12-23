@@ -11,9 +11,8 @@
   const { t } = getTranslator();
   const fraction = $derived(search.done / search.total);
   const label = $derived(t(search.again ? "start.searchingAgain" : "start.searchingSubjects"));
-  const progressLine = $derived(
-    [label, t("start.searchProgress", { done: search.done, total: search.total })].join(SEPARATOR),
-  );
+  const count = $derived(t("start.searchProgress", { done: search.done, total: search.total }));
+  const progressLine = $derived([label, count].join(SEPARATOR));
 </script>
 
 <div
@@ -23,6 +22,7 @@
   aria-valuemin={0}
   aria-valuemax={search.total}
   aria-valuenow={search.done}
+  aria-valuetext={count}
 >
   <svg class="progress-ring" viewBox="0 0 20 20" aria-hidden="true">
     <circle class="track" cx="10" cy="10" r="7.5" pathLength={PERCENT} />
@@ -37,9 +37,6 @@
   </svg>
   <span class="label">
     <Separated text={progressLine} />
-  </span>
-  <span class="label-short">
-    {t("start.searchShort", { done: search.done, total: search.total })}
   </span>
 </div>
 <!-- Beside an export, it sits on top of the export's thicker line, so both stay readable. -->
@@ -93,16 +90,9 @@
       transition: none;
     }
   }
-  .label-short {
-    display: none;
-  }
-  /* A phone has no room for the long label; the short one keeps the ring from being the only signal. */
   @container (max-width: 720px) {
     .label {
       display: none;
-    }
-    .label-short {
-      display: inline;
     }
   }
 </style>

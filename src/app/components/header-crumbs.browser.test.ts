@@ -1,6 +1,10 @@
+import "../../styles/tokens.css";
+import "../../styles/base.css";
 import { afterEach, describe, expect, it } from "vitest";
+import { page } from "vitest/browser";
 import { Navigator, type Route } from "../navigation/navigator";
 import { FakeHistory } from "../testing/fake-history";
+import HeaderWithFocusSearch from "../testing/HeaderWithFocusSearch.svelte";
 import { mountWithTranslator } from "../testing/mount-with-translator";
 import Header from "./Header.svelte";
 import type { Crumb } from "./crumbs";
@@ -74,4 +78,34 @@ describe("Header crumbs as links", () => {
 
     expect(buttons()).toEqual([]);
   });
+});
+
+describe("Header while a search runs", () => {
+  afterEach(() => document.documentElement.removeAttribute("data-theme"));
+
+  it.each([
+    { width: 320, height: 640, theme: "light" },
+    { width: 320, height: 640, theme: "dark" },
+    { width: 412, height: 915, theme: "light" },
+    { width: 412, height: 915, theme: "dark" },
+  ])(
+    "leaves the title crumb at least 120 px in a $width px header while a search runs ($theme)",
+    async ({ width, height, theme }) => {
+      await page.viewport(width, height);
+      document.documentElement.dataset["theme"] = theme;
+      const mounted = mountWithTranslator(HeaderWithFocusSearch, {
+        crumbs: ["Bibliothek", "Sommerferien in den Bergen 2024"],
+        search: { done: 112, total: 400, again: false },
+      });
+      destroy = mounted.destroy;
+      mounted.target.style.cssText = `container-type: inline-size; width: ${width}px`;
+
+      expect(mounted.target.querySelector('[role="progressbar"]')).not.toBeNull();
+      const title = mounted.target.querySelector('[aria-current="page"]');
+      expect(title?.getBoundingClientRect().width).toBeGreaterThanOrEqual(120);
+      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
+        document.documentElement.clientWidth,
+      );
+    },
+  );
 });
