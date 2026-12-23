@@ -18,6 +18,15 @@ function statusBar(page: Page) {
   return page.getByRole("contentinfo");
 }
 
+/** Stands in for Chromium's install offer, which headless browsers never make. */
+async function offerInstallPrompt(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const userChoice = Promise.resolve({ outcome: "dismissed" });
+    const offer = new Event("beforeinstallprompt", { cancelable: true });
+    window.dispatchEvent(Object.assign(offer, { prompt: () => Promise.resolve(), userChoice }));
+  });
+}
+
 test.describe("with the service worker", () => {
   test.use({ serviceWorkers: "allow" });
 
@@ -158,6 +167,34 @@ test("E2E-019 the start screen footer offers the install guide where the browser
       "Wähle Zum Dock hinzufügen …",
       "Klicke auf Hinzufügen",
     ]);
+  }
+});
+
+test("E2E-174 on a narrow phone the install hint takes its own line below the status text", async ({
+  page,
+}) => {
+  await openApp(page);
+  await expect(statusBar(page)).toContainText(OFFLINE_STATUS);
+  await offerInstallPrompt(page);
+  const install = statusBar(page).getByRole("button", { name: "App installieren" });
+  await expect(install).toBeVisible();
+
+  await page.setViewportSize({ width: 320, height: 640 });
+  const text = statusBar(page).getByText("auf diesem Gerät").filter({ visible: true });
+  await expect(text).toBeVisible();
+  const textBox = (await text.boundingBox())!;
+  const buttonBox = (await install.boundingBox())!;
+  expect(buttonBox.y).toBeGreaterThanOrEqual(textBox.y + textBox.height);
+
+  for (const { width, height } of [
+    { width: 320, height: 640 },
+    { width: 360, height: 800 },
+    { width: 390, height: 844 },
+    { width: 1194, height: 834 },
+  ]) {
+    await page.setViewportSize({ width, height });
+    await expect(install).toBeVisible();
+    await expectNoSidewaysOverflow(page, `${width}x${height}`);
   }
 });
 
