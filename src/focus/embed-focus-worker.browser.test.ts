@@ -136,7 +136,7 @@ describe("the embed's focus worker", () => {
     expect(reply).toMatchObject({ id: 1, kind: "unavailable" });
   });
 
-  it("measures a focus found elsewhere without fetching a model", async () => {
+  it("measures a focus found elsewhere on a worker whose model files cannot load", async () => {
     const worker = startWorker({
       kind: "assets",
       assets: {

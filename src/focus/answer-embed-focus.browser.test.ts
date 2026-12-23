@@ -33,4 +33,24 @@ describe("what the embed fetches for a picture", () => {
     expect(reply).toMatchObject({ kind: "found", focus: { kind: "subject", foundBy: "face" } });
     expect(fetched).toEqual([cascadeUrl]);
   });
+
+  it("is nothing when a focus found elsewhere is measured", async () => {
+    const fetched: string[] = [];
+    const models = embedFocusModels(
+      { cascadeUrl, objectsUrl: objectNetworkUrl, kernelsUrl },
+      (url, what) => {
+        fetched.push(url);
+        return download(url, what);
+      },
+    );
+    const display = await landscapePicture();
+
+    const reply = await answerEmbedFocusRequest(
+      { id: 1, kind: "measure", display, focus: { kind: "scenery" } },
+      models,
+    );
+
+    expect(reply).toMatchObject({ kind: "found", focus: { kind: "scenery" } });
+    expect(fetched).toEqual([]);
+  });
 });
