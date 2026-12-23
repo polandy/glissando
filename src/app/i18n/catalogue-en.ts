@@ -1588,5 +1588,4 @@ export const en: Catalogue = {
   "sampleMusicPicker.moodWhereTheMountainsMeet": "Festive · cinematic · wide",
   "sampleMusicPicker.moodTheViewFromTheSummit": "Epic · anthemic",
   "route.loading": "Loading…",
-  "start.searchShort": "Finding subjects {done}/{total}",
 };

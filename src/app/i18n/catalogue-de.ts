@@ -1614,5 +1614,4 @@ export const de = {
   "sampleMusicPicker.moodWhereTheMountainsMeet": "Festlich · filmisch · weit",
   "sampleMusicPicker.moodTheViewFromTheSummit": "Episch · hymnisch",
   "route.loading": "Lädt …",
-  "start.searchShort": "Motive {done}/{total}",
 } as const satisfies Record<string, Message>;

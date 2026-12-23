@@ -57,7 +57,6 @@ with `src/` or `docs/`.
 
 ## Copy
 
-- W1 The header says "Finding subjects 5/30" up to 720 px and "Looking for subjects · 5 of 30" above (`start.searchShort`).
 - W2 "downscales" (`import` lead, `add.leadDownscale`) and "originals" are banned by the glossary.
 - W3 Glossary breaks in the catalogue: "Reset" (`clip.reset`), "Delete chapter" / "Chapter deleted", "Caption cleared", "Back to None", "Transitions back to crossfade", "trimmed to", "Video" for a clip (`clip.badge`), "Cut on the beat", "Saved on the server", "about 8 MB".
 - W4 Ellipsis in three forms: no-break space (14), plain space (23), none (11: "Loading demo…", "Measuring…").
