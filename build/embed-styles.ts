@@ -6,6 +6,8 @@ const SELECTOR_SEPARATOR = /\s*,\s*(?![^(]*\))/;
 const MEDIA_RULE = /^@media\b/;
 /** Names the page itself, which the embed does not own; `.body` and `.html-card` do not. */
 const PAGE_ELEMENT = /(?<![\w.#-])(?:html|body)(?![\w-])|:root\b/;
+/** An element inside a root that carries the page's state attributes. */
+const IN_ROOT_WITH_STATE = /^(?:\[data-(?:state|controls)="[\w-]+"\])+ \./;
 const HEIGHT_DECLARATION = /(?<![\w-])height\s*:[^;]*;?\s*/g;
 const FIXED_POSITION = /(?<![\w-])position\s*:\s*fixed\s*(?=;|$)/g;
 const LEFT_FIXED = /(?<![\w-])position\s*:[^;]*fixed/i;
@@ -41,13 +43,13 @@ function scopedRule({ prelude, body }: Rule, root: string): string {
       return `${root} {\n  position: relative;\n  outline: none;${declarations.replace(HEIGHT_DECLARATION, "")}}`;
     case "noscript p":
       return "";
-    case '[data-controls="hidden"] .controls':
-      return `${root}${prelude} {${declarations}}`;
     case '[data-controls="hidden"] body':
       return `${root}[data-controls="hidden"] {${declarations}}`;
   }
   if (PAGE_ELEMENT.test(prelude)) throw unknownRule(prelude);
-  return `${selectors.map((selector) => `${root} ${selector}`).join(",\n")} {${declarations}}`;
+  const scoped = (selector: string) =>
+    IN_ROOT_WITH_STATE.test(selector) ? `${root}${selector}` : `${root} ${selector}`;
+  return `${selectors.map(scoped).join(",\n")} {${declarations}}`;
 }
 
 function topLevelRules(css: string): Rule[] {

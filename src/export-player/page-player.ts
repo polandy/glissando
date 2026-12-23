@@ -1,7 +1,7 @@
 // Player wiring shared by the exported and the share page; see docs/dev/html_export/CODE.md.
 import { captionInset, captionInsetMotion } from "../ui-kit/caption-inset";
 import { ControlsVisibility } from "../ui-kit/controls-visibility";
-import { toggleFullscreen } from "../ui-kit/fullscreen";
+import { exitFullscreen, toggleFullscreen } from "../ui-kit/fullscreen";
 import { REDUCED_MOTION_QUERY } from "../ui-kit/reduced-motion";
 import { browserScheduler } from "../ui-kit/scheduler";
 import { createBrowserPlayer, type BrowserPlayer } from "../player/browser-player";
@@ -13,7 +13,7 @@ import { slideIndexAt } from "../player/slide-boundaries";
 import type { MutableMusicOutput } from "./mutable-music-output";
 import { onSizeChange } from "./on-size-change";
 import { attachPlayerEvents } from "./page-player-events";
-import { pageKeyAction, timelineKeyAction, type PageAction } from "./page-keys";
+import { pageKeyAction, SPACE_KEY, timelineKeyAction, type PageAction } from "./page-keys";
 import { startsOf, wireTimeline } from "./page-timeline";
 import type { PageView } from "./page-view";
 import { SEEK_STEP_SECONDS, seekBy } from "./seek";
@@ -37,6 +37,8 @@ export interface PagePlayerHooks {
   readonly changed?: (change: PageChange) => void;
   /** The slide the player has reached, by index into the slideshow's slides; told once per change, first when the player can play. */
   readonly slide?: (index: number) => void;
+  /** The viewer closed the slideshow, by the close button or Escape; the page disposes the player. */
+  readonly close?: () => void;
 }
 
 /** `time` covers every frame and seek; `refused` is the browser refusing to start the music. */
@@ -138,7 +140,17 @@ export function createPagePlayer(
         return view.showMuted(music.muted);
       case "toggle-fullscreen":
         return toggleFullscreen(view.root);
+      case "close":
+        return hooks.close?.();
     }
+  };
+  const closeByKey = () => {
+    if (document.fullscreenElement === null) perform("close");
+    else exitFullscreen();
+  };
+  const closeByButton = () => {
+    if (document.fullscreenElement === view.root) exitFullscreen();
+    perform("close");
   };
 
   const attach = (shownPlayer: BrowserPlayer, signal: AbortSignal) =>
@@ -159,6 +171,15 @@ export function createPagePlayer(
   view.togglePlay.addEventListener("click", () => perform("toggle-play"));
   view.toggleMute?.addEventListener("click", () => perform("toggle-mute"));
   view.fullScreen?.addEventListener("click", () => perform("toggle-fullscreen"));
+  view.close?.addEventListener("click", closeByButton);
+  view.close?.addEventListener("keydown", (event) => {
+    // The page's Space shortcut would keep the browser from pressing the button.
+    if (event.key === SPACE_KEY) event.stopPropagation();
+  });
+  view.close?.addEventListener("focus", () => {
+    if (view.close?.matches(":focus-visible") === true) controls.hold(true);
+  });
+  view.close?.addEventListener("blur", () => controls.hold(false));
   view.stage.addEventListener("click", () => controls.toggle());
   wireTimeline(view.track, player, seek);
   const keyContext = {
@@ -167,6 +188,7 @@ export function createPagePlayer(
     },
     withMusic: view.toggleMute !== null,
     withFullScreen: view.fullScreen !== null,
+    withClose: view.close !== null,
   };
   view.track.addEventListener("keydown", (event) => {
     const action = timelineKeyAction(event);
@@ -185,7 +207,8 @@ export function createPagePlayer(
       if (action === null) return;
       event.preventDefault();
       controls.reveal();
-      perform(action);
+      if (action === "close") closeByKey();
+      else perform(action);
     },
     listening,
   );

@@ -17,7 +17,9 @@ import {
   closePages,
   embeddedView,
   ENDLESS,
+  fadedOpacity,
   fakeFullscreen,
+  heldPicture,
   openView,
   playable,
   playEmbedded,
@@ -282,25 +284,17 @@ describe("createPagePlayer", () => {
     addPageStyles();
     const shownView = openView(CLOSABLE);
     const button = closeButton(shownView);
-    const opacity = () => {
-      for (const fade of button.getAnimations()) fade.finish();
-      return getComputedStyle(button).opacity;
-    };
-    let failPicture = () => {};
-    const openPicture = () =>
-      new Promise<Blob>((_, reject) => {
-        failPicture = () => reject(new Error("the picture is gone"));
-      });
-    playerIn(shownView).show({ slideshow: OPENED_PICTURE_SHOW, openPicture });
+    const picture = heldPicture();
+    playerIn(shownView).show({ slideshow: OPENED_PICTURE_SHOW, openPicture: picture.open });
     shownView.showState("playing");
     shownView.stage.click();
-    expect(opacity()).toBe("0");
+    expect(fadedOpacity(button)).toBe("0");
 
     const failed = stateReached(document, "error", []);
-    failPicture();
+    picture.fail();
     await failed;
 
     expect(document.documentElement.dataset["controls"]).toBe("hidden");
-    expect(opacity()).toBe("1");
+    expect(fadedOpacity(button)).toBe("1");
   });
 });

@@ -105,6 +105,50 @@ noscript p {
   background: var(--gl-photo-badge);
 }
 
+.close {
+  position: fixed;
+  z-index: 1;
+  top: calc(12px + env(safe-area-inset-top));
+  right: calc(12px + env(safe-area-inset-right));
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--gl-hit-min);
+  height: var(--gl-hit-min);
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--gl-radius-pill);
+  background: var(--gl-photo-fade);
+  color: inherit;
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  transition: opacity var(--gl-motion-slow) var(--gl-ease);
+}
+
+.close:focus-visible {
+  outline: var(--gl-focus-ring-photo);
+  outline-offset: var(--gl-focus-offset);
+  box-shadow: var(--gl-focus-band-photo);
+}
+
+/* Only while playing: an error during faded playback leaves the controls hidden. */
+[data-state="playing"][data-controls="hidden"] .close {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .close:hover {
+    background: var(--gl-cover-button-bg-active);
+  }
+}
+
+@media (orientation: landscape) {
+  .close ~ .card {
+    padding-inline: calc(68px + env(safe-area-inset-left)) calc(68px + env(safe-area-inset-right));
+  }
+}
+
 .controls {
   position: fixed;
   left: 12px;
@@ -195,6 +239,7 @@ noscript p {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .close,
   .controls {
     transition: none;
   }

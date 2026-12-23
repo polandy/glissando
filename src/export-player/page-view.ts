@@ -19,6 +19,8 @@ export interface PageView {
   readonly toggleMute: HTMLButtonElement | null;
   /** Null where the browser has no element full screen (iPhone). */
   readonly fullScreen: HTMLButtonElement | null;
+  /** Null for a page that passes no closeLabel. */
+  readonly close: HTMLButtonElement | null;
   readonly track: HTMLElement;
   readonly controls: HTMLElement;
   /** The state last shown. */
@@ -39,6 +41,8 @@ export interface PageViewOptions {
   readonly copy: PageCopy;
   readonly withFullScreen: boolean;
   readonly withMusic: boolean;
+  /** Names the close button; without it the page has none. */
+  readonly closeLabel?: string;
   /** Carries the state and controls attributes: the document element for a whole page, the container for a view inside another page. */
   readonly stateRoot: HTMLElement;
   /** For a view inside another page: its root can hold the focus and takes it when the focused button is hidden, so keys still arrive. A whole page leaves it out. */
@@ -108,7 +112,11 @@ export function createPageView(container: HTMLElement, options: PageViewOptions)
   if (toggleMute !== null) controls.append(toggleMute);
   if (fullScreen !== null) controls.append(fullScreen);
 
-  container.append(stage, controls, start, end);
+  const close =
+    options.closeLabel === undefined ? null : button("close", options.closeLabel, icon("close"));
+
+  const elements = [...(close === null ? [] : [close]), stage, controls, start, end];
+  container.append(...elements);
   const root = options.stateRoot;
   const holdsFocus = options.holdsFocus === true;
   if (holdsFocus) root.tabIndex = -1;
@@ -139,6 +147,7 @@ export function createPageView(container: HTMLElement, options: PageViewOptions)
     togglePlay,
     toggleMute,
     fullScreen,
+    close,
     track,
     controls,
     get state() {
@@ -173,7 +182,7 @@ export function createPageView(container: HTMLElement, options: PageViewOptions)
       });
     },
     remove() {
-      for (const element of [stage, controls, start, end]) element.remove();
+      for (const element of elements) element.remove();
       if (holdsFocus) root.removeAttribute("tabindex");
     },
   };

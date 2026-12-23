@@ -169,6 +169,18 @@ export function addPageStyles(): void {
   hostElements.push(style);
 }
 
+/** The element's opacity once its fade has ended. */
+export function fadedOpacity(element: HTMLElement): string {
+  for (const fade of element.getAnimations()) fade.finish();
+  return getComputedStyle(element).opacity;
+}
+
+/** A picture that stays loading until `fail`. */
+export function heldPicture() {
+  const { promise, reject } = Promise.withResolvers<Blob>();
+  return { open: () => promise, fail: () => reject(new Error("the picture is gone")) };
+}
+
 /** Stands in for the browser's full screen, which needs a gesture; undone by closePages. */
 export function fakeFullscreen(element: Element) {
   let current: Element | null = element;
