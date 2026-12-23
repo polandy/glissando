@@ -24,7 +24,9 @@
   the slide it has reached: an index into the slideshow's slides, where a card is a slide and a
   pair is one slide, told once per change and first when the player can play; through a
   transition it stays the outgoing slide's, and the next one is told when the transition ends).
-  `show` replaces the player, so a page can play a changed slideshow on. A Vite plugin
+  `show` replaces the player, so a page can play a changed slideshow on. The caption inset is
+  measured in the view's stage and follows the stage's size (`on-size-change.ts`), not the
+  window's. A Vite plugin
   (`build/export-player-plugin.ts`, modelled on the service worker plugin) bundles it into one
   self-contained script with the decode worker inline (each page passes `startInlineDecodeWorker`
   from `inline-decode-worker.ts` to `createPagePlayer`, which starts whatever factory it is given)

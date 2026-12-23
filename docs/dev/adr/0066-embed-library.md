@@ -105,8 +105,17 @@ And inside `src/focus/`, for the focus part (the app's worker entry keeps its be
     it is handed to the thumbnail bound itself (drawn onto a canvas, as the import draws thumbnails) and measures
     sharpness on screen (ADR-0061) on the full picture.
 
-Document-level listeners (`pointermove`, keys, `resize`) are already tied to the player's
-lifetime through an `AbortController` and end on `dispose`.
+And once more in `src/export-player/`:
+
+11. **The page player is bound to the window.** The caption inset is measured from the window's bottom
+    edge, full screen takes the document element, and keys and pointer moves are heard on the
+    document. In a host's page they act only inside the player's own container: the inset is
+    measured in the stage, and full screen, keys and pointer belong to the view's root, which is the
+    document element for a whole page and the container for the embed. The embed's root also takes
+    the focus a hidden button loses, so a key pressed after Play still arrives.
+
+The page player's listeners (pointer, keys, the stage's size) are tied to its lifetime through an
+`AbortController` and end on `dispose`.
 
 ## Options
 
@@ -246,7 +255,7 @@ lint rule keeps `src/embed/` from importing `src/app`.
   picture, it is 9 KiB of script and no model.
 - The host's CSP must allow `'wasm-unsafe-eval'`, `worker-src 'self'` and `connect-src 'self'`
   for the full detection; without the first, objects are skipped and faces and scenery remain.
-- `src/export-player/` gains seams 1–7 and `src/focus/` seams 8–10 before the facade lands; the
+- `src/export-player/` gains seams 1–7 and 11 and `src/focus/` seams 8–10 before the facade lands; the
   exported page keeps its inline worker and its own stylesheet, the app keeps its focus worker,
   its TypeScript fallback and its `FocusPass`, and neither may change behaviour.
 - Composing with focus must not change the timeline (only Ken Burns); a
