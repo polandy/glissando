@@ -44,6 +44,12 @@ describe.each(["light", "dark"])("a sample song's row in %s", (theme) => {
       const name = page.getByText(`${SAMPLE_ID}.mp3`, { exact: true }).first().element();
 
       expect(name.getBoundingClientRect().width).toBeGreaterThanOrEqual(MIN_NAME_PX);
+      const box = name.getBoundingClientRect();
+      const volume = name.closest("li")?.querySelector("[data-testid=volume-badge]");
+      const other = volume?.getBoundingClientRect();
+      expect(other).toBeDefined();
+      const apart = (other?.left ?? 0) >= box.right || (other?.top ?? 0) >= box.bottom;
+      expect(apart).toBe(true);
       const row = name.closest("li");
       expect(row?.scrollWidth).toBeLessThanOrEqual(row?.clientWidth ?? 0);
       const root = document.documentElement;

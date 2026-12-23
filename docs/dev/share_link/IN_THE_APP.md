@@ -3,7 +3,8 @@
 - **Share button** in the info panel head, right of the title: an outlined pill with the share
   icon and "Share". It opens the **Share sheet** (`screens/slideshow/share/ShareChooser.svelte`,
   hosted by `ShareFlow.svelte`): title "Share", the summary line, then two groups of rows (icon
-  tile, title, one-line subtitle, chevron). A row opens its sheet in place of the chooser; Back
+  tile, title, description, chevron; the description wraps onto as many lines as it needs, the
+  shared link included, and the row grows with it). A row opens its sheet in place of the chooser; Back
   in that sheet's head returns to it, Close closes the whole flow and gives the focus back to the
   Share button. The sheets are `ShareSheet` (link), `VideoExportSheet`, `HtmlExportSheet` and
   `GlissandoFileSheet`. Group "Watch by link · stays up to date" holds the link row and is absent
@@ -14,7 +15,7 @@
 - **Link row** (`ShareOption.svelte` in the chooser):
   - Server slideshow, not shared: link icon, "Share link", "Anyone with the link can watch",
     chevron.
-  - Shared: "Shared by link", the link without its scheme (mono, ellipsis), a mint "On" pill,
+  - Shared: "Shared by link", the link without its scheme, a mint "On" pill,
     chevron.
   - Device slideshow: dimmed, not a button, "Save it on your Glissando server to share it by
     link."

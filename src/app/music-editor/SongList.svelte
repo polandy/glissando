@@ -237,10 +237,11 @@
     color: var(--gl-ink);
   }
   .pick {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 10px;
+    min-width: 0;
+    gap: 4px 10px;
     padding: 5px 4px;
     border: 0;
     border-radius: var(--gl-radius-small);
