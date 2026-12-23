@@ -233,7 +233,9 @@ test("E2E-175 the picture editor never scrolls sideways while a narrowed window 
 
   for (const phone of PHONE_VIEWPORTS) {
     await page.setViewportSize(WIDE_VIEWPORT);
-    await expect.poll(async () => (await picture.boundingBox())?.width).toBeGreaterThan(phone.width);
+    await expect
+      .poll(async () => (await picture.boundingBox())?.width)
+      .toBeGreaterThan(phone.width);
     await recordFirstNarrowedLayout(page);
 
     await page.setViewportSize(phone);
