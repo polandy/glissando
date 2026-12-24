@@ -17,13 +17,15 @@ import { storeWithShow } from "./slideshow-route-harness";
 
 /** Engines set the card text a few pixels apart. */
 const CARD_HEIGHT_TOLERANCE = 16;
+/** Layout sizes come in whole pixels. */
+const ROUNDING = 1;
 /** The space between the heading and the cards. */
 const GAP = 24;
 let destroy = () => {};
 afterEach(() => destroy());
 
-/** A store whose one slideshow is the everyday case: a few minutes of pictures, with music. */
-async function storeWithTypicalShow(): Promise<MemoryLibraryStore> {
+/** A store with one slideshow of a few minutes with music, made on `createdAt`. */
+async function storeWithTypicalShow(createdAt: string): Promise<MemoryLibraryStore> {
   const store = new MemoryLibraryStore();
   const pictures = Array.from({ length: 40 }, (_, index) => storedPicture(`p${index}`));
   for (const picture of pictures) {
@@ -32,7 +34,7 @@ async function storeWithTypicalShow(): Promise<MemoryLibraryStore> {
   await store.saveSlideshow({
     id: "typical",
     title: "Juli 2025",
-    createdAt: "2025-07-02T00:00:00Z",
+    createdAt,
     pictures,
     secondsPerPicture: 5,
     songs: [{ id: "m1", fileName: "song.mp3", durationMs: 60_000, mimeType: "audio/mpeg" }],
@@ -41,7 +43,7 @@ async function storeWithTypicalShow(): Promise<MemoryLibraryStore> {
 }
 
 /** A store whose slideshow list stays pending until `release` is called. */
-async function delayedStore(filled = storeWithShow) {
+async function delayedStore(filled: () => Promise<MemoryLibraryStore> = storeWithShow) {
   const store = await filled();
   let release = () => {};
   const loaded = new Promise<void>((resolve) => (release = resolve));
@@ -151,26 +153,34 @@ describe("the start route while the slideshows load", () => {
     expect(second?.left).toBeGreaterThan(first?.right ?? Number.POSITIVE_INFINITY);
   });
 
-  it.each(["de", "en"] as const)(
-    "stands a skeleton card as tall as the loaded one at 320 px, in %s",
-    async (language) => {
-      await page.viewport(320, 640);
-      const { store, release } = await delayedStore(storeWithTypicalShow);
+  // A date of this year and one that carries its year: on a small phone only the second wraps.
+  const CASES = [320, 360, 390, 1194].flatMap((width) =>
+    (["de", "en"] as const).flatMap((language) =>
+      ["2025-07-02T00:00:00Z", "2024-09-30T12:00:00Z"]
+        // Beyond the small phones a date with its year may wrap or not, so only the short one.
+        .filter((createdAt) => width <= 360 || createdAt.startsWith("2025"))
+        .map((createdAt) => ({ width, language, createdAt })),
+    ),
+  );
+
+  it.each(CASES)(
+    "stands a skeleton card as big as the loaded one at $width px, in $language, made $createdAt",
+    async ({ width, language, createdAt }) => {
+      await page.viewport(width, 800);
+      const { store, release } = await delayedStore(() => storeWithTypicalShow(createdAt));
       const target = mountStart(store, language);
-      const skeleton = present(
-        target.querySelector("ul.skeleton > li"),
-        "skeleton card",
-      ).getBoundingClientRect();
+      // Layout sizes, which the screen's entrance animation does not scale.
+      const skeleton = present(target.querySelector<HTMLElement>("ul.skeleton > li"), "skeleton");
+      const [skeletonWidth, skeletonHeight] = [skeleton.offsetWidth, skeleton.offsetHeight];
+      const root = document.documentElement;
+      expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth);
 
       release();
       const grid = (await whenRendered(target, "ul.grid")) as HTMLElement;
 
-      const card = present(grid.firstElementChild, "first card").getBoundingClientRect();
-      expect(card.width).toBeCloseTo(skeleton.width, 0);
-      expect(card.height).toBeCloseTo(skeleton.height, 0);
-      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
-        document.documentElement.clientWidth,
-      );
+      const card = present(grid.querySelector<HTMLElement>("li"), "first card");
+      expect(Math.abs(card.offsetWidth - skeletonWidth)).toBeLessThanOrEqual(ROUNDING);
+      expect(Math.abs(card.offsetHeight - skeletonHeight)).toBeLessThanOrEqual(ROUNDING);
     },
   );
 });
