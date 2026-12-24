@@ -73,7 +73,8 @@ its pace otherwise. Chosen duration, chosen transition and chosen motion of a pi
       pictures share the music evenly, about {seconds} each." with No mood when the pictures fill
       the music; else "Each picture stays about {seconds}." The seconds are what the composition
       gives an automatic slide: chosen picture lengths leave less of the music to share, and a mood
-      squeezed by short music names the squeezed length.
+      squeezed by short music names the squeezed length. Where energy pacing gives one length, the
+      pace names that one.
     - Style: Calm "Soft crossfades, gentle motion."; Lively "Mixed transitions, strong motion.";
       No mood "Between pictures: {transition}. Motion: {motion}.", naming the slideshow's own.
     - Beat, only with a known tempo: "Changes land on the beat of the music."

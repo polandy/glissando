@@ -78,7 +78,11 @@ function paceText(
   }
   const { perPictureMs, filled } = picturePace(stored, mood, beats);
   const fills = filled && mood === undefined && stored.pictureLength === undefined;
-  return t(fills ? "mood.paceFill" : "mood.pacePlain", { seconds: format(perPictureMs) });
+  // An empty range is 0 at both ends: no slide is automatic.
+  const oneLengthMs = energyRange !== null && energyRange.maxMs > 0 ? energyRange.minMs : null;
+  return t(fills ? "mood.paceFill" : "mood.pacePlain", {
+    seconds: format(oneLengthMs ?? perPictureMs),
+  });
 }
 
 /** How long a single automatic picture shows, as `composeSlideshow` shares it out. */
