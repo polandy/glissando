@@ -1,6 +1,7 @@
 // Spec: docs/dev/library/MUSIC.md
 import { expect, test } from "@playwright/test";
 import { chooseFiles, definitionOf, picturesTakenOn } from "./support/app";
+import { openMusicStep, createFromMusicStep } from "./support/creation-steps";
 import { openApp } from "./support/browser";
 import { textFile, toneTrack } from "./support/media";
 
@@ -17,16 +18,7 @@ test("E2E-038 music a browser cannot play becomes a FLAC copy; an unreadable fil
   page,
 }) => {
   await page.setViewportSize(PHONE);
-  // The shared helpers click German labels; this case is English.
-  await page.getByRole("button", { name: "New slideshow" }).first().click();
-  await chooseFiles(
-    page,
-    page.getByRole("button", { name: "Choose pictures" }),
-    await picturesTakenOn(page, ["2025-07-12", "2025-07-14"]),
-  );
-  await expect(page.getByText("2 pictures", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Next" }).click();
-  await expect(page.getByRole("heading", { name: "Which music?" })).toBeVisible();
+  await openMusicStep(page, await picturesTakenOn(page, ["2025-07-12", "2025-07-14"]), "en");
 
   await chooseFiles(page, page.getByRole("button", { name: "Choose files" }), [
     textFile("Concert.mp3"),
@@ -51,6 +43,5 @@ test("E2E-038 music a browser cannot play becomes a FLAC copy; an unreadable fil
   await expect(songs.getByRole("listitem")).toHaveCount(1);
   await expect(definitionOf(page, "Pictures")).toHaveText("2");
 
-  await page.getByRole("button", { name: "Create slideshow" }).click();
-  await expect(page.getByRole("button", { name: "Play" }).first()).toBeVisible();
+  await createFromMusicStep(page, "en");
 });

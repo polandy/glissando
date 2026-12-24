@@ -3,12 +3,10 @@ import { expect, test } from "@playwright/test";
 import { ALL_FORMATS, BlobSource, Input } from "mediabunny";
 import { readFileSync } from "node:fs";
 import {
-  chooseFiles,
   createSlideshowWithMusic,
   editsStored,
-  expectSlideshowScreen,
   GERMAN_BROWSER,
-  openImport,
+  createSlideshowFromFiles,
 } from "./support/app";
 import { CARD_SLIDE_MS } from "../src/compose/card-slide";
 import { openApp } from "./support/browser";
@@ -169,12 +167,7 @@ test("E2E-142 a slideshow with a clip and a title card saved as a video download
   await deliverByDownload(page);
   await openApp(page);
   const clip = await generatedClip(page, "clip.mp4", CLIP_COLOUR, CLIP_SECONDS);
-  await openImport(page);
-  await chooseFiles(page, page.getByRole("button", { name: "Bilder auswählen" }), [clip]);
-  await expect(page.getByText("1 Bilder", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Weiter" }).click();
-  await page.getByRole("button", { name: "Ohne Musik erstellen" }).click();
-  await expectSlideshowScreen(page);
+  await createSlideshowFromFiles(page, [clip]);
 
   await page.getByRole("button", { name: "Titelbild", exact: true }).click();
   const card = page.getByRole("dialog");

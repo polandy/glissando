@@ -1,11 +1,10 @@
 // Spec: docs/dev/player/VIDEO_SLIDES.md
 import { expect, test, type Page } from "@playwright/test";
 import {
-  chooseFiles,
   expectSlideshowScreen,
   GERMAN_BROWSER,
-  openImport,
   picturesTakenOn,
+  createSlideshowFromFilesWithSongs,
 } from "./support/app";
 import { openApp } from "./support/browser";
 import { generatedClip } from "./support/clip";
@@ -138,18 +137,8 @@ test("E2E-141 the music ducks under a clip with sound, ramping down before it, a
   });
   const pictures = await picturesTakenOn(page, [PICTURE_DAY]);
 
-  await openImport(page);
-  await chooseFiles(page, page.getByRole("button", { name: "Bilder auswählen" }), [
-    ...pictures,
-    clip,
-  ]);
-  await expect(page.getByText("2 Bilder", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Weiter" }).click();
   const track = clickTrackWav("Takt.wav", TRACK_SECONDS, BEATS_PER_MINUTE);
-  await chooseFiles(page, page.getByRole("button", { name: "Dateien wählen" }), [track]);
-  await expect(page.getByText(track.name, { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Diashow erstellen" }).click();
-  await expectSlideshowScreen(page);
+  await createSlideshowFromFilesWithSongs(page, [...pictures, clip], [track]);
   await expect(
     page.getByRole("button", { name: /^Bild 2, aufgenommen am .*, Clip von 0:03$/ }),
   ).toBeVisible();

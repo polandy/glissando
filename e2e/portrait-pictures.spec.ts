@@ -1,12 +1,10 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import {
-  expectSlideshowScreen,
-  choosePictures,
   editPicture,
   editsStored,
   GERMAN_BROWSER,
   leaveEditor,
-  openImport,
+  createSlideshowFromFiles,
 } from "./support/app";
 import { openApp } from "./support/browser";
 import { framePixels, keepDrawnFrames, meanColour, type FramePoint } from "./support/drawn-frame";
@@ -58,11 +56,7 @@ test("E2E-045 two portrait pictures in a row share a slide; a picture's “alway
       pictureTakenOn(page, `picture-${index + 1}.jpg`, day, colour, size),
     ),
   );
-  await openImport(page);
-  await choosePictures(page, files, PICTURES.length);
-  await page.getByRole("button", { name: "Weiter" }).click();
-  await page.getByRole("button", { name: "Ohne Musik erstellen" }).click();
-  await expectSlideshowScreen(page);
+  await createSlideshowFromFiles(page, files);
   // The Portrait pictures row lives behind the Fine settings fold (ADR-0048).
   await page.getByRole("button", { name: "Weitere Einstellungen" }).click();
 
