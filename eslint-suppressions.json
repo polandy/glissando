@@ -1559,11 +1559,6 @@
       "count": 1
     }
   },
-  "src/app/share-link/ShareSheet.svelte": {
-    "glissando-strings/no-magic-string": {
-      "count": 1
-    }
-  },
   "src/app/share-link/SharedLinkBody.svelte": {
     "glissando-strings/no-magic-string": {
       "count": 1
@@ -1584,7 +1579,7 @@
   },
   "src/app/share-link/share-link-session.ts": {
     "glissando-strings/no-magic-string": {
-      "count": 6
+      "count": 1
     }
   },
   "src/app/shell/app-shell.ts": {

@@ -3,7 +3,8 @@
   import type { ExportOutcome } from "../../../glissando-file/export-job";
   import type { ExportMenuState } from "../../../glissando-file/export-menu";
   import type { HtmlExportSession } from "../../../html-export/html-export-session";
-  import type { ShareLinkSession, ShareLinkState } from "../../../share-link/share-link-session";
+  import type { ShareLinkSession } from "../../../share-link/share-link-session";
+  import type { ShareLinkState } from "../../../share-link/share-link-state";
   import ShareSheet from "../../../share-link/ShareSheet.svelte";
   import type { ExportPreview } from "../../../video-export/slideshow-video-export";
   import type { VideoExportSession } from "../../../video-export/video-export-session";
@@ -97,12 +98,17 @@
 
   function chooseLink(): void {
     step = "link";
-    linkSession?.open();
+    if (linkSession !== null) inBackground(linkSession.open());
   }
 
   function chooseVideo(): void {
     videoExport = newVideoExport();
     step = "video";
+  }
+
+  function videoInsteadOfLink(): void {
+    linkSession?.close();
+    chooseVideo();
   }
 
   function chooseWebPage(): void {
@@ -125,7 +131,7 @@
     {onClose}
   />
 {:else if step === "link" && linkSession !== null}
-  <ShareSheet session={linkSession} {subject} {onClose} />
+  <ShareSheet session={linkSession} {subject} onVideoInstead={videoInsteadOfLink} {onClose} />
 {:else if step === "video" && videoExport !== null}
   {#await import("../VideoExportSheet.svelte")}
     <RouteSkeleton variant="strip" />

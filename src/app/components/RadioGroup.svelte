@@ -19,18 +19,22 @@
     options,
     value,
     onSelect,
+    arrowsSelect = true,
   }: {
     label: string;
     options: readonly RadioOption<Value>[];
-    value: Value;
+    /** Null while none is chosen: the first option is then the tab stop. */
+    value: Value | null;
     onSelect: (value: Value) => void;
+    /** False where choosing acts at once: arrows then only move the focus. */
+    arrowsSelect?: boolean;
   } = $props();
 
   const radios: HTMLButtonElement[] = $state([]);
   // The hint describes an option; only the label names it.
   const idPrefix = $props.id();
 
-  // Selection follows focus, as in the WAI-ARIA radio group: one tab stop, arrows choose.
+  // One tab stop, as in the WAI-ARIA radio group: arrows move, and choose unless told not to.
   function onkeydown(event: KeyboardEvent, index: number): void {
     const next = radioIndexForKey(event.key, index, options.length);
     const option = next === null ? undefined : options[next];
@@ -38,7 +42,7 @@
       return;
     }
     event.preventDefault();
-    onSelect(option.value);
+    if (arrowsSelect) onSelect(option.value);
     radios[next]?.focus();
   }
 </script>
@@ -54,7 +58,7 @@
       aria-checked={checked}
       aria-labelledby="{idPrefix}-{index}-label"
       aria-describedby={option.hint ? `${idPrefix}-${index}-hint` : undefined}
-      tabindex={checked ? 0 : -1}
+      tabindex={checked || (value === null && index === 0) ? 0 : -1}
       onclick={() => onSelect(option.value)}
       onkeydown={(event) => onkeydown(event, index)}
     >

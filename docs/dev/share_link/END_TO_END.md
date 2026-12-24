@@ -11,15 +11,17 @@
   revision on "Play again", and shows `gone` (at the start, from a picture while playing, from a
   song on "Play again") and `unreachable` (then "Try again").
 - E2E-043 shares a server slideshow from the info panel, opens the link in a second page,
-  presses Play and waits for `playing`, then turns the link off and sees `gone` on reload. The
+  presses Play and waits for `playing`, then turns the link off and sees `gone` on reload;
+  entering the link sheet again makes a new link. The
   fake server (`e2e/support/fake-glissando-server.ts`) answers `/s/` with the built `share.html`
   and the public API from its own state, the pictures straight from the fake rather than through
   Caddy. All test pictures are generated.
 - E2E-089 opens the info panel's Share button on a server slideshow, opens each chooser row's
   own sheet and returns with Back, then saves the Glissando file and closes, with the focus back
   on the Share button.
-- E2E-160 shares a server slideshow for 7 days from the share sheet's "Link works" choice, opens
-  the link in a second page (`start`), moves the fake share clock on by seven days and sees the
+- E2E-160 shares a server slideshow, sets its link to 7 days behind "Change" (checking the open
+  choice for sideways scrolling at phone and tablet sizes, light and dark), opens the link in a
+  second page (`start`), moves the fake share clock on by seven days and sees the
   `expired` card ("This link has expired") on reload, with no Play button.
 - E2E-170 opens a shared slideshow with music and sees the start card's eyebrow, "Play with
   sound" and "Plays with sound", with no sideways scrolling, then presses Play.

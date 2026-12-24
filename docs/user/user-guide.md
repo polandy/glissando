@@ -109,9 +109,11 @@ groups; choose a row and its sheet opens, with **Back** (or Esc) to the list and
 
 - **Send a link** needs a self-hosted Glissando ([self-hosting](self-hosting.md)): the other person
   taps the link and watches in the browser, with nothing to install. The link stays up to date
-  until you turn it off (the row then reads **Link is on**). You can also give it an end date
-  (1, 7 or 30 days) when you create it; after that it shows "This link has expired" and your row
-  reads **Link expired**: turn the link off to make a new one.
+  until you turn it off (the row then reads **Link is on**). Choosing the row makes the link at
+  once; **Send …** hands it to your phone's share menu (where there is none, **Copy** it).
+  **See what they see** opens it as they will, **QR code** shows it to scan. It has no end date;
+  **Change** gives it one (1, 7 or 30 days). After that it shows "This link has expired" and your
+  row reads **Link expired**: choose a new end date under **Change**, or turn the link off.
 - **Send a video**: an MP4 you can send with a messenger or put on a TV stick. Making it takes about as long as the slideshow, and Glissando has to stay in front meanwhile; if making the video paused because Glissando was in the background, the sheet says so when you come back, nothing is lost, and it carries on. Where the browser cannot make AAC sound (some Chromium builds), the row says the video won't play on iPhone, iPad or Apple TV; create it in Safari for those.
 
 **Keep or move**
