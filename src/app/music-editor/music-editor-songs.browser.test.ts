@@ -1,5 +1,8 @@
+import "../../styles/tokens.css";
+import "../../styles/base.css";
 import { flushSync } from "svelte";
 import { afterEach, describe, expect, it } from "vitest";
+import { page } from "vitest/browser";
 import { SEQUENCE_BETWEEN_SONGS } from "../../library/own-music";
 import { OWN_SECONDS_PICTURE_LENGTH } from "../../library/picture-length";
 import {
@@ -228,5 +231,41 @@ describe("MusicEditorScreen, the pictures under the selected song", () => {
 
     expect(document.querySelector<HTMLElement>(".wavebox .runs")?.style.width).toContain("100%");
     expect(document.querySelector(".wavebox .over")).toBeNull();
+  });
+});
+
+describe("MusicEditorScreen, a song Glissando chose", () => {
+  const PHONE = { width: 320, height: 640 };
+  const MIN_NAME_PX = 96;
+  const CHOSEN = "Sommerwind am Strand";
+  const suggested = () =>
+    slideshowOfSongs([song(CHOSEN, 60_000, { sampleTrack: "calm", volumeDb: -6 })]);
+  const inRows = (badge: string) =>
+    [...document.querySelectorAll(".song")].filter((row) => row.textContent?.includes(badge));
+
+  afterEach(() => document.documentElement.removeAttribute("data-theme"));
+
+  it("marks the suggested song Für dich gewählt instead of Sample", () => {
+    const { set } = mountEditor(suggested());
+    expect(inRows("Sample")).toHaveLength(1);
+
+    set({ songChosenForYou: true });
+
+    expect(inRows("Für dich gewählt")).toHaveLength(1);
+    expect(inRows("Sample")).toHaveLength(0);
+  });
+
+  it.each(["light", "dark"])("keeps the name readable beside the mark in %s", async (theme) => {
+    await page.viewport(PHONE.width, PHONE.height);
+    document.documentElement.setAttribute("data-theme", theme);
+    const { set } = mountEditor(suggested());
+
+    set({ songChosenForYou: true });
+
+    await expect.element(page.getByText("Für dich gewählt").first()).toBeVisible();
+    const name = page.getByText(`${CHOSEN}.mp3`, { exact: true }).first().element();
+    expect(name.getBoundingClientRect().width).toBeGreaterThanOrEqual(MIN_NAME_PX);
+    const root = document.documentElement;
+    expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth);
   });
 });

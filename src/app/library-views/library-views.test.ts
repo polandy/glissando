@@ -297,3 +297,18 @@ describe("playingMusic", () => {
     },
   );
 });
+
+describe("slideshowDetails, a song Glissando chose", () => {
+  const suggested = { ...music, sampleTrack: "before-the-world-awakens" };
+  const chosen = (songs: StoredSlideshow["songs"]) =>
+    slideshowDetails({ ...stored, songs }, urlOf, "en", true).songChosenForYou;
+
+  it("says so while the sample song is the only song", () => {
+    expect(chosen([suggested])).toBe(true);
+  });
+
+  it("does not for an own song, or once another song joined", () => {
+    expect(chosen([music])).toBe(false);
+    expect(chosen([suggested, { ...music, id: "m2" }])).toBe(false);
+  });
+});

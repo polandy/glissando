@@ -3,6 +3,7 @@ import { chooseFiles, picturesTakenOn } from "./support/app";
 import { openMusicStep, createFromMusicStep, createWithoutMusic } from "./support/creation-steps";
 import { openApp } from "./support/browser";
 import { silentTrack } from "./support/media";
+import { expectSongsMeasured } from "./support/music-measuring";
 import { storeSampleTrackOnDevice } from "./support/sample-track";
 
 /** Node's Buffer, as route.fulfill's body takes it; see support/media.ts for why this is local. */
@@ -83,36 +84,62 @@ test("E2E-075 the sample-music block offers 9 tracks behind Show all, and a fail
   await expect(soundtrack.getByText("My Own Song.wav", { exact: true })).toBeVisible();
 });
 
-test("E2E-180 a new slideshow's music step opens with a song chosen, and the slideshow is created with it", async ({
-  page,
-}) => {
-  await storeSampleTrackOnDevice(page, SUGGESTED_TRACK_MEDIA_ID);
-  await openStepWithPictures(page);
+test.describe("in German", () => {
+  test.use({ locale: "de-DE" });
 
-  const soundtrack = page.getByRole("region", { name: "Music", exact: true });
-  await expect(soundtrack.getByText(`${SUGGESTED_TRACK_TITLE}.mp3`)).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: `Remove ${SUGGESTED_TRACK_TITLE}`, exact: true }),
-  ).toHaveAttribute("aria-pressed", "true");
-  for (const viewport of [
-    { width: 320, height: 640 },
-    { width: 412, height: 915 },
-  ]) {
-    await page.setViewportSize(viewport);
-    for (const colorScheme of ["light", "dark"] as const) {
-      await page.emulateMedia({ colorScheme });
-      expect(
-        await page.evaluate(
-          () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
-        ),
-        `${viewport.width} px, ${colorScheme}`,
-      ).toBe(true);
+  async function expectNoSidewaysScroll(page: Page, screen: string): Promise<void> {
+    for (const viewport of [
+      { width: 320, height: 640 },
+      { width: 412, height: 915 },
+    ]) {
+      await page.setViewportSize(viewport);
+      for (const colorScheme of ["light", "dark"] as const) {
+        await page.emulateMedia({ colorScheme });
+        expect(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+          ),
+          `${screen}, ${viewport.width} px, ${colorScheme}`,
+        ).toBe(true);
+      }
     }
   }
 
-  await createFromMusicStep(page, "en");
-  // The tile shortens a long file name in its middle.
-  await expect(page.getByRole("button", { name: /^Music / })).toContainText(/Before the .*Awakens/);
+  test("E2E-180 a new slideshow's music step opens with a song chosen, marked as chosen until the music is touched", async ({
+    page,
+  }) => {
+    await storeSampleTrackOnDevice(page, SUGGESTED_TRACK_MEDIA_ID);
+    await openMusicStep(page, await picturesTakenOn(page, ["2025-07-12", "2025-07-14"]));
+
+    const soundtrack = page.getByRole("region", { name: "Musik", exact: true });
+    await expect(soundtrack.getByText(`${SUGGESTED_TRACK_TITLE}.mp3`)).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: `${SUGGESTED_TRACK_TITLE} entfernen`, exact: true }),
+    ).toHaveAttribute("aria-pressed", "true");
+    await expectNoSidewaysScroll(page, "music step");
+
+    await createFromMusicStep(page);
+    const tile = page.getByRole("button", { name: /^Musik / });
+    // The tile shortens a long file name in its middle.
+    await expect(tile).toContainText(/Before the .*Awakens/);
+    await expect(tile).toContainText("Für dich gewählt");
+    await expectNoSidewaysScroll(page, "slideshow screen");
+
+    await tile.click();
+    const songs = page.getByRole("list", { name: "Songs" });
+    await expect(songs.getByText("Für dich gewählt")).toBeVisible();
+    await expectSongsMeasured(page, 1);
+    await expectNoSidewaysScroll(page, "music editor");
+
+    await songs.getByRole("button", { name: `${SUGGESTED_TRACK_TITLE}.mp3 entfernen` }).click();
+    await page.getByRole("button", { name: "Rückgängig" }).click();
+    await expect(songs.getByText(`${SUGGESTED_TRACK_TITLE}.mp3`)).toBeVisible();
+    await expect(songs.getByText("Sample", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Zurück", exact: true }).click();
+
+    await expect(tile).toContainText(/Before the .*Awakens/);
+    await expect(tile).not.toContainText("Für dich gewählt");
+  });
 });
 
 test.describe("on a phone, in the music editor's Add song sheet", () => {

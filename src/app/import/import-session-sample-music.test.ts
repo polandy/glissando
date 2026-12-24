@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import { MemoryLibraryStore } from "../../library/testing/memory-store";
 import { sampleMediaId } from "../../sample-music/sample-tracks";
 import type { SampleSongPickPorts } from "../sample-music/sample-song-pick";
-import { chosenSongs, type ImportSessionPorts } from "./import-session";
+import { createStorageChosenSongMarks } from "../sample-music/chosen-song-marks";
+import { createMemoryStorage } from "../testing/memory-storage";
+import { chosenSongs, type ImportSession, type ImportSessionPorts } from "./import-session";
 import {
   LoggingStore,
   choicesOf,
@@ -257,5 +259,37 @@ describe("ImportSession, the song suggestion (ADR-0067)", () => {
 
     expect(created.songs.map((song) => song.sampleTrack)).toEqual([SUGGESTED]);
     expect(created.repeatMusic).toBe(true);
+  });
+});
+
+describe("ImportSession, the mark on a suggested song", () => {
+  async function suggested() {
+    const chosenSongMarks = createStorageChosenSongMarks(createMemoryStorage(), () => {});
+    const { session } = await sessionWithPictures(new MemoryLibraryStore(), holding(SUGGESTED), {
+      network: ONLINE,
+      chosenSongMarks,
+    });
+    await session.openMusicStep();
+    return { session, chosenSongMarks };
+  }
+
+  it("marks a slideshow created with the untouched suggestion", async () => {
+    const { session, chosenSongMarks } = await suggested();
+
+    const created = await session.create("de");
+
+    expect(chosenSongMarks.has(created.id)).toBe(true);
+  });
+
+  it.each([
+    ["repeat", (session: ImportSession) => session.setRepeatMusic(undefined)],
+    ["the removed suggestion", (session: ImportSession) => session.removeSampleTrack(SUGGESTED)],
+  ])("does not mark after the user changed %s", async (_name, change) => {
+    const { session, chosenSongMarks } = await suggested();
+
+    change(session);
+    const created = await session.create("de");
+
+    expect(chosenSongMarks.has(created.id)).toBe(false);
   });
 });
