@@ -4,10 +4,10 @@ import type { MusicAnalysisPass, MusicAnalysisPassState } from "../../library/mu
 import type { LibraryStore } from "../../library/library-store";
 import type { StoredSlideshow } from "../../library/stored-slideshow";
 import { storedSongBeats } from "../beats/music-beats-known";
-import { composedSongBeats, slideshowMoodBpm } from "../screens/slideshow/mood-tempo";
+import { composedSongBeats } from "../screens/slideshow/mood-tempo";
 
-/** The mood's tempo (ADR-0045), under Custom too, overtaken by what the pass finds. */
-export class ScreenMoodBpm {
+/** The beats the mood paces to (ADR-0045), overtaken by what the pass finds. */
+export class ScreenMoodBeats {
   #storedBeats = $state.raw<SongBeats>(NO_SONG_BEATS);
   #passState: MusicAnalysisPassState;
   readonly #pass: Pick<MusicAnalysisPass, "state" | "subscribe">;
@@ -30,11 +30,6 @@ export class ScreenMoodBpm {
     this.#passState = $state.raw(pass.state);
     this.#store = store;
     this.#log = log;
-  }
-
-  /** Read inside a `$derived`, which keeps it until the stored beats or the pass changes. */
-  of(stored: StoredSlideshow): number | undefined {
-    return slideshowMoodBpm(stored, this.#storedBeats, this.#passState);
   }
 
   /** Reuses the last map while nothing changed, so an unrelated render keeps the preview going. */

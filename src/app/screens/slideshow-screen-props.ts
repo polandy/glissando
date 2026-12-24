@@ -54,8 +54,6 @@ export interface SlideshowScreenProps {
   onError: (error: unknown) => void;
   /** Opens the music editor; only offered with music. */
   onEditMusic: () => void;
-  /** The tempo under the mood (ADR-0045); undefined without a mood or a clear beat. */
-  moodBpm: number | undefined;
   /** A new map once the pass finds a song's beats restarts the preview on them (MOOD.md). */
   moodBeats: SongBeats;
   /** The Mood sheet's live preview data ports; left out while it has no pictures. */

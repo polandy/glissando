@@ -40,7 +40,7 @@ other slideshow. A self-hosted Glissando has no demo.
 4. **Play.** Motion and transitions are chosen for you — people stay in frame, scenery gets a slow
    sweep, a soft picture is zoomed in less, changes follow the beat.
 
-For a different feel, tap Mood beside Music and Look on the slideshow's screen (on a phone: Play first, then these three as one row of buttons with More settings below them, then the pictures). The Mood button shows only a short phrase; its sheet lists what it sets. **Calm** shows each
+For a different feel, tap Mood beside Music and Look on the slideshow's screen (on a phone: Play first, then these three as one row of buttons with More settings below them, then the pictures). The Mood button shows only a short phrase; its sheet says in one sentence what you will see: how long each picture stays, what happens between pictures and whether the changes land on the beat. **Calm** shows each
 picture longer, with soft crossfades and gentle motion; **Lively** changes pictures quickly with
 mixed transitions and stronger motion. Both fit the picture changes to the song's beat,
 so a slow and a fast song pace the same mood differently. A new slideshow starts on Calm; choose

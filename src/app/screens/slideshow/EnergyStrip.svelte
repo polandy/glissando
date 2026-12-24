@@ -7,7 +7,7 @@
   const PLAYHEAD_RADIUS = 1.6;
   const PLAYHEAD_SWEEP_SECONDS = 3;
 
-  /** The Mood sheet's energy strip (ADR-0046); decorative, the rows beside it say it in words. */
+  /** The Mood sheet's energy strip (ADR-0046); decorative, the sheet's sentence says it in words. */
   let { geometry }: { geometry: EnergyStripGeometry } = $props();
 
   function toX(fraction: number): number {
@@ -73,6 +73,8 @@
     display: grid;
     gap: 4px;
     margin: 0;
+    padding: 6px 10px;
+    background: var(--gl-photo-badge);
   }
   svg {
     display: block;
@@ -103,7 +105,7 @@
   figcaption {
     display: flex;
     justify-content: space-between;
-    color: var(--gl-muted);
+    color: var(--gl-on-photo);
     font-size: var(--gl-size-meta);
   }
 </style>

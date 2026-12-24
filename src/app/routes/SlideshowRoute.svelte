@@ -5,7 +5,7 @@
   import { NO_SONG_BEATS } from "../../compose/playlist";
   import { getTranslator } from "../i18n/context";
   import { browserObjectUrls } from "../media/object-urls";
-  import { ScreenMoodBpm } from "./screen-mood-bpm.svelte";
+  import { ScreenMoodBeats } from "./screen-mood-beats.svelte";
   import { ScreenThumbnails } from "./screen-thumbnails.svelte";
   import SlideshowScreen from "../screens/SlideshowScreen.svelte";
   import { animationFrames, performanceClock } from "../../player";
@@ -122,9 +122,9 @@
         left: left.signal,
       }),
   );
-  const screenMoodBpm = initialOf(() => new ScreenMoodBpm(analysisPass, store, log));
+  const screenMoodBeats = initialOf(() => new ScreenMoodBeats(analysisPass, store, log));
   onMount(() => {
-    const stops = [screenFocus.follow(), screenMoodBpm.follow()];
+    const stops = [screenFocus.follow(), screenMoodBeats.follow()];
     screenSlideshow.load();
     return () => stops.forEach((stop) => stop());
   });
@@ -160,10 +160,9 @@
   $effect(() => {
     void songIds;
     const current = untrack(() => stored);
-    if (current !== null) screenMoodBpm.load(current);
+    if (current !== null) screenMoodBeats.load(current);
   });
-  const moodBpm = $derived(stored === null ? undefined : screenMoodBpm.of(stored));
-  const moodBeats = $derived(stored === null ? NO_SONG_BEATS : screenMoodBpm.beatsOf(stored));
+  const moodBeats = $derived(stored === null ? NO_SONG_BEATS : screenMoodBeats.beatsOf(stored));
   // Beats found restamp the stored length; the card and button read it. A new record would
   // recompose the player, so it waits until the player is closed.
   $effect(() => {
@@ -235,7 +234,6 @@
     loadPicture={(id) => store.playbackPictureBlob(id)}
     {onError}
     {onEditMusic}
-    {moodBpm}
     {moodBeats}
     moodPreviewPorts={{
       store,
