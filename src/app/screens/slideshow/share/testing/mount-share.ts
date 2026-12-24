@@ -37,6 +37,7 @@ export async function mountShare({
   shared = null as ShareLink | null,
   exportState = { kind: "idle", sizeBytes: THIRTY_MB } as ExportState,
   audioCodec = "aac" as "aac" | "opus" | null,
+  tv = false,
 } = {}) {
   const api = new FakeShareLinkApi("show", shared);
   const session = fakeShareLinkSession(api);
@@ -53,6 +54,7 @@ export async function mountShare({
     onOpened: () => (calls.opened += 1),
     newVideoExport: () => fakeVideoExportSession(audioCodec),
     newHtmlExport: fakeHtmlExportSession,
+    ...(tv && { onShowOnTv: () => {} }),
     onClose: () => (calls.closed += 1),
   });
   destroy = mounted.destroy;

@@ -18,7 +18,7 @@
   import ExportDialog from "../export-sheet/ExportDialog.svelte";
   import ShareOption from "./ShareOption.svelte";
 
-  /** "Share" (share_link/IN_THE_APP.md): link, video, web page, file; a row opens its sheet. */
+  /** "Share" (share_link/IN_THE_APP.md): link, video, TV, web page, file; a row opens its sheet. */
   let {
     subject,
     link,
@@ -29,6 +29,7 @@
     onChooseVideo,
     onChooseWebPage,
     onChooseFile,
+    onChooseTv,
     onClose,
   }: {
     subject: ShareSubject;
@@ -42,6 +43,8 @@
     onChooseVideo: () => void;
     onChooseWebPage: () => void;
     onChooseFile: () => void;
+    /** Absent: no TV can be reached, so there is no "Watch together" group. */
+    onChooseTv?: (() => void) | undefined;
     onClose: () => void;
   } = $props();
 
@@ -118,6 +121,17 @@
       <ShareOption icon="link" title={t("share.rowTitle")} text={t("share.deviceHint")} />
     {/if}
   </section>
+  {#if onChooseTv !== undefined}
+    <section class="group" aria-labelledby="share-group-watch">
+      <h3 class="eyebrow" id="share-group-watch">{t("share.groupWatch")}</h3>
+      <ShareOption
+        icon="tv"
+        title={t("share.tvTitle")}
+        text={t("share.tvText")}
+        onChoose={onChooseTv}
+      />
+    </section>
+  {/if}
   <section class="group" aria-labelledby="share-group-keep">
     <h3 class="eyebrow" id="share-group-keep">{t("share.groupKeep")}</h3>
     <ShareOption

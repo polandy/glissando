@@ -104,8 +104,9 @@ chapters on or off for the whole slideshow; chapters you added stay either way.
 
 ## Keep and share
 
-All of it is behind the **Share** button next to the slideshow's title. It opens a list in two
-groups; choose a row and its sheet opens, with **Back** (or Esc) to the list and ✕ to close.
+All of it is behind the **Share** button next to the slideshow's title. It opens a list in
+groups; choose a row and its sheet opens, with **Back** (or Esc) to the list and ✕ to close
+(the TV row has no **Back**: it replaces the list).
 
 **Send to someone**
 
@@ -117,6 +118,11 @@ groups; choose a row and its sheet opens, with **Back** (or Esc) to the list and
   **Change** gives it one (1, 7 or 30 days). After that it shows "This link has expired" and your
   row reads **Link expired**: choose a new end date under **Change**, or turn the link off.
 - **Send a video**: an MP4 you can send with a messenger or put on a TV stick. Making it takes about as long as the slideshow, and Glissando has to stay in front meanwhile; if making the video paused because Glissando was in the background, the sheet says so when you come back, nothing is lost, and it carries on. Where the browser cannot make AAC sound (some Chromium builds), the row says the video won't play on iPhone, iPad or Apple TV; create it in Safari for those.
+
+**Watch together** (server slideshows on a self-hosted Glissando)
+
+- **Show on a TV**: your phone becomes the remote of a TV you open `/tv` on. The **On TV** button
+  on the slideshow's cover, beside **Play**, does the same.
 
 **Keep or move**
 
@@ -131,9 +137,8 @@ groups; choose a row and its sheet opens, with **Back** (or Esc) to the list and
   Chrome, Edge and Safari ask you to choose the unpacked folder first. It plays what
   `glissando.json` says, so your edits show.
 - **Save as a web page**: one file that plays in a browser without Glissando.
-- **TV, picture frame** need a self-hosted Glissando ([self-hosting](self-hosting.md)): a TV you
-  control from the phone (`/tv`; tap **On TV** on the slideshow's cover, beside **Play**), and an Immich album played endlessly (the Picture frame card,
-  or Settings).
+- **Picture frame** needs a self-hosted Glissando ([self-hosting](self-hosting.md)): an Immich
+  album played endlessly (the Picture frame card, or Settings).
 
 ## Good to know
 

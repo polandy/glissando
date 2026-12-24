@@ -6,9 +6,10 @@
   neither covers the other. A tap anywhere else on the cover plays. The start screen opens the
   same sheet when the page was opened as `/?tv=<code>` (the TV's QR code); the query is removed
   from the address after it is read, other parameters and the hash stay. A device slideshow has
-  no button.
+  no button. Where the cover has the button, the Share sheet has a "Show on a TV" row under
+  "Watch together" (share_link/IN_THE_APP.md), which opens the same sheet.
 - **Sheet** (`TvSheet.svelte`; a dialog on desktop, a bottom sheet on the phone; closing gives
-  focus back to the cover's button):
+  focus back to the cover's button, or to the Share button when opened from the Share sheet):
   1. **Code**: "Show on TV", "Open <address>/tv in the TV's browser, then scan the code on the
      screen with your camera or type it here.", four single-letter boxes (upper-cased, only the
      code's letters; a pasted code fills them; Backspace in an empty box removes the letter
