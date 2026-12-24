@@ -1,10 +1,20 @@
 import { describe, expect, it } from "vitest";
+import { MemoryLibraryStore } from "../../library/testing/memory-store";
 import type { Route } from "../navigation/route";
+import { storedPicture } from "../testing/picture-fixtures";
 import { ImportFlow, type ImportFlowState } from "./import-flow";
+import type { SetAsideGroup } from "./picture-culling";
+
+const NOW = new Date("2026-10-08T12:00:00Z");
+const SET_ASIDE: readonly SetAsideGroup[] = [
+  { kind: "similar", keptId: "a", pictures: [storedPicture("s1")] },
+  { kind: "blurry", pictures: [storedPicture("s2")] },
+];
 
 /** A session whose discard settles only when the test says so. */
 class FakeSession {
   readonly id: number;
+  setAside: readonly SetAsideGroup[] = [];
   #settle: { resolve: () => void; reject: (error: unknown) => void } | null = null;
 
   constructor(id: number) {
@@ -24,8 +34,12 @@ class FakeSession {
   }
 }
 
-function setUp(persistRefused: Promise<boolean> = Promise.resolve(false)) {
-  const log: string[] = [];
+function setUp(
+  persistRefused: Promise<boolean> = Promise.resolve(false),
+  store = new MemoryLibraryStore(),
+  log: string[] = [],
+) {
+  let ids = 0;
   const opened: Route[] = [];
   const errors: unknown[] = [];
   const sessions: FakeSession[] = [];
@@ -44,10 +58,36 @@ function setUp(persistRefused: Promise<boolean> = Promise.resolve(false)) {
     focusPass: { start: () => log.push("look for focus") },
     analysisPass: { start: () => log.push("analyse music") },
     reportError: (error) => errors.push(error),
+    store,
+    newId: () => `claim-${++ids}`,
+    now: () => NOW,
   });
   const states: ImportFlowState<FakeSession>[] = [];
   flow.subscribe((state) => states.push(state));
-  return { flow, log, opened, errors, sessions, states };
+  return { flow, log, opened, errors, sessions, states, store };
+}
+
+/** A flow that created "show-1" from an import with s1 and s2, both stored, set aside. */
+async function createdWithSetAside(store = new MemoryLibraryStore(), log: string[] = []) {
+  for (const id of ["s1", "s2"]) {
+    await store.putPicture(id, { display: new Blob([id]), thumbnail: new Blob([id]) });
+  }
+  const context = setUp(undefined, store, log);
+  context.flow.open();
+  const session = context.sessions[0];
+  if (session === undefined) throw new Error("no import session started");
+  session.setAside = SET_ASIDE;
+  await context.flow.created("show-1");
+  return context;
+}
+
+/** Whether the store still has picture `id` once a clean-up ran. */
+async function survivesCleanUp(store: MemoryLibraryStore, id: string): Promise<boolean> {
+  await store.deleteUnreferencedMedia(NOW);
+  return store.thumbnailBlob(id).then(
+    () => true,
+    () => false,
+  );
 }
 
 describe("ImportFlow", () => {
@@ -157,5 +197,58 @@ describe("ImportFlow", () => {
     expect(opened.at(-1)).toEqual({ screen: "slideshow", slideshowId: "show-1" });
     expect(errors).toEqual([failure]);
     expect(flow.persistRefused).toBe(false);
+  });
+
+  it("hands the pictures set aside to the slideshow it created and keeps them claimed", async () => {
+    const { flow, store } = await createdWithSetAside();
+
+    expect(flow.setAside.groupsOf("show-1")).toEqual(SET_ASIDE);
+    expect(flow.setAside.groupsOf("other")).toEqual([]);
+    expect(await survivesCleanUp(store, "s1")).toBe(true);
+    expect(await survivesCleanUp(store, "s2")).toBe(true);
+  });
+
+  it("claims the pictures set aside before the clean-up runs", async () => {
+    const store = new MemoryLibraryStore();
+    const log: string[] = [];
+    const claimMedia = store.claimMedia.bind(store);
+    store.claimMedia = async (claimId, startedAt, mediaId) => {
+      await claimMedia(claimId, startedAt, mediaId);
+      log.push(`claimed ${mediaId}`);
+    };
+    await createdWithSetAside(store, log);
+
+    expect(log.slice(0, 3)).toEqual(["claimed s1", "claimed s2", "delete abandoned media"]);
+  });
+
+  it("releases them when the list is forgotten", async () => {
+    const { flow, store } = await createdWithSetAside();
+    expect(await survivesCleanUp(store, "s1")).toBe(true);
+
+    await flow.setAside.forget("show-1");
+
+    expect(flow.setAside.groupsOf("show-1")).toEqual([]);
+    expect(await survivesCleanUp(store, "s1")).toBe(false);
+  });
+
+  it("offers nothing and reports the failure when the pictures cannot be claimed", async () => {
+    const store = new MemoryLibraryStore();
+    const failure = new Error("the store is closed");
+    store.claimMedia = () => Promise.reject(failure);
+    const { flow, errors, log } = await createdWithSetAside(store);
+
+    expect(errors).toEqual([failure]);
+    expect(flow.setAside.groupsOf("show-1")).toEqual([]);
+    expect(log).toContain("delete abandoned media");
+  });
+
+  it("puts a picture taken in back where it was", async () => {
+    const { flow } = await createdWithSetAside();
+
+    flow.setAside.takeOut("show-1", ["s1"]);
+    expect(flow.setAside.groupsOf("show-1")).toEqual([SET_ASIDE[1]]);
+    flow.setAside.putBack("show-1", ["s1"]);
+
+    expect(flow.setAside.groupsOf("show-1")).toEqual(SET_ASIDE);
   });
 });
