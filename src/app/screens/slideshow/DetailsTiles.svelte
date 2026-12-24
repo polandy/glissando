@@ -55,7 +55,7 @@
     label={t("slideshow.music")}
     value={musicValue}
     summary={music.summary}
-    keepsSummary={slideshow.songChosenForYou}
+    keepsSummary={slideshow.songChosenForYou === true}
     onclick={onEditMusic}
   />
   <PanelTile

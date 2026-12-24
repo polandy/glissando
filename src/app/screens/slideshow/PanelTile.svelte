@@ -35,7 +35,7 @@
   }
 </script>
 
-<button bind:this={button} type="button" class="tile {name}" class:keeps-summary={keepsSummary} {onclick}>
+<button bind:this={button} type="button" class={["tile", name, { kept: keepsSummary }]} {onclick}>
   <span class="head">
     <span class="label"><span class="icon"><Icon name={icon} /></span>{label}</span>
     <Icon name="chevronRight" />
@@ -166,7 +166,7 @@
       line-height: 1.25;
     }
     /* Out of sight but still in the button's name, so "Add music" is read out. */
-    .tile:not(.keeps-summary) .value small {
+    .tile:not(.kept) .value small {
       position: absolute;
       width: 1px;
       height: 1px;
