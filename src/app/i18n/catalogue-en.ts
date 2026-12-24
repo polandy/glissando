@@ -1400,6 +1400,16 @@ export const en: Catalogue = {
   "cull.kept": "Kept",
   "cull.similar": "Similar",
   "cull.takeIn": "Take in picture from {date} at {time}",
+  "cull.asideStrong": {
+    one: "{count} picture set aside",
+    other: "{count} pictures set aside",
+  },
+  "cull.asideText": {
+    one: " because it is blurry or nearly the same as a sharper one. It is not in the slideshow.",
+    other:
+      " because they are blurry or nearly the same as a sharper one. They are not in the slideshow.",
+  },
+  "cull.lookAtThem": "Look at them",
   // English copy of the full-screen picture viewer; typed to the German keys.
   "view.open": "View picture from {date} at {time}",
   "view.label": "Picture from {date}",

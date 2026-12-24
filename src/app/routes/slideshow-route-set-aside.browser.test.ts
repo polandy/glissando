@@ -77,10 +77,14 @@ function press(target: HTMLElement, name: string): void {
 const whenStripHolds = (target: HTMLElement, position: number) =>
   whenRendered(target, `.strip img[alt^="Bild ${position},"]`);
 
+/** Each strip picture's number and date. */
 const stripLabels = (target: HTMLElement) =>
   [...target.querySelectorAll<HTMLImageElement>(".strip .pick img")].map(({ alt }) =>
-    alt.replace("Bild ", "").replace(", aufgenommen am", ""),
+    alt.replace(/^Bild (\d+), aufgenommen am ([\d.]+).*$/, "$1 $2"),
   );
+
+const plainSpaces = (element: Element | null | undefined) =>
+  element?.textContent.replace(/\s+/g, " ").trim();
 
 const storedIds = async (store: MemoryLibraryStore) =>
   (await store.getSlideshow("show")).pictures.map(({ id }) => id);
@@ -107,11 +111,9 @@ describe("the slideshow's screen after an import that set pictures aside", () =>
     press(target, "Ansehen");
 
     const sheet = openSheet();
-    expect(sheet?.querySelector("h2")?.textContent).toContain("Beiseitegelegt · 2");
+    expect(plainSpaces(sheet?.querySelector("h2"))).toContain("Beiseitegelegt · 2");
     expect(sheet?.querySelectorAll("h2")).toHaveLength(1);
-    const tiles = [...(sheet?.querySelectorAll("li") ?? [])].map((tile) =>
-      tile.textContent.replace(/\s+/g, " ").trim(),
-    );
+    const tiles = [...(sheet?.querySelectorAll("li") ?? [])].map(plainSpaces);
     expect(tiles).toEqual(["10:00:00 Behalten", "10:00:00 Ähnlich", "10:00:00 Unscharf"]);
 
     press(target, "Fertig");
@@ -128,7 +130,7 @@ describe("the slideshow's screen after an import that set pictures aside", () =>
 
     expect(stripLabels(target)).toEqual(["1 01.07.2025", "2 02.07.2025", "3 03.07.2025"]);
     expect(await storedIds(store)).toEqual(["a", "s1", "b"]);
-    expect(openSheet()?.querySelector("h2")?.textContent).toContain("Beiseitegelegt · 1");
+    expect(plainSpaces(openSheet()?.querySelector("h2"))).toContain("Beiseitegelegt · 1");
     expect(target.textContent).toContain("1 Bild beiseitegelegt, weil es unscharf ist");
     expect(document.activeElement).toBe(buttonNamed(target, TAKE_IN_S2));
   });
@@ -177,11 +179,21 @@ describe("the slideshow's screen after an import that set pictures aside", () =>
     press(target, "Alle übernehmen");
     await whenStripHolds(target, 4);
 
+    const release = store.releaseClaim.bind(store);
+    const released = new Promise<readonly string[]>((resolve) => {
+      store.releaseClaim = async (claimId) => {
+        const storedBefore = await storedIds(store);
+        await release(claimId);
+        resolve(storedBefore);
+      };
+    });
+
     toaster.show({ text: "Etwas anderes", tone: "info" });
 
+    // The stored slideshow must hold the pictures before nothing else protects them.
+    expect(await released).toEqual(["a", "s1", "b", "s2"]);
     setAside.putBack("show", ["s1"]);
     expect(setAside.groupsOf("show")).toEqual([]);
-    expect(await storedIds(store)).toContain("s1");
   });
 
   it("skips a picture whose stored file is gone and corrects the count", async () => {

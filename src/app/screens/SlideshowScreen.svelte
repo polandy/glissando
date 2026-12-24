@@ -15,7 +15,12 @@
   import SlideshowEditSheets from "./slideshow/SlideshowEditSheets.svelte";
   import SlideshowScreenOverlays from "./slideshow/SlideshowScreenOverlays.svelte";
   import { provideSlideshowEditCommands } from "./slideshow/slideshow-edit-commands";
-  import { SlideshowSheets, type OpenSheet } from "./slideshow/slideshow-sheets.svelte";
+  import { focusSheetOpener } from "./slideshow/sheet-openers";
+  import {
+    SET_ASIDE_SHEET,
+    SlideshowSheets,
+    type OpenSheet,
+  } from "./slideshow/slideshow-sheets.svelte";
   import {
     endSelecting,
     NO_SELECTION,
@@ -71,6 +76,7 @@
     focusSearch,
     focusPaused,
     onLookAgain,
+    setAside,
   }: SlideshowScreenProps = $props();
 
   const { t } = getTranslator();
@@ -117,31 +123,10 @@
   let picturesColumn = $state<PicturesColumn>();
   const sheets = new SlideshowSheets(focusOpener);
 
-  /** Hands focus back to the button, row or tile a closed sheet was opened from. */
   function focusOpener(closed: OpenSheet): void {
     // The modal dialog must be gone first: until then the page behind it is inert.
     flushSync();
-    switch (closed.kind) {
-      case "transitions":
-        return infoPanel?.focusTransitions();
-      case "look":
-        return infoPanel?.focusLook();
-      case "mood":
-        return infoPanel?.focusMood();
-      case "portraitPictures":
-        return infoPanel?.focusPortraitPictures();
-      case "share":
-        return infoPanel?.focusShare();
-      case "openingCard":
-        return picturesColumn?.focusOpeningCard();
-      case "closingCard":
-        return picturesColumn?.focusClosingCard();
-      case "chapter":
-        return picturesColumn?.focusChapter(closed.anchorPictureId);
-      case "focus":
-      case "delete":
-        return moreMenu?.focus();
-    }
+    focusSheetOpener(closed, { moreMenu, infoPanel, picturesColumn });
   }
 </script>
 
@@ -189,6 +174,8 @@
         onOpenChapter={(anchorPictureId) => sheets.open({ kind: "chapter", anchorPictureId })}
         {storage}
         {onStorageAction}
+        {setAside}
+        onLookAtSetAside={() => sheets.open({ kind: SET_ASIDE_SHEET })}
         {holdScheduler}
         {frameScheduler}
       />
@@ -264,6 +251,7 @@
   {focusPaused}
   {onEdit}
   {onLookAgain}
+  {setAside}
   linkSession={serverRows?.shareLink ?? null}
   {exportState}
   {onExport}

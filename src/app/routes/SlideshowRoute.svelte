@@ -55,6 +55,7 @@
     decodeClipSound,
     fineSettingsFold,
     chosenSongMarks,
+    setAside,
     onBack,
     onPlay,
     onPlayFrom,
@@ -80,7 +81,7 @@
   // The store is fixed for the screen's lifetime.
   const thumbnails = new ScreenThumbnails(
     (id) => store.thumbnailBlob(id),
-    (error) => onError(error),
+    (error) => screenSlideshow.setAside.thumbnailFailed(error),
   );
   const left = new AbortController();
   // The pass, the store and the export ports are fixed for the screen's lifetime.
@@ -95,6 +96,8 @@
         translator,
         thumbnails,
         focus: screenFocus,
+        setAside,
+        focusPass,
         editorPorts: { chosenSongMarks, toaster, newId, now, random, onError, onGone },
         addedPictureIds,
         onBack,
@@ -218,7 +221,10 @@
     previewPorts={{ clock: performanceClock, frames: animationFrames }}
     reducedMotion={reducedMotion.current}
     onDelete={() =>
-      deleteShownSlideshow(store, slideshowId, editor, chosenSongMarks).then(onDeleted, onError)}
+      deleteShownSlideshow(store, slideshowId, editor, chosenSongMarks, setAside).then(
+        onDeleted,
+        onError,
+      )}
     exportState={exports.menuState(exportProgress, slideshowId)}
     {onExport}
     onShareOpened={exports.measure}
@@ -234,6 +240,7 @@
     focusSearch={screenFocus.search(slideshowId)}
     focusPaused={screenFocus.passPaused}
     onLookAgain={(pictureIds) => focusPass.lookAgain(pictureIds)}
+    setAside={screenSlideshow.setAside.offer(stored?.pictures ?? [])}
   />
 {:else}
   <RouteSkeleton variant="strip" />

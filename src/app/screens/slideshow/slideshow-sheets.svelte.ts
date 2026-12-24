@@ -1,3 +1,5 @@
+export const SET_ASIDE_SHEET = "setAside";
+
 /** A sheet or dialog of the slideshow screen; the chapter sheet carries its chapter's anchor. */
 export type OpenSheet =
   | {
@@ -9,6 +11,7 @@ export type OpenSheet =
         | "openingCard"
         | "closingCard"
         | "share"
+        | typeof SET_ASIDE_SHEET
         | "focus"
         | "delete";
     }

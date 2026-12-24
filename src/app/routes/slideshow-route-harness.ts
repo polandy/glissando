@@ -5,6 +5,7 @@ import { createStorageFineSettingsFoldStore } from "../screens/slideshow/fine-se
 import { createMemoryStorage } from "../testing/memory-storage";
 import { analysisPassFindingNone } from "../../library/testing/music-analysis-pass-finding-none";
 import type { FocusPass } from "../../library/focus-pass";
+import { SetAsideHandover } from "../import/set-aside-handover";
 import type { StoredSlideshow } from "../../library/stored-slideshow";
 import { MemoryLibraryStore } from "../../library/testing/memory-store";
 import { MusicOutput } from "../../player";
@@ -28,6 +29,8 @@ const SHOW: StoredSlideshow = {
   songs: [],
 };
 
+const NOW = new Date("2026-10-08T12:00:00Z");
+
 const mountSlot = createMountSlot();
 
 /** Unmounts the route the last `mountRoute` mounted. */
@@ -50,6 +53,14 @@ export function mountRoute(
   store: MemoryLibraryStore,
   focusPass: Pick<FocusPass, "state" | "subscribe" | "lookAgain">,
   editingPictureId: string | null,
+  setAside = new SetAsideHandover({
+    store,
+    newId: () => "claim-set-aside",
+    now: () => NOW,
+    reportError: (error) => {
+      throw error;
+    },
+  }),
 ) {
   const errors: unknown[] = [];
   /** What each draw of the route's `random` returned, in order. */
@@ -59,10 +70,11 @@ export function mountRoute(
   const props = reactiveProps({
     store,
     focusPass,
+    setAside,
     analysisPass: analysisPassFindingNone(store),
     toaster,
     newId: () => "claim-1",
-    now: () => new Date("2026-10-08T12:00:00Z"),
+    now: () => NOW,
     random: () => {
       randomDraws.push(0);
       return 0;

@@ -2,13 +2,17 @@ import type { FocusPass } from "../../library/focus-pass";
 import type { MusicAnalysisPass } from "../../library/music-analysis-pass";
 import type { Navigator } from "../navigation/navigator";
 import type { PersistencePrompt } from "../storage/persistence-prompt";
+import type { SetAsideGroup } from "./picture-culling";
+import { SetAsideHandover, type SetAsideHandoverPorts } from "./set-aside-handover";
 
-interface DiscardableSession {
+interface FlowSession {
+  /** The pictures the import does not put into the slideshow. */
+  readonly setAside: readonly SetAsideGroup[];
   /** Resolves once the store spares the discarded import's media no more. */
   discard(): Promise<void>;
 }
 
-export interface ImportFlowPorts<Session extends DiscardableSession> {
+export interface ImportFlowPorts<Session extends FlowSession> extends SetAsideHandoverPorts {
   newImportSession(): Session;
   /** Deletes media no slideshow uses and no claim in any tab spares; reports failures. */
   deleteAbandonedMedia(): void;
@@ -18,7 +22,6 @@ export interface ImportFlowPorts<Session extends DiscardableSession> {
   readonly focusPass: Pick<FocusPass, "start">;
   /** Finds the new slideshow's music's beats and loudness in the background. */
   readonly analysisPass: Pick<MusicAnalysisPass, "start">;
-  reportError(error: unknown): void;
 }
 
 export interface ImportFlowState<Session> {
@@ -29,7 +32,9 @@ export interface ImportFlowState<Session> {
 }
 
 /** The methods never reject; failures go to `reportError`. */
-export class ImportFlow<Session extends DiscardableSession> {
+export class ImportFlow<Session extends FlowSession> {
+  /** The pictures set aside, for the screens of the slideshows this flow created. */
+  readonly setAside: SetAsideHandover;
   readonly #ports: ImportFlowPorts<Session>;
   readonly #listeners = new Set<(state: ImportFlowState<Session>) => void>();
   #state: ImportFlowState<Session> = { session: null, persistRefused: false };
@@ -37,6 +42,7 @@ export class ImportFlow<Session extends DiscardableSession> {
 
   constructor(ports: ImportFlowPorts<Session>) {
     this.#ports = ports;
+    this.setAside = new SetAsideHandover(ports);
   }
 
   get session(): Session | null {
@@ -92,12 +98,15 @@ export class ImportFlow<Session extends DiscardableSession> {
     return due;
   }
 
+  /** The clean-up waits until the pictures set aside are claimed. */
   async created(slideshowId: string): Promise<void> {
+    const claimed = this.setAside.keep(slideshowId, this.#state.session?.setAside ?? []);
     this.#publish({ session: null });
-    this.#ports.deleteAbandonedMedia();
     const slideshow = { screen: "slideshow", slideshowId } as const;
     this.#ports.navigator.open(slideshow);
     this.#playPulseFor = slideshowId;
+    await claimed;
+    this.#ports.deleteAbandonedMedia();
     await this.afterCreate();
   }
 
