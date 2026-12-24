@@ -41,9 +41,7 @@ describe("MoodSheet", () => {
     props.slideshow = details({ mood: "lively" });
     flushSync();
 
-    expect(sentence()).toBe(
-      "Jedes Bild bleibt etwa 3 s. Gemischte Übergänge, kräftige Bewegung.",
-    );
+    expect(sentence()).toBe("Jedes Bild bleibt etwa 3 s. Gemischte Übergänge, kräftige Bewegung.");
   });
 
   it("has no badge naming the mood in its head", () => {

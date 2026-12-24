@@ -93,7 +93,9 @@ describe("moodSentence pace", () => {
   it("keeps the plain pace with music once a picture length is chosen", () => {
     const own = stored({ songs: [song(42_000)], pictureLength: "seconds" });
 
-    expect(moodSentence(en, input({ stored: own }))).toBe(`Each picture stays about 5 s. ${noMood}`);
+    expect(moodSentence(en, input({ stored: own }))).toBe(
+      `Each picture stays about 5 s. ${noMood}`,
+    );
   });
 
   it("says a mood's shorter length where the music squeezes it", () => {
@@ -116,7 +118,9 @@ describe("moodSentence pace", () => {
   it("falls back to the plain pace while the range's ends are equal", () => {
     const energyRange = { minMs: 5000, maxMs: 5000 };
 
-    expect(moodSentence(en, input({ energyRange }))).toBe(`Each picture stays about 5 s. ${noMood}`);
+    expect(moodSentence(en, input({ energyRange }))).toBe(
+      `Each picture stays about 5 s. ${noMood}`,
+    );
   });
 });
 

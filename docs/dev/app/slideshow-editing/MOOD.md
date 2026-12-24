@@ -80,6 +80,7 @@ its pace otherwise. Chosen duration, chosen transition and chosen motion of a pi
 
     The paragraph is as high as the longest wording this slideshow can get, so choosing another
     mood or switching the energy moves nothing below it.
+
   - **Note** under it, small and muted: "Pictures with a chosen picture length, transition or
     motion keep them."
   - **Footer**: "Back to Custom" (disabled-looking under Custom; toast "Mood back to Custom"
