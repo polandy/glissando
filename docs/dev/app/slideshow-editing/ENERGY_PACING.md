@@ -83,9 +83,10 @@ The composed player JSON carries no new field.
   it's quiet, quicker when it's loud, a strong change at a drop" underneath. It is a
   `role="switch"` that stores at once, like a mood tile. It is shown under every
   mood, Custom included.
-- **Sentence**, with the switch on: its pace part names the shortest and longest automatic slide
-  duration (to 0.1 s, a trailing ".0" dropped), or one length when they are all equal
-  ([MOOD](MOOD.md)).
+- **Sentence**, with the switch on: its pace part names the shortest and longest duration of the
+  automatic single slides (to 0.1 s, a trailing ".0" dropped), or one length when they are all
+  equal ([MOOD](MOOD.md)). Chosen picture lengths and video excerpts never count; portrait pairs
+  count only while no single slide is automatic.
 - **Energy strip** (`EnergyStrip.svelte`), over the preview's lower edge while the switch is on, so showing it moves
   nothing:
   - the energy curve of the whole slideshow as an area;
