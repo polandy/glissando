@@ -51,9 +51,9 @@
   pictures and its own ⋯ menu, and its edits are saved on the server
   (server_library/IN_THE_APP.md).
 - **Share** (`screens/slideshow/share/`, share_link/IN_THE_APP.md): the info panel's Share button
-  opens a chooser with the groups "Send to someone" (link, video) and "Keep or move" (whole
-  slideshow, web page); a row opens its sheet in place of the chooser, whose Back control returns
-  to it, and Close gives the focus back to the Share button. The file row's subtitle names the
+  opens a chooser: "Send to someone" (link, video), "Watch together" (TV) and "Keep or move"
+  (whole slideshow, web page); a row opens its sheet in place of the chooser, whose Back control returns
+  to it (the TV sheet has none), and Close gives the focus back to the Share button. The file row's subtitle names the
   size (a server slideshow: its Immich hint), measured when the sheet opens, again only after its
   pictures or music changed.
 - **Glissando file** ([GLISSANDO_FILE_SCREENS.md](GLISSANDO_FILE_SCREENS.md)): its sheet, the background export and opening a `.glissando` file.

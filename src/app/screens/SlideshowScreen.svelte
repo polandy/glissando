@@ -88,6 +88,13 @@
   const selection = $derived(withoutRemoved(storedSelection, order));
   const showBar = $derived(selection.ids.size > 0 || selection.several);
   const tv = $derived(serverRows?.tv ?? null);
+  let tvFromShare = false;
+
+  function openTv(fromShare: boolean): void {
+    tvFromShare = fromShare;
+    if (fromShare) sheets.handOff();
+    tv?.open();
+  }
 
   /** Refuses removing every picture (toast); else ids leave the selection before the prop does. */
   function removeGroup(pictureIds: readonly string[]): void {
@@ -164,7 +171,7 @@
         {slideshow}
         {onPlay}
         {pulsePlay}
-        onTv={tv === null ? undefined : () => tv.open()}
+        onTv={tv === null ? undefined : () => openTv(false)}
         {onAddPictures}
         {newPictureIds}
         bind:selection={() => selection, (next) => (storedSelection = next)}
@@ -263,11 +270,15 @@
   {onShareOpened}
   {newVideoExport}
   {newHtmlExport}
+  onShowOnTv={tv === null ? undefined : () => openTv(true)}
   {onDelete}
 />
 
 {#if tv !== null}
-  <TvControl session={tv} onClosed={() => picturesColumn?.focusTv()} />
+  <TvControl
+    session={tv}
+    onClosed={() => (tvFromShare ? infoPanel?.focusShare() : picturesColumn?.focusTv())}
+  />
 {/if}
 
 <style>
