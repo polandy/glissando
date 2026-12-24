@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests that no run of CI cancels a run of main: not a pull_request run, not a newer push.
+# Tests that no run of CI cancels a running run of main: not a pull_request run, not a newer push.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
