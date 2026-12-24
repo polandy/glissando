@@ -6,13 +6,14 @@ export async function openShare(page: Page): Promise<Locator> {
   return page.getByRole("dialog", { name: "Teilen", exact: true });
 }
 
-export type ShareRow = "link" | "video" | "page" | "file";
+export type ShareRow = "link" | "video" | "page" | "file" | "tv";
 
 const SHARE_ROW_NAMES: Record<ShareRow, RegExp> = {
   link: /^(Link schicken|Link ist an|Link ist abgelaufen)/,
   video: /^Video schicken/,
   page: /^Als Webseite speichern/,
   file: /^Ganze Diashow speichern/,
+  tv: /^Auf einem Fernseher zeigen/,
 };
 
 /** Opens the Share sheet and chooses the row of one kind. */

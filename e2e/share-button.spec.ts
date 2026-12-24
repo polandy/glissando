@@ -39,6 +39,7 @@ test("E2E-089 the Share button's chooser opens each row's own sheet, Zurück ret
 
   const chooser = await openShare(page);
   await expect(chooser.getByRole("region", { name: "Jemandem schicken" })).toBeVisible();
+  await expect(chooser.getByRole("region", { name: "Zusammen ansehen" })).toBeVisible();
   await expect(chooser.getByRole("region", { name: "Behalten oder umziehen" })).toBeVisible();
   const phoneAndTablet = page.viewportSize();
   for (const colorScheme of ["light", "dark"] as const) {

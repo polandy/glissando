@@ -234,7 +234,7 @@ test("E2E-144 a code whose TV never connected idles out, and the phone is told i
   expect(code).toHaveLength(TV_CODE_LENGTH);
   server.advanceTvTime(SESSION_IDLE_MS);
 
-  await page.getByRole("button", { name: "Am Fernseher", exact: true }).click();
+  await chooseShareRow(page, "tv");
   const sheet = page.getByRole("dialog", { name: "Auf dem Fernseher zeigen" });
   const boxes = sheet.getByRole("group", { name: "Code vom Fernseher" }).getByRole("textbox");
   await boxes.first().fill(code);
