@@ -64,8 +64,8 @@ helper line is the "switch row". It applies at once; it never needs Save.
 
 Full-width rows (padding 10 px 12 px, radius 10 px, min 44 px), optional icon and helper line.
 Checked: accent tint, accent edge, a check mark right. One tab stop, the first option while none is
-checked; arrows move and select (only move where choosing acts at once), Home/End jump. For
-2–5 options that need a word of explanation each.
+checked; arrows move and select (only move where a choice changes shared data at once: a link's
+end date), Home/End jump. For 2–5 options that need a word of explanation each.
 
 ## Segmented control (`ChipRow`)
 
