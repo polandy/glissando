@@ -18,8 +18,6 @@ jobs:
   # Whether browsers, e2e, kernels and the image must run: not for a documentation-only pull
   # request, nor on main for a tree the pull request proved (docs/dev/development.md).
   changes:
-    # An edit of a closed PR starts no job; on a push there is no PR, so this holds.
-    if: github.event.pull_request.state != 'closed'
     timeout-minutes: 5
     runs-on: ubuntu-24.04
     permissions:
@@ -54,7 +52,7 @@ jobs:
 
   # A fix needs a Fix-Class trailer in the PR body (it becomes the squash commit body).
   pr-message:
-    if: github.event_name == 'pull_request' && github.event.pull_request.state != 'closed'
+    if: github.event_name == 'pull_request'
     timeout-minutes: 5
     runs-on: ubuntu-24.04
     steps:
@@ -68,7 +66,7 @@ jobs:
 
   # A mapped code path changed without its document needs a Docs-Exempt line (docs/dev/docs-duty.map).
   docs-duty:
-    if: github.event_name == 'pull_request' && github.event.pull_request.state != 'closed'
+    if: github.event_name == 'pull_request'
     timeout-minutes: 5
     runs-on: ubuntu-24.04
     steps:
@@ -83,7 +81,7 @@ jobs:
         run: printf '%s\n\n%s\n' "$TITLE" "$BODY" | scripts/docs-duty.sh "$BASE"
 
   test-first:
-    if: github.event_name == 'pull_request' && github.event.pull_request.state != 'closed'
+    if: github.event_name == 'pull_request'
     timeout-minutes: 5
     runs-on: ubuntu-24.04
     steps:
@@ -96,7 +94,6 @@ jobs:
         run: scripts/test-first.sh "$BASE"
 
   verify:
-    if: github.event.pull_request.state != 'closed'
     timeout-minutes: 15
     runs-on: ubuntu-24.04
     steps:
@@ -190,10 +187,10 @@ jobs:
           include-hidden-files: true
           retention-days: 7
 
-  # The one check branch protection requires: every run of a push or an open PR has it.
+  # The one check branch protection requires: it exists on every run, whichever jobs were skipped.
   ci-gate:
     name: CI gate
-    if: always() && github.event.pull_request.state != 'closed'
+    if: always()
     needs: [changes, pr-message, docs-duty, test-first, verify, image, object-kernels, browser]
     timeout-minutes: 5
     runs-on: ubuntu-24.04
