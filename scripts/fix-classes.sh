@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Fix-Class trailers: `check` validates a commit/PR message on stdin (title, blank line, body);
-# `count [--since D] [--until D] [ref]` counts the classes of fix commits. See docs/dev/WORKFLOW.md.
+# `count [--since D] [--until D] [ref]` counts the classes of fix commits. See docs/dev/workflow/WORKING_AGREEMENT.md.
 set -uo pipefail
 
 readonly CLASSES=(stale-state missed-mapping engine-difference layout other)

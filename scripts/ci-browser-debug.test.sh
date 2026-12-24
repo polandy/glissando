@@ -11,7 +11,7 @@ failed=0
 for wanted in "matrix.engine != 'chromium'" pw:browser vitest:browser:playwright; do
   if [[ "$debug" != *"$wanted"* ]]; then
     echo "FAIL $workflow: the Vitest step's DEBUG lacks $wanted"
-    echo "  fix: set DEBUG on that step as docs/dev/WORKFLOW.md (Testing) describes"
+    echo "  fix: set DEBUG on that step as docs/dev/workflow/TESTING.md describes"
     failed=1
   fi
 done
