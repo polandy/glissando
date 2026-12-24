@@ -16,10 +16,7 @@ export const LINK: ShareLink = {
   createdAt: "2026-10-11T09:30:00.000Z",
   expiresAt: null,
 };
-const SLIDESHOW = details(
-  Array.from({ length: 50 }, (_, index) => `p${index}`),
-  { title: "Sommer 2025", durationSeconds: 250, songCount: 1 },
-);
+const PICTURES = Array.from({ length: 50 }, (_, index) => `p${index}`);
 /** The narrow and the wide phone the sheet is measured at. */
 export const PHONES = [
   { width: 320, height: 640 },
@@ -42,6 +39,7 @@ export async function mountControl({
   withShareSheet = true,
   withClipboard = true,
   now = 0,
+  songCount = 1,
 } = {}) {
   const api = new FakeShareLinkApi("show", shared);
   const scheduler = new FakeScheduler();
@@ -63,7 +61,7 @@ export async function mountControl({
   const open = session.open.bind(session);
   session.open = () => (opening = open());
   const mounted = mountWithTranslator(ShareFlowHost, {
-    slideshow: SLIDESHOW,
+    slideshow: details(PICTURES, { title: "Sommer 2025", durationSeconds: 250, songCount }),
     storage: { kind: "server", saving: false, missingCount: 0 },
     linkSession: session,
     exportState: { kind: "idle", sizeBytes: null },

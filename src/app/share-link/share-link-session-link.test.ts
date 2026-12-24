@@ -131,6 +131,25 @@ describe("ShareLinkSession, the link made on opening its sheet (share_link/IN_TH
     expect(api.expiries).toEqual([]);
   });
 
+  it.each(["close", "dispose"] as const)(
+    "makes no link when a retried reading lands after %s",
+    async (leave) => {
+      const { session, api } = harness();
+      api.down = true;
+      await session.open();
+      api.down = false;
+      const release = api.hold();
+      const retried = session.retry();
+
+      session[leave]();
+      release();
+      await retried;
+
+      expect(session.state.link).toBeNull();
+      expect(api.expiries).toEqual([]);
+    },
+  );
+
   it("says that making failed unexpectedly, and makes it when asked again", async () => {
     const { session, api, errors } = harness();
     await session.load();

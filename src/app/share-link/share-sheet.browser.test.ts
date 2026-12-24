@@ -58,6 +58,37 @@ describe("The link row and sheet (share_link/IN_THE_APP.md)", () => {
     },
   );
 
+  it("leaves music out of the sentence for a slideshow without any", async () => {
+    const { openSheet, text } = await mountControl({ shared: LINK, songCount: 0 });
+
+    await openSheet();
+
+    expect(text()).toContain(
+      "Alle mit dem Link können „Sommer 2025“ im Browser ansehen. Sonst sehen sie nichts von dir.",
+    );
+    expect(text()).not.toContain("mit Musik");
+  });
+
+  it("does nothing on Ändern while a change of the end date is on its way", async () => {
+    const { openSheet, click, button, radio, settle, api, dialog } = await mountControl({
+      shared: LINK,
+    });
+    await openSheet();
+    await click("Ändern");
+    const release = api.hold();
+    radio("7 Tage lang").click();
+    flushSync();
+
+    button("Ändern").click();
+    flushSync();
+
+    expect(button("Ändern").getAttribute("aria-disabled")).toBe("true");
+    expect(button("Ändern").getAttribute("aria-expanded")).toBe("false");
+    expect(dialog()?.querySelector('[role="radiogroup"]')).toBeNull();
+    release();
+    await settle();
+  });
+
   it("changes the end date behind Ändern and keeps the address", async () => {
     const { openSheet, button, click, radio, settle, api, address, text, dialog } =
       await mountControl({ shared: LINK });
@@ -124,6 +155,7 @@ describe("The link row and sheet (share_link/IN_THE_APP.md)", () => {
     });
     await openSheet();
     expect(text()).toContain("Am 10.10.2026 abgelaufen.");
+    expect(text()).not.toContain("im Browser ansehen");
 
     await click("Ändern");
     radio("7 Tage lang").click();
@@ -131,6 +163,7 @@ describe("The link row and sheet (share_link/IN_THE_APP.md)", () => {
 
     expect(text()).toContain("Gilt bis 18.10.2026.");
     expect(text()).not.toContain("abgelaufen");
+    expect(text()).toContain("im Browser ansehen, mit Musik.");
   });
 
   it("reads Kopiert for 2 s after copying, then Kopieren again", async () => {
