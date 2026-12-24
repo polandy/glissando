@@ -124,6 +124,8 @@ test.describe("in German", () => {
     await expect(tile).toContainText(/Before the .*Awakens/);
     await expect(tile).toContainText("Für dich gewählt");
     await expectNoSidewaysScroll(page, "slideshow screen");
+    // On a phone's chip too: a summary that is only read out is one pixel wide.
+    expect((await tile.getByText("Für dich gewählt").boundingBox())?.width).toBeGreaterThan(1);
 
     await tile.click();
     const songs = page.getByRole("list", { name: "Songs" });
