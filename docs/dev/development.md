@@ -33,6 +33,18 @@ days after a release before proposing it.
 actionlint and zizmor from digest-pinned images; a new workflow passes both and pins its
 Actions by commit SHA (`scripts/pins.sh`).
 
+## CI runs and their groups
+
+`ci.yml` groups a `pull_request` run by the pull request's number and a push by its ref. A new
+run cancels the running one of the same pull request; it never cancels a run of `main`. The ref
+does not tell them apart: an edit of a merged pull request runs with the ref of `main`. Pushes to
+`main` share one group: a running run finishes, and a newer push replaces one still waiting.
+
+An edit of a closed pull request runs the same jobs as one of an open pull request. `CI gate` must
+not be skipped for it: GitHub counts a skipped check as passed, and that pass would also hold for
+an open pull request with the same head commit. `scripts/ci-concurrency.test.sh` (a `verify` step) checks the group and that only
+`pull_request` runs cancel.
+
 ## What a push to main runs
 
 A push to `main` runs `changes`, `verify` and `CI gate` of the `CI` workflow, and skips `image`,

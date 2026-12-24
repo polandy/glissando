@@ -34,7 +34,7 @@ Put a change in the folder whose row describes it (checked by `scripts/code-map.
 | `src/storage-quota/`   | recognising a full browser storage                              |
 | `src/styles/`          | design tokens and global CSS                                    |
 | `src/sw/`              | the service worker                                              |
-| `src/testing/`         | helpers shared by unit tests                                    |
+| `src/testing/`         | helpers shared by tests, and the setup of browser test pages    |
 | `src/tv-remote/`       | the protocol and controller between a TV and its remote         |
 | `src/ui-kit/`          | UI behaviour the app shares with the standalone pages           |
 | `src/video-export/`    | saving a slideshow as video                                     |
