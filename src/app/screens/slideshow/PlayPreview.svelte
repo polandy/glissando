@@ -92,9 +92,17 @@
     border-radius: var(--gl-radius-large);
     outline: var(--gl-focus-ring-photo);
     outline-offset: calc(-2 * var(--gl-focus-width));
+    box-shadow: inset 0 0 0 calc(var(--gl-focus-offset) + 2 * var(--gl-focus-width))
+      var(--gl-focus-band);
   }
   .tv {
     z-index: 2;
+    border-radius: var(--gl-radius-small);
+  }
+  .tv:focus-visible {
+    outline: var(--gl-focus-ring-photo);
+    outline-offset: var(--gl-focus-offset);
+    box-shadow: var(--gl-focus-band-photo);
   }
   .pill {
     display: inline-flex;

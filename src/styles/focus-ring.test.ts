@@ -44,6 +44,7 @@ const RINGS: Record<string, Ring> = {
   "src/app/screens/slideshow/ChapterTile.svelte": "app",
   "src/app/screens/slideshow/StripTile.svelte": "app",
   "src/app/screens/slideshow/PairSplitButton.svelte": "app",
+  "src/app/screens/slideshow/PlayPreview.svelte": "photo",
   "src/app/screens/slideshow/PortraitPictureTile.svelte": "app",
   "src/app/screens/slideshow/card-sheet/CardTile.svelte": "app",
   "src/app/screens/slideshow/card-sheet/CardStylePicker.svelte": "app",
