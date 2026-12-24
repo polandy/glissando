@@ -40,21 +40,18 @@ describe("workersLoaded", () => {
     expect(loadingWorkerCount()).toBe(0);
   });
 
-  it("waits for every worker, also one started meanwhile", async () => {
+  it("waits for a worker started during the wait", async () => {
     const first = startWorker(moduleUrl(ECHO));
-    const second = Promise.withResolvers<Worker>();
-    first.addEventListener("message", () => {
-      const worker = startWorker(moduleUrl(ECHO));
-      worker.postMessage("hello");
-      second.resolve(worker);
-    });
+    const loaded = workersLoaded();
+    const second = startWorker(moduleUrl(ECHO));
+    // The second speaks only after the first, so a wait for the first alone ends too early.
+    first.addEventListener("message", () => second.postMessage("hello"));
 
     first.postMessage("hello");
-    await second.promise;
-    await workersLoaded();
+    await loaded;
 
     expect(loadingWorkerCount()).toBe(0);
     first.terminate();
-    (await second.promise).terminate();
+    second.terminate();
   });
 });
