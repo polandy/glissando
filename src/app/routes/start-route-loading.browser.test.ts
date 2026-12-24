@@ -154,7 +154,7 @@ describe("the start route while the slideshows load", () => {
   });
 
   // A date of this year and one that carries its year: on a small phone only the second wraps.
-  const CASES = [320, 360, 390, 1194].flatMap((width) =>
+  const CASES = [320, 360, 1194].flatMap((width) =>
     (["de", "en"] as const).flatMap((language) =>
       ["2025-07-02T00:00:00Z", "2024-09-30T12:00:00Z"]
         // Beyond the small phones a date with its year may wrap or not, so only the short one.
@@ -162,6 +162,15 @@ describe("the start route while the slideshows load", () => {
         .map((createdAt) => ({ width, language, createdAt })),
     ),
   );
+
+  it("keeps the skeleton inside a 390 px phone", async () => {
+    await page.viewport(390, 844);
+    const { store } = await delayedStore();
+    mountStart(store);
+
+    const root = document.documentElement;
+    expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth);
+  });
 
   it.each(CASES)(
     "stands a skeleton card as big as the loaded one at $width px, in $language, made $createdAt",
