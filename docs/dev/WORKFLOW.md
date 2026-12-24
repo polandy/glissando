@@ -51,7 +51,9 @@ here; this file is the full text.
   down, and every page's socket with it. Terminating a module worker while its module still loads
   can corrupt that process's heap (`malloc_consolidate()` in the `[err]` lines). So a worker is
   terminated only once it has answered every request or failed (`WorkerPictureDecoder`), and a test
-  that starts one waits for its reply first.
+  that starts one waits for its reply first. A page that goes away ends its workers just the same,
+  so every browser test page waits until each worker it started has sent a message or failed
+  (`src/testing/browser-setup.ts`); a worker that does neither fails the file there.
 - **WebKit "the page crashed" while workers start** is another WebKit bug: a null pointer while the
   page handles a network response, in code that reports to the inspector (Playwright's connection).
   Workers that are never terminated trigger it too, so no worker lifetime avoids it; it showed about

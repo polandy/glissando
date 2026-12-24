@@ -101,6 +101,7 @@ export default defineConfig({
         plugins: [fakeRemoteStreamPlugin()],
         test: {
           name: "browser",
+          setupFiles: ["src/testing/browser-setup.ts"],
           include: [BROWSER_TESTS],
           browser: {
             enabled: true,
