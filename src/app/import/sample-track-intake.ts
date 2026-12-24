@@ -71,12 +71,15 @@ async function takeSampleTrack(
       signal,
     );
     if (signal.aborted) return;
-    if (dropFailed && (result.kind === "failed" || result.kind === "aborted")) {
-      host.removeSong(key);
+    if (result.kind === "aborted") {
+      if (dropFailed) host.removeSong(key);
       return;
     }
-    if (result.kind === "aborted") return;
     if (result.kind === "failed") {
+      if (dropFailed) {
+        host.removeSong(key);
+        return;
+      }
       replaceRow(host, key, {
         key,
         kind: "failedSampleDownload",

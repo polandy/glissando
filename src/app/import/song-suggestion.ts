@@ -2,8 +2,12 @@ import type { NetworkStatus } from "../../immich/immich-availability";
 import type { LibraryStore } from "../../library/library-store";
 import { sampleMediaId, SAMPLE_TRACKS, type SampleTrack } from "../../sample-music/sample-tracks";
 import { suggestSong } from "../../sample-music/suggest-song";
-import { sampleTrackRow, type SampleSongPickPorts } from "../sample-music/sample-song-pick";
-import type { ImportChoices } from "./import-session-types";
+import {
+  DOWNLOADING_SAMPLE,
+  sampleTrackRow,
+  type SampleSongPickPorts,
+} from "../sample-music/sample-song-pick";
+import { chosenSongs, type ImportChoices } from "./import-session-types";
 import { addSampleTrack } from "./sample-track-intake";
 import type { SongRowHost } from "./song-row-host";
 
@@ -64,7 +68,7 @@ export class SongSuggestion {
     this.#host.setSuggesting(false);
     const pending = this.#host
       .songs()
-      .find((song) => song.key === this.#rowKey && song.kind === "downloadingSample");
+      .find((song) => song.key === this.#rowKey && song.kind === DOWNLOADING_SAMPLE);
     if (pending !== undefined) this.#host.removeSong(pending.key);
   }
 
@@ -85,8 +89,8 @@ export class SongSuggestion {
     if (this.#repeatSetByUser) return choices;
     const { repeatMusic: previous, ...rest } = choices;
     void previous;
-    const [first, ...others] = choices.songs;
-    const alone = first?.key === this.#rowKey && first?.kind === "chosen" && others.length === 0;
+    const alone =
+      choices.songs.length === 1 && chosenSongs(choices).some((song) => song.key === this.#rowKey);
     return alone ? { ...rest, repeatMusic: true } : rest;
   }
 
