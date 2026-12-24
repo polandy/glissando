@@ -3,8 +3,8 @@ export const SOURCE_ATTRIBUTE = "src";
 /** How long a seek on a loaded song is waited for: WebKit can leave one unfinished for good. */
 export const SEEK_ABANDONED_MS = 10_000;
 
-/** `seeked` ends the reload of a song played again after its end. */
 export const FAILED_EVENT = "error";
+// `seeked` ends the reload of a song played again after its end.
 const SETTLING_EVENTS = ["loadedmetadata", "seeked", FAILED_EVENT] as const;
 
 /** `readyState` stays up through such a reload; only `seeking` shows it. */
