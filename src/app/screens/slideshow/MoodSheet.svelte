@@ -1,5 +1,4 @@
 <script lang="ts">
-  import Separated from "../../components/Separated.svelte";
   import type { SongBeats } from "../../../compose/playlist";
   import type { SongLoudness } from "../../../compose/song-loudness";
   import { SLIDESHOW_MOODS, type SlideshowMood } from "../../../library/slideshow-mood";
@@ -11,8 +10,9 @@
   import { getTranslator } from "../../i18n/context";
   import type { SlideshowDetails } from "../view-models";
   import EnergyStrip from "./EnergyStrip.svelte";
-  import { moodKenBurnsText, moodName, moodTransitionText } from "./mood-text";
-  import { moodSheetEnergyView } from "./mood-sheet-energy-view";
+  import { energyStripGeometry } from "./energy-strip-geometry";
+  import { moodEnergyPacing, moodEnergyStripData } from "./mood-energy-pacing";
+  import { moodSentence } from "./mood-text";
   import type { MoodPreviewPorts } from "./mood-preview-ports";
   import MoodPreview from "./MoodPreview.svelte";
   import MoodTile from "./MoodTile.svelte";
@@ -24,7 +24,6 @@
   let {
     slideshow,
     previewPorts,
-    moodBpm,
     moodBeats,
     onMood,
     onResetMood,
@@ -34,9 +33,7 @@
     slideshow: SlideshowDetails;
     /** The live preview's data ports (`MoodPreview.svelte`); left out while it has no pictures. */
     previewPorts: MoodPreviewPorts;
-    /** The slideshow's tempo, for "What it sets"; `undefined` without a clear beat. */
-    moodBpm: number | undefined;
-    /** The pass-aware beats the preview composes and paces to (MOOD.md); feed the energy rows. */
+    /** The pass-aware beats the preview composes and paces to (MOOD.md); feed the sentence. */
     moodBeats: SongBeats;
     onMood: (mood: SlideshowMood | undefined) => void;
     /** "Back to Custom"; offered while a mood is chosen. */
@@ -52,12 +49,38 @@
 
   const hasPictures = $derived(previewPorts.stored.pictures.length > 0);
 
-  // The preview loads the loudness anyway; the energy rows and strip reuse it.
+  // The preview loads the loudness anyway; the sentence and the strip reuse it.
   let loudness = $state.raw<SongLoudness | null>(null);
   const moodAnalysis = $derived(loudness === null ? null : { beats: moodBeats, loudness });
 
-  const energyView = $derived(
-    moodSheetEnergyView(translator, previewPorts.stored, slideshow.mood, moodBpm, moodAnalysis),
+  const energyOn = $derived(previewPorts.stored.energyPacing === true);
+
+  const stripGeometry = $derived(
+    energyOn && moodAnalysis !== null
+      ? energyStripGeometry(
+          moodEnergyStripData(
+            previewPorts.stored,
+            slideshow.mood,
+            moodAnalysis.beats,
+            moodAnalysis.loudness,
+          ),
+        )
+      : null,
+  );
+
+  function sentenceFor(mood: SlideshowMood | undefined, energy: boolean): string {
+    const { stored } = previewPorts;
+    const energyRange =
+      energy && moodAnalysis !== null
+        ? moodEnergyPacing(stored, mood, moodAnalysis.beats, moodAnalysis.loudness)
+        : null;
+    return moodSentence(translator, { stored, mood, beats: moodBeats, energyRange });
+  }
+
+  const sentence = $derived(sentenceFor(slideshow.mood, energyOn));
+  // Every wording this slideshow can get, laid unseen under the sentence to reserve its height.
+  const wordings = $derived(
+    MOOD_CHOICES.flatMap((mood) => [sentenceFor(mood, false), sentenceFor(mood, true)]),
   );
 
   const radios: HTMLButtonElement[] = $state([]);
@@ -72,22 +95,18 @@
 </script>
 
 <Sheet labelId="mood-title" onOpen={focusChosenMood} {onClose}>
-  <SectionHead
-    id="mood-title"
-    title={t("mood.title")}
-    stateText={moodName(t, slideshow.mood)}
-    own={slideshow.mood !== undefined}
-  />
+  <SectionHead id="mood-title" title={t("mood.title")} own={false} />
   {#if hasPictures}
     <MoodPreview
       ports={previewPorts}
       mood={slideshow.mood}
       {moodBeats}
       onLoaded={(loaded) => (loudness = loaded.loudness)}
-    />
-    {#if energyView.stripGeometry !== null}
-      <EnergyStrip geometry={energyView.stripGeometry} />
-    {/if}
+    >
+      {#if stripGeometry !== null}
+        <EnergyStrip geometry={stripGeometry} />
+      {/if}
+    </MoodPreview>
   {/if}
   <div class="tiles" role="radiogroup" aria-labelledby="mood-title" use:radioGroupKeys>
     {#each MOOD_CHOICES as choice, index (choice ?? "custom")}
@@ -110,27 +129,13 @@
       onChange={onEnergyPacing}
     />
   </div>
-  <dl class="sets">
-    <div>
-      <dt>{t("slideshow.pictureTimes")}</dt>
-      <dd><Separated text={energyView.pictureTimesText} /></dd>
-    </div>
-    {#if energyView.hasLift}
-      <div>
-        <dt>{t("mood.energyLiftLabel")}</dt>
-        <dd>{t("mood.energyLiftValue")}</dd>
-      </div>
-    {/if}
-    <div>
-      <dt>{t("slideshow.transitions")}</dt>
-      <dd>{moodTransitionText(t, slideshow.mood)}</dd>
-    </div>
-    <div>
-      <dt>{t("slideshow.kenBurns")}</dt>
-      <dd>{moodKenBurnsText(t, slideshow.mood)}</dd>
-    </div>
-  </dl>
-  <p class="hint">{energyView.hintText}</p>
+  <div class="says">
+    <p role="status">{sentence}</p>
+    {#each wordings as wording, index (index)}
+      <p class="reserve" aria-hidden="true">{wording}</p>
+    {/each}
+  </div>
+  <p class="keeps">{t("mood.keepsChosen")}</p>
   <footer>
     <ResetButton
       automatic={slideshow.mood === undefined}
@@ -160,31 +165,17 @@
     font-size: var(--gl-size-meta);
     font-weight: var(--gl-weight-regular);
   }
-  .sets {
+  .says {
     display: grid;
-    gap: 8px;
+  }
+  .says p {
+    grid-area: 1 / 1;
     margin: 0;
-    padding: 10px 12px;
-    border-radius: var(--gl-radius);
-    background: var(--gl-hover);
   }
-  .sets div {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 10px;
+  .reserve {
+    visibility: hidden;
   }
-  .sets dt {
-    color: var(--gl-muted);
-    font-size: var(--gl-size-meta);
-  }
-  .sets dd {
-    margin: 0;
-    font-size: var(--gl-size-meta);
-    font-weight: var(--gl-weight-medium);
-    text-align: right;
-  }
-  .hint {
+  .keeps {
     margin: 0;
     color: var(--gl-muted);
     font-size: var(--gl-size-meta);

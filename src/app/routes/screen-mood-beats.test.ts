@@ -3,7 +3,7 @@ import { DRUMS, SILENT } from "../../library/testing/music-analysis-pass-fixture
 import type { MusicAnalysisPass, MusicAnalysisPassState } from "../../library/music-analysis-pass";
 import type { LibraryStore } from "../../library/library-store";
 import type { StoredSlideshow } from "../../library/stored-slideshow";
-import { ScreenMoodBpm } from "./screen-mood-bpm.svelte";
+import { ScreenMoodBeats } from "./screen-mood-beats.svelte";
 
 const IDLE_STATE: MusicAnalysisPassState = {
   running: false,
@@ -23,28 +23,28 @@ function stored(songs: StoredSlideshow["songs"]): StoredSlideshow {
   };
 }
 
-function screenMoodBpm(): ScreenMoodBpm {
+function screenMoodBeats(): ScreenMoodBeats {
   const pass: Pick<MusicAnalysisPass, "state" | "subscribe"> = {
     state: IDLE_STATE,
     subscribe: () => () => {},
   };
   const store: Pick<LibraryStore, "musicBeats"> = { musicBeats: async () => undefined };
-  return new ScreenMoodBpm(pass, store, () => {});
+  return new ScreenMoodBeats(pass, store, () => {});
 }
 
-describe("ScreenMoodBpm.beatsOf", () => {
+describe("ScreenMoodBeats.beatsOf", () => {
   it("keeps the same map while the songs, the stored beats and the pass have not changed", () => {
-    const bpm = screenMoodBpm();
+    const moodBeats = screenMoodBeats();
     const show = stored([{ id: "a", fileName: "a.mp3", durationMs: 2000, mimeType: "audio/mpeg" }]);
 
-    const first = bpm.beatsOf(show);
-    const second = bpm.beatsOf(show);
+    const first = moodBeats.beatsOf(show);
+    const second = moodBeats.beatsOf(show);
 
     expect(second).toBe(first);
   });
 
   it("composes a new map once the songs change", () => {
-    const bpm = screenMoodBpm();
+    const moodBeats = screenMoodBeats();
     const oneSong = stored([
       { id: "a", fileName: "a.mp3", durationMs: 2000, mimeType: "audio/mpeg" },
     ]);
@@ -53,8 +53,8 @@ describe("ScreenMoodBpm.beatsOf", () => {
       { id: "b", fileName: "b.mp3", durationMs: 2000, mimeType: "audio/mpeg" },
     ]);
 
-    const first = bpm.beatsOf(oneSong);
-    const second = bpm.beatsOf(twoSongs);
+    const first = moodBeats.beatsOf(oneSong);
+    const second = moodBeats.beatsOf(twoSongs);
 
     expect(second).not.toBe(first);
     expect([...second.keys()]).toEqual(["a", "b"]);
@@ -70,13 +70,13 @@ describe("ScreenMoodBpm.beatsOf", () => {
       },
     };
     const store: Pick<LibraryStore, "musicBeats"> = { musicBeats: async () => undefined };
-    const bpm = new ScreenMoodBpm(pass, store, () => {});
-    bpm.follow();
+    const moodBeats = new ScreenMoodBeats(pass, store, () => {});
+    moodBeats.follow();
     const show = stored([{ id: "a", fileName: "a.mp3", durationMs: 2000, mimeType: "audio/mpeg" }]);
 
-    const before = bpm.beatsOf(show);
+    const before = moodBeats.beatsOf(show);
     notify({ ...IDLE_STATE, found: new Map([["a", { beats: DRUMS, loudness: SILENT }]]) });
-    const after = bpm.beatsOf(show);
+    const after = moodBeats.beatsOf(show);
 
     expect(after).not.toBe(before);
     expect(after.get("a")).toBe(DRUMS);
@@ -92,17 +92,17 @@ describe("ScreenMoodBpm.beatsOf", () => {
       },
     };
     const store: Pick<LibraryStore, "musicBeats"> = { musicBeats: async () => undefined };
-    const bpm = new ScreenMoodBpm(pass, store, () => {});
-    bpm.follow();
+    const moodBeats = new ScreenMoodBeats(pass, store, () => {});
+    moodBeats.follow();
     const show = stored([
       { id: "a", fileName: "a.mp3", durationMs: 2000, mimeType: "audio/mpeg" },
       { id: "b", fileName: "b.mp3", durationMs: 2000, mimeType: "audio/mpeg" },
     ]);
     notify({ ...IDLE_STATE, running: true, listening: new Set(["a"]) });
 
-    const before = bpm.beatsOf(show);
+    const before = moodBeats.beatsOf(show);
     notify({ ...IDLE_STATE, running: true, listening: new Set(["b"]) });
-    const after = bpm.beatsOf(show);
+    const after = moodBeats.beatsOf(show);
 
     expect(after).toBe(before);
   });

@@ -20,7 +20,6 @@
     previewPorts,
     reducedMotion,
     moodPreviewPorts,
-    moodBpm,
     moodBeats,
     chapterEditor,
   }: {
@@ -32,8 +31,6 @@
     reducedMotion: boolean;
     /** The Mood sheet's live preview data ports; left out while it has no pictures. */
     moodPreviewPorts: MoodPreviewPorts;
-    /** The slideshow's tempo under its mood (ADR-0045); undefined without one. */
-    moodBpm: number | undefined;
     /** The pass-aware beats the Mood sheet's live preview composes and paces to (MOOD.md). */
     moodBeats: SongBeats;
     /** The trip chapters editor (TRIP_CHAPTERS.md); null while importing. */
@@ -60,7 +57,6 @@
   <MoodSheet
     {slideshow}
     previewPorts={moodPreviewPorts}
-    {moodBpm}
     {moodBeats}
     onMood={commands.onMood}
     onResetMood={commands.onResetMood}

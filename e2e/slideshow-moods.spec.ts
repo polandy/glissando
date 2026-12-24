@@ -1,13 +1,14 @@
 import { expect, test } from "@playwright/test";
-import { createSlideshowWithMusic, definitionOf, editsStored, GERMAN_BROWSER } from "./support/app";
+import { createSlideshowWithMusic, editsStored, GERMAN_BROWSER } from "./support/app";
 import { openApp } from "./support/browser";
 import { clickTrackWav } from "./support/media";
+import { expectNoSidewaysOverflow } from "./support/overflow";
 
 test.use(GERMAN_BROWSER);
 
 const TRACK_BPM = 120;
 
-test("E2E-079 picking Calm sets its transitions, Ken Burns and picture times, and leaving it by another transition keeps an undo", async ({
+test("E2E-079 picking Calm says its picture times, transitions and motion in one sentence, and leaving it by another transition keeps an undo", async ({
   page,
 }) => {
   const calmRow = page.getByRole("button", { name: /^Stimmung Ruhig/ });
@@ -17,7 +18,10 @@ test("E2E-079 picking Calm sets its transitions, Ken Burns and picture times, an
   const sheet = page.getByRole("dialog", { name: "Stimmung" });
   const customTile = sheet.getByRole("radio", { name: "Keine Stimmung" });
   const calmTile = sheet.getByRole("radio", { name: "Ruhig" });
-  const statePill = sheet.getByTestId("section-state");
+  const sentence = sheet.getByRole("status");
+  // 20 s of music for three pictures: Calm's 8 s and the fill's share both come to 6.7 s.
+  const beat = "Die Wechsel fallen auf den Beat der Musik.";
+  const calmSentence = `Jedes Bild bleibt etwa 6,7 s. Weiche Überblendungen, sanfte Bewegung. ${beat}`;
 
   await openApp(page);
   await createSlideshowWithMusic(page, clickTrackWav("Takt.wav", 20, TRACK_BPM));
@@ -30,19 +34,27 @@ test("E2E-079 picking Calm sets its transitions, Ken Burns and picture times, an
   await expect(sheet).toBeVisible();
   await expect(sheet.getByRole("radio")).toHaveCount(3);
   await expect(calmTile).toHaveAttribute("aria-checked", "true");
-  await expect(statePill).toHaveText("Ruhig");
-  // The live preview plays at once; the tempo shows in "Bilddauer" while a mood paces to it.
+  // The live preview plays at once; the beat sentence comes once the tempo is found.
   await expect(sheet.getByTestId("mood-preview-stage")).toBeVisible();
-  await expect(definitionOf(sheet, "Bilddauer")).toHaveText("~8 s · 16 Beats");
-  await expect(definitionOf(sheet, "Übergänge")).toHaveText("Überblenden, lang");
-  await expect(definitionOf(sheet, "Bewegung")).toHaveText("Sanft");
+  await expect(sentence).toHaveText(calmSentence);
+  for (const [width, height] of [
+    [360, 800],
+    [390, 844],
+    [1194, 834],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expectNoSidewaysOverflow(page, `${width}×${height}`);
+  }
 
   await customTile.click();
   await expect(customTile).toHaveAttribute("aria-checked", "true");
-  await expect(definitionOf(sheet, "Bilddauer")).toHaveText("automatisch");
+  await expect(sentence).toHaveText(
+    `Jedes Bild bleibt etwa 5 s. Zwischen den Bildern: Überblenden. Bewegung: Automatisch. ${beat}`,
+  );
 
   await calmTile.click();
   await expect(calmTile).toHaveAttribute("aria-checked", "true");
+  await expect(sentence).toHaveText(calmSentence);
   await sheet.getByRole("button", { name: "Fertig" }).click();
   await expect(sheet).toBeHidden();
 

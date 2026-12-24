@@ -2346,8 +2346,7 @@
               <div class="sheet">
                 <div class="sheet-head">
                   <div>
-                    <h3>Mood <span class="badge accent">Calm</span></h3>
-                    <p class="helper">Sets picture length, transitions and motion.</p>
+                    <h3>Mood</h3>
                   </div>
                   <button class="icon-btn" aria-label="Close">
                     <svg class="ic"><use href="#i-close" /></svg>
@@ -2784,6 +2783,12 @@
         "No mood": "Your settings",
       };
 
+      const MOOD_SAYS = {
+        Calm: "Each picture stays about 7 s. Soft crossfades, gentle motion.",
+        Lively: "Each picture stays about 3 s. Mixed transitions, strong motion.",
+        "No mood": "Each picture stays about 5 s. Between pictures: Crossfade. Motion: Automatic.",
+      };
+
       function openMoodSheet() {
         const tiles = Object.entries(MOODS)
           .map(
@@ -2793,16 +2798,18 @@
           .join("");
         const sheet =
           layer(`<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mood-title">
-          <div class="sheet-head"><div><h3 id="mood-title">Mood <span class="badge accent" id="mood-badge">${state.mood}</span></h3><p class="helper">Sets picture length, transitions and motion. Pictures with a chosen value keep it.</p></div>
+          <div class="sheet-head"><div><h3 id="mood-title">Mood</h3></div>
             <button class="icon-btn" aria-label="Close" data-close>${ic("close")}</button></div>
           <div class="sheet-body"><div class="tiles" role="radiogroup" aria-label="Mood">${tiles}</div>
-            <div class="switch-row"><div><b>Follow the music’s energy</b><p class="helper">Slower when it’s quiet, quicker when it’s loud.</p></div><button class="switch" role="switch" aria-checked="false" aria-label="Follow the music’s energy"></button></div></div>
+            <div class="switch-row"><div><b>Follow the music’s energy</b><p class="helper">Slower when it’s quiet, quicker when it’s loud.</p></div><button class="switch" role="switch" aria-checked="false" aria-label="Follow the music’s energy"></button></div>
+            <p role="status">${MOOD_SAYS[state.mood]}</p>
+            <p class="helper">Pictures with a chosen picture length, transition or motion keep them.</p></div>
           <div class="actions"><button class="btn ghost small left" data-mood="Calm">${ic("reset", "small")}Back to automatic</button><button class="btn primary" data-close>Done</button></div></div>`);
         sheet.el.addEventListener("click", (event) => {
           const mood = event.target.closest("[data-mood]")?.dataset.mood;
           if (mood) {
             state.mood = mood;
-            $("#mood-badge", sheet.el).textContent = mood;
+            $('[role="status"]', sheet.el).textContent = MOOD_SAYS[mood];
             $$('[role="radio"]', sheet.el).forEach((tile) =>
               tile.setAttribute("aria-checked", String(tile.dataset.mood === mood)),
             );

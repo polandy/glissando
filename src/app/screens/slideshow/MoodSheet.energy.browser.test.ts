@@ -8,14 +8,32 @@ import {
   details,
   dialogEl,
   energySwitch,
-  hint,
+  playingPorts,
   previewPorts,
-  setText,
+  sentence,
   setUp,
   text,
 } from "./mood-sheet-browser-harness";
 
 afterEach(cleanupMoodSheet);
+
+async function quietThenLoudPorts(energyPacing: boolean) {
+  const store = new MemoryLibraryStore();
+  await store.putMusic("m", new Blob([]));
+  await store.putMusicLoudness(
+    "m",
+    syntheticLoudness([...levelMs(-30, 15_000), ...levelMs(-12, 15_000)]),
+  );
+  return playingPorts(
+    {
+      songs: [{ id: "m", fileName: "m.mp3", durationMs: 30_000, mimeType: "audio/mpeg" }],
+      ...(energyPacing ? { energyPacing } : {}),
+    },
+    store,
+  );
+}
+
+const STRIP = "figure";
 
 describe("MoodSheet energy pacing", () => {
   it("shows the energy switch off by default, under every mood including Custom", () => {
@@ -39,105 +57,42 @@ describe("MoodSheet energy pacing", () => {
     expect(energyPacings).toEqual([true]);
   });
 
-  it("shows the switch's own hint and the mood's energy hint once it is on", () => {
-    setUp(details({ energyPacing: true, mood: "calm" }), previewPorts({ energyPacing: true }));
-
-    expect(text(dialogEl()?.querySelector(".switch-row small") ?? null)).toBe(
-      "Slower when it's quiet, quicker when it's loud, a strong change at a drop",
-    );
-    expect(hint()).toBe(
-      "The mood sets the average pace; the energy makes it slower in quiet passages and quicker in loud ones. Pictures with a chosen picture length, transition or motion keep them.",
-    );
-  });
-
-  it("shows the energy hint under Custom, once the switch is on", () => {
+  it("keeps the switch's own hint", () => {
     setUp(details({ energyPacing: true }), previewPorts({ energyPacing: true }));
 
-    expect(hint()).toBe(
-      "Your picture length stays the average. With “Fill the music” the slideshow still ends with the song. Pictures with a chosen picture length keep it.",
+    expect(text(dialogEl())).toContain(
+      "Langsamer, wenn es leise ist, schneller, wenn es laut ist, ein starker Wechsel bei einem Drop",
     );
   });
 
   it("leaves out the energy strip while the switch is off", async () => {
-    const store = new MemoryLibraryStore();
-    await store.putPicture("a", { display: new Blob([]), thumbnail: new Blob([]) });
-    const ports = previewPorts(
-      {
-        pictures: [
-          {
-            id: "a",
-            capturedAt: "2025-07-01T10:00:00Z",
-            width: 100,
-            height: 100,
-            fileName: "a.jpg",
-            colours: { veil: "#404040", accent: "#C0C0C0" },
-          },
-        ],
-      },
-      store,
-    );
-    const { target } = setUp(details(), ports);
+    const { target } = setUp(details(), await quietThenLoudPorts(false));
 
-    await whenRendered(target, ".stage");
+    await whenRendered(target, '[data-testid="mood-preview-stage"]');
 
-    expect(dialogEl()?.querySelector(".strip")).toBeNull();
+    expect(dialogEl()?.querySelector(STRIP)).toBeNull();
   });
 
-  it("shows the energy strip under the preview once the switch is on", async () => {
-    const store = new MemoryLibraryStore();
-    await store.putPicture("a", { display: new Blob([]), thumbnail: new Blob([]) });
-    const ports = previewPorts(
-      {
-        energyPacing: true,
-        pictures: [
-          {
-            id: "a",
-            capturedAt: "2025-07-01T10:00:00Z",
-            width: 100,
-            height: 100,
-            fileName: "a.jpg",
-            colours: { veil: "#404040", accent: "#C0C0C0" },
-          },
-        ],
-      },
-      store,
-    );
-    const { target } = setUp(details({ energyPacing: true }), ports);
+  it("lays the energy strip into the preview's lower edge once the switch is on", async () => {
+    const { target } = setUp(details({ energyPacing: true }), await quietThenLoudPorts(true));
 
-    await whenRendered(target, ".stage");
-    await whenRendered(target, ".strip");
+    await whenRendered(target, STRIP);
+
+    const strip = dialogEl()?.querySelector(STRIP)?.getBoundingClientRect();
+    const stage = dialogEl()
+      ?.querySelector('[data-testid="mood-preview-stage"]')
+      ?.getBoundingClientRect();
+    expect(strip?.bottom).toBeCloseTo(stage?.bottom ?? 0, 0);
+    expect(strip?.top).toBeGreaterThan(stage?.top ?? 0);
   });
 
-  it("shows a lift row once the music has a drop", async () => {
-    const store = new MemoryLibraryStore();
-    const pictures = ["a", "b", "c", "d", "e", "f"];
-    for (const id of pictures) {
-      await store.putPicture(id, { display: new Blob([]), thumbnail: new Blob([]) });
-    }
-    await store.putMusic("m", new Blob([]));
-    await store.putMusicLoudness(
-      "m",
-      syntheticLoudness([...levelMs(-30, 15_000), ...levelMs(-12, 15_000)]),
-    );
-    const ports = previewPorts(
-      {
-        energyPacing: true,
-        songs: [{ id: "m", fileName: "m.mp3", durationMs: 30_000, mimeType: "audio/mpeg" }],
-        pictures: pictures.map((id, index) => ({
-          id,
-          capturedAt: `2025-07-0${index + 1}T10:00:00Z`,
-          width: 100,
-          height: 100,
-          fileName: `${id}.jpg`,
-          colours: { veil: "#404040", accent: "#C0C0C0" },
-        })),
-      },
-      store,
-    );
-    const { target } = setUp(details({ energyPacing: true }), ports);
+  it("gives a range when the energy switch is on", async () => {
+    const { target } = setUp(details({ energyPacing: true }), await quietThenLoudPorts(true));
 
-    await whenRendered(target, ".stage");
+    await whenRendered(target, STRIP);
 
-    expect(setText("When the music picks up")).toBe("Cut on the beat");
+    expect(sentence()).toMatch(
+      /^Jedes Bild bleibt [\d,]+ s bis [\d,]+ s, länger, wo die Musik leise ist\./,
+    );
   });
 });

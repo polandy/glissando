@@ -58,7 +58,6 @@ describe("SlideshowScreen, the mood tile", () => {
         musicSeconds: 90,
         ownDurationCount: 1,
       }),
-      { moodBpm: 80 },
     );
 
     expect(moodSummary()).toBe("Schnell, auf dem Beat");
