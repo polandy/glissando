@@ -56,6 +56,7 @@
   const moodSeconds = moodSettings(NEW_SLIDESHOW_MOOD, undefined).secondsPerPicture;
 
   // The session and the loader are fixed for the step's lifetime.
+  initialOf(() => session.openMusicStep().catch(onError));
   let choices = $state.raw(initialOf(() => session.choices.current()));
   let pictureIds = $state.raw(
     initialOf(() => session.pictures.state.pictures.map((picture) => picture.id)),
@@ -117,6 +118,9 @@
     }
   }
 
+  const fetching = $derived(
+    choices.suggesting === true || sampleRows.some((song) => song.kind === "downloadingSample"),
+  );
   const reading = $derived(
     pending.some((song) => song.kind === "reading" || song.kind === "converting"),
   );
@@ -133,7 +137,7 @@
   const playlist = $derived(importPlaylist(chosen, timing.totalSeconds * MILLISECONDS_PER_SECOND));
 
   function create(): void {
-    if (!reading) onCreate(automaticTitle);
+    if (!reading && !fetching) onCreate(automaticTitle);
   }
 
   function add(files: readonly File[]): void {
@@ -246,8 +250,8 @@
     {#if reading}
       <button class="btn primary" type="button" disabled>{t("import.convertingButton")}</button>
     {:else}
-      <button class="btn primary" type="button" onclick={create}>
-        {chosen.length > 0 ? t("import.create") : t("import.createWithoutMusic")}
+      <button class="btn primary" type="button" onclick={create} disabled={fetching}>
+        {chosen.length > 0 || fetching ? t("import.create") : t("import.createWithoutMusic")}
       </button>
     {/if}
   {/snippet}

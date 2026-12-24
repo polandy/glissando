@@ -17,13 +17,14 @@ other slideshow. A self-hosted Glissando has no demo.
 1. **New slideshow** and choose pictures from the device (or from Immich, on a self-hosted
    Glissando: its JPEG pictures, found by day, album, person, folder, favourites or month).
    They are ordered by capture date, and your pictures stay untouched.
-2. **Add music**: any common format (MP3, M4A, Ogg, FLAC, WAV …), up to 20 minutes long and
-   200 MB each, or pick from the nine sample songs that come with Glissando if you have none of
-   your own to hand. Pick the part of the song
-   to use; the slideshow is timed to fit it. Several songs work too, automatically matched in
-   loudness so none plays louder than the rest; the music editor lets you listen and adjust that. It
-   shows the essentials first: your songs (with **Add a song** as the last row), a bar showing how
-   long the music and the pictures run, the picture length,
+2. **Add music**: one of the sample songs that come with Glissando is already chosen (offline, only
+   one already on this device). It is downloaded without asking (about 4 MB) and, as the only song,
+   repeats to the end of the slideshow. Remove it, or add others: more of the nine sample songs, or
+   your own in any common format (MP3, M4A, Ogg, FLAC, WAV …), up to 20 minutes long and 200 MB
+   each. Pick the part of the song to use; the slideshow is timed to fit it. Several songs work too,
+   automatically matched in loudness so none plays louder than the rest; the music editor lets you
+   listen and adjust that. It shows the essentials first: your songs (with **Add a song** as the last
+   row), a bar showing how long the music and the pictures run, the picture length,
    **Repeat the music** and one line saying how pictures and music fit. Turn on **Details** in its top
    bar for the crossfades in that bar, the waveform, volume, beat and fades. The small **i** buttons
    explain a setting when you tap them.

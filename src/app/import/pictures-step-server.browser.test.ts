@@ -37,6 +37,7 @@ function session(
     stoppedPickText: fakeStoppedPickText,
     checker: new FakePictureChecker(),
     random: () => 0,
+    network: { isOnline: () => false },
     pixels: () => Promise.resolve([]),
     immichColours,
     decode: (file) =>

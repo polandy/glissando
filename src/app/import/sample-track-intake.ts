@@ -19,11 +19,12 @@ export function isSampleTrackAdded(host: SongRowHost, trackId: SampleTrackId): b
   return sampleTrackIsAdded(host.songs(), trackId);
 }
 
-/** A track already listed, downloading or chosen, is left alone (SAMPLE_MUSIC.md). */
+/** A listed track is left alone; `dropFailed` removes a failed download's row instead. */
 export async function addSampleTrack(
   host: SongRowHost,
   track: SampleTrack,
   sampleMusic: SampleSongPickPorts | undefined,
+  dropFailed = false,
 ): Promise<void> {
   if (isSampleTrackAdded(host, track.id)) return;
   if (sampleMusic === undefined) {
@@ -39,7 +40,7 @@ export async function addSampleTrack(
     { key, kind: "downloadingSample", trackId: track.id, title: track.title, progress: 0 },
   ]);
   const signal = host.beginRead(key);
-  await takeSampleTrack(host, track, sampleMusic, key, signal);
+  await takeSampleTrack(host, track, sampleMusic, key, signal, dropFailed);
 }
 
 /** Takes the row holding `trackId` out of the list, cancelling its download. */
@@ -54,6 +55,7 @@ async function takeSampleTrack(
   sampleMusic: SampleSongPickPorts,
   key: number,
   signal: AbortSignal,
+  dropFailed: boolean,
 ): Promise<void> {
   const row = (progress: number): SampleSongRow => ({
     kind: "downloadingSample",
@@ -68,7 +70,12 @@ async function takeSampleTrack(
       (progress) => replaceRow(host, key, { key, ...row(progress) }),
       signal,
     );
-    if (signal.aborted || result.kind === "aborted") return;
+    if (signal.aborted) return;
+    if (dropFailed && (result.kind === "failed" || result.kind === "aborted")) {
+      host.removeSong(key);
+      return;
+    }
+    if (result.kind === "aborted") return;
     if (result.kind === "failed") {
       replaceRow(host, key, {
         key,

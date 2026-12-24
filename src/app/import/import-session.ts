@@ -15,6 +15,7 @@ import {
 } from "./sample-track-intake";
 import { SessionArrangement } from "./session-arrangement";
 import type { SongRowHost } from "./song-row-host";
+import { SongSuggestion } from "./song-suggestion";
 import {
   chosenSongs,
   INITIAL_CHOICES,
@@ -39,6 +40,7 @@ export class ImportSession {
   readonly #ports: ImportSessionPorts;
   readonly #choiceListeners = new Set<(choices: ImportChoices) => void>();
   #choices = INITIAL_CHOICES;
+  readonly #suggestion: SongSuggestion;
   #nextSongKey = 0;
   /** Per song in the list, by key: cancels its reading when it is removed. */
   readonly #songReads = new Map<number, AbortController>();
@@ -75,6 +77,13 @@ export class ImportSession {
       exempt: (ids) => this.intake.culling.exempt(ids),
       random: ports.random,
     });
+    this.#suggestion = new SongSuggestion(
+      {
+        ...this.#songRowHost,
+        setSuggesting: (suggesting) => this.#setSuggesting(suggesting),
+      },
+      ports,
+    );
   }
 
   /** The Svelte store contract over step 2's choices. */
@@ -121,8 +130,14 @@ export class ImportSession {
     return this.intake.reported();
   }
 
+  /** Suggests a song the first time the music step opens without one (ADR-0067). */
+  openMusicStep(): Promise<void> {
+    return this.#suggestion.open();
+  }
+
   /** Appends the files to the song list, each read in turn (picked-song-intake.ts, ADR-0020). */
   addSongs(files: readonly File[]): Promise<void> {
+    this.#suggestion.withdraw();
     return addPickedSongs(this.#songRowHost, files, this.#ports, this.#songReadQueue);
   }
 
@@ -140,6 +155,7 @@ export class ImportSession {
 
   /** Reuses a track already on the device, else downloads it; a listed track is left alone. */
   addSampleTrack(track: SampleTrack): Promise<void> {
+    this.#suggestion.withdraw();
     return addSampleTrackRow(this.#songRowHost, track, this.#ports.sampleMusic);
   }
 
@@ -166,6 +182,7 @@ export class ImportSession {
 
   /** `undefined`: the music plays once through, as it does by default (ADR-0047). */
   setRepeatMusic(repeatMusic: true | undefined): void {
+    this.#suggestion.repeatChosen();
     // `repeatMusic` is absent, not `undefined`, when turned off: it is an optional property.
     const { repeatMusic: previous, ...rest } = this.#choices;
     void previous;
@@ -233,6 +250,7 @@ export class ImportSession {
   discard(): Promise<void> {
     for (const read of this.#songReads.values()) read.abort();
     this.#songReads.clear();
+    this.#suggestion.reset();
     this.#setChoices(INITIAL_CHOICES);
     this.arrangement.reset();
     return this.intake.discard();
@@ -242,8 +260,14 @@ export class ImportSession {
     this.#publish({ ...this.#choices, ...change });
   }
 
+  #setSuggesting(suggesting: boolean): void {
+    const { suggesting: previous, ...rest } = this.#choices;
+    void previous;
+    this.#publish(suggesting ? { ...rest, suggesting } : rest);
+  }
+
   #publish(choices: ImportChoices): void {
-    this.#choices = choices;
+    this.#choices = this.#suggestion.withRepeat(choices);
     for (const listener of this.#choiceListeners) {
       listener(this.#choices);
     }

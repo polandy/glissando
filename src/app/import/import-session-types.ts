@@ -1,3 +1,4 @@
+import type { NetworkStatus } from "../../immich/immich-availability";
 import type { LibraryStore } from "../../library/library-store";
 import type { StoredSlideshow } from "../../library/stored-slideshow";
 import type { SlideshowHome } from "../routes/slideshow-storage";
@@ -14,6 +15,8 @@ export interface ImportSessionPorts extends PictureIntakePorts, MusicPickPorts {
   readonly random: () => number;
   /** `undefined` when the build turns sample music off (SAMPLE_MUSIC.md): no track can be added. */
   readonly sampleMusic?: SampleSongPickPorts;
+  /** What the song suggestion asks whether it may download (ADR-0067). */
+  readonly network: Pick<NetworkStatus, "isOnline">;
 }
 
 /** A song of step 2's list: chosen, or still pending; `key` names its row. */
@@ -30,6 +33,8 @@ export interface ImportChoices {
   readonly home: SlideshowHome;
   /** Played one after another in this order (ADR-0023). */
   readonly songs: readonly ImportSong[];
+  /** A song is being chosen for this slideshow and has no row yet (ADR-0067). */
+  readonly suggesting?: true;
   /** The music repeats from its first song for as long as the slideshow lasts (ADR-0047). */
   readonly repeatMusic?: true;
 }
