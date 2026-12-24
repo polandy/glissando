@@ -19,7 +19,7 @@ pinned image as CI: `scripts/browser-tests.sh`, `scripts/e2e.sh`.
 Dependabot opens weekly update PRs for npm, GitHub Actions, the Rust crates of
 `wasm/object-kernels` and the base images in `deploy/Dockerfile`. A patch or minor update
 auto-merges once the required checks on `main` are green (`dependabot-auto-merge.yml`; it needs
-branch protection with the `CI gate` check required (the one job of `ci.yml` that runs on every PR and fails when any other job failed or was cancelled; a skipped job passes), else GitHub refuses `--auto`); a major update stays open
+branch protection with the `CI gate` check required (the one job of `ci.yml` that runs on every open PR and fails when any other job failed or was cancelled; a skipped job passes), else GitHub refuses `--auto`); a major update stays open
 and becomes its own task. `engines.node` in `package.json` is a range; minor and patch
 Node bumps stay inside it, and a new Node major is bumped by hand: `engines.node`, `.node-version`
 and both `node` stages of the Dockerfile together (`build/node-version.test.ts` checks them).
@@ -32,6 +32,16 @@ days after a release before proposing it.
 `scripts/workflow-lint.sh` (a `verify` step, needs Docker) lints `.github/workflows` with
 actionlint and zizmor from digest-pinned images; a new workflow passes both and pins its
 Actions by commit SHA (`scripts/pins.sh`).
+
+## CI runs and their groups
+
+`ci.yml` groups a `pull_request` run by the pull request's number and a push by its ref. A new
+run cancels the running one of the same pull request; it never cancels a run of `main`. The ref
+does not tell them apart: an edit of a merged pull request runs with the ref of `main`. Pushes to
+`main` share one group: a running run finishes, and a newer push replaces one still waiting.
+
+An edit of a closed pull request starts no job, `CI gate` included: there is nothing to merge,
+and reopening runs everything. `scripts/ci-concurrency.test.sh` (a `verify` step) holds both.
 
 ## What a push to main runs
 
