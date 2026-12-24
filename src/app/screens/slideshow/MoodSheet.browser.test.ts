@@ -121,6 +121,8 @@ describe.each([
         (element) => element?.getBoundingClientRect().top ?? Number.NaN,
       );
     const before = positions();
+    const switchedOff = { ...ports.stored };
+    delete switchedOff.energyPacing;
 
     for (const [mood, energyPacing] of [
       ["calm", false],
@@ -132,7 +134,7 @@ describe.each([
       props.slideshow = details({ ...chosen, energyPacing });
       props.previewPorts = {
         ...ports,
-        stored: { ...ports.stored, ...chosen, energyPacing },
+        stored: { ...switchedOff, ...chosen, ...(energyPacing ? { energyPacing } : {}) },
       };
       flushSync();
 
