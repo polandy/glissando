@@ -1,40 +1,56 @@
 import { flushSync } from "svelte";
 import { afterEach, describe, expect, it } from "vitest";
-import { MemoryLibraryStore } from "../../../library/testing/memory-store";
+import { page } from "vitest/browser";
 import { whenRendered } from "../../testing/when-rendered";
 import {
   cleanupMoodSheet,
   details,
   dialogEl,
-  hint,
+  energySwitch,
+  playingPorts,
   previewPorts,
-  setText,
+  sentence,
   setUp,
+  text,
   tile,
 } from "./mood-sheet-browser-harness";
 
-afterEach(cleanupMoodSheet);
+afterEach(() => {
+  cleanupMoodSheet();
+  document.documentElement.removeAttribute("data-theme");
+});
+
+const CALM = "Jedes Bild bleibt etwa 7 s. Weiche Überblendungen, sanfte Bewegung.";
+const KEEPS =
+  "Bilder mit gewählter Bilddauer, gewähltem Übergang oder gewählter Bewegung behalten sie.";
 
 describe("MoodSheet", () => {
-  it("checks the Custom tile and shows its own hint without a mood", () => {
-    setUp(details());
-
-    expect(tile("custom").getAttribute("aria-checked")).toBe("true");
-    expect(tile("calm").getAttribute("aria-checked")).toBe("false");
-    expect(hint()).toBe("Picture length, transitions and motion as you set them on the slideshow.");
-    expect(setText("Transitions")).toBe("automatic");
-  });
-
-  it("checks the stored mood's tile and shows the mood's hint and what it sets", () => {
-    setUp(details({ mood: "calm" }), previewPorts(), 60);
+  it("says in one sentence what Ruhig looks like", () => {
+    setUp(details({ mood: "calm" }), previewPorts({ mood: "calm" }));
 
     expect(tile("calm").getAttribute("aria-checked")).toBe("true");
-    expect(hint()).toBe(
-      "Picture length follows the song's beat. Pictures with a chosen picture length, transition or motion keep them.",
+    expect(sentence()).toBe(CALM);
+    expect(text(dialogEl())).toContain(KEEPS);
+    expect(dialogEl()?.querySelector("dl")).toBeNull();
+  });
+
+  it("changes the sentence when another mood is chosen", () => {
+    const { props } = setUp(details({ mood: "calm" }));
+    expect(sentence()).toBe(CALM);
+
+    props.slideshow = details({ mood: "lively" });
+    flushSync();
+
+    expect(sentence()).toBe(
+      "Jedes Bild bleibt etwa 3 s. Gemischte Übergänge, kräftige Bewegung.",
     );
-    expect(setText("Transitions")).toBe("Crossfade, long");
-    expect(setText("Motion")).toBe("Gentle");
-    expect(setText("Picture length")).toBe("~8 s · 8 beats");
+  });
+
+  it("has no badge naming the mood in its head", () => {
+    setUp(details({ mood: "calm" }));
+
+    expect(tile("calm").getAttribute("aria-checked")).toBe("true");
+    expect(dialogEl()?.querySelector('[data-testid="section-state"]')).toBeNull();
   });
 
   it("stores a tapped tile at once", () => {
@@ -57,81 +73,56 @@ describe("MoodSheet", () => {
   });
 
   it("leaves out the live preview while the slideshow has no pictures", () => {
-    setUp(details(), previewPorts({ pictures: [] }));
+    setUp(details());
 
-    expect(dialogEl()?.querySelector(".stage")).toBeNull();
+    expect(dialogEl()?.querySelector('[data-testid="mood-preview-stage"]')).toBeNull();
   });
 
   it("shows the live preview once the slideshow has pictures", async () => {
-    const store = new MemoryLibraryStore();
-    await store.putPicture("a", { display: new Blob([]), thumbnail: new Blob([]) });
-    const ports = previewPorts(
-      {
-        pictures: [
-          {
-            id: "a",
-            capturedAt: "2025-07-01T10:00:00Z",
-            width: 100,
-            height: 100,
-            fileName: "a.jpg",
-            colours: { veil: "#404040", accent: "#C0C0C0" },
-          },
-        ],
-      },
-      store,
-    );
-    const { target } = setUp(details(), ports);
+    const { target } = setUp(details(), await playingPorts());
 
-    await whenRendered(target, ".stage");
+    await whenRendered(target, '[data-testid="mood-preview-stage"]');
   });
+});
 
-  it("has no badge over the live preview; its tempo shows only in 'What it sets'", async () => {
-    const store = new MemoryLibraryStore();
-    await store.putPicture("a", { display: new Blob([]), thumbnail: new Blob([]) });
-    const ports = previewPorts(
-      {
-        pictures: [
-          {
-            id: "a",
-            capturedAt: "2025-07-01T10:00:00Z",
-            width: 100,
-            height: 100,
-            fileName: "a.jpg",
-            colours: { veil: "#404040", accent: "#C0C0C0" },
-          },
-        ],
-      },
-      store,
-    );
-    const { target } = setUp(details({ mood: "calm" }), ports, 105);
+describe.each([
+  [320, 640, "light"],
+  [320, 640, "dark"],
+  [412, 915, "light"],
+  [412, 915, "dark"],
+] as const)("MoodSheet at %i×%i, %s", (width, height, theme) => {
+  it("scrolls nowhere sideways and moves nothing when the mood or the energy changes", async () => {
+    await page.viewport(width, height);
+    document.documentElement.setAttribute("data-theme", theme);
+    const ports = await playingPorts();
+    const { target, props } = setUp(details(), ports);
+    await whenRendered(target, '[data-testid="mood-preview-stage"]');
 
-    await whenRendered(target, ".stage");
+    const positions = (): number[] =>
+      [energySwitch(), dialogEl()?.querySelector("footer")].map(
+        (element) => element?.getBoundingClientRect().top ?? Number.NaN,
+      );
+    const before = positions();
 
-    expect(dialogEl()?.querySelector(".badge")).toBeNull();
-  });
+    for (const [mood, energyPacing] of [
+      ["calm", false],
+      ["lively", true],
+      [undefined, true],
+      ["calm", true],
+    ] as const) {
+      const chosen = mood === undefined ? {} : { mood };
+      props.slideshow = details({ ...chosen, energyPacing });
+      props.previewPorts = {
+        ...ports,
+        stored: { ...ports.stored, ...chosen, ...(energyPacing ? { energyPacing } : {}) },
+      };
+      flushSync();
 
-  it("shows the live preview next to 'What it sets' using the same `moodBpm` prop", async () => {
-    const store = new MemoryLibraryStore();
-    await store.putPicture("a", { display: new Blob([]), thumbnail: new Blob([]) });
-    const ports = previewPorts(
-      {
-        pictures: [
-          {
-            id: "a",
-            capturedAt: "2025-07-01T10:00:00Z",
-            width: 100,
-            height: 100,
-            fileName: "a.jpg",
-            colours: { veil: "#404040", accent: "#C0C0C0" },
-          },
-        ],
-      },
-      store,
-    );
-    const { target } = setUp(details({ mood: "calm" }), ports, 105);
-
-    await whenRendered(target, ".stage");
-
-    expect(setText("Picture length")).toBe("~6.9 s · 12 beats");
+      expect(positions()).toEqual(before);
+      const root = document.documentElement;
+      expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth);
+      const dialog = dialogEl();
+      expect(dialog?.scrollWidth).toBeLessThanOrEqual(dialog?.clientWidth ?? 0);
+    }
   });
 });
