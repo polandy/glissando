@@ -249,6 +249,8 @@ test("E2E-095 the music editor opens simple, and its Details switch shows the vo
   await expect(slideshowLane).toHaveCount(1);
   await expect(hatching).toHaveCount(1);
 
+  // WebKit hangs a reload while the analysis still has a song loading in an audio element.
+  await expectSongsMeasured(page, 2);
   await page.reload();
   await expect(details).toBeChecked();
   await expect(volumeLine).toHaveCount(1);
