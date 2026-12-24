@@ -40,6 +40,8 @@ curl --silent --show-error --fail --location \
 echo "$CLIPPY_SHA256  $work/$CLIPPY.tar.xz" | sha256sum --check --quiet -
 tar -xJf "$work/$CLIPPY.tar.xz" -C "$work"
 mkdir -p "$work/out"
+# Rootless Docker maps --user to a subordinate uid, which must write here; $work itself is private (0700).
+chmod 777 "$work/out"
 
 # The image's toolchain is read-only to a non-root user, so the wasm32 target joins it in a
 # sysroot of links.
