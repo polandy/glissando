@@ -235,6 +235,28 @@ describe("MusicStep, the suggested song", () => {
     expect(buttonNamed(target, "Diashow erstellen").disabled).toBe(true);
   });
 
+  it("disables Diashow erstellen while the song is still being chosen", async () => {
+    let markAsked: () => void = () => undefined;
+    const asked = new Promise<void>((resolve) => (markAsked = resolve));
+    const { session } = await withTwoPictures({
+      sampleMusic: sampleMusicPorts({
+        // The device is never done answering, so no row can appear.
+        hasMusic: () => {
+          markAsked();
+          return new Promise<boolean>(() => undefined);
+        },
+      }),
+      network: ONLINE,
+    });
+
+    const target = mountStep(session, samplePreviewWith(), "de");
+    await asked;
+    flushSync();
+
+    expect(target.querySelector(".soundtrack .row")).toBeNull();
+    expect(buttonNamed(target, "Diashow erstellen").disabled).toBe(true);
+  });
+
   it("reads Diashow erstellen once the suggested song is in", async () => {
     const { session } = await withTwoPictures({
       sampleMusic: holding(SUGGESTED),
