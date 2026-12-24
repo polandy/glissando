@@ -61,6 +61,7 @@ describe("SlideshowEditor on a server slideshow, the playlist (ADR-0023)", () =>
       pairRejoinedText: () => "",
       pairRejoinedSplitText: () => "",
       random: () => 0,
+      chosenSongMarks: { remove: () => {} },
       automaticTitle: () => "Juli 2025",
       locale: () => "de-DE",
     });

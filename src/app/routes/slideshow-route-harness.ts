@@ -1,3 +1,4 @@
+import { createStorageChosenSongMarks } from "../sample-music/chosen-song-marks";
 import { songIntakeStoringIn } from "../music-editor/testing/song-intake-device";
 import { createStorageMusicEditorDetailsStore } from "../music-editor/music-editor-details";
 import { createStorageFineSettingsFoldStore } from "../screens/slideshow/fine-settings-fold";
@@ -97,6 +98,7 @@ export function mountRoute(
     onSaveOnServer: () => {},
     fineSettingsFold: createStorageFineSettingsFoldStore(createMemoryStorage()),
     musicEditorDetails: createStorageMusicEditorDetailsStore(createMemoryStorage()),
+    chosenSongMarks: createStorageChosenSongMarks(createMemoryStorage(), () => {}),
     serverSessions: {
       newShareLinkSession: (): never => {
         throw new Error("a device slideshow has no link to share");

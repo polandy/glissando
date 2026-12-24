@@ -1,3 +1,4 @@
+import type { ChosenSongMarks } from "../sample-music/chosen-song-marks";
 import type { StoredSlideshow } from "../../library/stored-slideshow";
 import type { FocusPass } from "../../library/focus-pass";
 import type { MusicAnalysisPass } from "../../library/music-analysis-pass";
@@ -69,6 +70,8 @@ export interface SlideshowRouteProps {
   fineSettingsFold: FineSettingsFoldStore;
   /** Whether the music editor shows its details, kept on this device. */
   musicEditorDetails: MusicEditorDetailsStore;
+  /** Which slideshows still hold the song Glissando chose, on this device (ADR-0067). */
+  chosenSongMarks: ChosenSongMarks;
   /** Also taken when the slideshow is no longer on this device. */
   onBack: () => void;
   onPlay: () => void;

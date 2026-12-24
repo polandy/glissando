@@ -127,6 +127,7 @@ const random = (): number => Math.random();
 // Reads __GLISSANDO_SAMPLE_MUSIC__ through browser-sample-music.ts, the constant's only reader.
 const sampleMusicDependencies = { store, target: window, onError: logError };
 const sampleMusic = browserSampleMusic(__GLISSANDO_SAMPLE_MUSIC__, sampleMusicDependencies);
+const deviceStores = createDeviceSettingsStores(window.localStorage, logError);
 
 function deleteAbandonedMedia(): void {
   store.deleteUnreferencedMedia(now()).catch(reportError);
@@ -250,6 +251,7 @@ const services = {
   immich: { client: immichClient, availability: immichAvailability },
   serverLibrary: server.serverLibrary,
   ...createSessionFactories({
+    chosenSongMarks: deviceStores.chosenSongMarks,
     store,
     serverLibrary: server.serverLibrary,
     serverLibraryForAdding: server.serverLibraryForAdding,
@@ -284,7 +286,7 @@ const services = {
   ...createFrameServices(window, browserScheduler, logError),
   demoSlideshow,
   ...sampleMusic,
-  ...createDeviceSettingsStores(window.localStorage),
+  ...deviceStores,
 };
 
 const playStartAnimation = consumeFirstLaunch(createStorageFirstLaunchStore(window.localStorage));

@@ -32,6 +32,7 @@ export class SongSuggestion {
   #current: AbortController | undefined;
   #rowKey: number | undefined;
   #repeatSetByUser = false;
+  #touched = false;
 
   constructor(host: SongSuggestionHost, ports: SongSuggestionPorts) {
     this.#host = host;
@@ -62,6 +63,7 @@ export class SongSuggestion {
 
   /** The user chose music of their own: a suggestion still on its way is dropped. */
   withdraw(): void {
+    this.touch();
     if (this.#current === undefined) return;
     this.#current.abort();
     this.#current = undefined;
@@ -78,10 +80,17 @@ export class SongSuggestion {
     this.#asked = false;
     this.#rowKey = undefined;
     this.#repeatSetByUser = false;
+    this.#touched = false;
+  }
+
+  /** The user changed the music in the step. */
+  touch(): void {
+    this.#touched = true;
   }
 
   repeatChosen(): void {
     this.#repeatSetByUser = true;
+    this.touch();
   }
 
   /** Until the user sets the switch, the music repeats while the suggestion is the only song. */
@@ -89,9 +98,18 @@ export class SongSuggestion {
     if (this.#repeatSetByUser) return choices;
     const { repeatMusic: previous, ...rest } = choices;
     void previous;
-    const alone =
-      choices.songs.length === 1 && chosenSongs(choices).some((song) => song.key === this.#rowKey);
-    return alone ? { ...rest, repeatMusic: true } : rest;
+    return this.#alone(choices) ? { ...rest, repeatMusic: true } : rest;
+  }
+
+  /** Whether the suggestion is the whole music, as Glissando left it. */
+  untouched(choices: ImportChoices): boolean {
+    return !this.#touched && this.#alone(choices);
+  }
+
+  #alone(choices: ImportChoices): boolean {
+    return (
+      choices.songs.length === 1 && chosenSongs(choices).some((song) => song.key === this.#rowKey)
+    );
   }
 
   async #pick(sampleMusic: SampleSongPickPorts): Promise<SampleTrack | undefined> {

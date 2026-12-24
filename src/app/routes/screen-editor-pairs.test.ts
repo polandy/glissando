@@ -18,6 +18,7 @@ function rejoinToast(language: Language, ids: readonly string[], aloneId: string
       newId: () => "claim",
       now: () => new Date("2026-11-15T12:00:00Z"),
       random: () => 0,
+      chosenSongMarks: { remove: () => {} },
       onError: (error) => {
         throw error;
       },

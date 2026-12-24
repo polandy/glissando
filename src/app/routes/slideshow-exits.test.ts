@@ -78,6 +78,7 @@ function editorOver(store: MemoryLibraryStore, toaster: Toaster): SlideshowEdito
     pairRejoinedText: () => "",
     pairRejoinedSplitText: () => "",
     random: () => 0,
+    chosenSongMarks: { remove: () => {} },
     automaticTitle: () => "Juli 2025",
     locale: () => "de-DE",
     focusOf: () => undefined,

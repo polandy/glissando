@@ -165,6 +165,7 @@ export function mountEditor(
     onBetweenSongs: (between: BetweenSongs | undefined) => calls.betweenSongs.push(between),
     onRepeatMusic: (repeatMusic: true | undefined) => calls.repeatMusic.push(repeatMusic),
     saving: false,
+    songChosenForYou: false,
   });
   const mounted = mountWithTranslator(MusicEditorScreen, props);
   destroy = mounted.destroy;

@@ -25,7 +25,9 @@
 <span class="name">
   <span class="title">
     <b>{song.fileName}</b>
-    {#if song.sampleTrack !== undefined}
+    {#if song.chosenForYou}
+      <span class="badge">{t("slideshow.songChosenForYou")}</span>
+    {:else if song.sampleTrack !== undefined}
       <span class="badge">{t("music.sampleBadge")}</span>
     {/if}
   </span>

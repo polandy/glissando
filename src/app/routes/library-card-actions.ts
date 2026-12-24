@@ -1,3 +1,4 @@
+import type { ChosenSongMarks } from "../sample-music/chosen-song-marks";
 import type { LibraryStore } from "../../library/library-store";
 import { SlideshowNotFoundError } from "../../library/library-store";
 import { copyOfSlideshow } from "../../library/slideshow-copy";
@@ -13,6 +14,7 @@ export interface LibraryCardActionsPorts {
     "getSlideshow" | "saveSlideshow" | "updateSlideshowWith" | "deleteSlideshow"
   >;
   readonly toaster: Pick<Toaster, "show">;
+  readonly chosenSongMarks: Pick<ChosenSongMarks, "remove">;
   readonly newId: () => string;
   readonly now: () => Date;
   readonly automaticTitle: (slideshow: StoredSlideshow) => string;
@@ -85,8 +87,10 @@ export class LibraryCardActions {
     } catch (error) {
       if (!(error instanceof SlideshowNotFoundError)) {
         this.#ports.onError(error);
+        return;
       }
     }
+    this.#ports.chosenSongMarks.remove(slideshowId);
   }
 
   #track(work: Promise<void>): void {

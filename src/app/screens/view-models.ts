@@ -88,6 +88,8 @@ export interface SlideshowDetails {
   readonly songCount: number;
   /** The first song's file name, or null without music. */
   readonly musicTitle: string | null;
+  /** The only song is the one Glissando chose, its music untouched (ADR-0067). */
+  readonly songChosenForYou?: boolean;
   /** How long the playlist plays, or null without music. */
   readonly musicSeconds: number | null;
   /** The user reordered the pictures; otherwise they are in capture-date order. */

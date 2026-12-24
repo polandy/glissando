@@ -57,6 +57,7 @@
     onListen,
     onStopListening,
     saving,
+    songChosenForYou = false,
   }: MusicEditorScreenProps = $props();
 
   const { t } = getTranslator();
@@ -84,7 +85,7 @@
   const music = $derived(
     songId === undefined ? null : musicEditorView(edited, beats, songId, loudness),
   );
-  const playlist = $derived(playlistView(edited, beats, loudness, details));
+  const playlist = $derived(playlistView(edited, beats, loudness, details, songChosenForYou));
   /** `SongList` edits the stored songs, each once; the playlist's repeats (ADR-0047) are `PlaylistLane`'s alone. */
   const ownedSongs = $derived(playlist.songs.filter((song) => song.repeated !== true));
 
