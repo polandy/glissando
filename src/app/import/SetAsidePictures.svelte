@@ -6,7 +6,7 @@
   import { getTranslator } from "../i18n/context";
   import ViewPictureButton from "./ViewPictureButton.svelte";
   import type { SetAsideGroup } from "./picture-culling";
-  import { byCaptureTime, latestCaptured } from "./set-aside-view";
+  import { byCaptureTime, latestCaptured, similarGroupHeading } from "./set-aside-view";
 
   /** "Take all in" undoes the whole cull. */
   let {
@@ -36,28 +36,13 @@
     onEmptied: (pictureId: string) => void;
   } = $props();
 
-  const { t, formatDate, formatTime, formatMinuteRange } = getTranslator();
+  const translator = getTranslator();
+  const { t, formatDate, formatTime } = translator;
   const OWN_HEADING_ID = "set-aside-heading";
   let section: HTMLElement | undefined = $state();
 
   const keptPicture = (keptId: string): StoredPicture | undefined =>
     pictures.find((picture) => picture.id === keptId);
-
-  const WHEN_MARK = "\u{E000}";
-
-  /** Split around `{when}` so each language keeps its own word order. */
-  function headingParts(
-    sharpestKept: boolean,
-    first: StoredPicture,
-    last: StoredPicture,
-  ): { before: string; when: string; after: string } {
-    const message = t(sharpestKept ? "cull.similarGroupSharpestKept" : "cull.similarGroup", {
-      when: WHEN_MARK,
-    });
-    const [before = "", after = ""] = message.split(WHEN_MARK);
-    const when = `${formatDate(first.capturedAt)} ${formatMinuteRange(first.capturedAt, last.capturedAt)}`;
-    return { before, when, after };
-  }
 
   /** Focus goes to the next picture's +, the previous one at the end. */
   function takeIn(pictureId: string): void {
@@ -128,7 +113,7 @@
         {@const first = shown[0]}
         {@const last = shown.at(-1)}
         {#if first !== undefined && last !== undefined}
-          {@const heading = headingParts(kept !== undefined, first, last)}
+          {@const heading = similarGroupHeading(translator, kept !== undefined, first, last)}
           <h3>
             <Separated text={heading.before} /><span class="when mono">
               {heading.when}
