@@ -1,6 +1,9 @@
 import { flushSync } from "svelte";
 import { afterEach, describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
+import { levelMs, syntheticLoudness } from "../../../compose/energy/testing/synthetic-loudness";
+import type { SongBeats } from "../../../compose/playlist";
+import { MemoryLibraryStore } from "../../../library/testing/memory-store";
 import { whenRendered } from "../../testing/when-rendered";
 import {
   cleanupMoodSheet,
@@ -92,9 +95,26 @@ describe.each([
   it("scrolls nowhere sideways and moves nothing when the mood or the energy changes", async () => {
     await page.viewport(width, height);
     document.documentElement.setAttribute("data-theme", theme);
-    const ports = await playingPorts();
-    const { target, props } = setUp(details(), ports);
-    await whenRendered(target, '[data-testid="mood-preview-stage"]');
+    // A song with loudness and a tempo, so the range and the beat wordings are reserved too.
+    const store = new MemoryLibraryStore();
+    await store.putMusic("m", new Blob([]));
+    await store.putMusicLoudness(
+      "m",
+      syntheticLoudness([...levelMs(-30, 15_000), ...levelMs(-12, 15_000)]),
+    );
+    const ports = await playingPorts(
+      {
+        songs: [{ id: "m", fileName: "m.mp3", durationMs: 30_000, mimeType: "audio/mpeg" }],
+        energyPacing: true,
+      },
+      store,
+    );
+    const beats: SongBeats = new Map([
+      ["m", { kind: "beats", beatsMs: [0, 1000, 2000], beatsPerMinute: 60 }],
+    ]);
+    const { target, props } = setUp(details(), ports, beats);
+    // The strip shows once the loudness is read, and with it every wording.
+    await whenRendered(target, "figure");
 
     const positions = (): number[] =>
       [energySwitch(), dialogEl()?.querySelector("footer")].map(
@@ -112,7 +132,7 @@ describe.each([
       props.slideshow = details({ ...chosen, energyPacing });
       props.previewPorts = {
         ...ports,
-        stored: { ...ports.stored, ...chosen, ...(energyPacing ? { energyPacing } : {}) },
+        stored: { ...ports.stored, ...chosen, energyPacing },
       };
       flushSync();
 
