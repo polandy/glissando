@@ -16,6 +16,7 @@ export class FakeShareLinkApi implements ShareLinkApi {
   readonly #slideshowId: string;
   #tokens = 0;
   #last: Promise<unknown> = Promise.resolve();
+  #gate: Promise<void> = Promise.resolve();
 
   constructor(slideshowId: string, shared: ShareLink | null) {
     this.#slideshowId = slideshowId;
@@ -60,6 +61,13 @@ export class FakeShareLinkApi implements ShareLinkApi {
     });
   }
 
+  /** Holds back every answer from now until the returned function is called. */
+  hold(): () => void {
+    const gate = Promise.withResolvers<undefined>();
+    this.#gate = gate.promise;
+    return () => gate.resolve(undefined);
+  }
+
   /** Settles once the last call made has. */
   async settled(): Promise<void> {
     await this.#last.catch(() => undefined);
@@ -67,7 +75,7 @@ export class FakeShareLinkApi implements ShareLinkApi {
 
   #answer<Answer>(method: string, slideshowId: string, answer: () => Answer): Promise<Answer> {
     const request = `${method} /api/library/slideshows/${slideshowId}/share`;
-    const result = Promise.resolve().then(() => {
+    const result = this.#gate.then(() => {
       if (slideshowId !== this.#slideshowId) throw new Error(`no slideshow "${slideshowId}"`);
       if (this.failWith !== null) throw this.failWith;
       if (this.down) throw new ServerLibraryUnavailableError(request);
