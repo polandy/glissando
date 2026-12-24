@@ -40,7 +40,8 @@ other slideshow. A self-hosted Glissando has no demo.
    If pictures were set aside while you chose them, because they are blurry or nearly the same as a sharper
    one, the slideshow's screen says how many. **Look at them** shows them, **+** takes one into the slideshow
    at its place by date, and **Take all in** takes them all; **Undo** puts them back. The **✕** drops them.
-   The offer is also gone once you reload or close Glissando, and lasts a day at most.
+   The offer is also gone once you reload or close Glissando. Take in what you want within a day: after that,
+   the pictures may be gone.
 4. **Play.** Motion and transitions are chosen for you — people stay in frame, scenery gets a slow
    sweep, a soft picture is zoomed in less, changes follow the beat.
 

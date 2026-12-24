@@ -61,6 +61,6 @@ Creating the slideshow hands their list to its screen (`import/set-aside-handove
   and the focus pass looks at them. The count goes down; at 0 the notice and the sheet close and the focus moves to "Add media".
   The toast "n pictures added" with "Undo" takes them out again and puts them back into the list.
 - **✕** and deleting the slideshow forget the list; the next clean-up deletes the pictures' files.
-- **How long**: the list lives in memory, so it is gone after a reload; leaving the screen keeps it. The files are kept for a
-  day at most ([ABANDONED_IMPORTS.md](../../library/ABANDONED_IMPORTS.md)). A picture whose file is gone is not offered, or is
+- **How long**: the list lives in memory, so it is gone after a reload; leaving the screen keeps it. The files are sure to be kept for
+  a day; a later clean-up may delete them ([ABANDONED_IMPORTS.md](../../library/ABANDONED_IMPORTS.md)). A picture whose file is gone is not offered, or is
   skipped when it is taken in, and the count is corrected.
