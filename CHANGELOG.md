@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.1.22](https://github.com/polandy/glissando/compare/glissando-v0.1.21...glissando-v0.1.22) (2026-12-24)
+
+
+### Features
+
+* **compose:** a slideshow stores how strong its motion is ([#587](https://github.com/polandy/glissando/issues/587)) ([e399a76](https://github.com/polandy/glissando/commit/e399a7639747d38312f0345474476656951c4833))
+* **mood:** the Mood sheet says in one sentence what the viewer sees ([#602](https://github.com/polandy/glissando/issues/602)) ([157a85a](https://github.com/polandy/glissando/commit/157a85adc334ff04c8a1c9596ca97f950453c538))
+* **music:** the music step opens with a song already chosen ([#599](https://github.com/polandy/glissando/issues/599)) ([ed6cba5](https://github.com/polandy/glissando/commit/ed6cba5fcc1a07d487ae43c5016bd80ada9bf3ff))
+* **music:** the suggested song is marked "Chosen for you" ([#603](https://github.com/polandy/glissando/issues/603)) ([1ec5ce8](https://github.com/polandy/glissando/commit/1ec5ce8d8d0ffd842636bf0a5d6abefabefee5bd))
+* **share-link:** a link's end date can be changed without a new address ([#588](https://github.com/polandy/glissando/issues/588)) ([1e6301d](https://github.com/polandy/glissando/commit/1e6301d6eec8ad4772574d786a513f6372cf472d))
+* **share-link:** the link is made when its sheet opens ([#596](https://github.com/polandy/glissando/issues/596)) ([bb3f463](https://github.com/polandy/glissando/commit/bb3f46320452ce73c933d9bd38f84d76544f6239))
+* **tv:** an "On TV" button beside Play replaces the row in More settings ([#601](https://github.com/polandy/glissando/issues/601)) ([66ccf27](https://github.com/polandy/glissando/commit/66ccf271175c66f34d40b73793d7cc293d4a9c3e))
+
+
+### Bug Fixes
+
+* **ci:** an edit of a merged pull request no longer cancels main's run ([#594](https://github.com/polandy/glissando/issues/594)) ([4e80a90](https://github.com/polandy/glissando/commit/4e80a9078b62e0b0190f4cd31b190ae254ef4194))
+* **focus:** the object-kernels check works under rootless Docker ([#600](https://github.com/polandy/glissando/issues/600)) ([bb04b57](https://github.com/polandy/glissando/commit/bb04b578b2bc2f54ea8665f89720e345cbbeb25a))
+* **library:** the loading card matches the loaded card on a small phone ([#597](https://github.com/polandy/glissando/issues/597)) ([6d7c540](https://github.com/polandy/glissando/commit/6d7c540676317b95db389292fb5c043fd093d980))
+* **player:** the decode worker ends only once it has answered every decode ([#590](https://github.com/polandy/glissando/issues/590)) ([579f132](https://github.com/polandy/glissando/commit/579f1324deeccf63141ffad3d56cc0a090c45308))
+
 ## [0.1.21](https://github.com/polandy/glissando/compare/glissando-v0.1.20...glissando-v0.1.21) (2026-12-23)
 
 
