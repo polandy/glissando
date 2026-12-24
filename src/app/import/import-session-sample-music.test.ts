@@ -1,79 +1,25 @@
 import { describe, expect, it } from "vitest";
 import { MemoryLibraryStore } from "../../library/testing/memory-store";
-import { sha256 } from "../../sample-music/sha256";
-import { sampleMediaId, type SampleTrack } from "../../sample-music/sample-tracks";
+import { sampleMediaId } from "../../sample-music/sample-tracks";
 import type { SampleSongPickPorts } from "../sample-music/sample-song-pick";
-import { chosenSongs } from "./import-session";
+import { chosenSongs, type ImportSessionPorts } from "./import-session";
 import {
   LoggingStore,
   choicesOf,
   pictureFile,
   sessionWith,
 } from "./testing/import-session-fixtures";
+import { heldDownload, holding, ONLINE, sampleMusicPorts, track } from "./testing/sample-music-ports";
 
-const SAMPLE_BYTES = new TextEncoder().encode("sample bytes");
-
-function toBase64(bytes: Uint8Array): string {
-  let binary = "";
-  for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary);
-}
-
-const track: SampleTrack = {
-  id: "hold-the-frame",
-  title: "Hold the Frame",
-  durationMs: 175_099,
-  bytes: SAMPLE_BYTES.length,
-  sha256: toBase64(sha256(SAMPLE_BYTES)),
-};
-
-/** A download the test drives by hand: starts, then is told to succeed, fail or stay open. */
-function heldDownload() {
-  let resolve: (result: {
-    ok: boolean;
-    status: number;
-    body: ReadableStream<Uint8Array> | null;
-  }) => void = () => undefined;
-  let reject: (error: unknown) => void = () => undefined;
-  let signal: AbortSignal | undefined;
-  let markStarted: () => void = () => undefined;
-  const started = new Promise<void>((markResolve) => (markStarted = markResolve));
-  const body = (): ReadableStream<Uint8Array> =>
-    new ReadableStream({
-      start(controller) {
-        controller.enqueue(new TextEncoder().encode("sample bytes"));
-        controller.close();
-      },
-    });
-  return {
-    started,
-    fetch: ((_url: string, init: { readonly signal?: AbortSignal }) => {
-      signal = init.signal;
-      markStarted();
-      return new Promise((res, rej) => {
-        resolve = res;
-        reject = rej;
-      });
-    }) as SampleSongPickPorts["fetch"],
-    respond: () => resolve({ ok: true, status: 200, body: body() }),
-    failHttp: () => resolve({ ok: false, status: 500, body: null }),
-    failNetwork: () => reject(new Error("network down")),
-    aborted: () => signal?.aborted === true,
-  };
-}
-
-function sampleMusicPorts(overrides: Partial<SampleSongPickPorts> = {}): SampleSongPickPorts {
-  return {
-    baseUrl: "https://assets.example/music/",
-    fetch: () => Promise.reject(new Error("no download expected in this test")),
-    hasMusic: () => Promise.resolve(false),
-    musicBlob: () => Promise.reject(new Error("not stored")),
+async function sessionWithPictures(
+  store: MemoryLibraryStore,
+  sampleMusic?: SampleSongPickPorts,
+  overrides: Partial<ImportSessionPorts> = {},
+) {
+  const setup = sessionWith(store, {
+    ...(sampleMusic === undefined ? {} : { sampleMusic }),
     ...overrides,
-  };
-}
-
-async function sessionWithPictures(store: MemoryLibraryStore, sampleMusic: SampleSongPickPorts) {
-  const setup = sessionWith(store, { sampleMusic });
+  });
   setup.session.addPictures([pictureFile("one.jpg", "2025-07-01T10:00:00Z")]);
   await setup.session.intake.settled();
   return setup;
@@ -248,5 +194,62 @@ describe("ImportSession, sample music", () => {
     await download.started;
 
     await expect(session.create("de")).rejects.toThrow(/still being read|still downloading/);
+  });
+});
+
+const SUGGESTED = "before-the-world-awakens";
+
+describe("ImportSession, the song suggestion (ADR-0067)", () => {
+  const suggesting = (sampleMusic?: SampleSongPickPorts) =>
+    sessionWithPictures(new MemoryLibraryStore(), sampleMusic, { network: ONLINE });
+
+  it("adds the suggested song when the music step opens without one", async () => {
+    const { session } = await suggesting(holding(SUGGESTED));
+
+    await session.openMusicStep();
+
+    expect(chosenSongs(choicesOf(session))).toMatchObject([{ sample: { trackId: SUGGESTED } }]);
+  });
+
+  it("does not suggest again after the song was removed", async () => {
+    const { session } = await suggesting(holding(SUGGESTED));
+    await session.openMusicStep();
+    session.removeSampleTrack(SUGGESTED);
+
+    await session.openMusicStep();
+
+    expect(choicesOf(session).songs).toEqual([]);
+  });
+
+  it("drops a suggestion that could not be fetched, without an error", async () => {
+    const download = heldDownload();
+    const { session, errors } = await suggesting(sampleMusicPorts({ fetch: download.fetch }));
+    const opened = session.openMusicStep();
+    await download.started;
+
+    download.failHttp();
+    await opened;
+
+    expect(download.urls).toEqual([`https://assets.example/music/${SUGGESTED}.mp3`]);
+    expect(choicesOf(session).songs).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+
+  it("suggests nothing when sample music is turned off", async () => {
+    const { session } = await suggesting();
+
+    await session.openMusicStep();
+
+    expect(choicesOf(session).songs).toEqual([]);
+  });
+
+  it("sets repeat for a slideshow created with only the suggestion", async () => {
+    const { session } = await suggesting(holding(SUGGESTED));
+    await session.openMusicStep();
+
+    const created = await session.create("de");
+
+    expect(created.songs.map((song) => song.sampleTrack)).toEqual([SUGGESTED]);
+    expect(created.repeatMusic).toBe(true);
   });
 });
