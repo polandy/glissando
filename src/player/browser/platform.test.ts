@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AudioElementMusic } from "./platform";
-import { SOURCE_ATTRIBUTE } from "./release-audio";
+import { SEEK_ABANDONED_MS, SOURCE_ATTRIBUTE } from "./release-audio";
 
 /** What the teardown touches, recording the calls. */
 class FakeAudioElement extends EventTarget {
@@ -15,7 +15,10 @@ class FakeAudioElement extends EventTarget {
 }
 
 describe("AudioElementMusic dispose", () => {
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
 
   const RELEASED = ["pause", `removeAttribute ${SOURCE_ATTRIBUTE}`, "load"];
 
@@ -72,5 +75,44 @@ describe("AudioElementMusic dispose", () => {
     audio.dispatchEvent(new Event("seeked"));
 
     expect(audio.calls).toEqual(RELEASED);
+  });
+
+  // WebKit can leave a seek on a paused song unfinished, with no event ever.
+  it.each([
+    ["at dispose", 4],
+    ["made during loading", 0],
+  ])("releases a song whose seek %s never ends, only after the deadline", (_name, readyState) => {
+    vi.useFakeTimers();
+    const audio = disposedWhile(readyState, true);
+    if (readyState === 0) {
+      audio.readyState = 1;
+      audio.dispatchEvent(new Event("loadedmetadata"));
+    }
+
+    vi.advanceTimersByTime(SEEK_ABANDONED_MS - 1);
+    expect(audio.calls).toEqual(["pause"]);
+    vi.advanceTimersByTime(1);
+
+    expect(audio.calls).toEqual(RELEASED);
+  });
+
+  it("releases only once when the seek ends before the deadline", () => {
+    vi.useFakeTimers();
+    const audio = disposedWhile(4, true);
+
+    audio.seeking = false;
+    audio.dispatchEvent(new Event("seeked"));
+    vi.advanceTimersByTime(SEEK_ABANDONED_MS);
+
+    expect(audio.calls).toEqual(RELEASED);
+  });
+
+  it("never gives up on a song that is still loading", () => {
+    vi.useFakeTimers();
+    const audio = disposedWhile(0);
+
+    vi.advanceTimersByTime(SEEK_ABANDONED_MS * 2);
+
+    expect(audio.calls).toEqual(["pause"]);
   });
 });
