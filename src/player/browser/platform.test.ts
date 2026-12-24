@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AudioElementMusic } from "./platform";
-import { SEEK_ABANDONED_MS, SOURCE_ATTRIBUTE } from "./release-audio";
+import { FAILED_EVENT, SEEK_ABANDONED_MS, SOURCE_ATTRIBUTE } from "./release-audio";
 
 /** What the teardown touches, recording the calls. */
 class FakeAudioElement extends EventTarget {
@@ -41,7 +41,7 @@ describe("AudioElementMusic dispose", () => {
     ]);
   });
 
-  it.each(["loadedmetadata", "error"])(
+  it.each(["loadedmetadata", FAILED_EVENT])(
     "keeps the source of a song still loading until its %s event",
     (event) => {
       const audio = disposedWhile(0);
@@ -54,15 +54,18 @@ describe("AudioElementMusic dispose", () => {
   );
 
   // A song played again after its end loads anew, with its metadata still there.
-  it.each(["seeked", "error"])("keeps the source of a seeking song until its %s event", (event) => {
-    const audio = disposedWhile(4, true);
-    expect(audio.calls).toEqual(["pause"]);
+  it.each(["seeked", FAILED_EVENT])(
+    "keeps the source of a seeking song until its %s event",
+    (event) => {
+      const audio = disposedWhile(4, true);
+      expect(audio.calls).toEqual(["pause"]);
 
-    audio.seeking = false;
-    audio.dispatchEvent(new Event(event));
+      audio.seeking = false;
+      audio.dispatchEvent(new Event(event));
 
-    expect(audio.calls).toEqual(RELEASED);
-  });
+      expect(audio.calls).toEqual(RELEASED);
+    },
+  );
 
   it("keeps the source while a seek made during loading is still under way", () => {
     const audio = disposedWhile(0);
