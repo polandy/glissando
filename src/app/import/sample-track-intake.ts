@@ -19,7 +19,7 @@ export function isSampleTrackAdded(host: SongRowHost, trackId: SampleTrackId): b
   return sampleTrackIsAdded(host.songs(), trackId);
 }
 
-/** A listed track is left alone; `dropFailed` removes a failed download's row instead. */
+/** A listed track is left alone. With `dropFailed`, a failed download leaves no row behind. */
 export async function addSampleTrack(
   host: SongRowHost,
   track: SampleTrack,
