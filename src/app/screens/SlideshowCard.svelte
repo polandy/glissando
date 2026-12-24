@@ -194,7 +194,7 @@
   .music {
     display: flex;
   }
-  /* Two lines each for facts and date, as the loading skeleton reserves them. */
+  /* Two lines each for facts and date, as in the loading skeleton; 34px is padding plus gaps. */
   @container (max-width: 360px) {
     .meta {
       min-height: calc(

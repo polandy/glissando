@@ -19,5 +19,5 @@
   (`export-errors/describe-export-failure.ts`), never the error's own message; that goes to the console
   and a "Show details" fold (`scripts/no-raw-error-text.sh` guards it).
 - **Route skeleton** (`routes/RouteSkeleton.svelte`): stands where loading content will be. The start
-  screen's cards are as big as the loaded ones; up to 360 px wide, card and skeleton reserve two lines
-  each for the facts and the date.
+  screen's cards are as wide as the loaded ones, and as tall as a card with facts and a date on one
+  line each; up to 360 px wide, card and skeleton reserve two lines for each.
