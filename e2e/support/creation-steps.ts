@@ -6,6 +6,7 @@ const CREATION_COPY = {
   de: {
     newSlideshow: "Neue Diashow",
     choosePictures: "Bilder auswählen",
+    picture: "Bild",
     pictures: "Bilder",
     next: "Weiter",
     musicHeading: "Welche Musik?",
@@ -16,6 +17,7 @@ const CREATION_COPY = {
   en: {
     newSlideshow: "New slideshow",
     choosePictures: "Choose pictures",
+    picture: "picture",
     pictures: "pictures",
     next: "Next",
     musicHeading: "Which music?",
@@ -49,7 +51,8 @@ export async function choosePictures(
   const copy = CREATION_COPY[language];
   await chooseFiles(page, page.getByRole("button", { name: copy.choosePictures }), files);
   // The bare count also names the queue row; only the settled summary goes on to the dates.
-  await expect(page.getByText(new RegExp(`^${storedCount} ${copy.pictures}\\s*·`))).toBeVisible();
+  const noun = storedCount === 1 ? copy.picture : copy.pictures;
+  await expect(page.getByText(new RegExp(`^${storedCount} ${noun}\\s*·`))).toBeVisible();
 }
 
 /** Starts a new slideshow with `files` and goes on to its music step. */
