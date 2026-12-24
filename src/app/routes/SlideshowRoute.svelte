@@ -10,9 +10,9 @@
   import SlideshowScreen from "../screens/SlideshowScreen.svelte";
   import { animationFrames, performanceClock } from "../../player";
   import { REDUCED_MOTION_QUERY } from "../../ui-kit/reduced-motion";
-  import ChunkLoadFailed from "./ChunkLoadFailed.svelte";
   import RouteSkeleton from "./RouteSkeleton.svelte";
   import PlayerLayer from "./PlayerLayer.svelte";
+  import SlideshowEditorRoutes from "./SlideshowEditorRoutes.svelte";
   import ServerCopyConfirm from "./ServerCopyConfirm.svelte";
   import { deleteShownSlideshow } from "./slideshow-exits";
   import { must } from "./must";
@@ -51,14 +51,9 @@
     playbackQuality,
     editingPictureId,
     editingMusic,
-    musicAudio,
     musicOutput,
     decodeClipSound,
-    readClipPeaks,
-    songIntake,
-    samplePreview,
     fineSettingsFold,
-    musicEditorDetails,
     chosenSongMarks,
     onBack,
     onPlay,
@@ -72,6 +67,7 @@
     onGone,
     onError,
     log,
+    ...editorOnly
   }: SlideshowRouteProps = $props();
   const translator = getTranslator();
   /** The selection survives the picture editor: back there, the edited picture is selected. */
@@ -171,53 +167,28 @@
   });
 </script>
 
-{#if editingPictureId !== null && stored !== null && editor !== null}
-  {#await import("./PictureEditorRoute.svelte")}
-    <RouteSkeleton variant="strip" />
-  {:then { default: PictureEditorRoute }}
-    <PictureEditorRoute
-      {store}
-      {stored}
-      {focus}
-      {focusPass}
-      passPaused={screenFocus.passPaused}
-      {analysisPass}
-      {editor}
-      pictureId={editingPictureId}
-      {saving}
-      {onBack}
-      onOpen={onEdit}
-      {onPlayFrom}
-      {onError}
-      {log}
-      {readClipPeaks}
-    />
-  {:catch error}
-    <ChunkLoadFailed {error} {onError} {onBack} />
-  {/await}
-{:else if editingMusic && stored !== null && editor !== null}
-  {#await import("./MusicEditorRoute.svelte")}
-    <RouteSkeleton variant="strip" />
-  {:then { default: MusicEditorRoute }}
-    <MusicEditorRoute
-      {store}
-      {stored}
-      {editor}
-      {analysisPass}
-      audio={musicAudio}
-      {songIntake}
-      {samplePreview}
-      detailsStore={musicEditorDetails}
-      {chosenSongMarks}
-      {toaster}
-      {saving}
-      {onBack}
-      {onError}
-      {log}
-    />
-  {:catch error}
-    <ChunkLoadFailed {error} {onError} {onBack} />
-  {/await}
+{#if (editingPictureId !== null || editingMusic) && stored !== null && editor !== null}
+  <SlideshowEditorRoutes
+    ports={{
+      ...editorOnly,
+      store,
+      stored,
+      editor,
+      focus,
+      focusPass,
+      passPaused: screenFocus.passPaused,
+      analysisPass,
+      editingPictureId,
+      saving,
+      onBack,
+      onEdit,
+      onPlayFrom,
+      onError,
+      log,
+      chosenSongMarks,
+      toaster,
+    }}
+  />
 {:else if details !== null}
   <SlideshowScreen
     bind:selection
