@@ -11,7 +11,7 @@ import {
   type SampleSongPickPorts,
   type SampleSongRow,
 } from "../sample-music/sample-song-pick";
-import type { ChosenSong } from "./import-session";
+import type { ChosenSong } from "./import-session-types";
 import { replaceRow, type SongRowHost } from "./song-row-host";
 
 /** Whether `trackId` already has a row: downloading or chosen (SAMPLE_MUSIC.md). */
