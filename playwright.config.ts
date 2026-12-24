@@ -1,3 +1,4 @@
+import { env } from "node:process";
 import { defineConfig, devices } from "@playwright/test";
 import { E2E_TV_STREAM_ENV } from "./e2e/support/tv-stream-plugin.ts";
 import { BELOW_PATH, BELOW_PATH_PORT, BELOW_PATH_URL } from "./e2e/support/below-path.ts";
@@ -15,6 +16,9 @@ const WITH_TV_STREAM = `${E2E_TV_STREAM_ENV}=1`;
 const VITE_PREVIEW = "npx vite preview --bypass-lock";
 const BASE_URL = `http://localhost:${PREVIEW_PORT}`;
 const PREVIEW_ENV = { GLISSANDO_PUBLIC_INSTALL: "true", GLISSANDO_DEMO_URL: DEMO_URL };
+// Without a GPU, WebKit's GPU painting compiles its shaders to CPU code on one thread: about 20 s
+// while Mesa's shader cache is empty, which times out a long case that runs first.
+const WEBKIT_PAINTS_ON_THE_CPU = { WEBKIT_SKIA_ENABLE_CPU_RENDERING: "1" };
 
 export default defineConfig({
   testDir: "e2e",
@@ -33,7 +37,13 @@ export default defineConfig({
   projects: [
     { name: "chromium", use: devices["Desktop Chrome"] },
     { name: "firefox", use: devices["Desktop Firefox"] },
-    { name: "webkit", use: devices["Desktop Safari"] },
+    {
+      name: "webkit",
+      use: {
+        ...devices["Desktop Safari"],
+        launchOptions: { env: { ...env, ...WEBKIT_PAINTS_ON_THE_CPU } },
+      },
+    },
   ],
   // Started in order, so the second preview serves the build the first one made.
   webServer: [

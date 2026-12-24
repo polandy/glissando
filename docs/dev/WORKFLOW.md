@@ -56,6 +56,8 @@ here; this file is the full text.
   page handles a network response, in code that reports to the inspector (Playwright's connection).
   Workers that are never terminated trigger it too, so no worker lifetime avoids it; it showed about
   once in 14,000 worker starts of the player's stress runs.
+- **WebKit's e2e cases paint on the CPU** (why: `playwright.config.ts`). With
+  `MESA_SHADER_CACHE_DISABLE=true` in the container, every run is a cold start.
 - **Touch emulation** (`src/app/testing/coarse-pointer.ts`, `touch-input.ts`) leaves Chromium's
   page at `(hover: none)` for good: a file that uses it goes into `TOUCH_EMULATION_TESTS` in
   `vite.config.ts`, which runs on a Chromium page of its own.
