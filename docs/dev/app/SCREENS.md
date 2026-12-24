@@ -90,4 +90,4 @@ the panel as a compact card, then the strip's header and the strip, so Play and 
 tiles share a phone screen (390 x 844, with "More settings" closed or open). The card is one
 title row (the title and "Share"; no eyebrow, no date range), the Music/Mood/Look tiles
 shrunk to chips (icon, small uppercase label, the value in at most two lines; only Mood keeps
-its phrase) and the "More settings" row.
+its phrase, and Music its "Chosen for you") and the "More settings" row.
