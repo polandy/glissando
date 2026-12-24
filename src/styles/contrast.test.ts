@@ -17,6 +17,10 @@ describe.each(themes)("contrast in the $name theme", ({ css }) => {
     expect(contrast(get("--gl-field-line"), get(ground))).toBeGreaterThanOrEqual(NON_TEXT_MIN);
   });
 
+  it.each(["--gl-hover", "--gl-accent-tint"])("ink reads on a badge filled with %s", (fill) => {
+    expect(contrast(get("--gl-ink"), get(fill))).toBeGreaterThanOrEqual(TEXT_MIN);
+  });
+
   it("measures a known pair (black on white is 21:1)", () => {
     expect(contrast(get("black"), get("white"))).toBeCloseTo(21, 5);
   });
