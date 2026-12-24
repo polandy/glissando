@@ -18,7 +18,7 @@ The share page (share_link/RECIPIENTS_PAGE.md) is also the TV page: `share.html`
   remote presses it) that unlocks the music and then says "Sound is allowed". The blocks are a
   QR code of `<origin>/?tv=<code>` with "Scan with your phone's camera", and the code in mono
   letters at `clamp(48px, min(16vw, 30vh), 320px)` with "or open a slideshow on your phone, tap
-  “Show on TV” and type these letters". They stand side by side; up to 720 px width on a screen
+  “On TV” and type these letters". They stand side by side; up to 720 px width on a screen
   at least 600 px high they stack. Below 600 px height everything is closer together, the title
   smaller and the QR code 30vh, at most 240 px; below 400 px height the captions are
   body size. The connected, ended and unreachable cards are

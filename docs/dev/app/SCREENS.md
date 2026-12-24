@@ -36,7 +36,7 @@
   chosen-motion ones included: their automatic focus is still found and shown, not used for their
   motion), a hint once a motion is chosen, and where the result is kept ("Stored on
   this device." or "Shared with every device on your Glissando server."); a 16:9
-  cover of the first picture, the only Play control (a tap anywhere on it plays; a "▶ Play · 0:56" pill bottom left), then the pictures in play
+  cover of the first picture, the only Play control (a tap anywhere on it plays; a "▶ Play · 0:56" pill bottom left; a server slideshow adds a quiet "On TV" pill beside it, tv_remote/IN_THE_APP.md), then the pictures in play
   order, each with its number and day-change date (one day: time), under "Sorted by capture date" or, once
   the user reordered, "Your order" (with "Drag to reorder", narrow: "Hold and drag to reorder"); right of the
   count "Add media" (narrow: "Add"; the only way in, the strip has no add tile; [ADDING_PICTURES.md](slideshow-editing/ADDING_PICTURES.md), Adding pictures). Beside it (up to 1024 px: under the play preview, above the strip's header) an
@@ -81,7 +81,7 @@ The info panel (ADR-0048, mockup option A:
   on the device for every slideshow. It opens Transitions and Portrait pictures as
   rows (label, value, summary, chevron; the whole row opens the sheet) and Trip chapters as an
   inline switch row with a one-line helper (the slideshow-wide automatic-chapters switch), then
-  storage and "Show on TV". E2E-083: tiles up front, Fine settings folded by default, its state
+  storage. E2E-083: tiles up front, Fine settings folded by default, its state
   survives a reload.
 
 Up to 1024 px wide (a container query on `.screen`) the layout stacks: the play preview, then

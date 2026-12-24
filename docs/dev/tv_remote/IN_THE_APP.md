@@ -1,12 +1,14 @@
 # In the app
 
-- **Entry**: with the server library on, the info panel of a server slideshow gets a "Show on TV"
-  row under the share row (`TvRow.svelte`: a TV icon, "Show on TV", "Play it on a TV and use
-  your phone as the remote", chevron), and the start screen opens the same sheet when the page
-  was opened as `/?tv=<code>` (the TV's QR code); the query is removed from the address after it
-  is read, other parameters and the hash stay. A device slideshow shows no row.
+- **Entry**: with the server library on, the cover of a server slideshow carries a second button
+  beside Play: "On TV" (a TV icon; `PlayPreview.svelte`). It is a quiet pill on the surface
+  colour, so Play stays the one accent. Where the two don't fit in one line they wrap, and
+  neither covers the other. A tap anywhere else on the cover plays. The start screen opens the
+  same sheet when the page was opened as `/?tv=<code>` (the TV's QR code); the query is removed
+  from the address after it is read, other parameters and the hash stay. A device slideshow has
+  no button.
 - **Sheet** (`TvSheet.svelte`; a dialog on desktop, a bottom sheet on the phone; closing gives
-  focus back to the row):
+  focus back to the cover's button):
   1. **Code**: "Show on TV", "Open <address>/tv in the TV's browser, then scan the code on the
      screen with your camera or type it here.", four single-letter boxes (upper-cased, only the
      code's letters; a pasted code fills them; Backspace in an empty box removes the letter
@@ -27,9 +29,9 @@
   lands after the close changes nothing: the sheet stays closed and no remote page opens. Once
   shown, the TV belongs to the remote page and closing does nothing to it.
 - **Code**: `src/app/tv-remote/`: `tv-session.ts` (the sheet's steps and calls through a
-  `TvApi` port, unit-tested with a fake), `TvControl.svelte` (row plus sheet), `TvRow.svelte`,
+  `TvApi` port, unit-tested with a fake), `TvControl.svelte` (the sheet while it is open),
   `TvSheet.svelte` with `TvCodeBoxes.svelte` and `TvSlideshowCards.svelte`, `tv-code.ts`
   (normalising typed or pasted codes, reading `?tv=`). The HTTP calls are
   `src/server-library/http-tv-client.ts` (`TvRefusedError` for the server's refusals); the
   browser wiring and the `?tv=` read are `src/app/server-library/server-slideshow-sessions.ts`.
-  Words: `tvSheet.*` in `catalogue-{de,en}-tv-sheet.ts`.
+  Words: `tvSheet.*` in `src/app/i18n/catalogue-de.ts` and `catalogue-en.ts`.
