@@ -2,7 +2,7 @@ import { type Page } from "@playwright/test";
 import { expectSlideshowScreen, openImport } from "./app";
 import { LIBRARY_PAGE } from "./fake-glissando-server";
 
-/** Makes a server slideshow, opens Fine settings (its TV row, ADR-0048), stays on its screen. */
+/** Makes a server slideshow and stays on its screen. */
 export async function createServerSlideshow(page: Page): Promise<void> {
   await openImport(page);
   await page.getByRole("button", { name: /^Glissando-Server/ }).click();
@@ -14,5 +14,4 @@ export async function createServerSlideshow(page: Page): Promise<void> {
   await page.getByRole("button", { name: "Weiter" }).click();
   await page.getByRole("button", { name: "Ohne Musik erstellen" }).click();
   await expectSlideshowScreen(page);
-  await page.getByRole("button", { name: "Weitere Einstellungen" }).click();
 }

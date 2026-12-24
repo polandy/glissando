@@ -1,5 +1,8 @@
-import { flushSync } from "svelte";
+import "../../styles/tokens.css";
+import "../../styles/base.css";
+import { flushSync, tick } from "svelte";
 import { afterEach, describe, expect, it } from "vitest";
+import { page } from "vitest/browser";
 import { ShareLinkSession } from "../share-link/share-link-session";
 import { FakeShareLinkApi } from "../share-link/testing/fake-share-link-api";
 import { harness } from "../tv-remote/tv-session-fixtures";
@@ -43,7 +46,15 @@ function serverRows() {
   return { shareLink, tv: harness({ openedFrom: "show" }).session };
 }
 
-const tvRow = () => document.querySelector(".tv-row");
+const buttons = () => [...document.querySelectorAll("button")];
+const tvButton = () => buttons().find((button) => button.textContent.trim() === "Am Fernseher");
+const playButton = () =>
+  buttons().find((button) => button.getAttribute("aria-label") === "Abspielen");
+
+function present<T>(found: T | null | undefined): T {
+  if (found === null || found === undefined) throw new Error("expected an element");
+  return found;
+}
 
 describe("SlideshowScreen, where the slideshow lives", () => {
   it("tells nothing about it while the server library is off", () => {
@@ -72,17 +83,17 @@ describe("SlideshowScreen, where the slideshow lives", () => {
   });
 
   it("offers a server slideshow on the TV", () => {
-    mountScreen(details(["a", "b"]), { english: true, storage: SERVER, serverRows: serverRows() });
+    mountScreen(details(["a", "b"]), { storage: SERVER, serverRows: serverRows() });
 
-    expect(tvRow()?.textContent).toContain("Show on TV");
+    expect(tvButton()).toBeDefined();
   });
 
   it("offers a device slideshow nothing to show on a TV", () => {
     const device = { kind: "device", fromImmich: 2, fromDevice: 0 } as const;
-    mountScreen(details(["a", "b"]), { english: true, storage: device });
+    mountScreen(details(["a", "b"]), { storage: device });
 
-    expect(storageRow()?.textContent).toContain("On this device");
-    expect(tvRow()).toBeNull();
+    expect(playButton()).toBeDefined();
+    expect(tvButton()).toBeUndefined();
   });
 
   it.each([
@@ -93,6 +104,88 @@ describe("SlideshowScreen, where the slideshow lives", () => {
 
     expect(storageRow()?.textContent).toContain("On this device");
     expect(storageRow()?.textContent).toContain(line);
+  });
+});
+
+const PHONES = [
+  { width: 320, height: 640 },
+  { width: 412, height: 915 },
+] as const;
+const HIT_MIN_PX = 44;
+const LONG_SECONDS = 5999;
+
+describe("SlideshowScreen, the cover of a server slideshow", () => {
+  afterEach(() => document.documentElement.removeAttribute("data-theme"));
+
+  const mountCover = () => {
+    const rows = serverRows();
+    mountScreen(details(["a", "b"], { durationSeconds: LONG_SECONDS }), {
+      storage: SERVER,
+      serverRows: rows,
+    });
+    return { rows, play: present(playButton()), tv: present(tvButton()) };
+  };
+
+  it("keeps Play and Am Fernseher apart on the cover at 320 px", async () => {
+    await page.viewport(PHONES[0].width, PHONES[0].height);
+    const { play, tv } = mountCover();
+
+    const cover = present(play.parentElement).getBoundingClientRect();
+    const [a, b] = [play.getBoundingClientRect(), tv.getBoundingClientRect()];
+    const apart = a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top;
+    expect(apart).toBe(true);
+    for (const [button, box] of [
+      [play, a],
+      [tv, b],
+    ] as const) {
+      expect(box.height).toBeGreaterThanOrEqual(HIT_MIN_PX);
+      expect(box.left).toBeGreaterThanOrEqual(cover.left);
+      expect(box.right).toBeLessThanOrEqual(cover.right);
+      expect(box.top).toBeGreaterThanOrEqual(cover.top);
+      expect(box.bottom).toBeLessThanOrEqual(cover.bottom);
+      expect(button.scrollWidth).toBeLessThanOrEqual(button.clientWidth);
+    }
+  });
+
+  it.each(PHONES.flatMap((size) => ["light", "dark"].map((theme) => ({ ...size, theme }))))(
+    "scrolls nowhere sideways at $width px in $theme",
+    async ({ width, height, theme }) => {
+      await page.viewport(width, height);
+      document.documentElement.dataset["theme"] = theme;
+      const { tv } = mountCover();
+
+      expect(tv.getBoundingClientRect().right).toBeLessThanOrEqual(width);
+      const root = document.documentElement;
+      expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth);
+    },
+  );
+
+  it("plays on a tap anywhere on the picture beside the pills", async () => {
+    await page.viewport(PHONES[1].width, PHONES[1].height);
+    const { play } = mountCover();
+
+    const cover = present(play.parentElement);
+    expect(cover.querySelector("img")).not.toBeNull();
+    const box = cover.getBoundingClientRect();
+    const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 4);
+
+    expect(hit).toBe(play);
+  });
+
+  it("opens the TV sheet from the button and gives focus back to it", async () => {
+    const { rows, tv } = mountCover();
+
+    tv.click();
+    flushSync();
+    expect(document.querySelector("dialog")?.textContent).toContain(
+      "Öffne photos.example.org/tv im Browser",
+    );
+    rows.tv.close();
+    flushSync();
+    await tick();
+
+    expect(document.querySelector("dialog")).toBeNull();
+    expect(document.activeElement).toBe(tv);
   });
 });
 

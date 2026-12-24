@@ -47,7 +47,7 @@ already stores slideshows (ADR-0018) and serves them to recipients without a sig
 
 ## Consequences
 
-- The feature needs the server: a device-only Glissando shows no "Show on TV".
+- The feature needs the server: a device-only Glissando shows no "On TV" button.
 - Anyone who sees the TV's QR code (B) or has the remote's URL controls that one TV until it
   is disconnected or its page is closed; nothing else in the library is reachable from it.
 - A TV browser blocks sound until its page has been used once. A command can then not start the

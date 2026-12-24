@@ -10,6 +10,7 @@
   import MoreMenu from "./slideshow/MoreMenu.svelte";
   import { pairAction } from "./slideshow/pair-action";
   import PicturesColumn from "./slideshow/PicturesColumn.svelte";
+  import TvControl from "../tv-remote/TvControl.svelte";
   import SelectionBar from "./slideshow/SelectionBar.svelte";
   import SlideshowEditSheets from "./slideshow/SlideshowEditSheets.svelte";
   import SlideshowScreenOverlays from "./slideshow/SlideshowScreenOverlays.svelte";
@@ -86,6 +87,7 @@
   // A removed picture leaves no selection, whatever removed it.
   const selection = $derived(withoutRemoved(storedSelection, order));
   const showBar = $derived(selection.ids.size > 0 || selection.several);
+  const tv = $derived(serverRows?.tv ?? null);
 
   /** Refuses removing every picture (toast); else ids leave the selection before the prop does. */
   function removeGroup(pictureIds: readonly string[]): void {
@@ -162,6 +164,7 @@
         {slideshow}
         {onPlay}
         {pulsePlay}
+        onTv={tv === null ? undefined : () => tv.open()}
         {onAddPictures}
         {newPictureIds}
         bind:selection={() => selection, (next) => (storedSelection = next)}
@@ -186,7 +189,6 @@
         bind:this={infoPanel}
         {slideshow}
         {storage}
-        {serverRows}
         {onRename}
         onShare={() => sheets.open({ kind: "share" })}
         {onEditMusic}
@@ -263,6 +265,10 @@
   {newHtmlExport}
   {onDelete}
 />
+
+{#if tv !== null}
+  <TvControl session={tv} onClosed={() => picturesColumn?.focusTv()} />
+{/if}
 
 <style>
   .detail {

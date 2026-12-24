@@ -1067,8 +1067,7 @@ export const en: Catalogue = {
   // English copy of the share page as the TV page; typed to the German keys.
   "tvPage.pairTitle": "Show a slideshow here",
   "tvPage.scanCaption": "Scan with your phone's camera",
-  "tvPage.codeCaption":
-    "or open a slideshow on your phone, tap “Show on TV” and type these letters",
+  "tvPage.codeCaption": "or open a slideshow on your phone, tap “On TV” and type these letters",
   "tvPage.allowSound": "Allow sound",
   "tvPage.soundAllowed": "Sound is allowed",
   "tvPage.connectedTitle": "Phone connected",
@@ -1317,8 +1316,7 @@ export const en: Catalogue = {
   "sizeScale.standard": "Standard",
   "sizeScale.large": "Large",
   // English copy of "Show on TV" in the app; typed to the German keys.
-  "tvSheet.rowTitle": "Show on TV",
-  "tvSheet.rowText": "Play it on a TV and use your phone as the remote",
+  "tvSheet.coverButton": "On TV",
   "tvSheet.title": "Show on TV",
   "tvSheet.codeBefore": "Open ",
   "tvSheet.codeAfter":

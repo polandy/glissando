@@ -1556,35 +1556,52 @@
         display: grid;
         gap: var(--gl-space-16);
       }
-      .cover-play {
+      .play-cover {
         position: relative;
-        display: block;
-        width: 100%;
+        display: flex;
+        flex-wrap: wrap;
+        align-content: flex-end;
+        gap: var(--gl-space-8);
         aspect-ratio: 16 / 9;
-        padding: 0;
-        border: 0;
+        padding: var(--gl-space-12);
         border-radius: var(--gl-radius-large);
-        cursor: pointer;
       }
-      .cover-play .pic {
+      .play-cover > .pic {
         position: absolute;
         inset: 0;
         border-radius: inherit;
       }
-      .cover-play .pill {
+      .play-cover button {
+        display: flex;
+        padding: 0;
+        border: 0;
+        background: none;
+        cursor: pointer;
+      }
+      .cover-play::after {
+        content: "";
         position: absolute;
-        left: var(--gl-space-12);
-        bottom: var(--gl-space-12);
+        inset: 0;
+      }
+      .cover-tv {
+        z-index: 1;
+      }
+      .play-cover .pill {
+        position: relative;
         display: flex;
         align-items: center;
         gap: var(--gl-space-8);
         height: 30px;
         padding: 0 var(--gl-space-12);
         border-radius: var(--gl-radius);
-        background: var(--gl-accent);
-        color: var(--gl-accent-ink);
+        background: var(--gl-surface);
+        color: var(--gl-ink);
         font-size: var(--gl-size-label);
         font-weight: var(--gl-weight-semibold);
+      }
+      .play-cover .cover-play .pill {
+        background: var(--gl-accent);
+        color: var(--gl-accent-ink);
       }
       .panel {
         display: grid;
@@ -1822,6 +1839,10 @@
         <circle cx="5" cy="12" r="1.2" />
         <circle cx="12" cy="12" r="1.2" />
         <circle cx="19" cy="12" r="1.2" />
+      </symbol>
+      <symbol id="i-tv" viewBox="0 0 24 24">
+        <rect x="3" y="7" width="18" height="13" rx="2" />
+        <path d="M8 3l4 4 4-4" />
       </symbol>
       <symbol id="i-image" viewBox="0 0 24 24">
         <rect x="3" y="4.5" width="18" height="15" rx="2.5" />
@@ -2207,7 +2228,7 @@
                   <span><small>Portrait pictures</small><b>Automatic</b></span
                   ><svg class="ic"><use href="#i-right" /></svg></button
                 ><button class="row is-disabled" aria-disabled="true">
-                  <span><b>Show on TV</b><small>Needs your Glissando server</small></span
+                  <span><b>Picture frame</b><small>Needs your Glissando server</small></span
                   ><svg class="ic"><use href="#i-right" /></svg>
                 </button>
               </div>
@@ -2728,7 +2749,7 @@
            <button class="icon-btn" aria-label="More" data-toast="The More menu: Faces and subjects …, Delete slideshow">${ic("more")}</button>`,
         )}<main class="content"><div class="show">
           <div class="main">
-            <button class="cover-play" data-play aria-label="Play, ${show.length}">${pic(0)}<span class="pill">${ic("play", "small fill")}Play${SEP}<span class="mono">${show.length}</span></span></button>
+            <div class="play-cover">${pic(0)}<button class="cover-play" data-play aria-label="Play, ${show.length}"><span class="pill">${ic("play", "small fill")}Play${SEP}<span class="mono">${show.length}</span></span></button><button class="cover-tv" data-toast="Opens the Show on TV sheet"><span class="pill">${ic("tv", "small")}On TV</span></button></div>
             <div class="strip-head"><div><span class="eyebrow">Pictures${SEP}<span class="mono">${state.pictures.length}</span></span><span class="muted">Sorted by capture date</span></div>
               <button class="btn" data-toast="Pictures shuffled" data-undo>${ic("shuffle")}Shuffle</button>
               <button class="btn" data-select aria-pressed="${state.selecting}">${ic("select")}Select</button>

@@ -1080,7 +1080,7 @@ export const de = {
   "tvPage.pairTitle": "Hier eine Diashow zeigen",
   "tvPage.scanCaption": "Mit der Handykamera scannen",
   "tvPage.codeCaption":
-    "oder öffne auf dem Handy eine Diashow, tippe auf „Auf dem Fernseher zeigen“ und gib diese Buchstaben ein",
+    "oder öffne auf dem Handy eine Diashow, tippe auf „Am Fernseher“ und gib diese Buchstaben ein",
   "tvPage.allowSound": "Ton erlauben",
   "tvPage.soundAllowed": "Ton ist erlaubt",
   "tvPage.connectedTitle": "Handy verbunden",
@@ -1338,8 +1338,7 @@ export const de = {
   "sizeScale.standard": "Standard",
   "sizeScale.large": "Groß",
   // German copy of "Show on TV" in the app (tv_remote/IN_THE_APP.md); part of the German catalogue.
-  "tvSheet.rowTitle": "Auf dem Fernseher zeigen",
-  "tvSheet.rowText": "Auf einem Fernseher abspielen, dein Handy ist die Fernbedienung",
+  "tvSheet.coverButton": "Am Fernseher",
   "tvSheet.title": "Auf dem Fernseher zeigen",
   "tvSheet.codeBefore": "Öffne ",
   "tvSheet.codeAfter":
