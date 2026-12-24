@@ -35,11 +35,15 @@ async function setUp() {
     changes: 0,
     hidden: [] as string[],
     restored: [] as string[],
+    setAsideForgotten: [] as string[],
     errors: [] as unknown[],
   };
   const chosenSongMarks = createStorageChosenSongMarks(createMemoryStorage(), () => {});
   const actions = new LibraryCardActions({
     chosenSongMarks,
+    setAside: {
+      forget: (id) => Promise.resolve(void log.setAsideForgotten.push(id)),
+    },
     store,
     toaster,
     startRoute: START_ROUTE,
@@ -69,6 +73,19 @@ describe("LibraryCardActions, the mark on a suggested song", () => {
     await actions.settled();
 
     expect(chosenSongMarks.has("show")).toBe(false);
+  });
+});
+
+describe("LibraryCardActions, the pictures an import set aside", () => {
+  it("forgets those of a deleted slideshow", async () => {
+    const { actions, toaster, log } = await setUp();
+
+    actions.remove("show", { hide: () => {}, restore: () => {} });
+    expect(log.setAsideForgotten).toEqual([]);
+    toaster.dismiss();
+    await actions.settled();
+
+    expect(log.setAsideForgotten).toEqual(["show"]);
   });
 });
 

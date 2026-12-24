@@ -3,7 +3,8 @@ import type { OwnKenBurns } from "../../library/own-ken-burns";
 import type { SlideshowTransition, TransitionChoice } from "../../library/own-timing";
 import type { PortraitPictures } from "../../library/portrait-pictures";
 import { setSlideshowEnergyPacing } from "../../library/slideshow-edits";
-import type { StoredSlideshow } from "../../library/stored-slideshow";
+import type { StoredPicture, StoredSlideshow } from "../../library/stored-slideshow";
+import type { AddUndoOutcome } from "./add-undo";
 import type { CardSettingsEditor } from "./card-settings-editor";
 import type { ChapterSettingsEditor } from "./chapter-settings-editor";
 import { EditSaver } from "./edit-saver";
@@ -105,6 +106,11 @@ export class SlideshowEditor extends MusicAndCardEdits {
   /** Pictures just added on the add screen: the toast's undo takes those still here out. */
   offerAddUndo(pictureIds: readonly string[]): void {
     this.#pictureList.offerAddUndo(pictureIds);
+  }
+
+  /** Adds pictures at their place by capture date; the toast's undo takes them out again. */
+  takeIn(pictures: readonly StoredPicture[], outcome: AddUndoOutcome): void {
+    this.#pictureList.takeIn(pictures, outcome);
   }
 
   /** Moves the group contiguous to the slot before the picture at `insertion` (a drop). */

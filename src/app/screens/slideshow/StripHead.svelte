@@ -37,6 +37,11 @@
   } = $props();
 
   const { t } = getTranslator();
+  let addButton = $state<HTMLButtonElement>();
+
+  export function focusAdd(): void {
+    addButton?.focus();
+  }
 </script>
 
 <div class="strip-head" role="group" aria-label={t("slideshow.pictures")}>
@@ -94,7 +99,13 @@
       {#if add}
         {@render add()}
       {:else}
-        <button class="btn small" type="button" onclick={onAdd} aria-label={t("add.title")}>
+        <button
+          class="btn small"
+          type="button"
+          bind:this={addButton}
+          onclick={onAdd}
+          aria-label={t("add.title")}
+        >
           <Icon name="plus" /><span class="wide">{t("add.title")}</span><span class="narrow">
             {t("add.titleShort")}
           </span>

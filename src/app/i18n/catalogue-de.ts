@@ -1425,6 +1425,16 @@ export const de = {
   "cull.kept": "Behalten",
   "cull.similar": "Ähnlich",
   "cull.takeIn": "Bild vom {date} um {time} übernehmen",
+  "cull.asideStrong": {
+    one: "{count} Bild beiseitegelegt",
+    other: "{count} Bilder beiseitegelegt",
+  },
+  "cull.asideText": {
+    one: ", weil es unscharf ist oder fast gleich wie ein schärferes. Es ist nicht in der Diashow.",
+    other:
+      ", weil sie unscharf sind oder fast gleich wie ein schärferes. Sie sind nicht in der Diashow.",
+  },
+  "cull.lookAtThem": "Ansehen",
   // German copy of the full-screen picture viewer in the pictures step.
   "view.open": "Bild vom {date} um {time} ansehen",
   "view.label": "Bild vom {date}",

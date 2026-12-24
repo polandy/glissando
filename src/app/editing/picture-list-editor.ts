@@ -1,3 +1,4 @@
+import { BY_CAPTURE_DATE } from "../../library/added-placement";
 import {
   moveGroup as moveGroupInSlideshow,
   shiftGroup as shiftGroupInSlideshow,
@@ -8,14 +9,15 @@ import {
   sortSlideshowByCaptureDate,
 } from "../../library/shuffle-edits";
 import {
+  addPictures,
   removePicture,
   renameSlideshow,
   restorePictures,
   setPictureCaption,
 } from "../../library/slideshow-edits";
-import type { StoredSlideshow } from "../../library/stored-slideshow";
+import type { StoredPicture, StoredSlideshow } from "../../library/stored-slideshow";
 import type { Toaster } from "../toast/toaster";
-import type { AddUndo } from "./add-undo";
+import type { AddUndo, AddUndoOutcome } from "./add-undo";
 import type { OrderUndo } from "./order-undo";
 import type { RemovalUndo } from "./removal-undo";
 import type { ResetUndo } from "./reset-undo";
@@ -93,6 +95,16 @@ export class PictureListEditor {
   /** Pictures just added on the add screen: the toast's undo takes those still here out. */
   offerAddUndo(pictureIds: readonly string[]): void {
     this.#undos.add.offer(pictureIds);
+  }
+
+  /** Adds pictures at their place by capture date; the toast's undo takes them out again. */
+  takeIn(pictures: readonly StoredPicture[], outcome: AddUndoOutcome): void {
+    this.#undos.removal.end();
+    this.#apply(addPictures(this.#current(), pictures, BY_CAPTURE_DATE));
+    this.#undos.add.offer(
+      pictures.map(({ id }) => id),
+      outcome,
+    );
   }
 
   /** Moves the group contiguous to the slot before the picture at `insertion` (a drop). */

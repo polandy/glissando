@@ -259,6 +259,7 @@
         fineSettingsFold={services.fineSettingsFold}
         musicEditorDetails={services.musicEditorDetails}
         chosenSongMarks={services.chosenSongMarks}
+        setAside={importFlow.setAside}
         onBack={() => navigator.back()}
         onPlay={() => startPlaying(services, slideshowId)}
         onPlayFrom={(pictureId) => startPlaying(services, slideshowId, pictureId)}

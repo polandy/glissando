@@ -1,11 +1,13 @@
 <script lang="ts">
-  import { tick } from "svelte";
+  import { flushSync, tick } from "svelte";
   import type { FrameScheduler } from "../../../player";
   import type { Scheduler } from "../../../ui-kit/scheduler";
   import type { SlideshowDetails, SlideshowStorage, StorageAction } from "../view-models";
   import MissingPicturesNotice from "./MissingPicturesNotice.svelte";
   import PictureStrip from "./PictureStrip.svelte";
   import PlayPreview from "./PlayPreview.svelte";
+  import SetAsideNotice from "./SetAsideNotice.svelte";
+  import type { SetAsideOffer } from "./set-aside-offer";
   import StripHead from "./StripHead.svelte";
   import { endSelecting, startSelecting, type StripSelection } from "./strip-selection";
 
@@ -32,6 +34,8 @@
     onOpenChapter,
     storage,
     onStorageAction,
+    setAside,
+    onLookAtSetAside,
     holdScheduler,
     frameScheduler,
   }: {
@@ -63,15 +67,33 @@
     onOpenChapter: (anchorPictureId: string) => void;
     storage: SlideshowStorage | null;
     onStorageAction: (action: StorageAction) => void;
+    setAside: SetAsideOffer | undefined;
+    /** Opens the sheet with the pictures set aside. */
+    onLookAtSetAside: () => void;
     holdScheduler: Scheduler;
     frameScheduler: FrameScheduler;
   } = $props();
 
   let strip = $state<PictureStrip>();
   let preview = $state<PlayPreview>();
+  let stripHead = $state<StripHead>();
+  let setAsideNotice = $state<SetAsideNotice>();
 
   export function focusTv(): void {
     preview?.focusTv();
+  }
+
+  /** The notice, or the next control below its place once it is gone. */
+  export function focusSetAside(): void {
+    if (setAsideNotice) setAsideNotice.focus();
+    else stripHead?.focusAdd();
+  }
+
+  /** The notice goes with its pressed button, so focus moves on. */
+  function leaveSetAside(leave: () => void): void {
+    leave();
+    flushSync();
+    focusSetAside();
   }
 
   export function focusOpeningCard(): void {
@@ -106,7 +128,18 @@
     {onTv}
   />
 
+  {#if setAside !== undefined && setAside.count > 0}
+    <SetAsideNotice
+      bind:this={setAsideNotice}
+      count={setAside.count}
+      onLook={onLookAtSetAside}
+      onTakeAllIn={() => leaveSetAside(setAside.onTakeAllIn)}
+      onForget={() => leaveSetAside(setAside.onForget)}
+    />
+  {/if}
+
   <StripHead
+    bind:this={stripHead}
     count={slideshow.pictures.length}
     ownOrder={slideshow.ownOrder}
     selecting={selection.several}

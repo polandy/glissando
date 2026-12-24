@@ -1200,7 +1200,7 @@
   },
   "src/app/screens/SlideshowScreen.svelte": {
     "glissando-strings/no-magic-string": {
-      "count": 19
+      "count": 9
     }
   },
   "src/app/screens/StartScreen.svelte": {
