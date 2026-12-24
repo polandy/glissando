@@ -66,6 +66,9 @@ export async function openMusicStep(
   await choosePictures(page, files, files.length, language);
   await page.getByRole("button", { name: copy.next }).click();
   await expect(page.getByRole("heading", { name: copy.musicHeading })).toBeVisible();
+  // Disabled while a song is being suggested: enabled, the step has settled.
+  const settled = new RegExp(`^(${copy.create}|${copy.createWithoutMusic})$`);
+  await expect(page.getByRole("button", { name: settled })).toBeEnabled();
 }
 
 /** The slideshow screen is shown, as right after creating a slideshow: its Play button is there. */
