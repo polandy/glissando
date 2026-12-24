@@ -258,6 +258,7 @@
         samplePreview={services.samplePreview}
         fineSettingsFold={services.fineSettingsFold}
         musicEditorDetails={services.musicEditorDetails}
+        chosenSongMarks={services.chosenSongMarks}
         onBack={() => navigator.back()}
         onPlay={() => startPlaying(services, slideshowId)}
         onPlayFrom={(pictureId) => startPlaying(services, slideshowId, pictureId)}

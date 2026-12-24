@@ -1,4 +1,6 @@
 /** Shared set-up of the `SlideshowEditor` tests. */
+import { createMemoryStorage } from "../testing/memory-storage";
+import { createStorageChosenSongMarks } from "../sample-music/chosen-song-marks";
 import { MediaNotFoundError } from "../../library/library-store";
 import type { StoredMusic, StoredSlideshow } from "../../library/stored-slideshow";
 import type { PictureFocus } from "../../library/picture-focus";
@@ -81,6 +83,7 @@ export async function setUp(
   let claims = 0;
   /** The pictures' focus as known to the screen; a test sets what the pass found. */
   const focus = new Map<string, PictureFocus>();
+  const chosenSongMarks = createStorageChosenSongMarks(createMemoryStorage(), () => {});
   const editor = new SlideshowEditor(initial, {
     store,
     focusOf: (pictureId) => focus.get(pictureId),
@@ -117,6 +120,7 @@ export async function setUp(
     pairRejoinedSplitText: ([first, second], [splitFirst, splitSecond], chain) =>
       `Bilder ${first} und ${second} wieder als Paar, ${splitFirst} und ${splitSecond} getrennt${chain ? " …" : ""}`,
     random: () => 0,
+    chosenSongMarks,
     automaticTitle: () => "Juli 2025",
     locale: () => "de-DE",
   });
@@ -172,6 +176,7 @@ export async function setUp(
     toaster,
     store,
     editor,
+    chosenSongMarks,
     errors,
     order,
     storedOrder,

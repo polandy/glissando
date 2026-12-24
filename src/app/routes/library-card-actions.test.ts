@@ -6,6 +6,8 @@ import { FakeScheduler } from "../../ui-kit/testing/fake-scheduler";
 import { Toaster } from "../toast/toaster";
 import { START_ROUTE } from "../navigation/route";
 import { LibraryCardActions } from "./library-card-actions";
+import { createStorageChosenSongMarks } from "../sample-music/chosen-song-marks";
+import { createMemoryStorage } from "../testing/memory-storage";
 
 const SHOW: StoredSlideshow = {
   id: "show",
@@ -35,7 +37,9 @@ async function setUp() {
     restored: [] as string[],
     errors: [] as unknown[],
   };
+  const chosenSongMarks = createStorageChosenSongMarks(createMemoryStorage(), () => {});
   const actions = new LibraryCardActions({
+    chosenSongMarks,
     store,
     toaster,
     startRoute: START_ROUTE,
@@ -49,11 +53,24 @@ async function setUp() {
     onChanged: () => (log.changes += 1),
     onError: (error) => log.errors.push(error),
   });
-  return { actions, store, toaster, log };
+  return { actions, store, toaster, log, chosenSongMarks };
 }
 
 const titles = async (store: MemoryLibraryStore) =>
   (await store.listSlideshows()).map((show) => show.title);
+
+describe("LibraryCardActions, the mark on a suggested song", () => {
+  it("forgets the mark of a deleted slideshow", async () => {
+    const { actions, toaster, chosenSongMarks } = await setUp();
+    chosenSongMarks.add("show");
+
+    actions.remove("show", { hide: () => {}, restore: () => {} });
+    toaster.dismiss();
+    await actions.settled();
+
+    expect(chosenSongMarks.has("show")).toBe(false);
+  });
+});
 
 describe("LibraryCardActions", () => {
   it("renames a slideshow and tells the screen to reload", async () => {

@@ -28,6 +28,7 @@ function session(createOnServer: ImportSessionPorts["createOnServer"]): ImportSe
     stoppedPickText: fakeStoppedPickText,
     checker: new FakePictureChecker(),
     random: () => 0,
+    chosenSongMarks: { add: () => {} },
     network: { isOnline: () => false },
     pixels: () => Promise.resolve([]),
     immichColours: () => Promise.resolve({ veil: "#404040", accent: "#C0C0C0" }),

@@ -17,6 +17,7 @@ import {
 } from "../../library/slideshow-edits-music";
 import { setPictureLength, setSecondsPerPicture } from "../../library/slideshow-edits-timing";
 import type { StoredMusic, StoredSlideshow } from "../../library/stored-slideshow";
+import type { ChosenSongMarks } from "../sample-music/chosen-song-marks";
 import { offerMoodLeftUndo } from "./mood-left-undo";
 import type { ResetUndo } from "./reset-undo";
 import type { SongRemovalUndo } from "./song-removal-undo";
@@ -25,6 +26,7 @@ import type { SongRemovalUndo } from "./song-removal-undo";
 export interface MusicSettingsPorts {
   /** The undo toast's text after this edit silently left an active mood (ADR-0045 `leaveMood`). */
   readonly moodNowCustomText: () => string;
+  readonly chosenSongMarks: Pick<ChosenSongMarks, "remove">;
 }
 
 /** Playlist and timing edits; only a song's removal and leaving a mood offer an undo. */
@@ -49,9 +51,15 @@ export class MusicSettingsEditor {
     this.#apply = apply;
   }
 
+  /** A music edit is the user's own choice: the suggested song's mark goes, before any redraw. */
+  #applyMusic(slideshow: StoredSlideshow): void {
+    this.#ports.chosenSongMarks.remove(slideshow.id);
+    this.#apply(slideshow);
+  }
+
   /** Appends `songs`, their media already stored, to the playlist (ADR-0023). */
   addSongs(songs: readonly StoredMusic[]): void {
-    this.#apply(addSongs(this.#current(), songs));
+    this.#applyMusic(addSongs(this.#current(), songs));
   }
 
   /** The song's media stays claimed while its toast is shown, so no clean-up deletes it. */
@@ -61,49 +69,49 @@ export class MusicSettingsEditor {
     const song = slideshow.songs[index] as StoredMusic;
     this.#songRemoval.add(song, index, (removed, at) => {
       const restored = addSongs(this.#current(), [removed]);
-      this.#apply(moveSong(restored, removed.id, Math.min(at, restored.songs.length - 1)));
+      this.#applyMusic(moveSong(restored, removed.id, Math.min(at, restored.songs.length - 1)));
     });
-    this.#apply(removeSong(slideshow, songId));
+    this.#applyMusic(removeSong(slideshow, songId));
   }
 
   /** Moves the song to `toIndex` of the playlist. */
   moveSong(songId: string, toIndex: number): void {
-    this.#apply(moveSong(this.#current(), songId, toIndex));
+    this.#applyMusic(moveSong(this.#current(), songId, toIndex));
   }
 
   /** `"sequence"`: one song after another; `undefined`: they crossfade. */
   setBetweenSongs(betweenSongs: BetweenSongs | undefined): void {
-    this.#apply(setBetweenSongs(this.#current(), betweenSongs));
+    this.#applyMusic(setBetweenSongs(this.#current(), betweenSongs));
   }
 
   /** `true` repeats the playlist instead of shrinking pictures to fit it (ADR-0047). */
   setRepeatMusic(repeatMusic: true | undefined): void {
-    this.#apply(setRepeatMusic(this.#current(), repeatMusic));
+    this.#applyMusic(setRepeatMusic(this.#current(), repeatMusic));
   }
 
   /** Plays only `trim` of the song; `undefined` or the whole track plays all of it. */
   setMusicTrim(songId: string, trim: MusicTrim | undefined): void {
-    this.#apply(setMusicTrim(this.#current(), songId, trim));
+    this.#applyMusic(setMusicTrim(this.#current(), songId, trim));
   }
 
   /** The song's own fade-in in ms, 0 being off; `undefined` makes it automatic. */
   setMusicFadeIn(songId: string, fadeInMs: number | undefined): void {
-    this.#apply(setMusicFadeIn(this.#current(), songId, fadeInMs));
+    this.#applyMusic(setMusicFadeIn(this.#current(), songId, fadeInMs));
   }
 
   /** The song's own fade-out in ms, 0 being off; `undefined` makes it automatic. */
   setMusicFadeOut(songId: string, fadeOutMs: number | undefined): void {
-    this.#apply(setMusicFadeOut(this.#current(), songId, fadeOutMs));
+    this.#applyMusic(setMusicFadeOut(this.#current(), songId, fadeOutMs));
   }
 
   /** `"even"` shares the song evenly; `undefined` changes the pictures on the beat (ADR-0021). */
   setMusicPictureChanges(songId: string, pictureChanges: PictureChanges | undefined): void {
-    this.#apply(setMusicPictureChanges(this.#current(), songId, pictureChanges));
+    this.#applyMusic(setMusicPictureChanges(this.#current(), songId, pictureChanges));
   }
 
   /** The song's own volume in whole dB off the levelled default; `undefined` or `0` levels it. */
   setMusicVolume(songId: string, volumeDb: number | undefined): void {
-    this.#apply(setMusicVolume(this.#current(), songId, volumeDb));
+    this.#applyMusic(setMusicVolume(this.#current(), songId, volumeDb));
   }
 
   /** `"seconds"` keeps the seconds with music, `undefined` fills it; leaves a mood (ADR-0045). */

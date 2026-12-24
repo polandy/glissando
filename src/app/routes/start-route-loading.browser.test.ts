@@ -1,3 +1,5 @@
+import { createMemoryStorage } from "../testing/memory-storage";
+import { createStorageChosenSongMarks } from "../sample-music/chosen-song-marks";
 import "../../styles/tokens.css";
 import "../../styles/base.css";
 import { createRawSnippet } from "svelte";
@@ -97,6 +99,7 @@ function mountStart(store: MemoryLibraryStore, language: Language = "de") {
     publicInstall: false,
     toaster: new Toaster(new FakeScheduler()),
     newId: () => "new-id",
+    chosenSongMarks: createStorageChosenSongMarks(createMemoryStorage(), () => {}),
     onSaveAsFile: () => {},
   };
   const mounted = mountWithTranslator(StartRoute, props, { current: createTranslator(language) });

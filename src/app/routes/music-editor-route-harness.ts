@@ -162,6 +162,7 @@ export async function mountRoute(
     pairRejoinedText: () => "",
     pairRejoinedSplitText: () => "",
     random: () => 0,
+    chosenSongMarks: { remove: () => {} },
     automaticTitle: () => "Juli 2025",
     locale: () => "de-DE",
     focusOf: () => undefined,
@@ -182,6 +183,7 @@ export async function mountRoute(
     log: (error: unknown) => errors.push(error),
     toaster: new Toaster(new FakeScheduler()),
     detailsStore: shownDetailsStore(),
+    chosenSongMarks: { has: () => false },
   });
   destroy = mounted.destroy;
   return { ...fake, target: mounted.target, backs: () => backs, store, editor, errors };

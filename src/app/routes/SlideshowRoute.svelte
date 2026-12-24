@@ -59,6 +59,7 @@
     samplePreview,
     fineSettingsFold,
     musicEditorDetails,
+    chosenSongMarks,
     onBack,
     onPlay,
     onPlayFrom,
@@ -98,7 +99,7 @@
         translator,
         thumbnails,
         focus: screenFocus,
-        editorPorts: { toaster, newId, now, random, onError, onGone },
+        editorPorts: { chosenSongMarks, toaster, newId, now, random, onError, onGone },
         addedPictureIds,
         onBack,
         onError,
@@ -149,7 +150,9 @@
   const pictureActions = slideshowRoutePictureActions(() => editor);
   const editorActions = slideshowRouteEditorActions(() => editor);
   const details = $derived(
-    stored === null ? null : thumbnails.details(stored, translator.language),
+    stored === null
+      ? null
+      : thumbnails.details(stored, translator.language, chosenSongMarks.has(stored.id)),
   );
   const storage = $derived(stored === null ? null : screenStorage.of(stored, { serverOn, saving }));
   // Rereads only when the songs change: `stored` is read untracked, so only `songIds` reruns this.
@@ -205,6 +208,7 @@
       {songIntake}
       {samplePreview}
       detailsStore={musicEditorDetails}
+      {chosenSongMarks}
       {toaster}
       {saving}
       {onBack}
@@ -242,7 +246,8 @@
     chapterEditor={editor?.chapters ?? null}
     previewPorts={{ clock: performanceClock, frames: animationFrames }}
     reducedMotion={reducedMotion.current}
-    onDelete={() => deleteShownSlideshow(store, slideshowId, editor).then(onDeleted, onError)}
+    onDelete={() =>
+      deleteShownSlideshow(store, slideshowId, editor, chosenSongMarks).then(onDeleted, onError)}
     exportState={exports.menuState(exportProgress, slideshowId)}
     {onExport}
     onShareOpened={exports.measure}

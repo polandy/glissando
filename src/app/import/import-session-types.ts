@@ -1,3 +1,4 @@
+import type { ChosenSongMarks } from "../sample-music/chosen-song-marks";
 import type { NetworkStatus } from "../../immich/immich-availability";
 import type { LibraryStore } from "../../library/library-store";
 import type { StoredSlideshow } from "../../library/stored-slideshow";
@@ -11,6 +12,8 @@ export interface ImportSessionPorts extends PictureIntakePorts, MusicPickPorts {
   readonly store: LibraryStore;
   /** One audio blob per song, in playlist order. */
   createOnServer(slideshow: StoredSlideshow, songsAudio: readonly Blob[]): Promise<StoredSlideshow>;
+  /** Marks a slideshow created with the suggested song as Glissando left it (ADR-0067). */
+  readonly chosenSongMarks: Pick<ChosenSongMarks, "add">;
   /** Uniform in [0, 1); what Shuffle draws the pictures step's order from. */
   readonly random: () => number;
   /** `undefined` when the build turns sample music off (SAMPLE_MUSIC.md): no track can be added. */

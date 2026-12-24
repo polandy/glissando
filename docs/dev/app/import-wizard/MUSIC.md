@@ -55,6 +55,15 @@ sample music suggests nothing. Unlike a tapped song:
 - While it is the only song the music repeats ("Repeat the music", ADR-0047), until the repeat
   switch is set by hand.
 
+**"Chosen for you"** (ADR-0067). A slideshow created with the suggestion as its only song, the
+music untouched in the step (no song added, removed or moved, repeat not set), is marked. The mark
+(`sample-music/chosen-song-marks.ts`) lists slideshow ids in `localStorage`
+(`glissando.songChosenForYou`), so it stays on the device, outside the slideshow and every file.
+It shows while the sample song is the only song: the Music tile's second line and, in place of
+"Sample", the song row's badge in the music editor. The first music edit there (add, remove or move
+a song, crossfade, excerpt, fades, volume, repeat, picture changes) drops it, undo included, as
+does deleting the slideshow; picture times keep it.
+
 While a song is being suggested or any sample song downloads, the primary button reads "Create
 slideshow" (with no song chosen or coming, "Create without music") and is disabled. E2E-180 runs
 the step with a suggestion.

@@ -64,6 +64,7 @@
   <StartRoute
     {store}
     {serverLibrary}
+    chosenSongMarks={services.chosenSongMarks}
     focusPass={services.focusPass}
     serverFocusPass={services.serverFocusPass}
     playStartAnimation={logoPlays}
