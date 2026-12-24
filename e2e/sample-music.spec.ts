@@ -1,8 +1,9 @@
-import { expect, test, type Route } from "@playwright/test";
+import { expect, test, type Page, type Route } from "@playwright/test";
 import { chooseFiles, picturesTakenOn } from "./support/app";
-import { openMusicStep, createWithoutMusic } from "./support/creation-steps";
+import { openMusicStep, createFromMusicStep, createWithoutMusic } from "./support/creation-steps";
 import { openApp } from "./support/browser";
 import { silentTrack } from "./support/media";
+import { storeSampleTrackOnDevice } from "./support/sample-track";
 
 /** Node's Buffer, as route.fulfill's body takes it; see support/media.ts for why this is local. */
 declare const Buffer: { from(text: string, encoding: "utf8"): Uint8Array };
@@ -17,6 +18,9 @@ const PHONE = { width: 412, height: 780 };
 const SAMPLE_MUSIC_BASE_URL = "https://polandy.github.io/glissando-assets/music/";
 const FIRST_TRACK_TITLE = "Hold the Frame";
 
+const SUGGESTED_TRACK_TITLE = "Before the World Awakens";
+const SUGGESTED_TRACK_MEDIA_ID = "sample-before-the-world-awakens";
+
 test.beforeEach(async ({ page }) => {
   // A few bytes per download, so the size check fails before the hash is checked.
   await page.route(`${SAMPLE_MUSIC_BASE_URL}**`, (route: Route) =>
@@ -26,14 +30,19 @@ test.beforeEach(async ({ page }) => {
       body: Buffer.from("wrong bytes", "utf8"),
     }),
   );
-  await openApp(page);
+  await openApp(page, "/", { ownSampleMusicRoute: true });
   await page.setViewportSize(PHONE);
-  await openMusicStep(page, await picturesTakenOn(page, ["2025-07-12", "2025-07-14"]), "en");
 });
+
+async function openStepWithPictures(page: Page): Promise<void> {
+  await openMusicStep(page, await picturesTakenOn(page, ["2025-07-12", "2025-07-14"]), "en");
+}
 
 test("E2E-075 the sample-music block offers 9 tracks behind Show all, and a failed download leaves its card offered again next to an own file", async ({
   page,
 }) => {
+  // The wrong bytes fail the suggested song too, so the step settles without one.
+  await openStepWithPictures(page);
   const toggle = page.getByRole("button", { name: "Show all 9" });
   const soundtrack = page.getByRole("region", { name: "Music", exact: true });
   // The first three cards stay rendered; the six in ".more" are collapsed by the accordion's box.
@@ -74,6 +83,38 @@ test("E2E-075 the sample-music block offers 9 tracks behind Show all, and a fail
   await expect(soundtrack.getByText("My Own Song.wav", { exact: true })).toBeVisible();
 });
 
+test("E2E-180 a new slideshow's music step opens with a song chosen, and the slideshow is created with it", async ({
+  page,
+}) => {
+  await storeSampleTrackOnDevice(page, SUGGESTED_TRACK_MEDIA_ID);
+  await openStepWithPictures(page);
+
+  const soundtrack = page.getByRole("region", { name: "Music", exact: true });
+  await expect(soundtrack.getByText(`${SUGGESTED_TRACK_TITLE}.mp3`)).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: `Remove ${SUGGESTED_TRACK_TITLE}`, exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  for (const viewport of [
+    { width: 320, height: 640 },
+    { width: 412, height: 915 },
+  ]) {
+    await page.setViewportSize(viewport);
+    for (const colorScheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme });
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+        ),
+        `${viewport.width} px, ${colorScheme}`,
+      ).toBe(true);
+    }
+  }
+
+  await createFromMusicStep(page, "en");
+  // The tile shortens a long file name in its middle.
+  await expect(page.getByRole("button", { name: /^Music / })).toContainText(/Before the .*Awakens/);
+});
+
 test.describe("on a phone, in the music editor's Add song sheet", () => {
   // A real tap must land on a card's + at about 85 px per card.
   const PHONE_TOUCH = { width: 390, height: 844 };
@@ -87,6 +128,7 @@ test.describe("on a phone, in the music editor's Add song sheet", () => {
   test("E2E-084 tapping a sample track's + adds it to a slideshow that started without music", async ({
     page,
   }) => {
+    await openStepWithPictures(page);
     await createWithoutMusic(page, "en");
 
     await page.getByRole("button", { name: "Music None Add music" }).click();

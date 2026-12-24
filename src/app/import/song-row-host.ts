@@ -1,4 +1,4 @@
-import type { ImportSong } from "./import-session";
+import type { ImportSong } from "./import-session-types";
 
 export interface SongRowHost {
   songs(): readonly ImportSong[];

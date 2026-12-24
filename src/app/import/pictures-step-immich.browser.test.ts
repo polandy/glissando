@@ -25,6 +25,7 @@ function session(): ImportSession {
     stoppedPickText: fakeStoppedPickText,
     checker: new FakePictureChecker(),
     random: () => 0,
+    network: { isOnline: () => false },
     pixels: () => Promise.resolve([]),
     immichColours: () => Promise.resolve({ veil: "#404040", accent: "#C0C0C0" }),
     decode: (file) =>

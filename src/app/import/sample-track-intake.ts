@@ -11,7 +11,7 @@ import {
   type SampleSongPickPorts,
   type SampleSongRow,
 } from "../sample-music/sample-song-pick";
-import type { ChosenSong } from "./import-session";
+import type { ChosenSong } from "./import-session-types";
 import { replaceRow, type SongRowHost } from "./song-row-host";
 
 /** Whether `trackId` already has a row: downloading or chosen (SAMPLE_MUSIC.md). */
@@ -19,11 +19,12 @@ export function isSampleTrackAdded(host: SongRowHost, trackId: SampleTrackId): b
   return sampleTrackIsAdded(host.songs(), trackId);
 }
 
-/** A track already listed, downloading or chosen, is left alone (SAMPLE_MUSIC.md). */
+/** A listed track is left alone. With `dropFailed`, a failed download leaves no row behind. */
 export async function addSampleTrack(
   host: SongRowHost,
   track: SampleTrack,
   sampleMusic: SampleSongPickPorts | undefined,
+  dropFailed = false,
 ): Promise<void> {
   if (isSampleTrackAdded(host, track.id)) return;
   if (sampleMusic === undefined) {
@@ -39,7 +40,7 @@ export async function addSampleTrack(
     { key, kind: "downloadingSample", trackId: track.id, title: track.title, progress: 0 },
   ]);
   const signal = host.beginRead(key);
-  await takeSampleTrack(host, track, sampleMusic, key, signal);
+  await takeSampleTrack(host, track, sampleMusic, key, signal, dropFailed);
 }
 
 /** Takes the row holding `trackId` out of the list, cancelling its download. */
@@ -54,6 +55,7 @@ async function takeSampleTrack(
   sampleMusic: SampleSongPickPorts,
   key: number,
   signal: AbortSignal,
+  dropFailed: boolean,
 ): Promise<void> {
   const row = (progress: number): SampleSongRow => ({
     kind: "downloadingSample",
@@ -68,8 +70,16 @@ async function takeSampleTrack(
       (progress) => replaceRow(host, key, { key, ...row(progress) }),
       signal,
     );
-    if (signal.aborted || result.kind === "aborted") return;
+    if (signal.aborted) return;
+    if (result.kind === "aborted") {
+      if (dropFailed) host.removeSong(key);
+      return;
+    }
     if (result.kind === "failed") {
+      if (dropFailed) {
+        host.removeSong(key);
+        return;
+      }
       replaceRow(host, key, {
         key,
         kind: "failedSampleDownload",

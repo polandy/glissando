@@ -40,6 +40,9 @@ export function createSessionFactories(deps: SessionFactoriesDependencies) {
         createOnServer: (slideshow, songsAudio) =>
           serverLibrary.createSlideshow(slideshow, songsAudio),
         random,
+        network: {
+          isOnline: () => sampleMusic.samplePreview?.network.isOnline() ?? false,
+        },
         ...sampleMusic,
       }),
     newAddPicturesSession: (slideshow: StoredSlideshow, home: SlideshowHome) =>

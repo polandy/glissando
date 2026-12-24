@@ -42,7 +42,7 @@ async function overlaps(a: Locator, b: Locator): Promise<boolean> {
 
 test.beforeEach(async ({ page }) => {
   await page.route(`${SAMPLE_MUSIC_BASE_URL}**`, (route: Route) => route.abort());
-  await openApp(page);
+  await openApp(page, "/", { ownSampleMusicRoute: true });
   await page.setViewportSize(PHONE);
   await openMusicStep(page, await picturesTakenOn(page, ["2025-07-12", "2025-07-14"]));
 });

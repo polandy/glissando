@@ -1,41 +1,31 @@
+import "../../styles/tokens.css";
+import "../../styles/base.css";
 import { flushSync } from "svelte";
 import { afterEach, describe, expect, it } from "vitest";
+import { page } from "vitest/browser";
 import type { NetworkStatus } from "../../immich/immich-availability";
-import { sha256 } from "../../sample-music/sha256";
-import {
-  sampleMediaId,
-  type SampleTrack,
-  type SampleTrackId,
-} from "../../sample-music/sample-tracks";
+import { sampleMediaId, type SampleTrackId } from "../../sample-music/sample-tracks";
 import { FakeScheduler } from "../../ui-kit/testing/fake-scheduler";
 import { createTranslator } from "../i18n/translator";
-import type { SampleSongPickPorts } from "../sample-music/sample-song-pick";
 import {
   SamplePreview,
   type SamplePreviewAudio,
   type SamplePreviewPorts,
 } from "../sample-music/sample-preview";
+import { buttonNamed } from "../testing/by-role";
 import { mountWithTranslator } from "../testing/mount-with-translator";
 import { Toaster } from "../toast/toaster";
 import type { ImportSession } from "./import-session";
 import MusicStep from "./MusicStep.svelte";
 import { withTwoPictures } from "./testing/import-session-fixtures";
-
-const SAMPLE_BYTES = new TextEncoder().encode("sample bytes");
-
-function toBase64(bytes: Uint8Array): string {
-  let binary = "";
-  for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary);
-}
-
-const track: SampleTrack = {
-  id: "hold-the-frame",
-  title: "Hold the Frame",
-  durationMs: 175_099,
-  bytes: SAMPLE_BYTES.length,
-  sha256: toBase64(sha256(SAMPLE_BYTES)),
-};
+import {
+  heldDownload,
+  holding,
+  ONLINE,
+  sampleMusicPorts,
+  track,
+  waitForChosen,
+} from "./testing/sample-music-ports";
 
 class FakeNetwork implements NetworkStatus {
   #online: boolean;
@@ -83,55 +73,6 @@ function samplePreviewWith(overrides: Partial<SamplePreviewPorts> = {}): SampleP
   });
 }
 
-function sampleMusicPorts(overrides: Partial<SampleSongPickPorts> = {}): SampleSongPickPorts {
-  return {
-    baseUrl: "https://assets.example/music/",
-    fetch: () => Promise.reject(new Error("no download expected in this test")),
-    hasMusic: () => Promise.resolve(false),
-    musicBlob: () => Promise.reject(new Error("not stored")),
-    ...overrides,
-  };
-}
-
-/** A download the test drives by hand: starts, then is told to succeed or fail. */
-function heldDownload() {
-  let resolve: (result: {
-    ok: boolean;
-    status: number;
-    body: ReadableStream<Uint8Array> | null;
-  }) => void = () => undefined;
-  let markStarted: () => void = () => undefined;
-  const started = new Promise<void>((markResolve) => (markStarted = markResolve));
-  const body = (): ReadableStream<Uint8Array> =>
-    new ReadableStream({
-      start(controller) {
-        controller.enqueue(new TextEncoder().encode("sample bytes"));
-        controller.close();
-      },
-    });
-  return {
-    started,
-    fetch: (() => {
-      markStarted();
-      return new Promise((res) => (resolve = res));
-    }) as SampleSongPickPorts["fetch"],
-    respond: () => resolve({ ok: true, status: 200, body: body() }),
-    failHttp: () => resolve({ ok: false, status: 500, body: null }),
-  };
-}
-
-/** Resolves once `trackId` is a chosen song, as the sample grid's "+" leads to. */
-function waitForChosen(session: ImportSession, trackId: SampleTrackId): Promise<void> {
-  return new Promise((resolve) => {
-    const unsubscribe = session.choices.subscribe((next) => {
-      if (next.songs.some((song) => song.kind === "chosen" && song.sample?.trackId === trackId)) {
-        unsubscribe();
-        resolve();
-      }
-    });
-  });
-}
-
 /** Resolves once `trackId`'s download has failed, leaving a coral row. */
 function waitForFailed(session: ImportSession, trackId: SampleTrackId): Promise<void> {
   return new Promise((resolve) => {
@@ -148,11 +89,16 @@ function waitForFailed(session: ImportSession, trackId: SampleTrackId): Promise<
 
 let unmounts: (() => void)[] = [];
 afterEach(() => {
+  delete document.documentElement.dataset["theme"];
   for (const unmount of unmounts) unmount();
   unmounts = [];
 });
 
-function mountStep(session: ImportSession, samplePreview?: SamplePreview): HTMLElement {
+function mountStep(
+  session: ImportSession,
+  samplePreview?: SamplePreview,
+  language: "de" | "en" = "en",
+): HTMLElement {
   const step = mountWithTranslator(
     MusicStep,
     {
@@ -167,7 +113,7 @@ function mountStep(session: ImportSession, samplePreview?: SamplePreview): HTMLE
       samplePreview,
       toaster: new Toaster(new FakeScheduler()),
     },
-    { current: createTranslator("en") },
+    { current: createTranslator(language) },
   );
   unmounts.push(step.destroy);
   return step.target;
@@ -265,5 +211,81 @@ describe("MusicStep, sample music on", () => {
     flushSync();
 
     expect(target.querySelector(".soundtrack .row")).toBeNull();
+  });
+});
+
+const SUGGESTED = "before-the-world-awakens";
+const PHONES = [
+  { width: 320, height: 640 },
+  { width: 412, height: 915 },
+];
+
+describe("MusicStep, the suggested song", () => {
+  it("disables Diashow erstellen while a song is downloading", async () => {
+    const download = heldDownload();
+    const { session } = await withTwoPictures({
+      sampleMusic: sampleMusicPorts({ fetch: download.fetch }),
+      network: ONLINE,
+    });
+
+    const target = mountStep(session, samplePreviewWith(), "de");
+    await download.started;
+    flushSync();
+
+    expect(buttonNamed(target, "Diashow erstellen").disabled).toBe(true);
+  });
+
+  it("disables Diashow erstellen while the song is still being chosen", async () => {
+    let markAsked: () => void = () => undefined;
+    const asked = new Promise<void>((resolve) => (markAsked = resolve));
+    const { session } = await withTwoPictures({
+      sampleMusic: sampleMusicPorts({
+        // The device is never done answering, so no row can appear.
+        hasMusic: () => {
+          markAsked();
+          return new Promise<boolean>(() => undefined);
+        },
+      }),
+      network: ONLINE,
+    });
+
+    const target = mountStep(session, samplePreviewWith(), "de");
+    await asked;
+    flushSync();
+
+    expect(target.querySelector(".soundtrack .row")).toBeNull();
+    expect(buttonNamed(target, "Diashow erstellen").disabled).toBe(true);
+  });
+
+  it("reads Diashow erstellen once the suggested song is in", async () => {
+    const { session } = await withTwoPictures({
+      sampleMusic: holding(SUGGESTED),
+      network: ONLINE,
+    });
+    const chosen = waitForChosen(session, SUGGESTED);
+
+    const target = mountStep(session, samplePreviewWith(), "de");
+    await chosen;
+    flushSync();
+
+    expect(buttonNamed(target, "Diashow erstellen").disabled).toBe(false);
+  });
+
+  it.each(["light", "dark"])("fits a phone's width with the suggestion, %s", async (theme) => {
+    document.documentElement.dataset["theme"] = theme;
+    const { session } = await withTwoPictures({
+      sampleMusic: holding(SUGGESTED),
+      network: ONLINE,
+    });
+    const chosen = waitForChosen(session, SUGGESTED);
+    mountStep(session, samplePreviewWith(), "de");
+    await chosen;
+    flushSync();
+
+    for (const { width, height } of PHONES) {
+      await page.viewport(width, height);
+      const root = document.documentElement;
+      expect(root.scrollWidth, `${width} px`).toBeLessThanOrEqual(root.clientWidth);
+    }
   });
 });

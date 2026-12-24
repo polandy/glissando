@@ -92,6 +92,9 @@ this song — try again".
 shows "✓" (`aria-pressed`, `aria-label` "Remove <title>") while the playlist holds it; tapping "✓"
 takes it out again, as × on its row does.
 
+A new slideshow's music step adds one song unasked, by the same path (ADR-0067; what differs from a
+tap: app/import-wizard/MUSIC.md, "The suggested song").
+
 - **Downloaded once**: a track not on this device is fetched (`fetch`, CORS; the server's
   `Content-Length` drives the progress) and checked against the catalogue's size and SHA-256
   (`src/sample-music/sha256.ts`, own pure code, as `crypto.subtle` is missing over plain HTTP on
@@ -122,13 +125,8 @@ Without a connection (`NetworkStatus`, `src/immich/immich-availability.ts`: `nav
 and its events), the grid opens with the notice "You are offline. Tracks already on this
 device can be added; listening to the others needs a connection." A track not on this device is
 dimmed, without its play button, with "+" disabled and the status "Needs a connection"; one on
-this device keeps both. A download under way when the connection drops fails as above. E2E-140
-runs it: offline, the stored track is added from the device without a request.
-
-## The suggestion
-
-`suggestSong` (`suggest-song.ts`) picks a song for a new slideshow; nothing calls it yet. The
-rule and the songs it may pick: ADR-0067.
+this device keeps both, and only such a track is suggested. A download under way when the
+connection drops fails as above. E2E-140: offline, a stored track is added without a request.
 
 ## The credit
 

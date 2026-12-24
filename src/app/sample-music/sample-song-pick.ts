@@ -23,9 +23,11 @@ export type SampleSongPickResult =
   | { readonly kind: "aborted" }
   | { readonly kind: "failed"; readonly cause: SampleDownloadResult };
 
+export const DOWNLOADING_SAMPLE = "downloadingSample";
+
 /** A sample track's row while it downloads, keyed and titled for the song list (SAMPLE_MUSIC.md). */
 export interface DownloadingSampleSong {
-  readonly kind: "downloadingSample";
+  readonly kind: typeof DOWNLOADING_SAMPLE;
   readonly trackId: SampleTrackId;
   readonly title: string;
   /** From 0 to 1. */

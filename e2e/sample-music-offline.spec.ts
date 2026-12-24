@@ -1,10 +1,9 @@
 // Spec: docs/dev/library/SAMPLE_MUSIC.md
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { picturesTakenOn } from "./support/app";
 import { openMusicStep } from "./support/creation-steps";
 import { openApp } from "./support/browser";
-import { silentTrack } from "./support/media";
-import { LIBRARY_DATABASE_NAME } from "../src/library/indexeddb-store";
+import { storeSampleTrackOnDevice } from "./support/sample-track";
 
 // English matches the sample-music catalogue strings this case asserts.
 test.use({ locale: "en-GB" });
@@ -13,32 +12,6 @@ const PHONE = { width: 412, height: 780 };
 const SAMPLE_MUSIC_BASE_URL = "https://polandy.github.io/glissando-assets/music/";
 const STORED_TRACK_TITLE = "Hold the Frame";
 const STORED_TRACK_MEDIA_ID = "sample-hold-the-frame";
-const MUSIC_STORE = "music";
-
-/** Puts a small track under the sample's media id, as a finished download would leave it. */
-async function storeSampleTrackOnDevice(page: Page): Promise<void> {
-  const bytes = Array.from(silentTrack("stored.wav", 2).buffer);
-  await page.evaluate(
-    ({ database, store, id, content }) =>
-      new Promise<void>((resolve, reject) => {
-        const opening = indexedDB.open(database);
-        opening.onerror = () => reject(opening.error ?? new Error(`cannot open ${database}`));
-        opening.onsuccess = () => {
-          const transaction = opening.result.transaction(store, "readwrite");
-          const record = { bytes: new Uint8Array(content).buffer, type: "audio/wav" };
-          transaction.objectStore(store).put(record, id);
-          transaction.oncomplete = () => resolve();
-          transaction.onerror = () => reject(transaction.error ?? new Error("put failed"));
-        };
-      }),
-    {
-      database: LIBRARY_DATABASE_NAME,
-      store: MUSIC_STORE,
-      id: STORED_TRACK_MEDIA_ID,
-      content: bytes,
-    },
-  );
-}
 
 test("E2E-140 offline, the sample-music block dims the tracks that are not on this device and still adds the one that is, without a download", async ({
   page,
@@ -49,10 +22,13 @@ test("E2E-140 offline, the sample-music block dims the tracks that are not on th
     requestedUrls.push(route.request().url());
     return route.abort();
   });
-  await openApp(page);
+  await openApp(page, "/", { ownSampleMusicRoute: true });
   await page.setViewportSize(PHONE);
-  await storeSampleTrackOnDevice(page);
+  await storeSampleTrackOnDevice(page, STORED_TRACK_MEDIA_ID);
   await openMusicStep(page, await picturesTakenOn(page, ["2025-07-12", "2025-07-14"]), "en");
+  // The suggested song's download failed above; only what follows counts.
+  await expect(page.getByRole("button", { name: "Create without music" })).toBeEnabled();
+  requestedUrls.length = 0;
 
   const block = page.getByRole("region", { name: "Glissando music" });
   const cards = block.getByRole("list").first().getByRole("listitem");

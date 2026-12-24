@@ -40,6 +40,27 @@ file or a server slideshow, meets the same limits before every decode (peaks, be
 the file check, ADR-0038): a song over them is undecodable, so its beats and loudness stay unmeasured
 and an opened file holding one is refused.
 
+## The suggested song
+
+The first time the step opens with no song chosen, the session asks `suggestSong` (ADR-0067; code:
+`import/song-suggestion.ts`) and adds its answer as a tap on that song's "+" would
+(library/SAMPLE_MUSIC.md, "Adding"). "On this device" is the device's music store, "used before"
+the sample songs of the slideshows stored on this device (not those on a server). A build without
+sample music suggests nothing. Unlike a tapped song:
+
+- One that cannot be fetched leaves no row and no message.
+- It is suggested once per import: removing it does not bring it back. Discarding the selection
+  starts over.
+- Adding another song or a file while it is still on its way drops it.
+- While it is the only song the music repeats ("Repeat the music", ADR-0047), until the repeat
+  switch is set by hand.
+
+While a song is being suggested or any sample song downloads, the primary button reads "Create
+slideshow" (with no song chosen or coming, "Create without music") and is disabled. E2E-180 runs
+the step with a suggestion.
+
+## Pace and timing
+
 Below the songs, a muted line with a clock icon names that pace: "**Mood Calm** · about 7 s per
 picture, on the music's phrases. Change it in the slideshow." — without a chosen song "…about 7 s
 per picture. Change it in the slideshow." The seconds are Calm's target seconds (`moodSettings`
@@ -71,7 +92,8 @@ afterwards. `ImportRoute` lists the library's titles and capture dates (`existin
 before showing the step. E2E-109 imports a second July and gets its day-range title.
 
 "Pictures" goes back; while a song is read the primary button is disabled as "Converting …";
-otherwise "Create slideshow" (or "Create without music") stores every chosen song in the list's
+while a song is suggested or downloads it is disabled ("The suggested song"); otherwise "Create
+slideshow" (or "Create without music") stores every chosen song in the list's
 order and then the slideshow record under the blocking overlay "Creating slideshow …", opens the
 slideshow; no toast confirms it, the slideshow screen's Play button pulses once on arrival
 (`ImportFlow.takePlayPulse`, `PlayPreview`'s `pulse`; not under reduced motion).

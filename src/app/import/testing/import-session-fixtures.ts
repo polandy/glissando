@@ -91,6 +91,8 @@ export function sessionWith(
       return Promise.resolve(slideshow);
     },
     random: () => 0,
+    // Offline, so no test gets a suggested song unless it asks for one.
+    network: { isOnline: () => false },
     stoppedPickText: fakeStoppedPickText,
     ...overrides,
   };
