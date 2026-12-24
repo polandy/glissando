@@ -72,7 +72,8 @@ The info panel (ADR-0048, mockup option A:
   a summary, and opens its sheet:
   - **Music**: "3 songs" or the song's name (middle cut with "…" past 24 characters at every
     width), with "11:20 of music" underneath when it differs from the slideshow's length.
-    Without music: "None" and "Add music".
+    Without music: "None" and "Add music". While the suggested song is marked, "Chosen for you"
+    is underneath instead (import-wizard/MUSIC.md, "The suggested song").
   - **Mood**: the mood's name, with one short phrase underneath ("Slow, soft", "Quick, on the
     beat", "Your settings" under Custom). The derived numbers (picture times, beats, motion,
     energy) are in the Mood sheet only.

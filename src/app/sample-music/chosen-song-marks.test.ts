@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createMemoryStorage } from "../testing/memory-storage";
-import { createStorageChosenSongMarks } from "./chosen-song-marks";
+import { createStorageChosenSongMarks, isSampleSongAlone } from "./chosen-song-marks";
 
 const KEY = "glissando.songChosenForYou";
 
@@ -40,4 +40,15 @@ describe("createStorageChosenSongMarks", () => {
       expect(logged).toHaveLength(1);
     },
   );
+});
+
+describe("isSampleSongAlone", () => {
+  const own = { id: "m", fileName: "m.mp3", durationMs: 1000, mimeType: "audio/mpeg" };
+  const sample = { ...own, sampleTrack: "calm" };
+
+  it("holds only while a sample song is the whole music", () => {
+    const alone = [[sample], [own], [sample, own], []].map((songs) => isSampleSongAlone({ songs }));
+
+    expect(alone).toEqual([true, false, false, false]);
+  });
 });
