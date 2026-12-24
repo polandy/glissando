@@ -5,22 +5,26 @@
   import Notice from "../components/Notice.svelte";
   import { getTranslator } from "../i18n/context";
   import type { MessageKey } from "../i18n/messages";
+  import { inBackground } from "../errors/background";
   import ExportDialog from "../screens/slideshow/export-sheet/ExportDialog.svelte";
   import { shareSummary } from "./share-summary";
   import type { ShareSubject } from "./share-subject";
-  import NotSharedBody from "./NotSharedBody.svelte";
-  import { DEFAULT_SHARE_EXPIRY, secondsOfExpiry, type ShareExpiryId } from "./share-expiry";
   import SharedLinkBody from "./SharedLinkBody.svelte";
-  import type { ShareLinkRequest, ShareLinkSession, ShareLinkState } from "./share-link-session";
+  import type { ShareLinkSession } from "./share-link-session";
+  import type { ShareLinkState } from "./share-link-state";
+  import { SHARE_LINK_REQUEST, SHARE_SHEET_VIEW, type ShareLinkRequest } from "./share-link-state";
 
-  /** "Send a link" (share_link/IN_THE_APP.md): not shared, shared, "Turn off the link?". */
+  /** "Send a link" (share_link/IN_THE_APP.md): making the link, shared, "Turn off the link?". */
   let {
     session,
     subject,
+    onVideoInstead,
     onClose,
   }: {
     session: ShareLinkSession;
     subject: ShareSubject;
+    /** Leaves for the video sheet, offered where no link could be made. */
+    onVideoInstead: () => void;
     /** Closes the whole Share flow; Back closes only the session's sheet (back to chooser). */
     onClose: () => void;
   } = $props();
@@ -40,9 +44,7 @@
     turnOff: "share.turnOffFailed",
   };
 
-  let expiry = $state<ShareExpiryId>(DEFAULT_SHARE_EXPIRY);
-
-  const confirming = $derived(view.sheet === "confirmTurnOff");
+  const confirming = $derived(view.sheet === SHARE_SHEET_VIEW.confirmTurnOff);
   function close(): void {
     session.close();
     onClose();
@@ -66,11 +68,16 @@
   {:else if view.link === undefined}
     {#if view.pending !== null}<p class="hint">{t("share.loading")}</p>{/if}
   {:else if view.link === null}
-    <NotSharedBody {expiry} onExpiry={(chosen) => (expiry = chosen)} />
+    {#if view.pending === SHARE_LINK_REQUEST.create}
+      <p class="making" role="status">
+        <span class="ring" aria-hidden="true"></span>{t("share.creating")}
+      </p>
+    {/if}
   {:else}
     <SharedLinkBody
       {session}
       link={view.link}
+      changing={view.pending !== null}
       copied={view.copied}
       qrCodeShown={view.qrCodeShown}
       title={subject.title}
@@ -86,6 +93,21 @@
       {t(FAILED_TEXT[view.unanswered])}
       {#snippet actions()}
         <button class="btn" type="button" onclick={() => background.run(() => session.retry())}>
+          {t("server.tryAgain")}
+        </button>
+        {#if view.unanswered === SHARE_LINK_REQUEST.create}
+          <button class="btn" type="button" onclick={onVideoInstead}>
+            {t("share.videoInstead")}
+          </button>
+        {/if}
+      {/snippet}
+    </Notice>
+  {/if}
+  {#if view.makeFailed}
+    <Notice tone="error">
+      {t("common.unexpectedError")}
+      {#snippet actions()}
+        <button class="btn" type="button" onclick={() => inBackground(session.makeLink())}>
           {t("server.tryAgain")}
         </button>
       {/snippet}
@@ -115,26 +137,12 @@
         {t("share.turnOff")}
       </button>
     </footer>
-  {:else if view.link === null}
-    <footer>
-      <button class="btn ghost" type="button" onclick={close}>
-        {t("common.cancel")}
-      </button>
-      <button
-        class="btn primary"
-        type="button"
-        disabled={view.pending !== null}
-        onclick={() => background.run(() => session.create(secondsOfExpiry(expiry)))}
-      >
-        <Icon name="link" />{t("share.create")}
-      </button>
-    </footer>
-  {:else if view.link !== undefined}
+  {:else if view.link}
     <footer class="split">
       <button class="btn danger-text" type="button" onclick={() => session.askTurnOff()}>
         <Icon name="unlink" />{t("share.turnOff")}
       </button>
-      <button class="btn primary" type="button" onclick={close}>
+      <button class="btn" type="button" onclick={close}>
         {t("share.done")}
       </button>
     </footer>
@@ -142,6 +150,14 @@
 </ExportDialog>
 
 <style>
+  .making {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 0;
+    padding: 20px 0;
+  }
   .confirm {
     margin: 0;
     line-height: 1.5;

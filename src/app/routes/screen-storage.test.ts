@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { FakeScheduler } from "../../ui-kit/testing/fake-scheduler";
-import { ShareLinkSession, type ShareLinkState } from "../share-link/share-link-session";
+import { ShareLinkSession } from "../share-link/share-link-session";
+import type { ShareLinkState } from "../share-link/share-link-state";
 import { FakeShareLinkApi } from "../share-link/testing/fake-share-link-api";
 import type { TvSession } from "../tv-remote/tv-session";
 import { harness } from "../tv-remote/tv-session-fixtures";
@@ -58,7 +59,7 @@ describe("the slideshow screen's storage, share link and TV (share_link/, tv_rem
     expect(device.tvSessions).toEqual([]);
   });
 
-  it("ends the share link and TV sessions with the screen", () => {
+  it("ends the share link and TV sessions with the screen", async () => {
     const { storage, sessions, tvSessions } = screenStorage("server");
     const tv = tvSessions[0];
     if (tv === undefined) throw new Error("a server slideshow has a TV session");
@@ -70,7 +71,7 @@ describe("the slideshow screen's storage, share link and TV (share_link/, tv_rem
     session.subscribe((state) => told.push(state));
 
     storage.dispose();
-    session.open();
+    await session.open();
     tv.open();
 
     expect(session.state.sheet).toBe("share");

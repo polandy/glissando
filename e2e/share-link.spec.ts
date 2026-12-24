@@ -118,7 +118,8 @@ test("E2E-160 a link given an end date plays until then, and the recipient sees 
     }
   }
   await sheet.getByRole("radio", { name: "7 Tage lang" }).click();
-  await expect(sheet.getByText(/^Gilt bis /)).toBeVisible();
+  // The date of the fake share clock: whether it has passed depends on the machine's clock.
+  await expect(sheet.getByText(/18\.10\.2026/)).toBeVisible();
   const url = (await link.textContent()) ?? "";
 
   const recipient = await page.context().newPage();

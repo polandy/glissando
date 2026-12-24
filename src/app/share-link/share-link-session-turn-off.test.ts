@@ -6,7 +6,7 @@ describe("ShareLinkSession, turning off and failures (share_link/IN_THE_APP.md)"
   it("asks before turning off, and Cancel goes back to the link", async () => {
     const { session, api } = harness({ shared: LINK });
     await session.load();
-    session.open();
+    await session.open();
 
     session.askTurnOff();
     expect(session.state.sheet).toBe("confirmTurnOff");
@@ -19,7 +19,7 @@ describe("ShareLinkSession, turning off and failures (share_link/IN_THE_APP.md)"
   it("turns the link off on the server, closes the sheet and says so in a toast", async () => {
     const { session, api, turnedOff } = harness({ shared: LINK });
     await session.load();
-    session.open();
+    await session.open();
     session.toggleQrCode();
     session.askTurnOff();
 
