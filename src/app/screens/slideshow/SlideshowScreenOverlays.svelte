@@ -8,7 +8,7 @@
   import type { ExportPreview } from "../../video-export/slideshow-video-export";
   import type { VideoExportSession } from "../../video-export/video-export-session";
   import type { SlideshowDetails, SlideshowStorage } from "../view-models";
-  import type { SlideshowSheets } from "./slideshow-sheets.svelte";
+  import { SET_ASIDE_SHEET, type SlideshowSheets } from "./slideshow-sheets.svelte";
   import ShareFlow from "./share/ShareFlow.svelte";
   import FocusSheet from "./FocusSheet.svelte";
   import SetAsideSheet from "./SetAsideSheet.svelte";

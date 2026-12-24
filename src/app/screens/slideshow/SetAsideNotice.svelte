@@ -29,6 +29,6 @@
     <button class="btn" type="button" bind:this={look} onclick={onLook}>
       {t("cull.lookAtThem")}
     </button>
-    <button class="btn" type="button" onclick={onTakeAllIn}>{t("cull.takeAllIn")}</button>
+    <button class="btn ghost" type="button" onclick={onTakeAllIn}>{t("cull.takeAllIn")}</button>
   {/snippet}
 </Notice>

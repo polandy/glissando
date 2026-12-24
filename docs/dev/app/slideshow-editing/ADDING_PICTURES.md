@@ -44,3 +44,23 @@
   itself or its Immich browser); opening "Add media" again on the same slideshow keeps it
   and takes the slideshow as stored now (its title, order and pictures, the known ones for
   Duplicates), on another slideshow discards it.
+
+## Pictures set aside
+
+An import for a new slideshow on this device may set pictures aside (Culling, [IMPORT_WIZARD.md](../IMPORT_WIZARD.md)).
+Creating the slideshow hands their list to its screen (`import/set-aside-handover.ts`,
+`routes/screen-set-aside.svelte.ts`). "Add media" hands over none.
+
+- **Notice** (`screens/slideshow/SetAsideNotice.svelte`): above the strip, "2 pictures set aside because
+  they are blurry or nearly the same as a sharper one. They are not in the slideshow." with "Look at
+  them", "Take all in" and ✕.
+- **"Look at them"** opens the sheet "Set aside · n" (`SetAsideSheet.svelte`) with the groups of the
+  pictures step, + on each picture, "Take all in" and "Done". A tap on a picture does nothing there: the
+  picture viewer belongs to the pictures step.
+- **Taking in**, one or all, is one edit: each goes to its place by capture date, also in the user's own order,
+  and the focus pass looks at them. The count goes down; at 0 the notice and the sheet close and the focus moves to "Add media".
+  The toast "n pictures added" with "Undo" takes them out again and puts them back into the list.
+- **✕** and deleting the slideshow forget the list; the next clean-up deletes the pictures' files.
+- **How long**: the list lives in memory, so it is gone after a reload; leaving the screen keeps it. The files are kept for a
+  day at most ([ABANDONED_IMPORTS.md](../../library/ABANDONED_IMPORTS.md)). A picture whose file is gone is not offered, or is
+  skipped when it is taken in, and the count is corrected.
