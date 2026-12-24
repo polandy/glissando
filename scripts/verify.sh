@@ -31,6 +31,7 @@ add_step raw-error-text scripts/no-raw-error-text.sh
 add_step svelte-ignore-cap scripts/svelte-ignore-cap.sh
 add_step unused-exports scripts/unused-exports.sh
 add_step pins scripts/pins.sh
+add_step object-kernels-test scripts/build-object-kernels.test.sh
 add_step release-pages scripts/release-pages.test.sh
 add_step wait-for-artifact scripts/wait-for-artifact.test.sh
 add_step e2e-ids scripts/e2e-ids.sh
