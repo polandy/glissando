@@ -47,6 +47,24 @@ describe("The Share chooser", () => {
     ]);
   });
 
+  it("offers the TV under Zusammen ansehen when a TV can be reached", async () => {
+    const { eyebrows, groups, option } = await mountShare({ tv: true });
+
+    expect(eyebrows()).toEqual(["Jemandem schicken", "Zusammen ansehen", "Behalten oder umziehen"]);
+    expect(groups()[1]).toEqual(["Auf einem Fernseher zeigen"]);
+    expect(option("Auf einem Fernseher zeigen").textContent).toContain(
+      "Dein Handy wird zur Fernbedienung",
+    );
+  });
+
+  it("has no such group otherwise", async () => {
+    const { eyebrows, dialog } = await mountShare();
+
+    expect(eyebrows()).toContain("Jemandem schicken");
+    expect(eyebrows()).not.toContain("Zusammen ansehen");
+    expect(dialog()?.textContent).not.toContain("Fernseher");
+  });
+
   it.each([
     { storage: SERVER as SlideshowStorage | null, row: "Link schicken", other: "Video schicken" },
     { storage: DEVICE as SlideshowStorage | null, row: "Video schicken", other: "Link schicken" },
@@ -227,6 +245,7 @@ describe("The Share chooser", () => {
     { name: "a link that is on", storage: SERVER, shared: LINK },
     { name: "the Empfohlen link row", storage: SERVER, shared: null },
     { name: "the device hint", storage: DEVICE, shared: null },
+    { name: "the TV row", storage: SERVER, shared: null, tv: true },
   ];
   const views = sheets.flatMap((sheet) =>
     ["light", "dark"].flatMap((theme) => [320, 412].map((width) => ({ ...sheet, theme, width }))),
@@ -236,7 +255,9 @@ describe("The Share chooser", () => {
     async (at) => {
       await page.viewport(at.width, 915);
       document.documentElement.setAttribute("data-theme", at.theme);
-      const { option, dialog } = await mountShare({ storage: at.storage, shared: at.shared });
+      const tv = "tv" in at;
+      const { option, dialog } = await mountShare({ storage: at.storage, shared: at.shared, tv });
+      if (tv) expect(option("Auf einem Fernseher zeigen")).toBeDefined();
       for (const text of dialog()?.querySelectorAll(".option small") ?? []) {
         expect(text.scrollWidth).toBeLessThanOrEqual(text.clientWidth);
       }

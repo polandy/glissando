@@ -24,4 +24,13 @@ describe("route chunks", () => {
 
     expect(importers).toEqual([]);
   });
+
+  it.each(["PictureEditorRoute", "MusicEditorRoute"])(
+    "%s is loaded by the slideshow's editor routes",
+    (route) => {
+      const loader = SOURCES["../routes/SlideshowEditorRoutes.svelte"];
+
+      expect(loader).toContain(`import("./${route}.svelte")`);
+    },
+  );
 });

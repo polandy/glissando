@@ -29,6 +29,7 @@
     onShareOpened,
     newVideoExport,
     newHtmlExport,
+    onShowOnTv,
     onDelete,
   }: {
     sheets: SlideshowSheets;
@@ -47,6 +48,7 @@
     onShareOpened: () => void;
     newVideoExport: () => VideoExportSession<ExportPreview>;
     newHtmlExport: () => HtmlExportSession;
+    onShowOnTv: (() => void) | undefined;
     onDelete: () => void;
   } = $props();
 
@@ -65,6 +67,7 @@
     onOpened={onShareOpened}
     {newVideoExport}
     {newHtmlExport}
+    {onShowOnTv}
     onClose={close}
   />
 {:else if open === "focus"}

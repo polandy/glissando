@@ -2859,10 +2859,10 @@
         let body;
         if (step === "choose") {
           const row = ([id, icon, title, text]) =>
-            `<button class="row boxed" data-step="${id}" ${state.saving !== null && state.savingStep !== "file" && id === "file" ? 'aria-disabled="true" style="opacity:.45"' : ""}><span class="well">${ic(icon)}</span><span><b>${title}</b><small>${state.saving !== null && id === "file" ? (state.savingStep === "file" ? `Saving${NBSP}…${NBSP}${state.saving}${NBSP}%` : "Once the running save is done") : text}</small></span>${id === "link" ? '<span class="badge accent">Best</span>' : ""}${ic("right")}</button>`;
+            `<button class="row boxed" ${id === "tv" ? "data-close" : `data-step="${id}"`} ${state.saving !== null && state.savingStep !== "file" && id === "file" ? 'aria-disabled="true" style="opacity:.45"' : ""}><span class="well">${ic(icon)}</span><span><b>${title}</b><small>${state.saving !== null && id === "file" ? (state.savingStep === "file" ? `Saving${NBSP}…${NBSP}${state.saving}${NBSP}%` : "Once the running save is done") : text}</small></span>${id === "link" ? '<span class="badge accent">Best</span>' : ""}${ic("right")}</button>`;
           const group = (title, rows) =>
             `<span class="eyebrow">${title}</span><div class="dc-group" style="gap:var(--gl-space-8)">${rows.map(row).join("")}</div>`;
-          body = `${head("Share")}<div class="sheet-body">${group("Send to someone", SHARE_ROWS.slice(0, 2))}${group("Keep or move", SHARE_ROWS.slice(2))}</div>`;
+          body = `${head("Share")}<div class="sheet-body">${group("Send to someone", SHARE_ROWS.slice(0, 2))}${group("Watch together", [["tv", "tv", "Show on a TV", "Your phone becomes the remote"]])}${group("Keep or move", SHARE_ROWS.slice(2))}</div>`;
         } else {
           const [, , title, , action] = SHARE_ROWS.find(([id]) => id === step);
           const running = state.saving !== null;

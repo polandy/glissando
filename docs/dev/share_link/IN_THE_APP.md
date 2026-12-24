@@ -2,14 +2,15 @@
 
 - **Share button** in the info panel head, right of the title: an outlined pill with the share
   icon and "Share". It opens the **Share sheet** (`screens/slideshow/share/ShareChooser.svelte`,
-  hosted by `ShareFlow.svelte`): title "Share", the summary line, then two groups of rows (icon
+  hosted by `ShareFlow.svelte`): title "Share", the summary line, then up to three groups of rows (icon
   tile, title, description, chevron; the description wraps onto as many lines as it needs, the
-  shared link included, and the row grows with it). A row opens its sheet in place of the chooser; Back
+  shared link included, and the row grows with it). A row opens its sheet in place of the chooser (the TV row excepted); Back
   in that sheet's head returns to it, Close closes the whole flow and gives the focus back to the
   Share button. The sheets are `ShareSheet` (link), `VideoExportSheet`, `HtmlExportSheet` and
   `GlissandoFileSheet`, each headed by its row's title (the link sheet: "Send a link"). Group
   "Send to someone" holds the link row (server slideshows only), then Send a video, then, for a
-  device slideshow with a Glissando server, the link hint. Group "Keep or move" holds Save the
+  device slideshow with a Glissando server, the link hint. Group "Watch together" (only where the
+  cover has "On TV", tv_remote/IN_THE_APP.md) holds Show on a TV. Group "Keep or move" holds Save the
   whole slideshow, then Save as a web page. The video row carries the Apple note ("won't play on
   iPhone, iPad or Apple TV from this browser") under its text whenever the browser has no AAC
   encoder (Opus sound, ADR-0015); the chooser asks the browser when it opens, so the row says it
@@ -27,6 +28,8 @@
   - Save the whole slideshow: "To carry on at another device, or as a backup · about <size>"
     (without the size while unknown; a server slideshow: its Immich hint).
   - Save as a web page: "One file that plays in a browser without Glissando".
+  - Show on a TV: TV icon, "Your phone becomes the remote". It closes the Share sheet and opens
+    the TV sheet.
 - **Share sheet** (`ShareSheet.svelte`; a dialog on desktop, a bottom sheet on the phone; closing
   its Back control and turning the link off return to the Share sheet):
   - **Making the link**: entering the sheet of a slideshow that is not shared makes the link at
