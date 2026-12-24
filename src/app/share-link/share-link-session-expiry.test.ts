@@ -16,7 +16,6 @@ describe("ShareLinkSession, changing the end date (share_link/THE_LINK.md)", () 
     expect(session.state).toMatchObject({ pending: null, unanswered: null });
     expect(session.state.link).toEqual({
       url: URL_OF_LINK,
-      createdAt: LINK.createdAt,
       expiresAt: "2026-10-18T12:00:00.000Z",
       expired: false,
     });

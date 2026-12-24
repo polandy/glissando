@@ -38,10 +38,10 @@ describe("ShareLinkSession, turning off and failures (share_link/IN_THE_APP.md)"
     async ({ request, shared }) => {
       const { session, api, turnedOff } = harness({ shared });
       await session.load();
-      session.open();
+      if (request === "turnOff") await session.open();
       api.down = true;
 
-      await (request === "create" ? session.create(null) : session.turnOff());
+      await (request === "create" ? session.open() : session.turnOff());
 
       expect(session.state).toMatchObject({ unanswered: request, pending: null });
       expect(session.state.link).toEqual(shared === null ? null : expect.anything());
@@ -72,12 +72,10 @@ describe("ShareLinkSession, turning off and failures (share_link/IN_THE_APP.md)"
     session.close();
     api.down = false;
 
-    session.open();
-    await api.settled();
+    await session.open();
 
     expect(session.state.link).toEqual({
       url: URL_OF_LINK,
-      createdAt: LINK.createdAt,
       expiresAt: null,
       expired: false,
     });
@@ -88,7 +86,7 @@ describe("ShareLinkSession, turning off and failures (share_link/IN_THE_APP.md)"
     await session.load();
     api.failWith = new ServerLibraryNotFoundError("POST /api/library/slideshows/show/share");
 
-    await session.create(null);
+    await session.open();
 
     expect(errors).toEqual([api.failWith]);
     expect(session.state).toMatchObject({ pending: null, unanswered: null, link: null });
