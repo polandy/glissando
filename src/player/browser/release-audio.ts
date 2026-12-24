@@ -12,7 +12,7 @@ function isPastLoading(audio: HTMLAudioElement): boolean {
   return audio.error !== null || (audio.readyState > 0 && !audio.seeking);
 }
 
-/** Runs `then` once tearing `audio` down is safe: earlier can hang WebKit. */
+/** Runs `then` once `audio` is past loading or its seek is given up on: earlier can hang WebKit. */
 export function whenPastLoading(audio: HTMLAudioElement, then: () => void): void {
   if (isPastLoading(audio)) {
     then();
