@@ -18,3 +18,6 @@
 - **Export failures**: a video or web page that cannot be created shows a mapped sentence with a way out
   (`export-errors/describe-export-failure.ts`), never the error's own message; that goes to the console
   and a "Show details" fold (`scripts/no-raw-error-text.sh` guards it).
+- **Route skeleton** (`routes/RouteSkeleton.svelte`): stands where loading content will be. The start
+  screen's cards are as big as the loaded ones; up to 360 px wide, card and skeleton reserve two lines
+  each for the facts and the date.
