@@ -209,6 +209,27 @@ describe("SlideshowScreen, the TV in the Share sheet", () => {
     expect(document.querySelector("dialog")).toBeNull();
     expect(document.activeElement).toBe(share);
   });
+
+  it("gives focus back to the cover's button after the TV was last opened from the Share sheet", async () => {
+    const rows = serverRows();
+    mountScreen(details(["a", "b"]), { storage: SERVER, serverRows: rows });
+    present(buttons().find((button) => button.textContent.trim() === "Teilen")).click();
+    flushSync();
+    present(buttons().find((button) => button.textContent.includes("Auf einem Fernseher"))).click();
+    flushSync();
+    rows.tv.close();
+    flushSync();
+    await tick();
+    const cover = present(tvButton());
+
+    cover.click();
+    flushSync();
+    rows.tv.close();
+    flushSync();
+    await tick();
+
+    expect(document.activeElement).toBe(cover);
+  });
 });
 
 describe("SlideshowScreen, pictures no longer in Immich", () => {
