@@ -23,6 +23,10 @@ function picturesNumbered(count: number): StoredPicture[] {
   return Array.from({ length: count }, (_unused, index) => picture(`p${index}`));
 }
 
+function portrait(id: string): StoredPicture {
+  return { ...picture(id), width: 300, height: 400 };
+}
+
 function storedSlideshow(overrides: Partial<StoredSlideshow> = {}): StoredSlideshow {
   return {
     id: "s1",
@@ -40,6 +44,48 @@ describe("moodEnergyPacing", () => {
     const result = moodEnergyPacing(storedSlideshow(), undefined, NO_SONG_BEATS, NO_SONG_LOUDNESS);
 
     expect(result).toEqual({ minMs: 5000, maxMs: 5000, firstLiftUnitIndex: undefined });
+  });
+
+  it("leaves a chosen picture length out of the range", () => {
+    const [first, ...rest] = picturesNumbered(6) as [StoredPicture, ...StoredPicture[]];
+    const stored = storedSlideshow({ pictures: [{ ...first, durationMs: 12_000 }, ...rest] });
+
+    const result = moodEnergyPacing(stored, undefined, NO_SONG_BEATS, NO_SONG_LOUDNESS);
+
+    expect(result).toMatchObject({ minMs: 5000, maxMs: 5000 });
+  });
+
+  it("leaves portrait pairs out of the range while single automatic slides exist", () => {
+    const stored = storedSlideshow({
+      pictures: [portrait("a"), portrait("b"), ...picturesNumbered(2)],
+    });
+
+    const result = moodEnergyPacing(stored, undefined, NO_SONG_BEATS, NO_SONG_LOUDNESS);
+
+    expect(result).toMatchObject({ minMs: 5000, maxMs: 5000 });
+  });
+
+  it("takes the range from the pairs when no single slide is automatic", () => {
+    const stored = storedSlideshow({
+      pictures: [portrait("a"), portrait("b")],
+    });
+
+    const result = moodEnergyPacing(stored, undefined, NO_SONG_BEATS, NO_SONG_LOUDNESS);
+
+    expect(result).toMatchObject({ minMs: 7500, maxMs: 7500 });
+  });
+
+  it("gives an empty range when every picture length is chosen", () => {
+    const stored = storedSlideshow({
+      pictures: picturesNumbered(2).map((each, index) => ({
+        ...each,
+        durationMs: 4000 * (index + 1),
+      })),
+    });
+
+    const result = moodEnergyPacing(stored, undefined, NO_SONG_BEATS, NO_SONG_LOUDNESS);
+
+    expect(result.maxMs).toBe(result.minMs);
   });
 
   it("stretches the quiet half and compresses the loud half of a 30 s song", () => {
