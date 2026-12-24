@@ -177,7 +177,9 @@ describe("SlideshowScreen, the cover of a server slideshow", () => {
 
     tv.click();
     flushSync();
-    expect(document.querySelector("dialog")?.textContent).toContain("Öffne photos.example.org/tv im Browser");
+    expect(document.querySelector("dialog")?.textContent).toContain(
+      "Öffne photos.example.org/tv im Browser",
+    );
     rows.tv.close();
     flushSync();
     await tick();

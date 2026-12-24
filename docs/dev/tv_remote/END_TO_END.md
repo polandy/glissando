@@ -21,3 +21,5 @@
   `SESSION_IDLE_MS`) and the phone's claim answers "That code doesn't match a TV". A
   stream is held open by `vite preview` (`e2e/support/tv-stream-plugin.ts`, registered only when the Playwright web server sets `GLISSANDO_E2E_TV_STREAM=1`), since a fulfilled
   route always ends. All test pictures are generated.
+- Two more cases (`e2e/tv-entry.spec.ts`): the cover's "On TV" button and the TV's pairing
+  screen at phone and tablet sizes, neither scrolling sideways.
