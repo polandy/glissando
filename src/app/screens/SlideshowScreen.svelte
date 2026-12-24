@@ -88,7 +88,7 @@
   // A removed picture leaves no selection, whatever removed it.
   const selection = $derived(withoutRemoved(storedSelection, order));
   const showBar = $derived(selection.ids.size > 0 || selection.several);
-  const tv = $derived(storage?.kind === "server" ? (serverRows?.tv ?? null) : null);
+  const tv = $derived(serverRows?.tv ?? null);
 
   /** Refuses removing every picture (toast); else ids leave the selection before the prop does. */
   function removeGroup(pictureIds: readonly string[]): void {

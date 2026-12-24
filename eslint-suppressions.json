@@ -1231,7 +1231,7 @@
   },
   "src/app/screens/slideshow/FineSettings.svelte": {
     "glissando-strings/no-magic-string": {
-      "count": 4
+      "count": 3
     }
   },
   "src/app/screens/slideshow/FocusSheet.svelte": {
