@@ -81,6 +81,7 @@
       copied={view.copied}
       qrCodeShown={view.qrCodeShown}
       title={subject.title}
+      hasMusic={subject.hasMusic}
     />
   {/if}
   {#if !confirming && session.atHomeNetworkAddress}

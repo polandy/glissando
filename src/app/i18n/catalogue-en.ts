@@ -1299,6 +1299,8 @@ export const en: Catalogue = {
   "share.videoInstead": "Send a video instead",
   "share.promise":
     "Anyone with the link can watch “{title}” in a browser, with its music. They see nothing else of yours.",
+  "share.promiseSilent":
+    "Anyone with the link can watch “{title}” in a browser. They see nothing else of yours.",
   "share.worksUntilOff": "Works until you turn it off.",
   "share.worksUntil": "Works until {date}.",
   "share.expiredSince": "Expired on {date}.",

@@ -16,6 +16,7 @@
     copied,
     qrCodeShown,
     title,
+    hasMusic,
   }: {
     session: ShareLinkSession;
     link: SharedLink;
@@ -25,6 +26,7 @@
     qrCodeShown: boolean;
     /** The slideshow's title, handed to the browser's share sheet. */
     title: string;
+    hasMusic: boolean;
   } = $props();
 
   const { t, formatDate } = getTranslator();
@@ -48,7 +50,9 @@
   }
 </script>
 
-<p class="promise">{t("share.promise", { title })}</p>
+{#if !link.expired}
+  <p class="promise">{t(hasMusic ? "share.promise" : "share.promiseSilent", { title })}</p>
+{/if}
 <div class="link-box">
   <output class="mono" aria-label={t("share.link")}>{link.url}</output>
   {#if session.canCopy}

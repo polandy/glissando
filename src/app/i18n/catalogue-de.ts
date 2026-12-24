@@ -1316,6 +1316,8 @@ export const de = {
   "share.videoInstead": "Stattdessen ein Video schicken",
   "share.promise":
     "Alle mit dem Link können „{title}“ im Browser ansehen, mit Musik. Sonst sehen sie nichts von dir.",
+  "share.promiseSilent":
+    "Alle mit dem Link können „{title}“ im Browser ansehen. Sonst sehen sie nichts von dir.",
   "share.worksUntilOff": "Gilt, bis du ihn ausschaltest.",
   "share.worksUntil": "Gilt bis {date}.",
   "share.expiredSince": "Am {date} abgelaufen.",

@@ -38,7 +38,8 @@
     failure: "Something went wrong" with "Try again".
   - **Shared**, top to bottom:
     - "Anyone with the link can watch “<title>” in a browser, with its music. They see nothing
-      else of yours."
+      else of yours." Without music, "with its music" is left out; an expired link shows no such
+      sentence.
     - The link (read-only, mono; a tap or click selects all of it) with "Copy" where the browser
       offers the clipboard, so not over plain `http:` (then "Copied" for 2 s, from the injected
       scheduler).
