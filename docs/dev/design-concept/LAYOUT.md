@@ -58,6 +58,10 @@ A screen is `min-height: 100dvh`; nothing depends on `100vh`.
 - A library card has one frame: its cover reaches the card's edges, the menu button on its corner.
 - On a narrow library card the name stays on one line with an ellipsis, the facts wrap to a
   second line, and the server chip on the cover shows its whole word.
+- Up to 360 px wide, a library card reserves two lines each for its facts and its date, so it is
+  as tall as its loading skeleton whether or not they wrap. Both set the text block in
+  `--gl-leading-tight`; the skeleton also keeps the screen's padding, so its cards are as wide as
+  the loaded ones.
 - A picture tile is 4:3, a cover and a preview 16:9; pictures are cropped to the tile
   (`object-fit: cover`), never stretched.
 - Numbers that change (times, counts, dates) are set in the mono font with tabular figures and
