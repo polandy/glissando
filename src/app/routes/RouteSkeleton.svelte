@@ -9,16 +9,19 @@
 <!-- Stands where the loaded content will be, so it is replaced in place. A busy region, not a
      live one: the toasts are the page's only live status. -->
 <div class="query">
-  <ul class="skeleton {variant}" aria-busy="true" aria-label={t("route.loading")}>
-    {#each { length: COUNT[variant] }, index (index)}
-      <li class={variant === "start" ? "slideshow" : "block"}>
-        {#if variant === "start"}
-          <span class="block cover"></span>
-          <span class="block meta"></span>
-        {/if}
-      </li>
-    {/each}
-  </ul>
+  <!-- The start screen's own padding, so a card is as wide as the loaded one. -->
+  <div class={variant === "start" ? "content" : undefined}>
+    <ul class="skeleton {variant}" aria-busy="true" aria-label={t("route.loading")}>
+      {#each { length: COUNT[variant] }, index (index)}
+        <li class={variant === "start" ? "slideshow" : "block"}>
+          {#if variant === "start"}
+            <span class="block cover"></span>
+            <span class="block meta"></span>
+          {/if}
+        </li>
+      {/each}
+    </ul>
+  </div>
 </div>
 
 <style>
@@ -48,8 +51,9 @@
   .cover {
     aspect-ratio: 16 / 10;
   }
+  /* `SlideshowCard`'s text block: its padding, gaps and lines. */
   .meta {
-    height: 88px;
+    height: calc(34px + var(--gl-leading-tight) * (var(--gl-size-name) + 2 * var(--gl-size-meta)));
     background: none;
     animation: none;
   }
@@ -75,6 +79,13 @@
   @media (prefers-reduced-motion: reduce) {
     .block {
       animation: none;
+    }
+  }
+  @container (max-width: 360px) {
+    .meta {
+      height: calc(
+        34px + var(--gl-leading-tight) * (var(--gl-size-name) + 4 * var(--gl-size-meta))
+      );
     }
   }
   @container (max-width: 720px) {
