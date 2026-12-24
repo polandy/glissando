@@ -1,3 +1,4 @@
+import type { ChosenSongMarks } from "../sample-music/chosen-song-marks";
 import type { LibraryStore } from "../../library/library-store";
 import type { StoredSlideshow } from "../../library/stored-slideshow";
 import { convertMusic } from "../../import/browser/convert-music";
@@ -19,6 +20,7 @@ export interface SessionFactoriesDependencies {
   readonly serverLibraryForAdding: ServerLibrary;
   readonly intakePorts: Omit<PictureIntakePorts, "store">;
   readonly sampleMusic: BrowserSampleMusic;
+  readonly chosenSongMarks: ChosenSongMarks;
   readonly newId: BrowserIntakePortsDependencies["newId"];
   readonly now: BrowserIntakePortsDependencies["now"];
   /** Uniform in [0, 1); what a new slideshow's order is shuffled from. */
@@ -29,7 +31,7 @@ export interface SessionFactoriesDependencies {
 /** Starts the sessions of the three flows that bring media in: import, add pictures and songs. */
 export function createSessionFactories(deps: SessionFactoriesDependencies) {
   const { store, serverLibrary, serverLibraryForAdding, intakePorts, sampleMusic } = deps;
-  const { newId, now, random, log } = deps;
+  const { newId, now, random, log, chosenSongMarks } = deps;
   return {
     newImportSession: () =>
       new ImportSession({
@@ -40,6 +42,7 @@ export function createSessionFactories(deps: SessionFactoriesDependencies) {
         createOnServer: (slideshow, songsAudio) =>
           serverLibrary.createSlideshow(slideshow, songsAudio),
         random,
+        chosenSongMarks,
         network: {
           isOnline: () => sampleMusic.samplePreview?.network.isOnline() ?? false,
         },

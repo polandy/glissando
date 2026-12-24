@@ -1,3 +1,5 @@
+import { createMemoryStorage } from "../testing/memory-storage";
+import { createStorageChosenSongMarks } from "../sample-music/chosen-song-marks";
 import { createRawSnippet } from "svelte";
 import { afterEach, describe, expect, it } from "vitest";
 import { FocusPass } from "../../library/focus-pass";
@@ -60,6 +62,7 @@ function mountStart(store: MemoryLibraryStore) {
       publicInstall: false,
       toaster,
       newId: () => "copy-id",
+      chosenSongMarks: createStorageChosenSongMarks(createMemoryStorage(), () => {}),
       onSaveAsFile: (id: string) => saved.push(id),
     },
     { current: createTranslator("en") },

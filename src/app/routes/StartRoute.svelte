@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { ChosenSongMarks } from "../sample-music/chosen-song-marks";
   import { onDestroy, onMount, type Snippet } from "svelte";
   import type { FocusPass, FocusPassState } from "../../library/focus-pass";
   import type { LibraryStore } from "../../library/library-store";
@@ -49,6 +50,7 @@
     demoSlideshow,
     publicInstall,
     toaster,
+    chosenSongMarks,
     newId,
     onSaveAsFile,
   }: {
@@ -81,6 +83,7 @@
     demoSlideshow: Pick<DemoSlideshowFlow, "state" | "subscribe" | "start">;
     publicInstall: boolean;
     toaster: Toaster;
+    chosenSongMarks: ChosenSongMarks;
     newId: () => string;
     /** Starts the save of a device slideshow as a `.glissando` file. */
     onSaveAsFile: (slideshowId: string) => void;
@@ -141,7 +144,7 @@
   }
 
   const cards = new LibraryCardActions({
-    ...initialOf(() => ({ store, toaster, newId, now, onError })),
+    ...initialOf(() => ({ store, toaster, chosenSongMarks, newId, now, onError })),
     automaticTitle: (slideshow) =>
       titleForCaptureRange(
         slideshow.pictures.map((picture) => picture.capturedAt),

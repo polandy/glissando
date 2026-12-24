@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { isSampleSongAlone, type ChosenSongMarks } from "../sample-music/chosen-song-marks";
   import { onDestroy } from "svelte";
   import type { MusicAnalysisPass } from "../../library/music-analysis-pass";
   import type { LibraryStore } from "../../library/library-store";
@@ -33,6 +34,7 @@
     songIntake,
     samplePreview,
     detailsStore,
+    chosenSongMarks,
     toaster,
     saving,
     onBack,
@@ -51,6 +53,7 @@
     samplePreview?: SamplePreview | undefined;
     /** Whether the editor shows its details, kept on this device. */
     detailsStore: MusicEditorDetailsStore;
+    chosenSongMarks: Pick<ChosenSongMarks, "has">;
     toaster: Toaster;
     saving: boolean;
     onBack: () => void;
@@ -156,6 +159,7 @@
 
 <MusicEditorScreen
   slideshow={stored}
+  songChosenForYou={isSampleSongAlone(stored) && chosenSongMarks.has(stored.id)}
   selectedSongId={song?.id ?? null}
   {beats}
   {loudness}

@@ -534,6 +534,7 @@ export const de = {
   // German copy of a picture's chosen picture length and transition; part of the German catalogue.
   "slideshow.pictureTimes": "Bilddauer",
   "slideshow.musicLength": "{duration} Musik",
+  "slideshow.songChosenForYou": "Für dich gewählt",
   "slideshow.pictureLabelOwnDuration": ", gewählte Bilddauer {duration}",
   "slideshow.pictureLabelOwnTransition": ", gewählter Übergang {effect}",
   "editor.endOfSlideshow": "Ende der Diashow",

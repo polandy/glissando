@@ -1,3 +1,4 @@
+import { isSampleSongAlone } from "../sample-music/chosen-song-marks";
 import {
   pictureLayoutSummaries,
   playlistMs,
@@ -55,6 +56,7 @@ export function slideshowDetails(
   stored: StoredSlideshow,
   thumbnailUrl: ThumbnailUrl,
   locale: string,
+  markedSong = false,
 ): SlideshowDetails {
   const span = captureSpan(stored);
   const duration = storedDuration(stored);
@@ -87,6 +89,7 @@ export function slideshowDetails(
     durationApproximate: duration.approximate,
     songCount: stored.songs.length,
     musicTitle: firstSong?.fileName ?? null,
+    songChosenForYou: markedSong && isSampleSongAlone(stored),
     musicSeconds: musicMs === undefined ? null : musicMs / MILLISECONDS_PER_SECOND,
     ownOrder: stored.ownOrder === true,
     automaticChaptersOff: stored.automaticChaptersOff === true,

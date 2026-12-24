@@ -8,7 +8,15 @@ import type { Translator } from "../i18n/translator";
 /** What the slideshow route wires into its editor besides the copy. */
 export type ScreenEditorPorts = Pick<
   SlideshowEditorPorts,
-  "store" | "focusOf" | "toaster" | "newId" | "now" | "random" | "onError" | "onGone"
+  | "store"
+  | "focusOf"
+  | "toaster"
+  | "newId"
+  | "now"
+  | "random"
+  | "onError"
+  | "onGone"
+  | "chosenSongMarks"
 >;
 
 /** A server slideshow's refused edit is told in a toast. */

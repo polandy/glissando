@@ -19,7 +19,8 @@ other slideshow. A self-hosted Glissando has no demo.
    They are ordered by capture date, and your pictures stay untouched.
 2. **Add music**: one of the sample songs that come with Glissando is already chosen (offline, only
    one already on this device). It is downloaded without asking (about 4 MB) and, as the only song,
-   repeats to the end of the slideshow. Remove it, or add others: more of the nine sample songs, or
+   repeats to the end of the slideshow; "Chosen for you" marks it until you change the music.
+   Remove it, or add others: more of the nine sample songs, or
    your own in any common format (MP3, M4A, Ogg, FLAC, WAV …), up to 20 minutes long and 200 MB
    each. Pick the part of the song to use; the slideshow is timed to fit it. Several songs work too,
    automatically matched in loudness so none plays louder than the rest; the music editor lets you

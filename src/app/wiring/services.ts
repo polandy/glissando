@@ -1,3 +1,4 @@
+import type { ChosenSongMarks } from "../sample-music/chosen-song-marks";
 import type { FocusPass } from "../../library/focus-pass";
 import type { MusicAnalysisPass } from "../../library/music-analysis-pass";
 import type { ImmichAvailability } from "../../immich/immich-availability";
@@ -114,4 +115,6 @@ export interface AppServices extends ServerSlideshowSessions {
   readonly fineSettingsFold: FineSettingsFoldStore;
   /** Whether the music editor shows its details, kept on this device (MUSIC_EDITOR.md). */
   readonly musicEditorDetails: MusicEditorDetailsStore;
+  /** Which slideshows still hold the song Glissando chose, on this device (ADR-0067). */
+  readonly chosenSongMarks: ChosenSongMarks;
 }

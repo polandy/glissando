@@ -64,3 +64,18 @@ describe("musicTileValue", () => {
     expect(value.summary).toBe("");
   });
 });
+
+describe("musicTileValue, a song Glissando chose", () => {
+  const german = createTranslator("de");
+
+  it("says Für dich gewählt for a suggested song", () => {
+    const value = musicTileValue(
+      german.t,
+      german.formatDuration,
+      input({ songCount: 1, musicTitle: "Sommer.mp3", musicSeconds: 30, songChosenForYou: true }),
+    );
+
+    expect(value.value).toBe("Sommer.mp3");
+    expect(value.summary).toBe("Für dich gewählt");
+  });
+});

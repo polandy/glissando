@@ -65,4 +65,6 @@ export interface MusicEditorScreenProps {
   onStopListening: () => void;
   /** An edit is being stored. */
   saving: boolean;
+  /** The only song is still the one Glissando chose (ADR-0067). */
+  songChosenForYou?: boolean;
 }

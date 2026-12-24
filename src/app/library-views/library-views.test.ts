@@ -41,6 +41,7 @@ describe("slideshowDetails", () => {
       durationApproximate: false,
       songCount: 0,
       musicTitle: null,
+      songChosenForYou: false,
       musicSeconds: null,
       ownOrder: false,
       automaticChaptersOff: false,

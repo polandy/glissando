@@ -143,6 +143,7 @@ export class ImportSession {
 
   /** Takes the song out of the list, cancelling its conversion. */
   removeSong(key: number): void {
+    this.#suggestion.touch();
     this.#songReads.get(key)?.abort();
     this.#songReads.delete(key);
     this.#setChoices({ songs: this.#choices.songs.filter((song) => song.key !== key) });
@@ -166,6 +167,7 @@ export class ImportSession {
 
   /** A pending song keeps its place among the others. */
   moveSong(key: number, toIndex: number): void {
+    this.#suggestion.touch();
     const songs = this.#choices.songs;
     const song = songs.find((candidate) => candidate.key === key);
     const target = chosenSongs(this.#choices)[toIndex];
@@ -216,6 +218,7 @@ export class ImportSession {
       );
     }
     const onServer = this.#choices.home === "server";
+    const chosenForYou = this.#suggestion.untouched(this.#choices);
     const chosen = chosenSongs(this.#choices);
     const songs = onServer
       ? chosen.map((song) => songRecord(this.#ports.newId(), song))
@@ -236,14 +239,17 @@ export class ImportSession {
       ...(title === undefined ? {} : { title }),
     });
     if (onServer) {
-      return this.#ports.createOnServer(
-        slideshow,
-        chosen.map((song) => song.file),
-      );
+      const files = chosen.map((song) => song.file);
+      return this.#marked(await this.#ports.createOnServer(slideshow, files), chosenForYou);
     }
     await this.#ports.store.saveSlideshow(slideshow);
     await this.intake.endClaim();
-    return slideshow;
+    return this.#marked(slideshow, chosenForYou);
+  }
+
+  #marked(created: StoredSlideshow, chosenForYou: boolean): StoredSlideshow {
+    if (chosenForYou) this.#ports.chosenSongMarks.add(created.id);
+    return created;
   }
 
   /** Resolves once the store no longer spares the discarded media. */

@@ -1,3 +1,4 @@
+import type { ChosenSongMarks } from "../sample-music/chosen-song-marks";
 import type { PictureFocus } from "../../library/picture-focus";
 import type { LibraryStore } from "../../library/library-store";
 import type { StoredSlideshow } from "../../library/stored-slideshow";
@@ -19,6 +20,8 @@ export interface SlideshowEditorPorts extends PairPorts {
   readonly onGone: () => void;
   /** A server slideshow's edit was not applied; the editor shows the store's version. */
   readonly onRefused: (reason: EditRefusal) => void;
+  /** The first music edit drops the slideshow's mark on its suggested song (ADR-0067). */
+  readonly chosenSongMarks: Pick<ChosenSongMarks, "remove">;
   /** The undo toast's text for `count` pictures removed. */
   readonly removedText: (count: number) => string;
   /** The undo toast's text for `count` pictures added. */

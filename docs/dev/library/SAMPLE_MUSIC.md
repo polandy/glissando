@@ -93,7 +93,8 @@ shows "✓" (`aria-pressed`, `aria-label` "Remove <title>") while the playlist h
 takes it out again, as × on its row does.
 
 A new slideshow's music step adds one song unasked, by the same path (ADR-0067; what differs from a
-tap: app/import-wizard/MUSIC.md, "The suggested song").
+tap: app/import-wizard/MUSIC.md, "The suggested song"). Until the music is touched it is marked
+"Chosen for you" there.
 
 - **Downloaded once**: a track not on this device is fetched (`fetch`, CORS; the server's
   `Content-Length` drives the progress) and checked against the catalogue's size and SHA-256
