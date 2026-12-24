@@ -48,7 +48,8 @@ export async function choosePictures(
 ): Promise<void> {
   const copy = CREATION_COPY[language];
   await chooseFiles(page, page.getByRole("button", { name: copy.choosePictures }), files);
-  await expect(page.getByText(`${storedCount} ${copy.pictures}`, { exact: true })).toBeVisible();
+  // The bare count also names the queue row; only the settled summary goes on to the dates.
+  await expect(page.getByText(new RegExp(`^${storedCount} ${copy.pictures}\\s*·`))).toBeVisible();
 }
 
 /** Starts a new slideshow with `files` and goes on to its music step. */

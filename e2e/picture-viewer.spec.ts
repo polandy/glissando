@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { chooseFiles, GERMAN_BROWSER, openImport } from "./support/app";
+import { choosePictures, GERMAN_BROWSER, openImport } from "./support/app";
 import { openApp } from "./support/browser";
 import { boxOf } from "./support/pointer";
 import { pictureTakenOn } from "./support/media";
@@ -22,7 +22,7 @@ test("E2E-060 a picture of the pictures step opens full screen, browses, removes
     await pictureTakenOn(page, "lake.jpg", "2025-07-14", "#ffd54f"),
   ];
   await openImport(page);
-  await chooseFiles(page, page.getByRole("button", { name: "Bilder auswählen" }), files);
+  await choosePictures(page, files, files.length);
 
   // Selects the tile, then opens it full screen from the selection bar (IMPORT_ARRANGING.md).
   await page.getByRole("button", { name: "Bild 2, aufgenommen am 13.07.2025" }).click();
@@ -65,7 +65,7 @@ test.describe("coarse pointer", () => {
       await pictureTakenOn(page, "lake.jpg", "2025-07-14", "#ffd54f"),
     ];
     await openImport(page);
-    await chooseFiles(page, page.getByRole("button", { name: "Bilder auswählen" }), files);
+    await choosePictures(page, files, files.length);
     await page.getByRole("button", { name: "Bild 2, aufgenommen am 13.07.2025" }).click();
     await page.getByRole("button", { name: "Ansehen" }).click();
 
