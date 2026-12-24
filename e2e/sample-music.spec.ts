@@ -92,7 +92,7 @@ test("E2E-180 a new slideshow's music step opens with a song chosen, and the sli
   const soundtrack = page.getByRole("region", { name: "Music", exact: true });
   await expect(soundtrack.getByText(`${SUGGESTED_TRACK_TITLE}.mp3`)).toBeVisible();
   await expect(
-    page.getByRole("button", { name: `Remove ${SUGGESTED_TRACK_TITLE}` }),
+    page.getByRole("button", { name: `Remove ${SUGGESTED_TRACK_TITLE}`, exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
   for (const viewport of [
     { width: 320, height: 640 },
@@ -111,7 +111,8 @@ test("E2E-180 a new slideshow's music step opens with a song chosen, and the sli
   }
 
   await createFromMusicStep(page, "en");
-  await expect(page.getByRole("button", { name: /^Music / })).toContainText(SUGGESTED_TRACK_TITLE);
+  // The tile shortens a long file name in its middle.
+  await expect(page.getByRole("button", { name: /^Music / })).toContainText(/Before the .*Awakens/);
 });
 
 test.describe("on a phone, in the music editor's Add song sheet", () => {
