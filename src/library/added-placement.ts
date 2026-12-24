@@ -1,10 +1,12 @@
 import { orderByCaptureDate } from "../compose/order-by-capture-date";
 import type { StoredPicture } from "./stored-slideshow";
 
-/** Where pictures added to a slideshow in its own order go (docs/dev/app/slideshow-editing/ADDING_PICTURES.md, Adding pictures). */
-export type AddedPlacement = "byCaptureDate" | "atEnd";
+export const BY_CAPTURE_DATE = "byCaptureDate";
 
-export const DEFAULT_ADDED_PLACEMENT: AddedPlacement = "byCaptureDate";
+/** Where pictures added to a slideshow in its own order go (docs/dev/app/slideshow-editing/ADDING_PICTURES.md, Adding pictures). */
+export type AddedPlacement = typeof BY_CAPTURE_DATE | "atEnd";
+
+export const DEFAULT_ADDED_PLACEMENT: AddedPlacement = BY_CAPTURE_DATE;
 
 /** Each goes after the latest picture taken no later than it; one older than all goes first. */
 export function placeByCaptureDate(

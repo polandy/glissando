@@ -8,9 +8,11 @@
   import type { ExportPreview } from "../../video-export/slideshow-video-export";
   import type { VideoExportSession } from "../../video-export/video-export-session";
   import type { SlideshowDetails, SlideshowStorage } from "../view-models";
-  import type { SlideshowSheets } from "./slideshow-sheets.svelte";
+  import { SET_ASIDE_SHEET, type SlideshowSheets } from "./slideshow-sheets.svelte";
   import ShareFlow from "./share/ShareFlow.svelte";
   import FocusSheet from "./FocusSheet.svelte";
+  import SetAsideSheet from "./SetAsideSheet.svelte";
+  import type { SetAsideOffer } from "./set-aside-offer";
   import DeleteDialog from "./DeleteDialog.svelte";
 
   /** Share, focus and delete overlays, split off to keep `SlideshowScreen` under its line limit. */
@@ -30,6 +32,7 @@
     newVideoExport,
     newHtmlExport,
     onShowOnTv,
+    setAside,
     onDelete,
   }: {
     sheets: SlideshowSheets;
@@ -49,6 +52,7 @@
     newVideoExport: () => VideoExportSession<ExportPreview>;
     newHtmlExport: () => HtmlExportSession;
     onShowOnTv: (() => void) | undefined;
+    setAside: SetAsideOffer | undefined;
     onDelete: () => void;
   } = $props();
 
@@ -84,6 +88,8 @@
     {onLookAgain}
     onClose={close}
   />
+{:else if open === SET_ASIDE_SHEET && setAside !== undefined}
+  <SetAsideSheet {...setAside} onClose={close} />
 {:else if open === "delete"}
   <DeleteDialog
     title={slideshow.title}

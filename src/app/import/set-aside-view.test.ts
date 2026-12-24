@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { StoredPicture } from "../../library/stored-slideshow";
-import { byCaptureTime, latestCaptured } from "./set-aside-view";
+import { createTranslator } from "../i18n/translator";
+import { byCaptureTime, latestCaptured, similarGroupHeading } from "./set-aside-view";
 
 const picture = (id: string, capturedAt: string): StoredPicture => ({
   id,
@@ -39,5 +40,22 @@ describe("latestCaptured", () => {
 
   it("is nothing for no pictures", () => {
     expect(latestCaptured([])).toBeUndefined();
+  });
+});
+
+describe("similarGroupHeading", () => {
+  const german = createTranslator("de", "UTC");
+
+  it("splits the heading around the time the group was taken", () => {
+    const { before, when, after } = similarGroupHeading(german, true, MORNING, NOON);
+
+    expect(before + when + after).toBe("Ähnlich · 01.07.2026 08:00–12:00 · das schärfste bleibt");
+    expect(when).toBe("01.07.2026 08:00–12:00");
+  });
+
+  it("does not say the sharpest stays when it was removed", () => {
+    const { before, when, after } = similarGroupHeading(german, false, MORNING, NOON);
+
+    expect(before + when + after).toBe("Ähnlich · 01.07.2026 08:00–12:00");
   });
 });

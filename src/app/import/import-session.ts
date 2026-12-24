@@ -5,6 +5,7 @@ import type { StoredSlideshow } from "../../library/stored-slideshow";
 import type { SampleTrack, SampleTrackId } from "../../sample-music/sample-tracks";
 import type { SlideshowHome } from "../routes/slideshow-storage";
 import { addPickedSongs, type SongReadQueue } from "./picked-song-intake";
+import type { SetAsideGroup } from "./picture-culling";
 import { PictureIntake } from "./picture-intake";
 import {
   addSampleTrack as addSampleTrackRow,
@@ -67,6 +68,11 @@ export class ImportSession {
       return read;
     },
   };
+
+  /** The pictures the slideshow is created without. */
+  get setAside(): readonly SetAsideGroup[] {
+    return this.intake.culling.state.groups;
+  }
 
   constructor(ports: ImportSessionPorts) {
     this.#ports = ports;

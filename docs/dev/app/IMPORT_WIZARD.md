@@ -55,8 +55,8 @@ Immich photos, and is created on the server
   user's own) and focus moves to the next +; from then
   on it is an ordinary picture (Remove removes it) and never set aside again; "Take all in" takes all
   back. Once none is left set aside, focus moves to the strip tile of the picture taken in
-  last (for "Take all in", the latest of them). Set-aside pictures are not kept: the slideshow never references them, so the clean-up
-  after Next deletes their media. Exact duplicates are skipped before the check, and neither
+  last (for "Take all in", the latest of them). The slideshow never references set-aside pictures; its screen offers them once it is created
+  ([ADDING_PICTURES.md](slideshow-editing/ADDING_PICTURES.md), Pictures set aside). Exact duplicates are skipped before the check, and neither
   duplicates taken in by "Add anyway" nor pictures the user moved are ever set aside. A picture the check cannot measure stays in;
   when the check worker crashes or a reply is unreadable, the pictures in flight stay in unchecked,
   the error is logged once, "Next" is not held, and the next picture starts a fresh worker. Linked photos of a server

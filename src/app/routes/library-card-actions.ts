@@ -1,3 +1,4 @@
+import type { SetAsideHandover } from "../import/set-aside-handover";
 import type { ChosenSongMarks } from "../sample-music/chosen-song-marks";
 import type { LibraryStore } from "../../library/library-store";
 import { SlideshowNotFoundError } from "../../library/library-store";
@@ -15,6 +16,7 @@ export interface LibraryCardActionsPorts {
   >;
   readonly toaster: Pick<Toaster, "show">;
   readonly chosenSongMarks: Pick<ChosenSongMarks, "remove">;
+  readonly setAside: Pick<SetAsideHandover, "forget">;
   readonly newId: () => string;
   readonly now: () => Date;
   readonly automaticTitle: (slideshow: StoredSlideshow) => string;
@@ -91,6 +93,7 @@ export class LibraryCardActions {
       }
     }
     this.#ports.chosenSongMarks.remove(slideshowId);
+    await this.#ports.setAside.forget(slideshowId);
   }
 
   #track(work: Promise<void>): void {

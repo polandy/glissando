@@ -11,6 +11,14 @@ export interface AddUndoPorts {
   readonly takeOut: (pictureIds: readonly string[]) => void;
 }
 
+/** How the offered undo ended: at most one of the two is called. */
+export interface AddUndoOutcome {
+  /** The pictures are out of the slideshow again. */
+  readonly onUndone: () => void;
+  /** They stay and can no longer be taken out by the toast. */
+  readonly onKept: () => void;
+}
+
 /** Its toast takes just-added pictures out; their unclaimed media goes in the next clean-up. */
 export class AddUndo {
   readonly #ports: AddUndoPorts;
@@ -20,11 +28,12 @@ export class AddUndo {
     this.#ports = ports;
   }
 
-  offer(pictureIds: readonly string[]): void {
+  offer(pictureIds: readonly string[], outcome?: AddUndoOutcome): void {
     const toast: ToastMessage = {
       text: this.#ports.addedText(pictureIds.length),
       tone: "info",
-      action: { label: this.#ports.undoLabel(), run: () => this.#undo(toast, pictureIds) },
+      action: { label: this.#ports.undoLabel(), run: () => this.#undo(toast, pictureIds, outcome) },
+      ...(outcome === undefined ? {} : { onClosed: outcome.onKept }),
     };
     this.#pending = toast;
     this.#ports.toaster.show(toast);
@@ -39,7 +48,11 @@ export class AddUndo {
     }
   }
 
-  #undo(toast: ToastMessage, pictureIds: readonly string[]): void {
+  #undo(
+    toast: ToastMessage,
+    pictureIds: readonly string[],
+    outcome: AddUndoOutcome | undefined,
+  ): void {
     if (this.#pending !== toast) {
       return;
     }
@@ -51,6 +64,9 @@ export class AddUndo {
         throw error;
       }
       this.#ports.toaster.show({ text: this.#ports.lastPictureText(), tone: "info" });
+      outcome?.onKept();
+      return;
     }
+    outcome?.onUndone();
   }
 }

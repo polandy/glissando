@@ -58,7 +58,8 @@
   the pictures step (`exempt`, IMPORT_ARRANGING.md). A later cull, after more
   pictures, runs over the set-aside ones again. A picture the worker cannot measure stays in and
   its error is logged. Nothing about the check is stored: the slideshow holds what was kept, and
-  the set-aside media, claimed like the rest, is deleted by the clean-up once the claim ends.
+  the set-aside media stays claimed while the new slideshow's screen offers it
+  ([ABANDONED_IMPORTS.md](ABANDONED_IMPORTS.md)), then the clean-up deletes it.
 - **Adding to a slideshow**: the same import, given the slideshow's pictures as the known ones;
   `addPictures` puts the stored ones into the record (by capture date; with `ownOrder` as the
   user chose, sorted in by capture date or at the end; an id already in it is skipped) in one `updateSlideshowWith`, which reads and

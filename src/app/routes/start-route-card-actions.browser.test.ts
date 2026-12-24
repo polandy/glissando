@@ -63,6 +63,7 @@ function mountStart(store: MemoryLibraryStore) {
       toaster,
       newId: () => "copy-id",
       chosenSongMarks: createStorageChosenSongMarks(createMemoryStorage(), () => {}),
+      setAside: { forget: () => Promise.resolve() },
       onSaveAsFile: (id: string) => saved.push(id),
     },
     { current: createTranslator("en") },

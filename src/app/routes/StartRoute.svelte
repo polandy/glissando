@@ -4,6 +4,7 @@
   import type { FocusPass, FocusPassState } from "../../library/focus-pass";
   import type { LibraryStore } from "../../library/library-store";
   import { browserObjectUrls, ObjectUrls } from "../media/object-urls";
+  import type { SetAsideHandover } from "../import/set-aside-handover";
   import type { OpenNotice } from "../glissando-file/open-flow";
   import StartScreen from "../screens/StartScreen.svelte";
   import type { ServerShelf, SlideshowSummary, StartCardActions } from "../screens/view-models";
@@ -51,6 +52,7 @@
     publicInstall,
     toaster,
     chosenSongMarks,
+    setAside,
     newId,
     onSaveAsFile,
   }: {
@@ -84,6 +86,8 @@
     publicInstall: boolean;
     toaster: Toaster;
     chosenSongMarks: ChosenSongMarks;
+    /** A deleted slideshow's pictures set aside are forgotten with it. */
+    setAside: Pick<SetAsideHandover, "forget">;
     newId: () => string;
     /** Starts the save of a device slideshow as a `.glissando` file. */
     onSaveAsFile: (slideshowId: string) => void;
@@ -144,7 +148,7 @@
   }
 
   const cards = new LibraryCardActions({
-    ...initialOf(() => ({ store, toaster, chosenSongMarks, newId, now, onError })),
+    ...initialOf(() => ({ store, toaster, chosenSongMarks, setAside, newId, now, onError })),
     automaticTitle: (slideshow) =>
       titleForCaptureRange(
         slideshow.pictures.map((picture) => picture.capturedAt),

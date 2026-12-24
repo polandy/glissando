@@ -100,6 +100,7 @@ function mountStart(store: MemoryLibraryStore, language: Language = "de") {
     toaster: new Toaster(new FakeScheduler()),
     newId: () => "new-id",
     chosenSongMarks: createStorageChosenSongMarks(createMemoryStorage(), () => {}),
+    setAside: { forget: () => Promise.resolve() },
     onSaveAsFile: () => {},
   };
   const mounted = mountWithTranslator(StartRoute, props, { current: createTranslator(language) });

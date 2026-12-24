@@ -7,10 +7,13 @@ import type { ExportMenuState } from "../glissando-file/export-menu";
 import DeleteDialog from "../screens/slideshow/DeleteDialog.svelte";
 import MoreMenu from "../screens/slideshow/MoreMenu.svelte";
 import MoveToSheet from "../screens/slideshow/MoveToSheet.svelte";
+import SetAsideNotice from "../screens/slideshow/SetAsideNotice.svelte";
+import SetAsideSheet from "../screens/slideshow/SetAsideSheet.svelte";
 import GlissandoFileSheet from "../screens/slideshow/share/GlissandoFileSheet.svelte";
 import ShareChooser from "../screens/slideshow/share/ShareChooser.svelte";
 import { emulateCoarsePointer } from "../testing/coarse-pointer";
 import { mountWithTranslator } from "../testing/mount-with-translator";
+import { storedPicture } from "../testing/picture-fixtures";
 import { touchTargetViolations } from "../testing/touch-target";
 
 /** Firefox and WebKit cannot turn a coarse pointer on per test; Chromium can. */
@@ -55,6 +58,34 @@ describe.skipIf(!canEmulate).each(THEMES)("sheet touch targets, %s theme", (them
       onChooseVideo: () => {},
       onChooseWebPage: () => {},
       onChooseFile: () => {},
+      onClose: () => {},
+    });
+
+    expect(touchTargetViolations(target)).toEqual([]);
+  });
+
+  it("gives every control of the notice on pictures set aside a 44 px square", () => {
+    const target = mount(SetAsideNotice, {
+      count: 2,
+      onLook: () => {},
+      onTakeAllIn: () => {},
+      onForget: () => {},
+    });
+
+    expect(touchTargetViolations(target)).toEqual([]);
+  });
+
+  it("gives every control of the sheet of pictures set aside a 44 px square", () => {
+    const target = mount(SetAsideSheet, {
+      groups: [
+        { kind: "similar", keptId: "a", pictures: [storedPicture("s1")] },
+        { kind: "blurry", pictures: [storedPicture("s2")] },
+      ],
+      count: 2,
+      pictures: [storedPicture("a")],
+      urls: new Map(),
+      onTakeIn: () => {},
+      onTakeAllIn: () => {},
       onClose: () => {},
     });
 

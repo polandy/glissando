@@ -6,10 +6,11 @@
   import { getTranslator } from "../i18n/context";
   import ViewPictureButton from "./ViewPictureButton.svelte";
   import type { SetAsideGroup } from "./picture-culling";
-  import { byCaptureTime, latestCaptured } from "./set-aside-view";
+  import { byCaptureTime, latestCaptured, similarGroupHeading } from "./set-aside-view";
 
   /** "Take all in" undoes the whole cull. */
   let {
+    headingId,
     groups,
     count,
     pictures,
@@ -19,6 +20,8 @@
     onView,
     onEmptied,
   }: {
+    /** The heading of a sheet that names the pictures; without it the section shows its own. */
+    headingId?: string;
     groups: readonly SetAsideGroup[];
     count: number;
     /** The import's pictures, where a similar group's kept one is unless it was removed. */
@@ -27,33 +30,19 @@
     urls: ReadonlyMap<string, string>;
     onTakeIn: (pictureId: string) => void;
     onTakeAllIn: () => void;
-    onView: (pictureId: string) => void;
+    /** Opens a picture full screen; without it a tile is not tappable. */
+    onView?: (pictureId: string) => void;
     /** The last set-aside picture was taken in, `pictureId` the latest: no + is left to focus. */
     onEmptied: (pictureId: string) => void;
   } = $props();
 
-  const { t, formatDate, formatTime, formatMinuteRange } = getTranslator();
-  const HEADING_ID = "set-aside-heading";
+  const translator = getTranslator();
+  const { t, formatDate, formatTime } = translator;
+  const OWN_HEADING_ID = "set-aside-heading";
   let section: HTMLElement | undefined = $state();
 
   const keptPicture = (keptId: string): StoredPicture | undefined =>
     pictures.find((picture) => picture.id === keptId);
-
-  const WHEN_MARK = "\u{E000}";
-
-  /** Split around `{when}` so each language keeps its own word order. */
-  function headingParts(
-    sharpestKept: boolean,
-    first: StoredPicture,
-    last: StoredPicture,
-  ): { before: string; when: string; after: string } {
-    const message = t(sharpestKept ? "cull.similarGroupSharpestKept" : "cull.similarGroup", {
-      when: WHEN_MARK,
-    });
-    const [before = "", after = ""] = message.split(WHEN_MARK);
-    const when = `${formatDate(first.capturedAt)} ${formatMinuteRange(first.capturedAt, last.capturedAt)}`;
-    return { before, when, after };
-  }
 
   /** Focus goes to the next picture's +, the previous one at the end. */
   function takeIn(pictureId: string): void {
@@ -79,26 +68,22 @@
 </script>
 
 {#snippet tile(picture: StoredPicture, chip: string, kept: boolean)}
+  {@const time = formatTime(picture.capturedAt)}
+  {@const label = t("cull.takeIn", { date: formatDate(picture.capturedAt), time })}
   <li class="tile" class:kept class:pending={!urls.has(picture.id)}>
     {#if urls.has(picture.id)}
       <img src={urls.get(picture.id)} alt="" class:faded={!kept} />
     {/if}
-    <span class="date mono">{formatTime(picture.capturedAt)}</span>
+    <span class="date mono">{time}</span>
     <span class="chip" class:kept>{chip}</span>
-    <ViewPictureButton {picture} {onView} />
+    {#if onView}<ViewPictureButton {picture} {onView} />{/if}
     {#if !kept}
       <button
         class="take"
         type="button"
         data-picture-id={picture.id}
-        aria-label={t("cull.takeIn", {
-          date: formatDate(picture.capturedAt),
-          time: formatTime(picture.capturedAt),
-        })}
-        title={t("cull.takeIn", {
-          date: formatDate(picture.capturedAt),
-          time: formatTime(picture.capturedAt),
-        })}
+        aria-label={label}
+        title={label}
         onclick={() => takeIn(picture.id)}
       >
         <Icon name="plus" />
@@ -107,9 +92,16 @@
   </li>
 {/snippet}
 
-<section class="aside" aria-labelledby={HEADING_ID} bind:this={section}>
+<section
+  class="aside"
+  class:own-heading={headingId === undefined}
+  aria-labelledby={headingId ?? OWN_HEADING_ID}
+  bind:this={section}
+>
   <div class="head">
-    <h2 id={HEADING_ID}>{t("cull.setAside", { count })}</h2>
+    {#if headingId === undefined}
+      <h2 id={OWN_HEADING_ID}>{t("cull.setAside", { count })}</h2>
+    {/if}
     <button class="link" type="button" onclick={takeAllIn}>{t("cull.takeAllIn")}</button>
     <span class="why">{t("cull.why")}</span>
   </div>
@@ -121,7 +113,7 @@
         {@const first = shown[0]}
         {@const last = shown.at(-1)}
         {#if first !== undefined && last !== undefined}
-          {@const heading = headingParts(kept !== undefined, first, last)}
+          {@const heading = similarGroupHeading(translator, kept !== undefined, first, last)}
           <h3>
             <Separated text={heading.before} /><span class="when mono">
               {heading.when}
@@ -150,6 +142,8 @@
   .aside {
     display: grid;
     gap: 12px;
+  }
+  .own-heading {
     padding-top: 14px;
     border-top: 1px solid var(--gl-line);
   }
@@ -271,6 +265,11 @@
     color: var(--gl-accent-ink);
     cursor: pointer;
     --gl-icon-size: var(--gl-size-icon-small);
+  }
+  /* Far enough in that the tile's round corner does not clip the touch target. */
+  .aside:not(.own-heading) .take {
+    top: 10px;
+    right: 10px;
   }
   /* A touch target of 44 px around the 30 px mark. */
   .take::before {
