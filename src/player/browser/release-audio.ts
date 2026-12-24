@@ -4,7 +4,8 @@ export const SOURCE_ATTRIBUTE = "src";
 export const SEEK_ABANDONED_MS = 10_000;
 
 /** `seeked` ends the reload of a song played again after its end. */
-const SETTLING_EVENTS = ["loadedmetadata", "seeked", "error"] as const;
+export const FAILED_EVENT = "error";
+const SETTLING_EVENTS = ["loadedmetadata", "seeked", FAILED_EVENT] as const;
 
 /** `readyState` stays up through such a reload; only `seeking` shows it. */
 function isPastLoading(audio: HTMLAudioElement): boolean {
@@ -28,7 +29,7 @@ export function whenPastLoading(audio: HTMLAudioElement, then: () => void): void
     if (audio.readyState > 0) deadline ??= setTimeout(settle, SEEK_ABANDONED_MS);
   };
   const check = (event: Event) => {
-    if (event.type !== "error" && audio.seeking) awaitSeek();
+    if (event.type !== FAILED_EVENT && audio.seeking) awaitSeek();
     else settle();
   };
   for (const event of SETTLING_EVENTS) {
