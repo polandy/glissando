@@ -115,11 +115,11 @@ describe("moodSentence pace", () => {
     );
   });
 
-  it("falls back to the plain pace while the range's ends are equal", () => {
-    const energyRange = { minMs: 5000, maxMs: 5000 };
+  it("names the range's one length in the plain pace while its ends are equal", () => {
+    const energyRange = { minMs: 6000, maxMs: 6000 };
 
     expect(moodSentence(en, input({ energyRange }))).toBe(
-      `Each picture stays about 5 s. ${noMood}`,
+      `Each picture stays about 6 s. ${noMood}`,
     );
   });
 });
