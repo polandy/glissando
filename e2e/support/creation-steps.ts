@@ -74,7 +74,7 @@ export async function expectSlideshowScreen(
   language: CreationLanguage = "de",
 ): Promise<void> {
   const name = CREATION_COPY[language].play;
-  await expect(page.getByRole("button", { name }).first()).toBeVisible();
+  await expect(page.getByRole("button", { name, exact: true }).first()).toBeVisible();
 }
 
 /** Ends the music step with the songs chosen there. */
