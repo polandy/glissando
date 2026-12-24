@@ -1,5 +1,8 @@
 export const SOURCE_ATTRIBUTE = "src";
 
+/** How long a seek on a loaded song is waited for: WebKit can leave one unfinished for good. */
+export const SEEK_ABANDONED_MS = 10_000;
+
 /** `seeked` ends the reload of a song played again after its end. */
 const SETTLING_EVENTS = ["loadedmetadata", "seeked", "error"] as const;
 
@@ -8,21 +11,30 @@ function isPastLoading(audio: HTMLAudioElement): boolean {
   return audio.error !== null || (audio.readyState > 0 && !audio.seeking);
 }
 
-/** Runs `then` once tearing `audio` down is safe: earlier can hang WebKit (ADR-0009). */
+/** Runs `then` once tearing `audio` down is safe: earlier can hang WebKit. */
 export function whenPastLoading(audio: HTMLAudioElement, then: () => void): void {
   if (isPastLoading(audio)) {
     then();
     return;
   }
   const settled = new AbortController();
-  const check = (event: Event) => {
-    if (event.type !== "error" && audio.seeking) return;
+  let deadline: ReturnType<typeof setTimeout> | undefined;
+  const settle = () => {
+    clearTimeout(deadline);
     settled.abort();
     then();
+  };
+  const awaitSeek = () => {
+    if (audio.readyState > 0) deadline ??= setTimeout(settle, SEEK_ABANDONED_MS);
+  };
+  const check = (event: Event) => {
+    if (event.type !== "error" && audio.seeking) awaitSeek();
+    else settle();
   };
   for (const event of SETTLING_EVENTS) {
     audio.addEventListener(event, check, { signal: settled.signal });
   }
+  awaitSeek();
 }
 
 export function releaseAudio(audio: HTMLAudioElement): void {
