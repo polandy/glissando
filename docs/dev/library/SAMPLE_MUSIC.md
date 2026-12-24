@@ -125,6 +125,11 @@ dimmed, without its play button, with "+" disabled and the status "Needs a conne
 this device keeps both. A download under way when the connection drops fails as above. E2E-140
 runs it: offline, the stored track is added from the device without a request.
 
+## The suggestion
+
+`suggestSong` (`suggest-song.ts`) picks a song for a new slideshow; nothing calls it yet. The
+rule and the songs it may pick: ADR-0067.
+
 ## The credit
 
 The tracks are CC BY-NC 4.0 (`music/README.md`); the credit for every sample song is the one
