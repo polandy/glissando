@@ -7,9 +7,11 @@ import { FocusPass } from "../../library/focus-pass";
 import { FakeFocusDetector } from "../../library/testing/fake-focus-detector";
 import { MemoryLibraryStore } from "../../library/testing/memory-store";
 import { FakeScheduler } from "../../ui-kit/testing/fake-scheduler";
+import { createTranslator, type Language } from "../i18n/translator";
 import { Toaster } from "../toast/toaster";
 import { whenRendered } from "../testing/when-rendered";
 import { mountWithTranslator } from "../testing/mount-with-translator";
+import { storedPicture } from "../testing/picture-fixtures";
 import StartRoute from "./StartRoute.svelte";
 import { storeWithShow } from "./slideshow-route-harness";
 
@@ -20,9 +22,27 @@ const GAP = 24;
 let destroy = () => {};
 afterEach(() => destroy());
 
+/** A store whose one slideshow is the everyday case: a few minutes of pictures, with music. */
+async function storeWithTypicalShow(): Promise<MemoryLibraryStore> {
+  const store = new MemoryLibraryStore();
+  const pictures = Array.from({ length: 40 }, (_, index) => storedPicture(`p${index}`));
+  for (const picture of pictures) {
+    await store.putPicture(picture.id, { display: new Blob([]), thumbnail: new Blob([]) });
+  }
+  await store.saveSlideshow({
+    id: "typical",
+    title: "Juli 2025",
+    createdAt: "2025-07-02T00:00:00Z",
+    pictures,
+    secondsPerPicture: 5,
+    songs: [{ id: "m1", fileName: "song.mp3", durationMs: 60_000, mimeType: "audio/mpeg" }],
+  });
+  return store;
+}
+
 /** A store whose slideshow list stays pending until `release` is called. */
-async function delayedStore() {
-  const store = await storeWithShow();
+async function delayedStore(filled = storeWithShow) {
+  const store = await filled();
   let release = () => {};
   const loaded = new Promise<void>((resolve) => (release = resolve));
   const list = store.listSlideshows.bind(store);
@@ -33,14 +53,14 @@ async function delayedStore() {
   return { store, release };
 }
 
-function mountStart(store: MemoryLibraryStore) {
+function mountStart(store: MemoryLibraryStore, language: Language = "de") {
   const pass = new FocusPass({
     store,
     detector: new FakeFocusDetector(() => ({ kind: "none" })),
     log: () => {},
     reportError: () => {},
   });
-  const mounted = mountWithTranslator(StartRoute, {
+  const props = {
     store,
     serverLibrary: {
       availability: { subscribe: () => () => {} },
@@ -76,7 +96,8 @@ function mountStart(store: MemoryLibraryStore) {
     toaster: new Toaster(new FakeScheduler()),
     newId: () => "new-id",
     onSaveAsFile: () => {},
-  });
+  };
+  const mounted = mountWithTranslator(StartRoute, props, { current: createTranslator(language) });
   destroy = mounted.destroy;
   return mounted.target;
 }
@@ -129,4 +150,27 @@ describe("the start route while the slideshows load", () => {
     expect(second?.top).toBe(first?.top);
     expect(second?.left).toBeGreaterThan(first?.right ?? Number.POSITIVE_INFINITY);
   });
+
+  it.each(["de", "en"] as const)(
+    "stands a skeleton card as tall as the loaded one at 320 px, in %s",
+    async (language) => {
+      await page.viewport(320, 640);
+      const { store, release } = await delayedStore(storeWithTypicalShow);
+      const target = mountStart(store, language);
+      const skeleton = present(
+        target.querySelector("ul.skeleton > li"),
+        "skeleton card",
+      ).getBoundingClientRect();
+
+      release();
+      const grid = (await whenRendered(target, "ul.grid")) as HTMLElement;
+
+      const card = present(grid.firstElementChild, "first card").getBoundingClientRect();
+      expect(card.width).toBeCloseTo(skeleton.width, 0);
+      expect(card.height).toBeCloseTo(skeleton.height, 0);
+      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
+        document.documentElement.clientWidth,
+      );
+    },
+  );
 });
