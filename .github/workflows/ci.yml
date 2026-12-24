@@ -9,9 +9,9 @@ on:
 permissions:
   contents: read
 
-# A new push to a pull request supersedes its running checks; main runs every push to the end.
+# By PR number: the ref of a merged PR is main's. A new push supersedes a PR's checks, never main's.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
