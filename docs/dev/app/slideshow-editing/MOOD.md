@@ -58,20 +58,30 @@ its pace otherwise. Chosen duration, chosen transition and chosen motion of a pi
   mood Calm. Choosing another switches the mood to Custom." The music sheet shows, instead of
   the picture-length choice, "Picture times are set by the mood Calm — ~6.3 s, 8 beats" and a
   "Set them yourself" button that leaves the mood.
-- **Sheet** (`slideshow/MoodSheet.svelte`): modal like the Look sheet, title "Mood" and a state
-  pill with the mood's name, accent-tinted for any mood but Custom.
+- **Sheet** (`slideshow/MoodSheet.svelte`): modal like the Look sheet, title "Mood".
   - **Preview** (`MoodPreview.svelte`): the real player (`createPlayer`) on the slideshow's
     first four slide units composed with the shown mood, looping, silent until its "Sound"
-    toggle is on — until then it plays without the music, so it opens no audio; no badge over it, the tempo shows only in "What it sets" below. Plays at once
+    toggle is on — until then it plays without the music, so it opens no audio; no badge over it. Plays at once
     and re-paces once the background music analysis finds a song's beats, or once a mood is chosen.
     Left out without pictures.
   - **Tiles**: a radiogroup — Calm "Slow, soft", Lively "Quick, on the beat", Custom "Your
     settings"; three columns. A tap stores at once; arrow keys move it.
-  - **What it sets**: Picture times, Transitions ("Crossfade, long" / "Mixed, short" /
-    "standard") and Ken Burns, worked out for this slideshow's tempo.
-  - **Hint**: under a mood "Picture length follows the song's beat. Pictures with a chosen
-    picture length, transition or motion keep them."; for Custom "Picture length, transitions and
-    motion as you set them on the slideshow."
+  - **Sentence**: one paragraph saying what the viewer sees, `role="status"` so a change of mood
+    is announced (`moodSentence` in `mood-text.ts`). Its parts, in order:
+    - Pace, the first that applies: "Each picture stays {from} to {to}, longer where the music is
+      quiet." under energy pacing with unequal lengths ([ENERGY_PACING](ENERGY_PACING.md)); "The
+      pictures share the music evenly, about {seconds} each." with No mood when the pictures fill
+      the music; else "Each picture stays about {seconds}." The seconds are what the composition
+      gives an automatic slide: chosen picture lengths leave less of the music to share, and a mood
+      squeezed by short music names the squeezed length.
+    - Style: Calm "Soft crossfades, gentle motion."; Lively "Mixed transitions, strong motion.";
+      No mood "Between pictures: {transition}. Motion: {motion}.", naming the slideshow's own.
+    - Beat, only with a known tempo: "Changes land on the beat of the music."
+
+    The paragraph is as high as the longest wording this slideshow can get, so choosing another
+    mood or switching the energy moves nothing below it.
+  - **Note** under it, small and muted: "Pictures with a chosen picture length, transition or
+    motion keep them."
   - **Footer**: "Back to Custom" (disabled-looking under Custom; toast "Mood back to Custom"
     with "Undo") and "Done". Done, Esc or a tap on the scrim closes it; focus starts on the
     checked tile and goes back to the row.

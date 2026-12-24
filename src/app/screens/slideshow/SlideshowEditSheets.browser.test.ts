@@ -60,7 +60,6 @@ function mountSheets(commands: SlideshowEditCommands | null = UNUSED_COMMANDS) {
       previewPorts: { clock: new FakeClock(), frames: new FakeFrameScheduler() },
       reducedMotion: true,
       moodPreviewPorts: moodPreviewPortsFixture(),
-      moodBpm: undefined,
       moodBeats: NO_SONG_BEATS,
       chapterEditor: null,
     },

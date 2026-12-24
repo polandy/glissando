@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onDestroy, onMount } from "svelte";
+  import { onDestroy, onMount, type Snippet } from "svelte";
   import type { SongBeats } from "../../../compose/playlist";
   import type { SongLoudness } from "../../../compose/song-loudness";
   import type { PictureFocus } from "../../../library/picture-focus";
@@ -23,11 +23,14 @@
     mood,
     moodBeats,
     onLoaded,
+    children,
   }: {
     ports: MoodPreviewPorts;
     mood: SlideshowMood | undefined;
     moodBeats: SongBeats;
     onLoaded?: (loaded: { loudness: SongLoudness }) => void;
+    /** Lies over the preview's lower edge. */
+    children?: Snippet;
   } = $props();
 
   const { t, language } = getTranslator();
@@ -128,6 +131,9 @@
     >
       <Icon name={soundOn ? "volume" : "volumeOff"} />
     </button>
+    {#if children}
+      <div class="lower-edge">{@render children()}</div>
+    {/if}
   </div>
 {/if}
 
@@ -139,6 +145,12 @@
     border-radius: var(--gl-radius-large);
     background: var(--gl-player-bg);
     color: var(--gl-player-text);
+  }
+  .lower-edge {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
   }
   .sound {
     position: absolute;

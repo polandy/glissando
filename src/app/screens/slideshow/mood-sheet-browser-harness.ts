@@ -1,5 +1,8 @@
 import type { SlideshowMood } from "../../../library/slideshow-mood";
 import { NO_SONG_BEATS, type SongBeats } from "../../../compose/playlist";
+import { GREY_PICTURE_COLOURS } from "../../../library/picture-colours";
+import { MemoryLibraryStore } from "../../../library/testing/memory-store";
+import type { StoredPicture, StoredSlideshow } from "../../../library/stored-slideshow";
 import { createTranslator } from "../../i18n/translator";
 import { mountWithTranslator } from "../../testing/mount-with-translator";
 import { reactiveProps } from "../../testing/reactive-props.svelte";
@@ -41,9 +44,31 @@ export function details(overrides: Partial<SlideshowDetails> = {}): SlideshowDet
 
 export const previewPorts = moodPreviewPortsFixture;
 
+/** Ports of a slideshow with six generated pictures, so the live preview mounts. */
+export async function playingPorts(
+  stored: Partial<StoredSlideshow> = {},
+  store: MemoryLibraryStore = new MemoryLibraryStore(),
+): Promise<MoodPreviewPorts> {
+  const pictures: StoredPicture[] = ["a", "b", "c", "d", "e", "f"].map((id, index) => ({
+    id,
+    capturedAt: `2025-07-0${index + 1}T10:00:00Z`,
+    width: 100,
+    height: 100,
+    fileName: `${id}.jpg`,
+    colours: GREY_PICTURE_COLOURS,
+  }));
+  for (const { id } of pictures) {
+    await store.putPicture(id, { display: new Blob([]), thumbnail: new Blob([]) });
+  }
+  return previewPorts({ pictures, ...stored }, store);
+}
+
 export const dialogEl = (): HTMLDialogElement | null => document.querySelector("dialog");
 export const text = (within: Element | null): string =>
   within?.textContent?.replace(/\s+/g, " ").trim() ?? "";
+
+/** What the sheet says the viewer sees. */
+export const sentence = (): string => text(dialogEl()?.querySelector('[role="status"]') ?? null);
 
 export function tile(choice: string): HTMLButtonElement {
   const found = dialogEl()?.querySelector<HTMLButtonElement>(
@@ -54,15 +79,6 @@ export function tile(choice: string): HTMLButtonElement {
   }
   return found;
 }
-
-export const hint = (): string => text(dialogEl()?.querySelector(".hint") ?? null);
-
-export const setText = (dt: string): string => {
-  const row = Array.from(dialogEl()?.querySelectorAll(".sets > div") ?? []).find(
-    (div) => text(div.querySelector("dt")) === dt,
-  );
-  return text(row?.querySelector("dd") ?? null);
-};
 
 export const energySwitch = (): HTMLInputElement | null =>
   dialogEl()?.querySelector<HTMLInputElement>('[role="switch"]') ?? null;
@@ -78,7 +94,6 @@ export function cleanupMoodSheet(): void {
 export function setUp(
   slideshow: SlideshowDetails,
   ports: MoodPreviewPorts = previewPorts(),
-  moodBpm: number | undefined = undefined,
   moodBeats: SongBeats = NO_SONG_BEATS,
 ) {
   const moods: (SlideshowMood | undefined)[] = [];
@@ -88,14 +103,13 @@ export function setUp(
   const props = reactiveProps({
     slideshow,
     previewPorts: ports,
-    moodBpm,
     moodBeats,
     onMood: (mood: SlideshowMood | undefined) => moods.push(mood),
     onResetMood: () => moodResets.push(null),
     onEnergyPacing: (on: boolean) => energyPacings.push(on),
     onClose: () => closes.push(null),
   });
-  const mounted = mountWithTranslator(MoodSheet, props, { current: createTranslator("en") });
+  const mounted = mountWithTranslator(MoodSheet, props, { current: createTranslator("de") });
   destroy = mounted.destroy;
-  return { target: mounted.target, moods, moodResets, energyPacings, closes };
+  return { target: mounted.target, props, moods, moodResets, energyPacings, closes };
 }

@@ -9,7 +9,7 @@ import type { SlideshowMood } from "../../../library/slideshow-mood";
 import type { StoredSlideshow } from "../../../library/stored-slideshow";
 import { PREVIEW_PICTURE_COUNT, previewWindowStartIndex } from "./preview-window";
 
-/** The Mood sheet's "What it sets" row and energy strip, once "Follow the music's energy" is on. */
+/** The Mood sheet's range of picture times and the preview's lift, under energy pacing. */
 export interface MoodEnergyPacing {
   /** The shortest automatic slide duration, paced by the music's energy. */
   readonly minMs: number;

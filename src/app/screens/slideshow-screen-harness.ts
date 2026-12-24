@@ -104,7 +104,6 @@ export function mountScreen(
     focusPaused = false,
     english = false,
     chapterEditor = null as ChapterSettingsEditor | null,
-    moodBpm = undefined as number | undefined,
     moodBeats = NO_SONG_BEATS as SongBeats,
     moodPreviewPorts = moodPreviewPortsFixture(),
     fineSettingsFold = createStorageFineSettingsFoldStore(createMemoryStorage()),
@@ -179,7 +178,6 @@ export function mountScreen(
     },
     onError: (error: unknown) => calls.errors.push(error),
     onEditMusic: () => (calls.musicEdits += 1),
-    moodBpm,
     moodBeats,
     moodPreviewPorts,
     editCommands: {

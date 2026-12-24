@@ -45,7 +45,6 @@
     loadPicture,
     onError,
     onEditMusic,
-    moodBpm,
     moodBeats,
     moodPreviewPorts,
     editCommands,
@@ -243,7 +242,6 @@
   {previewPorts}
   {reducedMotion}
   {moodPreviewPorts}
-  {moodBpm}
   {moodBeats}
   {chapterEditor}
 />

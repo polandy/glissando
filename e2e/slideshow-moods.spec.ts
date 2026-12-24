@@ -49,7 +49,7 @@ test("E2E-079 picking Calm says its picture times, transitions and motion in one
   await customTile.click();
   await expect(customTile).toHaveAttribute("aria-checked", "true");
   await expect(sentence).toHaveText(
-    `Die Bilder teilen sich die Musik gleichmäßig, je etwa 6,7 s. Zwischen den Bildern: Überblenden. Bewegung: Automatisch. ${beat}`,
+    `Jedes Bild bleibt etwa 5 s. Zwischen den Bildern: Überblenden. Bewegung: Automatisch. ${beat}`,
   );
 
   await calmTile.click();
