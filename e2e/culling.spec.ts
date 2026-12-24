@@ -94,6 +94,7 @@ test("E2E-042 the import sets aside the blurrier of two similar shots and a blur
   await expect(slideshowTiles).toHaveCount(3);
 });
 
+// Spec: docs/dev/app/slideshow-editing/ADDING_PICTURES.md, Pictures set aside
 test("E2E-183 after creating, the slideshow's screen offers the pictures set aside, and Alle übernehmen puts them into the slideshow", async ({
   page,
 }) => {

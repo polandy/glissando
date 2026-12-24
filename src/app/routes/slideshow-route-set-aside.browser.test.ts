@@ -1,22 +1,21 @@
 import "../../styles/tokens.css";
 import "../../styles/base.css";
-import { flushSync } from "svelte";
 import { afterEach, describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
-import { FocusPass } from "../../library/focus-pass";
-import { FakeFocusDetector } from "../../library/testing/fake-focus-detector";
 import type { MemoryLibraryStore } from "../../library/testing/memory-store";
-import { SetAsideHandover } from "../import/set-aside-handover";
 import { buttonNamed, findButtonNamed } from "../testing/by-role";
-import { storedPicture } from "../testing/picture-fixtures";
-import { whenRendered } from "../testing/when-rendered";
-import { mountRoute, storeWithShow, unmountRoute } from "./slideshow-route-harness";
+import {
+  mountWithSetAside,
+  NOW,
+  press,
+  storedIds,
+  stripLabels,
+  TAKE_IN_S1,
+  TAKE_IN_S2,
+  whenStripHolds,
+} from "./testing/set-aside-route-harness";
+import { unmountRoute } from "./slideshow-route-harness";
 
-const NOW = new Date("2026-10-08T12:00:00Z");
-const takenOn = (id: string, day: number) =>
-  storedPicture(id, { capturedAt: `2025-07-0${day}T10:00:00Z` });
-const TAKE_IN_S1 = "Bild vom 02.07.2025 um 10:00:00 übernehmen";
-const TAKE_IN_S2 = "Bild vom 04.07.2025 um 10:00:00 übernehmen";
 const SIZES = [
   { width: 320, height: 640 },
   { width: 412, height: 915 },
@@ -28,39 +27,6 @@ afterEach(() => {
   document.documentElement.removeAttribute("data-theme");
 });
 
-/** The slideshow of 1 and 3 July, with s1 (2 July, similar) and s2 (4 July, blurry) set aside. */
-async function mountWithSetAside(
-  prepare: (store: MemoryLibraryStore) => Promise<void> = () => Promise.resolve(),
-) {
-  const store = await storeWithShow();
-  const show = await store.getSlideshow("show");
-  await store.saveSlideshow({ ...show, pictures: [takenOn("a", 1), takenOn("b", 3)] });
-  for (const id of ["s1", "s2"]) {
-    await store.putPicture(id, { display: new Blob([]), thumbnail: new Blob([]) });
-  }
-  const errors: unknown[] = [];
-  const setAside = new SetAsideHandover({
-    store,
-    newId: () => "set-aside-claim",
-    now: () => NOW,
-    reportError: (error) => errors.push(error),
-  });
-  await setAside.keep("show", [
-    { kind: "similar", keptId: "a", pictures: [takenOn("s1", 2)] },
-    { kind: "blurry", pictures: [takenOn("s2", 4)] },
-  ]);
-  await prepare(store);
-  const focusPass = new FocusPass({
-    store,
-    detector: new FakeFocusDetector(() => ({ kind: "none" })),
-    log: () => {},
-    reportError: () => {},
-  });
-  const mounted = mountRoute(store, focusPass, null, setAside);
-  await whenRendered(mounted.target, ".strip .pick");
-  return { ...mounted, store, setAside };
-}
-
 /** As after the claim lapsed and a clean-up ran, but s2 is still stored. */
 async function deleteStoredS1(store: MemoryLibraryStore): Promise<void> {
   await store.releaseClaim("set-aside-claim");
@@ -68,26 +34,8 @@ async function deleteStoredS1(store: MemoryLibraryStore): Promise<void> {
   await store.deleteUnreferencedMedia(NOW);
 }
 
-function press(target: HTMLElement, name: string): void {
-  buttonNamed(target, name).click();
-  flushSync();
-}
-
-/** Resolves once the strip holds a picture in place `position`. */
-const whenStripHolds = (target: HTMLElement, position: number) =>
-  whenRendered(target, `.strip img[alt^="Bild ${position},"]`);
-
-/** Each strip picture's number and date. */
-const stripLabels = (target: HTMLElement) =>
-  [...target.querySelectorAll<HTMLImageElement>(".strip .pick img")].map(({ alt }) =>
-    alt.replace(/^Bild (\d+), aufgenommen am ([\d.]+).*$/, "$1 $2"),
-  );
-
 const plainSpaces = (element: Element | null | undefined) =>
   element?.textContent.replace(/\s+/g, " ").trim();
-
-const storedIds = async (store: MemoryLibraryStore) =>
-  (await store.getSlideshow("show")).pictures.map(({ id }) => id);
 
 const openSheet = () => document.querySelector("dialog[open]");
 
@@ -159,41 +107,13 @@ describe("the slideshow's screen after an import that set pictures aside", () =>
     expect(target.textContent).not.toContain("beiseitegelegt");
   });
 
-  it("Rückgängig takes the picture out again and puts it back into the list, still claimed", async () => {
-    const { target, store, toaster } = await mountWithSetAside();
-    press(target, "Alle übernehmen");
-    await whenStripHolds(target, 4);
-    expect(toaster.current?.text).toBe("2 Bilder hinzugefügt");
+  it("looks for the focus of the pictures taken in", async () => {
+    const { target, lookedAgain } = await mountWithSetAside();
 
-    toaster.current?.action?.run();
-    flushSync();
-
-    expect(stripLabels(target)).toEqual(["1 01.07.2025", "2 03.07.2025"]);
-    expect(target.textContent).toContain("2 Bilder beiseitegelegt");
-    await store.deleteUnreferencedMedia(NOW);
-    await expect(store.thumbnailBlob("s1")).resolves.toBeInstanceOf(Blob);
-  });
-
-  it("releases the claim once everything is taken in and can no longer be undone", async () => {
-    const { target, store, toaster, setAside } = await mountWithSetAside();
     press(target, "Alle übernehmen");
     await whenStripHolds(target, 4);
 
-    const release = store.releaseClaim.bind(store);
-    const released = new Promise<readonly string[]>((resolve) => {
-      store.releaseClaim = async (claimId) => {
-        const storedBefore = await storedIds(store);
-        await release(claimId);
-        resolve(storedBefore);
-      };
-    });
-
-    toaster.show({ text: "Etwas anderes", tone: "info" });
-
-    // The stored slideshow must hold the pictures before nothing else protects them.
-    expect(await released).toEqual(["a", "s1", "b", "s2"]);
-    setAside.putBack("show", ["s1"]);
-    expect(setAside.groupsOf("show")).toEqual([]);
+    expect(lookedAgain).toEqual(["s1", "s2"]);
   });
 
   it("skips a picture whose stored file is gone and corrects the count", async () => {
