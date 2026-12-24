@@ -90,7 +90,7 @@ function mountStart(store: MemoryLibraryStore, language: Language = "de") {
     onHideFrameCard: () => {},
     frameCardShown: false,
     demoSlideshow: {
-      state: { kind: "idle", online: true },
+      state: { kind: "idle" as const, online: true },
       subscribe: () => () => {},
       start: async () => {},
     },
