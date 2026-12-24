@@ -47,7 +47,10 @@ it (`checkSlideshowLook`) and deletes the field for `undefined` or `"none"`; rec
 need no migration. The slideshow's optional `mood` is its pacing rule (one of `"calm"` or
 `"lively"`, ADR-0045); absent, it is Custom. `setSlideshowMood` validates it
 (`checkSlideshowMood`) and deletes the field for `undefined`; records without it need no
-migration. The slideshow's optional `energyPacing` (only ever `true`, ADR-0046) has the
+migration. The slideshow's optional `motion` (`"gentle"`, `"strong"` or `"none"`) is how strongly
+the automatic motion moves while no mood is on; absent, it is the standard strength.
+`setSlideshowMotion` validates it (`checkSlideshowMotion`), leaves a mood first and deletes the
+field for `undefined`; records without it need no migration. The slideshow's optional `energyPacing` (only ever `true`, ADR-0046) has the
 pictures follow the music's energy; `setSlideshowEnergyPacing` deletes it for `false`. The
 slideshow's optional `repeatMusic` (only ever `true`, ADR-0047) has the playlist repeat from its
 first song for as long as the slideshow lasts, instead of its pictures fitting a shorter one;

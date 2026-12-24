@@ -120,6 +120,7 @@ export const EVERY_FIELD_SLIDESHOW: Complete<
   transition: "alternate",
   look: "warm",
   mood: "calm",
+  motion: "strong",
   energyPacing: true,
   portraitPictures: "fill-screen",
   openingCard: OPENING_CARD,

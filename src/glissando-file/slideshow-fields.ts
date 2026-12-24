@@ -19,6 +19,13 @@ import {
   SLIDESHOW_MOODS,
   type SlideshowMood,
 } from "../library/slideshow-mood";
+import {
+  checkSlideshowMotion,
+  InvalidSlideshowMotionError,
+  MOTION_KEY,
+  SLIDESHOW_MOTIONS,
+  type SlideshowMotion,
+} from "../library/slideshow-motion";
 import { MAX_SECONDS_PER_PICTURE, MIN_SECONDS_PER_PICTURE } from "../library/stored-slideshow";
 import { GRADED_SLIDESHOW_LOOKS, type GradedSlideshowLook } from "../player/looks/slideshow-look";
 import {
@@ -26,6 +33,7 @@ import {
   ENERGY_PACING_FROM_VERSION,
   LOOK_FROM_VERSION,
   MOOD_FROM_VERSION,
+  MOTION_FROM_VERSION,
   PICTURE_LENGTH_FROM_VERSION,
   PORTRAIT_PICTURES_FROM_VERSION,
   REPEAT_MUSIC_FROM_VERSION,
@@ -72,6 +80,7 @@ export function slideshowKeys(version: number): string[] {
     ...(version >= LOOK_FROM_VERSION ? ["look"] : []),
     ...(version >= MOOD_FROM_VERSION ? ["mood"] : []),
     ...(version >= ENERGY_PACING_FROM_VERSION ? ["energyPacing"] : []),
+    ...(version >= MOTION_FROM_VERSION ? [MOTION_KEY] : []),
   ];
 }
 
@@ -129,6 +138,7 @@ export function readSlideshowFields(
       : { portraitPictures: readPortraitPictures(show["portraitPictures"], path) }),
     ...(show["look"] === undefined ? {} : { look: readLook(show["look"], path) }),
     ...(show["mood"] === undefined ? {} : { mood: readMood(show["mood"], path) }),
+    ...(show[MOTION_KEY] === undefined ? {} : { motion: readMotion(show[MOTION_KEY], path) }),
     ...(show["energyPacing"] === true ? { energyPacing: true } : {}),
     ...(show["openingCard"] === undefined
       ? {}
@@ -187,6 +197,18 @@ function readMood(value: unknown, path: string): SlideshowMood {
         `one of ${SLIDESHOW_MOODS.join(", ")}`,
         error.actual,
       );
+    }
+    throw error;
+  }
+}
+
+function readMotion(value: unknown, path: string): SlideshowMotion {
+  try {
+    return checkSlideshowMotion(value, path);
+  } catch (error) {
+    if (error instanceof InvalidSlideshowMotionError) {
+      const expected = `one of ${SLIDESHOW_MOTIONS.join(", ")}`;
+      throw new DocumentFormatError(`${path}.${MOTION_KEY}`, expected, error.actual);
     }
     throw error;
   }

@@ -15,8 +15,11 @@ the slide index, aimed at their own focus, but with no horizontal pan — `from.
 `to.centerX` — so the two stay in step; the zoom still alternates by index, the same direction
 for both halves.
 
-Under a mood ([MOOD](../app/slideshow-editing/MOOD.md), ADR-0045), the motion's strength is its
-own instead of the standard one.
+The automatic motion's strength scales its zoom and pan (`KEN_BURNS_STRENGTHS`): the standard is
+1, `gentle` 0.5, `strong` 1.4 and `none` 0, which holds the picture still. Under a mood
+([MOOD](../app/slideshow-editing/MOOD.md), ADR-0045) it is the mood's; without one it is the
+slideshow's own `motion`, the standard when absent. A chosen motion is never scaled, and neither is
+the picture on a title, closing or chapter slide of its own.
 
 A picture's measured sharpness on screen (`focus.sharpness`, ADR-0061) caps the automatic
 motion: `maxZoomForSharpness` turns it into the largest zoom at which the frame stays above
