@@ -171,7 +171,7 @@ jobs:
       - if: matrix.suite == 'vitest'
         run: npx vitest run --project "browser (${{ matrix.engine }}*)"
         env:
-          # Tells a crashed page from a closed one (docs/dev/WORKFLOW.md, Testing).
+          # Tells a crashed page from a closed one (docs/dev/workflow/TESTING.md).
           DEBUG: ${{ matrix.engine != 'chromium' && 'pw:browser,vitest:browser:playwright' || '' }}
       - if: matrix.suite == 'playwright'
         run: npx playwright test --project ${{ matrix.engine }} ${{ matrix.shard && format('--shard={0}', matrix.shard) || '' }}
