@@ -131,7 +131,7 @@ groups; choose a row and its sheet opens, with **Back** (or Esc) to the list and
   `glissando.json` says, so your edits show.
 - **Save as a web page**: one file that plays in a browser without Glissando.
 - **TV, picture frame** need a self-hosted Glissando ([self-hosting](self-hosting.md)): a TV you
-  control from the phone (`/tv`), and an Immich album played endlessly (the Picture frame card,
+  control from the phone (`/tv`; tap **On TV** on the slideshow's cover, beside **Play**), and an Immich album played endlessly (the Picture frame card,
   or Settings).
 
 ## Good to know

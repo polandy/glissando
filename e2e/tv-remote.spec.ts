@@ -40,7 +40,7 @@ test("E2E-051 the TV shows a code, the phone claims it and chooses the slideshow
   await expect(tvCode(tv)).toHaveText(new RegExp(`^.{${TV_CODE_LENGTH}}$`));
   const code = (await tvCode(tv).textContent()) ?? "";
 
-  await page.getByRole("button", { name: /^Auf dem Fernseher zeigen/ }).click();
+  await page.getByRole("button", { name: "Am Fernseher", exact: true }).click();
   const sheet = page.getByRole("dialog", { name: "Auf dem Fernseher zeigen" });
   await sheet
     .getByRole("group", { name: "Code vom Fernseher" })
@@ -134,7 +134,7 @@ test("E2E-145 a second phone that enters a code already claimed is told it match
   const code = (await tvCode(tv).textContent()) ?? "";
 
   const enterCode = async (phone: Page) => {
-    await phone.getByRole("button", { name: /^Auf dem Fernseher zeigen/ }).click();
+    await phone.getByRole("button", { name: "Am Fernseher", exact: true }).click();
     const sheet = phone.getByRole("dialog", { name: "Auf dem Fernseher zeigen" });
     await sheet
       .getByRole("group", { name: "Code vom Fernseher" })
@@ -155,7 +155,6 @@ test("E2E-145 a second phone that enters a code already claimed is told it match
   server.attachPage(secondPhone);
   await openApp(secondPhone);
   await createServerSlideshow(secondPhone);
-  await secondPhone.getByRole("button", { name: "Weitere Einstellungen" }).click();
   const secondSheet = await enterCode(secondPhone);
 
   await expect(secondSheet.getByText("Dieser Code passt zu keinem Fernseher")).toBeVisible();
@@ -184,7 +183,7 @@ test("E2E-147 the TV closes its page mid-show, and the remote says the TV is not
   await expect(tvCode(tv)).toHaveText(new RegExp(`^.{${TV_CODE_LENGTH}}$`));
   const code = (await tvCode(tv).textContent()) ?? "";
 
-  await page.getByRole("button", { name: /^Auf dem Fernseher zeigen/ }).click();
+  await page.getByRole("button", { name: "Am Fernseher", exact: true }).click();
   const sheet = page.getByRole("dialog", { name: "Auf dem Fernseher zeigen" });
   await sheet
     .getByRole("group", { name: "Code vom Fernseher" })
@@ -235,7 +234,7 @@ test("E2E-144 a code whose TV never connected idles out, and the phone is told i
   expect(code).toHaveLength(TV_CODE_LENGTH);
   server.advanceTvTime(SESSION_IDLE_MS);
 
-  await page.getByRole("button", { name: /^Auf dem Fernseher zeigen/ }).click();
+  await page.getByRole("button", { name: "Am Fernseher", exact: true }).click();
   const sheet = page.getByRole("dialog", { name: "Auf dem Fernseher zeigen" });
   const boxes = sheet.getByRole("group", { name: "Code vom Fernseher" }).getByRole("textbox");
   await boxes.first().fill(code);
@@ -260,7 +259,7 @@ test("E2E-176 the TV's pairing screen captions its QR code and code, without scr
   for (const size of TV_SCREENS) {
     await page.setViewportSize(size);
     await expect(page.getByText("Mit der Handykamera scannen")).toBeInViewport({ ratio: 1 });
-    await expect(page.getByText(/Auf dem Fernseher zeigen.*Buchstaben/)).toBeInViewport({
+    await expect(page.getByText(/Am Fernseher.*Buchstaben/)).toBeInViewport({
       ratio: 1,
     });
     const sound = page.getByRole("button", { name: "Ton erlauben" });

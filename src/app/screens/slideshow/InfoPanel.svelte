@@ -3,7 +3,6 @@
   import type { ChapterSettingsEditor } from "../../editing/chapter-settings-editor";
   import { getTranslator } from "../../i18n/context";
   import type { SlideshowDetails, SlideshowStorage } from "../view-models";
-  import type { ServerSlideshowRows } from "../../server-library/server-slideshow-sessions";
   import DetailsTiles from "./DetailsTiles.svelte";
   import type { FineSettingsFoldStore } from "./fine-settings-fold";
   import FineSettings from "./FineSettings.svelte";
@@ -13,7 +12,6 @@
   let {
     slideshow,
     storage = null,
-    serverRows = null,
     onRename,
     onShare,
     onEditMusic,
@@ -27,8 +25,6 @@
     slideshow: SlideshowDetails;
     /** Where the slideshow lives; null while the server library is off. */
     storage?: SlideshowStorage | null;
-    /** A server slideshow's link and "Show on TV"; null for a device slideshow. */
-    serverRows?: ServerSlideshowRows | null;
     onRename: (typed: string) => void;
     /** Opens the Share sheet. */
     onShare: () => void;
@@ -107,7 +103,6 @@
     {slideshow}
     {fineSettingsFold}
     {storage}
-    {serverRows}
     {onEditTransitions}
     {onEditPortraitPictures}
     {chapterEditor}

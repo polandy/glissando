@@ -14,6 +14,7 @@
     slideshow,
     onPlay,
     pulsePlay,
+    onTv,
     onAddPictures,
     newPictureIds,
     selection = $bindable(),
@@ -37,6 +38,7 @@
     slideshow: SlideshowDetails;
     onPlay: () => void;
     pulsePlay: boolean;
+    onTv: (() => void) | undefined;
     onAddPictures: () => void;
     newPictureIds: ReadonlySet<string>;
     selection: StripSelection;
@@ -66,6 +68,11 @@
   } = $props();
 
   let strip = $state<PictureStrip>();
+  let preview = $state<PlayPreview>();
+
+  export function focusTv(): void {
+    preview?.focusTv();
+  }
 
   export function focusOpeningCard(): void {
     strip?.focusOpeningCard();
@@ -90,11 +97,13 @@
 
 <div class="pictures">
   <PlayPreview
+    bind:this={preview}
     coverUrl={slideshow.coverUrl}
     durationSeconds={slideshow.durationSeconds}
     durationApproximate={slideshow.durationApproximate}
     {onPlay}
     pulse={pulsePlay}
+    {onTv}
   />
 
   <StripHead
@@ -151,7 +160,7 @@
     .pictures > :global(*) {
       order: 1;
     }
-    .pictures > :global(.preview) {
+    .pictures > :global(.cover) {
       order: -1;
     }
   }

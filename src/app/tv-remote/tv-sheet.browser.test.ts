@@ -11,12 +11,20 @@ afterEach(() => {
   destroy = null;
 });
 
+let opener: HTMLButtonElement | null = null;
+afterEach(() => {
+  opener?.remove();
+  opener = null;
+});
+
 async function mountControl({ prefilled = null as string | null } = {}) {
   const parts = harness({ openedFrom: "hike" });
   if (prefilled !== null) parts.session.open(prefilled);
+  const openedBy = document.body.appendChild(document.createElement("button"));
+  opener = openedBy;
   const mounted = mountWithTranslator(TvControl, {
     session: parts.session,
-    withRow: prefilled === null,
+    onClosed: () => openedBy.focus(),
   });
   destroy = mounted.destroy;
   const { target } = mounted;
@@ -34,9 +42,8 @@ async function mountControl({ prefilled = null as string | null } = {}) {
     button(text).click();
     await settle();
   };
-  const row = () => target.querySelector<HTMLElement>(".tv-row");
   const openSheet = async () => {
-    row()?.click();
+    parts.session.open();
     await settle();
   };
   /** Puts `text` into a box as typing or pasting does. */
@@ -47,14 +54,13 @@ async function mountControl({ prefilled = null as string | null } = {}) {
     box.dispatchEvent(new InputEvent("input", { bubbles: true }));
     await settle();
   };
-  return { ...parts, target, dialog, boxes, button, click, row, openSheet, enter };
+  return { ...parts, target, dialog, boxes, button, click, openedBy, openSheet, enter };
 }
 
-describe("The Show on TV row and sheet (tv_remote/IN_THE_APP.md)", () => {
-  it("offers Show on TV in the row, opening the code step with the TV's address", async () => {
-    const { row, openSheet, dialog, boxes } = await mountControl();
+describe("The Show on TV sheet (tv_remote/IN_THE_APP.md)", () => {
+  it("opens on the code step with the TV's address", async () => {
+    const { openSheet, dialog, boxes } = await mountControl();
 
-    expect(row()?.textContent).toContain("Auf dem Fernseher zeigen");
     await openSheet();
 
     expect(dialog()?.textContent).toContain("Öffne photos.example.org/tv im Browser");
@@ -118,12 +124,11 @@ describe("The Show on TV row and sheet (tv_remote/IN_THE_APP.md)", () => {
     expect(opened).toEqual([`/r/${SECRET}`]);
   });
 
-  it("opens connected at once from the TV's QR code, without a row", async () => {
-    const { dialog, row, button } = await mountControl({ prefilled: CODE });
+  it("opens connected at once from the TV's QR code", async () => {
+    const { dialog, button } = await mountControl({ prefilled: CODE });
 
     expect(button("Trennen")).toBeTruthy();
     expect(dialog()?.textContent).toContain("Welche Diashow soll der Fernseher zeigen?");
-    expect(row()).toBeNull();
   });
 
   it("shows the server's error with Erneut versuchen, which connects", async () => {
@@ -143,8 +148,8 @@ describe("The Show on TV row and sheet (tv_remote/IN_THE_APP.md)", () => {
     expect(dialog()?.textContent).toContain("Welche Diashow soll der Fernseher zeigen?");
   });
 
-  it("disconnects on Trennen and gives focus back to the row", async () => {
-    const { openSheet, enter, click, dialog, row, api } = await mountControl();
+  it("disconnects on Trennen and gives focus back to what opened it", async () => {
+    const { openSheet, enter, click, dialog, openedBy, api } = await mountControl();
     await openSheet();
     await enter(0, CODE);
     await click("Verbinden");
@@ -152,9 +157,8 @@ describe("The Show on TV row and sheet (tv_remote/IN_THE_APP.md)", () => {
     await click("Trennen");
 
     expect(api.disconnected).toEqual([SECRET]);
-    expect(row()).not.toBeNull();
     expect(dialog()).toBeNull();
     await tick();
-    expect(document.activeElement).toBe(row());
+    expect(document.activeElement).toBe(openedBy);
   });
 });

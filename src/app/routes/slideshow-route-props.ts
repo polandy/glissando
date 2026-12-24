@@ -28,7 +28,7 @@ export interface SlideshowRouteProps {
   onKeepCopy: (slideshow: StoredSlideshow) => void;
   /** "Save on the server" of a device slideshow, as shown. */
   onSaveOnServer: (slideshow: StoredSlideshow) => void;
-  /** A server slideshow's share link and "Show on TV" rows (share_link/, tv_remote/). */
+  /** A server slideshow's share link and TV session (share_link/, tv_remote/). */
   serverSessions: Pick<ServerSlideshowSessions, "newShareLinkSession" | "newTvSession">;
   /** Updates automatic motions and focus marks as it goes; "Look again" asks it (ADR-0041). */
   focusPass: Pick<FocusPass, "state" | "subscribe" | "lookAgain">;

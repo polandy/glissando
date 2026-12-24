@@ -4,8 +4,6 @@
   import Switch from "../../components/Switch.svelte";
   import type { ChapterSettingsEditor } from "../../editing/chapter-settings-editor";
   import { getTranslator } from "../../i18n/context";
-  import type { ServerSlideshowRows } from "../../server-library/server-slideshow-sessions";
-  import TvControl from "../../tv-remote/TvControl.svelte";
   import type { SlideshowDetails, SlideshowStorage } from "../view-models";
   import type { FineSettingsFoldStore } from "./fine-settings-fold";
   import { moodTransitionValue } from "./mood-transition-value";
@@ -17,7 +15,6 @@
     slideshow,
     fineSettingsFold,
     storage = null,
-    serverRows = null,
     onEditTransitions,
     onEditPortraitPictures,
     chapterEditor,
@@ -25,7 +22,6 @@
     slideshow: SlideshowDetails;
     fineSettingsFold: FineSettingsFoldStore;
     storage?: SlideshowStorage | null;
-    serverRows?: ServerSlideshowRows | null;
     /** Opens the sheet of the slideshow's default transition. */
     onEditTransitions: () => void;
     /** Opens the sheet of the slideshow's portrait pictures setting. */
@@ -119,12 +115,7 @@
     </div>
   </div>
   {#if storage !== null}
-    <div class="actions">
-      <StorageRow {storage} />
-      {#if storage.kind === "server" && serverRows !== null}
-        <TvControl session={serverRows.tv} />
-      {/if}
-    </div>
+    <StorageRow {storage} />
   {/if}
 </div>
 
@@ -176,15 +167,5 @@
     color: var(--gl-muted);
     font-size: var(--gl-size-meta);
     font-weight: var(--gl-weight-regular);
-  }
-  .actions {
-    display: grid;
-    gap: 10px;
-  }
-  @container (min-width: 721px) and (max-width: 1024px) {
-    .actions {
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      align-items: start;
-    }
   }
 </style>

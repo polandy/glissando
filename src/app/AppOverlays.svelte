@@ -38,7 +38,7 @@
 {/if}
 
 {#if tvAtStart !== null}
-  <TvControl session={tvAtStart} withRow={false} />
+  <TvControl session={tvAtStart} />
 {/if}
 
 {#if toast !== null}
