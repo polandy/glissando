@@ -1,4 +1,5 @@
 import { PAGE_STATE_ATTRIBUTE, type PageState } from "../../html-export/page-contract";
+import { whenPastLoading } from "../../player/browser/release-audio";
 
 /** Test helpers for a player page in a frame: generated pictures, waits on state, not time. */
 
@@ -95,16 +96,10 @@ export function recordedAudios(frame: HTMLIFrameElement): readonly HTMLAudioElem
 
 /** Await before removing the frame: WebKit can hang when a frame goes while its audio loads. */
 export async function audiosPastLoading(frame: HTMLIFrameElement): Promise<void> {
-  await Promise.all(
-    recordedAudios(frame).map(
-      (audio) =>
-        new Promise<void>((resolve) => {
-          if (audio.readyState > 0 || audio.error !== null) resolve();
-          audio.addEventListener("loadedmetadata", () => resolve());
-          audio.addEventListener("error", () => resolve());
-        }),
-    ),
-  );
+  // One at a time: a song already waited for can start loading again meanwhile.
+  for (const audio of recordedAudios(frame)) {
+    await new Promise<void>((resolve) => whenPastLoading(audio, resolve));
+  }
 }
 
 /** Counts a window's animation frames until stopped; `report` says how many, the last when. */
