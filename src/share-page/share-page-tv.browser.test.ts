@@ -192,7 +192,7 @@ describe("the share page as the TV page", () => {
     const captions = [...tvDocument.querySelectorAll(".tv-caption")].map((p) => p.textContent);
     expect(captions).toEqual([
       "Scan with your phone's camera",
-      "or open a slideshow on your phone, tap “Show on TV” and type these letters",
+      "or open a slideshow on your phone, tap “On TV” and type these letters",
     ]);
   });
 
