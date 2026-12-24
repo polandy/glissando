@@ -25,7 +25,6 @@
     slideshow: SlideshowDetails;
     /** Where the slideshow lives; null while the server library is off. */
     storage?: SlideshowStorage | null;
-    /** A server slideshow's link and "Show on TV"; null for a device slideshow. */
     onRename: (typed: string) => void;
     /** Opens the Share sheet. */
     onShare: () => void;
