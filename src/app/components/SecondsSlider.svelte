@@ -79,15 +79,16 @@
 
 <style>
   .slider {
-    --thumb: 24px;
+    --thumb: 18px;
+    --track: var(--gl-space-6);
     display: grid;
-    gap: 2px;
+    gap: var(--gl-space-2);
   }
   .top {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    gap: 12px;
+    gap: var(--gl-space-12);
   }
   .label {
     font-size: var(--gl-size-label);
@@ -110,32 +111,32 @@
     background: transparent;
     appearance: none;
     cursor: pointer;
+    touch-action: pan-y;
   }
   input::-webkit-slider-runnable-track {
-    height: 6px;
-    border-radius: 3px;
-    background: linear-gradient(to right, var(--gl-accent) var(--fill), var(--gl-line) var(--fill));
+    height: var(--track);
+    border-radius: var(--gl-radius-pill);
+    background: linear-gradient(to right, var(--gl-accent) var(--fill), var(--gl-hover) var(--fill));
   }
   input::-moz-range-track {
-    height: 6px;
-    border-radius: 3px;
-    background: linear-gradient(to right, var(--gl-accent) var(--fill), var(--gl-line) var(--fill));
+    height: var(--track);
+    border-radius: var(--gl-radius-pill);
+    background: linear-gradient(to right, var(--gl-accent) var(--fill), var(--gl-hover) var(--fill));
   }
   input::-webkit-slider-thumb {
     appearance: none;
     width: var(--thumb);
     height: var(--thumb);
-    margin-top: calc((6px - var(--thumb)) / 2);
-    border: 2px solid var(--gl-accent);
+    margin-top: calc((var(--track) - var(--thumb)) / 2);
+    border: 1px solid var(--gl-field-line);
     border-radius: 50%;
     background: var(--gl-surface);
-    box-shadow: var(--gl-shadow);
   }
   input::-moz-range-thumb {
     box-sizing: border-box;
     width: var(--thumb);
     height: var(--thumb);
-    border: 2px solid var(--gl-accent);
+    border: 1px solid var(--gl-field-line);
     border-radius: 50%;
     background: var(--gl-surface);
   }
