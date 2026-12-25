@@ -53,7 +53,8 @@
     row never re-wraps or changes height when the measured volume arrives (on a phone so narrow
     that the two do not fit side by side, the place takes a second line in every state); the
     import step's rows have no badge. A suggested song still marked reads
-    "Chosen for you" instead of "Sample" (import-wizard/MUSIC.md, "The suggested song"). A song starting
+    "Chosen for you" instead of "Sample" (import-wizard/MUSIC.md, "The suggested song"). "Sample" is a neutral badge, "Chosen for you"
+    an accent one, both in ink text (design-concept/COMPONENTS.md, "Badge and pill"). A song starting
     after the slideshow's end is dimmed and reads "Not
     reached"; it stays and plays once the slideshow grows. Tapping a row selects the song; the
     first is selected on opening and when the selected one goes. The grip
