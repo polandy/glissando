@@ -31,6 +31,18 @@ describe("createStorageChosenSongMarks", () => {
     expect(marksOver(storage).marks.has("other")).toBe(true);
   });
 
+  it("tells of every removal, also without a mark, until unsubscribed", () => {
+    const { marks } = marksOver();
+    const removed: string[] = [];
+    const unsubscribe = marks.onRemove((id) => removed.push(id));
+
+    marks.remove("show");
+    unsubscribe();
+    marks.remove("other");
+
+    expect(removed).toEqual(["show"]);
+  });
+
   it.each(["not json", '{"show":true}', "[1,2]"])(
     "reads a broken stored value as no marks: %s",
     (stored) => {

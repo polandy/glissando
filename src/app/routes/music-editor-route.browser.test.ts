@@ -59,6 +59,17 @@ describe("the music editor route", () => {
     expect(backs()).toBe(0);
   });
 
+  it("says the user chose music as soon as a file is picked for a silent slideshow", async () => {
+    const { target, editor, removedMarks } = await mountRoute(WITHOUT_MUSIC);
+
+    pick(target, new File(["ID3 tune"], "Low Tide.mp3", { type: "audio/mpeg" }));
+
+    // Before the file is read: a song Glissando is still fetching has to give way.
+    expect(removedMarks).toEqual(["show"]);
+    await editor.songsAdded;
+    await editor.settled();
+  });
+
   it("stores a picked song in the playlist and shows it", async () => {
     const { target, store, editor, errors } = await mountRoute(WITHOUT_MUSIC);
 
