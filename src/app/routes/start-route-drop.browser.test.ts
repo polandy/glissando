@@ -21,14 +21,28 @@ const picture = (name: string) => new File(["x"], name, { type: "image/jpeg" });
 const glissando = () => new File(["x"], "Urlaub.glissando", { type: "" });
 const textFile = () => new File(["x"], "notizen.txt", { type: "text/plain" });
 
-async function mountLibrary() {
+const BUSY_IMPORTS = {
+  busy: true,
+  subscribe: (listener: () => void) => {
+    listener();
+    return () => {};
+  },
+  forget: () => Promise.resolve(),
+};
+
+async function mountLibrary({ importRuns = false } = {}) {
   const opened: File[] = [];
   const dropped: File[][] = [];
   const toaster = new Toaster(new FakeScheduler());
   let settle = () => {};
   /** Resolves when the library has handed a drop on. */
   const handedOn = new Promise<void>((resolve) => (settle = resolve));
+  /** Resolves when a toast shows. */
+  const toasted = new Promise<void>((resolve) => {
+    toaster.subscribe((toast) => toast !== null && resolve());
+  });
   destroy = mountStart(new MemoryLibraryStore(), {
+    ...(importRuns ? { runningImports: BUSY_IMPORTS } : {}),
     overrides: {
       toaster,
       onOpenFile: (file) => {
@@ -42,7 +56,7 @@ async function mountLibrary() {
     },
   }).destroy;
   await expect.element(page.getByRole("heading", { name: "Deine Diashows" })).toBeVisible();
-  return { opened, dropped, toaster, handedOn };
+  return { opened, dropped, toaster, handedOn, toasted };
 }
 
 function transferOf(files: readonly File[]): DataTransfer {
@@ -130,5 +144,68 @@ describe("dropping onto the library", () => {
     expect(dropped).toEqual([pictures]);
     expect(opened).toEqual([]);
     expect(toaster.current?.text).toBe(LEFT_OUT);
+  });
+
+  it("starts a new slideshow from a single dropped video", async () => {
+    const { opened, dropped, handedOn } = await mountLibrary();
+    const video = new File(["x"], "reise.mp4", { type: "video/mp4" });
+
+    dispatchDrag("drop", [video]);
+
+    await handedOn;
+    expect(dropped).toEqual([[video]]);
+    expect(opened).toEqual([]);
+  });
+
+  it("starts a new slideshow from the pictures inside a dropped folder", async () => {
+    const { opened, dropped, handedOn } = await mountLibrary();
+    const inside = picture("im-ordner.jpg");
+    const decoy = picture("nur-files.jpg");
+    const fileEntry = {
+      isFile: true,
+      isDirectory: false,
+      file: (resolve: (file: File) => void) => resolve(inside),
+    };
+    const pages: unknown[][] = [[fileEntry], []];
+    const folder = {
+      isFile: false,
+      isDirectory: true,
+      createReader: () => ({
+        readEntries: (resolve: (entries: unknown[]) => void) => resolve(pages.shift() ?? []),
+      }),
+    };
+    const transfer = transferOf([decoy]);
+    Object.defineProperty(transfer, "items", { value: [{ webkitGetAsEntry: () => folder }] });
+
+    page
+      .getByRole("main")
+      .element()
+      .dispatchEvent(new DragEvent("drop", { dataTransfer: transfer, bubbles: true }));
+
+    await handedOn;
+    expect(dropped).toEqual([[inside]]);
+    expect(opened).toEqual([]);
+  });
+
+  it("ignores dropped pictures while another import runs", async () => {
+    const { opened, dropped, toasted } = await mountLibrary({ importRuns: true });
+
+    // The mixed drop's toast shows that the drop was processed before the pictures are ignored.
+    dispatchDrag("drop", [glissando(), picture("a.jpg")]);
+
+    await toasted;
+    expect(dropped).toEqual([]);
+    expect(opened).toEqual([]);
+  });
+
+  it("leaves out several dropped Glissando files and says so", async () => {
+    const { opened, dropped, toaster, toasted } = await mountLibrary();
+
+    dispatchDrag("drop", [glissando(), glissando()]);
+
+    await toasted;
+    expect(toaster.current?.text).toBe(LEFT_OUT);
+    expect(opened).toEqual([]);
+    expect(dropped).toEqual([]);
   });
 });
