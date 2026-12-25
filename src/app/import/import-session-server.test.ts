@@ -58,8 +58,8 @@ describe("ImportSession, a slideshow on the Glissando server", () => {
     session.chooseHome("server");
     session.addImmichPhotos([immichPhoto("asset-1", "2025-07-01T10:00:00Z")]);
     const songs = [
-      new File(["tune"], "Sommer.mp3", { type: "audio/mpeg" }),
-      new File(["other tune"], "Herbst.mp3", { type: "audio/mpeg" }),
+      new File(["ID3 tune"], "Sommer.mp3", { type: "audio/mpeg" }),
+      new File(["ID3 other tune"], "Herbst.mp3", { type: "audio/mpeg" }),
     ];
     await session.addSongs(songs);
 
