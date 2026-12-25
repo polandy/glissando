@@ -68,8 +68,9 @@
     Until then it is a dashed row with its name ("Converting to FLAC · 42 %" while converting);
     a file that cannot be used stays as a coral row "This file can't be used" until its ×; one over
     the limits of import-wizard/MUSIC.md reads "This file is larger than 200 MB" or "This file is
-    longer than 20 minutes". A file holding only text is such a file at once, without being opened
-    in the browser's audio element ([library/MUSIC.md](../library/MUSIC.md)).
+    longer than 20 minutes". A file of no known format whose first 64 KiB hold only text is such a
+    file at once, without being opened in the browser's audio element
+    ([library/MUSIC.md](../library/MUSIC.md)).
   - **Playlist lane** (`PlaylistLane.svelte`, in the Essentials too): "Playlist, 3 songs · 2:54" with, "Crossfades hatched" (or "One after another"), then the songs as numbered blocks in their colours from
     where each starts, a crossfade hatched where two overlap (the next song's number after the
     hatching; without the Details no hatching: neighbouring blocks meet at the middle of their
