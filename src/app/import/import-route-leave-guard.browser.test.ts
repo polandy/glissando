@@ -83,6 +83,38 @@ describe("ImportRoute leave guard (UX-23)", () => {
     expect(session.pictures.state.pictures).toHaveLength(2);
   });
 
+  it("asks again on the next back after Weiter auswählen", async () => {
+    const { session } = await withTwoPictures();
+    const { guard } = mountRoute(session);
+    guard(START);
+    flushSync();
+    buttonNamed(document, de.t("import.keepChoosing")).click();
+    flushSync();
+    expect(document.querySelector("dialog")).toBeNull();
+
+    const allowed = guard(START);
+    flushSync();
+
+    expect(allowed).toBe(false);
+    expect(document.querySelector("dialog h3")?.textContent).toBe(de.t("import.discardTitle"));
+  });
+
+  it("asks on Abbrechen with pictures chosen and discards only on Entfernen", async () => {
+    const { session } = await withTwoPictures();
+    const { discards, target } = mountRoute(session);
+
+    buttonNamed(target, de.t("common.cancel")).click();
+    flushSync();
+
+    expect(document.querySelector("dialog h3")?.textContent).toBe(de.t("import.discardTitle"));
+    expect(discards).toEqual([]);
+
+    buttonNamed(document, de.t("import.discard")).click();
+    flushSync();
+
+    expect(discards).toEqual([true]);
+  });
+
   it("lets a move to the Immich browser through without asking", async () => {
     const { session } = await withTwoPictures();
     const { guard, target } = mountRoute(session);

@@ -97,3 +97,18 @@ export async function createWithoutMusic(
   await page.getByRole("button", { name: CREATION_COPY[language].createWithoutMusic }).click();
   await expectSlideshowScreen(page, language);
 }
+
+/** Creates a slideshow of `files` without music; ends on the slideshow's screen. */
+export async function createFromFiles(
+  page: Page,
+  files: TestFile[],
+  language: CreationLanguage = "de",
+): Promise<void> {
+  await openMusicStep(page, files, language);
+  await createWithoutMusic(page, language);
+}
+
+/** The screen is busy from an edit until stored; assert the edit's own result first. */
+export async function editsStored(page: Page): Promise<void> {
+  await expect(page.getByTestId("editing-screen")).toHaveAttribute("aria-busy", "false");
+}

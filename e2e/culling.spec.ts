@@ -7,9 +7,11 @@ import {
   GERMAN_BROWSER,
   openImport,
 } from "./support/app";
+import { createWithoutMusic } from "./support/creation-steps";
 import { openApp } from "./support/browser";
 import { pictureTakenOn, sceneTakenAt, stripedPictureTakenOn } from "./support/media";
 import { expectNoSidewaysOverflow } from "./support/overflow";
+import { expectCapturedDates } from "./support/picture-dates";
 
 test.use(GERMAN_BROWSER);
 
@@ -22,11 +24,6 @@ const PHONE_AND_TABLET = [
   { width: 1194, height: 834 },
 ] as const;
 
-/** The wizard strip's picture tiles, named by their position in strip order. */
-function stripTiles(page: Page) {
-  return page.getByRole("button", { name: /^Bild \d+, aufgenommen am / });
-}
-
 /** Four pictures of which the import sets two aside: a blurrier similar shot and a blurry one. */
 async function picturesWithTwoToSetAside(page: Page) {
   return [
@@ -37,67 +34,8 @@ async function picturesWithTwoToSetAside(page: Page) {
   ];
 }
 
-test.beforeEach(async ({ page }) => {
-  await openApp(page);
-});
-
-test("E2E-042 the import sets aside the blurrier of two similar shots and a blurry picture, + takes one in, and the slideshow holds the kept and taken-in ones", async ({
-  page,
-}) => {
-  const files = await picturesWithTwoToSetAside(page);
-
-  await openImport(page);
-  await chooseFiles(page, page.getByRole("button", { name: "Bilder auswählen" }), files);
-
-  const setAside = page.getByRole("region", { name: /^Beiseitegelegt/ });
-  await expect(setAside.getByRole("heading", { level: 2 })).toHaveText("Beiseitegelegt · 2");
-  await expect(stripTiles(page)).toHaveCount(2);
-
-  await expect(setAside.getByRole("heading", { level: 3 })).toHaveText([
-    "Ähnlich · 13.07.2025 12:00–12:01 · das schärfste bleibt",
-    "Unscharf",
-  ]);
-  await expect(setAside.getByRole("listitem")).toHaveText([
-    "12:01:30 Behalten",
-    "12:00:00 Ähnlich",
-    "12:00:00 Unscharf",
-  ]);
-  await expect(
-    setAside.getByRole("button", { name: "Bild vom 13.07.2025 um 12:00:00 übernehmen" }),
-  ).toBeVisible();
-
-  await setAside
-    .getByRole("button", { name: "Bild vom 14.07.2025 um 12:00:00 übernehmen" })
-    .click();
-
-  await expect(stripTiles(page)).toHaveCount(3);
-  await expect(setAside.getByRole("heading", { level: 2 })).toHaveText("Beiseitegelegt · 1");
-  await expect(setAside.getByRole("heading", { level: 3 })).toHaveText([
-    "Ähnlich · 13.07.2025 12:00–12:01 · das schärfste bleibt",
-  ]);
-
-  await page.getByRole("button", { name: "Weiter" }).click();
-  await expect(definitionOf(page, "Bilder")).toHaveText("3");
-  await page.getByRole("button", { name: "Ohne Musik erstellen" }).click();
-
-  await expectSlideshowScreen(page);
-  const slideshowTiles = page.getByRole("button", { name: SLIDESHOW_TILE });
-  await expect(
-    page.getByRole("button", { name: "Bild 1, aufgenommen am 12.07.2025" }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: "Bild 2, aufgenommen am 13.07.2025" }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: "Bild 3, aufgenommen am 14.07.2025" }),
-  ).toBeVisible();
-  await expect(slideshowTiles).toHaveCount(3);
-});
-
-// Spec: docs/dev/app/slideshow-editing/ADDING_PICTURES.md, Pictures set aside
-test("E2E-183 after creating, the slideshow's screen offers the pictures set aside, and Alle übernehmen puts them into the slideshow", async ({
-  page,
-}) => {
+/** Creates a slideshow of `picturesWithTwoToSetAside` and waits for the notice about the two. */
+async function createWithTwoSetAside(page: Page): Promise<void> {
   await openImport(page);
   await chooseFiles(
     page,
@@ -107,8 +45,52 @@ test("E2E-183 after creating, the slideshow's screen offers the pictures set asi
   await expect(page.getByRole("heading", { name: "Beiseitegelegt · 2" })).toBeVisible();
   await page.getByRole("button", { name: "Weiter" }).click();
   await expect(definitionOf(page, "Bilder")).toHaveText("2");
-  await page.getByRole("button", { name: "Ohne Musik erstellen" }).click();
-  await expectSlideshowScreen(page);
+  await createWithoutMusic(page);
+  await expect(page.getByText("2 Bilder beiseitegelegt")).toBeVisible();
+}
+
+test.beforeEach(async ({ page }) => {
+  await openApp(page);
+});
+
+test("E2E-042 the import sets aside the blurrier of two similar shots and a blurry picture, + takes one in, and the slideshow holds the kept and taken-in ones", async ({
+  page,
+}) => {
+  await createWithTwoSetAside(page);
+  await expectCapturedDates(page, ["12.07.2025", "13.07.2025"]);
+
+  await page.getByRole("button", { name: "Ansehen", exact: true }).click();
+  const sheet = page.getByRole("dialog", { name: /^Beiseitegelegt/ });
+  await expect(sheet).toHaveAccessibleName("Beiseitegelegt · 2");
+  await expect(sheet.getByRole("heading", { level: 3 })).toHaveText([
+    "Ähnlich · 13.07.2025 12:00–12:01 · das schärfste bleibt",
+    "Unscharf",
+  ]);
+  await expect(sheet.getByRole("listitem")).toHaveText([
+    "12:01:30 Behalten",
+    "12:00:00 Ähnlich",
+    "12:00:00 Unscharf",
+  ]);
+  await expect(
+    sheet.getByRole("button", { name: "Bild vom 13.07.2025 um 12:00:00 übernehmen" }),
+  ).toBeVisible();
+
+  await sheet.getByRole("button", { name: "Bild vom 14.07.2025 um 12:00:00 übernehmen" }).click();
+
+  await expect(sheet).toHaveAccessibleName("Beiseitegelegt · 1");
+  await expect(sheet.getByRole("heading", { level: 3 })).toHaveText([
+    "Ähnlich · 13.07.2025 12:00–12:01 · das schärfste bleibt",
+  ]);
+  await sheet.getByRole("button", { name: "Fertig" }).click();
+  await expect(sheet).toBeHidden();
+  await expectCapturedDates(page, ["12.07.2025", "13.07.2025", "14.07.2025"]);
+});
+
+// Spec: docs/dev/app/slideshow-editing/ADDING_PICTURES.md, Pictures set aside
+test("E2E-183 after creating, the slideshow's screen offers the pictures set aside, and Alle übernehmen puts them into the slideshow", async ({
+  page,
+}) => {
+  await createWithTwoSetAside(page);
 
   const slideshowTiles = page.getByRole("button", { name: SLIDESHOW_TILE });
   const notice = page.getByText("2 Bilder beiseitegelegt");

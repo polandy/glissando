@@ -2,7 +2,7 @@ import { formatPlayTime } from "../export-player/play-time";
 import { iconSvg } from "../export-player/page-view";
 import type { IconName } from "../ui-kit/icons";
 import type { Command } from "../tv-remote/tv-protocol";
-import type { Pill, RemoteScreen, ShowOnScreen } from "./remote-model";
+import type { Pill, RemoteScreen, ShowOnScreen } from "./remote-screen";
 import { showLine, type RemotePageLanguage, type RemotePageWords } from "./remote-page-words";
 
 /** The brand's wordmark, the same in every language. */

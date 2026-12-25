@@ -170,6 +170,59 @@ describe("the remote stream the browser gave up on", () => {
   });
 });
 
+describe("a closed remote", () => {
+  it("close ends the stream and stops reconnecting", async () => {
+    const { api, sources, calls, scheduled, events } = remote();
+    api.openStream((event) => events.push(event));
+    sources[0]?.fail(EVENT_SOURCE_CLOSED);
+    api.close();
+    await scheduled[0]?.run();
+    expect(sources[0]?.closed).toBe(true);
+    expect(calls).toEqual([]);
+    expect(scheduled).toHaveLength(1);
+    expect(sources).toHaveLength(1);
+    expect(events).toEqual([{ type: "lost" }]);
+  });
+
+  it("closes the open stream", () => {
+    const { api, sources } = remote();
+    api.openStream(() => {});
+    api.close();
+    expect(sources.map(({ closed }) => closed)).toEqual([true]);
+  });
+
+  it.each<[string, () => Promise<Response>]>([
+    ["the session stands", noContent],
+    ["the session is gone", json(404, { error: "noSuchTv", detail: "" })],
+    ["the server is down", () => Promise.reject(new TypeError("offline"))],
+  ])("a probe under way at close does nothing when %s", async (_name, answer) => {
+    const { api, sources, scheduled, events } = remote([answer]);
+    api.openStream((event) => events.push(event));
+    sources[0]?.fail(EVENT_SOURCE_CLOSED);
+    const probing = scheduled.shift()?.run();
+    api.close();
+    await probing;
+    expect(sources).toHaveLength(1);
+    expect(scheduled).toEqual([]);
+    expect(events).toEqual([{ type: "lost" }]);
+  });
+
+  it("opens no stream after close", () => {
+    const { api, sources } = remote();
+    api.close();
+    api.openStream(() => {});
+    expect(sources).toEqual([]);
+  });
+
+  it("a command after close does nothing", async () => {
+    const { api, calls, errors } = remote();
+    api.close();
+    expect(await api.send({ type: "pause" })).toBeNull();
+    expect(calls).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+});
+
 describe("a command", () => {
   it("is POSTed as JSON to the remote's command route", async () => {
     const { api, calls } = remote([noContent]);
