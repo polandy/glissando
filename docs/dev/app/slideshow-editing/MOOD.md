@@ -88,7 +88,7 @@ its pace otherwise. Chosen duration, chosen transition and chosen motion of a pi
     `pictureLength: "seconds"` in one edit (`setOwnSecondsPerPicture`), nothing on the step it
     began on. Under a mood a release or "Fill the music" leaves it as a chip does (toast "No mood
     is on…"); "About … each" under a mood stores nothing. The line and the button keep their room,
-    so nothing below moves (E2E-197).
+    so nothing below moves (E2E-198).
   - **Sentence**: one paragraph saying what the viewer sees, `role="status"` so a change of mood
     is announced (`moodSentence` in `mood-text.ts`). Its parts, in order:
     - Pace, the first that applies: "Each picture stays {from} to {to}, longer where the music is
