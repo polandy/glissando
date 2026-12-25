@@ -54,6 +54,11 @@ const noticeText = (target: HTMLElement) =>
     .map((notice) => notice.textContent.replace(/\s+/g, " ").trim())
     .join(" | ");
 
+const paragraphs = (target: HTMLElement) =>
+  [...target.querySelectorAll('[role="status"] p')].map((paragraph) =>
+    paragraph.textContent.replace(/\s+/g, " ").trim(),
+  );
+
 describe("the slideshow's screen after an import that left files out", () => {
   it("names the files that were left out and how many pictures are in", async () => {
     const { target } = await mountWithSkipped(
@@ -63,11 +68,11 @@ describe("the slideshow's screen after an import that left files out", () => {
       ]),
     );
 
-    expect(noticeText(target)).toBe(
-      "2 Dateien konnten nicht als Bild gelesen werden und wurden übersprungen: notizen.txt, liste.txt. " +
-        "1 Bild ist zu groß und wurde übersprungen: riesig.jpg. " +
-        "Die anderen 2 Bilder sind drin. OK",
-    );
+    expect(paragraphs(target)).toEqual([
+      "2 Dateien konnten nicht als Bild gelesen werden und wurden übersprungen: notizen.txt, liste.txt.",
+      "1 Bild ist zu groß und wurde übersprungen: riesig.jpg.",
+      "Die anderen 2 Bilder sind drin.",
+    ]);
   });
 
   it("shortens a long list to five names and a count", async () => {

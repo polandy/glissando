@@ -3,7 +3,9 @@ import { SlideshowNotFoundError, type LibraryStore } from "../../library/library
 import type { StoredSlideshow } from "../../library/stored-slideshow";
 import type { SlideshowEditor } from "../editing/slideshow-editor";
 import type { SetAsideHandover } from "../import/set-aside-handover";
+import type { SkippedFilesHandover } from "../import/skipped-files-handover";
 import type { Translator } from "../i18n/translator";
+import type { SkippedOffer } from "../screens/slideshow/skipped-offer";
 import { loadSlideshowScreen } from "./route-loading";
 import { createScreenEditor, type ScreenEditorPorts } from "./screen-editor";
 import type { ScreenFocus } from "./screen-focus.svelte";
@@ -22,6 +24,8 @@ export interface ScreenSlideshowPorts {
   readonly editorPorts: Omit<ScreenEditorPorts, "store" | "focusOf">;
   /** The pictures the import set aside, by slideshow. */
   readonly setAside: SetAsideHandover;
+  /** The files the import left out, by slideshow. */
+  readonly skippedFiles: SkippedFilesHandover;
   readonly focusPass: Pick<FocusPass, "lookAgain">;
   /** The pictures just added, whose adding the editor offers to undo. */
   readonly addedPictureIds: readonly string[];
@@ -36,6 +40,8 @@ export class ScreenSlideshow {
   stored = $state.raw<StoredSlideshow | null>(null);
   editor = $state.raw<SlideshowEditor | null>(null);
   saving = $state(false);
+  /** The files the import left out, until acknowledged. */
+  skipped = $state.raw<SkippedOffer>();
   readonly setAside: ScreenSetAside;
   readonly #ports: ScreenSlideshowPorts;
   readonly #unfollowSetAside: () => void;
@@ -48,6 +54,8 @@ export class ScreenSlideshow {
       editor: () => this.editor,
     });
     this.#unfollowSetAside = this.setAside.follow();
+    const groups = ports.skippedFiles.groupsOf(ports.slideshowId);
+    if (groups.length > 0) this.skipped = { groups, onAcknowledge: () => this.#forgetSkipped() };
   }
 
   /** Loads the slideshow and opens its editor; a slideshow gone leaves the screen. */
@@ -87,6 +95,11 @@ export class ScreenSlideshow {
         else this.#ports.onError(error);
       },
     );
+  }
+
+  #forgetSkipped(): void {
+    this.#ports.skippedFiles.forget(this.#ports.slideshowId);
+    this.skipped = undefined;
   }
 
   /** Rereads the stamped length, which the store restamps when a song's beats are found. */

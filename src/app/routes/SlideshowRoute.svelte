@@ -56,6 +56,7 @@
     fineSettingsFold,
     chosenSongMarks,
     setAside,
+    skippedFiles,
     onBack,
     onPlay,
     onPlayFrom,
@@ -97,6 +98,7 @@
         thumbnails,
         focus: screenFocus,
         setAside,
+        skippedFiles,
         focusPass,
         editorPorts: { chosenSongMarks, toaster, newId, now, random, onError, onGone },
         addedPictureIds,
@@ -241,6 +243,7 @@
     focusPaused={screenFocus.passPaused}
     onLookAgain={(pictureIds) => focusPass.lookAgain(pictureIds)}
     setAside={screenSlideshow.setAside.offer(stored?.pictures ?? [])}
+    skipped={screenSlideshow.skipped}
   />
 {:else}
   <RouteSkeleton variant="strip" />
