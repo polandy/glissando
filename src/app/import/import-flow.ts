@@ -136,7 +136,8 @@ export class ImportFlow<Session extends FlowSession> {
 
   #show(slideshowId: string): void {
     this.#publish({ session: null });
-    this.#ports.navigator.open({ screen: "slideshow", slideshowId });
+    const slideshow = { screen: "slideshow", slideshowId } as const;
+    this.#ports.navigator.open(slideshow);
     this.#playPulseFor = slideshowId;
   }
 

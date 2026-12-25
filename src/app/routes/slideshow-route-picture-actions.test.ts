@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import type { SlideshowEditor } from "../editing/slideshow-editor";
 import { slideshowRoutePictureActions } from "./slideshow-route-picture-actions";
 
 describe("slideshowRoutePictureActions", () => {
@@ -11,7 +10,12 @@ describe("slideshowRoutePictureActions", () => {
       moveGroup: () => calls.push("move"),
       removeGroup: () => calls.push("remove"),
       shuffle: () => calls.push("shuffle"),
-    } as unknown as SlideshowEditor;
+      remove: () => calls.push("removeOne"),
+      sortByDate: () => calls.push("sort"),
+      rename: () => calls.push("rename"),
+      splitPair: () => calls.push("split"),
+      rejoinPair: () => calls.push("rejoin"),
+    };
     const actions = slideshowRoutePictureActions(
       () => editor,
       (ids) => moved.push(ids),

@@ -2,9 +2,10 @@
 type MemoryStorage = Pick<Storage, "getItem" | "setItem">;
 
 /** The store a slideshow lives in (`docs/dev/SERVER_LIBRARY.md`). */
-export type SlideshowHome = "device" | "server";
+export const SERVER_HOME = "server";
+export type SlideshowHome = "device" | typeof SERVER_HOME;
 
-const SLIDESHOW_HOMES: readonly SlideshowHome[] = ["device", "server"];
+const SLIDESHOW_HOMES: readonly SlideshowHome[] = ["device", SERVER_HOME];
 
 /** What a server slideshow's card shows without its cover, kept for when the server is away. */
 export interface ServerSlideshowCard {

@@ -1,5 +1,6 @@
 import type { FocusPass } from "../../library/focus-pass";
 import { SlideshowNotFoundError, type LibraryStore } from "../../library/library-store";
+import { AT_END } from "../../library/added-placement";
 import { addPictures } from "../../library/slideshow-edits";
 import type { StoredSlideshow } from "../../library/stored-slideshow";
 import type { Toaster } from "../toast/toaster";
@@ -77,7 +78,7 @@ export class RunningImports {
   async start(created: StoredSlideshow, intake: PictureIntake): Promise<void> {
     const run: RunningImport = new RunningImport(created, intake, {
       joined: (pictures) =>
-        this.#edit(run, (slideshow) => addPictures(slideshow, pictures, "atEnd")),
+        this.#edit(run, (slideshow) => addPictures(slideshow, pictures, AT_END)),
       changed: () => this.#publish(),
     });
     this.#runs.set(created.id, run);

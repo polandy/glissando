@@ -16,7 +16,7 @@
   } from "./import-view";
   import PictureIntakeBody from "./PictureIntakeBody.svelte";
   import WhereItLives from "./WhereItLives.svelte";
-  import type { SlideshowHome } from "../../server-library/server-library-memory";
+  import { SERVER_HOME, type SlideshowHome } from "../../server-library/server-library-memory";
   import { untrack } from "svelte";
 
   let {
@@ -85,7 +85,9 @@
   $effect(() => session.intake.culling.subscribe((next) => (cullingState = next)));
   $effect(() => session.choices.subscribe((next) => (home = next.home)));
   const canGoOn = $derived(
-    home === "server" ? canContinue(importState, cullingState) : canLeavePicturesStep(importState),
+    home === SERVER_HOME
+      ? canContinue(importState, cullingState)
+      : canLeavePicturesStep(importState),
   );
   const blockedReason = $derived(canGoOn ? null : continueBlockedReason(importState, cullingState));
   // Without the server library a new slideshow lives on this device; a selection keeps its home.
@@ -132,7 +134,7 @@
   {/if}
 
   <PictureIntakeBody
-    linking={home === "server"}
+    linking={home === SERVER_HOME}
     intake={session.intake}
     {loadThumbnail}
     {loadPicture}
@@ -148,7 +150,7 @@
         state={immich}
         onOpen={onOpenImmich}
         onSettings={onImmichSettings}
-        primary={home === "server"}
+        primary={home === SERVER_HOME}
       />
     {/snippet}
   </PictureIntakeBody>

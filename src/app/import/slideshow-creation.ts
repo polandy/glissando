@@ -1,14 +1,17 @@
 import { buildStoredSlideshow } from "../../compose";
 import type { StoredSlideshow } from "../../library/stored-slideshow";
+import { SERVER_HOME } from "../../server-library/server-library-memory";
+import { DOWNLOADING_SAMPLE } from "../sample-music/sample-song-pick";
 import { chosenSongs, type ImportChoices, type ImportSessionPorts } from "./import-session-types";
+import { CONVERTING_SONG, READING_SONG } from "./music-pick";
 import type { PictureIntake } from "./picture-intake";
 import { songRecord, storeChosenSongs } from "./sample-track-intake";
 import type { SessionArrangement } from "./session-arrangement";
 
 const PENDING_SONG_KINDS: ReadonlySet<string> = new Set([
-  "reading",
-  "converting",
-  "downloadingSample",
+  READING_SONG,
+  CONVERTING_SONG,
+  DOWNLOADING_SAMPLE,
 ]);
 
 /** What the import has when its slideshow is created. */
@@ -47,7 +50,7 @@ export async function newSlideshow(
   }
   const chosen = chosenSongs(choices);
   const songs =
-    choices.home === "server"
+    choices.home === SERVER_HOME
       ? chosen.map((song) => songRecord(ports.newId(), song))
       : await storeChosenSongs(chosen, {
           putMusic: (id, audio) => ports.store.putMusic(id, audio),

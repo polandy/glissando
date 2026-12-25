@@ -15,9 +15,23 @@ export interface SlideshowRoutePictureActions {
   readonly onRejoinPair: (pictureId: string) => void;
 }
 
+/** The edits the actions call. */
+type PictureEditor = Pick<
+  SlideshowEditor,
+  | "remove"
+  | "shiftGroup"
+  | "removeGroup"
+  | "shuffle"
+  | "sortByDate"
+  | "moveGroup"
+  | "rename"
+  | "splitPair"
+  | "rejoinPair"
+>;
+
 /** Calls whichever editor `current` returns, so the actions work once the editor loads. */
 export function slideshowRoutePictureActions(
-  current: () => SlideshowEditor | null,
+  current: () => PictureEditor | null,
   /** The user moved these pictures. */
   onMoved: (pictureIds: readonly string[]) => void,
 ): SlideshowRoutePictureActions {
