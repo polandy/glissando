@@ -1,7 +1,7 @@
 # Import wizard
 
-The way to a new slideshow from Immich: "In Immich" in the sheet "Where are the pictures?" leads here, files
-and folders do not ([NAVIGATION.md](NAVIGATION.md), "A new slideshow").
+No screen leads here: files, folders and Immich make a new slideshow without the wizard
+([NAVIGATION.md](NAVIGATION.md), "A new slideshow").
 `import/ImportRoute.svelte` shows two steps under the crumbs "Library / New slideshow /
 Pictures | Music" and a numbered two-step bar (a done step shows a mint check); the actions sit at the bottom. One `ImportSession`
 (`import/import-session.ts`) holds the selection for the tab: leaving by the browser back

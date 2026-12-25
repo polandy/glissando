@@ -1,7 +1,7 @@
 # Navigation
 
 Routes: `start`, `settings`, `slideshow(id)`, `import(pictures | music)`, `immich(albumId | null)`
-(below the pictures step; an album below the browser), `player(slideshowId, pictureId?)`
+(below the library for a new slideshow, below "Add media" for adding; an album below the browser), `player(slideshowId, pictureId?)`
 (the optional picture the show opens at; a malformed id makes the route invalid),
 `picture(slideshowId, pictureId)`, `music(slideshowId)`, `tv(slideshowId)`, `frameSetup`, `frame(albumId)` — four
 levels at most (start → import →
@@ -69,9 +69,9 @@ Every "New slideshow" control starts the same way (`start/NewSlideshowEntry.svel
   files as unreadable.
 - **Left out**: once all are in, the slideshow's screen names the files and videos not taken in and says that a long
   clip is cut ([ADDING_PICTURES.md](slideshow-editing/ADDING_PICTURES.md)). A file chosen twice comes in once, without a word.
-- **Immich**: the row opens the Immich browser over the import wizard's pictures step, which its way back
-  and its confirmation lead to ([IMPORT_WIZARD.md](IMPORT_WIZARD.md)). With the server library on, the
-  slideshow's home starts as the one chosen last.
+- **Immich**: the row opens the Immich browser over the library; ← leads back there. "Add n" makes the
+  slideshow at once and opens its screen, on the Glissando server or on this device by the rule in
+  [NEW_SLIDESHOW_HOME.md](../server_library/NEW_SLIDESHOW_HOME.md); no further step is asked.
 
-E2E-190 covers the way with files alone, E2E-187 the sheet, E2E-188 leaving the library, E2E-189 a refused video, E2E-148 a folder
+E2E-029 and E2E-197 cover the way from Immich, E2E-190 the way with files alone, E2E-187 the sheet, E2E-188 leaving the library, E2E-189 a refused video, E2E-148 a folder
 and E2E-149 a folder without pictures.
