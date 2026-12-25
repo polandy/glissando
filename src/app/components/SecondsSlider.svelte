@@ -116,12 +116,20 @@
   input::-webkit-slider-runnable-track {
     height: var(--track);
     border-radius: var(--gl-radius-pill);
-    background: linear-gradient(to right, var(--gl-accent) var(--fill), var(--gl-hover) var(--fill));
+    background: linear-gradient(
+      to right,
+      var(--gl-accent) var(--fill),
+      var(--gl-hover) var(--fill)
+    );
   }
   input::-moz-range-track {
     height: var(--track);
     border-radius: var(--gl-radius-pill);
-    background: linear-gradient(to right, var(--gl-accent) var(--fill), var(--gl-hover) var(--fill));
+    background: linear-gradient(
+      to right,
+      var(--gl-accent) var(--fill),
+      var(--gl-hover) var(--fill)
+    );
   }
   input::-webkit-slider-thumb {
     appearance: none;
