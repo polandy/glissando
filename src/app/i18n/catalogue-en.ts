@@ -30,6 +30,8 @@ export const en: Catalogue = {
   "start.heroText":
     "Choose pictures and a piece of music — Glissando takes care of order, zoom and transitions. Everything stays on this device.",
   "start.newSlideshow": "New slideshow",
+  "start.dropHere": "Drop pictures for a new slideshow, or a Glissando file to open it",
+  "start.dropMixed": "The Glissando file was left out. Drop it alone to open it.",
   "start.newShort": "New",
   "start.sourceTitle": "Where are the pictures?",
   "start.sourceDevice": "On this device",
@@ -405,7 +407,6 @@ export const en: Catalogue = {
   "glissandoFile.saveFailed": "The file couldn't be saved.",
   "glissandoFile.openFile": "Open file",
   "glissandoFile.openGlissandoFile": "Open .glissando file",
-  "glissandoFile.dropToOpen": "Drop to open the slideshow",
   "glissandoFile.openingTitle": "Opening slideshow\u00a0…",
   "glissandoFile.checking": "Checking file\u00a0…",
   "glissandoFile.picture": "Picture {number} of {count}",

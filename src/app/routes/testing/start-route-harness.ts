@@ -1,4 +1,4 @@
-import { createRawSnippet } from "svelte";
+import { createRawSnippet, type ComponentProps } from "svelte";
 import { FocusPass } from "../../../library/focus-pass";
 import { FakeFocusDetector } from "../../../library/testing/fake-focus-detector";
 import type { MemoryLibraryStore } from "../../../library/testing/memory-store";
@@ -23,7 +23,13 @@ export function mountStart(
   {
     language = "de",
     runningImports = NOTHING_RUNS,
-  }: { language?: Language; runningImports?: typeof NOTHING_RUNS } = {},
+    overrides = {},
+  }: {
+    language?: Language;
+    runningImports?: typeof NOTHING_RUNS;
+    /** Props that replace the harness's own. */
+    overrides?: Partial<ComponentProps<typeof StartRoute>>;
+  } = {},
 ) {
   const pass = new FocusPass({
     store,
@@ -71,6 +77,8 @@ export function mountStart(
     runningImports,
     cutOffImports: { forget: () => {} },
     onSaveAsFile: () => {},
+    onDropPictures: () => {},
+    ...overrides,
   };
   return mountWithTranslator(StartRoute, props, { current: createTranslator(language) });
 }

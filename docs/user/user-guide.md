@@ -26,6 +26,8 @@ other slideshow. A self-hosted Glissando has no demo.
    tab open until all are in: closing or reloading it ends the import with the pictures it has. **Stop** ends
    it early and keeps what is in. At the end, blurry and nearly identical pictures you have not moved or edited
    leave the slideshow and are offered as set aside. Until then you cannot start another new slideshow.
+   On a computer you can instead drop pictures, videos or a folder onto the library: they make a new
+   slideshow the same way. A dropped Glissando file opens when it is alone; among pictures it is left out.
    From Immich, pick the pictures and tap **Add**: that makes the slideshow, nothing more is asked. With a
    Glissando server it lives there and links its pictures, and its screen opens at once; if the server
    doesn't answer, the pictures stay picked and **Try again** makes it. If you go back meanwhile, it is

@@ -32,6 +32,8 @@ function mountStart(focusSearches: ReadonlyMap<string, SlideshowSearch>) {
     onOpen: (slideshowId: string) => opened.push(slideshowId),
     onSettings: () => {},
     onOpenFile: () => {},
+    onDrop: () => {},
+    onDropError: () => {},
     notice: null,
     onDismissNotice: () => {},
     onReload: () => {},
