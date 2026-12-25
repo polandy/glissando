@@ -128,7 +128,7 @@ test("E2E-145 a second phone that enters a code already claimed is told it match
   await expect(page.getByRole("button", { name: "Pause" })).toBeEnabled();
 });
 
-test("E2E-193 Back from the remote returns to the slideshow while the TV keeps playing, and Trennen brings the TV back to its code", async ({
+test("E2E-193 Back from the remote leaves the TV playing, On TV and the Share sheet lead back to it, and Trennen brings the TV back to its code", async ({
   page,
 }) => {
   const server = await openServerSlideshow(page);
@@ -146,23 +146,23 @@ test("E2E-193 Back from the remote returns to the slideshow while the TV keeps p
 
   await expect(page.getByRole("button", { name: "Am Fernseher", exact: true })).toBeVisible();
   await expect(page.getByRole("dialog")).toBeHidden();
-  // The remote's stream opens again only on a session that Back left standing.
-  await page.goForward();
+  // The remote's controls answer only on a session that Back left standing.
+  const onTv = page.getByRole("button", { name: "Am Fernseher", exact: true });
+  await onTv.click();
   await expectRemoteInApp(page, first.code);
   await expect(page.getByRole("button", { name: "Pause" })).toBeEnabled();
   await expect(first.tv.locator("html")).toHaveAttribute("data-state", "playing");
-  await page.getByRole("button", { name: "Zurück", exact: true }).click();
 
-  const second = await openTvPage(page, server);
-  await (await enterCode(page, second.code)).getByRole("button", { name: SHOW_THIS }).click();
-  await expectRemoteInApp(page, second.code);
-  await expect(second.tv.locator("html")).toHaveAttribute("data-state", "playing");
+  await page.getByRole("button", { name: "Zurück", exact: true }).click();
+  await chooseShareRow(page, "tv");
+  await expectRemoteInApp(page, first.code);
 
   await page.getByRole("button", { name: "Trennen" }).click();
 
   await expect(page.getByText("Getrennt. Der Fernseher zeigt wieder seinen Code.")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Am Fernseher", exact: true })).toBeVisible();
-  await expect(tvCode(second.tv)).toHaveText(new RegExp(`^.{${TV_CODE_LENGTH}}$`));
+  await expect(tvCode(first.tv)).toHaveText(new RegExp(`^.{${TV_CODE_LENGTH}}$`));
+  await onTv.click();
+  await expect(page.getByRole("dialog", { name: "Auf dem Fernseher zeigen" })).toBeVisible();
 });
 
 test("E2E-147 the TV closes its page mid-show, and the remote says the TV is not there and disables its controls", async ({

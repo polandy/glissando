@@ -27,7 +27,7 @@ export interface TvSessionPorts {
   /** The origin the app is open at, e.g. `https://photos.example.org`. */
   readonly origin: string;
   /** Takes over the TV once it shows a slideshow. */
-  readonly holder: Pick<TvRemoteHolder, "hold">;
+  readonly holder: Pick<TvRemoteHolder, "hold" | "heldFor">;
   /** Opens the remote's screen of the slideshow the TV shows. */
   openRemote(slideshowId: string): void;
   onError(error: unknown): void;
@@ -117,8 +117,13 @@ export class TvSession {
     return () => this.#listeners.delete(listener);
   }
 
-  /** Opens the sheet; a complete `code` (the TV's QR code) connects at once. */
+  /** Opens the held TV's remote, else the sheet; a complete `code` connects at once. */
   open(code = ""): void {
+    const from = this.openedFrom;
+    if (from !== null && this.#ports.holder.heldFor(from) !== null) {
+      this.#ports.openRemote(from);
+      return;
+    }
     this.#set({ ...CLOSED, step: "code" });
     inBackground(this.type(code));
   }

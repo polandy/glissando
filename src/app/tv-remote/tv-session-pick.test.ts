@@ -43,6 +43,26 @@ describe("the TV sheet's pick step (tv_remote/IN_THE_APP.md)", () => {
     expect(opened).toEqual(["july"]);
   });
 
+  it("opens the remote again, not the sheet, for the slideshow a held TV is showing", async () => {
+    const { session, opened } = await connected({ openedFrom: "hike" });
+    await session.show();
+
+    session.open();
+
+    expect(opened).toEqual(["hike", "hike"]);
+    expect(session.state.step).toBe("closed");
+  });
+
+  it("asks for a code on a slideshow other than the one the held TV is showing", () => {
+    const { session, holder, opened } = harness({ openedFrom: "hike" });
+    holder.hold({ secret: SECRET, tvCode: CODE, slideshowId: "july" });
+
+    session.open();
+
+    expect(session.state.step).toBe("code");
+    expect(opened).toEqual([]);
+  });
+
   it("has its sheet closed when the remote screen opens, so Back does not find it open", async () => {
     const { session } = await connected();
 

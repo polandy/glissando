@@ -33,7 +33,10 @@ A notice below the controls does not move them. While they are off, the picture'
 
 "Off" leaves "Disconnect" on: the server ends a session whether or not the TV is there.
 
-- **Back** closes the stream and keeps the session and the held secret: the TV plays on.
+- **Back** closes the stream and keeps the session and the held secret: the TV plays on. While the
+  secret is held, "On TV" and the Share sheet's "Show on a TV" on that slideshow's screen open the
+  remote again, without asking for a code; connecting another TV from there takes "Disconnect" first.
+  Every other slideshow's screen opens the sheet.
 - **Disconnect** ends the session, closes the stream, forgets the secret, returns to the slideshow's
   screen and shows the toast "Disconnected. The TV shows its code again." If it does not reach the
   server, the error notice's "Try again" disconnects.
