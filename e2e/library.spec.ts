@@ -1,6 +1,12 @@
 // Spec: docs/dev/app/SCREENS.md
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { createSlideshow, editPicture, GERMAN_BROWSER } from "./support/app";
+import {
+  createSlideshow,
+  editPicture,
+  expectSlideshowScreen,
+  GERMAN_BROWSER,
+  picturesTakenOn,
+} from "./support/app";
 import { openApp } from "./support/browser";
 import { expectNoSidewaysOverflow } from "./support/overflow";
 
@@ -245,4 +251,26 @@ test("E2E-169 on a phone the library shows two slideshows side by side", async (
       await expectNoSidewaysOverflow(page, `${String(size.width)} ${colorScheme}`);
     }
   }
+});
+
+test("E2E-196 pictures dropped on the library become a slideshow", async ({ page }) => {
+  await openApp(page);
+  await expect(page.getByRole("heading", { name: "Deine Diashows" })).toBeVisible();
+  const pictures = await picturesTakenOn(page, ["2025-07-12", "2025-07-14"]);
+
+  await page.getByRole("main").evaluate(
+    (library, files) => {
+      const transfer = new DataTransfer();
+      for (const { name, mimeType, bytes } of files) {
+        transfer.items.add(new File([new Uint8Array(bytes)], name, { type: mimeType }));
+      }
+      library.dispatchEvent(
+        new DragEvent("drop", { dataTransfer: transfer, bubbles: true, cancelable: true }),
+      );
+    },
+    pictures.map(({ name, mimeType, buffer }) => ({ name, mimeType, bytes: [...buffer] })),
+  );
+
+  await expectSlideshowScreen(page);
+  await expect(page.getByRole("heading", { name: "Juli 2025" })).toBeVisible();
 });
