@@ -49,7 +49,7 @@ Every "New slideshow" control starts the same way (`start/NewSlideshowEntry.svel
   Immich problem it is disabled and names the problem. A cancelled chooser changes nothing.
 - **Dropped on the library** (a computer): pictures, videos or folders go through the same flow as
   chosen files (`start/library-drop.ts`); a single `.glissando` file, or any single file that is neither
-  a picture nor a video, still goes to the open flow. A `.glissando` file among other files is left out
+  a picture nor a video, still goes to the open flow. A `.glissando` file among other files, or several of them, is left out
   with the toast "The Glissando file was left out. Drop it alone to open it." While another import runs, a
   dropped set of pictures is ignored like the disabled "New slideshow".
 - **Files or a folder**: the library stays, and its "New slideshow" card (in an empty library the hero's
