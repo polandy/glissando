@@ -57,10 +57,13 @@ Every "New slideshow" control starts the same way (`start/NewSlideshowEntry.svel
   import ends, "Slideshow ready" does not replace it, so "Open" stays within reach.
 - **No slideshow is made** when no chosen file can be read as a picture, or the import fails or the storage
   is full before the first picture is stored. The library says why in a coral notice with a ✕, which also goes
-  when pictures are chosen again.
+  when pictures are chosen again. It names each refused video with its reason, and counts only the other
+  files as unreadable.
+- **Left out**: once all are in, the slideshow's screen names the files and videos not taken in and says that a long
+  clip is cut ([ADDING_PICTURES.md](slideshow-editing/ADDING_PICTURES.md)). A file chosen twice comes in once, without a word.
 - **Immich**: the row opens the Immich browser over the import wizard's pictures step, which its way back
   and its confirmation lead to ([IMPORT_WIZARD.md](IMPORT_WIZARD.md)). With the server library on, the
   slideshow's home starts as the one chosen last.
 
-E2E-186 covers the way with files alone, E2E-187 the sheet, E2E-188 leaving the library, E2E-148 a folder
+E2E-186 covers the way with files alone, E2E-187 the sheet, E2E-188 leaving the library, E2E-189 a refused video, E2E-148 a folder
 and E2E-149 a folder without pictures.

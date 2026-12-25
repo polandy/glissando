@@ -1,9 +1,10 @@
 import { buildStoredSlideshow } from "../../compose";
-import type { PictureImport, PictureImportState } from "../../import/picture-import";
+import type { PictureImport, PictureImportState, SkippedFile } from "../../import/picture-import";
 import type { LibraryStore } from "../../library/library-store";
 import type { StoredPicture, StoredSlideshow } from "../../library/stored-slideshow";
 import { isQuotaExceeded } from "../../storage-quota/is-quota-exceeded";
 import type { AfterCreation } from "../import/import-flow";
+import { skippedNotices } from "../import/import-view";
 import type { PictureIntake } from "../import/picture-intake";
 import type { Navigator } from "../navigation/navigator";
 import { sameRoute, SLIDESHOW_SCREEN, START_ROUTE } from "../navigation/route";
@@ -79,11 +80,11 @@ export class NewSlideshowFlow {
     let problem: NewSlideshowProblem | null;
     try {
       intake.addPictures(files);
-      const { pictures, storageFull, failed } = await firstStored(intake.pictures);
+      const { pictures, skipped, storageFull, failed } = await firstStored(intake.pictures);
       if (pictures.length > 0) problem = await this.#create(pictures, intake);
       else if (storageFull) problem = { kind: STORAGE_FULL };
       else if (failed) problem = { kind: UNEXPECTED_PROBLEM };
-      else problem = { kind: NOTHING_READABLE, count: files.length };
+      else problem = nothingReadable(files.length, skipped, intake.maxVideoBytes);
     } catch (error) {
       this.#ports.log(error);
       problem = { kind: isQuotaExceeded(error) ? STORAGE_FULL : UNEXPECTED_PROBLEM };
@@ -138,6 +139,15 @@ export class NewSlideshowFlow {
     this.#state = state;
     for (const listener of this.#listeners) listener(state);
   }
+}
+
+function nothingReadable(
+  fileCount: number,
+  skipped: readonly SkippedFile[],
+  maxVideoBytes: number,
+): NewSlideshowProblem {
+  const refused = skippedNotices(skipped).videosRefused;
+  return { kind: NOTHING_READABLE, count: fileCount - refused.length, refused, maxVideoBytes };
 }
 
 /** The import once it has its first picture, or ended without one. */

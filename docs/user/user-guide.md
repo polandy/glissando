@@ -21,7 +21,7 @@ other slideshow. A self-hosted Glissando has no demo.
    With files or a folder, the slideshow opens as soon as the first picture is in, and the rest join it. Its
    screen counts them in; meanwhile you can play, sort and remove. If you go elsewhere before the first
    picture is in, a message tells you when the slideshow is in the library, and **Open** takes you there. If
-   none of the files can be read as a picture, no slideshow is made and the library says so. Keep the
+   none of the files can be read as a picture, no slideshow is made and the library says why. Keep the
    tab open until all are in: closing or reloading it ends the import with the pictures it has. **Stop** ends
    it early and keeps what is in. At the end, blurry and nearly identical pictures you have not moved or edited
    leave the slideshow and are offered as set aside. Until then you cannot start another new slideshow.
@@ -51,9 +51,11 @@ other slideshow. A self-hosted Glissando has no demo.
    without opening it. After a delete, **Undo** stays on screen until you use it, dismiss it, another
    message replaces it or you leave the library; then the slideshow is gone. If you close the tab while
    **Undo** still shows, the slideshow is kept.
-   If some files could not be taken in (not a picture, unreadable, too large, or not downloaded from
-   Immich), the slideshow's screen names them, at most five for each reason and then how many more, until
-   you tap **OK** or reload Glissando. Duplicates and refused videos are not listed there.
+   If some files could not be taken in (not a picture, unreadable, too large, not downloaded from
+   Immich, or a video this device cannot take in), the slideshow's screen names them, at most five for each
+   reason and then how many more, until you tap **OK** or reload Glissando. It also says when a video is longer
+   than 5 minutes and plays only in part. Videos the step for choosing from Immich has already told you about,
+   and duplicates, are not listed.
    If pictures were set aside because they are blurry or nearly the same as a sharper
    one, the slideshow's screen says how many. **Look at them** shows them, **+** takes one into the slideshow
    at its place by date, and **Take all in** takes them all; **Undo** puts them back. The **✕** drops them.

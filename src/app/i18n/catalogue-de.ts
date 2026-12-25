@@ -45,6 +45,7 @@ export const de = {
     one: "Die Datei ließ sich nicht als Bild lesen. Es wurde keine Diashow angelegt.",
     other: "Keine der {count} Dateien ließ sich als Bild lesen. Es wurde keine Diashow angelegt.",
   },
+  "start.noneMade": "Es wurde keine Diashow angelegt.",
   "start.madeToast": "Deine neue Diashow ist in der Bibliothek",
   "start.openIt": "Öffnen",
   "start.library": "Bibliothek",

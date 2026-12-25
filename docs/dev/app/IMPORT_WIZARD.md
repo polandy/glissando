@@ -12,7 +12,7 @@ Immich photos, and is created on the server
 
 - **Videos** are chosen with the pictures (`video/*`, mp4, webm, mov). A video tile carries a play glyph and
   its length; "Ausschnitt" marks a clip cut to its first 5 minutes. A video the browser cannot play, or over 1 GiB or the device limit (`deviceMediaLimitBytes`), is
-  refused with a red notice naming it; the rest goes on. A clip over 5 minutes gets an amber notice (the excerpt is picked in the clip editor).
+  refused with a red notice naming it; the rest goes on. A clip over 5 minutes gets an amber notice (the excerpt is picked in the clip editor). Without the wizard, the slideshow's screen or the library says both.
 - **Pictures**: a drop zone with "Choose pictures" (several files, `image/*`), "choose a
   folder", and drag-and-drop on desktop (folders read recursively). While anything is in flight, more can be picked at any time; each pick joins the
   running import as a row of a queue, and the tiles arrange like the editor's

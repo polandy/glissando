@@ -45,6 +45,7 @@ export const en: Catalogue = {
     one: "The file could not be read as a picture. No slideshow was made.",
     other: "None of the {count} files could be read as a picture. No slideshow was made.",
   },
+  "start.noneMade": "No slideshow was made.",
   "start.madeToast": "Your new slideshow is in the library",
   "start.openIt": "Open",
   "start.library": "Library",

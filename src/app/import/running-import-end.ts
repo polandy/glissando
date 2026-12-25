@@ -7,6 +7,7 @@ import type { StoredSlideshow } from "../../library/stored-slideshow";
 import { BLURRY, type SetAsideGroup } from "./picture-culling";
 import type { RunningImport, SlideshowEdit } from "./running-import";
 import type { RunningImportsPorts } from "./running-imports-ports";
+import { videoNotes } from "./video-notes";
 
 const READY_TOAST = { tone: "info" } as const;
 
@@ -28,7 +29,8 @@ export async function finishImport(
   if (run.gone) return null;
   await ports.setAside.keep(created.id, withoutThoseIn(checked, groups));
   const { skipped, storageFull, failed } = intake.pictures.state;
-  ports.skippedFiles.keep(created.id, skipped);
+  const videos = videoNotes(skipped, checked.pictures, intake.maxVideoBytes);
+  ports.skippedFiles.keep(created.id, skipped, videos);
   await intake.endClaim();
   if (run.gone) return null;
   const count = checked.pictures.length;
