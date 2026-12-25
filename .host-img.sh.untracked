@@ -1,7 +1,0 @@
-#!/usr/bin/env bash
-# scripts/ci-image.sh for rootless docker: container root is the host user.
-cd /home/worker/dev/worktrees/glissando-205-fix-red-ci-on
-image="$(sed -n 's/^ *image: *\(mcr\.microsoft\.com\/playwright@[^ ]*\).*/\1/p' .github/workflows/ci.yml)"
-exec docker run --rm --init --ipc=host ${CI_IMAGE_CPUS:+--cpus="$CI_IMAGE_CPUS"} -e HOME=/root \
-  -e GLISSANDO_COMMIT="$(git rev-parse HEAD)" -e GLISSANDO_COMMIT_DATE="$(git log -1 --format=%cI)" \
-  -v "$PWD:/work" -w /work "$image" "$@"
