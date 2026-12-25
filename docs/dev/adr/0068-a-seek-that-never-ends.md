@@ -30,7 +30,7 @@ song without metadata is still loading and has no deadline: it ends in `loadedme
 ## Consequences
 
 - A disposed player can keep a song's source for up to 10 s.
-- The wait covers the teardown only. WebKit can also deadlock inside a flushing seek it sends
-  while handling a pipeline message, which hangs the page without any teardown; nothing here
-  prevents that.
+- The wait covers the teardown only. The deadlock of a flushing seek without any teardown is
+  avoided by not routing music through Web Audio on WebKit for Linux
+  ([ADR-0009](0009-music-trim-and-fade.md)).
 - The exported-page browser test waits the same way before it removes the page's frame.

@@ -20,7 +20,7 @@ function running(context: AudioContext): Promise<void> {
   });
 }
 
-describe("AudioElementMusic through Web Audio", () => {
+describe("AudioElementMusic's audio context", () => {
   const urls: string[] = [];
   afterEach(() => urls.splice(0).forEach((url) => URL.revokeObjectURL(url)));
 
@@ -36,10 +36,6 @@ describe("AudioElementMusic through Web Audio", () => {
     const url = URL.createObjectURL(new Blob([silentWav(2000)], { type: "audio/wav" }));
     urls.push(url);
     const music = new AudioElementMusic(url, output);
-    const [context] = contexts;
-    if (context === undefined) {
-      throw new Error("the browser made no AudioContext");
-    }
     let started: Promise<void> = Promise.resolve();
     const button = document.createElement("button");
     button.textContent = "play";
@@ -51,6 +47,11 @@ describe("AudioElementMusic through Web Audio", () => {
     await userEvent.click(button);
     button.remove();
     await started;
+    // Where music is not routed, only the play itself makes the context.
+    const [context] = contexts;
+    if (context === undefined) {
+      throw new Error("the browser made no AudioContext");
+    }
     await running(context);
 
     expect(context.state).toBe("running");

@@ -166,6 +166,38 @@ describe("MusicOutput", () => {
     expect(element.volume).toBe(0.4);
   });
 
+  it("routes no element on WebKit for Linux, whose engine can hang on a routed one", () => {
+    const context = new FakeAudioContext();
+    const output = new MusicOutput<VolumeElement>(() => context, undefined, {
+      vendor: "Apple Computer, Inc.",
+      platform: "Linux x86_64",
+    });
+    const element = { volume: 1 };
+    const volume = output.route(element);
+
+    volume.set(0.4);
+    expect(element.volume).toBe(0.4);
+    volume.set(1.8);
+    expect(element.volume).toBe(1);
+    expect(context.sources.size).toBe(0);
+    expect(output.clipSoundOutput()?.context).toBe(context);
+  });
+
+  it.each([
+    ["iOS", { vendor: "Apple Computer, Inc.", platform: "iPhone" }],
+    ["Safari on a Mac", { vendor: "Apple Computer, Inc.", platform: "MacIntel" }],
+    ["Chrome on Linux", { vendor: "Google Inc.", platform: "Linux x86_64" }],
+    ["Firefox on Linux", { vendor: "", platform: "Linux x86_64" }],
+  ])("routes the element on %s", (_, browser) => {
+    const context = new FakeAudioContext();
+    const output = new MusicOutput<VolumeElement>(() => context, undefined, browser);
+    const element = { volume: 1 };
+
+    output.route(element);
+
+    expect(context.sources.has(element)).toBe(true);
+  });
+
   it("logs a refused resume instead of swallowing it", async () => {
     const refusal = new Error("not allowed");
     const logged: unknown[] = [];
