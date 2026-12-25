@@ -3,7 +3,9 @@
 A slideshow plays a playlist (ADR-0023): `StoredSlideshow.songs`, in play order, empty without
 music. Each song is one file the browser plays natively. Its duration is read from the file's metadata; a file the
 browser cannot load, or one without a finite duration (a live stream), is rejected as
-unreadable.
+unreadable. A picked file of no known format whose first 64 KiB hold only text (no control byte
+but tab, line feed, form feed and carriage return; an empty file too) is rejected as unreadable
+without being opened in the browser's audio element, which is not relied on to answer for it.
 
 The music editor sets an excerpt and fades on a song (ADR-0009); the file itself is never
 changed. The music editor edits the playlist's first song. `StoredMusic.trim` (`{ startMs, endMs }`, whole ms, `0 ≤ startMs`,

@@ -126,8 +126,8 @@ describe("ImportSession, songs a target browser cannot play", () => {
     const { session } = await withTwoPictures();
 
     await session.addSongs([
-      new File(["tune"], "Sommer.mp3", { type: "audio/mpeg" }),
-      new File(["x"], "Concert.broken"),
+      new File(["ID3 tune"], "Sommer.mp3", { type: "audio/mpeg" }),
+      new File(["ID3 x"], "Concert.broken"),
     ]);
 
     expect(choicesOf(session).songs[1]).toEqual({
@@ -187,7 +187,7 @@ describe("ImportSession, songs a target browser cannot play", () => {
       probeMusic: () => Promise.resolve({ durationMs: MAX_MUSIC_DURATION_MS + 1 }),
     });
 
-    await session.addSongs([new File(["tune"], "Mix.mp3", { type: "audio/mpeg" })]);
+    await session.addSongs([new File(["ID3 tune"], "Mix.mp3", { type: "audio/mpeg" })]);
 
     expect(choicesOf(session).songs).toEqual([
       { key: 1, kind: "unusable", pickedName: "Mix.mp3", reason: "tooLong" },
@@ -199,7 +199,10 @@ describe("ImportSession, songs a target browser cannot play", () => {
       convertMusic: () => Promise.resolve(fileOfSize(flacCopy(), MAX_MUSIC_BYTES)),
       probeMusic: () => Promise.resolve({ durationMs: MAX_MUSIC_DURATION_MS }),
     });
-    const mp3 = fileOfSize(new File(["tune"], "Mix.mp3", { type: "audio/mpeg" }), MAX_MUSIC_BYTES);
+    const mp3 = fileOfSize(
+      new File(["ID3 tune"], "Mix.mp3", { type: "audio/mpeg" }),
+      MAX_MUSIC_BYTES,
+    );
 
     await session.addSongs([mp3, appleLossless()]);
 

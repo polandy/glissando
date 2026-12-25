@@ -24,7 +24,7 @@ const PHONES = [
   { width: 390, height: 844 },
 ] as const;
 
-const song = (name: string): File => new File([name], name, { type: "audio/mpeg" });
+const song = (name: string): File => new File([`ID3 ${name}`], name, { type: "audio/mpeg" });
 
 function mountStep(session: ImportSession): HTMLElement {
   const step = mountWithTranslator(
