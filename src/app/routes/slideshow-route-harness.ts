@@ -64,23 +64,27 @@ export function mountRoute(
     },
   }),
   skippedFiles = new SkippedFilesHandover(),
+  /** The imports of an app whose screen was left before. */
+  earlierImports?: RunningImports,
 ) {
   const errors: unknown[] = [];
   /** What each draw of the route's `random` returned, in order. */
   const randomDraws: number[] = [];
   const toaster = new Toaster(new FakeScheduler());
   const musicOutput = new MusicOutput(() => null);
-  const runningImports = new RunningImports({
-    store,
-    setAside,
-    skippedFiles,
-    automaticTitle: ({ title }) => Promise.resolve(title),
-    toaster,
-    readyText: (count) => `ready ${String(count)}`,
-    focusPass: { start: () => {} },
-    deleteAbandonedMedia: () => {},
-    reportError: (error) => errors.push(error),
-  });
+  const runningImports =
+    earlierImports ??
+    new RunningImports({
+      store,
+      setAside,
+      skippedFiles,
+      automaticTitle: ({ title }) => Promise.resolve(title),
+      toaster,
+      readyText: (count) => `ready ${String(count)}`,
+      focusPass: { start: () => {} },
+      deleteAbandonedMedia: () => {},
+      reportError: (error) => errors.push(error),
+    });
   const props = reactiveProps({
     store,
     focusPass,

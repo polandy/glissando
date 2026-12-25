@@ -71,6 +71,23 @@ describe("the start screen while the pictures of a slideshow come in", () => {
     await expectOffered(2);
   });
 
+  it("shows the slideshow as it is once its pictures are in", async () => {
+    const { imports, end } = runningImport();
+    const store = await storeWithShow();
+    const mounted = mountStart(store, { runningImports: imports });
+    destroy = mounted.destroy;
+    await expect.element(page.getByRole("button", { name: /^Juli 2025 2 Bilder/ })).toBeVisible();
+    await store.updateSlideshowWith("show", (show) => ({
+      ...show,
+      title: "Sommer 2025",
+      pictures: show.pictures.slice(0, 1),
+    }));
+
+    end();
+
+    await expect.element(page.getByRole("button", { name: /^Sommer 2025 1 Bild/ })).toBeVisible();
+  });
+
   it("offers none in an empty library's welcome either", async () => {
     const { imports, end } = runningImport();
     const mounted = mountStart(new MemoryLibraryStore(), { runningImports: imports });

@@ -91,6 +91,28 @@ describe("the slideshow's screen while its pictures still come in", () => {
     expect(errors).toEqual([]);
   });
 
+  it("has a picture still being stored when the screen opens again, also after the next save", async () => {
+    const { target, props, store, runningImports, errors, release } = await mountImporting();
+    const write = store.updateSlideshowWith.bind(store);
+    const writing = Promise.withResolvers<undefined>();
+    store.updateSlideshowWith = async (id, edit) => {
+      await writing.promise;
+      return write(id, edit);
+    };
+    release("second.jpg");
+    await whenStripHolds(target, 3);
+    unmountRoute();
+
+    const { focusPass, setAside, skippedFiles } = props;
+    const again = mountRoute(store, focusPass, null, setAside, skippedFiles, runningImports);
+    await whenStripHolds(again.target, 3);
+    press(again.target, "Mischen");
+
+    expect((await store.getSlideshow("show")).pictures).toHaveLength(3);
+    writing.resolve(undefined);
+    expect([...errors, ...again.errors]).toEqual([]);
+  });
+
   it("gives the length as approximate until all are in", async () => {
     const { target, release, ended } = await mountImporting();
     expect(text(target)).toContain("ca. ");
