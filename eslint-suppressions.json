@@ -536,7 +536,7 @@
   },
   "src/app/immich/ImmichRoute.svelte": {
     "glissando-strings/no-magic-string": {
-      "count": 16
+      "count": 10
     }
   },
   "src/app/immich/ImmichSettingsGroup.svelte": {
@@ -877,7 +877,7 @@
   },
   "src/app/navigation/route.ts": {
     "glissando-strings/no-magic-string": {
-      "count": 50
+      "count": 48
     }
   },
   "src/app/navigation/start-playing.ts": {
@@ -1044,7 +1044,7 @@
   },
   "src/app/routes/IntakeRoutes.svelte": {
     "glissando-strings/no-magic-string": {
-      "count": 16
+      "count": 14
     }
   },
   "src/app/routes/MusicEditorRoute.svelte": {
