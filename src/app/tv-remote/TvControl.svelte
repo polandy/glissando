@@ -5,7 +5,22 @@
   import { inBackground } from "../errors/background";
 
   /** "Show on TV" (tv_remote/IN_THE_APP.md): the sheet while open; the session's creator ends it. */
-  let { session, onClosed }: { session: TvSession; onClosed?: () => void } = $props();
+  let {
+    session,
+    title,
+    onClosed,
+  }: {
+    session: TvSession;
+    /** The title of the slideshow whose screen this is. */
+    title?: string;
+    onClosed?: () => void;
+  } = $props();
+
+  const slideshow = $derived(
+    title === undefined || session.openedFrom === null
+      ? undefined
+      : { id: session.openedFrom, title },
+  );
 
   // svelte-ignore state_referenced_locally
   let view = $state.raw<TvSessionState>(session.state);
@@ -21,5 +36,5 @@
 </script>
 
 {#if view.step !== "closed"}
-  <TvSheet {session} />
+  <TvSheet {session} {slideshow} />
 {/if}

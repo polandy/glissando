@@ -269,6 +269,7 @@
 {#if tv !== null}
   <TvControl
     session={tv}
+    title={slideshow.title}
     onClosed={() => (tvFromShare ? infoPanel?.focusShare() : picturesColumn?.focusTv())}
   />
 {/if}
