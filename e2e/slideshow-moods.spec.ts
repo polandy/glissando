@@ -80,7 +80,7 @@ test("E2E-079 picking Calm says its picture times, transitions and motion in one
   await expect(calmRow).toBeVisible();
 });
 
-test("E2E-191 a transition and a motion chosen in the Mood sheet are stored and survive a reload", async ({
+test("E2E-192 a transition and a motion chosen in the Mood sheet are stored and survive a reload", async ({
   page,
 }) => {
   const moodRow = page.getByRole("button", { name: /^Stimmung / });
