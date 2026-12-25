@@ -5,8 +5,14 @@ import { ServerLibraryUnavailableError } from "../../server-library/server-libra
 import { DEVICE_HOME } from "../import/import-session-types";
 import type { PictureIntake } from "../import/picture-intake";
 import type { Navigator } from "../navigation/navigator";
-import { IMMICH_SCREEN, START_ROUTE } from "../navigation/route";
+import {
+  IMMICH_SCREEN,
+  isNewSlideshowImmich,
+  SLIDESHOW_SCREEN,
+  START_ROUTE,
+} from "../navigation/route";
 import type { SlideshowHome } from "../routes/slideshow-storage";
+import { INFO_TONE, type Toaster } from "../toast/toaster";
 import type { NewSlideshowFlow } from "./new-slideshow-flow";
 
 export interface ImmichSlideshowState {
@@ -17,7 +23,12 @@ export interface ImmichSlideshowState {
 }
 
 export interface ImmichSlideshowFlowPorts {
-  readonly navigator: Pick<Navigator, "open" | "backTo">;
+  readonly navigator: Pick<Navigator, "route" | "open" | "backTo">;
+  /** Tells the outcome of a creation that ends after the browser was left. */
+  readonly toaster: Pick<Toaster, "show">;
+  madeText(): string;
+  openLabel(): string;
+  failedText(): string;
   /** Brings the pictures into a device slideshow behind the library's banner. */
   readonly library: Pick<NewSlideshowFlow, "takeFromImmich">;
   newIntake(): PictureIntake;
@@ -71,9 +82,11 @@ export class ImmichSlideshowFlow {
 
   /** The home follows the source: the server when one is on, else this device. */
   open(home: SlideshowHome): void {
-    this.#home = home;
-    this.#browsing = {};
-    this.#publish(IDLE);
+    if (!this.#state.creating) {
+      this.#home = home;
+      this.#browsing = {};
+      this.#publish(IDLE);
+    }
     this.#ports.navigator.open({ screen: IMMICH_SCREEN, opened: null, slideshowId: null });
   }
 
@@ -89,13 +102,32 @@ export class ImmichSlideshowFlow {
     try {
       const created = await this.#createOnServer(photos);
       this.#ports.chooseSong(created.id);
-      this.#ports.show(created.id);
+      if (this.#stillThere()) this.#ports.show(created.id);
+      else this.#tellMade(created.id);
       this.#publish(IDLE);
     } catch (error) {
       const serverDown = error instanceof ServerLibraryUnavailableError;
       if (!serverDown) this.#ports.reportError(error);
-      this.#publish({ creating: false, serverDown });
+      const left = serverDown && !this.#stillThere();
+      if (left) this.#ports.toaster.show({ text: this.#ports.failedText(), tone: "error" });
+      this.#publish({ creating: false, serverDown: serverDown && !left });
     }
+  }
+
+  #stillThere(): boolean {
+    return isNewSlideshowImmich(this.#ports.navigator.route);
+  }
+
+  #tellMade(slideshowId: string): void {
+    const { toaster, navigator, madeText, openLabel } = this.#ports;
+    toaster.show({
+      text: madeText(),
+      tone: INFO_TONE,
+      action: {
+        label: openLabel(),
+        run: () => navigator.open({ screen: SLIDESHOW_SCREEN, slideshowId }),
+      },
+    });
   }
 
   async #createOnServer(photos: readonly ImmichPhoto[]): Promise<StoredSlideshow> {

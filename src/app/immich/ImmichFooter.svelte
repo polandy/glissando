@@ -24,7 +24,7 @@
 </script>
 
 <div class="actions" role="group" aria-label={t("slideshow.selection")} use:keepToastsClear>
-  {#if notice}
+  {#if notice && summary.kind === "count"}
     <div class="notice">{@render notice()}</div>
   {/if}
   <span class="summary">
@@ -43,6 +43,7 @@
   {#if summary.kind === "count"}
     <button class="btn ghost" type="button" onclick={onClear}>{t("immich.clear")}</button>
     <button class="btn primary" type="button" disabled={busy} aria-busy={busy} onclick={onAdd}>
+      {#if busy}<span class="ring" aria-hidden="true"></span>{/if}
       {t("immich.add", { count: summary.count })}
     </button>
   {:else}

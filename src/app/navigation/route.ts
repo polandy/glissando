@@ -36,8 +36,12 @@ export const SLIDESHOW_SCREEN = "slideshow" satisfies Route["screen"];
 export const TV_SCREEN = "tv";
 export const IMMICH_SCREEN = "immich" satisfies Route["screen"];
 export const START_ROUTE: Route = { screen: "start" };
-/** The wizard's second step, the only screen that creates a slideshow. */
+/** The wizard's second step. */
 export const IMPORT_MUSIC_ROUTE: Route = { screen: "import", step: "music" };
+
+/** The Immich browser picking pictures for a new slideshow. */
+export const isNewSlideshowImmich = (route: Route): boolean =>
+  route.screen === IMMICH_SCREEN && route.slideshowId === null;
 
 /** The route one level up, or null for the start screen. */
 export function parentOf(route: Route): Route | null {

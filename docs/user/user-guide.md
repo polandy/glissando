@@ -28,7 +28,8 @@ other slideshow. A self-hosted Glissando has no demo.
    leave the slideshow and are offered as set aside. Until then you cannot start another new slideshow.
    From Immich, pick the pictures and tap **Add**: that makes the slideshow, nothing more is asked. With a
    Glissando server it lives there and links its pictures, and its screen opens at once; if the server
-   doesn't answer, the pictures stay picked and **Try again** makes it. Without one, the pictures are copied
+   doesn't answer, the pictures stay picked and **Try again** makes it. If you go back meanwhile, it is
+   still made, and a message offers **Open** (or says the server didn't answer). Without one, the pictures are copied
    to this device as files are, and the slideshow opens once the first is in.
 2. **Add music**: a new slideshow already gets one of the sample songs that come with Glissando
    (offline, only one already on this device). It is downloaded without asking (about 4 MB) and, as the

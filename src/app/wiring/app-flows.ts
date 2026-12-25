@@ -74,6 +74,9 @@ export function createAppFlows(
     createOnServer: (slideshow) => serverLibrary.createSlideshow(slideshow, []),
     chooseSong: (slideshowId) => inBackground(newSlideshowSongs.choose(slideshowId, SERVER_HOME)),
     show: (slideshowId) => importFlow.showNew(slideshowId),
+    madeText: () => t("start.madeToast"),
+    openLabel: () => t("start.openIt"),
+    failedText: () => t("server.createFailed"),
   });
   const addFlow = new AddPicturesFlow<AddPicturesSession>({
     ...services,

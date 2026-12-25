@@ -229,7 +229,9 @@ describe("ImmichSlideshowFlow", () => {
     await taking;
 
     expect(shown).toEqual([]);
-    expect(toaster.current).toEqual(expect.objectContaining({ text: "not answering", tone: "error" }));
+    expect(toaster.current).toEqual(
+      expect.objectContaining({ text: "not answering", tone: "error" }),
+    );
     expect(flow.state).toEqual({ creating: false, serverDown: false });
   });
 

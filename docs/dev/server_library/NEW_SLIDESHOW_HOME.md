@@ -15,11 +15,16 @@ The source answers it; nothing asks.
 On the server, "Add n" links the picks (one after another, ADR-0033) and creates the document
 with no song (`ServerLibrary.createSlideshow`, `server-library/save-on-server.ts`), titled by its
 capture dates distinct from the titles on both shelves. Until the slideshow's screen opens,
-"Add n" is disabled and busy (`aria-busy`), so a second tap does nothing. If the Glissando
+"Add n" is disabled and busy (`aria-busy`, its loading ring), so a second tap does nothing. If the Glissando
 server does not answer, no slideshow is made: the browser keeps its selection and shows above
 its buttons a coral notice "Couldn't create the slideshow. Your Glissando server isn't
-answering." with "Try again", which confirms the same selection again. Any other failure is
-reported as unexpected.
+answering." with "Try again", which confirms the same selection again; clearing the selection
+takes the notice away. Any other failure is reported as unexpected.
+
+Leaving the browser (←, the back gesture) does not stop the creation. It goes on in the
+background, and the app stays where the user went: once made, the toast "Your new slideshow is
+in the library" offers "Open"; if the server does not answer, an error toast says so. A new
+visit while it runs finds "Add n" still busy, with the first visit's selection.
 
 Either way, the song suggestion and its "Chosen for you" mark run as for any new slideshow
 (ADR-0067, `start/new-slideshow-song.ts`); on the server the sample song's audio is uploaded

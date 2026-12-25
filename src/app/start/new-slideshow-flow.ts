@@ -9,11 +9,10 @@ import { skippedNotices } from "../import/import-view";
 import type { PictureIntake } from "../import/picture-intake";
 import type { Navigator } from "../navigation/navigator";
 import {
-  IMMICH_SCREEN,
+  isNewSlideshowImmich,
   sameRoute,
   SLIDESHOW_SCREEN,
   START_ROUTE,
-  type Route,
 } from "../navigation/route";
 import { INFO_TONE, type Toaster, type ToastMessage } from "../toast/toaster";
 import {
@@ -159,10 +158,6 @@ export class NewSlideshowFlow {
     for (const listener of this.#listeners) listener(state);
   }
 }
-
-/** The Immich browser it was picked in, while the move back to the library lands. */
-const isNewSlideshowImmich = (route: Route): boolean =>
-  route.screen === IMMICH_SCREEN && route.slideshowId === null;
 
 function nothingReadable(
   fileCount: number,

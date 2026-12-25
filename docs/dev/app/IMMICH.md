@@ -15,8 +15,8 @@ pictures: "title / Add media / Immich"; an album adds its name), opened from "In
 ([NAVIGATION.md](NAVIGATION.md), "A new slideshow") or "Add media"
 (route `{ screen: "immich", albumId, slideshowId }`, `slideshowId` null for a new slideshow); ← goes back a level (album → albums → library or "Add media"),
 keeping the selection; a new visit from the library starts with none. `immich/immich-browser.ts` holds the selection, the tab, the albums and the
-feeds read so far for as long as the intake it feeds lives (`immich-browsers.ts` keeps one per
-intake, the import's or the adding's):
+feeds read so far for as long as what it feeds lives (`immich-browsers.ts` keeps one per
+adding's intake, and one per visit for a new slideshow):
 
 - **JPEG only**: one predicate in `immich/photo-page-reader.ts` lists a picture when its
   `originalMimeType` is `image/jpeg` (or `image/jpg`, `image/pjpeg`), else, without a MIME type,
