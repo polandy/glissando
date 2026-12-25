@@ -87,6 +87,7 @@ export class MusicSettingsEditor {
 
   /** `true` repeats the playlist instead of shrinking pictures to fit it (ADR-0047). */
   setRepeatMusic(repeatMusic: true | undefined): void {
+    this.#reset.supersede(this.#current().id, REPEAT_MUSIC_SETTING);
     this.#applyMusic(setRepeatMusic(this.#current(), repeatMusic));
   }
 

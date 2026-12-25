@@ -83,7 +83,7 @@ its pace otherwise. Chosen duration, chosen transition and chosen motion of a pi
     music.", "The music fades out at the end.", "The music repeats and fades out at the end.",
     "Shortened to {seconds} each so the pictures end with the music." or "The music ends {time}
     before the pictures."; with the last two, "Repeat the music" turns `repeatMusic` on (toast "The
-    music repeats until the slideshow ends.", Undo). Dragging recomposes value, sentence, whole
+    music repeats until the slideshow ends.", Undo; a later repeat choice ends it). Dragging recomposes value, sentence, whole
     length (with the beats) and line live; a release stores `secondsPerPicture` and
     `pictureLength: "seconds"` in one edit (`setOwnSecondsPerPicture`), nothing on the step it
     began on. Under a mood a release or "Fill the music" leaves it as a chip does (toast "No mood
