@@ -48,7 +48,7 @@ async function createdWhileRunning() {
   const created = await session.create("en");
   await flow.created(created);
   const release = () => held.resolve(undefined);
-  return { flow, store, created, log, opened, errors, release, toast: toasted.promise };
+  return { flow, session, store, created, log, opened, errors, release, toast: toasted.promise };
 }
 
 describe("ImportFlow with an import that still runs", () => {
@@ -78,5 +78,40 @@ describe("ImportFlow with an import that still runs", () => {
     ]);
     expect(log).toEqual(["look for focus", "analyse music", "look for focus", "clean up"]);
     expect(errors).toEqual([]);
+  });
+
+  it.each([true, false])(
+    "goes on behind a slideshow made from the library, shown: %s",
+    async (show) => {
+      const { flow, session, created, opened } = await createdWhileRunning();
+      const before = opened.length;
+      const wizard = flow.ensureSession();
+      const slideshow = { ...created, id: "made" };
+
+      await flow.createdFromLibrary(slideshow, session.intake, {
+        show,
+        endSaidAlready: () => false,
+      });
+
+      expect(opened.slice(before)).toEqual(
+        show ? [{ screen: "slideshow", slideshowId: "made" }] : [],
+      );
+      expect(flow.running.stateOf("made").progress).toEqual({ done: 1, count: 2 });
+      expect(flow.takePlayPulse("made")).toBe(show);
+      expect(flow.session).toBe(wizard);
+    },
+  );
+
+  it("opens the Immich browser over the import screen, for the preferred home", async () => {
+    const { flow, session, opened } = await createdWhileRunning();
+    await session.discard();
+
+    flow.openImmich("server");
+
+    expect(session.choices.current().home).toBe("server");
+    expect(opened.slice(-2)).toEqual([
+      { screen: "import", step: "pictures" },
+      { screen: "immich", opened: null, slideshowId: null },
+    ]);
   });
 });

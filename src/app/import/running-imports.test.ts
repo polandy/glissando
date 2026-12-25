@@ -26,6 +26,18 @@ describe("RunningImports", () => {
     expect(setup.errors).toEqual([]);
   });
 
+  it("tells nobody the slideshow is ready where that is said already", async () => {
+    const setup = heldImport([]);
+    setup.session.addPictures([pictureFile("only.jpg", "2025-07-02T10:00:00Z")]);
+    await storedPictures(setup.session, 1);
+    const created = await setup.session.create("en");
+
+    await setup.running.start(created, setup.session.intake, () => true);
+
+    expect(setup.log).toContain("clean up");
+    expect(setup.toasts).toEqual([]);
+  });
+
   it("adds at the end once the order is the user's", async () => {
     const setup = await createdFromTheFirst();
     await setup.store.updateSlideshowWith(setup.created.id, (current) => ({

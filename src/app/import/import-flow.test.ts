@@ -27,6 +27,7 @@ class FakeSession {
   setAside: readonly SetAsideGroup[] = [];
   skipped: readonly SkippedFile[] = [];
   readonly running = null;
+  readonly preferHome = () => {};
   #settle: { resolve: () => void; reject: (error: unknown) => void } | null = null;
 
   constructor(id: number) {
