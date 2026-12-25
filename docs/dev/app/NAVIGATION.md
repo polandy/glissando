@@ -65,5 +65,5 @@ Every "New slideshow" control starts the same way (`start/NewSlideshowEntry.svel
   and its confirmation lead to ([IMPORT_WIZARD.md](IMPORT_WIZARD.md)). With the server library on, the
   slideshow's home starts as the one chosen last.
 
-E2E-186 covers the way with files alone, E2E-187 the sheet, E2E-188 leaving the library, E2E-189 a refused video, E2E-148 a folder
+E2E-190 covers the way with files alone, E2E-187 the sheet, E2E-188 leaving the library, E2E-189 a refused video, E2E-148 a folder
 and E2E-149 a folder without pictures.

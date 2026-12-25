@@ -30,7 +30,7 @@ async function expectFits(page: Page): Promise<void> {
   }
 }
 
-test("E2E-186 where files are the only source, New slideshow opens the file chooser at once, is busy until the first picture is in, and lands on the slideshow", async ({
+test("E2E-190 where files are the only source, New slideshow opens the file chooser at once, is busy until the first picture is in, and lands on the slideshow", async ({
   page,
 }) => {
   await page.addInitScript(() => {
