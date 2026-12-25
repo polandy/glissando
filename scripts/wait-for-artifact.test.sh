@@ -30,8 +30,8 @@ run() { # listed-at [listing-exit]
   output="$(TMP="$tmp" LISTED_AT="$1" LISTING_EXIT="${2:-0}" \
     ARTIFACT_LISTING="$tmp/list" ARTIFACT_SLEEP="$tmp/sleep" scripts/wait-for-artifact.sh "$id" 2>&1)"
   status=$?
-  calls="$(wc -l <"$tmp/calls")"
-  sleeps="$(wc -l <"$tmp/sleeps")"
+  calls="$(wc -l <"$tmp/calls" | tr -d '[:space:]')"
+  sleeps="$(wc -l <"$tmp/sleeps" | tr -d '[:space:]')"
 }
 
 run 1
