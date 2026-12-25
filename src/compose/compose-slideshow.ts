@@ -62,6 +62,8 @@ export function composeSlideshow(
   const defaultTransition = mood?.transition ?? slideshowTransition(stored);
   const motion = mood?.motion ?? stored.motion;
   const kenBurnsStrength = motion === undefined ? undefined : KEN_BURNS_STRENGTHS[motion];
+  // A card slide of its own takes a strength only to stand still (KEN_BURNS.md).
+  const cardStrength = motion === "none" ? kenBurnsStrength : undefined;
   const look = slideshowLook(stored);
   const timedPictures = units.map((unit) => timedUnit(stored.pictures, unit));
   const target = targetSecondsPerPicture(
@@ -146,7 +148,16 @@ export function composeSlideshow(
     return { ...slide, transitionToNext: { ...transitionToNext, durationMs: onBeatMs } };
   });
 
-  const withCards = composeCards(stored, units, slides, sources, focus, defaultTransition, beatsMs);
+  const withCards = composeCards(
+    stored,
+    units,
+    slides,
+    sources,
+    focus,
+    defaultTransition,
+    beatsMs,
+    cardStrength,
+  );
   const withChapters = composeChapters(
     chapters,
     stored.pictures,
@@ -154,6 +165,7 @@ export function composeSlideshow(
     sources,
     focus,
     defaultTransition,
+    cardStrength,
   );
   const slideshowMs = withChapters.reduce((sum, finalSlide) => sum + finalSlide.durationMs, 0);
   const music = resolvePlaylist(stored, slideshowMs, withCards.endFadeMs).map(

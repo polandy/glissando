@@ -18,8 +18,9 @@ for both halves.
 The automatic motion's strength scales its zoom and pan (`KEN_BURNS_STRENGTHS`): the standard is
 1, `gentle` 0.5, `strong` 1.4 and `none` 0, which holds the picture still. Under a mood
 ([MOOD](../app/slideshow-editing/MOOD.md), ADR-0045) it is the mood's; without one it is the
-slideshow's own `motion`, the standard when absent. A chosen motion is never scaled, and neither is
-the picture on a title, closing or chapter slide of its own.
+slideshow's own `motion`, the standard when absent. A chosen motion is never scaled. The picture on a
+title, closing or chapter slide of its own is not scaled either, except that without a mood the
+slideshow's `none` holds it still too.
 
 A picture's measured sharpness on screen (`focus.sharpness`, ADR-0061) caps the automatic
 motion: `maxZoomForSharpness` turns it into the largest zoom at which the frame stays above
