@@ -69,6 +69,8 @@ export async function readPickedMusic(
   try {
     const format = await recogniseMusicFormat(file);
     if (format.kind === "protected") return unusable("protected");
+    // WebKit is not relied on to answer for bytes that are no audio.
+    if (format.kind === "notAudio") return unusable("unreadable");
     let playable = file;
     if (format.kind === "convertible") {
       const converting = (progress: number): ConvertingMusic => ({

@@ -23,10 +23,12 @@ export type MusicFormat =
   | { readonly kind: "playable" }
   | { readonly kind: "convertible"; readonly source: ConvertibleSource }
   | { readonly kind: "protected" }
+  | { readonly kind: "notAudio" }
   | { readonly kind: "unknown" };
 
 const PLAYABLE: MusicFormat = { kind: "playable" };
 const PROTECTED: MusicFormat = { kind: "protected" };
+const NOT_AUDIO: MusicFormat = { kind: "notAudio" };
 const UNKNOWN: MusicFormat = { kind: "unknown" };
 
 function convertible(source: ConvertibleSource): MusicFormat {
@@ -84,7 +86,15 @@ export async function recogniseMusicFormat(file: Blob): Promise<MusicFormat> {
   if (head[0] === 0x0b && head[1] === 0x77) return dolbyFormat(head);
   if (startsWith(head, [0x1a, 0x45, 0xdf, 0xa3])) return webmFormat(head);
   if (text(4, 4) === "ftyp") return mp4Format(file);
-  return UNKNOWN;
+  return isPlainText(head) ? NOT_AUDIO : UNKNOWN;
+}
+
+const FIRST_PRINTABLE_BYTE = 0x20;
+const TEXT_CONTROL_BYTES: readonly number[] = [0x09, 0x0a, 0x0c, 0x0d];
+
+/** Audio data holds control bytes that text never does; an empty file has none either. */
+function isPlainText(head: Uint8Array): boolean {
+  return head.every((byte) => byte >= FIRST_PRINTABLE_BYTE || TEXT_CONTROL_BYTES.includes(byte));
 }
 
 function startsWith(bytes: Uint8Array, prefix: readonly number[]): boolean {
