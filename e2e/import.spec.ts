@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import {
   expectSlideshowScreen,
   chooseFiles,
@@ -190,6 +190,42 @@ test.describe("Removing chosen pictures", () => {
 test("E2E-184 Weiter works while pictures still come in; the slideshow's screen counts them in, a picture removed meanwhile stays removed, and the slideshow plays", async ({
   page,
 }) => {
+  const releaseImport = await createWhileImporting(page);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Abspielen", exact: true })).toContainText("ca.");
+  await tile(page, 2, "14.07.2025").press("Delete");
+  await expect(tile(page, 2, "14.07.2025")).toHaveCount(0);
+
+  await releaseImport();
+  await expect(page.getByText("Diashow fertig · 3 Bilder")).toBeVisible();
+  await expect(page.getByText(/Deine Bilder kommen herein/)).toHaveCount(0);
+  await expect(tile(page, 1, "12.07.2025")).toBeVisible();
+  await expect(tile(page, 2, "13.07.2025")).toBeVisible();
+  await expect(tile(page, 3, "15.07.2025")).toBeVisible();
+
+  await page.reload();
+  await expect(tile(page, 3, "15.07.2025")).toBeVisible();
+  await expect(tile(page, 4, "15.07.2025")).toHaveCount(0);
+  await page.getByRole("button", { name: "Abspielen", exact: true }).click();
+  await expect(player(page, "Juli 2025").getByText("1 / 3", { exact: true })).toBeVisible();
+});
+
+test("E2E-185 the notice of a running import fits every screen size, in light and dark", async ({
+  page,
+}) => {
+  await createWhileImporting(page);
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    for (const size of SCREEN_SIZES) {
+      await page.setViewportSize(size);
+      await expect(page.getByRole("button", { name: "Stoppen", exact: true })).toBeVisible();
+      await expectNoSidewaysOverflow(page, `${colorScheme} ${size.width}x${size.height}`);
+    }
+  }
+});
+
+/** Creates a slideshow of two pictures while two more are held. Returns the release of those. */
+async function createWhileImporting(page: Page): Promise<() => Promise<void>> {
   const pictures = await picturesTakenOn(page, [
     "2025-07-13",
     "2025-07-14",
@@ -211,29 +247,5 @@ test("E2E-184 Weiter works while pictures still come in; the slideshow's screen 
   await page.getByRole("button", { name: "Ohne Musik erstellen" }).click();
   await expectSlideshowScreen(page);
   await expect(page.getByText("Deine Bilder kommen herein · 2 von 4")).toBeVisible();
-  await expect(page.getByRole("dialog")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Abspielen", exact: true })).toContainText("ca.");
-  for (const colorScheme of ["light", "dark"] as const) {
-    await page.emulateMedia({ colorScheme });
-    for (const size of SCREEN_SIZES) {
-      await page.setViewportSize(size);
-      await expect(page.getByRole("button", { name: "Stoppen", exact: true })).toBeVisible();
-      await expectNoSidewaysOverflow(page, `${colorScheme} ${size.width}x${size.height}`);
-    }
-  }
-  await tile(page, 2, "14.07.2025").press("Delete");
-  await expect(tile(page, 2, "14.07.2025")).toHaveCount(0);
-
-  await releaseImport();
-  await expect(page.getByText("Diashow fertig · 3 Bilder")).toBeVisible();
-  await expect(page.getByText(/Deine Bilder kommen herein/)).toHaveCount(0);
-  await expect(tile(page, 1, "12.07.2025")).toBeVisible();
-  await expect(tile(page, 2, "13.07.2025")).toBeVisible();
-  await expect(tile(page, 3, "15.07.2025")).toBeVisible();
-
-  await page.reload();
-  await expect(tile(page, 3, "15.07.2025")).toBeVisible();
-  await expect(tile(page, 4, "15.07.2025")).toHaveCount(0);
-  await page.getByRole("button", { name: "Abspielen", exact: true }).click();
-  await expect(player(page, "Juli 2025").getByText("1 / 3", { exact: true })).toBeVisible();
-});
+  return releaseImport;
+}
