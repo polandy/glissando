@@ -3,13 +3,16 @@
   import RouteSkeleton from "./RouteSkeleton.svelte";
   import type { SlideshowEditorRoutesPorts } from "./slideshow-editor-routes-ports";
 
-  /** A slideshow's picture editor or music editor, each loaded when first opened. */
+  /** A slideshow's picture editor, music editor or TV remote, each loaded when first opened. */
   let { ports }: { ports: SlideshowEditorRoutesPorts } = $props();
 
   // One derived per value: a new `ports` object reruns only what really changed.
   const {
     store,
     stored,
+    details,
+    showingTv,
+    tvRemotes,
     editor,
     focus,
     focusPass,
@@ -52,6 +55,23 @@
       {onError}
       {log}
       {readClipPeaks}
+    />
+  {:catch error}
+    <ChunkLoadFailed {error} {onError} {onBack} />
+  {/await}
+{:else if showingTv}
+  {#await import("./TvRemoteRoute.svelte")}
+    <RouteSkeleton variant="strip" />
+  {:then { default: TvRemoteRoute }}
+    <TvRemoteRoute
+      slideshowId={stored.id}
+      title={stored.title}
+      coverUrl={details.coverUrl}
+      hasMusic={stored.songs.length > 0}
+      {tvRemotes}
+      {toaster}
+      {onBack}
+      {onError}
     />
   {:catch error}
     <ChunkLoadFailed {error} {onError} {onBack} />

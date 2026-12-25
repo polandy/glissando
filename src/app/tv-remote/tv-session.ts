@@ -1,10 +1,9 @@
 import { ServerLibraryUnavailableError } from "../../server-library/server-library-client";
 import { TOO_MANY_ATTEMPTS, TvRefusedError, type TvClient } from "../../server-library/tv-client";
 import { isCompleteTvCode, normaliseTvCode } from "./tv-code";
+import type { TvRemoteHolder } from "./tv-remote-holder";
 import { inBackground } from "../errors/background";
 
-/** Where the remote page opens (tv_remote/REMOTE_PAGE.md). */
-const REMOTE_PATH = "/r/";
 /** What the TV opens to pair (tv_remote/TV_PAGE.md). */
 const TV_PATH = "/tv";
 
@@ -27,8 +26,10 @@ export interface TvSessionPorts {
   readonly api: TvApi;
   /** The origin the app is open at, e.g. `https://photos.example.org`. */
   readonly origin: string;
-  /** Leaves the app for the remote page at `path`. */
-  openRemote(path: string): void;
+  /** Takes over the TV once it shows a slideshow. */
+  readonly holder: Pick<TvRemoteHolder, "hold">;
+  /** Opens the remote's screen of the slideshow the TV shows. */
+  openRemote(slideshowId: string): void;
   onError(error: unknown): void;
   /** A failure nobody waits on: a disconnect the server did not answer. */
   log(error: unknown): void;
@@ -84,7 +85,7 @@ const CLOSED: TvSessionState = {
   tvClosed: false,
 };
 
-/** "Show on TV": from the TV's code through choosing a slideshow to the remote page. */
+/** "Show on TV": from the TV's code through choosing a slideshow to its remote. */
 export class TvSession {
   /** The slideshow whose screen opened the sheet; null from the start screen. */
   readonly openedFrom: string | null;
@@ -165,8 +166,8 @@ export class TvSession {
 
   show(): Promise<void> {
     const secret = this.#remoteSecret;
-    const slideshowId = this.#state.selected;
-    if (secret === null || slideshowId === null) {
+    const { selected: slideshowId, connectedCode: tvCode } = this.#state;
+    if (secret === null || tvCode === null || slideshowId === null) {
       return Promise.reject(new Error("nothing to show: no TV connected or no slideshow chosen"));
     }
     return this.#request("show", async (closedSince) => {
@@ -188,7 +189,9 @@ export class TvSession {
       }
       if (closedSince()) return;
       this.#remoteSecret = null;
-      this.#ports.openRemote(`${REMOTE_PATH}${secret}`);
+      this.#ports.holder.hold({ secret, tvCode, slideshowId });
+      this.close();
+      this.#ports.openRemote(slideshowId);
     });
   }
 

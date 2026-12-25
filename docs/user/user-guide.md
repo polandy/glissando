@@ -155,10 +155,12 @@ groups; choose a row and its sheet opens, with **Back** (or Esc) to the list and
 **Watch together** (server slideshows on a self-hosted Glissando)
 
 - **Show on a TV**: your phone becomes the remote of a TV you open `/tv` on. Type the four letters
-  the TV shows; it connects by itself after the fourth. After several wrong codes the sheet asks
+  the TV shows; it connects by itself after the fourth. The **On TV** button on the slideshow's
+  cover, beside **Play**, opens the same sheet. After several wrong codes the sheet asks
   you to wait a few minutes. Once connected, one button shows this slideshow on the TV; **Pick
-  another slideshow** lists the others. The **On TV** button on the slideshow's cover, beside
-  **Play**, does the same.
+  another slideshow** lists the others. The remote then opens inside Glissando: play and pause, the
+  picture before or after, the position, the music's volume and **Start over**. **Back** returns to the
+  slideshow while the TV plays on; **Disconnect** brings the TV back to its code.
 
 **Keep or move**
 

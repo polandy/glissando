@@ -3,13 +3,13 @@
 Routes: `start`, `settings`, `slideshow(id)`, `import(pictures | music)`, `immich(albumId | null)`
 (below the pictures step; an album below the browser), `player(slideshowId, pictureId?)`
 (the optional picture the show opens at; a malformed id makes the route invalid),
-`picture(slideshowId, pictureId)`, `music(slideshowId)`, `frameSetup`, `frame(albumId)` — four
+`picture(slideshowId, pictureId)`, `music(slideshowId)`, `tv(slideshowId)`, `frameSetup`, `frame(albumId)` — four
 levels at most (start → import →
 Immich browser → album); the player and the running picture frame are modal
 layers over their slideshow or start, the settings sheet and the frame set-up screen ones over
-start, the picture and music editors
+start, the picture and music editors and the TV's remote ([TV_REMOTE_SCREEN.md](TV_REMOTE_SCREEN.md))
 screens below their slideshow
-(‹ and › replace its history entry with the neighbour's, so back still leads to the slideshow). `navigation/navigator.ts`:
+(in the picture editor, ‹ and › replace its history entry with the neighbour's, so back still leads to the slideshow). `navigation/navigator.ts`:
 
 - Every screen is one history entry; the back arrow calls history back, so it and the browser
   or phone back gesture do the same. `open(route)` pushes from the route's parent, or first goes
@@ -27,7 +27,7 @@ screens below their slideshow
 - History state is validated on every read; anything unknown is the start screen.
 - History never restores what is gone: after a reload, or on browser forward, an import step
   or the Immich browser returns to start (its selection lived in memory), the player to its slideshow (music needs
-  a user gesture) and the settings sheet to start (a closed overlay stays closed).
+  a user gesture), after a reload the TV's remote to its slideshow (its secret lived in memory) and the settings sheet to start (a closed overlay stays closed).
 - **`#frame=<albumId>`** (`docs/dev/app/FRAME.md`) is the one route with a real URL, not just
   history state: opening the app on that hash goes straight to `frame(albumId)`, skipping start
   and set-up, for a link sent to a tablet or TV browser. Every other route still lives only in

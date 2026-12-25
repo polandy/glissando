@@ -1,3 +1,4 @@
+import { untrack } from "svelte";
 import type { SongBeats } from "../../compose/playlist";
 import { NO_SONG_BEATS } from "../../compose/playlist";
 import type { MusicAnalysisPass, MusicAnalysisPassState } from "../../library/music-analysis-pass";
@@ -55,8 +56,17 @@ export class ScreenMoodBeats {
     return beats;
   }
 
-  /** Rereads the slideshow's songs' beats; the caller decides when they have changed. */
-  load(stored: StoredSlideshow): void {
+  /** Rereads the beats whenever the songs change; call during component initialisation. */
+  loadWithSongs(shown: () => StoredSlideshow | null): void {
+    const songIds = $derived((shown()?.songs ?? []).map(({ id }) => id).join(","));
+    $effect(() => {
+      void songIds;
+      const stored = untrack(shown);
+      if (stored !== null) this.#load(stored);
+    });
+  }
+
+  #load(stored: StoredSlideshow): void {
     storedSongBeats(this.#store, stored, this.#log).then(
       (beats) => (this.#storedBeats = beats),
       this.#log,

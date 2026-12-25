@@ -17,6 +17,8 @@ export type Route =
   /** With a picture, the player starts at the slide that plays it; without, at the start. */
   | { readonly screen: "player"; readonly slideshowId: string; readonly pictureId?: string }
   | { readonly screen: "music"; readonly slideshowId: string }
+  /** The remote of the TV showing the slideshow; its secret is held in memory, never here. */
+  | { readonly screen: "tv"; readonly slideshowId: string }
   | { readonly screen: "picture"; readonly slideshowId: string; readonly pictureId: string }
   | { readonly screen: "frameSetup" }
   /** The running picture frame (`docs/dev/app/FRAME.md`); over start, not over its set-up screen. */
@@ -31,6 +33,7 @@ export interface OpenedSource {
 const OPENED_KINDS: readonly OpenedSource["kind"][] = ["album", "person"];
 
 export const SLIDESHOW_SCREEN = "slideshow" satisfies Route["screen"];
+export const TV_SCREEN = "tv";
 export const IMMICH_SCREEN = "immich" satisfies Route["screen"];
 export const START_ROUTE: Route = { screen: "start" };
 /** The wizard's second step, the only screen that creates a slideshow. */
@@ -59,6 +62,7 @@ export function parentOf(route: Route): Route | null {
     case "player":
     case "picture":
     case "music":
+    case TV_SCREEN:
       return { screen: "slideshow", slideshowId: route.slideshowId };
   }
 }
@@ -82,6 +86,9 @@ export function isRestorable(route: Route, from: Route | null): boolean {
     case "immich":
     case "add":
       return from !== null && SELECTING_SCREENS.has(from.screen);
+    case TV_SCREEN:
+      // A reload forgot the remote's secret.
+      return from !== null;
     default:
       return true;
   }
@@ -130,6 +137,7 @@ export function parseRoute(state: unknown): Route | null {
     }
     case "slideshow":
     case "music":
+    case TV_SCREEN:
     case "add": {
       const slideshowId = state["slideshowId"];
       return isId(slideshowId) ? { screen: state["screen"], slideshowId } : null;

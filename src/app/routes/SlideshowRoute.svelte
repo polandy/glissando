@@ -51,6 +51,7 @@
     playbackQuality,
     editingPictureId,
     editingMusic,
+    showingTv,
     musicOutput,
     decodeClipSound,
     fineSettingsFold,
@@ -166,13 +167,7 @@
         },
   );
   const storage = $derived(stored === null ? null : screenStorage.of(stored, { serverOn, saving }));
-  // Rereads only when the songs change: `stored` is read untracked, so only `songIds` reruns this.
-  const songIds = $derived(stored === null ? "" : stored.songs.map((song) => song.id).join(","));
-  $effect(() => {
-    void songIds;
-    const current = untrack(() => stored);
-    if (current !== null) screenMoodBeats.load(current);
-  });
+  screenMoodBeats.loadWithSongs(() => stored);
   const moodBeats = $derived(stored === null ? NO_SONG_BEATS : screenMoodBeats.beatsOf(stored));
   // Beats found restamp the stored length; the card and button read it. A new record would
   // recompose the player, so it waits until the player is closed.
@@ -182,12 +177,15 @@
   });
 </script>
 
-{#if (editingPictureId !== null || editingMusic) && stored !== null && editor !== null}
+{#if (editingPictureId !== null || editingMusic || showingTv) && stored !== null && details !== null && editor !== null}
   <SlideshowEditorRoutes
     ports={{
       ...editorOnly,
       store,
       stored,
+      details,
+      showingTv,
+      tvRemotes: serverSessions.tvRemotes,
       editor,
       focus,
       focusPass,

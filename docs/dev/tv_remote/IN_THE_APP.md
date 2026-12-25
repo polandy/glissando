@@ -32,7 +32,8 @@
        slideshows as cards (title, pictures · duration; no cover), the one the sheet was opened
        from selected, else the first one; "Show on TV" and "Disconnect".
 
-     Showing posts `show` and navigates to `/r/<remoteSecret>`; "Disconnect" closes the sheet
+     Showing posts `show`, closes the sheet and opens the remote, a screen of the app below the
+     shown slideshow's ([app/TV_REMOTE_SCREEN.md](../app/TV_REMOTE_SCREEN.md)); "Disconnect" closes the sheet
      like ✕.
 
   3. **Errors** at their cause:
@@ -54,8 +55,8 @@
 - **Disconnecting**: closing the sheet (✕, "Disconnect", or leaving the screen) before a
   slideshow was shown sends the public `disconnect` command, so the TV goes back to its code; a
   claim answered after the sheet closed is disconnected the same way, and any other answer that
-  lands after the close changes nothing: the sheet stays closed and no remote page opens. Once
-  shown, the TV belongs to the remote page and closing does nothing to it.
+  lands after the close changes nothing: the sheet stays closed and no remote opens. Once
+  shown, the session hands the secret and the code to the remote's screen, and closing does nothing to it.
 - **Code**: `src/app/tv-remote/`: `tv-session.ts` (the sheet's steps and calls through a
   `TvApi` port, unit-tested with a fake), `TvControl.svelte` (the sheet while it is open),
   `TvSheet.svelte` with `TvCodeBoxes.svelte`, `TvConnected.svelte` and `TvSlideshowCards.svelte`, `tv-code.ts`

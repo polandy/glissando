@@ -64,6 +64,7 @@ export function wireServer(window: Window, ports: ServerWiringPorts): ServerWiri
     shareApi: new HttpShareLinkClient(api),
     slideshows: serverLibraryForAdding.store,
     scheduler: ports.scheduler,
+    navigator: ports.navigator,
     onTurnedOff: ports.onShareTurnedOff,
     onError: reportError,
     log,

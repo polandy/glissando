@@ -112,7 +112,7 @@ manifest and icons in `public/`; the PNG icons come from `scripts/brand/icons.sh
   stays the way there. The registration comes with installing, and updates with the manifest
   like any other file of a new version (ADR-0005).
 
-- **Code split at route boundaries**: the picture and music editors (`SlideshowRoute.svelte`),
+- **Code split at route boundaries**: the picture and music editors and the TV's remote (`SlideshowEditorRoutes.svelte`),
   the Immich browser (`IntakeRoutes.svelte`) and the video export sheet (`ShareFlow.svelte`) load
   through `{#await import(...)}` behind a skeleton, so the start chunk (`index-*.js`) no longer
   carries their code. The service worker precaches every emitted chunk (ADR-0005), so they open
