@@ -21,7 +21,7 @@ function picture(id: string, overrides: Partial<StoredPicture> = {}): StoredPict
 }
 
 /** A clip too short to carry a chapter card, so the chapter gets a slide of its own. */
-const SHORT_CLIP = { mediaId: "clip", startMs: 0, endMs: 500 };
+const SHORT_CLIP = { mediaId: "clip", sourceMs: 500, startMs: 0, endMs: 500 };
 
 const PICTURES = [picture("a"), picture("b", { video: SHORT_CLIP }), picture("c")];
 
