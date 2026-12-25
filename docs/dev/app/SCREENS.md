@@ -80,8 +80,8 @@ The info panel (ADR-0048, mockup option A:
     energy) are in the Mood sheet only.
   - **Look**: its name beside a swatch.
 - **"Fine settings"**: a toggle (`aria-expanded`), folded until opened; its state is remembered
-  on the device for every slideshow. It opens Transitions and Portrait pictures as
-  rows (label, value, summary, chevron; the whole row opens the sheet) and Trip chapters as an
+  on the device for every slideshow. It opens Portrait pictures as a
+  row (label, value, summary, chevron; the whole row opens the sheet) and Trip chapters as an
   inline switch row with a one-line helper (the slideshow-wide automatic-chapters switch), then
   storage. E2E-083: tiles up front, Fine settings folded by default, its state
   survives a reload.

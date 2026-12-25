@@ -59,16 +59,18 @@ describe("SlideshowEditor, the slideshow's mood", () => {
     expect(toaster.current).toBeNull();
   });
 
-  it("setting the default transition while a mood is active turns the mood to Custom", async () => {
+  it("choosing a transition while a mood is active leaves the mood and offers an undo", async () => {
     const { editor, toaster, store } = await setUp();
     editor.mood.set("calm");
     await editor.settled();
 
-    editor.setSlideshowTransition("alternate");
+    editor.mood.setTransition("alternate");
 
     await editor.settled();
     expect(await store.getSlideshow("show")).not.toHaveProperty("mood");
-    expect(toaster.current?.text).toBe("Keine Stimmung ist an");
+    expect(toaster.current?.text).toBe(
+      "Keine Stimmung ist an. Alles andere bleibt wie bei „Ruhig“.",
+    );
     expect(toaster.current?.action?.label).toBe("Rückgängig");
   });
 
@@ -77,7 +79,7 @@ describe("SlideshowEditor, the slideshow's mood", () => {
     editor.mood.set("calm");
     await editor.settled();
 
-    editor.setSlideshowTransition("alternate");
+    editor.mood.setTransition("alternate");
     toaster.act();
 
     await editor.settled();
@@ -99,7 +101,7 @@ describe("SlideshowEditor, the slideshow's mood", () => {
   });
 
   it.each([
-    ["transition", (editor: SlideshowEditor) => editor.setSlideshowTransition("alternate")],
+    ["transition", (editor: SlideshowEditor) => editor.mood.setTransition("alternate")],
     ["picture length", (editor: SlideshowEditor) => editor.setPictureLength("seconds")],
     ["seconds per picture", (editor: SlideshowEditor) => editor.setSecondsPerPicture(9)],
   ])("the %s change's undo keeps what came in or was edited meanwhile", async (_, change) => {
@@ -156,10 +158,10 @@ describe("SlideshowEditor, the slideshow's mood", () => {
     expect(slideshow.secondsPerPicture).toBe(5);
   });
 
-  it("without a mood, setting the default transition shows no mood toast", async () => {
+  it("without a mood, choosing a transition shows no mood toast", async () => {
     const { editor, toaster } = await setUp();
 
-    editor.setSlideshowTransition("alternate");
+    editor.mood.setTransition("alternate");
 
     expect(toaster.current).toBeNull();
   });

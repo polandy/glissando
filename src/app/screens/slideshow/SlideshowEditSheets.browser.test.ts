@@ -21,8 +21,6 @@ const unused = () => {
 };
 
 const UNUSED_COMMANDS: SlideshowEditCommands = {
-  onTransition: unused,
-  onResetTransition: unused,
   onLook: unused,
   onResetLook: unused,
   onMood: unused,

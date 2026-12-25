@@ -60,11 +60,9 @@ its pace otherwise. Chosen duration, chosen transition and chosen motion of a pi
 
 - **Tile**: the info panel's "Mood" tile sits between "Music" and "Look" and opens the sheet. It
   shows the mood's name and one short phrase ([SCREENS](../SCREENS.md)).
-- **What it sets elsewhere**: under a mood, the "Transitions" row under "Fine settings" shows the
-  mood's transition with "by mood" underneath. The Transitions sheet checks the mood's transition and says "Set by the
-  mood Calm. Choosing another switches the mood to Custom." The music sheet shows, instead of
-  the picture-length choice, "Picture times are set by the mood Calm — ~6.3 s, 8 beats" and a
-  "Set them yourself" button that leaves the mood.
+- **What it sets elsewhere**: under a mood, the music sheet shows, instead of the picture-length
+  choice, "Picture times are set by the mood Calm — ~6.3 s, 8 beats" and a "Set them yourself"
+  button that leaves the mood.
 - **Sheet** (`slideshow/MoodSheet.svelte`): modal like the Look sheet, title "Mood".
   - **Preview** (`MoodPreview.svelte`): the real player (`createPlayer`) on the slideshow's
     first four slide units composed with the shown mood, looping, silent until its "Sound"

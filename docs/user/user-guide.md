@@ -76,7 +76,8 @@ own settings. A slideshow without music sets its picture length in the music edi
 Glissando's songs need a connection the first time they are used. A picture with a chosen picture length, transition or motion keeps it under any mood, and
 changing a single setting while a mood is on turns the mood off, keeping its values as a start.
 
-The Mood sheet also has **Transitions and motion**, a fold showing what is in force: open it to tap
+The Mood sheet also has **Transitions and motion**, the one place to set the slideshow's
+transition. It is a fold showing what is in force: open it to tap
 the change between pictures (the eight transitions) or the motion (Automatic, Gentle, Strong or
 None). A tap stores at once. While a mood is on, it switches the mood off and keeps everything else
 as the mood had it, with "Undo". **Back to automatic** sets crossfade and automatic motion, leaves

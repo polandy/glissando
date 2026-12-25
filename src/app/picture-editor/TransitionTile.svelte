@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { CUT_TRANSITION, type SlideshowTransition } from "../../library/own-timing";
+  import { CUT_TRANSITION, type TransitionChoice } from "../../library/own-timing";
   import { getTranslator } from "../i18n/context";
-  import { tileEffect, tileProgress } from "./timing/preview-timeline";
+  import { tileProgress } from "./timing/preview-timeline";
   import { transitionStyles, type TransitionStyles } from "./timing/transition-styles";
 
   /** One choice of the transition radiogroup: a tiny loop of its effect into the next picture. */
@@ -16,8 +16,7 @@
     radio = $bindable(),
     onPick,
   }: {
-    /** The alternating choice shows the effects in turn, one per loop. */
-    choice: SlideshowTransition;
+    choice: TransitionChoice;
     checked: boolean;
     /** The section is automatic: the checked tile's outline is dashed. */
     automatic: boolean;
@@ -37,10 +36,9 @@
   let width = $state(0);
   let height = $state(0);
   const looks: TransitionStyles = $derived.by(() => {
-    const effect = tileEffect(choice, elapsedMs);
-    const progress = tileProgress(effect, elapsedMs);
-    if (effect !== CUT_TRANSITION) {
-      return transitionStyles(effect, progress, { width, height });
+    const progress = tileProgress(choice, elapsedMs);
+    if (choice !== CUT_TRANSITION) {
+      return transitionStyles(choice, progress, { width, height });
     }
     const still = transitionStyles("crossfade", 1, { width, height });
     return { ...still, to: { ...still.to, opacity: progress === 0 ? HIDDEN : still.to.opacity } };

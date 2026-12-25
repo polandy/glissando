@@ -190,7 +190,6 @@
         {onRename}
         onShare={() => sheets.open({ kind: "share" })}
         {onEditMusic}
-        onEditTransitions={() => sheets.open({ kind: "transitions" })}
         onEditLook={() => sheets.open({ kind: "look" })}
         onEditMood={() => sheets.open({ kind: "mood" })}
         onEditPortraitPictures={() => sheets.open({ kind: "portraitPictures" })}

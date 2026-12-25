@@ -6,8 +6,7 @@
 
 Every picture without a chosen transition (ADR-0008) cycled through the player's six effects by
 position. One effect throughout, mostly the crossfade, could only be had by setting it
-picture by picture. The slideshow screen's info panel gets a "Transitions" row
-that opens a sheet of eight choices: the six effects, the cut and "Alternating", the cycle.
+picture by picture. The Mood sheet's fold "Transitions and motion" offers eight choices: the six effects, the cut and "Alternating", the cycle.
 Three questions need an answer: where the choice is stored, what existing slideshows and files
 become, and what the player is told.
 
@@ -15,7 +14,7 @@ become, and what the player is told.
 
 `StoredSlideshow` gains an optional `transition`: one of `SLIDESHOW_TRANSITIONS`, the picture
 choices (`TRANSITION_CHOICES`) plus `"alternate"`. Absent means the crossfade
-(`DEFAULT_SLIDESHOW_TRANSITION`); choosing the crossfade, or "Back to crossfade", deletes the
+(`DEFAULT_SLIDESHOW_TRANSITION`); choosing the crossfade, or "Back to automatic", deletes the
 field. The value is validated where it enters (`setSlideshowTransition` and the `.glissando`
 reader, `checkSlideshowTransition`).
 
@@ -46,7 +45,7 @@ to 5 are still read, without the field.
 
 ## Consequences
 
-- Picking a tile stores at once; "Back to crossfade" offers an undo, as the picture editor's
+- Picking a chip stores at once; "Back to automatic" offers an undo, as the picture editor's
   resets do.
 - The picture editor's "Auto" tile is the slideshow's default; its hint names it.
 - Every `.glissando` file is written as version 6; an older app reports it as coming from a
