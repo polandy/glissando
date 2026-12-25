@@ -29,12 +29,12 @@ other slideshow. A self-hosted Glissando has no demo.
    From Immich, two steps follow: look through the pictures (**Next** works once one is in), then choose
    music and create the slideshow. (A slideshow that lives on your Glissando server is created once all its
    pictures are linked.)
-2. **Add music**: a new slideshow already gets one of the sample songs that come with Glissando
+2. **Add music**: a slideshow made from your files or a folder already gets one of the sample songs that come with Glissando
    (offline, only one already on this device). It is downloaded without asking (about 4 MB) and, as the
    only song, repeats to the end of the slideshow; "Chosen for you" marks it until you change the
    music. While it is on its way, **Music** reads "Choosing a song …"; music you add, remove or change
    meanwhile wins. If it cannot be downloaded, or you reload before it arrives, the slideshow has no
-   music. To add music yourself, tap **Music** on the slideshow's screen, then **Add a song**. Choose from the nine sample songs, or add
+   music. From Immich you choose the song in the music step instead. To add music yourself, tap **Music** on the slideshow's screen, then **Add a song**. Choose from the nine sample songs, or add
    your own in any common format (MP3, M4A, Ogg, FLAC, WAV …), up to 20 minutes long and 200 MB
    each. Pick the part of the song to use; the slideshow is timed to fit it. Several songs work too,
    automatically matched in loudness so none plays louder than the rest; the music editor lets you

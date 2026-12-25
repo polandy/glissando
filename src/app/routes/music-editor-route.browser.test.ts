@@ -1,6 +1,9 @@
 import { flushSync } from "svelte";
 import { afterEach, describe, expect, it } from "vitest";
+import { heldDownload, sampleMusicPorts } from "../import/testing/sample-music-ports";
 import { PICKED_SONG_MS } from "../music-editor/testing/song-intake-device";
+import { previewWith } from "../sample-music/testing/sample-preview-fixtures";
+import { buttonNamed } from "../testing/by-role";
 import { TWO_SONGS, WITHOUT_MUSIC, mountRoute, unmountRoute } from "./music-editor-route-harness";
 
 /** Picks `file` in the editor's file input, as the browser reports a pick. */
@@ -68,6 +71,25 @@ describe("the music editor route", () => {
     expect(removedMarks).toEqual(["show"]);
     await editor.songsAdded;
     await editor.settled();
+  });
+
+  it("says the user chose music as soon as a sample song is picked for a silent slideshow", async () => {
+    const download = heldDownload();
+    const { target, removedMarks } = await mountRoute(WITHOUT_MUSIC, undefined, {
+      preview: previewWith().preview,
+      music: sampleMusicPorts({ fetch: download.fetch }),
+    });
+
+    buttonNamed(target.ownerDocument, "Song hinzufügen").click();
+    flushSync();
+    const card = [...target.ownerDocument.querySelectorAll(".card")].find(
+      (candidate) => candidate.querySelector(".name")?.textContent?.trim() === "Hold the Frame",
+    );
+    card?.querySelector<HTMLButtonElement>(".plus")?.click();
+
+    // While the download is held: a song Glissando is still fetching has to give way.
+    expect(removedMarks).toEqual(["show"]);
+    await download.started;
   });
 
   it("stores a picked song in the playlist and shows it", async () => {

@@ -59,7 +59,7 @@ Every "New slideshow" control starts the same way (`start/NewSlideshowEntry.svel
   you", and is no undo step: removing the song is the way back. It is dropped, unmarked, if the user
   changed the music meanwhile (picking a file or a sample song counts at once). One that cannot be
   fetched leaves the slideshow silent without a message; so does a reload before it arrived. A build
-  without sample music fetches nothing.
+  without sample music fetches nothing (E2E-194, E2E-195).
 - **Left the library meanwhile**: the slideshow is created all the same and the app stays where the user
   is. The toast "Your new slideshow is in the library" with "Open" says so; while it still shows as the
   import ends, "Slideshow ready" does not replace it, so "Open" stays within reach.

@@ -1,6 +1,8 @@
 import type { MusicAnalysisPass, MusicAnalysisPassState } from "../../library/music-analysis-pass";
 import { analysisPassFindingNone } from "../../library/testing/music-analysis-pass-finding-none";
 import type { StoredSlideshow } from "../../library/stored-slideshow";
+import type { SamplePreview } from "../sample-music/sample-preview";
+import type { SampleSongPickPorts } from "../sample-music/sample-song-pick";
 import { MemoryLibraryStore } from "../../library/testing/memory-store";
 import { FakeClock, FakeFrameScheduler, FakeMusic } from "../../player/testing/fakes";
 import { SlideshowEditor } from "../editing/slideshow-editor";
@@ -122,6 +124,8 @@ export async function mountRoute(
   makePass: (store: MemoryLibraryStore) => Pick<MusicAnalysisPass, "subscribe" | "listenFor"> = (
     store,
   ) => analysisPassFindingNone(store),
+  /** Sample music on: what the editor previews from and downloads with. */
+  sample?: { readonly preview: SamplePreview; readonly music: SampleSongPickPorts },
 ) {
   const store = new MemoryLibraryStore();
   await store.putPicture("a", { display: new Blob([]), thumbnail: new Blob([]) });
@@ -179,7 +183,11 @@ export async function mountRoute(
     editor,
     analysisPass: pass,
     audio: fake.audio,
-    songIntake: songIntakeStoringIn(store, (error) => errors.push(error)),
+    songIntake: {
+      ...songIntakeStoringIn(store, (error) => errors.push(error)),
+      ...(sample && { sampleMusic: sample.music }),
+    },
+    samplePreview: sample?.preview,
     saving: false,
     onBack: () => (backs += 1),
     onError: (error: unknown) => errors.push(error),
