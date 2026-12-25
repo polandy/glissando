@@ -87,11 +87,20 @@ function insertChapterSlide(
   sources: PictureSource,
   focus: ReadonlyMap<string, PictureFocus>,
   defaultTransition: SlideshowTransition,
+  kenBurnsStrength: number | undefined,
 ): readonly Slide[] {
-  const chapterSlide = pictureSlide(picture, 0, sources, focus, CHAPTER_SLIDE_MS, {
-    card: chapterCard(chapter.title, chapter.subtitle, picture),
-    ...withTransition(transitionInto(index, defaultTransition, CHAPTER_SLIDE_MS)),
-  });
+  const chapterSlide = pictureSlide(
+    picture,
+    0,
+    sources,
+    focus,
+    CHAPTER_SLIDE_MS,
+    {
+      card: chapterCard(chapter.title, chapter.subtitle, picture),
+      ...withTransition(transitionInto(index, defaultTransition, CHAPTER_SLIDE_MS)),
+    },
+    kenBurnsStrength,
+  );
   return [...slides.slice(0, index), chapterSlide, ...slides.slice(index)];
 }
 
@@ -102,6 +111,7 @@ function applyChapter(
   sources: PictureSource,
   focus: ReadonlyMap<string, PictureFocus>,
   defaultTransition: SlideshowTransition,
+  kenBurnsStrength: number | undefined,
 ): readonly Slide[] {
   const picture = pictureOf(pictures, chapter.anchorPictureId);
   const imageSrc = sources.picture(picture.id);
@@ -111,7 +121,16 @@ function applyChapter(
   }
   return (
     mergeChapterOntoAnchor(chapter, picture, slides, index) ??
-    insertChapterSlide(chapter, picture, slides, index, sources, focus, defaultTransition)
+    insertChapterSlide(
+      chapter,
+      picture,
+      slides,
+      index,
+      sources,
+      focus,
+      defaultTransition,
+      kenBurnsStrength,
+    )
   );
 }
 
@@ -123,10 +142,11 @@ export function composeChapters(
   sources: PictureSource,
   focus: ReadonlyMap<string, PictureFocus>,
   defaultTransition: SlideshowTransition,
+  kenBurnsStrength?: number,
 ): readonly Slide[] {
   return chapters.reduce(
     (current, chapter) =>
-      applyChapter(chapter, pictures, current, sources, focus, defaultTransition),
+      applyChapter(chapter, pictures, current, sources, focus, defaultTransition, kenBurnsStrength),
     slides,
   );
 }
