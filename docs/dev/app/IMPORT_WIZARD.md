@@ -1,9 +1,11 @@
 # Import wizard
 
+The way to a new slideshow from Immich: "In Immich" in the sheet "Where are the pictures?" leads here, files
+and folders do not ([NAVIGATION.md](NAVIGATION.md), "A new slideshow").
 `import/ImportRoute.svelte` shows two steps under the crumbs "Library / New slideshow /
 Pictures | Music" and a numbered two-step bar (a done step shows a mint check); the actions sit at the bottom. One `ImportSession`
 (`import/import-session.ts`) holds the selection for the tab: leaving by the browser back
-gesture (which cannot be stopped) keeps it, and "New slideshow" resumes it. With the server
+gesture (which cannot be stopped) keeps it, and "In Immich" resumes it. With the server
 library on, the pictures step starts with "Where should it live?"; a server slideshow links its
 Immich photos, and is created on the server
 (server_library/IN_THE_APP.md).
@@ -77,8 +79,8 @@ Immich photos, and is created on the server
 
 ## While the pictures still come in
 
-A slideshow on this device created before all its pictures are in opens its screen at once, and the import
-goes on across screens ([ADR-0069](../adr/0069-a-new-slideshow-opens-while-its-import-runs.md),
+A slideshow on this device, created here or straight from the library, opens its screen before all its
+pictures are in, and the import goes on across screens ([ADR-0069](../adr/0069-a-new-slideshow-opens-while-its-import-runs.md),
 `import/running-imports.ts`), until all are in, it is stopped or the tab closes or reloads.
 
 - **Joining**: pictures join the stored slideshow one by one, as each is stored: at its place by capture date, or at

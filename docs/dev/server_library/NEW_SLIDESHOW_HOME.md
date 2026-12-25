@@ -1,5 +1,8 @@
 # Where a new slideshow lives
 
+Files and folders chosen from the library always make a slideshow on this device; Immich opens with the home
+chosen last ([NAVIGATION.md](../app/NAVIGATION.md), "A new slideshow"), and ← leads to the choice.
+
 With the server library on, the pictures step shows above everything a group "Where should it
 live?" with two options: "This device" ("Pictures are downloaded and stored here. Plays
 offline.") and "Glissando server" ("Pictures stay in Immich. Plays on every device at home,

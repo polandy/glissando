@@ -182,8 +182,9 @@ Glissando does not start on a database a newer one has changed, so restore the b
 before the update if you go back.
 
 Once the volume is set, the app shows the library in two sections, "On this device" and "On your
-Glissando server". A new slideshow asks "Where should it live?" (the device remembers your last
-choice); one on the server takes its pictures from Immich only. On a server slideshow's screen,
+Glissando server". To put a new slideshow on the server, choose **New slideshow**, then "In Immich",
+and go back once (←) before you add pictures: there "Where should it live?" asks (the device remembers your
+last choice). One on the server takes its pictures from Immich only; files and folders make a slideshow on this device. On a server slideshow's screen,
 ⋯ offers "Keep a copy on this device" for playing it offline; adding pictures from the device to
 it makes such a copy too, with those pictures added, and leaves the server slideshow as it is; and a slideshow on the device can be
 copied there with "Save on the server". Without a connection to your Glissando, its slideshows
@@ -270,8 +271,8 @@ a remote that is open is never pushed out by a new one.
 
 ## Troubleshooting
 
-Glissando shows the state of its Immich connection in one line, in the pictures step and in the
-settings. What each one means:
+Glissando shows the state of its Immich connection in one line: where you choose pictures
+and in the settings. What each one means:
 
 | Glissando says                                                | What to do                                                                                                                                                                         |
 | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
