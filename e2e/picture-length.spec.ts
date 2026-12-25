@@ -87,7 +87,7 @@ const SIZES = [
   { width: 1194, height: 834 },
 ] as const;
 
-test("E2E-197 the Mood sheet's slider sets the picture length, and the slideshow's length follows", async ({
+test("E2E-198 the Mood sheet's slider sets the picture length, and the slideshow's length follows", async ({
   page,
 }) => {
   const play = page.getByRole("button", { name: "Abspielen" }).first();
