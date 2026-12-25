@@ -23,6 +23,8 @@ export class RunningImports {
   readonly #storageFull = new Map<string, number>();
   readonly #listeners = new Set<() => void>();
   readonly #followers = new Map<string, Set<(edit: SlideshowEdit) => void>>();
+  /** The edits still being stored, in order. */
+  readonly #storing = new Map<string, Set<SlideshowEdit>>();
 
   constructor(ports: RunningImportsPorts) {
     this.#ports = ports;
@@ -46,10 +48,11 @@ export class RunningImports {
     return () => this.#listeners.delete(listener);
   }
 
-  /** Tells every edit the import makes to the stored slideshow; returns the unsubscribe function. */
+  /** Tells every edit not stored yet, at once, and every later one; returns the unsubscribe function. */
   follow(slideshowId: string, listener: (edit: SlideshowEdit) => void): () => void {
     const followers = this.#followers.get(slideshowId) ?? new Set();
     this.#followers.set(slideshowId, followers.add(listener));
+    for (const edit of this.#storing.get(slideshowId) ?? []) listener(edit);
     return () => {
       followers.delete(listener);
       if (followers.size === 0) this.#followers.delete(slideshowId);
@@ -105,13 +108,21 @@ export class RunningImports {
   /** The followers hear of the edit before it is stored, so no save of theirs can lose it. */
   #edit(run: RunningImport, edit: SlideshowEdit): Promise<void> {
     const { id } = run.created;
-    const stored = this.#ports.store.updateSlideshowWith(id, edit).then(
-      () => undefined,
-      async (error: unknown) => {
-        if (error instanceof SlideshowNotFoundError) await this.#drop(run);
-        else if (!run.gone) this.#ports.reportError(error);
-      },
-    );
+    const storing = this.#storing.get(id) ?? new Set();
+    this.#storing.set(id, storing.add(edit));
+    const stored = this.#ports.store
+      .updateSlideshowWith(id, edit)
+      .finally(() => {
+        storing.delete(edit);
+        if (storing.size === 0) this.#storing.delete(id);
+      })
+      .then(
+        () => undefined,
+        async (error: unknown) => {
+          if (error instanceof SlideshowNotFoundError) await this.#drop(run);
+          else if (!run.gone) this.#ports.reportError(error);
+        },
+      );
     for (const listener of this.#followers.get(id) ?? []) listener(edit);
     return stored;
   }

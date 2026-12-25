@@ -188,7 +188,11 @@
 
   onMount(() => {
     const stopFocus = focusPass.subscribe((next) => (passState = next));
-    const stopImports = runningImports.subscribe(() => (importing = runningImports.busy));
+    const stopImports = runningImports.subscribe(() => {
+      const ended = importing && !runningImports.busy;
+      importing = runningImports.busy;
+      if (ended) reload();
+    });
     const stopDemo = demoSlideshow.subscribe((next) => (demoState = next));
     const stopServerFocus = serverFocusPass.subscribe((next) => (serverPassState = next));
     reload();

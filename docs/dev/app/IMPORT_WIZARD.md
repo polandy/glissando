@@ -73,8 +73,7 @@ Immich photos, and is created on the server
   box and the settings name it.
 - **Music** (optional): [import-wizard/MUSIC.md](import-wizard/MUSIC.md) — picking songs or sample
   music, the picture-length choice, and how the music and pictures end (ADR-0047). The step
-  also holds the **Title** field above the create actions: prefilled with a title no other
-  slideshow has, Enter creates, blank falls back to it.
+  has no title field: the slideshow gets a title no other one has.
 
 ## While the pictures still come in
 
@@ -84,7 +83,10 @@ goes on across screens ([ADR-0069](../adr/0069-a-new-slideshow-opens-while-its-i
 
 - **Joining**: pictures join the stored slideshow one by one, as each is stored: at its place by capture date, or at
   the end once the order is the user's own. The open screen's strip shows it at once and its editor's next
-  save keeps it. An open player keeps the pictures it opened with.
+  save keeps it. A screen opened while a picture is being stored gets it too. An "Undo" keeps the pictures that
+  joined since: undoing "Shuffle" sorts them in by date, unless the order was the user's own before.
+  An open player keeps the pictures it opened with. "Add media" compares with the pictures already in, so a
+  file that still waits can come in twice.
 - **Banner** (`screens/slideshow/ImportBanner.svelte`): a mint notice above the strip, "Bringing in your
   pictures · 12 of 80" with the meter, that says what already works and asks to keep the tab open. The
   count is that of the chosen pictures and videos; one skipped counts as done. "Stop" ends the import and
@@ -98,5 +100,8 @@ goes on across screens ([ADR-0069](../adr/0069-a-new-slideshow-opens-while-its-i
   until its ✕.
 - **A failed import** ends the same way, without the toast; its error is reported ("unexpected error").
 - **Deleting** the slideshow ends its import.
+- **The library** shows the card anew when the import ends.
 - Every "New slideshow" button is disabled meanwhile, described "Wait until the pictures of the other
   slideshow are in."
+
+E2E-184 covers the way through, E2E-185 the banner at five screen sizes in light and dark.

@@ -187,6 +187,7 @@ test.describe("Removing chosen pictures", () => {
   });
 });
 
+// Spec: docs/dev/app/IMPORT_WIZARD.md, While the pictures still come in
 test("E2E-184 Weiter works while pictures still come in; the slideshow's screen counts them in, a picture removed meanwhile stays removed, and the slideshow plays", async ({
   page,
 }) => {
@@ -210,6 +211,7 @@ test("E2E-184 Weiter works while pictures still come in; the slideshow's screen 
   await expect(player(page, "Juli 2025").getByText("1 / 3", { exact: true })).toBeVisible();
 });
 
+// Spec: docs/dev/app/IMPORT_WIZARD.md, While the pictures still come in (Banner)
 test("E2E-185 the notice of a running import fits every screen size, in light and dark", async ({
   page,
 }) => {
