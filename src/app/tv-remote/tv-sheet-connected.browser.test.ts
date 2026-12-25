@@ -124,6 +124,49 @@ describe("The connected sheet of a slideshow (tv_remote/IN_THE_APP.md)", () => {
     expect(opened).toEqual([`/r/${SECRET}`]);
   });
 
+  it("reports a list that could not be read only where the list is shown", async () => {
+    const { dialog, button, click, api } = await connected({
+      slideshow: HIKE,
+      beforeOpen: (parts) => (parts.api.listDown = true),
+    });
+
+    expect(button(SHOW_HIKE)).toBeTruthy();
+    expect(dialog()?.querySelector('[role="alert"]')).toBeNull();
+    await click("Andere Diashow wählen");
+
+    expect(dialog()?.querySelector('[role="alert"]')?.textContent).toContain(
+      "Deine Diashows konnten nicht gelesen werden.",
+    );
+    api.listDown = false;
+    await click("Erneut versuchen");
+    expect(dialog()?.querySelector('[role="alert"]')).toBeNull();
+    expect(dialog()?.querySelectorAll("button[aria-pressed]")).toHaveLength(2);
+  });
+
+  it("shows the list with Erneut versuchen when its slideshow is gone and the list fails", async () => {
+    const { dialog, target, click, api } = await connected({ slideshow: HIKE });
+    api.slideshows = api.slideshows.filter(({ id }) => id !== HIKE.id);
+    api.listDown = true;
+
+    await click(SHOW_HIKE);
+
+    expect(dialog()?.querySelector('[role="alert"]')?.textContent).toContain(
+      "Deine Diashows konnten nicht gelesen werden.",
+    );
+    expect(findButtonNamed(target, SHOW_HIKE)).toBeUndefined();
+    api.listDown = false;
+    await click("Erneut versuchen");
+    expect(dialog()?.querySelectorAll("button[aria-pressed]")).toHaveLength(1);
+  });
+
+  it("moves focus to the list's question after Andere Diashow wählen", async () => {
+    const { click } = await connected({ slideshow: HIKE });
+
+    await click("Andere Diashow wählen");
+
+    expect(document.activeElement?.textContent).toBe("Welche Diashow soll der Fernseher zeigen?");
+  });
+
   it.each(["light", "dark"])(
     "wraps a long title without sideways scrolling on a phone, %s",
     async (theme) => {
