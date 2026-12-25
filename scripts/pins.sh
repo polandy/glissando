@@ -46,21 +46,21 @@ while IFS= read -r line; do
   fail "$line is not pinned by @sha256:"
 done < <(
   { find . -path ./node_modules -prune -o -type f \( -name 'docker-compose*.y*ml' -o -name 'compose*.y*ml' -o -path './.github/workflows/*.yml' \) -print0 |
-    xargs -0 -r grep -nE '^\s*image:\s*\S' || true; } |
+    xargs -0 -r grep -nE '^[[:space:]]*image:[[:space:]]*[^[:space:]]' || true; } |
     grep -v '@sha256:[0-9a-f]\{64\}' || true
 )
 
 while IFS= read -r line; do
   fail "$line is not pinned by @sha256:"
 done < <(
-  { grep -rnE '^\s*(readonly\s+)?[A-Z_]*IMAGE=[A-Za-z0-9]' scripts deploy --include='*.sh' || true; } |
+  { grep -rnE '^[[:space:]]*(readonly[[:space:]]+)?[A-Z_]*IMAGE=[A-Za-z0-9]' scripts deploy --include='*.sh' || true; } |
     grep -v '@sha256:[0-9a-f]\{64\}' || true
 )
 
 # --- GitHub Actions: full commit SHA and a `# tag` comment -------------------------------------
 if compgen -G '.github/workflows/*.yml' >/dev/null; then
   while IFS=: read -r file number text; do
-    uses="$(sed -E 's/^\s*(-\s+)?uses:\s*//' <<<"$text")"
+    uses="$(sed -E 's/^[[:space:]]*(-[[:space:]]+)?uses:[[:space:]]*//' <<<"$text")"
     ref="${uses%% *}"
     [[ "$ref" == ./* ]] && continue
     if [[ "$ref" == docker://* ]]; then
@@ -69,7 +69,7 @@ if compgen -G '.github/workflows/*.yml' >/dev/null; then
     fi
     [[ "$ref" =~ @[0-9a-f]{40}$ ]] || fail "$file:$number action \"$ref\" is not pinned to a full 40-hex commit SHA"
     [[ "$uses" =~ [[:space:]]\#[[:space:]]*v?[0-9] ]] || fail "$file:$number action \"$ref\" lacks its \"# <tag>\" comment"
-  done < <(grep -nE '^\s*(-\s+)?uses:' .github/workflows/*.yml | sed -E 's/^([^:]+):([0-9]+):/\1:\2:/')
+  done < <(grep -nE '^[[:space:]]*(-[[:space:]]+)?uses:' .github/workflows/*.yml | sed -E 's/^([^:]+):([0-9]+):/\1:\2:/')
 fi
 
 exit "$failed"
