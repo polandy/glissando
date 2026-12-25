@@ -31,17 +31,27 @@ describe("the TV sheet's pick step (tv_remote/IN_THE_APP.md)", () => {
     expect(session.state.selected).toBe("july");
   });
 
-  it("shows the chosen slideshow and opens the remote page", async () => {
-    const { session, api, opened } = await connected();
+  it("hands the secret to the holder and opens the remote screen instead of leaving the app", async () => {
+    const { session, api, holder, opened } = await connected();
     session.select("july");
 
     await session.show();
 
     expect(api.shown).toEqual([{ remoteSecret: SECRET, slideshowId: "july" }]);
-    expect(opened).toEqual([`/r/${SECRET}`]);
+    expect(holder.heldFor("july")).toEqual({ secret: SECRET, tvCode: CODE, slideshowId: "july" });
+    expect(holder.heldFor("hike")).toBeNull();
+    expect(opened).toEqual(["july"]);
   });
 
-  it("does not disconnect the TV it handed over to the remote page", async () => {
+  it("has its sheet closed when the remote screen opens, so Back does not find it open", async () => {
+    const { session } = await connected();
+
+    await session.show();
+
+    expect(session.state.step).toBe("closed");
+  });
+
+  it("does not disconnect the TV it handed over to the remote screen", async () => {
     const { session, api, opened } = await connected();
     await session.show();
 
@@ -85,7 +95,7 @@ describe("the TV sheet's pick step (tv_remote/IN_THE_APP.md)", () => {
     api.down = false;
     await session.retry();
 
-    expect(opened).toEqual([`/r/${SECRET}`]);
+    expect(opened).toEqual(["hike"]);
   });
 
   it("offers Try again when the list does not come, which reads it", async () => {
@@ -133,7 +143,7 @@ describe("the TV sheet's pick step (tv_remote/IN_THE_APP.md)", () => {
     expect(session.state.pending).toBe("show");
     answerShow();
     await showing;
-    expect(opened).toEqual([`/r/${SECRET}`]);
+    expect(opened).toEqual(["hike"]);
   });
 
   it("keeps a failed show offered when the list fails after it", async () => {
@@ -187,7 +197,7 @@ describe("the TV sheet's pick step (tv_remote/IN_THE_APP.md)", () => {
     expect(errors).toEqual([]);
   });
 
-  it("does not open the remote page when a show lands after the sheet closed", async () => {
+  it("does not open the remote screen when a show lands after the sheet closed", async () => {
     const { session, api, opened } = await connected();
 
     const showing = session.show();
