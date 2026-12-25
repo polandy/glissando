@@ -1,4 +1,10 @@
+import { MOOD_PROFILES } from "../../compose/mood-settings";
+import { slideshowTransition } from "../../compose/picture-transition";
+import type { SlideshowTransition } from "../../library/own-timing";
+import { setSlideshowTransition } from "../../library/slideshow-edits";
 import { leaveMood, setSlideshowMood } from "../../library/slideshow-edits-mood";
+import { setSlideshowMotion } from "../../library/slideshow-edits-timing";
+import type { SlideshowMotion } from "../../library/slideshow-motion";
 import type { SlideshowMood } from "../../library/slideshow-mood";
 import type { StoredSlideshow } from "../../library/stored-slideshow";
 import { offerMoodLeftUndo } from "./mood-left-undo";
@@ -10,9 +16,13 @@ export interface MoodSettingsPorts {
   readonly moodResetText: () => string;
   /** The undo toast's text after `leave` left the mood ("Set them yourself", ADR-0045). */
   readonly moodNowCustomText: () => string;
+  /** The undo toast's text after a transition or motion choice switched `mood` off. */
+  readonly moodLeftKeepsRestText: (mood: SlideshowMood) => string;
+  /** The undo toast's text after transition and motion went back to automatic. */
+  readonly moodStyleResetText: () => string;
 }
 
-/** The mood (ADR-0045): a tile tap stores without undo; "Back to Custom" undoes via its toast. */
+/** The mood (ADR-0045) and the transition and motion the Mood sheet stores. */
 export class MoodSettingsEditor {
   readonly #ports: MoodSettingsPorts;
   readonly #reset: ResetUndo;
@@ -34,6 +44,7 @@ export class MoodSettingsEditor {
   /** The slideshow's mood from now on; `undefined` is Custom. */
   set(mood: SlideshowMood | undefined): void {
     this.#reset.supersede(this.#current().id, "slideshowMood");
+    this.#reset.supersede(this.#current().id, "slideshowTransition");
     this.#apply(setSlideshowMood(this.#current(), mood));
   }
 
@@ -48,6 +59,55 @@ export class MoodSettingsEditor {
     this.#reset.offer(slideshow.id, "slideshowMood", this.#ports.moodResetText(), () =>
       this.set(previous),
     );
+  }
+
+  /** Stores nothing for the transition already in force; a mood is left, with an undo. */
+  setTransition(transition: SlideshowTransition): void {
+    const { mood } = this.#current();
+    const inForce =
+      mood === undefined ? slideshowTransition(this.#current()) : MOOD_PROFILES[mood].transition;
+    if (transition !== inForce) {
+      this.#choose((slideshow) => setSlideshowTransition(slideshow, transition));
+    }
+  }
+
+  /** `undefined` is automatic; otherwise like `setTransition`. */
+  setMotion(motion: SlideshowMotion | undefined): void {
+    const { mood, motion: stored } = this.#current();
+    const inForce = mood === undefined ? stored : MOOD_PROFILES[mood].motion;
+    if (motion !== inForce) {
+      this.#choose((slideshow) => setSlideshowMotion(slideshow, motion));
+    }
+  }
+
+  /** Crossfade and automatic motion in one edit; nothing under a mood. The toast undoes. */
+  resetStyle(): void {
+    const slideshow = this.#current();
+    const { mood, transition, motion } = slideshow;
+    if (mood !== undefined || (transition === undefined && motion === undefined)) {
+      return;
+    }
+    this.#apply(setSlideshowMotion(setSlideshowTransition(slideshow, undefined), undefined));
+    this.#reset.offer(slideshow.id, "slideshowTransition", this.#ports.moodStyleResetText(), () =>
+      this.#apply(setSlideshowMotion(setSlideshowTransition(this.#current(), transition), motion)),
+    );
+  }
+
+  #choose(edit: (slideshow: StoredSlideshow) => StoredSlideshow): void {
+    const before = this.#current();
+    this.#reset.supersede(before.id, "slideshowMood");
+    this.#reset.supersede(before.id, "slideshowTransition");
+    this.#apply(edit(before));
+    const { mood } = before;
+    if (mood !== undefined) {
+      offerMoodLeftUndo(
+        this.#reset,
+        before,
+        this.#current,
+        () => this.#ports.moodLeftKeepsRestText(mood),
+        this.#apply,
+      );
+    }
   }
 
   /** Writes the mood's values into the single settings, then drops it (ADR-0045); toast undoes. */

@@ -18,6 +18,7 @@
   import { TILE_STILL_MS } from "../../picture-editor/timing/preview-timeline";
   import TransitionTile from "../../picture-editor/TransitionTile.svelte";
   import { moodName } from "./mood-text";
+  import { ownTransitionNote } from "./own-transition-note";
   import type { SlideshowDetails } from "../view-models";
 
   /** The default transition for every picture without its own; a pick is stored at once. */
@@ -71,23 +72,7 @@
               effect: t(`effect.${slideshow.transition}`),
             }),
   );
-  /** The pictures that keep a transition of their own, by number; the last one plays none. */
-  const ownNumbers = $derived(
-    slideshow.pictures.flatMap((picture, index) =>
-      picture.ownTransition === null ? [] : [index + 1],
-    ),
-  );
-  const ownNote = $derived.by(() => {
-    const last = ownNumbers.at(-1);
-    if (last === undefined) {
-      return null;
-    }
-    const numbers =
-      ownNumbers.length === 1
-        ? String(last)
-        : t("transitions.numberList", { rest: ownNumbers.slice(0, -1).join(", "), last });
-    return t("transitions.ownKept", { count: ownNumbers.length, numbers });
-  });
+  const ownNote = $derived(ownTransitionNote(t, slideshow.pictures));
 
   const radios: HTMLButtonElement[] = $state([]);
 

@@ -98,6 +98,7 @@ export function slideshowDetails(
     ownDurationCount: tiles.filter((tile) => tile.ownDurationMs !== null).length,
     ownTransitionCount: tiles.filter((tile) => tile.ownTransition !== null).length,
     transition: slideshowTransition(stored),
+    motion: stored.motion ?? null,
     ...(stored.mood === undefined ? {} : { mood: stored.mood }),
     energyPacing: stored.energyPacing === true,
     look: slideshowLook(stored),

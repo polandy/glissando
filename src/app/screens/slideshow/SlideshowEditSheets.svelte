@@ -61,6 +61,9 @@
     onMood={commands.onMood}
     onResetMood={commands.onResetMood}
     onEnergyPacing={commands.onEnergyPacing}
+    onTransition={commands.onMoodTransition}
+    onMotion={commands.onMoodMotion}
+    onResetStyle={commands.onResetMoodStyle}
     onClose={close}
   />
 {:else if open?.kind === "portraitPictures"}

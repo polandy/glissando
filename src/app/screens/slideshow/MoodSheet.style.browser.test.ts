@@ -83,6 +83,7 @@ async function edited(mood: SlideshowMood | undefined) {
   sheet.props.onResetStyle = then(() => context.editor.mood.resetStyle());
   show();
   click(foldHead());
+  await opened();
   const undo = () => {
     context.toaster.act();
     show();
@@ -269,6 +270,8 @@ describe("MoodSheet, transitions and motion", () => {
 
       const shown = page.getByRole("status").filter({ hasText: "Keine Stimmung ist an" }).element();
       expect(dialogEl()?.contains(shown)).toBe(true);
+      // The toast rises into place.
+      await Promise.all(shown.getAnimations().map((animation) => animation.finished));
       const over = shown.getBoundingClientRect();
       const preview = stage.getBoundingClientRect();
       const sound = page.getByRole("button", { name: "Ton" }).element().getBoundingClientRect();
@@ -287,4 +290,6 @@ async function opened(): Promise<void> {
     .getAnimations()
     .filter((animation) => "transitionProperty" in animation);
   await Promise.all(animations.map((animation) => animation.finished));
+  // The sheet scrolls in a continuation of the same promises, all done by the next frame.
+  await new Promise(requestAnimationFrame);
 }

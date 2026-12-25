@@ -49,7 +49,7 @@ function mount<Props extends Record<string, unknown>>(
 describe.skipIf(!canEmulate).each(THEMES)("sheet touch targets, %s theme", (theme) => {
   beforeEach(() => document.documentElement.setAttribute("data-theme", theme));
 
-  it("gives every control of the Mood sheet's transitions and motion a 44 px square", () => {
+  it("gives every control of the Mood sheet's transitions and motion a 44 px square", async () => {
     const target = mount(MoodStyleFold, {
       slideshow: details(),
       onTransition: () => {},
@@ -58,6 +58,7 @@ describe.skipIf(!canEmulate).each(THEMES)("sheet touch targets, %s theme", (them
     });
     target.querySelector<HTMLButtonElement>("button[aria-expanded]")?.click();
     flushSync();
+    await Promise.all(document.getAnimations().map((animation) => animation.finished));
 
     expect(target.querySelectorAll('[role="radio"]')).toHaveLength(12);
     expect(touchTargetViolations(target)).toEqual([]);

@@ -2,6 +2,7 @@ import type { SlideshowChapter } from "../../compose/chapters-of-slideshow";
 import type { SlideshowTransition, TransitionChoice } from "../../library/own-timing";
 import type { PictureColours } from "../../library/picture-colours";
 import type { ResolvedPortraitPictures } from "../../library/portrait-pictures";
+import type { SlideshowMotion } from "../../library/slideshow-motion";
 import type { SlideshowMood } from "../../library/slideshow-mood";
 import type { StoredCard } from "../../library/stored-slideshow";
 import type { SlideshowLook } from "../../player/looks/slideshow-look";
@@ -106,6 +107,8 @@ export interface SlideshowDetails {
   readonly ownTransitionCount: number;
   /** The transition of every picture without its own. */
   readonly transition: SlideshowTransition;
+  /** The stored motion; null while automatic. A mood overrides it. */
+  readonly motion: SlideshowMotion | null;
   /** The slideshow's mood (ADR-0045); absent is Custom. */
   readonly mood?: SlideshowMood;
   /** The Mood sheet's "Follow the music's energy" switch (ADR-0046). */
