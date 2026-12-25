@@ -46,6 +46,7 @@ function mountStart(store: MemoryLibraryStore) {
       updateWaiting: false,
       onSettings: () => {},
       onOpenFile: () => {},
+      onDropPictures: () => {},
       notice: null,
       onDismissNotice: () => {},
       onReload: () => {},

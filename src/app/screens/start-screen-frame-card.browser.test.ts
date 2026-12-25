@@ -20,6 +20,8 @@ function mountStart({ serverOn, frameCardShown }: { serverOn: boolean; frameCard
       onOpen: () => {},
       onSettings: () => {},
       onOpenFile: () => {},
+      onDrop: () => {},
+      onDropError: () => {},
       notice: null,
       onDismissNotice: () => {},
       onReload: () => {},

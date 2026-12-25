@@ -1,12 +1,15 @@
 import type { Action } from "svelte/action";
+import { droppedFiles } from "../import/dropped-files";
 
 const FILES_TYPE = "Files";
 
 export interface FileDropOptions {
   /** A drag carrying files is over the element (true) or left it (false). */
   onDragging(dragging: boolean): void;
-  /** The first file dropped. */
-  onFile(file: File): void;
+  /** Every file dropped, folders read through. */
+  onFiles(files: File[]): void;
+  /** Reading the dropped files failed. */
+  onError(error: unknown): void;
 }
 
 /** Lets files be dropped anywhere on the element; drags carrying no files are left alone. */
@@ -33,9 +36,8 @@ export const fileDrop: Action<HTMLElement, FileDropOptions> = (node, initial) =>
     }
     event.preventDefault();
     options.onDragging(false);
-    const file = event.dataTransfer?.files[0];
-    if (file !== undefined) {
-      options.onFile(file);
+    if (event.dataTransfer !== null) {
+      droppedFiles(event.dataTransfer).then(options.onFiles, options.onError);
     }
   }
 

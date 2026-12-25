@@ -54,6 +54,8 @@ async function mountStart(
     onOpen: () => {},
     onSettings: () => {},
     onOpenFile: () => {},
+    onDrop: () => {},
+    onDropError: () => {},
     notice: null,
     onDismissNotice: () => {},
     onReload: () => {},

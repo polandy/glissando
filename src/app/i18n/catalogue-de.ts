@@ -30,6 +30,9 @@ export const de = {
   "start.heroText":
     "Wähle Bilder und ein Musikstück — Reihenfolge, Zoom und Übergänge macht Glissando. Alles bleibt auf diesem Gerät.",
   "start.newSlideshow": "Neue Diashow",
+  "start.dropHere": "Bilder ablegen für eine neue Diashow oder eine Glissando-Datei zum Öffnen",
+  "start.dropMixed":
+    "Die Glissando-Datei wurde ausgelassen. Lege sie einzeln ab, um sie zu öffnen.",
   "start.newShort": "Neu",
   "start.sourceTitle": "Wo sind die Bilder?",
   "start.sourceDevice": "Auf diesem Gerät",
@@ -396,7 +399,6 @@ export const de = {
   "glissandoFile.saveFailed": "Die Datei konnte nicht gesichert werden.",
   "glissandoFile.openFile": "Datei öffnen",
   "glissandoFile.openGlissandoFile": ".glissando-Datei öffnen",
-  "glissandoFile.dropToOpen": "Loslassen, um die Diashow zu öffnen",
   "glissandoFile.openingTitle": "Diashow wird geöffnet\u00a0…",
   "glissandoFile.checking": "Datei wird geprüft\u00a0…",
   "glissandoFile.picture": "Bild {number} von {count}",
