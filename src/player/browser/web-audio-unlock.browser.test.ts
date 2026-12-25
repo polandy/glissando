@@ -20,7 +20,7 @@ function running(context: AudioContext): Promise<void> {
   });
 }
 
-describe("AudioElementMusic through Web Audio", () => {
+describe("AudioElementMusic's audio context", () => {
   const urls: string[] = [];
   afterEach(() => urls.splice(0).forEach((url) => URL.revokeObjectURL(url)));
 
