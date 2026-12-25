@@ -19,6 +19,11 @@
   const { t } = getTranslator();
   let flowState = $state.raw(initialOf(() => flow.state));
   $effect(() => flow.subscribe((next) => (flowState = next)));
+  $effect(() =>
+    browse.browser.selection.subscribe((photos) => {
+      if (photos.length === 0) flow.dismissServerDown();
+    }),
+  );
 
   function create(photos: readonly ImmichPhoto[]): void {
     inBackground(flow.take(photos));

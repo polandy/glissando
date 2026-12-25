@@ -83,6 +83,7 @@
   <StartRoute
     {store}
     {serverLibrary}
+    serverMade={(listener) => immichSlideshows.onServerMade(listener)}
     chosenSongMarks={services.chosenSongMarks}
     setAside={importFlow.setAside}
     runningImports={importFlow.running}

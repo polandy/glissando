@@ -52,6 +52,7 @@ const IDLE: ImmichSlideshowState = { creating: false, serverDown: false };
 export class ImmichSlideshowFlow {
   readonly #ports: ImmichSlideshowFlowPorts;
   readonly #listeners = new Set<(state: ImmichSlideshowState) => void>();
+  readonly #serverMade = new Set<() => void>();
   #state = IDLE;
   #home: SlideshowHome = DEVICE_HOME;
   #browsing: object = {};
@@ -80,6 +81,17 @@ export class ImmichSlideshowFlow {
     return () => this.#listeners.delete(listener);
   }
 
+  /** Called once a server slideshow is made, wherever the user is by then. */
+  onServerMade(listener: () => void): () => void {
+    this.#serverMade.add(listener);
+    return () => this.#serverMade.delete(listener);
+  }
+
+  /** The selection was cleared: the notice about the last confirmation goes. */
+  dismissServerDown(): void {
+    if (this.#state.serverDown) this.#publish(IDLE);
+  }
+
   /** The home follows the source: the server when one is on, else this device. */
   open(home: SlideshowHome): void {
     if (!this.#state.creating) {
@@ -102,6 +114,7 @@ export class ImmichSlideshowFlow {
     try {
       const created = await this.#createOnServer(photos);
       this.#ports.chooseSong(created.id);
+      for (const listener of this.#serverMade) listener();
       if (this.#stillThere()) this.#ports.show(created.id);
       else this.#tellMade(created.id);
       this.#publish(IDLE);

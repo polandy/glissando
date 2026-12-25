@@ -44,6 +44,7 @@ export function mountStart(
       store: {},
       memory: {},
     } as never,
+    serverMade: () => () => {},
     focusPass: pass,
     serverFocusPass: pass,
     playStartAnimation: false,

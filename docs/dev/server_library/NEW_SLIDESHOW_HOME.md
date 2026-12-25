@@ -22,7 +22,8 @@ answering." with "Try again", which confirms the same selection again; clearing 
 takes the notice away. Any other failure is reported as unexpected.
 
 Leaving the browser (←, the back gesture) does not stop the creation, which has no bar or
-Cancel even for many pictures: it goes on in the background, and the app stays where the user went: once made, the toast "Your new slideshow is
+Cancel even for many pictures: it goes on in the background, and the app stays where the user went: once made, a library on screen lists it on
+its server shelf at once, and the toast "Your new slideshow is
 in the library" offers "Open"; if the server does not answer, an error toast says so. A new
 visit while it runs finds "Add n" still busy, with the first visit's selection.
 

@@ -12,6 +12,7 @@
   import StartScreen from "../screens/StartScreen.svelte";
   import type { ServerShelf, SlideshowSummary, StartCardActions } from "../screens/view-models";
   import type { ServerLibrary } from "../../server-library/server-library";
+  import type { ServerLibraryState } from "../../server-library/server-library-availability";
   import { PictureMissingFromImmichError } from "../../server-library/server-slideshow-store";
   import { loadServerShelf } from "./server-shelf-loading";
   import StartLogo from "../start/StartLogo.svelte";
@@ -35,6 +36,7 @@
   let {
     store,
     serverLibrary,
+    serverMade,
     focusPass,
     serverFocusPass,
     playStartAnimation,
@@ -68,6 +70,8 @@
     store: LibraryStore;
     /** Its slideshows show in their own section while it is on or offline. */
     serverLibrary: Pick<ServerLibrary, "availability" | "store" | "memory">;
+    /** Reloads the server shelf once a slideshow is made there from elsewhere. */
+    serverMade: (listener: () => void) => () => void;
     /** Its progress per slideshow shows on the device cards. */
     focusPass: Pick<FocusPass, "state" | "subscribe">;
     /** Its progress per slideshow shows on the server cards (ADR-0041). */
@@ -221,22 +225,29 @@
     const stopDemo = demoSlideshow.subscribe((next) => (demoState = next));
     const stopServerFocus = serverFocusPass.subscribe((next) => (serverPassState = next));
     reload();
-    const stopServer = serverLibrary.availability.subscribe(({ kind }) => {
+    let shelfKind: ServerLibraryState["kind"] | null = null;
+    const loadShelf = () => {
       const load = ++shelfLoads;
-      if (kind !== "on" && kind !== "offline") {
+      if (shelfKind !== "on" && shelfKind !== "offline") {
         server = null;
         return;
       }
-      loadServerShelf(kind, serverLibrary, serverCovers, left.signal).then((loaded) => {
+      loadServerShelf(shelfKind, serverLibrary, serverCovers, left.signal).then((loaded) => {
         if (loaded !== null && load === shelfLoads) server = loaded;
       }, onError);
+    };
+    const stopServer = serverLibrary.availability.subscribe(({ kind }) => {
+      shelfKind = kind;
+      loadShelf();
     });
+    const stopServerMade = serverMade(loadShelf);
     return () => {
       stopFocus();
       stopImports();
       stopDemo();
       stopServerFocus();
       stopServer();
+      stopServerMade();
     };
   });
   onDestroy(() => {
