@@ -191,8 +191,8 @@ test("E2E-184 Weiter works while pictures still come in; the slideshow's screen 
   page,
 }) => {
   const releaseImport = await createWhileImporting(page);
-  await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Abspielen", exact: true })).toContainText("ca.");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   await tile(page, 2, "14.07.2025").press("Delete");
   await expect(tile(page, 2, "14.07.2025")).toHaveCount(0);
 

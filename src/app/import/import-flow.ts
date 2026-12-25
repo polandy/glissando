@@ -6,7 +6,8 @@ import type { Navigator } from "../navigation/navigator";
 import type { PersistencePrompt } from "../storage/persistence-prompt";
 import type { SetAsideGroup } from "./picture-culling";
 import type { PictureIntake } from "./picture-intake";
-import { RunningImports, type RunningImportsPorts } from "./running-imports";
+import { RunningImports } from "./running-imports";
+import type { RunningImportsPorts } from "./running-imports-ports";
 import { SetAsideHandover, type SetAsideHandoverPorts } from "./set-aside-handover";
 import { SkippedFilesHandover } from "./skipped-files-handover";
 

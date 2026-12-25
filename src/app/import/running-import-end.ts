@@ -6,7 +6,7 @@ import {
 import type { StoredSlideshow } from "../../library/stored-slideshow";
 import { BLURRY, type SetAsideGroup } from "./picture-culling";
 import type { RunningImport, SlideshowEdit } from "./running-import";
-import type { RunningImportsPorts } from "./running-imports";
+import type { RunningImportsPorts } from "./running-imports-ports";
 
 const READY_TOAST = { tone: "info" } as const;
 
