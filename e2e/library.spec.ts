@@ -261,9 +261,17 @@ test("E2E-197 pictures dropped on the library become a slideshow", async ({ page
   await page.getByRole("main").evaluate(
     (library, files) => {
       const transfer = new DataTransfer();
-      for (const { name, mimeType, bytes } of files) {
-        transfer.items.add(new File([new Uint8Array(bytes)], name, { type: mimeType }));
-      }
+      transfer.items.add(new File(["x"], "carrier.jpg", { type: "image/jpeg" }));
+      const items = files.map(({ name, mimeType, bytes }) => {
+        const file = new File([new Uint8Array(bytes)], name, { type: mimeType });
+        const entry = {
+          isFile: true,
+          isDirectory: false,
+          file: (done: (f: File) => void) => done(file),
+        };
+        return { webkitGetAsEntry: () => entry };
+      });
+      Object.defineProperty(transfer, "items", { value: items });
       library.dispatchEvent(
         new DragEvent("drop", { dataTransfer: transfer, bubbles: true, cancelable: true }),
       );
