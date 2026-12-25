@@ -1,3 +1,4 @@
+import { FakeReachability } from "../server-library/testing/fake-reachability";
 import { createStorageChosenSongMarks } from "../sample-music/chosen-song-marks";
 import { songIntakeStoringIn } from "../music-editor/testing/song-intake-device";
 import { createStorageMusicEditorDetailsStore } from "../music-editor/music-editor-details";
@@ -146,6 +147,7 @@ export function mountRoute(
     newSlideshowSongs,
     chosenSongMarks: createStorageChosenSongMarks(createMemoryStorage(), () => {}),
     serverSessions: {
+      reachability: new FakeReachability(),
       newShareLinkSession: (): never => {
         throw new Error("a device slideshow has no link to share");
       },

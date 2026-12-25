@@ -1,3 +1,4 @@
+import { FakeReachability } from "../server-library/testing/fake-reachability";
 import { describe, expect, it } from "vitest";
 import { FakeScheduler } from "../../ui-kit/testing/fake-scheduler";
 import { ShareLinkSession } from "../share-link/share-link-session";
@@ -8,6 +9,8 @@ import { harness } from "../tv-remote/tv-session-fixtures";
 import { ScreenStorage } from "./screen-storage.svelte";
 import type { SlideshowHome } from "./slideshow-storage";
 
+const REACHABILITY = new FakeReachability();
+
 function screenStorage(home: SlideshowHome) {
   const sessions: ShareLinkSession[] = [];
   const tvSessions: TvSession[] = [];
@@ -15,6 +18,7 @@ function screenStorage(home: SlideshowHome) {
     home,
     slideshowId: "show",
     sessions: {
+      reachability: REACHABILITY,
       newShareLinkSession: (slideshowId) => {
         const session = new ShareLinkSession(slideshowId, {
           api: new FakeShareLinkApi(slideshowId, null),
@@ -53,6 +57,7 @@ describe("the slideshow screen's storage, share link and TV (share_link/, tv_rem
     expect(server.storage.serverRows).toEqual({
       shareLink: server.sessions[0],
       tv: server.tvSessions[0],
+      reachability: REACHABILITY,
     });
     expect(device.storage.serverRows).toBeNull();
     expect(device.sessions).toEqual([]);

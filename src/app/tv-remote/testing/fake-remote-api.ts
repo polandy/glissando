@@ -3,6 +3,7 @@ import type { CommandFailure, RemoteStreamEvent } from "../../../remote-page/rem
 import type { RemoteApi } from "../../../remote-page/remote-stream";
 import { FakeScheduler } from "../../../ui-kit/testing/fake-scheduler";
 import { TvRemoteHolder, type TvRemotes } from "../tv-remote-holder";
+import { createTabStorage } from "./memory-tab-storage";
 
 export const REMOTE = { secret: "r7Rk2vN8xT4mWp1Lc9Hb3A", tvCode: "KXQM", slideshowId: "hike" };
 
@@ -56,7 +57,7 @@ class FakeRemoteApi implements RemoteApi {
 export function fakeTvRemotes() {
   const api = new FakeRemoteApi();
   const scheduler = new FakeScheduler();
-  const holder = new TvRemoteHolder();
+  const holder = new TvRemoteHolder(createTabStorage(), () => {});
   holder.hold(REMOTE);
   const clock = { ms: 0 };
   const awake = { held: false };

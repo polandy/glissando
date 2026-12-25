@@ -3,11 +3,8 @@ import "../../styles/base.css";
 import { flushSync, tick } from "svelte";
 import { afterEach, describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
-import { ShareLinkSession } from "../share-link/share-link-session";
-import { FakeShareLinkApi } from "../share-link/testing/fake-share-link-api";
-import { harness } from "../tv-remote/tv-session-fixtures";
-import { FakeScheduler } from "../../ui-kit/testing/fake-scheduler";
 import { buttonNamed, details, mountScreen, unmountScreen } from "./slideshow-screen-harness";
+import { serverRows } from "./slideshow-server-rows-harness";
 
 afterEach(() => unmountScreen());
 
@@ -26,25 +23,6 @@ const itemNamed = (items: HTMLElement[], name: string): HTMLElement => {
 };
 
 const SERVER = { kind: "server", saving: false, missingCount: 0 } as const;
-
-/** A server slideshow's share link and "Show on TV" sessions. */
-function serverRows() {
-  const shareLink = new ShareLinkSession("show", {
-    api: new FakeShareLinkApi("show", null),
-    origin: "https://photos.example.org",
-    scheduler: new FakeScheduler(),
-    now: () => 0,
-    clipboard: null,
-    shareSheet: null,
-    openTab: () => {},
-    onTurnedOff: () => {},
-    log: () => {},
-    onError: (error) => {
-      throw error;
-    },
-  });
-  return { shareLink, tv: harness({ openedFrom: "show" }).session };
-}
 
 const buttons = () => [...document.querySelectorAll("button")];
 const tvButton = () => buttons().find((button) => button.textContent.trim() === "Am Fernseher");
@@ -159,6 +137,25 @@ describe("SlideshowScreen, the cover of a server slideshow", () => {
       expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth);
     },
   );
+
+  it("disables Am Fernseher on the cover with the reason as its description", () => {
+    const { rows, tv } = mountCover();
+
+    rows.reachability.set(false);
+    flushSync();
+    tv.click();
+    flushSync();
+
+    expect(tv.getAttribute("aria-disabled")).toBe("true");
+    const description = document.getElementById(tv.getAttribute("aria-describedby") ?? "");
+    expect(description?.textContent).toBe("Braucht eine Verbindung zu deinem Glissando-Server.");
+    expect(document.querySelector("dialog")).toBeNull();
+
+    rows.reachability.set(true);
+    flushSync();
+    expect(tv.getAttribute("aria-disabled")).toBe("false");
+    expect(tv.hasAttribute("aria-describedby")).toBe(false);
+  });
 
   it("plays on a tap anywhere on the picture beside the pills", async () => {
     await page.viewport(PHONES[1].width, PHONES[1].height);

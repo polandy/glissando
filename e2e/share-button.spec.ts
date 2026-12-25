@@ -7,8 +7,11 @@ import { pictureTakenOn } from "./support/media";
 import { expectNoSidewaysOverflow } from "./support/overflow";
 import { openShare } from "./support/share";
 import { createServerSlideshow } from "./support/server-slideshow";
+import { openServerSlideshow } from "./support/tv";
 
 test.use(GERMAN_BROWSER);
+
+const NEEDS_SERVER = "Braucht eine Verbindung zu deinem Glissando-Server.";
 
 const VIEWPORTS = [
   { width: 320, height: 640 },
@@ -70,4 +73,41 @@ test("E2E-089 the Share button's chooser opens each row's own sheet, Zurück ret
   await fileSheet.getByRole("button", { name: "Schließen" }).click();
   await expect(fileSheet).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Teilen", exact: true })).toBeFocused();
+});
+
+test("E2E-199 offline, the Share sheet marks the link and the TV as needing the Glissando server and still makes a video row available", async ({
+  page,
+}) => {
+  await openServerSlideshow(page);
+  const onTv = page.getByRole("button", { name: "Am Fernseher", exact: true });
+  await expect(onTv).toBeEnabled();
+
+  await page.context().setOffline(true);
+
+  await expect(onTv).toBeDisabled();
+  await expect(onTv).toHaveAccessibleDescription(NEEDS_SERVER);
+  const chooser = await openShare(page);
+  const link = chooser.getByRole("button", { name: /^Link schicken/ });
+  const tv = chooser.getByRole("button", { name: /^Auf einem Fernseher zeigen/ });
+  const video = chooser.getByRole("button", { name: /^Video schicken/ });
+  for (const row of [link, tv]) {
+    await expect(row).toBeDisabled();
+    await expect(row).toContainText(NEEDS_SERVER);
+  }
+  await expect(video).toBeEnabled();
+  await expect(video).toContainText("Empfohlen");
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    for (const viewport of VIEWPORTS) {
+      await page.setViewportSize(viewport);
+      await expect(link).toBeDisabled();
+      await expectNoSidewaysOverflow(page, `offline ${colorScheme} ${String(viewport.width)} px`);
+    }
+  }
+
+  await page.context().setOffline(false);
+
+  await expect(link).toBeEnabled();
+  await expect(link).toContainText("Empfohlen");
+  await expect(tv).toBeEnabled();
 });
