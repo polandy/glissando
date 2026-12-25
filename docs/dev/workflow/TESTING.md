@@ -58,7 +58,9 @@ A section of [WORKFLOW.md](../WORKFLOW.md), binding.
   worker's own URL, so the URLs of models and wasm files inside a worker keep working, and in all three
   engines, whose tests share the server; the shipped build bundles its workers too. To check a
   new WebKit without the plugin, keep eight picture decode workers starting at a time on one CPU:
-  the page crashes within the first few hundred starts.
+  the page crashed within 1,750 starts in Playwright's WebKit build 2359. The run goes silent first and may
+  report the crash only minutes later, while the host writes the core dump (`CoreDumping: 1` in the
+  web process's `/proc/<pid>/status`).
 - **WebKit's e2e cases paint on the CPU** (why: `playwright.config.ts`). With
   `MESA_SHADER_CACHE_DISABLE=true` in the container, every run is a cold start.
 - **Touch emulation** (`src/app/testing/coarse-pointer.ts`, `touch-input.ts`) leaves Chromium's
