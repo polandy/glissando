@@ -56,12 +56,12 @@
   const playing = $derived(show?.playback === PLAYBACK.playing);
   const finished = $derived(show?.playback === PLAYBACK.finished);
   const pictureLine = ({ pictureNumber: number, pictureCount: count, playback }: ShowOnScreen) =>
-    t("tvRemote.pictureOf", { number, count }) + SEPARATOR + t(`tvRemote.${playback}`);
+    // Without the TV nobody knows whether it still plays.
+    t("tvRemote.pictureOf", { number, count }) + (off ? "" : SEPARATOR + t(`tvRemote.${playback}`));
   const status = $derived.by(() => {
-    if (lost) return "";
     if (screen.pill === PILLS.tvAway) return t("tvRemote.tvAway");
     // Connected, the TV may still be loading what it was sent.
-    return screen.pill === PILLS.connecting || show === null
+    return screen.pill === PILLS.connecting || lost || show === null
       ? t("tvRemote.connecting")
       : t("tvRemote.showing", { code: tvCode });
   });
@@ -92,8 +92,6 @@
         {t("tvRemote.backToSlideshow")}
       </button>
     {:else}
-      {#if lost}<Notice tone="warn">{t("tvRemote.lost")}</Notice>{/if}
-      {#if screen.tvAwayNote}<Notice tone="warn">{t("tvRemote.tvAwayNote")}</Notice>{/if}
       {#if screen.needsTvOkNote}<Notice tone="warn">{t("tvRemote.needsTvOkNote")}</Notice>{/if}
       <Slider
         label={t("tvRemote.position")}
@@ -163,6 +161,8 @@
           {t("tvRemote.disconnect")}
         </button>
       </div>
+      {#if lost}<Notice tone="warn">{t("tvRemote.lost")}</Notice>{/if}
+      {#if screen.tvAwayNote}<Notice tone="warn">{t("tvRemote.tvAwayNote")}</Notice>{/if}
       {#if screen.failedCommand !== null}
         <Notice tone="error">
           {t("tvRemote.commandFailed")}

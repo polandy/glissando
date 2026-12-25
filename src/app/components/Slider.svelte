@@ -51,6 +51,7 @@
     aria-valuetext={format(shown)}
     oninput={(event) => (held = event.currentTarget.valueAsNumber)}
     onpointerup={letGo}
+    onpointercancel={() => (held = null)}
     onchange={letGo}
   />
   <output class="mono" aria-hidden="true">{format(shown)}</output>
@@ -78,6 +79,7 @@
     background: transparent;
     appearance: none;
     cursor: pointer;
+    touch-action: pan-y;
   }
   input:disabled {
     opacity: 0.45;

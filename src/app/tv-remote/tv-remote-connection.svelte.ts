@@ -16,8 +16,13 @@ const SLIDERS = { position: "seek", volume: "volume" } as const;
 const SESSION_ENDED = { reason: "ended" } as const;
 const EVENTS = { sent: "commandSent", failed: "commandFailed", end: "end" } as const;
 
+interface SentCommand {
+  readonly command: Command;
+  readonly atMs: number;
+}
+
 /** What a slider's command leads to, shown until the TV reports it. */
-function modelOnceObeyed(model: RemoteModel, command: Command, nowMs: number): RemoteModel {
+function modelOnceObeyed(model: RemoteModel, { command, atMs }: SentCommand): RemoteModel {
   const { playback } = model;
   if (playback === null) return model;
   switch (command.type) {
@@ -25,7 +30,7 @@ function modelOnceObeyed(model: RemoteModel, command: Command, nowMs: number): R
       return {
         ...model,
         playback: { ...playback, positionSeconds: command.value },
-        reportedAtMs: nowMs,
+        reportedAtMs: atMs,
       };
     case SLIDERS.volume:
       return { ...model, playback: { ...playback, volume: command.value } };
@@ -43,9 +48,14 @@ export interface TvRemoteConnectionPorts {
 
 /** The remote's screen over its live stream; closing it leaves the session and the TV running. */
 export class TvRemoteConnection {
+  /** Only what the TV reported, so a command that failed leaves nothing behind. */
   #model = $state.raw<RemoteModel>(INITIAL_REMOTE_MODEL);
+  /** Sent since the TV's last report, without those that failed. */
+  #unreported = $state.raw<readonly SentCommand[]>([]);
   #nowMs = $state(0);
-  readonly screen = $derived(remoteScreen(this.#model, this.#nowMs));
+  readonly screen = $derived(
+    remoteScreen(this.#unreported.reduce(modelOnceObeyed, this.#model), this.#nowMs),
+  );
   readonly #held: HeldRemote;
   readonly #ports: TvRemoteConnectionPorts;
   readonly #api: RemoteApi;
@@ -64,17 +74,13 @@ export class TvRemoteConnection {
 
   send(command: Command): void {
     if (command.type === DISCONNECT.type) this.#disconnecting = true;
-    const reported = this.#model;
     this.#nowMs = this.#ports.remotes.now();
-    this.#model = modelOnceObeyed(reported, command, this.#nowMs);
-    const expected = this.#model;
+    const sent: SentCommand = { command, atMs: this.#nowMs };
+    this.#unreported = [...this.#unreported, sent];
     this.#api
       .send(command)
       .then((failure) => {
-        if (failure !== null && this.#model.playback === expected.playback) {
-          const { playback, reportedAtMs } = reported;
-          this.#model = { ...this.#model, playback, reportedAtMs };
-        }
+        if (failure !== null) this.#unreported = this.#unreported.filter((one) => one !== sent);
         this.#answered(command, failure);
       })
       .catch(this.#ports.onError);
@@ -115,7 +121,9 @@ export class TvRemoteConnection {
     // The stream's end may overtake the answer to the disconnect that caused it.
     if (event.type === EVENTS.end && this.#disconnecting) return this.#disconnected();
     this.#nowMs = this.#ports.remotes.now();
+    const { playback: reported } = this.#model;
     this.#model = remoteModelAfter(this.#model, event, this.#nowMs);
+    if (this.#model.playback !== reported) this.#unreported = [];
     if (this.#model.ended) {
       this.#ports.remotes.holder.forget(this.#held.secret);
       this.close();
