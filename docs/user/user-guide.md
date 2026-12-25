@@ -65,6 +65,12 @@ own settings. A slideshow without music sets its picture length in the music edi
 "No music yet". A picture with a chosen picture length, transition or motion keeps it under any mood, and
 changing a single setting while a mood is on turns the mood off, keeping its values as a start.
 
+The Mood sheet also has **Transitions and motion**, a fold showing what is in force: open it to tap
+the change between pictures (the eight transitions) or the motion (Automatic, Gentle, Strong or
+None). A tap stores at once. While a mood is on, it switches the mood off and keeps everything else
+as the mood had it, with "Undo". **Back to automatic** sets crossfade and automatic motion, leaves
+the picture length alone, and can be undone too.
+
 Turn on **Follow the music's energy** in the Mood sheet, with or without a mood, and the pictures
 stay longer where the music is quiet and change quicker where it is loud; when the music picks up, the
 next picture cuts in on the beat. The slideshow stays as long as before, and pictures with a chosen

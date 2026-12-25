@@ -88,6 +88,9 @@ A screen is `min-height: 100dvh`; nothing depends on `100vh`.
 | Toast            | bottom, 12 px from the edges            | bottom right, max 440 px               |
 | Blocking overlay | centred box, max 380 px                 | the same                               |
 
+A modal sheet makes the page behind it inert, so a sheet whose edits offer Undo takes the toast
+into itself ([Mood](../app/slideshow-editing/MOOD.md)).
+
 The stacking order is in [Depth and motion](DEPTH_AND_MOTION.md) § Layers.
 
 ## Platform variables
