@@ -37,6 +37,13 @@ the excerpt is cut while playing.
 - **The volume goes through Web Audio**: the music's audio element feeds a `GainNode`, set at
   the context's current time, because iOS and iPadOS ignore `HTMLMediaElement.volume`. Where
   `AudioContext` is missing or cannot be made, the element's own volume is the fallback.
+- **WebKit for Linux routes no music element.** A flushing seek of a routed element, sent while
+  Web Audio's source is still adding its pads, deadlocks WebKit on GStreamer and hangs the page.
+  WebKit seeks on its own too (a pending seek, committed as the pipeline reports ready), so the
+  app cannot time it away. There the element's own volume is used, capped at 1: a quiet song
+  whose levelled gain is above 1 (ADR-0040) plays unboosted. Clip sound still uses Web Audio.
+  Not routing anywhere `volume` works was rejected (it drops that boost in every desktop
+  browser), and so was playing songs from decoded buffers (a new music player for one engine).
 
 The `.glissando` format goes to version 5, whose music may carry the three fields; versions 1
 to 4 are still read.

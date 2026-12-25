@@ -58,6 +58,7 @@ loud song sound equally loud without any setting. A song's own volume moves it f
 - **One number for player and export.** The composer resolves `gainDb` into the slideshow
   JSON's `MusicTrack.gain` (linear). The player sets each element's gain to
   `gain × fade/crossfade envelope × video duck × remote volume`; mute stays the master gain.
+  On WebKit for Linux the element's own volume takes it, capped at 1 (ADR-0009).
   The video export's per-track gain node carries `gain ×` the same envelope ramps, the duck stays
   on the music bus. The HTML export plays through the player. Clip sound is not levelled; it
   keeps its own clip volume.

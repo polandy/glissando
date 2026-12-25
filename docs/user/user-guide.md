@@ -23,7 +23,8 @@ other slideshow. A self-hosted Glissando has no demo.
    Remove it, or add others: more of the nine sample songs, or
    your own in any common format (MP3, M4A, Ogg, FLAC, WAV …), up to 20 minutes long and 200 MB
    each. Pick the part of the song to use; the slideshow is timed to fit it. Several songs work too,
-   automatically matched in loudness so none plays louder than the rest; the music editor lets you
+   automatically matched in loudness so none plays louder than the rest (in WebKit browsers on Linux,
+   such as GNOME Web, a very quiet song is not turned up); the music editor lets you
    listen and adjust that. It shows the essentials first: your songs (with **Add a song** as the last
    row), a bar showing how long the music and the pictures run, the picture length,
    **Repeat the music** and one line saying how pictures and music fit. Turn on **Details** in its top
