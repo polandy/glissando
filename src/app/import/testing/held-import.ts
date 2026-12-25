@@ -2,9 +2,11 @@ import { FakePictureChecker } from "../../../culling/testing/fake-picture-checke
 import type { StoredSlideshow } from "../../../library/stored-slideshow";
 import { MemoryLibraryStore } from "../../../library/testing/memory-store";
 import type { ImportSession } from "../import-session";
+import type { ClaimLocks } from "../claim-locks";
 import { RunningImports } from "../running-imports";
 import { SetAsideHandover } from "../set-aside-handover";
 import { SkippedFilesHandover } from "../skipped-files-handover";
+import { FakeClaimLocks } from "./fake-claim-locks";
 import { CREATED_AT, pictureFile, sessionWith } from "./import-session-fixtures";
 
 /** Resolves once `count` pictures are stored. */
@@ -16,11 +18,16 @@ export const storedPictures = (session: ImportSession, count: number): Promise<v
   });
 
 /** An import whose files named `held` wait to be decoded until released. */
-export function heldImport(held: readonly string[], checker = new FakePictureChecker()) {
+export function heldImport(
+  held: readonly string[],
+  checker = new FakePictureChecker(),
+  claimLocks: ClaimLocks | null = null,
+) {
   const store = new MemoryLibraryStore();
   const gates = new Map(held.map((name) => [name, Promise.withResolvers<undefined>()]));
   const { session } = sessionWith(store, {
     checker,
+    claimLocks,
     decode: async (file) => {
       await gates.get(file.name)?.promise;
       const blob = (kind: string) => new Blob([`${kind} ${file.name}`]);
@@ -69,8 +76,8 @@ export const arrival = (running: RunningImports, created: StoredSlideshow, name:
   });
 
 /** A slideshow created from the first of three pictures, the last two still held. */
-export async function createdFromTheFirst() {
-  const setup = heldImport(["early.jpg", "late.jpg"]);
+export async function createdFromTheFirst(locks: FakeClaimLocks | null = new FakeClaimLocks()) {
+  const setup = heldImport(["early.jpg", "late.jpg"], new FakePictureChecker(), locks);
   setup.session.addPictures([
     pictureFile("middle.jpg", "2025-07-02T10:00:00Z"),
     pictureFile("early.jpg", "2025-07-01T10:00:00Z"),
@@ -80,10 +87,10 @@ export async function createdFromTheFirst() {
   const created = await setup.session.create("en");
   const ended = setup.running.start(created, setup.session.intake);
   const read = () => setup.store.getSlideshow(created.id);
-  return { ...setup, created, ended, read };
+  return { ...setup, created, ended, read, locks: locks ?? new FakeClaimLocks() };
 }
 
-type Created = Awaited<ReturnType<typeof createdFromTheFirst>>;
+export type Created = Awaited<ReturnType<typeof createdFromTheFirst>>;
 
 export async function finish({
   release,

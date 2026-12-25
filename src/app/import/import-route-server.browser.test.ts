@@ -26,6 +26,7 @@ function session(createOnServer: ImportSessionPorts["createOnServer"]): ImportSe
     store: new MemoryLibraryStore(),
     ...fakeRemovalPorts(),
     stoppedPickText: fakeStoppedPickText,
+    claimLocks: null,
     checker: new FakePictureChecker(),
     random: () => 0,
     chosenSongMarks: { add: () => {} },
