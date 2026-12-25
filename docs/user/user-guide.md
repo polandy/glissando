@@ -147,8 +147,9 @@ groups; choose a row and its sheet opens, with **Back** (or Esc) to the list and
 
 - **Show on a TV**: your phone becomes the remote of a TV you open `/tv` on. Type the four letters
   the TV shows; it connects by itself after the fourth. After several wrong codes the sheet asks
-  you to wait a few minutes. The **On TV** button on the slideshow's cover, beside **Play**, does
-  the same.
+  you to wait a few minutes. Once connected, one button shows this slideshow on the TV; **Pick
+  another slideshow** lists the others. The **On TV** button on the slideshow's cover, beside
+  **Play**, does the same.
 
 **Keep or move**
 

@@ -76,11 +76,12 @@ export function pictureSlide(
   focus: ReadonlyMap<string, PictureFocus>,
   durationMs: number,
   extra: Pick<PictureSlide, "card" | "transitionToNext">,
+  kenBurnsStrength?: number,
 ): PictureSlide {
   return {
     image: { src: sources.picture(picture.id), capturedAt: picture.capturedAt },
     durationMs,
-    kenBurns: pictureKenBurns(kenBurnsIndex, picture, focus.get(picture.id)),
+    kenBurns: pictureKenBurns(kenBurnsIndex, picture, focus.get(picture.id), kenBurnsStrength),
     ...extra,
   };
 }

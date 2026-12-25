@@ -19,10 +19,22 @@
      reads "Connecting …" instead. Enter does nothing. A prefilled code connects the same way; a `?tv=`
      that is not four letters opens on empty boxes. The camera isn't read in the app: the QR code
      opens the app itself.
-  2. **Pick** (after a claim): a mint pill "Connected to TV <code>", "Which slideshow should the
-     TV show?" and the server slideshows as cards (title, pictures · duration; no cover), the one
-     the sheet was opened from selected, from the start screen the first one. "Show on TV" posts
-     `show` and navigates to `/r/<remoteSecret>`; "Disconnect" closes the sheet like ✕.
+  2. **Connected** (after a claim; `TvConnected.svelte`):
+     - Opened from a slideshow: a mint notice "Connected to TV <code>", "The TV is ready.
+       “<title>” starts as soon as you tap the button.", the accent button "Show “<title>” on the
+       TV" (a long title wraps and the button grows), "Pick another slideshow" and "Disconnect".
+       The button shows that slideshow by its id, so it works while the list is still being read.
+       "Pick another slideshow" reveals the list. If the list arrives without that slideshow, the
+       list takes the button's place. Where the list replaces the button, its question takes
+       the focus.
+     - Opened from the start screen (the list, also what "Pick another slideshow" reveals): a mint
+       pill "Connected to TV <code>", "Which slideshow should the TV show?" and the server
+       slideshows as cards (title, pictures · duration; no cover), the one the sheet was opened
+       from selected, else the first one; "Show on TV" and "Disconnect".
+
+     Showing posts `show` and navigates to `/r/<remoteSecret>`; "Disconnect" closes the sheet
+     like ✕.
+
   3. **Errors** at their cause:
      - 404 `noSuchCode`: the boxes are emptied, focus returns to the first, and an error card
        under them reads "That code doesn't match a TV. Check the letters on the TV and type them
@@ -32,10 +44,13 @@
        again."; closing and reopening the sheet gives
        fresh boxes.
      - The server not answering shows the server sheet's usual error with "Try again", which
-       repeats the request; on the code step the boxes stay filled, and entering the fourth
-       letter again claims again too.
+       repeats the request, and the TV stays connected; on the code step the boxes stay filled,
+       and entering the fourth letter again claims again too. The list is read beside `show`,
+       so neither's answer replaces the other's error; a list that could not be read is
+       reported only where the list is shown.
      - A 404 `noSuchTv` on `show` says the TV was closed, back to the code step; a 404
-       `notFound` (the slideshow is gone) reads the list again.
+       `notFound` (the slideshow is gone) reads the list again, and the list takes the one button's
+       place.
 - **Disconnecting**: closing the sheet (✕, "Disconnect", or leaving the screen) before a
   slideshow was shown sends the public `disconnect` command, so the TV goes back to its code; a
   claim answered after the sheet closed is disconnected the same way, and any other answer that
@@ -43,7 +58,7 @@
   shown, the TV belongs to the remote page and closing does nothing to it.
 - **Code**: `src/app/tv-remote/`: `tv-session.ts` (the sheet's steps and calls through a
   `TvApi` port, unit-tested with a fake), `TvControl.svelte` (the sheet while it is open),
-  `TvSheet.svelte` with `TvCodeBoxes.svelte` and `TvSlideshowCards.svelte`, `tv-code.ts`
+  `TvSheet.svelte` with `TvCodeBoxes.svelte`, `TvConnected.svelte` and `TvSlideshowCards.svelte`, `tv-code.ts`
   (normalising typed or pasted codes, reading `?tv=`). The HTTP calls are
   `src/server-library/http-tv-client.ts` (`TvRefusedError` for the server's refusals); the
   browser wiring and the `?tv=` read are `src/app/server-library/server-slideshow-sessions.ts`.

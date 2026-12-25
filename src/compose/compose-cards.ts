@@ -36,6 +36,7 @@ export function composeCards(
   focus: ReadonlyMap<string, PictureFocus>,
   defaultTransition: SlideshowTransition,
   beatsMs: readonly number[] | undefined,
+  kenBurnsStrength?: number,
 ): ComposedCards {
   const withOpening = composeOpening(
     stored.openingCard,
@@ -46,6 +47,7 @@ export function composeCards(
     focus,
     defaultTransition,
     beatsMs,
+    kenBurnsStrength,
   );
   const withClosing = composeClosing(
     stored.closingCard,
@@ -55,6 +57,7 @@ export function composeCards(
     sources,
     focus,
     defaultTransition,
+    kenBurnsStrength,
   );
   return withClosing;
 }
@@ -68,6 +71,7 @@ function composeOpening(
   focus: ReadonlyMap<string, PictureFocus>,
   defaultTransition: SlideshowTransition,
   beatsMs: readonly number[] | undefined,
+  kenBurnsStrength: number | undefined,
 ): readonly Slide[] {
   if (card === undefined || card.title === "") {
     return slides;
@@ -92,10 +96,18 @@ function composeOpening(
   const ink = inkFor(veilColour);
 
   if (!card.motion) {
-    const leadSlide = pictureSlide(picture, 0, sources, focus, CARD_SLIDE_MS, {
-      card: cardFace(card, ink, { veil }),
-      ...withTransition(transitionInto(0, defaultTransition, CARD_SLIDE_MS)),
-    });
+    const leadSlide = pictureSlide(
+      picture,
+      0,
+      sources,
+      focus,
+      CARD_SLIDE_MS,
+      {
+        card: cardFace(card, ink, { veil }),
+        ...withTransition(transitionInto(0, defaultTransition, CARD_SLIDE_MS)),
+      },
+      kenBurnsStrength,
+    );
     return [leadSlide, ...slides];
   }
 
@@ -114,9 +126,17 @@ function composeOpening(
     }
   }
   const durationMs = leadMs + CARD_ALONE_MS;
-  const leadSlide = pictureSlide(picture, 0, sources, focus, durationMs, {
-    card: cardFace(card, ink, { veil, revealAtMs }),
-    ...withTransition(transitionInto(0, defaultTransition, durationMs)),
-  });
+  const leadSlide = pictureSlide(
+    picture,
+    0,
+    sources,
+    focus,
+    durationMs,
+    {
+      card: cardFace(card, ink, { veil, revealAtMs }),
+      ...withTransition(transitionInto(0, defaultTransition, durationMs)),
+    },
+    kenBurnsStrength,
+  );
   return [leadSlide, ...slides];
 }
