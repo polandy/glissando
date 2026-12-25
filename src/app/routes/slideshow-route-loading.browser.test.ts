@@ -42,6 +42,32 @@ function present<T extends Element>(element: T | null | undefined, what: string)
 }
 
 describe("the slideshow route while the slideshow loads", () => {
+  it("shows the song of a new slideshow that arrives before the slideshow has loaded", async () => {
+    const { store, release } = await delayedStore();
+    const song = { id: "m1", fileName: "Sommerwind.mp3", durationMs: 1, mimeType: "audio/mpeg" };
+    const { target } = mountRoute(
+      store,
+      idleFocusPass(store),
+      null,
+      undefined,
+      undefined,
+      undefined,
+      {
+        isComing: () => false,
+        subscribe: () => () => {},
+        follow: (_id, takeOver) => {
+          takeOver((slideshow) => ({ ...slideshow, songs: [song] }));
+          return () => {};
+        },
+      },
+    );
+
+    release();
+
+    await whenRendered(target, "ol.strip");
+    await expect.element(page.getByRole("button", { name: /Sommerwind\.mp3/ })).toBeVisible();
+  });
+
   it("shows a skeleton strip with a busy label, then the strip in the same place", async () => {
     const { store, release } = await delayedStore();
     const { target } = mountRoute(store, idleFocusPass(store), null);

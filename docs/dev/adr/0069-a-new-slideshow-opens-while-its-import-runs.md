@@ -34,7 +34,7 @@ when all are linked.
 
 - Pictures can leave the slideshow at the end of the import, when the check sets them aside. The
   set-aside notice on the slideshow's screen offers them.
-- The import ends with its tab. The slideshow keeps the pictures that were in, without the check,
+- The import ends with its tab. The slideshow keeps the pictures that were in, without the check
   or the final title; the banner asks to keep the tab open. At the next start its screen says how many
   are missing and offers to choose them again (library/ABANDONED_IMPORTS.md, An import that was cut off).
 - An open player keeps the pictures it opened with.

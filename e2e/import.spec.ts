@@ -123,7 +123,7 @@ test("E2E-185 the notice of a running import fits every screen size, in light an
 });
 
 // Spec: docs/dev/library/ABANDONED_IMPORTS.md, An import that was cut off
-test("E2E-194 a reload while pictures come in leaves a notice with the missing count, and choosing the files again completes the slideshow", async ({
+test("E2E-196 a reload while pictures come in leaves a notice with the missing count, and choosing the files again completes the slideshow", async ({
   page,
 }) => {
   const pictures = await picturesTakenOn(page, FOUR_DAYS);

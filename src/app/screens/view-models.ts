@@ -97,6 +97,8 @@ export interface SlideshowDetails {
   readonly musicTitle: string | null;
   /** The only song is the one Glissando chose, its music untouched (ADR-0067). */
   readonly songChosenForYou?: boolean;
+  /** A song is being chosen and is not in yet (ADR-0067). */
+  readonly songComing?: boolean;
   /** How long the playlist plays, or null without music. */
   readonly musicSeconds: number | null;
   /** The user reordered the pictures; otherwise they are in capture-date order. */

@@ -60,6 +60,7 @@
     skippedFiles,
     runningImports,
     cutOffImports,
+    newSlideshowSongs,
     onBack,
     onPlay,
     onPlayFrom,
@@ -104,6 +105,7 @@
         skippedFiles,
         runningImports,
         cutOffImports,
+        newSlideshowSongs,
         focusPass,
         editorPorts: { chosenSongMarks, toaster, newId, now, random, onError, onGone },
         addedPictureIds,
@@ -161,7 +163,10 @@
   const details = $derived(
     stored === null
       ? null
-      : thumbnails.details(stored, translator.language, chosenSongMarks.has(stored.id)),
+      : {
+          ...thumbnails.details(stored, translator.language, chosenSongMarks.has(stored.id)),
+          songComing: screenSlideshow.songComing,
+        },
   );
   const storage = $derived(stored === null ? null : screenStorage.of(stored, { serverOn, saving }));
   screenMoodBeats.loadWithSongs(() => stored);

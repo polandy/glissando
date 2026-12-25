@@ -1,12 +1,11 @@
 import type { NetworkStatus } from "../../immich/immich-availability";
 import type { LibraryStore } from "../../library/library-store";
-import { sampleMediaId, SAMPLE_TRACKS, type SampleTrack } from "../../sample-music/sample-tracks";
-import { suggestSong } from "../../sample-music/suggest-song";
 import {
   DOWNLOADING_SAMPLE,
   sampleTrackRow,
   type SampleSongPickPorts,
 } from "../sample-music/sample-song-pick";
+import { pickSuggestedTrack } from "../sample-music/suggested-track";
 import { chosenSongs, type ImportChoices } from "./import-session-types";
 import { addSampleTrack } from "./sample-track-intake";
 import type { SongRowHost } from "./song-row-host";
@@ -48,7 +47,7 @@ export class SongSuggestion {
     this.#current = current;
     this.#host.setSuggesting(true);
     try {
-      const track = await this.#pick(sampleMusic);
+      const track = await pickSuggestedTrack(this.#ports, sampleMusic);
       // Withdrawn while the library was being read.
       if (current.signal.aborted || track === undefined) return;
       const added = addSampleTrack(this.#host, track, sampleMusic, true);
@@ -110,21 +109,5 @@ export class SongSuggestion {
     return (
       choices.songs.length === 1 && chosenSongs(choices).some((song) => song.key === this.#rowKey)
     );
-  }
-
-  async #pick(sampleMusic: SampleSongPickPorts): Promise<SampleTrack | undefined> {
-    const slideshows = await this.#ports.store.listSlideshows();
-    const used = slideshows.flatMap((slideshow) => slideshow.songs);
-    const held = await Promise.all(
-      SAMPLE_TRACKS.map((track) => sampleMusic.hasMusic(sampleMediaId(track.id))),
-    );
-    const id = suggestSong({
-      onDevice: new Set(SAMPLE_TRACKS.filter((_, index) => held[index]).map((track) => track.id)),
-      usedBefore: used.flatMap((song) =>
-        SAMPLE_TRACKS.filter((track) => track.id === song.sampleTrack).map((track) => track.id),
-      ),
-      online: this.#ports.network.isOnline(),
-    });
-    return SAMPLE_TRACKS.find((track) => track.id === id);
   }
 }

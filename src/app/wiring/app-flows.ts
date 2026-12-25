@@ -9,10 +9,14 @@ import type { StoredSlideshow } from "../../library/stored-slideshow";
 import { ImmichBrowsers } from "../immich/immich-browsers";
 import { automaticTitleAmong } from "../import/existing-slideshows";
 import { ImportFlow } from "../import/import-flow";
+import { DEVICE_HOME } from "../import/import-session-types";
 import type { ImportSession } from "../import/import-session";
+import { SLIDESHOW_SCREEN } from "../navigation/route";
 import type { AppServices } from "./services";
+import { ServerCopyFlows } from "../server-library/server-copy-flows";
 import { DemoSlideshowFlow } from "../start/demo-slideshow-flow";
 import { NewSlideshowFlow } from "../start/new-slideshow-flow";
+import { NewSlideshowSongs } from "../start/new-slideshow-song";
 import { inBackground } from "../errors/background";
 
 /** The app's long-running flows, wired to the services and worded by the translator. */
@@ -28,11 +32,22 @@ export function createAppFlows(
     automaticTitle,
     readyText: (count) => t("import.ready", { pictures: t("units.pictures", { count }) }),
   });
+  const songDevice = services.songIntake(DEVICE_HOME);
+  const newSlideshowSongs = new NewSlideshowSongs({
+    store: services.store,
+    ...(songDevice.sampleMusic === undefined ? {} : { sampleMusic: songDevice.sampleMusic }),
+    network: { isOnline: () => services.samplePreview?.network.isOnline() ?? false },
+    storage: songDevice.storage,
+    marks: services.chosenSongMarks,
+    added: () => services.analysisPass.start(),
+    log: (error) => services.log(error),
+  });
   const newSlideshowFlow = new NewSlideshowFlow({
     ...services,
     newIntake: () => services.newImportSession().intake,
     language: () => translator.language,
     automaticTitle,
+    chooseSong: (slideshowId) => inBackground(newSlideshowSongs.choose(slideshowId)),
     created: (...creation) => importFlow.createdFromLibrary(...creation),
     madeText: () => t("start.madeToast"),
     openLabel: () => t("start.openIt"),
@@ -43,6 +58,16 @@ export function createAppFlows(
     committed: (slideshowId) => services.cutOffImports.forget(slideshowId),
     goneText: () => t("slideshow.gone"),
     refusalToast: (reason) => refusalToast(reason, { t }),
+  });
+  const serverCopies = new ServerCopyFlows({
+    serverLibrary: services.serverLibrary,
+    deviceStore: services.store,
+    toaster: services.toaster,
+    open: (slideshowId) => services.navigator.open({ screen: SLIDESHOW_SCREEN, slideshowId }),
+    addFiles: (copy, files) => addFlow.open(copy, DEVICE_HOME, files),
+    reportError: services.reportError,
+    log: services.log,
+    translator,
   });
   const exportJob = new ExportJob({
     ...services,
@@ -78,7 +103,9 @@ export function createAppFlows(
   return {
     importFlow,
     newSlideshowFlow,
+    newSlideshowSongs,
     addFlow,
+    serverCopies,
     exportJob,
     openFlow,
     immichBrowsers,

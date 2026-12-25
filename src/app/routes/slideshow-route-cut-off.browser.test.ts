@@ -44,7 +44,7 @@ async function mountCutOff(missing: number) {
     });
   if (missing > 0) remember();
   const none = undefined;
-  const mounted = mountRoute(store, focusPass, null, none, none, none, cutOffImports);
+  const mounted = mountRoute(store, focusPass, null, none, none, none, none, cutOffImports);
   await whenRendered(mounted.target, ".strip .pick");
   return { ...mounted, cutOffImports };
 }

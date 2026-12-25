@@ -7,6 +7,7 @@ import { analysisPassFindingNone } from "../../library/testing/music-analysis-pa
 import type { FocusPass } from "../../library/focus-pass";
 import { createStorageCutOffImports } from "../import/cut-off-imports";
 import { RunningImports } from "../import/running-imports";
+import type { NewSlideshowSongs } from "../start/new-slideshow-song";
 import { SetAsideHandover } from "../import/set-aside-handover";
 import { SkippedFilesHandover } from "../import/skipped-files-handover";
 import type { StoredSlideshow } from "../../library/stored-slideshow";
@@ -68,6 +69,11 @@ export function mountRoute(
   skippedFiles = new SkippedFilesHandover(),
   /** The imports of an app whose screen was left before. */
   earlierImports?: RunningImports,
+  newSlideshowSongs: Pick<NewSlideshowSongs, "isComing" | "subscribe" | "follow"> = {
+    isComing: () => false,
+    subscribe: () => () => {},
+    follow: () => () => {},
+  },
   cutOffImports = createStorageCutOffImports(createMemoryStorage(), () => {}),
 ) {
   const errors: unknown[] = [];
@@ -137,6 +143,7 @@ export function mountRoute(
     onSaveOnServer: () => {},
     fineSettingsFold: createStorageFineSettingsFoldStore(createMemoryStorage()),
     musicEditorDetails: createStorageMusicEditorDetailsStore(createMemoryStorage()),
+    newSlideshowSongs,
     chosenSongMarks: createStorageChosenSongMarks(createMemoryStorage(), () => {}),
     serverSessions: {
       newShareLinkSession: (): never => {

@@ -1,3 +1,4 @@
+import type { NewSlideshowSongs } from "../start/new-slideshow-song";
 import type { ChosenSongMarks } from "../sample-music/chosen-song-marks";
 import type { CutOffImports } from "../import/cut-off-imports";
 import type { RunningImports } from "../import/running-imports";
@@ -89,6 +90,8 @@ export interface SlideshowRouteProps {
   runningImports: RunningImports;
   /** The imports that ended with their tab, told of on the screen until decided on. */
   cutOffImports: CutOffImports;
+  /** The song that may still be on its way to this slideshow. */
+  newSlideshowSongs: Pick<NewSlideshowSongs, "isComing" | "subscribe" | "follow">;
   /** Also taken when the slideshow is no longer on this device. */
   onBack: () => void;
   onPlay: () => void;

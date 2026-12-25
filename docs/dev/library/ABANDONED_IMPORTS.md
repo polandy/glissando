@@ -40,4 +40,4 @@ After "Stop" both counts are equal: the user ended it, so nothing is missing.
   claim never names its slideshow. It is never taken for cut off nor released early, it lapses
   after a day, and no notice appears.
 
-E2E-194 covers the way through.
+E2E-196 covers the way through.

@@ -53,7 +53,7 @@
     samplePreview?: SamplePreview | undefined;
     /** Whether the editor shows its details, kept on this device. */
     detailsStore: MusicEditorDetailsStore;
-    chosenSongMarks: Pick<ChosenSongMarks, "has">;
+    chosenSongMarks: Pick<ChosenSongMarks, "has" | "remove">;
     toaster: Toaster;
     saving: boolean;
     onBack: () => void;
@@ -150,6 +150,11 @@
     };
   });
 
+  /** A first song on its way here gives way at once to one the user picks. */
+  function musicPicked(): void {
+    if (stored.songs.length === 0) chosenSongMarks.remove(stored.id);
+  }
+
   onDestroy(() => {
     playlistBeats.dispose();
     playlistLoudness.dispose();
@@ -173,13 +178,19 @@
   {onBack}
   {onError}
   onSelectSong={(songId) => (selectedSongId = songId)}
-  onAddSongs={(files) => inBackground(intake.add(files))}
+  onAddSongs={(files) => {
+    musicPicked();
+    inBackground(intake.add(files));
+  }}
   onRemoveSong={(songId) => editor.removeSong(songId)}
   onMoveSong={(songId, toIndex) => editor.moveSong(songId, toIndex)}
   onDismissPending={(key) => intake.dismiss(key)}
   onRemoveSampleRow={(trackId) => intake.removeSampleTrack(trackId)}
   isSampleTrackAdded={(trackId) => intake.isSampleTrackAdded(trackId)}
-  onAddSampleTrack={(track) => intake.addSampleTrack(track)}
+  onAddSampleTrack={(track) => {
+    musicPicked();
+    return intake.addSampleTrack(track);
+  }}
   onBetweenSongs={(between) => editor.setBetweenSongs(between)}
   onRepeatMusic={(repeatMusic) => editor.setRepeatMusic(repeatMusic)}
   onTrim={(trim) => song !== undefined && editor.setMusicTrim(song.id, trim)}

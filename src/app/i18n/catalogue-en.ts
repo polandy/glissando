@@ -565,6 +565,7 @@ export const en: Catalogue = {
   "add.addAnyway": "Add anyway",
   // English copy of a picture's chosen picture length and transition; typed to the German keys.
   "slideshow.musicLength": "{duration} of music",
+  "slideshow.songComing": "Choosing a song …",
   "slideshow.songChosenForYou": "Chosen for you",
   "slideshow.pictureLabelOwnDuration": ", chosen picture length {duration}",
   "slideshow.pictureLabelOwnTransition": ", chosen transition {effect}",
