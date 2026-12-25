@@ -78,5 +78,5 @@ Every "New slideshow" control starts the same way (`start/NewSlideshowEntry.svel
   slideshow at once and opens its screen, on the Glissando server or on this device by the rule in
   [NEW_SLIDESHOW_HOME.md](../server_library/NEW_SLIDESHOW_HOME.md); no further step is asked.
 
-E2E-029 and E2E-198 cover the way from Immich, E2E-190 the way with files alone, E2E-187 the sheet, E2E-188 leaving the library, E2E-189 a refused video, E2E-148 a folder
+E2E-029 and E2E-199 cover the way from Immich, E2E-190 the way with files alone, E2E-187 the sheet, E2E-188 leaving the library, E2E-189 a refused video, E2E-148 a folder
 and E2E-149 a folder without pictures.

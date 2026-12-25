@@ -31,5 +31,5 @@ Either way, the song suggestion and its "Chosen for you" mark run as for any new
 (ADR-0067, `start/new-slideshow-song.ts`); on the server the sample song's audio is uploaded
 there.
 
-E2E-198 makes a slideshow on the server from Immich, once refused and once held; E2E-029 one on
+E2E-199 makes a slideshow on the server from Immich, once refused and once held; E2E-029 one on
 this device.

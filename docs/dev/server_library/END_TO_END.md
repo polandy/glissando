@@ -8,7 +8,7 @@ its own first picture, and a photo deleted
 in Immich shown as missing. The library service and Immich are answered in the page, in memory
 (`e2e/support/fake-glissando-server.ts`), so every step waits on what the screen shows.
 
-E2E-198 refuses, then holds, the server's create: the Immich browser keeps its selection under
+E2E-199 refuses, then holds, the server's create: the Immich browser keeps its selection under
 the "isn't answering" notice (no sideways scrolling at 320 to 1194 px, light and dark), then
 "Add 3" stays busy until the slideshow's screen opens ([NEW_SLIDESHOW_HOME.md](NEW_SLIDESHOW_HOME.md)).
 

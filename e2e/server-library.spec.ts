@@ -159,7 +159,7 @@ test("E2E-034 a slideshow created on the Glissando server links its Immich photo
   ).toBeVisible();
 });
 
-test("E2E-198 pictures picked in Immich open as a slideshow on the Glissando server without any further step", async ({
+test("E2E-199 pictures picked in Immich open as a slideshow on the Glissando server without any further step", async ({
   page,
 }) => {
   let jpeg: Uint8Array | null = null;
