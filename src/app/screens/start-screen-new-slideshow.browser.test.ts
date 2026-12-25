@@ -8,6 +8,8 @@ import { mountWithTranslator } from "../testing/mount-with-translator";
 import StartScreen from "./StartScreen.svelte";
 import type { SlideshowSummary } from "./view-models";
 
+const MAX_VIDEO_BYTES = 1_000_000_000;
+const NO_VIDEO = { refused: [], maxVideoBytes: MAX_VIDEO_BYTES };
 const BRINGING_IN = "Deine Bilder kommen herein …";
 // A transparent pixel stands in for the cover.
 const PIXEL = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
@@ -100,16 +102,25 @@ describe("the library while the first picture of a new slideshow comes in", () =
 describe("the library when no slideshow was made", () => {
   it.each<{ problem: NewSlideshowProblem; text: string }>([
     {
-      problem: { kind: "nothingReadable", count: 1 },
+      problem: { kind: "nothingReadable", count: 1, ...NO_VIDEO },
       text: "Die Datei ließ sich nicht als Bild lesen. Es wurde keine Diashow angelegt.",
     },
     {
-      problem: { kind: "nothingReadable", count: 3 },
+      problem: { kind: "nothingReadable", count: 3, ...NO_VIDEO },
       text: "Keine der 3 Dateien ließ sich als Bild lesen. Es wurde keine Diashow angelegt.",
     },
     {
       problem: { kind: "storageFull" },
-      text: "Nicht genug Speicherplatz. Es passen nicht alle Bilder auf dieses Gerät.",
+      text: "Nicht genug Speicherplatz. Es passen nicht alle Bilder auf dieses Gerät. Es wurde keine Diashow angelegt.",
+    },
+    {
+      problem: {
+        kind: "nothingReadable",
+        count: 0,
+        refused: [{ fileName: `${"Sommerurlaub_".repeat(8)}.mp4`, reason: "videoTooShort" }],
+        maxVideoBytes: MAX_VIDEO_BYTES,
+      },
+      text: `„${"Sommerurlaub_".repeat(8)}.mp4“ ist kürzer als 0,5 s und wird nicht übernommen. Es wurde keine Diashow angelegt.`,
     },
     {
       problem: { kind: "unexpected" },

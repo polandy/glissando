@@ -149,11 +149,29 @@ describe("NewSlideshowFlow", () => {
 
     expect(flow.state).toEqual({
       bringingIn: false,
-      problem: { kind: "nothingReadable", count: 2 },
+      problem: {
+        kind: "nothingReadable",
+        count: 2,
+        refused: [],
+        maxVideoBytes: expect.any(Number),
+      },
     });
     expect(await store.listSlideshows()).toEqual([]);
     expect(creations).toEqual([]);
     expect(cleanUps).toEqual(["clean up"]);
+  });
+
+  it("names a refused video with its reason instead of calling it an unreadable picture", async () => {
+    const { flow, creations } = setUp();
+
+    await flow.take([textFile("notes.txt"), new File(["clip"], "clip.mp4", { type: "video/mp4" })]);
+
+    expect(flow.state.problem).toMatchObject({
+      kind: "nothingReadable",
+      count: 1,
+      refused: [{ fileName: "clip.mp4", reason: "videoUnplayable" }],
+    });
+    expect(creations).toEqual([]);
   });
 
   it("does nothing when the chooser is cancelled", async () => {

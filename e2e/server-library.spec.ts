@@ -50,6 +50,15 @@ test("E2E-034 a slideshow created on the Glissando server links its Immich photo
   await page.getByRole("button", { name: "Zurück", exact: true }).click();
   const serverCards = serverSection(page).getByRole("button", { name: /Server/ });
   await expect(serverCards).toHaveCount(1);
+
+  // The next one from Immich starts with the home chosen last.
+  await openPicturesStep(page);
+  await expect(page.getByRole("button", { name: /^Glissando-Server/ })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await page.getByRole("button", { name: "Zurück", exact: true }).click();
+  await expect(serverCards).toHaveCount(1);
   await serverCards.first().click();
 
   await page.getByRole("button", { name: "Titel umbenennen" }).click();

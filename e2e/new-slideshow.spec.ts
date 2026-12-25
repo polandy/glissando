@@ -4,6 +4,7 @@ import { chooseFiles, expectSlideshowScreen, GERMAN_BROWSER, picturesTakenOn } f
 import { openApp } from "./support/browser";
 import { holdBlobReads } from "./support/hold-blob-reads";
 import { openSources } from "./support/creation-steps";
+import { textFile } from "./support/media";
 import { chooseFromSource, DEVICE_ROW } from "./support/new-slideshow";
 import { expectNoSidewaysOverflow } from "./support/overflow";
 import { expectCapturedDates } from "./support/picture-dates";
@@ -66,6 +67,35 @@ test("E2E-187 New slideshow asks where the pictures are, fits every screen size,
 
   await expect(sheet).toBeHidden();
   await expect(page.getByRole("button", { name: "Neue Diashow" })).toBeEnabled();
+});
+
+test("E2E-189 a video that cannot be played is named with its reason, on the new slideshow's screen or in the library when nothing else was chosen", async ({
+  page,
+}) => {
+  await openApp(page);
+  const clip = { ...textFile("alt.mp4"), mimeType: "video/mp4" };
+  const refusal = "„alt.mp4“ lässt sich auf diesem Gerät nicht abspielen.";
+
+  await chooseFromSource(page, DEVICE_ROW, [clip]);
+
+  const notice = page.getByRole("alert");
+  await expect(notice).toContainText(refusal);
+  await expect(notice).toContainText("Es wurde keine Diashow angelegt.");
+  await expect(notice).not.toContainText("als Bild lesen");
+  await expectFits(page);
+
+  await chooseFromSource(page, DEVICE_ROW, [
+    ...(await picturesTakenOn(page, ["2025-07-12"])),
+    clip,
+  ]);
+
+  await expect(page.getByText("Diashow fertig · 1 Bild")).toBeVisible();
+  const leftOut = page.getByRole("status").filter({ hasText: refusal });
+  await expect(leftOut).toContainText("Das andere Bild ist drin.");
+  await expectFits(page);
+  await leftOut.getByRole("button", { name: "OK" }).click();
+  await expect(leftOut).toHaveCount(0);
+  await expectSlideshowScreen(page);
 });
 
 test("E2E-188 who leaves the library before the first picture is in stays where they went, and a toast opens the new slideshow", async ({
