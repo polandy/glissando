@@ -14,9 +14,10 @@
     continueBlockedReason,
     continueBlockedText,
   } from "./import-view";
+  import { SERVER_HOME } from "./import-session-types";
   import PictureIntakeBody from "./PictureIntakeBody.svelte";
   import WhereItLives from "./WhereItLives.svelte";
-  import { SERVER_HOME, type SlideshowHome } from "../../server-library/server-library-memory";
+  import type { SlideshowHome } from "../../server-library/server-library-memory";
   import { untrack } from "svelte";
 
   let {

@@ -1,8 +1,12 @@
 import { buildStoredSlideshow } from "../../compose";
 import type { StoredSlideshow } from "../../library/stored-slideshow";
-import { SERVER_HOME } from "../../server-library/server-library-memory";
 import { DOWNLOADING_SAMPLE } from "../sample-music/sample-song-pick";
-import { chosenSongs, type ImportChoices, type ImportSessionPorts } from "./import-session-types";
+import {
+  chosenSongs,
+  SERVER_HOME,
+  type ImportChoices,
+  type ImportSessionPorts,
+} from "./import-session-types";
 import { CONVERTING_SONG, READING_SONG } from "./music-pick";
 import type { PictureIntake } from "./picture-intake";
 import { songRecord, storeChosenSongs } from "./sample-track-intake";
