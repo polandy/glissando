@@ -243,7 +243,17 @@ export const en: Catalogue = {
     one: "The other picture is in.",
     other: "The other {count} pictures are in.",
   },
+  "import.bringingIn": "Bringing in your pictures · {done} of {count}",
+  "import.bringingInText":
+    "You can already play, sort and remove. Keep this tab open until all are in.",
+  "import.stop": "Stop",
+  "import.ready": "Slideshow ready · {pictures}",
+  "import.oneAtATime": "Wait until the pictures of the other slideshow are in.",
   "import.storageFull": "Not enough storage.",
+  "import.storageFullRest": {
+    one: " {count} picture is in; the rest was left out.",
+    other: " {count} pictures are in; the rest was left out.",
+  },
   "import.storageFullText": "Not all pictures fit on this device.",
   "import.chooseFewer": "Choose fewer pictures",
   "import.orDeleteOld": "or delete old slideshows.",

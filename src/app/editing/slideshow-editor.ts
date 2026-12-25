@@ -222,6 +222,18 @@ export class SlideshowEditor extends MusicAndCardEdits {
     this.#show(withDurationOf(shown, stamped));
   }
 
+  /** Shows an edit made to the stored slideshow behind this editor, so the next save keeps it. */
+  takeOver(edit: (slideshow: StoredSlideshow) => StoredSlideshow): void {
+    const edited = edit(this.#slideshow);
+    // A save under way would store the version without the edit last.
+    if (this.#saver.pending) {
+      this.#apply(edited);
+      return;
+    }
+    this.#saver.adopt(edited);
+    this.#show(edited);
+  }
+
   /** The screen closes: its undo toast would act on a slideshow no longer shown. */
   dispose(): void {
     this.#undos.end();

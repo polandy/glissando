@@ -9,11 +9,14 @@
     demo,
     onCreate,
     onPickFile,
+    createBlocked = false,
   }: {
     /** The "Load demo slideshow" button (docs/dev/app/INSTALLING_AND_OFFLINE.md). */
     demo: { visible: boolean; state: DemoSlideshowState; onLoad: () => void };
     onCreate: () => void;
     onPickFile: () => void;
+    /** The pictures of another slideshow still come in. */
+    createBlocked?: boolean;
   } = $props();
 
   const { t } = getTranslator();
@@ -25,7 +28,13 @@
   {#if demo.visible}
     <DemoSlideshowButton state={demo.state} onLoad={demo.onLoad} />
   {/if}
-  <button class="btn primary large" type="button" onclick={onCreate}>
+  <button
+    class="btn primary large"
+    type="button"
+    disabled={createBlocked}
+    title={createBlocked ? t("import.oneAtATime") : undefined}
+    onclick={onCreate}
+  >
     <Icon name="plus" />{t("start.newSlideshow")}
   </button>
   <button class="btn ghost" type="button" onclick={onPickFile}>

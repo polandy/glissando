@@ -16,6 +16,8 @@ export interface PictureCullingPorts {
   onError(error: unknown): void;
 }
 
+export const BLURRY = "blurry";
+
 /** Set-aside pictures as step 1 shows them, each in capture order. */
 export type SetAsideGroup =
   | {
@@ -24,7 +26,7 @@ export type SetAsideGroup =
       readonly keptId: string;
       readonly pictures: readonly StoredPicture[];
     }
-  | { readonly kind: "blurry"; readonly pictures: readonly StoredPicture[] };
+  | { readonly kind: typeof BLURRY; readonly pictures: readonly StoredPicture[] };
 
 export interface CullingState {
   /** The checks since the last cull; null once every picture taken in is checked. */
@@ -221,9 +223,9 @@ export class PictureCulling {
       return pictures.length === 0 ? [] : [{ kind: "similar", keptId, pictures }];
     });
     const blurry = [...this.#setAside.values()]
-      .filter(({ reason }) => reason === "blurry")
+      .filter(({ reason }) => reason === BLURRY)
       .map(({ picture }) => picture)
       .sort((first, second) => Date.parse(first.capturedAt) - Date.parse(second.capturedAt));
-    return blurry.length === 0 ? similar : [...similar, { kind: "blurry", pictures: blurry }];
+    return blurry.length === 0 ? similar : [...similar, { kind: BLURRY, pictures: blurry }];
   }
 }

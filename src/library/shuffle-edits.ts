@@ -53,12 +53,13 @@ export function sortSlideshowByCaptureDate(slideshow: StoredSlideshow): StoredSl
   return withPictureOrder(slideshow, order, undefined);
 }
 
-/** Removed pictures are skipped; ones added since follow in their current order. */
+/** Removed pictures are skipped; ones added since follow, or sort in by date without `ownOrder`. */
 export function restoreOrder(
   slideshow: StoredSlideshow,
   wantedIds: readonly string[],
   ownOrder: true | undefined,
 ): StoredSlideshow {
+  if (!ownOrder) return sortSlideshowByCaptureDate(slideshow);
   const present = new Set(slideshow.pictures.map((picture) => picture.id));
   const restored = wantedIds.filter((id) => present.has(id));
   const wanted = new Set(restored);

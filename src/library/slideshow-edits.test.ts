@@ -57,6 +57,18 @@ describe("removePicture", () => {
 });
 
 describe("restorePictures", () => {
+  it("puts a picture back at its date when earlier ones came in meanwhile", () => {
+    const taken = (id: string, day: string) => ({
+      ...picture(id),
+      capturedAt: `2025-07-${day}T10:00:00Z`,
+    });
+    const before = slideshow([], { pictures: [taken("a", "02"), taken("b", "03")] });
+    const { slideshow: without, removed } = removePicture(before, "a");
+    const added = addPictures(without, [taken("early", "01")], "atEnd");
+
+    expect(ids(restorePictures(added, [removed]))).toEqual(["early", "a", "b"]);
+  });
+
   it("puts pictures removed one after another back at their former positions", () => {
     const original = slideshow(["a", "b", "c", "d", "e"]);
     const first = removePicture(original, "b");

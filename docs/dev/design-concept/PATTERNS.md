@@ -68,6 +68,7 @@ A message that stays, inline at its cause, above the content it concerns.
 | error | Coral tint and edge, alert icon   | Something failed and needs the user                            | `alert`               |
 | mint  | Mint tint and edge, check icon    | A lasting confirmation ("Saved to …")                          | `status`              |
 | mint  | Mint tint and edge, info icon     | Advice before a long step starts ("Keep Glissando in front …") | none (`live={false}`) |
+| mint  | Mint tint and edge, info icon     | Work that goes on, with its meter ("Bringing in your …")       | none (`live={false}`) |
 | mint  | Mint tint and edge, info icon     | An offer the user can leave ("2 pictures set aside …")         | none (`live={false}`) |
 
 Padding 12 px, radius 10 px, text in ink. It says what happened and what to do, with the way

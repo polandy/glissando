@@ -4,6 +4,7 @@
   import type { FocusPass, FocusPassState } from "../../library/focus-pass";
   import type { LibraryStore } from "../../library/library-store";
   import { browserObjectUrls, ObjectUrls } from "../media/object-urls";
+  import type { RunningImports } from "../import/running-imports";
   import type { SetAsideHandover } from "../import/set-aside-handover";
   import type { OpenNotice } from "../glissando-file/open-flow";
   import StartScreen from "../screens/StartScreen.svelte";
@@ -53,6 +54,7 @@
     toaster,
     chosenSongMarks,
     setAside,
+    runningImports,
     newId,
     onSaveAsFile,
   }: {
@@ -88,6 +90,8 @@
     chosenSongMarks: ChosenSongMarks;
     /** A deleted slideshow's pictures set aside are forgotten with it. */
     setAside: Pick<SetAsideHandover, "forget">;
+    /** A new slideshow waits for a running import; deleting a slideshow ends its own. */
+    runningImports: Pick<RunningImports, "busy" | "subscribe" | "forget">;
     newId: () => string;
     /** Starts the save of a device slideshow as a `.glissando` file. */
     onSaveAsFile: (slideshowId: string) => void;
@@ -109,6 +113,7 @@
     onError,
   });
 
+  let importing = $state(false);
   let server = $state.raw<ServerShelf | null>(null);
 
   /** Cards deleted while their undo toast shows; they stay stored until it leaves. */
@@ -148,7 +153,16 @@
   }
 
   const cards = new LibraryCardActions({
-    ...initialOf(() => ({ store, toaster, chosenSongMarks, setAside, newId, now, onError })),
+    ...initialOf(() => ({
+      store,
+      toaster,
+      chosenSongMarks,
+      setAside,
+      runningImports,
+      newId,
+      now,
+      onError,
+    })),
     automaticTitle: (slideshow) =>
       titleForCaptureRange(
         slideshow.pictures.map((picture) => picture.capturedAt),
@@ -174,6 +188,11 @@
 
   onMount(() => {
     const stopFocus = focusPass.subscribe((next) => (passState = next));
+    const stopImports = runningImports.subscribe(() => {
+      const ended = importing && !runningImports.busy;
+      importing = runningImports.busy;
+      if (ended) reload();
+    });
     const stopDemo = demoSlideshow.subscribe((next) => (demoState = next));
     const stopServerFocus = serverFocusPass.subscribe((next) => (serverPassState = next));
     reload();
@@ -189,6 +208,7 @@
     });
     return () => {
       stopFocus();
+      stopImports();
       stopDemo();
       stopServerFocus();
       stopServer();
@@ -217,6 +237,7 @@
     focusSearches={passState.slideshows}
     serverFocusSearches={serverPassState.slideshows}
     {onCreate}
+    createBlocked={importing}
     today={now().toISOString()}
     {onOpen}
     {updateWaiting}

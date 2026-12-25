@@ -39,9 +39,7 @@ export class ObjectUrls {
   }
 
   sync(ids: readonly string[]): void {
-    if (this.#disposed) {
-      throw new Error("these object URLs were disposed; create a new ObjectUrls to show media");
-    }
+    this.#requireLive();
     const next = new Set(ids);
     for (const id of [...this.#wanted]) {
       if (!next.has(id)) {
@@ -49,7 +47,13 @@ export class ObjectUrls {
         this.#drop(id);
       }
     }
-    for (const id of next) {
+    this.add(ids);
+  }
+
+  /** Shows these too, keeping the others. */
+  add(ids: readonly string[]): void {
+    this.#requireLive();
+    for (const id of ids) {
       if (!this.#wanted.has(id)) {
         this.#wanted.add(id);
         this.#track(this.#load(id));
@@ -69,6 +73,12 @@ export class ObjectUrls {
     for (const id of [...this.#wanted]) {
       this.#wanted.delete(id);
       this.#drop(id);
+    }
+  }
+
+  #requireLive(): void {
+    if (this.#disposed) {
+      throw new Error("these object URLs were disposed; create a new ObjectUrls to show media");
     }
   }
 

@@ -1,21 +1,13 @@
-import { createMemoryStorage } from "../testing/memory-storage";
-import { createStorageChosenSongMarks } from "../sample-music/chosen-song-marks";
 import "../../styles/tokens.css";
 import "../../styles/base.css";
-import { createRawSnippet } from "svelte";
 import { afterEach, describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
-import { FocusPass } from "../../library/focus-pass";
-import { FakeFocusDetector } from "../../library/testing/fake-focus-detector";
 import { MemoryLibraryStore } from "../../library/testing/memory-store";
-import { FakeScheduler } from "../../ui-kit/testing/fake-scheduler";
-import { createTranslator, type Language } from "../i18n/translator";
-import { Toaster } from "../toast/toaster";
+import type { Language } from "../i18n/translator";
 import { whenRendered } from "../testing/when-rendered";
-import { mountWithTranslator } from "../testing/mount-with-translator";
 import { storedPicture } from "../testing/picture-fixtures";
-import StartRoute from "./StartRoute.svelte";
 import { storeWithShow } from "./slideshow-route-harness";
+import { mountStart as mountStartRoute } from "./testing/start-route-harness";
 
 /** Engines set the card text a few pixels apart. */
 const CARD_HEIGHT_TOLERANCE = 16;
@@ -57,53 +49,8 @@ async function delayedStore(filled: () => Promise<MemoryLibraryStore> = storeWit
   return { store, release };
 }
 
-function mountStart(store: MemoryLibraryStore, language: Language = "de") {
-  const pass = new FocusPass({
-    store,
-    detector: new FakeFocusDetector(() => ({ kind: "none" })),
-    log: () => {},
-    reportError: () => {},
-  });
-  const props = {
-    store,
-    serverLibrary: {
-      availability: { subscribe: () => () => {} },
-      store: {},
-      memory: {},
-    } as never,
-    focusPass: pass,
-    serverFocusPass: pass,
-    playStartAnimation: false,
-    onError: (error: unknown) => {
-      throw error;
-    },
-    now: () => new Date("2025-12-01T10:00:00Z"),
-    onCreate: () => {},
-    onOpen: () => {},
-    updateWaiting: false,
-    onSettings: () => {},
-    onOpenFile: () => {},
-    notice: null,
-    onDismissNotice: () => {},
-    onReload: () => {},
-    statusBar: createRawSnippet(() => ({ render: () => "<footer></footer>" })),
-    serverOn: false,
-    onSetUpFrame: () => {},
-    onHideFrameCard: () => {},
-    frameCardShown: false,
-    demoSlideshow: {
-      state: { kind: "idle" as const, online: true },
-      subscribe: () => () => {},
-      start: async () => {},
-    },
-    publicInstall: false,
-    toaster: new Toaster(new FakeScheduler()),
-    newId: () => "new-id",
-    chosenSongMarks: createStorageChosenSongMarks(createMemoryStorage(), () => {}),
-    setAside: { forget: () => Promise.resolve() },
-    onSaveAsFile: () => {},
-  };
-  const mounted = mountWithTranslator(StartRoute, props, { current: createTranslator(language) });
+function mountStart(store: MemoryLibraryStore, language: Language = "de"): HTMLElement {
+  const mounted = mountStartRoute(store, { language });
   destroy = mounted.destroy;
   return mounted.target;
 }

@@ -199,7 +199,7 @@
     onBack={() => navigator.back()}
     guardLeave={(guard) => navigator.guardLeave(guard)}
     onDiscard={(leave) => inBackground(importFlow.discard(leave))}
-    onCreated={(slideshow) => inBackground(importFlow.created(slideshow.id))}
+    onCreated={(slideshow) => inBackground(importFlow.created(slideshow))}
     onOpenFile={(file) => inBackground(openFlow.open(file, "pictures"))}
     notice={noticeFor("pictures")}
     onDismissNotice={() => openFlow.dismissNotice()}
@@ -261,6 +261,7 @@
         chosenSongMarks={services.chosenSongMarks}
         setAside={importFlow.setAside}
         skippedFiles={importFlow.skippedFiles}
+        runningImports={importFlow.running}
         onBack={() => navigator.back()}
         onPlay={() => startPlaying(services, slideshowId)}
         onPlayFrom={(pictureId) => startPlaying(services, slideshowId, pictureId)}

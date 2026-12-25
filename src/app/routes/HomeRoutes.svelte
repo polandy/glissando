@@ -66,6 +66,7 @@
     {serverLibrary}
     chosenSongMarks={services.chosenSongMarks}
     setAside={importFlow.setAside}
+    runningImports={importFlow.running}
     focusPass={services.focusPass}
     serverFocusPass={services.serverFocusPass}
     playStartAnimation={logoPlays}

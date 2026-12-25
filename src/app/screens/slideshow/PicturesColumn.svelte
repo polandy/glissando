@@ -3,6 +3,8 @@
   import type { FrameScheduler } from "../../../player";
   import type { Scheduler } from "../../../ui-kit/scheduler";
   import type { SlideshowDetails, SlideshowStorage, StorageAction } from "../view-models";
+  import ImportBanner from "./ImportBanner.svelte";
+  import type { ImportOffer } from "./import-offer";
   import MissingPicturesNotice from "./MissingPicturesNotice.svelte";
   import PictureStrip from "./PictureStrip.svelte";
   import PlayPreview from "./PlayPreview.svelte";
@@ -38,6 +40,7 @@
     onStorageAction,
     setAside,
     skipped,
+    importing,
     onLookAtSetAside,
     holdScheduler,
     frameScheduler,
@@ -72,6 +75,7 @@
     onStorageAction: (action: StorageAction) => void;
     setAside: SetAsideOffer | undefined;
     skipped: SkippedOffer | undefined;
+    importing: ImportOffer | undefined;
     /** Opens the sheet with the pictures set aside. */
     onLookAtSetAside: () => void;
     holdScheduler: Scheduler;
@@ -126,7 +130,7 @@
     bind:this={preview}
     coverUrl={slideshow.coverUrl}
     durationSeconds={slideshow.durationSeconds}
-    durationApproximate={slideshow.durationApproximate}
+    durationApproximate={slideshow.durationApproximate || (importing?.progress ?? null) !== null}
     {onPlay}
     pulse={pulsePlay}
     {onTv}
@@ -147,6 +151,16 @@
       onLook={onLookAtSetAside}
       onTakeAllIn={() => leaveNotice(setAside.onTakeAllIn)}
       onForget={() => leaveNotice(setAside.onForget)}
+    />
+  {/if}
+
+  {#if importing !== undefined}
+    <ImportBanner
+      offer={{
+        ...importing,
+        onStop: () => leaveNotice(importing.onStop),
+        onDismissStorageFull: () => leaveNotice(importing.onDismissStorageFull),
+      }}
     />
   {/if}
 

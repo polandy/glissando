@@ -7,6 +7,8 @@ import type { SampleSongPickPorts, SampleSongRow } from "../sample-music/sample-
 import type { ChosenMusic, MusicPickPorts, PendingSong } from "./music-pick";
 import type { PictureIntakePorts } from "./picture-intake";
 
+export const SERVER_HOME = "server" satisfies SlideshowHome;
+
 /** What `ImportSession` needs from its host: storage, the server and picking music and pictures. */
 export interface ImportSessionPorts extends PictureIntakePorts, MusicPickPorts {
   readonly store: LibraryStore;

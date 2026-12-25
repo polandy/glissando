@@ -64,6 +64,7 @@ function mountStart(store: MemoryLibraryStore) {
       newId: () => "copy-id",
       chosenSongMarks: createStorageChosenSongMarks(createMemoryStorage(), () => {}),
       setAside: { forget: () => Promise.resolve() },
+      runningImports: { busy: false, subscribe: () => () => {}, forget: async () => {} },
       onSaveAsFile: (id: string) => saved.push(id),
     },
     { current: createTranslator("en") },

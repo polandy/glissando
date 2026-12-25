@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import {
   expectSlideshowScreen,
   chooseFiles,
@@ -10,7 +10,20 @@ import {
 } from "./support/app";
 import { expectCapturedDates } from "./support/picture-dates";
 import { openApp } from "./support/browser";
+import { holdBlobReads } from "./support/hold-blob-reads";
 import { silentTrack, textFile } from "./support/media";
+import { expectNoSidewaysOverflow } from "./support/overflow";
+import { player } from "./support/player";
+import { tile } from "./support/strip";
+
+/** Phones, the narrowest and a tablet in landscape. */
+const SCREEN_SIZES = [
+  { width: 320, height: 640 },
+  { width: 360, height: 800 },
+  { width: 390, height: 844 },
+  { width: 412, height: 915 },
+  { width: 1194, height: 834 },
+] as const;
 
 test.use(GERMAN_BROWSER);
 
@@ -173,3 +186,68 @@ test.describe("Removing chosen pictures", () => {
     await expect(page.getByText("13.07.2025 – 14.07.2025")).toBeVisible();
   });
 });
+
+// Spec: docs/dev/app/IMPORT_WIZARD.md, While the pictures still come in
+test("E2E-184 Weiter works while pictures still come in; the slideshow's screen counts them in, a picture removed meanwhile stays removed, and the slideshow plays", async ({
+  page,
+}) => {
+  const releaseImport = await createWhileImporting(page);
+  await expect(page.getByRole("button", { name: "Abspielen", exact: true })).toContainText("ca.");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await tile(page, 2, "14.07.2025").press("Delete");
+  await expect(tile(page, 2, "14.07.2025")).toHaveCount(0);
+
+  await releaseImport();
+  await expect(page.getByText("Diashow fertig · 3 Bilder")).toBeVisible();
+  await expect(page.getByText(/Deine Bilder kommen herein/)).toHaveCount(0);
+  await expect(tile(page, 1, "12.07.2025")).toBeVisible();
+  await expect(tile(page, 2, "13.07.2025")).toBeVisible();
+  await expect(tile(page, 3, "15.07.2025")).toBeVisible();
+
+  await page.reload();
+  await expect(tile(page, 3, "15.07.2025")).toBeVisible();
+  await expect(tile(page, 4, "15.07.2025")).toHaveCount(0);
+  await page.getByRole("button", { name: "Abspielen", exact: true }).click();
+  await expect(player(page, "Juli 2025").getByText("1 / 3", { exact: true })).toBeVisible();
+});
+
+// Spec: docs/dev/app/IMPORT_WIZARD.md, While the pictures still come in (Banner)
+test("E2E-185 the notice of a running import fits every screen size, in light and dark", async ({
+  page,
+}) => {
+  await createWhileImporting(page);
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    for (const size of SCREEN_SIZES) {
+      await page.setViewportSize(size);
+      await expect(page.getByRole("button", { name: "Stoppen", exact: true })).toBeVisible();
+      await expectNoSidewaysOverflow(page, `${colorScheme} ${size.width}x${size.height}`);
+    }
+  }
+});
+
+/** Creates a slideshow of two pictures while two more are held. Returns the release of those. */
+async function createWhileImporting(page: Page): Promise<() => Promise<void>> {
+  const pictures = await picturesTakenOn(page, [
+    "2025-07-13",
+    "2025-07-14",
+    "2025-07-12",
+    "2025-07-15",
+  ]);
+  await openImport(page);
+  await choosePictures(page, pictures.slice(0, 2), 2);
+  const releaseImport = await holdBlobReads(page);
+  await page.getByRole("button", { name: "Bilder hinzufügen" }).click();
+  await chooseFiles(
+    page,
+    page.getByRole("menuitem", { name: "Bilder und Videos" }),
+    pictures.slice(2),
+  );
+  await expect(page.getByText("Import läuft · 2 von 4 fertig")).toBeVisible();
+
+  await page.getByRole("button", { name: "Weiter" }).click();
+  await page.getByRole("button", { name: "Ohne Musik erstellen" }).click();
+  await expectSlideshowScreen(page);
+  await expect(page.getByText("Deine Bilder kommen herein · 2 von 4")).toBeVisible();
+  return releaseImport;
+}

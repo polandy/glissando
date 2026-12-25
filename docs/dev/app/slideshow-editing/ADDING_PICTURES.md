@@ -48,7 +48,7 @@
 ## Pictures set aside
 
 An import for a new slideshow on this device may set pictures aside (Culling, [IMPORT_WIZARD.md](../IMPORT_WIZARD.md)).
-Creating the slideshow hands their list to its screen (`import/set-aside-handover.ts`,
+Creating the slideshow, or the end of an import that still ran then, hands their list to its screen (`import/set-aside-handover.ts`,
 `routes/screen-set-aside.svelte.ts`). "Add media" hands over none.
 
 - **Notice** (`screens/slideshow/SetAsideNotice.svelte`): above the strip, "2 pictures set aside because
@@ -67,7 +67,7 @@ Creating the slideshow hands their list to its screen (`import/set-aside-handove
 
 ## Files left out
 
-Creating a slideshow also hands its screen the files the import could not take, in memory
+Creating a slideshow, or the end of an import that still ran then, also hands its screen the files the import could not take, in memory
 (`import/skipped-files-handover.ts`): not a picture or unreadable, not decodable, too large, or not
 downloaded from Immich. Duplicates and refused videos are not reported after creation. "Add media" hands
 over none.

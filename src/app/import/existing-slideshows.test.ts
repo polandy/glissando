@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { StoredSlideshow } from "../../library/stored-slideshow";
 import { ServerLibraryUnavailableError } from "../../server-library/server-library-client";
-import { existingSlideshowsOf } from "./existing-slideshows";
+import { automaticTitleAmong, existingSlideshowsOf } from "./existing-slideshows";
 
 const slideshow = (title: string, capturedAt: string): StoredSlideshow =>
   ({ title, pictures: [{ capturedAt }] }) as unknown as StoredSlideshow;
@@ -40,5 +40,20 @@ describe("existingSlideshowsOf", () => {
     const broken = { listSlideshows: () => Promise.reject(new Error("broken")) };
 
     await expect(existingSlideshowsOf({ device, server: broken }, true)).rejects.toThrow("broken");
+  });
+});
+
+describe("automaticTitleAmong", () => {
+  const JULY = "2025-07-01T10:00:00Z";
+  const own = { ...slideshow("July 2025", JULY), id: "own" };
+
+  it("does not avoid the title the slideshow itself has", async () => {
+    expect(await automaticTitleAmong(listing(own), own, "en")).toBe("July 2025");
+  });
+
+  it("differs from the title of another slideshow of the same day", async () => {
+    const other = { ...own, id: "other" };
+
+    expect(await automaticTitleAmong(listing(own, other), own, "en")).not.toBe("July 2025");
   });
 });

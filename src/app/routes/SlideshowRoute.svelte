@@ -57,6 +57,7 @@
     chosenSongMarks,
     setAside,
     skippedFiles,
+    runningImports,
     onBack,
     onPlay,
     onPlayFrom,
@@ -99,6 +100,7 @@
         focus: screenFocus,
         setAside,
         skippedFiles,
+        runningImports,
         focusPass,
         editorPorts: { chosenSongMarks, toaster, newId, now, random, onError, onGone },
         addedPictureIds,
@@ -148,7 +150,10 @@
   );
   // The ids are handed over once, when the screen opens after adding.
   const newPictureIds: ReadonlySet<string> = initialOf(() => new Set(addedPictureIds));
-  const pictureActions = slideshowRoutePictureActions(() => editor);
+  const pictureActions = slideshowRoutePictureActions(
+    () => editor,
+    (pictureIds) => runningImports.touched(slideshowId, pictureIds),
+  );
   const editorActions = slideshowRouteEditorActions(() => editor);
   const details = $derived(
     stored === null
@@ -223,10 +228,14 @@
     previewPorts={{ clock: performanceClock, frames: animationFrames }}
     reducedMotion={reducedMotion.current}
     onDelete={() =>
-      deleteShownSlideshow(store, slideshowId, editor, chosenSongMarks, setAside).then(
-        onDeleted,
-        onError,
-      )}
+      deleteShownSlideshow(
+        store,
+        slideshowId,
+        editor,
+        chosenSongMarks,
+        runningImports,
+        setAside,
+      ).then(onDeleted, onError)}
     exportState={exports.menuState(exportProgress, slideshowId)}
     {onExport}
     onShareOpened={exports.measure}
@@ -244,14 +253,17 @@
     onLookAgain={(pictureIds) => focusPass.lookAgain(pictureIds)}
     setAside={screenSlideshow.setAside.offer(stored?.pictures ?? [])}
     skipped={screenSlideshow.skipped}
+    importing={screenSlideshow.importing}
   />
 {:else}
   <RouteSkeleton variant="strip" />
 {/if}
 {#if playing !== null && stored !== null}
+  <!-- An open player keeps the pictures it opened with while an import adds more. -->
+  {@const opened = untrack(() => stored)}
   <PlayerLayer
     {store}
-    {stored}
+    stored={opened}
     {musicOutput}
     {decodeClipSound}
     onClose={onBack}
