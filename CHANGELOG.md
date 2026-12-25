@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.24](https://github.com/polandy/glissando/compare/glissando-v0.1.23...glissando-v0.1.24) (2026-12-25)
+
+
+### Features
+
+* **tv:** the phone connects after the fourth letter ([#613](https://github.com/polandy/glissando/issues/613)) ([c6f24c6](https://github.com/polandy/glissando/commit/c6f24c695aa0faece84b7cb7baa7a8874b113ab9))
+
 ## [0.1.23](https://github.com/polandy/glissando/compare/glissando-v0.1.22...glissando-v0.1.23) (2026-12-25)
 
 
