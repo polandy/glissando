@@ -59,6 +59,8 @@
     setAside,
     skippedFiles,
     runningImports,
+    cutOffImports,
+    newSlideshowSongs,
     onBack,
     onPlay,
     onPlayFrom,
@@ -102,6 +104,8 @@
         setAside,
         skippedFiles,
         runningImports,
+        cutOffImports,
+        newSlideshowSongs,
         focusPass,
         editorPorts: { chosenSongMarks, toaster, newId, now, random, onError, onGone },
         addedPictureIds,
@@ -159,7 +163,10 @@
   const details = $derived(
     stored === null
       ? null
-      : thumbnails.details(stored, translator.language, chosenSongMarks.has(stored.id)),
+      : {
+          ...thumbnails.details(stored, translator.language, chosenSongMarks.has(stored.id)),
+          songComing: screenSlideshow.songComing,
+        },
   );
   const storage = $derived(stored === null ? null : screenStorage.of(stored, { serverOn, saving }));
   screenMoodBeats.loadWithSongs(() => stored);
@@ -233,6 +240,7 @@
         chosenSongMarks,
         runningImports,
         setAside,
+        cutOffImports,
       ).then(onDeleted, onError)}
     exportState={exports.menuState(exportProgress, slideshowId)}
     {onExport}
@@ -252,6 +260,7 @@
     setAside={screenSlideshow.setAside.offer(stored?.pictures ?? [])}
     skipped={screenSlideshow.skipped}
     importing={screenSlideshow.importing}
+    cutOff={screenSlideshow.cutOff}
   />
 {:else}
   <RouteSkeleton variant="strip" />

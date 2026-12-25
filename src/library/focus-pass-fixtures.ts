@@ -139,6 +139,7 @@ type WriteMethodName =
   | "putMusicBeats"
   | "putMusicLoudness"
   | "claimMedia"
+  | "noteImport"
   | "releaseClaim"
   | "deleteSlideshow"
   | "deleteUnreferencedMedia";
@@ -203,6 +204,11 @@ export class WriteRecordingStore extends MemoryLibraryStore {
   override claimMedia(...args: Parameters<MemoryLibraryStore["claimMedia"]>): Promise<void> {
     this.writes.push("claimMedia");
     return super.claimMedia(...args);
+  }
+
+  override noteImport(...args: Parameters<MemoryLibraryStore["noteImport"]>): Promise<void> {
+    this.writes.push("noteImport");
+    return super.noteImport(...args);
   }
 
   override releaseClaim(...args: Parameters<MemoryLibraryStore["releaseClaim"]>): Promise<void> {

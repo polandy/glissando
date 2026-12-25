@@ -26,6 +26,8 @@ export interface NewSlideshowFlowPorts {
   /** The title from the capture dates, distinct from the other slideshows' titles. */
   automaticTitle(slideshow: StoredSlideshow): Promise<string>;
   readonly navigator: Pick<Navigator, "route" | "open">;
+  /** Has a song fetched for the stored slideshow, behind everything else. */
+  chooseSong(slideshowId: string): void;
   /** Lets the import go on behind the stored slideshow. */
   created(slideshow: StoredSlideshow, intake: PictureIntake, after: AfterCreation): Promise<void>;
   readonly toaster: Pick<Toaster, "current" | "show">;
@@ -104,6 +106,7 @@ export class NewSlideshowFlow {
     });
     const slideshow = { ...built, title: await automaticTitle(built) };
     await store.saveSlideshow(slideshow);
+    this.#ports.chooseSong(slideshow.id);
     const show = sameRoute(navigator.route, START_ROUTE);
     const made = show ? null : this.#tellMade(slideshow.id);
     await this.#ports.created(slideshow, intake, {

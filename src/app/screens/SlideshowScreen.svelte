@@ -78,6 +78,7 @@
     onLookAgain,
     setAside,
     skipped,
+    cutOff,
     importing,
   }: SlideshowScreenProps = $props();
 
@@ -178,6 +179,7 @@
         {onStorageAction}
         {setAside}
         {skipped}
+        {cutOff}
         {importing}
         onLookAtSetAside={() => sheets.open({ kind: SET_ASIDE_SHEET })}
         {holdScheduler}
@@ -190,7 +192,6 @@
         {onRename}
         onShare={() => sheets.open({ kind: "share" })}
         {onEditMusic}
-        onEditTransitions={() => sheets.open({ kind: "transitions" })}
         onEditLook={() => sheets.open({ kind: "look" })}
         onEditMood={() => sheets.open({ kind: "mood" })}
         onEditPortraitPictures={() => sheets.open({ kind: "portraitPictures" })}

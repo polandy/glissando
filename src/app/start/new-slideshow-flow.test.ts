@@ -45,6 +45,7 @@ function setUp({
   const logged: unknown[] = [];
   const errors: unknown[] = [];
   const cleanUps: string[] = [];
+  const songsChosen: string[] = [];
   const navigator = {
     route: START_ROUTE as Route, // cast: a test moves it on
     open: (route: Route) => void opened.push(route),
@@ -69,6 +70,7 @@ function setUp({
     language: () => "en",
     automaticTitle: ({ title }) => Promise.resolve(`${title}, the second`),
     navigator,
+    chooseSong: (slideshowId) => void songsChosen.push(slideshowId),
     created: (slideshow, intake, after) => {
       creations.push({ slideshow, intake, after });
       return Promise.resolve();
@@ -93,6 +95,7 @@ function setUp({
     logged,
     errors,
     cleanUps,
+    songsChosen,
     imports: () => imports,
     release: (name: string) => gates.get(name)?.resolve(undefined),
   };
@@ -140,6 +143,15 @@ describe("NewSlideshowFlow", () => {
     });
     expect(states.at(-1)).toEqual({ bringingIn: false, problem: null });
     expect(toaster.current).toBeNull();
+  });
+
+  it("asks for a song once the slideshow is stored, while its pictures still come in", async () => {
+    const { flow, creations, songsChosen } = setUp({ held: ["second.jpg"] });
+
+    await flow.take([FIRST, SECOND]);
+
+    expect(creations[0]?.intake.pictures.state.busy).toBe(true);
+    expect(songsChosen).toEqual(["show-1"]);
   });
 
   it("makes no slideshow when nothing could be read, and says so", async () => {

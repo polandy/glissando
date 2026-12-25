@@ -8,13 +8,10 @@ test.use(GERMAN_BROWSER);
 
 const TRACK_BPM = 120;
 
-test("E2E-079 picking Calm says its picture times, transitions and motion in one sentence, and leaving it by another transition keeps an undo", async ({
+test("E2E-079 picking Calm says its picture times, transitions and motion in one sentence, and a transition chip that leaves it keeps an undo", async ({
   page,
 }) => {
   const calmRow = page.getByRole("button", { name: /^Stimmung Ruhig/ });
-  const transitionsRow = page.getByRole("button", {
-    name: "Übergänge Überblenden, lang nach Stimmung",
-  });
   const sheet = page.getByRole("dialog", { name: "Stimmung" });
   const customTile = sheet.getByRole("radio", { name: "Keine Stimmung" });
   const calmTile = sheet.getByRole("radio", { name: "Ruhig" });
@@ -27,8 +24,6 @@ test("E2E-079 picking Calm says its picture times, transitions and motion in one
   await createSlideshowWithMusic(page, clickTrackWav("Takt.wav", 20, TRACK_BPM));
   // A new slideshow starts on Calm (ADR-0050).
   await expect(calmRow).toBeVisible();
-  // The Transitions row lives behind the Fine settings fold (ADR-0048).
-  await page.getByRole("button", { name: "Weitere Einstellungen" }).click();
 
   await calmRow.click();
   await expect(sheet).toBeVisible();
@@ -61,25 +56,32 @@ test("E2E-079 picking Calm says its picture times, transitions and motion in one
   await expect(sheet).toBeHidden();
 
   await expect(calmRow).toBeVisible();
-  await expect(transitionsRow).toBeVisible();
+  await calmRow.click();
+  const fold = sheet.getByRole("button", { name: /^Übergänge und Bewegung/ });
+  const push = sheet.getByRole("radio", { name: "Schieben", exact: true });
+  // The beat sentence lengthens the text above the fold, which would push it down.
+  await expect(sentence).toHaveText(calmSentence);
+  await fold.click();
+  // The opened fold scrolls itself into view; a tap before that lands beside its chip.
+  await expect(sheet.getByRole("button", { name: "Zurück auf Automatisch" })).toBeInViewport({
+    ratio: 0.9,
+  });
+  await push.click();
+  await expect(push).toBeChecked();
+  await expect(customTile).toBeChecked();
 
-  await transitionsRow.click();
-  const transitionsSheet = page.getByRole("dialog", { name: "Übergänge der Diashow" });
-  const pushTile = transitionsSheet.getByRole("radio", { name: "Schieben" });
-  await expect(transitionsSheet).toBeVisible();
-  await pushTile.click();
-  await expect(pushTile).toHaveAttribute("aria-checked", "true");
-  await transitionsSheet.getByRole("button", { name: "Fertig" }).click();
-  await expect(transitionsSheet).toBeHidden();
-
-  const toast = page.getByRole("status").filter({ hasText: "Keine Stimmung ist an" });
-  await expect(toast).toBeVisible();
+  const toast = sheet.getByRole("status").filter({ hasText: "Keine Stimmung ist an" });
   await toast.getByRole("button", { name: "Rückgängig" }).click();
+  await expect(calmTile).toBeChecked();
+  await sheet.getByRole("button", { name: "Fertig" }).click();
   await expect(calmRow).toBeVisible();
   await editsStored(page);
 
   await page.reload();
   await expect(calmRow).toBeVisible();
+  await page.getByRole("button", { name: "Weitere Einstellungen" }).click();
+  await expect(page.getByRole("button", { name: /^Hochformatbilder/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Übergänge/ })).toHaveCount(0);
 });
 
 test("E2E-192 a transition and a motion chosen in the Mood sheet are stored and survive a reload", async ({

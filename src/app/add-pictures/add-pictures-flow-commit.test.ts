@@ -14,6 +14,19 @@ describe("AddPicturesFlow committing", () => {
     expect(log).toContain("look for focus");
   });
 
+  it("says which slideshow got its pictures, but not when adding failed", async () => {
+    const { addedTo } = await committing(["p1"]);
+    expect(addedTo).toEqual(["s1"]);
+
+    const failing = setUp();
+    failing.flow.open(SHOW_1, "device");
+    const commit = failing.flow.commit();
+    failing.sessions[0]?.failCommit(new Error("store failed"));
+    await commit;
+    expect(failing.errors).toHaveLength(1);
+    expect(failing.addedTo).toEqual([]);
+  });
+
   it("keeps the new ids in the slideshow's editors and forgets them once it is left", async () => {
     const { flow } = await committing(["p1"]);
 

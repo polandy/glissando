@@ -1,12 +1,14 @@
 // Spec: docs/dev/app/IMPORT_WIZARD.md
 import { expect, test } from "@playwright/test";
 import {
+  choosePictures,
   createSlideshowFromFiles,
   editsStored,
   expectSlideshowScreen,
   GERMAN_BROWSER,
   picturesTakenOn,
 } from "./support/app";
+import { expectImportNoted } from "./support/import-claims";
 import { expectCapturedDates } from "./support/picture-dates";
 import { openApp } from "./support/browser";
 import { expectNoSidewaysOverflow } from "./support/overflow";
@@ -118,4 +120,45 @@ test("E2E-185 the notice of a running import fits every screen size, in light an
       await expectNoSidewaysOverflow(page, `${colorScheme} ${size.width}x${size.height}`);
     }
   }
+});
+
+// Spec: docs/dev/library/ABANDONED_IMPORTS.md, An import that was cut off
+test("E2E-196 a reload while pictures come in leaves a notice with the missing count, and choosing the files again completes the slideshow", async ({
+  page,
+}) => {
+  const pictures = await picturesTakenOn(page, FOUR_DAYS);
+  await createWhileImporting(page, pictures, STORED_FIRST);
+  await expectImportNoted(page, { expectedCount: FOUR_DAYS.length, arrivedCount: STORED_FIRST });
+
+  await page.reload();
+
+  const notice = page.getByRole("status").filter({ hasText: "2 Bilder sind nicht angekommen." });
+  const chooseAgain = notice.getByRole("button", { name: "Noch einmal auswählen", exact: true });
+  await expect(chooseAgain).toBeVisible();
+  await expectCapturedDates(page, ["13.07.2025", "14.07.2025"]);
+  const original = page.viewportSize();
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    for (const size of SCREEN_SIZES) {
+      await page.setViewportSize(size);
+      await expect(chooseAgain).toBeVisible();
+      await expectNoSidewaysOverflow(page, `${colorScheme} ${size.width}x${size.height}`);
+    }
+  }
+  if (original !== null) await page.setViewportSize(original);
+
+  await chooseAgain.click();
+  await choosePictures(page, pictures, FOUR_DAYS.length - STORED_FIRST);
+  await page.getByRole("button", { name: "2 hinzufügen", exact: true }).click();
+
+  await expect(page.getByRole("status").filter({ hasText: "2 Bilder hinzugefügt" })).toBeVisible();
+  await expect(tile(page, 1, "12.07.2025", { isNew: true })).toBeVisible();
+  await expect(tile(page, 2, "13.07.2025")).toBeVisible();
+  await expect(tile(page, 3, "14.07.2025")).toBeVisible();
+  await expect(tile(page, 4, "15.07.2025", { isNew: true })).toBeVisible();
+  await expect(notice).toHaveCount(0);
+
+  await page.reload();
+  await expect(tile(page, 4, "15.07.2025")).toBeVisible();
+  await expect(notice).toHaveCount(0);
 });

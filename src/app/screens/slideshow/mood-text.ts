@@ -41,13 +41,6 @@ export function moodSubtitle(t: Translator["t"], mood: SlideshowMood | undefined
   return mood === "calm" ? t("mood.calmSubtitle") : t("mood.livelySubtitle");
 }
 
-/** "{name}, long" or "{name}, short": the Transitions row under a mood. */
-export function moodTransitionText(t: Translator["t"], mood: SlideshowMood): string {
-  return mood === "calm"
-    ? t("mood.transitionLong", { name: t("effect.crossfade") })
-    : t("mood.transitionShort", { name: t("mood.transitionMixedName") });
-}
-
 export interface MoodSentenceInput {
   readonly stored: StoredSlideshow;
   /** The shown mood, which stands in for the stored one. */

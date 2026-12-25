@@ -54,7 +54,8 @@ test("E2E-140 offline, the sample-music block dims the tracks that are not on th
   // Creating starts a clean-up that deletes the unused track; its going tells that it is done.
   await expect.poll(() => isTrackOnDevice(page, STORED_TRACK_MEDIA_ID)).toBe(false);
   await storeSampleTrackOnDevice(page, STORED_TRACK_MEDIA_ID);
-  // The suggested song's download failed above; only what follows counts.
+  // The suggested song's download fails above; only what follows counts.
+  await expect(page.getByRole("button", { name: "Music None Add music" })).toBeVisible();
   requestedUrls.length = 0;
 
   const dialog = await openMusicEditorAddSongDialog(page, "en");

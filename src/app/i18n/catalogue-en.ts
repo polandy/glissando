@@ -267,6 +267,15 @@ export const en: Catalogue = {
     "You can already play, sort and remove. Keep this tab open until all are in.",
   "import.stop": "Stop",
   "import.ready": "Slideshow ready · {pictures}",
+  "import.cutOffStrong": {
+    one: "{count} picture did not make it in.",
+    other: "{count} pictures did not make it in.",
+  },
+  "import.cutOffText":
+    " The tab was closed while they were coming in. What is already here is safe.",
+  "import.chooseAgain": "Choose them again",
+  "import.leaveIt": "Leave it",
+  "import.cutOffHint": "Pictures already in the slideshow are skipped.",
   "import.oneAtATime": "Wait until the pictures of the other slideshow are in.",
   "import.storageFull": "Not enough storage.",
   "import.storageFullRest": {
@@ -557,6 +566,7 @@ export const en: Catalogue = {
   "add.addAnyway": "Add anyway",
   // English copy of a picture's chosen picture length and transition; typed to the German keys.
   "slideshow.musicLength": "{duration} of music",
+  "slideshow.songComing": "Choosing a song …",
   "slideshow.songChosenForYou": "Chosen for you",
   "slideshow.pictureLabelOwnDuration": ", chosen picture length {duration}",
   "slideshow.pictureLabelOwnTransition": ", chosen transition {effect}",
@@ -604,30 +614,12 @@ export const en: Catalogue = {
   "effect.dissolve": "Dissolve",
   "effect.cut": "Hard cut",
   "effect.alternate": "Alternating",
-  // English copy of the slideshow's default transition; typed to the German keys.
-  "slideshow.transitionDefault": "automatic",
-  "slideshow.transitionOwnChoice": "chosen",
-  "slideshow.transitionOwnCount": {
-    one: "{count} picture chosen",
-    other: "{count} pictures chosen",
-  },
-  "transitions.title": "Slideshow transitions",
-  "transitions.default": "Automatic",
-  "transitions.ownChoice": "Chosen",
-  "transitions.defaultTag": "Automatic",
-  "transitions.hintAlternate":
-    "The effects alternate from picture to picture, never the same one twice in a row.",
-  "transitions.hintCut": "The pictures follow one another without a transition.",
-  "transitions.hintMood": "Set by the mood {name}. Choosing another turns the mood off.",
-  "transitions.hintEffect": "Every transition: {effect}.",
+  // English copy of the note on pictures keeping a chosen transition; typed to the German keys.
   "transitions.ownKept": {
     one: "Picture {numbers} keeps its chosen transition – change it in the picture editor.",
     other: "Pictures {numbers} keep their chosen transitions – change them in the picture editor.",
   },
   "transitions.numberList": "{rest} and {last}",
-  "transitions.reset": "Back to crossfade",
-  "transitions.alreadyDefault": "The transitions are already set to crossfade",
-  "transitions.resetDone": "Transitions back to crossfade",
   // English copy of the slideshow's colour grade; typed to the German keys.
   "slideshow.lookDefault": "automatic",
   "look.title": "Look",
@@ -671,14 +663,10 @@ export const en: Catalogue = {
   "mood.calm": "Calm",
   "mood.lively": "Lively",
   "mood.custom": "No mood",
-  "mood.byMood": "by mood",
   "mood.pictureTimesWithBeats": "~{seconds} · {beats} beats",
   "mood.pictureTimesNoBeat": "~{seconds}",
   "mood.kenBurnsGentle": "Gentle",
   "mood.kenBurnsStrong": "Strong",
-  "mood.transitionLong": "{name}, long",
-  "mood.transitionShort": "{name}, short",
-  "mood.transitionMixedName": "Mixed",
   "mood.calmSubtitle": "Slow, soft",
   "mood.livelySubtitle": "Quick, on the beat",
   "mood.customSubtitle": "Your settings",

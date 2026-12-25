@@ -7,6 +7,7 @@ export interface MusicTileInput {
   readonly musicSeconds: number | null;
   readonly durationSeconds: number;
   readonly songChosenForYou?: boolean;
+  readonly songComing?: boolean;
 }
 
 /** The Music tile's value and summary (ADR-0048). */
@@ -15,14 +16,15 @@ export interface MusicTileValue {
   readonly summary: string;
 }
 
-/** Name or song count, then "Chosen for you" or a differing length; without music, "None", "Add music". */
+/** Name or song count, then "Chosen for you" or a length; without music, "None" and a next step. */
 export function musicTileValue(
   t: Translator["t"],
   formatDuration: Translator["formatDuration"],
   slideshow: MusicTileInput,
 ): MusicTileValue {
   if (slideshow.songCount === 0) {
-    return { value: t("slideshow.noMusic"), summary: t("slideshow.addMusic") };
+    const summary = slideshow.songComing === true ? "slideshow.songComing" : "slideshow.addMusic";
+    return { value: t("slideshow.noMusic"), summary: t(summary) };
   }
   const value =
     slideshow.songCount > 1

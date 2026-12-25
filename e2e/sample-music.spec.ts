@@ -114,6 +114,54 @@ test.describe("in German", () => {
     }
   }
 
+  test("E2E-195 a slideshow made from Neue Diashow gets a song by itself, marked Für dich gewählt", async ({
+    page,
+  }) => {
+    // Once the start screen shows, the app's own first clean-up is queued ahead of this track.
+    await expect(page.getByRole("button", { name: "Neue Diashow" }).first()).toBeVisible();
+    await storeSampleTrackOnDevice(page, SUGGESTED_TRACK_MEDIA_ID, { claimed: true });
+    await createFromFiles(page, await picturesTakenOn(page, ["2025-07-12", "2025-07-14"]));
+
+    const tile = page.getByRole("button", { name: /^Musik / });
+    // The tile shortens a long file name in its middle.
+    await expect(tile).toContainText(/Before the .*Awakens/);
+    await expect(tile).toContainText("Für dich gewählt");
+    await expectNoSidewaysScroll(page, "slideshow screen");
+
+    await tile.click();
+    const songs = page.getByRole("list", { name: "Songs" });
+    await expect(songs.getByText(`${SUGGESTED_TRACK_TITLE}.mp3`)).toBeVisible();
+    await expect(songs.getByText("Für dich gewählt")).toBeVisible();
+    await expectSongsMeasured(page, 1);
+  });
+
+  test("E2E-194 with the sample-music address failing a new slideshow says a song is being chosen, then has no music and a working music editor", async ({
+    page,
+  }) => {
+    const held = Promise.withResolvers<Route>();
+    await page.route(`${SAMPLE_MUSIC_BASE_URL}**`, (route: Route) => held.resolve(route));
+    await createFromFiles(page, await picturesTakenOn(page, ["2025-07-12", "2025-07-14"]));
+
+    const tile = page.getByRole("button", { name: /^Musik / });
+    await expect(tile).toContainText("Ein Song wird ausgesucht …");
+    await expectNoSidewaysScroll(page, "slideshow screen, choosing");
+    // On a phone's chip too: a summary that is only read out is one pixel wide.
+    const summary = tile.getByText("Ein Song wird ausgesucht …");
+    expect((await summary.boundingBox())?.width).toBeGreaterThan(1);
+
+    await (await held.promise).abort();
+    await expect(tile).toContainText("Musik hinzufügen");
+    await tile.click();
+    await expect(page.getByText("Noch keine Musik")).toBeVisible();
+    const dialog = await openAddSongDialog(page, "de");
+    await chooseSongFiles(page, dialog, [silentTrack("Mein Song.wav", 5)], "de");
+    await closeAddSongDialog(dialog, "de");
+    await expect(
+      page.getByRole("list", { name: "Songs" }).getByText("Mein Song.wav"),
+    ).toBeVisible();
+    await expectSongsMeasured(page, 1);
+  });
+
   test("E2E-180 the import wizard's music step opens with a song chosen, marked as chosen until the music is touched", async ({
     page,
   }) => {

@@ -15,6 +15,18 @@ const toggle = () => {
   return found;
 };
 describe("SlideshowScreen, the Fine settings fold", () => {
+  it("lists portrait pictures and trip chapters, and no transitions row", () => {
+    const storage: KeyValueStorage = createMemoryStorage({ "glissando.fineSettingsFold": "open" });
+
+    mountScreen(details(["a"]), { fineSettingsFold: createStorageFineSettingsFoldStore(storage) });
+
+    const fold = document.getElementById(toggle().getAttribute("aria-controls") ?? "");
+    const rows = [...(fold?.querySelectorAll("button") ?? [])].map((row) => row.textContent.trim());
+    expect(rows).toContainEqual(expect.stringContaining("Hochformatbilder"));
+    expect(fold?.querySelector('[role="switch"]')?.getAttribute("aria-label")).toBe("Reisekapitel");
+    expect(rows).not.toContainEqual(expect.stringContaining("Übergänge"));
+  });
+
   it("starts folded, without anything stored for the device", () => {
     mountScreen(details(["a"]), {
       fineSettingsFold: createStorageFineSettingsFoldStore(createMemoryStorage()),

@@ -18,7 +18,8 @@ other slideshow. A self-hosted Glissando has no demo.
    Glissando asks **Where are the pictures?** first: on this device, in a folder on this device (with its
    subfolders), or in Immich (on a self-hosted Glissando: its JPEG pictures, found by day, album, person,
    folder, favourites or month). They are ordered by capture date, and your pictures stay untouched.
-   With files or a folder, the slideshow opens as soon as the first picture is in, and the rest join it. Its
+   With files or a folder, the slideshow opens as soon as the first picture is in, and the rest join it. It
+   also gets one of the sample songs by itself (see **Add music**). Its
    screen counts them in; meanwhile you can play, sort and remove. If you go elsewhere before the first
    picture is in, a message tells you when the slideshow is in the library, and **Open** takes you there. If
    none of the files can be read as a picture, no slideshow is made and the library says why. Keep the
@@ -28,11 +29,12 @@ other slideshow. A self-hosted Glissando has no demo.
    From Immich, two steps follow: look through the pictures (**Next** works once one is in), then choose
    music and create the slideshow. (A slideshow that lives on your Glissando server is created once all its
    pictures are linked.)
-2. **Add music**: tap **Music** on the slideshow's screen, then **Add a song**. When you start from Immich, one of
-   the sample songs that come with Glissando is already chosen (offline, only
-   one already on this device). It is downloaded without asking (about 4 MB) and, as the only song,
-   repeats to the end of the slideshow; "Chosen for you" marks it until you change the music.
-   Choose from the nine sample songs, or add
+2. **Add music**: a slideshow made from your files or a folder already gets one of the sample songs that come with Glissando
+   (offline, only one already on this device). It is downloaded without asking (about 4 MB) and, as the
+   only song, repeats to the end of the slideshow; "Chosen for you" marks it until you change the
+   music. While it is on its way, **Music** reads "Choosing a song …"; music you add, remove or change
+   meanwhile wins. If it cannot be downloaded, or you reload before it arrives, the slideshow has no
+   music. From Immich you choose the song in the music step instead. To add music yourself, tap **Music** on the slideshow's screen, then **Add a song**. Choose from the nine sample songs, or add
    your own in any common format (MP3, M4A, Ogg, FLAC, WAV …), up to 20 minutes long and 200 MB
    each. Pick the part of the song to use; the slideshow is timed to fit it. Several songs work too,
    automatically matched in loudness so none plays louder than the rest; the music editor lets you
@@ -82,7 +84,8 @@ music is shorter than the pictures, it says so, and **Repeat the music** lets th
 until the slideshow ends, with "Undo". Moving the slider or choosing "Fill the music" while a mood
 is on switches the mood off and keeps its transitions and motion, with "Undo".
 
-The Mood sheet also has **Transitions and motion**, a fold showing what is in force: open it to tap
+The Mood sheet also has **Transitions and motion**, the one place to set the slideshow's
+transition. It is a fold showing what is in force: open it to tap
 the change between pictures (the eight transitions) or the motion (Automatic, Gentle, Strong or
 None). A tap stores at once. While a mood is on, it switches the mood off and keeps everything else
 as the mood had it, with "Undo". **Back to automatic** sets crossfade and automatic motion, leaves
@@ -166,7 +169,9 @@ groups; choose a row and its sheet opens, with **Back** (or Esc) to the list and
   you to wait a few minutes. Once connected, one button shows this slideshow on the TV; **Pick
   another slideshow** lists the others. The remote then opens inside Glissando: play and pause, the
   picture before or after, the position, the music's volume and **Start over**. **Back** returns to the
-  slideshow while the TV plays on; **Disconnect** brings the TV back to its code.
+  slideshow while the TV plays on; there, **On TV** or **Show on a TV** opens the remote again, no
+  code needed, until you disconnect or reload Glissando. To connect another TV from that slideshow,
+  disconnect first. **Disconnect** brings the TV back to its code.
 
 **Keep or move**
 
@@ -190,6 +195,11 @@ groups; choose a row and its sheet opens, with **Back** (or Esc) to the list and
   memory: up to 1 GiB on a device with 8 GB or more, 512 MiB where the browser does not tell (Safari,
   Firefox), less on a small phone. A larger one is skipped or refused with a message naming the
   limit; nothing is saved.
+- Keep the tab open while the pictures of a new slideshow come in. If it is closed or reloaded before
+  all are in, the slideshow keeps those that made it and says how many did not: **Choose them again**
+  lets you pick the files once more and skips the ones already there, **Leave it** keeps the slideshow
+  as it is. Opened over plain `http://` from another device, Glissando cannot tell and shows no such
+  message.
 - The path at the top (Library / your slideshow / …) is tappable: **Library** brings you home from
   any screen. A phone shows only where you are; the back arrow takes you up.
 - If the music is a little shorter than the pictures, they shrink to fit it on their own. If it

@@ -11,7 +11,7 @@
     summary,
     onclick,
   }: {
-    /** Which row, as a class: "music", "transitions". */
+    /** Which row, as a class: "music", "portrait". */
     name: string;
     label: string;
     value: string;

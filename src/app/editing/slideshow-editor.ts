@@ -1,6 +1,6 @@
 import { withDurationOf } from "../composed-duration/stamp-duration";
 import type { OwnKenBurns } from "../../library/own-ken-burns";
-import type { SlideshowTransition, TransitionChoice } from "../../library/own-timing";
+import type { TransitionChoice } from "../../library/own-timing";
 import type { PortraitPictures } from "../../library/portrait-pictures";
 import { setSlideshowEnergyPacing } from "../../library/slideshow-edits";
 import type { StoredPicture, StoredSlideshow } from "../../library/stored-slideshow";
@@ -155,14 +155,6 @@ export class SlideshowEditor extends MusicAndCardEdits {
 
   resetTiming(pictureId: string): void {
     this.#pictureSettings.resetTiming(pictureId);
-  }
-
-  setSlideshowTransition(transition: SlideshowTransition): void {
-    this.#pictureSettings.setSlideshowTransition(transition);
-  }
-
-  resetSlideshowTransition(): void {
-    this.#pictureSettings.resetSlideshowTransition();
   }
 
   setPortraitPictures(portraitPictures: PortraitPictures): void {

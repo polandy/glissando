@@ -60,7 +60,6 @@ function editorOver(store: MemoryLibraryStore, toaster: Toaster): SlideshowEdito
     motionAutomaticText: () => "Bewegung wieder automatisch",
     timingAutomaticText: () => "Zeitablauf wieder automatisch",
     captionClearedText: () => "Bildtitel entfernt",
-    slideshowTransitionResetText: () => "Übergänge wieder auf Überblenden",
     openingCardRemovedText: () => "Titelbild entfernt",
     closingCardRemovedText: () => "Schlussbild entfernt",
     chapterDeletedText: () => "Kapitel gelöscht",

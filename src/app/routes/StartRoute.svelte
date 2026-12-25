@@ -4,6 +4,7 @@
   import type { FocusPass, FocusPassState } from "../../library/focus-pass";
   import type { LibraryStore } from "../../library/library-store";
   import { browserObjectUrls, ObjectUrls } from "../media/object-urls";
+  import type { CutOffImports } from "../import/cut-off-imports";
   import type { RunningImports } from "../import/running-imports";
   import type { SetAsideHandover } from "../import/set-aside-handover";
   import type { NewSlideshowView } from "../screens/view-models";
@@ -57,6 +58,7 @@
     chosenSongMarks,
     setAside,
     runningImports,
+    cutOffImports,
     newId,
     onSaveAsFile,
   }: {
@@ -95,6 +97,8 @@
     setAside: Pick<SetAsideHandover, "forget">;
     /** A new slideshow waits for a running import; deleting a slideshow ends its own. */
     runningImports: Pick<RunningImports, "busy" | "subscribe" | "forget">;
+    /** Goes with a deleted slideshow. */
+    cutOffImports: Pick<CutOffImports, "forget">;
     newId: () => string;
     /** Starts the save of a device slideshow as a `.glissando` file. */
     onSaveAsFile: (slideshowId: string) => void;
@@ -162,6 +166,7 @@
       chosenSongMarks,
       setAside,
       runningImports,
+      cutOffImports,
       newId,
       now,
       onError,

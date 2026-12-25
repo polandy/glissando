@@ -73,15 +73,15 @@ The info panel (ADR-0048, mockup option A:
   a summary, and opens its sheet:
   - **Music**: "3 songs" or the song's name (middle cut with "…" past 24 characters at every
     width), with "11:20 of music" underneath when it differs from the slideshow's length.
-    Without music: "None" and "Add music". While the suggested song is marked, "Chosen for you"
-    is underneath instead (import-wizard/MUSIC.md, "The suggested song").
+    Without music: "None" and "Add music", or "Choosing a song …" (NAVIGATION.md). While the
+    suggested song is marked, "Chosen for you" is underneath instead.
   - **Mood**: the mood's name, with one short phrase underneath ("Slow, soft", "Quick, on the
     beat", "Your settings" under Custom). The derived numbers (picture times, beats, motion,
     energy) are in the Mood sheet only.
   - **Look**: its name beside a swatch.
 - **"Fine settings"**: a toggle (`aria-expanded`), folded until opened; its state is remembered
-  on the device for every slideshow. It opens Transitions and Portrait pictures as
-  rows (label, value, summary, chevron; the whole row opens the sheet) and Trip chapters as an
+  on the device for every slideshow. It opens Portrait pictures as a
+  row (label, value, summary, chevron; the whole row opens the sheet) and Trip chapters as an
   inline switch row with a one-line helper (the slideshow-wide automatic-chapters switch), then
   storage. E2E-083: tiles up front, Fine settings folded by default, its state
   survives a reload.
@@ -91,4 +91,4 @@ the panel as a compact card, then the strip's header and the strip, so Play and 
 tiles share a phone screen (390 x 844, with "More settings" closed or open). The card is one
 title row (the title and "Share"; no eyebrow, no date range), the Music/Mood/Look tiles
 shrunk to chips (icon, small uppercase label, the value in at most two lines; only Mood keeps
-its phrase, and Music its "Chosen for you") and the "More settings" row.
+its phrase, and Music "Chosen for you" or "Choosing …") and the "More settings" row.

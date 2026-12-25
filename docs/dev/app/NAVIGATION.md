@@ -52,6 +52,14 @@ Every "New slideshow" control starts the same way (`start/NewSlideshowEntry.svel
   instead of greyed out; the header's button is disabled. Once the first picture is stored, the slideshow is created on
   this device without music, with an automatic title and the mood Calm; its screen opens and the rest
   comes in there ([IMPORT_WIZARD.md](IMPORT_WIZARD.md), "While the pictures still come in").
+- **Its song** (ADR-0067; `start/new-slideshow-song.ts`): once the slideshow is stored, independent of
+  the pictures still coming in, the suggested song is fetched in the background, under the wizard's
+  conditions (import-wizard/MUSIC.md, "The suggested song"). Meanwhile the Music tile reads "Choosing a
+  song …". It joins the open screen's editor, else the stored record, repeating and marked "Chosen for
+  you", and is no undo step: removing the song is the way back. It is dropped, unmarked, if the user
+  changed the music meanwhile (picking a file or a sample song counts at once). One that cannot be
+  fetched leaves the slideshow silent without a message; so does a reload before it arrived. A build
+  without sample music fetches nothing (E2E-194, E2E-195).
 - **Left the library meanwhile**: the slideshow is created all the same and the app stays where the user
   is. The toast "Your new slideshow is in the library" with "Open" says so; while it still shows as the
   import ends, "Slideshow ready" does not replace it, so "Open" stays within reach.

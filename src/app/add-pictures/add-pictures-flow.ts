@@ -35,6 +35,8 @@ export interface AddPicturesFlowPorts<Session extends AddingSession> {
   readonly toaster: Pick<Toaster, "show">;
   /** Looks for the new pictures' focus in the background. */
   readonly focusPass: Pick<FocusPass, "start">;
+  /** The slideshow got the chosen pictures. */
+  committed(slideshowId: string): void;
   reportError(error: unknown): void;
   /** The toast's text when the slideshow was deleted meanwhile. */
   goneText(): string;
@@ -169,6 +171,7 @@ export class AddPicturesFlow<Session extends AddingSession> {
       return;
     }
     const { slideshowId } = session;
+    this.#ports.committed(slideshowId);
     this.#publish({ session: null, added: { slideshowId, pictureIds }, committing: false });
     this.#ports.deleteAbandonedMedia();
     this.#ports.navigator.open({ screen: "slideshow", slideshowId });

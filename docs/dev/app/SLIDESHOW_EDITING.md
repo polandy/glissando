@@ -9,7 +9,7 @@
 | [Remove, select and reorder](slideshow-editing/REMOVE_SELECT_REORDER.md)                            | Removing a picture, the selection bar, dragging                                  |
 | [Selecting several, moving, removing several](slideshow-editing/SELECTING_SEVERAL.md)               | Select mode and moving or removing a group                                       |
 | [Adding pictures](slideshow-editing/ADDING_PICTURES.md)                                             | Adding pictures to an existing slideshow                                         |
-| [Rename, transitions, portrait pictures and delete](slideshow-editing/RENAME_TRANSITIONS_DELETE.md) | The title, the transitions and portrait pictures sheets, deleting                |
+| [Rename, transitions, portrait pictures and delete](slideshow-editing/RENAME_TRANSITIONS_DELETE.md) | The title, where transitions are set, the portrait pictures sheet, deleting      |
 | [Title slide and closing slide](slideshow-editing/TITLE_SLIDES.md)                                  | The two card tiles, the card sheet, defaults, what is stored                     |
 | [Look](slideshow-editing/LOOK.md)                                                                   | The look row and sheet: preview, tiles, back to None                             |
 | [Mood](slideshow-editing/MOOD.md)                                                                   | Calm, Lively or Custom: row, sheet with live preview, leaving by a single change |

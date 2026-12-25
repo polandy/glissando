@@ -69,6 +69,7 @@ export function mountStart(
     chosenSongMarks: createStorageChosenSongMarks(createMemoryStorage(), () => {}),
     setAside: { forget: () => Promise.resolve() },
     runningImports,
+    cutOffImports: { forget: () => {} },
     onSaveAsFile: () => {},
   };
   return mountWithTranslator(StartRoute, props, { current: createTranslator(language) });

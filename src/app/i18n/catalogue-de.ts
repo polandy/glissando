@@ -266,6 +266,15 @@ export const de = {
     "Du kannst schon abspielen, sortieren und entfernen. Lass diesen Tab offen, bis alle da sind.",
   "import.stop": "Stoppen",
   "import.ready": "Diashow fertig · {pictures}",
+  "import.cutOffStrong": {
+    one: "{count} Bild ist nicht angekommen.",
+    other: "{count} Bilder sind nicht angekommen.",
+  },
+  "import.cutOffText":
+    " Der Tab wurde geschlossen, während sie hereinkamen. Was schon da ist, ist sicher.",
+  "import.chooseAgain": "Noch einmal auswählen",
+  "import.leaveIt": "So lassen",
+  "import.cutOffHint": "Bilder, die schon in der Diashow sind, werden übersprungen.",
   "import.oneAtATime": "Warte, bis die Bilder der anderen Diashow da sind.",
   "import.storageFull": "Nicht genug Speicherplatz.",
   "import.storageFullRest": {
@@ -562,6 +571,7 @@ export const de = {
   "add.addAnyway": "Trotzdem hinzufügen",
   // German copy of a picture's chosen picture length and transition; part of the German catalogue.
   "slideshow.musicLength": "{duration} Musik",
+  "slideshow.songComing": "Ein Song wird ausgesucht …",
   "slideshow.songChosenForYou": "Für dich gewählt",
   "slideshow.pictureLabelOwnDuration": ", gewählte Bilddauer {duration}",
   "slideshow.pictureLabelOwnTransition": ", gewählter Übergang {effect}",
@@ -608,28 +618,12 @@ export const de = {
   "effect.dissolve": "Auflösen",
   "effect.cut": "Harter Schnitt",
   "effect.alternate": "Abwechselnd",
-  // German copy of the slideshow's default transition; part of the German catalogue.
-  "slideshow.transitionDefault": "Automatisch",
-  "slideshow.transitionOwnChoice": "gewählt",
-  "slideshow.transitionOwnCount": { one: "{count} Bild gewählt", other: "{count} Bilder gewählt" },
-  "transitions.title": "Übergänge der Diashow",
-  "transitions.default": "Automatisch",
-  "transitions.ownChoice": "Gewählt",
-  "transitions.defaultTag": "Automatisch",
-  "transitions.hintAlternate":
-    "Die Effekte wechseln von Bild zu Bild ab, nie zweimal derselbe hintereinander.",
-  "transitions.hintCut": "Die Bilder folgen ohne Übergang aufeinander.",
-  "transitions.hintMood":
-    "Durch die Stimmung {name} festgelegt. Eine andere Wahl schaltet die Stimmung aus.",
-  "transitions.hintEffect": "Jeder Übergang: {effect}.",
+  // German copy of the note on pictures keeping a chosen transition; part of the German catalogue.
   "transitions.ownKept": {
     one: "Bild {numbers} behält seinen gewählten Übergang – zu ändern im Bildeditor.",
     other: "Bild {numbers} behalten ihren gewählten Übergang – zu ändern im Bildeditor.",
   },
   "transitions.numberList": "{rest} und {last}",
-  "transitions.reset": "Zurück auf Überblenden",
-  "transitions.alreadyDefault": "Die Übergänge stehen schon auf Überblenden",
-  "transitions.resetDone": "Übergänge wieder auf Überblenden",
   // German copy of the slideshow's colour grade (ADR-0044); part of the German catalogue.
   "slideshow.lookDefault": "Automatisch",
   "look.title": "Look",
@@ -673,14 +667,10 @@ export const de = {
   "mood.calm": "Ruhig",
   "mood.lively": "Lebhaft",
   "mood.custom": "Keine Stimmung",
-  "mood.byMood": "nach Stimmung",
   "mood.pictureTimesWithBeats": "~{seconds} · {beats} Beats",
   "mood.pictureTimesNoBeat": "~{seconds}",
   "mood.kenBurnsGentle": "Sanft",
   "mood.kenBurnsStrong": "Kräftig",
-  "mood.transitionLong": "{name}, lang",
-  "mood.transitionShort": "{name}, kurz",
-  "mood.transitionMixedName": "Gemischt",
   "mood.calmSubtitle": "Langsam, sanft",
   "mood.livelySubtitle": "Schnell, auf dem Beat",
   "mood.customSubtitle": "Deine Einstellungen",
