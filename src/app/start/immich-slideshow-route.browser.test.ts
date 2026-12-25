@@ -103,8 +103,8 @@ describe("ImmichSlideshowRoute", () => {
     );
   });
 
-  it("takes the notice away with the selection", async () => {
-    const { flow, target } = mountSelected(unanswered);
+  it("takes the notice away with the selection, also for the next pick", async () => {
+    const { flow, browser, target } = mountSelected(unanswered);
     buttonNamed(target, "2 hinzufügen").click();
     await until(flow, (state) => state.serverDown);
     flushSync();
@@ -113,6 +113,10 @@ describe("ImmichSlideshowRoute", () => {
     buttonNamed(target, "Auswahl entfernen").click();
     flushSync();
 
+    expect(target.querySelector('[role="alert"]')).toBeNull();
+    browser.selection.toggle(photo("lake"));
+    flushSync();
+    expect(buttonNamed(target, "1 hinzufügen").disabled).toBe(false);
     expect(target.querySelector('[role="alert"]')).toBeNull();
   });
 

@@ -199,13 +199,18 @@ test("E2E-198 pictures picked in Immich open as a slideshow on the Glissando ser
   await held.asked;
   await expect(confirm).toBeDisabled();
   await expect(confirm).toHaveAttribute("aria-busy", "true");
+  // Back to the library while the creation runs: it goes on and lands on the shelf shown.
+  await page.getByRole("button", { name: "Zurück", exact: true }).click();
+  await expect(serverSection(page)).toBeVisible();
+  await expect(serverSection(page).getByRole("button", { name: /Server/ })).toHaveCount(0);
   held.release();
-  await expectSlideshowScreen(page);
+  await expect(page.getByText("Deine neue Diashow ist in der Bibliothek")).toBeVisible();
+  await expect(serverSection(page).getByRole("button", { name: /Server/ })).toHaveCount(1);
   expect(server.slideshows).toHaveLength(1);
   expect(server.slideshows[0]?.document.slideshow.pictures).toHaveLength(3);
   expect(server.originalsAsked).toEqual([]);
-  await page.getByRole("button", { name: "Zurück", exact: true }).click();
-  await expect(serverSection(page).getByRole("button", { name: /Server/ })).toHaveCount(1);
+  await page.getByRole("button", { name: "Öffnen" }).click();
+  await expectSlideshowScreen(page);
 });
 
 test("E2E-155 a Glissando server that needs a newer app makes the app ask for an update and keeps the server shelf away", async ({

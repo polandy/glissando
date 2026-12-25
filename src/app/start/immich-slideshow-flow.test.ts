@@ -253,4 +253,19 @@ describe("ImmichSlideshowFlow", () => {
     expect(onServer).toHaveLength(1);
     expect(shown).toEqual(["on-server"]);
   });
+
+  it("tells its listeners when a server slideshow is made, wherever the user is", async () => {
+    const answer = Promise.withResolvers<StoredSlideshow>();
+    const { flow, navigator, onServer } = setUp(() => answer.promise);
+    const made: number[] = [];
+    flow.onServerMade(() => made.push(made.length));
+    flow.open(SERVER_HOME);
+    const taking = flow.take(PHOTOS);
+    navigator.open(START_ROUTE);
+
+    answer.resolve({ ...(onServer[0] as StoredSlideshow), id: "on-server" }); // cast: taken above
+    await taking;
+
+    expect(made).toEqual([0]);
+  });
 });
