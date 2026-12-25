@@ -110,6 +110,8 @@
       <div class="main-column">
         <NoMusicCard
           onAdd={onAddSongs}
+          sampleMusic={samplePreview}
+          {onError}
           {...samplePreview === undefined ? {} : { onOpenSheet: openSheet }}
         />
         {#if pending.length > 0 || sampleRows.length > 0}
