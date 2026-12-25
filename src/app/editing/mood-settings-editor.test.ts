@@ -3,7 +3,7 @@ import { setUp } from "./editor-test-harness";
 
 async function ownSettings() {
   const context = await setUp();
-  context.editor.mood.setTransition("push");
+  context.editor.mood.setTransition("push-left");
   context.editor.mood.setMotion("strong");
   context.editor.setSecondsPerPicture(9);
   const stored = async () => {
@@ -27,7 +27,7 @@ describe("MoodSettingsEditor, transitions and motion", () => {
 
     toaster.act();
 
-    expect(await stored()).toMatchObject({ transition: "push", motion: "strong" });
+    expect(await stored()).toMatchObject({ transition: "push-left", motion: "strong" });
   });
 
   it("undo after leaving a mood restores the mood and the former own settings", async () => {

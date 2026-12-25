@@ -71,6 +71,8 @@ function editorOver(store: MemoryLibraryStore, toaster: Toaster): SlideshowEdito
     lookResetText: () => "Look entfernt",
     moodResetText: () => "Stimmung ausgeschaltet",
     moodNowCustomText: () => "Keine Stimmung ist an",
+    moodLeftKeepsRestText: () => "Keine Stimmung ist an.",
+    moodStyleResetText: () => "Automatisch",
     songRemovedText: () => "Song entfernt",
     shuffledText: () => "",
     sortedByDateText: () => "",

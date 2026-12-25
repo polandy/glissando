@@ -127,7 +127,7 @@ describe("MoodSheet, transitions and motion", () => {
 
     expect(stored()).not.toHaveProperty("mood");
     expect(stored()).toMatchObject({
-      transition: "push",
+      transition: "push-left",
       motion: "gentle",
       pictureLength: "seconds",
       secondsPerPicture: 7,
@@ -184,7 +184,7 @@ describe("MoodSheet, transitions and motion", () => {
     expect(toaster.current?.text).toBe("Deine Einstellungen stehen wieder auf Automatisch");
 
     undo();
-    expect(stored()).toMatchObject({ transition: "push", motion: "strong" });
+    expect(stored()).toMatchObject({ transition: "push-left", motion: "strong" });
   });
 
   it("the reset looks off under a mood and says so", async () => {
