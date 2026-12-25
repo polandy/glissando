@@ -56,8 +56,15 @@ describe("recogniseMusicFormat, which music every target browser plays and which
   });
 
   it.each([
-    ["text", ascii("not audio at all")],
+    ["a text file", ascii("not audio at all\r\n\tnor this\n")],
+    ["text beyond ASCII", new TextEncoder().encode("Lied über den Fluss\n")],
     ["an empty file", new Uint8Array(0)],
+  ])("knows %s as no audio at all", async (_name, bytes) => {
+    expect(await recognise(bytes)).toEqual({ kind: "notAudio" });
+  });
+
+  it.each([
+    ["bytes of no known format", Uint8Array.of(1, 2, 3, 4)],
     ["a WAV with a compressed format", wave(0x11)],
     ["an M4A whose box sizes run past the file", concat(m4a("mp4a").subarray(0, 40))],
   ])("does not know %s", async (_name, bytes) => {

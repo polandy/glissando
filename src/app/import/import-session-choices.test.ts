@@ -25,7 +25,7 @@ describe("ImportSession, its choices of songs", () => {
 
   it("creates a slideshow on the mood Calm, with music too (ADR-0050)", async () => {
     const { session } = await withTwoPictures();
-    await session.addSongs([new File(["tune"], "Sommer.mp3", { type: "audio/mpeg" })]);
+    await session.addSongs([new File(["ID3 tune"], "Sommer.mp3", { type: "audio/mpeg" })]);
 
     const created = await session.create("de");
 
@@ -35,7 +35,7 @@ describe("ImportSession, its choices of songs", () => {
 
   it("creates a slideshow with the music set to repeat when chosen (ADR-0047)", async () => {
     const { session } = await withTwoPictures();
-    await session.addSongs([new File(["tune"], "Sommer.mp3", { type: "audio/mpeg" })]);
+    await session.addSongs([new File(["ID3 tune"], "Sommer.mp3", { type: "audio/mpeg" })]);
     session.setRepeatMusic(true);
 
     expect(choicesOf(session).repeatMusic).toBe(true);
@@ -68,8 +68,8 @@ describe("ImportSession, its choices of songs", () => {
   it("stores every chosen song with the slideshow, in the list's order", async () => {
     const { session, store } = await withTwoPictures();
     await session.addSongs([
-      new File(["first tune"], "Sommer.mp3", { type: "audio/mpeg" }),
-      new File(["second tune"], "Herbst.ogg", { type: "audio/ogg" }),
+      new File(["ID3 first tune"], "Sommer.mp3", { type: "audio/mpeg" }),
+      new File(["ID3 second tune"], "Herbst.ogg", { type: "audio/ogg" }),
     ]);
 
     const created = await session.create("de");
@@ -91,16 +91,16 @@ describe("ImportSession, its choices of songs", () => {
     const stored = await Promise.all(
       created.songs.map(async (song) => (await store.musicBlob(song.id)).text()),
     );
-    expect(stored).toEqual(["first tune", "second tune"]);
+    expect(stored).toEqual(["ID3 first tune", "ID3 second tune"]);
   });
 
   it("adds songs picked later after the songs already in the list", async () => {
     const { session } = await withTwoPictures();
-    await session.addSongs([new File(["a"], "first.mp3", { type: "audio/mpeg" })]);
+    await session.addSongs([new File(["ID3 a"], "first.mp3", { type: "audio/mpeg" })]);
 
     await session.addSongs([
-      new File(["b"], "second.mp3", { type: "audio/mpeg" }),
-      new File(["c"], "third.mp3", { type: "audio/mpeg" }),
+      new File(["ID3 b"], "second.mp3", { type: "audio/mpeg" }),
+      new File(["ID3 c"], "third.mp3", { type: "audio/mpeg" }),
     ]);
 
     expect(
@@ -119,7 +119,9 @@ describe("ImportSession, its choices of songs", () => {
   it("moves a song to another place in the list, and creates the slideshow in that order", async () => {
     const { session } = await withTwoPictures();
     await session.addSongs(
-      ["a.mp3", "b.mp3", "c.mp3"].map((name) => new File([name], name, { type: "audio/mpeg" })),
+      ["a.mp3", "b.mp3", "c.mp3"].map(
+        (name) => new File([`ID3 ${name}`], name, { type: "audio/mpeg" }),
+      ),
     );
 
     session.moveSong(3, 0);
@@ -136,9 +138,9 @@ describe("ImportSession, its choices of songs", () => {
   it("moves a song to a place among the chosen songs, past an unusable one between them", async () => {
     const { session } = await withTwoPictures();
     await session.addSongs([
-      new File(["a"], "a.mp3", { type: "audio/mpeg" }),
-      new File(["x"], "x.broken"),
-      new File(["b"], "b.mp3", { type: "audio/mpeg" }),
+      new File(["ID3 a"], "a.mp3", { type: "audio/mpeg" }),
+      new File(["ID3 x"], "x.broken"),
+      new File(["ID3 b"], "b.mp3", { type: "audio/mpeg" }),
     ]);
 
     session.moveSong(1, 1);
@@ -152,7 +154,7 @@ describe("ImportSession, its choices of songs", () => {
   it("forgets a removed song and keeps the others", async () => {
     const { session } = await withTwoPictures();
     await session.addSongs(
-      ["a.mp3", "b.mp3"].map((name) => new File([name], name, { type: "audio/mpeg" })),
+      ["a.mp3", "b.mp3"].map((name) => new File([`ID3 ${name}`], name, { type: "audio/mpeg" })),
     );
 
     session.removeSong(1);
@@ -175,7 +177,7 @@ describe("ImportSession, its choices of songs", () => {
 
   it("discarding clears the pictures and the choices", async () => {
     const { session } = await withTwoPictures();
-    await session.addSongs([new File(["tune"], "Sommer.mp3", { type: "audio/mpeg" })]);
+    await session.addSongs([new File(["ID3 tune"], "Sommer.mp3", { type: "audio/mpeg" })]);
 
     await session.discard();
 
