@@ -7,14 +7,14 @@
   /** The TV's code as four boxes (tv_remote/IN_THE_APP.md); input replaces the code from there. */
   let {
     code,
+    readOnly,
     disabled,
     onType,
-    onEnter,
   }: {
     code: string;
+    readOnly: boolean;
     disabled: boolean;
     onType: (code: string) => void;
-    onEnter: () => void;
   } = $props();
 
   const { t } = getTranslator();
@@ -24,6 +24,12 @@
 
   // After the sheet's dialog opened, which focuses its first button.
   onMount(() => inBackground(tick().then(focusNext)));
+
+  // A wrong code empties the boxes, and typing starts over at the first.
+  const empty = $derived(code === "");
+  $effect(() => {
+    if (empty) boxes[0]?.focus();
+  });
 
   /** The box the next letter goes into. */
   function focusNext(): void {
@@ -41,10 +47,7 @@
   }
 
   function keydown(index: number, event: KeyboardEvent): void {
-    if (event.key === "Enter") {
-      event.preventDefault();
-      onEnter();
-    } else if (event.key === "Backspace" && code[index] === undefined && index > 0) {
+    if (event.key === "Backspace" && code[index] === undefined && index > 0) {
       event.preventDefault();
       inBackground(typed(index - 1, ""));
     }
@@ -57,11 +60,11 @@
       bind:this={boxes[index]}
       value={code[index] ?? ""}
       {disabled}
+      readonly={readOnly}
       aria-label={t("tvSheet.letter", { number: index + 1, count: TV_CODE_LENGTH })}
       autocomplete="off"
       autocapitalize="characters"
       spellcheck="false"
-      enterkeyhint="go"
       placeholder="·"
       oninput={(event) => inBackground(typed(index, event.currentTarget.value))}
       onkeydown={(event) => keydown(index, event)}
@@ -88,6 +91,10 @@
     font-weight: var(--gl-weight-medium);
     text-align: center;
     text-transform: uppercase;
+  }
+  input:disabled {
+    opacity: 0.45;
+    cursor: default;
   }
   input:focus-visible {
     border-color: var(--gl-accent);

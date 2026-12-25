@@ -15,10 +15,11 @@
   server (`e2e/support/fake-glissando-server.ts`), which runs the real hub and routes in the
   test's process: way A claims by code, chooses, presses pause on the remote and the TV reports
   `paused`; way B opens the remote from the share page's button, plays, pauses and skips; a second phone that enters a code the first phone already claimed is answered "That code
-  doesn't match a TV" while the first stays connected; the TV page closing mid-show makes the remote say "The TV is
+  doesn't match a TV." while the first stays connected; the TV page closing mid-show makes the remote say "The TV is
   not there" with its controls disabled (`closeTvPage` ends the TV's streams in the hub, as a leaving client does); a code
   whose TV never connected idles out (the fake's `advanceTvTime` moves the hub's clock by
-  `SESSION_IDLE_MS`) and the phone's claim answers "That code doesn't match a TV". A
+  `SESSION_IDLE_MS`), the phone's claim answers "That code doesn't match a TV." in place, and the
+  code of a second TV typed into the emptied boxes connects. A
   stream is held open by `vite preview` (`e2e/support/tv-stream-plugin.ts`, registered only when the Playwright web server sets `GLISSANDO_E2E_TV_STREAM=1`), since a fulfilled
   route always ends. All test pictures are generated.
 - Two more cases (`e2e/tv-entry.spec.ts`): the cover's "On TV" button and the TV's pairing

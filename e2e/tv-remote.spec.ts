@@ -47,7 +47,6 @@ test("E2E-051 the TV shows a code, the phone claims it and chooses the slideshow
     .getByRole("textbox")
     .first()
     .fill(code);
-  await sheet.getByRole("button", { name: "Verbinden" }).click();
   await expect(sheet.getByText(`Mit Fernseher ${code} verbunden`, { exact: true })).toBeVisible();
   await expect(tv.getByRole("heading", { name: /Handy verbunden/ })).toBeVisible();
 
@@ -141,7 +140,6 @@ test("E2E-145 a second phone that enters a code already claimed is told it match
       .getByRole("textbox")
       .first()
       .fill(code);
-    await sheet.getByRole("button", { name: "Verbinden" }).click();
     return sheet;
   };
 
@@ -157,7 +155,7 @@ test("E2E-145 a second phone that enters a code already claimed is told it match
   await createServerSlideshow(secondPhone);
   const secondSheet = await enterCode(secondPhone);
 
-  await expect(secondSheet.getByText("Dieser Code passt zu keinem Fernseher")).toBeVisible();
+  await expect(secondSheet.getByText("Der Code passt zu keinem Fernseher.")).toBeVisible();
   await expect(secondSheet.getByText(/^Mit Fernseher .* verbunden$/)).toBeHidden();
   await expect(
     firstSheet.getByText(`Mit Fernseher ${code} verbunden`, { exact: true }),
@@ -190,7 +188,6 @@ test("E2E-147 the TV closes its page mid-show, and the remote says the TV is not
     .getByRole("textbox")
     .first()
     .fill(code);
-  await sheet.getByRole("button", { name: "Verbinden" }).click();
   await expect(sheet.getByText(`Mit Fernseher ${code} verbunden`, { exact: true })).toBeVisible();
   await sheet.getByRole("button", { name: /\d+ Bild/ }).click();
   await sheet.getByRole("button", { name: "Auf dem Fernseher zeigen", exact: true }).click();
@@ -223,14 +220,16 @@ test("E2E-144 a code whose TV never connected idles out, and the phone is told i
   await createServerSlideshow(page);
 
   // A TV page opens its stream at once; a session made by the API alone is a TV that never came.
-  const code = await page.evaluate(async () => {
-    const answer = await fetch("/api/tv/sessions", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: "{}",
+  const createSession = () =>
+    page.evaluate(async () => {
+      const answer = await fetch("/api/tv/sessions", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: "{}",
+      });
+      return ((await answer.json()) as { code: string }).code;
     });
-    return ((await answer.json()) as { code: string }).code;
-  });
+  const code = await createSession();
   expect(code).toHaveLength(TV_CODE_LENGTH);
   server.advanceTvTime(SESSION_IDLE_MS);
 
@@ -238,13 +237,18 @@ test("E2E-144 a code whose TV never connected idles out, and the phone is told i
   const sheet = page.getByRole("dialog", { name: "Auf dem Fernseher zeigen" });
   const boxes = sheet.getByRole("group", { name: "Code vom Fernseher" }).getByRole("textbox");
   await boxes.first().fill(code);
-  await sheet.getByRole("button", { name: "Verbinden" }).click();
 
-  await expect(sheet.getByText("Dieser Code passt zu keinem Fernseher")).toBeVisible();
+  await expect(sheet.getByText("Der Code passt zu keinem Fernseher.")).toBeVisible();
   await expect(sheet.getByText(/^Mit Fernseher .* verbunden$/)).toBeHidden();
 
-  await sheet.getByRole("button", { name: "Neu eingeben" }).click();
   await expect(boxes.first()).toHaveValue("");
+  await expect(boxes.first()).toBeFocused();
+
+  const nextCode = await createSession();
+  await boxes.first().fill(nextCode);
+  await expect(
+    sheet.getByText(`Mit Fernseher ${nextCode} verbunden`, { exact: true }),
+  ).toBeVisible();
 });
 
 test("E2E-176 the TV's pairing screen captions its QR code and code, without scrolling", async ({

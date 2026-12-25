@@ -1361,8 +1361,7 @@ export const de = {
     " im Browser des Fernsehers, dann scanne den Code auf dem Bildschirm mit deiner Kamera oder tippe ihn hier ein.",
   "tvSheet.codeLabel": "Code vom Fernseher",
   "tvSheet.letter": "Buchstabe {number} von {count}",
-  "tvSheet.lettersTyped": "{typed} von {count} Buchstaben",
-  "tvSheet.connect": "Verbinden",
+  "tvSheet.autoConnect": "Nach dem vierten Buchstaben verbindet es sich von selbst.",
   "tvSheet.connecting": "Verbinde …",
   "tvSheet.connected": "Mit Fernseher {code} verbunden",
   "tvSheet.which": "Welche Diashow soll der Fernseher zeigen?",
@@ -1371,10 +1370,10 @@ export const de = {
   "tvSheet.cardFacts": "{pictures} · {duration}",
   "tvSheet.show": "Auf dem Fernseher zeigen",
   "tvSheet.disconnect": "Trennen",
-  "tvSheet.noMatchStrong": "Dieser Code passt zu keinem Fernseher",
-  "tvSheet.noMatchText":
-    "Prüfe die Buchstaben auf dem Fernseher. Ein Code gilt nicht mehr, wenn der Fernseher geschlossen wurde oder 15 Minuten gewartet hat; lade dort die Seite neu, um einen neuen zu bekommen.",
-  "tvSheet.typeAgain": "Neu eingeben",
+  "tvSheet.noMatchStrong": "Der Code passt zu keinem Fernseher.",
+  "tvSheet.noMatchText": " Prüfe die Buchstaben am Fernseher und gib sie noch einmal ein.",
+  "tvSheet.tooMany":
+    "Zu viele falsche Codes. Warte ein paar Minuten und versuche es dann noch einmal.",
   "tvSheet.tvClosed":
     "Der Fernseher wurde geschlossen. Öffne dort wieder {address} und tippe den neuen Code ein.",
   "tvSheet.claimFailed":
