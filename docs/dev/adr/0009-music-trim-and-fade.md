@@ -65,4 +65,5 @@ to 4 are still read.
   (`navigator.audioSession.type = "playback"` where Safari has it). In the fallback, fades are
   lost on iOS only.
 - WebKit on GStreamer (Linux) deadlocks the page when a loading audio element is torn down, so
-  `releaseAudio` takes the source off only once the metadata (or an error) has arrived.
+  `releaseAudio` takes the source off only once the metadata (or an error) has arrived, and
+  once a seek has ended or been given up on ([ADR-0068](0068-a-seek-that-never-ends.md)).

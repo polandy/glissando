@@ -33,7 +33,8 @@ clean-up of unreferenced media.
 ## Reading a song's length
 
 `probeMusic` opens the file in an `<audio>` element for its metadata. An aborted read rejects at
-once; the element drops the file only once it is past loading (`releaseAudio`, ADR-0009).
+once; the element drops the file only once it is past loading (`releaseAudio`, ADR-0009,
+[ADR-0068](../adr/0068-a-seek-that-never-ends.md)).
 
 ## Loudness levelling and song volume
 
