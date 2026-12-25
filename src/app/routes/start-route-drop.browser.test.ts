@@ -61,9 +61,19 @@ async function mountLibrary({ importRuns = false } = {}) {
   return { opened, dropped, toaster, handedOn, toasted };
 }
 
+/** A transfer whose items are file entries; WebKit drops some types from a constructed transfer. */
 function transferOf(files: readonly File[]): DataTransfer {
   const transfer = new DataTransfer();
-  for (const file of files) transfer.items.add(file);
+  transfer.items.add(picture("carrier.jpg"));
+  const entries = files.map((file) => ({
+    isFile: true,
+    isDirectory: false,
+    file: (resolve: (file: File) => void) => resolve(file),
+  }));
+  Object.defineProperty(transfer, "items", {
+    configurable: true,
+    value: entries.map((entry) => ({ webkitGetAsEntry: () => entry })),
+  });
   return transfer;
 }
 
