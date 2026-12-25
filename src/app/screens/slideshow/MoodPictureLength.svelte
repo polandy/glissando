@@ -7,7 +7,13 @@
   import { radioGroupKeys } from "../../components/radio-group-keys";
   import SecondsSlider from "../../components/SecondsSlider.svelte";
   import { getTranslator } from "../../i18n/context";
-  import type { PictureLengthNotice } from "../../music-editor/picture-length-notice";
+  import {
+    FADES_OUT_NOTICE,
+    FITTED_NOTICE,
+    MUSIC_ENDS_EARLY_NOTICE,
+    REPEATS_NOTICE,
+    type PictureLengthNotice,
+  } from "../../music-editor/picture-length-notice";
   import { moodPictureLength, shownLength } from "./mood-picture-length";
 
   /** The Mood sheet's picture length (MOOD.md): a slider under every mood, radios with music. */
@@ -53,33 +59,34 @@
       : formatTotalDuration(seconds(length.slideshowMs), durationApproximate),
   );
 
+  // The line's wording for each notice; the last is "ends with the music".
   function noticeText(notice: PictureLengthNotice): string {
     switch (notice.kind) {
-      case "music-ends-early":
-        return t("music.noticeMusicEndsEarly", { time: formatDuration(seconds(notice.overMs)) });
-      case "fitted":
-        return t("mood.noticeFitted", { seconds: formatTenthSeconds(seconds(notice.shareMs)) });
-      case "repeats":
+      case MUSIC_ENDS_EARLY_NOTICE:
+        return endsEarlyText(notice.overMs);
+      case FITTED_NOTICE:
+        return fittedText(notice.shareMs);
+      case REPEATS_NOTICE:
         return t("mood.noticeRepeats");
-      case "fades-out":
+      case FADES_OUT_NOTICE:
         return t("mood.noticeFades");
-      case "ends-with-music":
+      default:
         return t("mood.noticeEnds");
     }
   }
+  const endsEarlyText = (overMs: number) =>
+    t("music.noticeMusicEndsEarly", { time: formatDuration(seconds(overMs)) });
+  const fittedText = (shareMs: number) =>
+    t("mood.noticeFitted", { seconds: formatTenthSeconds(seconds(shareMs)) });
 
-  // Every wording the line can get, laid unseen under it to reserve its height.
-  const reserved = $derived(
-    length.notice === null
-      ? []
-      : [
-          noticeText({ kind: "fitted", shareMs: length.inForceMs }),
-          noticeText({ kind: "music-ends-early", overMs: length.slideshowMs, tone: "neutral" }),
-          t("mood.noticeRepeats"),
-        ],
-  );
+  // The longest wordings the line can get, laid unseen under it to reserve its height.
+  const reserved = $derived([
+    fittedText(length.inForceMs),
+    endsEarlyText(length.slideshowMs),
+    t("mood.noticeRepeats"),
+  ]);
   const offersRepeat = $derived(
-    length.notice?.kind === "fitted" || length.notice?.kind === "music-ends-early",
+    length.notice?.kind === FITTED_NOTICE || length.notice?.kind === MUSIC_ENDS_EARLY_NOTICE,
   );
 
   function choiceLabel(choice: PictureLength | undefined): string {
