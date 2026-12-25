@@ -125,14 +125,14 @@
 
   function dropped(files: File[]): void {
     const drop = classifyLibraryDrop(files);
-    if (drop.kind === "open") {
-      onOpenFile(drop.file);
+    if (drop.open !== null) {
+      onOpenFile(drop.open);
       return;
     }
     if (drop.leftOutGlissando) {
       toaster.show({ text: translator.t("start.dropMixed"), tone: INFO_TONE });
     }
-    if (drop.files.length > 0 && !importing) onDropPictures([...drop.files]);
+    if (drop.pictures.length > 0 && !importing) onDropPictures([...drop.pictures]);
   }
   let server = $state.raw<ServerShelf | null>(null);
 
