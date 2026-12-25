@@ -47,6 +47,20 @@ describe("SlideshowEditor, the playlist (ADR-0023)", () => {
     expect(editor.slideshow.repeatMusic).toBeUndefined();
   });
 
+  it("a later repeat choice ends the undo of Repeat the music, which would overwrite it", async () => {
+    const { editor, toaster } = await setUp(["a"], [song("m1")]);
+    editor.repeatMusicToTheEnd();
+    const repeatOn = toaster.current;
+    expect(repeatOn).not.toBeNull();
+
+    editor.setRepeatMusic(undefined);
+    editor.setRepeatMusic(true);
+    repeatOn?.action?.run();
+
+    expect(toaster.current).not.toBe(repeatOn);
+    expect(editor.slideshow.repeatMusic).toBe(true);
+  });
+
   it("removes a song with an undo toast that puts it back at its place", async () => {
     const { editor, toaster } = await setUp(["a"], [song("m1"), song("m2"), song("m3")]);
 

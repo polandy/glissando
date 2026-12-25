@@ -72,11 +72,19 @@ For a different feel, tap Mood beside Music and Look on the slideshow's screen (
 picture longer, with soft crossfades and gentle motion; **Lively** changes pictures quickly with
 mixed transitions and stronger motion. Both fit the picture changes to the song's beat,
 so a slow and a fast song pace the same mood differently. A new slideshow starts on Calm; choose
-**No mood**, or set the picture length or "Fill the music" in the music editor, to use your
-own settings. A slideshow without music sets its picture length in the music editor too, below
-"No music yet". Offline, with none of the sample songs on this device, that card says that
+**No mood**, or set the picture length or "Fill the music" in the Mood sheet or the music editor,
+to use your own settings. A slideshow without music sets its picture length there too (in the
+music editor below "No music yet"). Offline, with none of the sample songs on this device, that card says that
 Glissando's songs need a connection the first time they are used. A picture with a chosen picture length, transition or motion keeps it under any mood, and
 changing a single setting while a mood is on turns the mood off, keeping its values as a start.
+
+Below the tiles, **Picture length** shows how long each picture stays right now and a slider from
+2 to 15 seconds. While you drag, the sheet shows the new length, the sentence and the length of the
+whole slideshow (the same as beside Play); letting go stores it. With music you can also pick
+"About … each" or **Fill the music**, and one line says how music and pictures meet. When the
+music is shorter than the pictures, it says so, and **Repeat the music** lets the music play again
+until the slideshow ends, with "Undo". Moving the slider or choosing "Fill the music" while a mood
+is on switches the mood off and keeps its transitions and motion, with "Undo".
 
 The Mood sheet also has **Transitions and motion**, the one place to set the slideshow's
 transition. It is a fold showing what is in force: open it to tap

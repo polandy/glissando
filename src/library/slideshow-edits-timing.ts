@@ -1,4 +1,8 @@
-import { checkPictureLength, type PictureLength } from "./picture-length";
+import {
+  checkPictureLength,
+  OWN_SECONDS_PICTURE_LENGTH,
+  type PictureLength,
+} from "./picture-length";
 import { leaveMood } from "./slideshow-edits-mood";
 import { checkSlideshowMotion, type SlideshowMotion } from "./slideshow-motion";
 import {
@@ -34,6 +38,14 @@ export function setSecondsPerPicture(slideshow: StoredSlideshow, seconds: number
     );
   }
   return { ...leaveMood(slideshow), secondsPerPicture: seconds };
+}
+
+/** The pictures last `seconds` each, also with music, in one edit; leaves a mood first. */
+export function setOwnSecondsPerPicture(
+  slideshow: StoredSlideshow,
+  seconds: number,
+): StoredSlideshow {
+  return { ...setSecondsPerPicture(slideshow, seconds), pictureLength: OWN_SECONDS_PICTURE_LENGTH };
 }
 
 /** `undefined` makes the motion automatic again; leaves a mood first (ADR-0045). */

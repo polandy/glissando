@@ -63,6 +63,7 @@ export function createScreenEditor(
     moodNowCustomText: () => t("mood.nowCustom"),
     moodLeftKeepsRestText: (mood) => t("mood.leftKeepsRest", { mood: moodName(t, mood) }),
     moodStyleResetText: () => t("mood.ownResetDone"),
+    moodRepeatOnText: () => t("mood.repeatOn"),
     songRemovedText: () => t("music.songRemoved"),
     automaticTitle: (slideshow) =>
       titleForCaptureRange(
