@@ -1441,6 +1441,8 @@ export const de = {
   "music.noMusicYet": "Noch keine Musik",
   "music.noMusicWhy":
     "Füge einen Song hinzu oder mehrere; sie laufen nacheinander und die Bilder wechseln auf ihren Takt.",
+  "music.noMusicOffline":
+    "Glissandos Songs brauchen beim ersten Mal eine Verbindung. Füge eine eigene Datei hinzu oder komm wieder, wenn du online bist.",
   "music.songNotReached":
     "Die Diashow endet, bevor dieser Song beginnt; er läuft, sobald sie länger wird.",
   "music.songRemoved": "Song entfernt",

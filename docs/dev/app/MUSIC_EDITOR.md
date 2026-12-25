@@ -36,7 +36,11 @@
     is 44 px itself).
   - **No music yet**: for a slideshow without songs (the panel's "Add music" opens it), a dashed
     card with a music disc, "No music yet", "Add one song or several; they play one after
-    another and the pictures change on their beat." and the accent button "Add a song". Under
+    another and the pictures change on their beat." and the accent button "Add a song". With
+    sample music on, no connection and no sample song on the device, the text instead reads
+    "Glissando's songs need a connection the first time they are used. Add your own file, or
+    come back when you are online." and follows the connection without a reload; if the
+    device's songs cannot be read, the usual text stays and the error is reported. Under
     it, in the main column, the slideshow's **Picture length** — the only place a slideshow
     without music sets it: under a mood, "Picture times are set by the mood Calm — ~7 s"
     (`MoodPictureTimesSection.svelte`, no beats) and "Set them yourself"; under Custom, "About
