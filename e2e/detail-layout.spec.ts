@@ -38,6 +38,7 @@ test("E2E-067 on a tablet the info panel stacks above the pictures with fine set
   expect(panel.y + panel.height).toBeLessThanOrEqual(picture.y);
   expect(panel.width).toBeGreaterThan(TABLET.width * 0.8);
 
+  const portrait = page.getByRole("button", { name: /^Hochformatbilder/ });
   const transitions = page.getByRole("button", { name: /^Übergänge/ });
   const fineSettings = page.getByRole("button", { name: "Weitere Einstellungen" });
   await expect(page.getByRole("button", { name: "Abspielen" })).toHaveCount(1);
@@ -48,20 +49,21 @@ test("E2E-067 on a tablet the info panel stacks above the pictures with fine set
   await expect(page.getByRole("button", { name: /^Musik/ })).toBeVisible();
   await expect(page.getByRole("button", { name: /^Stimmung/ })).toBeVisible();
   await expect(page.getByRole("button", { name: /^Look/ })).toBeVisible();
-  await expect(transitions).toBeHidden();
+  await expect(portrait).toBeHidden();
   await expect(fineSettings).toHaveAttribute("aria-expanded", "false");
   const panelFolded = await boxOf(page.getByRole("complementary"));
 
   await fineSettings.click();
 
   await expect(fineSettings).toHaveAttribute("aria-expanded", "true");
-  await expect(transitions).toBeVisible();
+  await expect(portrait).toBeVisible();
+  await expect(transitions).toHaveCount(0);
   // Opened, the fold's rows push the panel taller than folded.
   const panelOpen = await boxOf(page.getByRole("complementary"));
   expect(panelOpen.height).toBeGreaterThan(panelFolded.height);
 
   await fineSettings.click();
-  await expect(transitions).toBeHidden();
+  await expect(portrait).toBeHidden();
 });
 
 test("E2E-068 on a desktop the info panel stays beside the pictures, fine settings folds there too", async ({
@@ -74,16 +76,18 @@ test("E2E-068 on a desktop the info panel stays beside the pictures, fine settin
   const { panel, picture } = await panelAndFirstPicture(page);
   expect(panel.x).toBeGreaterThan(picture.x + picture.width);
 
+  const portrait = page.getByRole("button", { name: /^Hochformatbilder/ });
   const transitions = page.getByRole("button", { name: /^Übergänge/ });
   const fineSettings = page.getByRole("button", { name: "Weitere Einstellungen" });
   await expect(page.getByRole("button", { name: /^Musik/ })).toBeVisible();
   await expect(fineSettings).toHaveAttribute("aria-expanded", "false");
-  await expect(transitions).toBeHidden();
+  await expect(portrait).toBeHidden();
 
   await fineSettings.click();
 
   await expect(fineSettings).toHaveAttribute("aria-expanded", "true");
-  await expect(transitions).toBeVisible();
+  await expect(portrait).toBeVisible();
+  await expect(transitions).toHaveCount(0);
 });
 
 test("E2E-104 on a phone the slideshow screen shows Play and a row of pictures without scrolling, and turns trip chapters off in place", async ({

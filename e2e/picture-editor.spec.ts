@@ -156,11 +156,20 @@ test("E2E-022 a picture gets its chosen duration and transition, stored, and bot
   await expect(ownTile).toHaveAttribute("aria-pressed", "true");
   await expect(ownTile.getByText("6,5 s", { exact: true })).toBeVisible();
   await expect(ownTile.getByTitle("Kreis", { exact: true })).toBeVisible();
-  // The Transitions row lives behind the Fine settings fold (ADR-0048).
-  await page.getByRole("button", { name: "Weitere Einstellungen" }).click();
-  await expect(
-    page.getByRole("button", { name: "Übergänge Überblenden Automatisch · 1 Bild gewählt" }),
-  ).toBeVisible();
+  // The slideshow's transition is set in the Mood sheet, which names the pictures keeping theirs.
+  await page.getByRole("button", { name: /^Stimmung / }).click();
+  const moodSheet = page.getByRole("dialog", { name: "Stimmung" });
+  await moodSheet.getByRole("button", { name: /^Übergänge und Bewegung/ }).click();
+  // The opened fold scrolls itself into view; a tap before that lands beside its chip.
+  await expect(moodSheet.getByRole("button", { name: "Zurück auf Automatisch" })).toBeInViewport({
+    ratio: 0.9,
+  });
+  await expect(moodSheet).toContainText("Bild 2 behält seinen gewählten Übergang");
+  const push = moodSheet.getByRole("radio", { name: "Schieben", exact: true });
+  await push.click();
+  await expect(push).toBeChecked();
+  await moodSheet.getByRole("button", { name: "Fertig" }).click();
+  await expect(moodSheet).toBeHidden();
 
   await selectionBar.getByRole("button", { name: "Bearbeiten" }).click();
   await expect(timingStateIs("Gewählt")).toBeVisible();
