@@ -112,6 +112,9 @@ export async function setUp(
     lookResetText: () => "Look entfernt",
     moodResetText: () => "Stimmung ausgeschaltet",
     moodNowCustomText: () => "Keine Stimmung ist an",
+    moodLeftKeepsRestText: (mood) =>
+      `Keine Stimmung ist an. Alles andere bleibt wie bei „${mood === "calm" ? "Ruhig" : "Lebhaft"}“.`,
+    moodStyleResetText: () => "Deine Einstellungen stehen wieder auf Automatisch",
     songRemovedText: () => "Song entfernt",
     shuffledText: (count) => `${count} Bilder gemischt`,
     sortedByDateText: (count) => `${count} Bilder nach Datum sortiert`,

@@ -1,5 +1,7 @@
 import type { SlideshowMood } from "../../../library/slideshow-mood";
 import { NO_SONG_BEATS, type SongBeats } from "../../../compose/playlist";
+import type { SlideshowTransition } from "../../../library/own-timing";
+import type { SlideshowMotion } from "../../../library/slideshow-motion";
 import { GREY_PICTURE_COLOURS } from "../../../library/picture-colours";
 import { MemoryLibraryStore } from "../../../library/testing/memory-store";
 import type { StoredPicture, StoredSlideshow } from "../../../library/stored-slideshow";
@@ -31,6 +33,7 @@ export function details(overrides: Partial<SlideshowDetails> = {}): SlideshowDet
     ownDurationCount: 0,
     ownTransitionCount: 0,
     transition: "crossfade",
+    motion: null,
     energyPacing: false,
     look: "none",
     portraitPictures: "automatic",
@@ -107,6 +110,9 @@ export function setUp(
     onMood: (mood: SlideshowMood | undefined) => moods.push(mood),
     onResetMood: () => moodResets.push(null),
     onEnergyPacing: (on: boolean) => energyPacings.push(on),
+    onTransition: (_transition: SlideshowTransition) => {},
+    onMotion: (_motion: SlideshowMotion | undefined) => {},
+    onResetStyle: () => {},
     onClose: () => closes.push(null),
   });
   const mounted = mountWithTranslator(MoodSheet, props, { current: createTranslator("de") });
