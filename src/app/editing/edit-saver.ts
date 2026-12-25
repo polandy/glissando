@@ -32,6 +32,16 @@ export class EditSaver {
     return this.#gone;
   }
 
+  /** An edit is still being stored. */
+  get pending(): boolean {
+    return this.#unsaved > 0;
+  }
+
+  /** The store has this version from another writer; a refused edit falls back to it. */
+  adopt(stored: StoredSlideshow): void {
+    this.#saved = stored;
+  }
+
   /** `true` once an edit stores, `false` once all are stored or failed; returns its removal. */
   subscribeSaving(listener: (saving: boolean) => void): () => void {
     this.#savingListeners.add(listener);

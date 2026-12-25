@@ -7,11 +7,14 @@
     showNew,
     onSettings,
     onCreate,
+    createBlocked = false,
   }: {
     updateWaiting: boolean;
     showNew: boolean;
     onSettings: () => void;
     onCreate: () => void;
+    /** The pictures of another slideshow still come in. */
+    createBlocked?: boolean;
   } = $props();
 
   const { t } = getTranslator();
@@ -30,7 +33,14 @@
 </button>
 <!-- An empty library has the large button in the hero instead. -->
 {#if showNew}
-  <button class="btn primary" type="button" aria-label={t("start.newSlideshow")} onclick={onCreate}>
+  <button
+    class="btn primary"
+    type="button"
+    aria-label={t("start.newSlideshow")}
+    disabled={createBlocked}
+    title={createBlocked ? t("import.oneAtATime") : undefined}
+    onclick={onCreate}
+  >
     <Icon name="plus" />
     <span class="full">{t("start.newSlideshow")}</span>
     <span class="short">{t("start.newShort")}</span>

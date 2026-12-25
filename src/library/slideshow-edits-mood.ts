@@ -40,3 +40,23 @@ export function leaveMood(slideshow: StoredSlideshow): StoredSlideshow {
   }
   return left;
 }
+
+/** The mood and the settings that leaving it changed as in `before`; everything else stays. */
+export function returnToMood(slideshow: StoredSlideshow, before: StoredSlideshow): StoredSlideshow {
+  const { mood, pictureLength, secondsPerPicture, motion, transition } = before;
+  const others: { -readonly [Key in keyof StoredSlideshow]: StoredSlideshow[Key] } = {
+    ...slideshow,
+  };
+  delete others.mood;
+  delete others.pictureLength;
+  delete others.motion;
+  delete others.transition;
+  return {
+    ...others,
+    secondsPerPicture,
+    ...(mood === undefined ? {} : { mood }),
+    ...(pictureLength === undefined ? {} : { pictureLength }),
+    ...(motion === undefined ? {} : { motion }),
+    ...(transition === undefined ? {} : { transition }),
+  };
+}

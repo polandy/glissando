@@ -1,4 +1,5 @@
 import type { ChosenSongMarks } from "../sample-music/chosen-song-marks";
+import type { RunningImports } from "../import/running-imports";
 import type { SetAsideHandover } from "../import/set-aside-handover";
 import type { SkippedFilesHandover } from "../import/skipped-files-handover";
 import type { StoredSlideshow } from "../../library/stored-slideshow";
@@ -78,6 +79,8 @@ export interface SlideshowRouteProps {
   setAside: SetAsideHandover;
   /** The files the import left out, named on the screen until acknowledged. */
   skippedFiles: SkippedFilesHandover;
+  /** The imports that go on behind their slideshows (ADR-0069). */
+  runningImports: RunningImports;
   /** Also taken when the slideshow is no longer on this device. */
   onBack: () => void;
   onPlay: () => void;

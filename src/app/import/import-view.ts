@@ -37,6 +37,11 @@ export function canContinue(state: PictureImportState, culling: CullingState): b
   return !state.busy && culling.checking === null && !state.failed && state.pictures.length > 0;
 }
 
+/** One stored picture is enough for a new slideshow; the others join it as they come in. */
+export function canLeavePicturesStep(state: PictureImportState): boolean {
+  return !state.failed && state.pictures.length > 0;
+}
+
 /** Why "Next" is disabled; null once `canContinue` allows it. */
 export type ContinueBlockedReason =
   { readonly kind: "importing"; readonly remaining: number } | { readonly kind: "checking" };

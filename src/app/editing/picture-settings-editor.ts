@@ -107,7 +107,7 @@ export class PictureSettingsEditor {
     offerMoodLeftUndo(
       this.#reset,
       before,
-      this.#current(),
+      this.#current,
       this.#ports.moodNowCustomText,
       this.#apply,
     );

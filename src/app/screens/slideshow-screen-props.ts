@@ -16,6 +16,7 @@ import type { SlideshowSearch } from "../../library/focus-pass";
 import type { PicturesFocus } from "../focus/pictures-focus";
 import type { ChapterSettingsEditor } from "../editing/chapter-settings-editor";
 import type { SetAsideOffer } from "./slideshow/set-aside-offer";
+import type { ImportOffer } from "./slideshow/import-offer";
 import type { SkippedOffer } from "./slideshow/skipped-offer";
 import type { FineSettingsFoldStore } from "./slideshow/fine-settings-fold";
 
@@ -32,6 +33,8 @@ export interface SlideshowScreenProps {
   setAside?: SetAsideOffer | undefined;
   /** The files the import left out; absent once acknowledged. */
   skipped?: SkippedOffer | undefined;
+  /** The import still bringing in pictures; absent when none does. */
+  importing?: ImportOffer | undefined;
   /** "Add media" in the strip header. */
   onAddPictures: () => void;
   /** The pictures just added, marked as new while the screen is shown. */

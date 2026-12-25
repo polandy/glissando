@@ -121,7 +121,7 @@ export class MusicSettingsEditor {
     offerMoodLeftUndo(
       this.#reset,
       before,
-      this.#current(),
+      this.#current,
       this.#ports.moodNowCustomText,
       this.#apply,
     );
@@ -134,7 +134,7 @@ export class MusicSettingsEditor {
     offerMoodLeftUndo(
       this.#reset,
       before,
-      this.#current(),
+      this.#current,
       this.#ports.moodNowCustomText,
       this.#apply,
     );

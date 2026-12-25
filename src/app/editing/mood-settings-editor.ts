@@ -58,6 +58,12 @@ export class MoodSettingsEditor {
     }
     const after = leaveMood(before);
     this.#apply(after);
-    offerMoodLeftUndo(this.#reset, before, after, this.#ports.moodNowCustomText, this.#apply);
+    offerMoodLeftUndo(
+      this.#reset,
+      before,
+      this.#current,
+      this.#ports.moodNowCustomText,
+      this.#apply,
+    );
   }
 }

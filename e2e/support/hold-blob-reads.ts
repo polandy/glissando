@@ -5,7 +5,7 @@ interface HoldingWindow {
   releaseBlobReads?: () => void;
 }
 
-/** From now on `Blob.arrayBuffer` waits, so an export stays running. Returns the release. */
+/** From now on `Blob.arrayBuffer` waits, so an export or an import stays running. Returns the release. */
 export async function holdBlobReads(page: Page): Promise<() => Promise<void>> {
   await page.evaluate(() => {
     const read = Reflect.get(Blob.prototype, "arrayBuffer") as Blob["arrayBuffer"];

@@ -5,6 +5,7 @@ import { createStorageFineSettingsFoldStore } from "../screens/slideshow/fine-se
 import { createMemoryStorage } from "../testing/memory-storage";
 import { analysisPassFindingNone } from "../../library/testing/music-analysis-pass-finding-none";
 import type { FocusPass } from "../../library/focus-pass";
+import { RunningImports } from "../import/running-imports";
 import { SetAsideHandover } from "../import/set-aside-handover";
 import { SkippedFilesHandover } from "../import/skipped-files-handover";
 import type { StoredSlideshow } from "../../library/stored-slideshow";
@@ -63,15 +64,31 @@ export function mountRoute(
     },
   }),
   skippedFiles = new SkippedFilesHandover(),
+  /** The imports of an app whose screen was left before. */
+  earlierImports?: RunningImports,
 ) {
   const errors: unknown[] = [];
   /** What each draw of the route's `random` returned, in order. */
   const randomDraws: number[] = [];
   const toaster = new Toaster(new FakeScheduler());
   const musicOutput = new MusicOutput(() => null);
+  const runningImports =
+    earlierImports ??
+    new RunningImports({
+      store,
+      setAside,
+      skippedFiles,
+      automaticTitle: ({ title }) => Promise.resolve(title),
+      toaster,
+      readyText: (count) => `ready ${String(count)}`,
+      focusPass: { start: () => {} },
+      deleteAbandonedMedia: () => {},
+      reportError: (error) => errors.push(error),
+    });
   const props = reactiveProps({
     store,
     focusPass,
+    runningImports,
     setAside,
     skippedFiles,
     analysisPass: analysisPassFindingNone(store),
@@ -125,5 +142,5 @@ export function mountRoute(
   });
   const mounted = mountWithTranslator(SlideshowRoute, props);
   mountSlot.hold(mounted.destroy);
-  return { target: mounted.target, props, errors, toaster, randomDraws };
+  return { target: mounted.target, props, errors, toaster, randomDraws, runningImports };
 }

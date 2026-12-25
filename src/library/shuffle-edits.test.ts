@@ -64,7 +64,25 @@ describe("restoreOrder", () => {
   it("skips pictures removed since and keeps pictures added since at the end", () => {
     const now = slideshow(["c", "x", "a"], true);
 
-    expect(ids(restoreOrder(now, ["a", "b", "c"], undefined))).toEqual(["a", "c", "x"]);
+    expect(ids(restoreOrder(now, ["a", "b", "c"], true))).toEqual(["a", "c", "x"]);
+  });
+
+  it("sorts pictures added since in by capture date when the order was not the user's own", () => {
+    const shuffled = slideshow(["c", "x", "a"], true);
+    const now = {
+      ...shuffled,
+      pictures: shuffled.pictures.map((picture) => ({
+        ...picture,
+        capturedAt:
+          { a: "2025-07-01T10:00:00Z", x: "2025-07-02T10:00:00Z" }[picture.id] ??
+          "2025-07-03T10:00:00Z",
+      })),
+    };
+
+    const restored = restoreOrder(now, ["a", "c"], undefined);
+
+    expect(ids(restored)).toEqual(["a", "x", "c"]);
+    expect(restored.ownOrder).toBeUndefined();
   });
 });
 

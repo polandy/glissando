@@ -1,9 +1,13 @@
 import type { SkippedFile } from "../../import/picture-import";
-import type { FocusPass } from "../../library/focus-pass";
 import type { MusicAnalysisPass } from "../../library/music-analysis-pass";
+import type { StoredSlideshow } from "../../library/stored-slideshow";
+import { inBackground } from "../errors/background";
 import type { Navigator } from "../navigation/navigator";
 import type { PersistencePrompt } from "../storage/persistence-prompt";
 import type { SetAsideGroup } from "./picture-culling";
+import type { PictureIntake } from "./picture-intake";
+import { RunningImports } from "./running-imports";
+import type { RunningImportsPorts } from "./running-imports-ports";
 import { SetAsideHandover, type SetAsideHandoverPorts } from "./set-aside-handover";
 import { SkippedFilesHandover } from "./skipped-files-handover";
 
@@ -12,18 +16,20 @@ interface FlowSession {
   readonly setAside: readonly SetAsideGroup[];
   /** The chosen files the import left out. */
   readonly skipped: readonly SkippedFile[];
+  /** The intake that goes on behind the created slideshow; null once every picture was in. */
+  readonly running: PictureIntake | null;
   /** Resolves once the store spares the discarded import's media no more. */
   discard(): Promise<void>;
 }
 
-export interface ImportFlowPorts<Session extends FlowSession> extends SetAsideHandoverPorts {
+type RunningPorts = Omit<RunningImportsPorts, "setAside" | "skippedFiles">;
+
+export interface ImportFlowPorts<Session extends FlowSession>
+  extends Omit<SetAsideHandoverPorts, "store">, RunningPorts {
+  readonly store: SetAsideHandoverPorts["store"] & RunningPorts["store"];
   newImportSession(): Session;
-  /** Deletes media no slideshow uses and no claim in any tab spares; reports failures. */
-  deleteAbandonedMedia(): void;
   readonly navigator: Pick<Navigator, "open" | "back">;
   readonly persistencePrompt: Pick<PersistencePrompt, "afterCreate">;
-  /** Looks for the new slideshow's pictures' focus in the background. */
-  readonly focusPass: Pick<FocusPass, "start">;
   /** Finds the new slideshow's music's beats and loudness in the background. */
   readonly analysisPass: Pick<MusicAnalysisPass, "start">;
 }
@@ -41,6 +47,8 @@ export class ImportFlow<Session extends FlowSession> {
   readonly setAside: SetAsideHandover;
   /** The files left out, likewise. */
   readonly skippedFiles = new SkippedFilesHandover();
+  /** The imports that go on behind their slideshows. */
+  readonly running: RunningImports;
   readonly #ports: ImportFlowPorts<Session>;
   readonly #listeners = new Set<(state: ImportFlowState<Session>) => void>();
   #state: ImportFlowState<Session> = { session: null, persistRefused: false };
@@ -49,6 +57,11 @@ export class ImportFlow<Session extends FlowSession> {
   constructor(ports: ImportFlowPorts<Session>) {
     this.#ports = ports;
     this.setAside = new SetAsideHandover(ports);
+    this.running = new RunningImports({
+      ...ports,
+      setAside: this.setAside,
+      skippedFiles: this.skippedFiles,
+    });
   }
 
   get session(): Session | null {
@@ -104,17 +117,29 @@ export class ImportFlow<Session extends FlowSession> {
     return due;
   }
 
-  /** The clean-up waits until the pictures set aside are claimed. */
-  async created(slideshowId: string): Promise<void> {
-    const claimed = this.setAside.keep(slideshowId, this.#state.session?.setAside ?? []);
-    this.skippedFiles.keep(slideshowId, this.#state.session?.skipped ?? []);
+  /** Opens the slideshow's screen; an import that still runs goes on behind it. */
+  async created(slideshow: StoredSlideshow): Promise<void> {
+    const session = this.#state.session;
+    const intake = session?.running ?? null;
+    if (intake !== null) {
+      inBackground(this.running.start(slideshow, intake));
+      this.#show(slideshow.id);
+    } else {
+      const claimed = this.setAside.keep(slideshow.id, session?.setAside ?? []);
+      this.skippedFiles.keep(slideshow.id, session?.skipped ?? []);
+      this.#show(slideshow.id);
+      // The clean-up waits until the pictures set aside are claimed.
+      await claimed;
+      this.#ports.deleteAbandonedMedia();
+    }
+    await this.afterCreate();
+  }
+
+  #show(slideshowId: string): void {
     this.#publish({ session: null });
     const slideshow = { screen: "slideshow", slideshowId } as const;
     this.#ports.navigator.open(slideshow);
     this.#playPulseFor = slideshowId;
-    await claimed;
-    this.#ports.deleteAbandonedMedia();
-    await this.afterCreate();
   }
 
   /** Looks for focus, beats and loudness, and asks for persistent storage once. */

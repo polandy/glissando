@@ -148,6 +148,21 @@ describe("ObjectUrls", () => {
     expect(ports.revoked).toEqual([]);
   });
 
+  it("adds more ids without dropping the ones shown", async () => {
+    const ports = new FakePorts();
+    const urls = new ObjectUrls(ports);
+    urls.sync(["a"]);
+    ports.release("a");
+    await urls.settled();
+
+    urls.add(["a", "b"]);
+    ports.release("b");
+    await urls.settled();
+
+    expect([urls.get("a"), urls.get("b")]).toEqual(["url:a:1", "url:b:2"]);
+    expect(ports.revoked).toEqual([]);
+  });
+
   it("revokes every URL once disposed and creates none for a late blob", async () => {
     const ports = new FakePorts();
     const urls = new ObjectUrls(ports);

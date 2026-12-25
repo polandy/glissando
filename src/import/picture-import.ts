@@ -108,6 +108,16 @@ export class PictureImport {
     });
   }
 
+  /** Every waiting file is dropped, as if never picked; what is stored stays. */
+  stopAll(): void {
+    for (const { id, done, total } of this.#state.picks) {
+      if (done < total) this.stop(id);
+    }
+    const waiting = this.#queue.length;
+    this.#queue = [];
+    this.#update({ total: this.#state.total - waiting, busy: this.#isDraining });
+  }
+
   /** Takes the pictures skipped as duplicates for `reason` in after all; they leave the skipped list. */
   addDuplicates(reason: DuplicateReason): void {
     if (this.#state.failed) {

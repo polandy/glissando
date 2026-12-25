@@ -78,6 +78,7 @@
     onLookAgain,
     setAside,
     skipped,
+    importing,
   }: SlideshowScreenProps = $props();
 
   const { t } = getTranslator();
@@ -177,6 +178,7 @@
         {onStorageAction}
         {setAside}
         {skipped}
+        {importing}
         onLookAtSetAside={() => sheets.open({ kind: SET_ASIDE_SHEET })}
         {holdScheduler}
         {frameScheduler}

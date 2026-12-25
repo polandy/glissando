@@ -6,6 +6,7 @@ import { ExportJob } from "../glissando-file/export-job";
 import { OpenFlow } from "../glissando-file/open-flow";
 import type { Translator } from "../i18n/translator";
 import { ImmichBrowsers } from "../immich/immich-browsers";
+import { automaticTitleAmong } from "../import/existing-slideshows";
 import { ImportFlow } from "../import/import-flow";
 import type { ImportSession } from "../import/import-session";
 import type { AppServices } from "./services";
@@ -15,9 +16,15 @@ import { inBackground } from "../errors/background";
 /** The app's long-running flows, wired to the services and worded by the translator. */
 export function createAppFlows(
   services: AppServices,
-  { t, formatBytes }: Pick<Translator, "t" | "formatBytes">,
+  translator: Pick<Translator, "t" | "formatBytes" | "language">,
 ) {
-  const importFlow = new ImportFlow<ImportSession>(services);
+  const { t, formatBytes } = translator;
+  const importFlow = new ImportFlow<ImportSession>({
+    ...services,
+    automaticTitle: (slideshow) =>
+      automaticTitleAmong(services.store, slideshow, translator.language),
+    readyText: (count) => t("import.ready", { pictures: t("units.pictures", { count }) }),
+  });
   const addFlow = new AddPicturesFlow<AddPicturesSession>({
     ...services,
     newSession: (slideshow, home) => services.newAddPicturesSession(slideshow, home),

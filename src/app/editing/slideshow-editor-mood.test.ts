@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { AT_END } from "../../library/added-placement";
+import { addPictures } from "../../library/slideshow-edits";
+import { storedPicture } from "../testing/picture-fixtures";
 import { setUp } from "./editor-test-harness";
+import type { SlideshowEditor } from "./slideshow-editor";
 
 describe("SlideshowEditor, the slideshow's mood", () => {
   it("stores the mood at once", async () => {
@@ -92,6 +96,26 @@ describe("SlideshowEditor, the slideshow's mood", () => {
     await editor.settled();
     expect(await store.getSlideshow("show")).not.toHaveProperty("mood");
     expect(toaster.current?.text).toBe("Keine Stimmung ist an");
+  });
+
+  it.each([
+    ["transition", (editor: SlideshowEditor) => editor.setSlideshowTransition("alternate")],
+    ["picture length", (editor: SlideshowEditor) => editor.setPictureLength("seconds")],
+    ["seconds per picture", (editor: SlideshowEditor) => editor.setSecondsPerPicture(9)],
+  ])("the %s change's undo keeps what came in or was edited meanwhile", async (_, change) => {
+    const { editor, toaster, store } = await setUp();
+    editor.mood.set("calm");
+    const before = editor.slideshow;
+    change(editor);
+    const added = { ...storedPicture("z"), capturedAt: "2030-01-01T10:00:00Z" };
+    editor.takeOver((shown) => addPictures(shown, [added], AT_END));
+
+    toaster.act();
+
+    await editor.settled();
+    const saved = await store.getSlideshow("show");
+    expect(saved.pictures.map(({ id }) => id)).toEqual(["a", "b", "c", "d", "z"]);
+    expect({ ...saved, pictures: before.pictures }).toEqual(before);
   });
 
   it("the picture length change's undo restores the mood as it was", async () => {

@@ -2,11 +2,24 @@
   import Icon from "../components/Icon.svelte";
   import { getTranslator } from "../i18n/context";
 
-  let { onCreate }: { onCreate: () => void } = $props();
+  let {
+    onCreate,
+    createBlocked = false,
+  }: {
+    onCreate: () => void;
+    /** The pictures of another slideshow still come in. */
+    createBlocked?: boolean;
+  } = $props();
   const { t } = getTranslator();
 </script>
 
-<button class="new" type="button" onclick={onCreate}>
+<button
+  class="new"
+  type="button"
+  disabled={createBlocked}
+  title={createBlocked ? t("import.oneAtATime") : undefined}
+  onclick={onCreate}
+>
   <Icon name="plus" />{t("start.newSlideshow")}
 </button>
 
@@ -25,7 +38,11 @@
     font-weight: var(--gl-weight-semibold);
     cursor: pointer;
   }
-  .new:hover {
+  .new:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .new:hover:not(:disabled) {
     border-color: var(--gl-accent);
     color: var(--gl-ink);
   }

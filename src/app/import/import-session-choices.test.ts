@@ -161,11 +161,11 @@ describe("ImportSession, its choices of songs", () => {
     expect((await session.create("de")).songs.map((song) => song.fileName)).toEqual(["b.mp3"]);
   });
 
-  it("refuses to create while pictures are still being downscaled", async () => {
+  it("refuses to create before the first picture is stored", async () => {
     const { session } = sessionWith();
     session.addPictures([pictureFile("a.jpg", "2025-07-01T10:00:00Z")]);
 
-    await expect(session.create("de")).rejects.toThrow(/still being imported/);
+    await expect(session.create("de")).rejects.toThrow(/no pictures/);
   });
 
   it("refuses to create without pictures", async () => {
