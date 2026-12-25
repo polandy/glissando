@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { TvSession, TvSessionState } from "./tv-session";
+import type { TvSession } from "./tv-session";
+import type { TvSessionState } from "./tv-session-state";
 import { CODE, SECRET, SLIDESHOWS, harness } from "./tv-session-fixtures";
 
 async function connected(options: Parameters<typeof harness>[0] = {}) {
@@ -53,11 +54,11 @@ describe("the TV sheet's pick step (tv_remote/IN_THE_APP.md)", () => {
     expect(session.state.step).toBe("closed");
   });
 
-  it("asks for a code on a slideshow other than the one the held TV is showing", () => {
+  it("asks for the code scanned while a held TV shows another slideshow", () => {
     const { session, holder, opened } = harness({ openedFrom: "hike" });
     holder.hold({ secret: SECRET, tvCode: CODE, slideshowId: "july" });
 
-    session.open();
+    session.open("AB");
 
     expect(session.state.step).toBe("code");
     expect(opened).toEqual([]);

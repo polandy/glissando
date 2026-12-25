@@ -1,13 +1,13 @@
 <script lang="ts">
   import { flushSync, type ComponentProps } from "svelte";
   import ShareFlow from "../ShareFlow.svelte";
-  import type { FakeReachability } from "../../../../server-library/testing/fake-reachability";
+  import { FakeReachability } from "../../../../server-library/testing/fake-reachability";
 
   /** Test host: ShareFlow with the Share button that opens it, which the screen provides. */
   let {
-    reachability,
+    reachability = new FakeReachability(),
     ...props
-  }: ComponentProps<typeof ShareFlow> & { reachability: FakeReachability } = $props();
+  }: ComponentProps<typeof ShareFlow> & { reachability?: FakeReachability } = $props();
 
   let serverReachable = $state(true);
   $effect(() => reachability.subscribe((next) => (serverReachable = next)));

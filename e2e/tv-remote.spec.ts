@@ -16,6 +16,7 @@ import { chooseShareRow } from "./support/share";
 test.use(GERMAN_BROWSER);
 
 const SHOW_THIS = /^„.+“ auf dem Fernseher zeigen$/;
+const OTHER_TITLE = "Winter in den Bergen";
 
 /** The remote is a screen of the app, connected to the TV that showed `code`. */
 async function expectRemoteInApp(phone: Page, code: string): Promise<void> {
@@ -200,4 +201,46 @@ test("E2E-147 the TV closes its page mid-show, and the remote says the TV is not
   ).toBeVisible();
   await expect(page.getByRole("button", { name: "Pause" })).toBeDisabled();
   await expect(page.getByRole("button", { name: "Nächstes Bild" })).toBeDisabled();
+});
+
+test("E2E-186 Andere Diashow wählen shows another slideshow on the connected TV", async ({
+  page,
+}) => {
+  const server = await openServerSlideshow(page);
+  const [own] = server.slideshows;
+  if (own === undefined) throw new Error("the server holds no slideshow");
+  const other = {
+    ...own.document,
+    slideshow: { ...own.document.slideshow, title: OTHER_TITLE },
+  };
+  server.slideshows.push({
+    id: "server-slideshow-2",
+    revision: 1,
+    document: other,
+    share: null,
+    focus: new Map(),
+  });
+
+  const { tv, code } = await openTvPage(page, server);
+
+  const sheet = await enterCode(page, code);
+  await expect(sheet.getByRole("button", { name: SHOW_THIS })).toBeVisible();
+  await expectNoSidewaysScroll(page, sheet);
+
+  await sheet.getByRole("button", { name: "Andere Diashow wählen" }).click();
+  const otherCard = sheet.getByRole("button", { name: new RegExp(`^${OTHER_TITLE}`) });
+  await otherCard.click();
+  await expect(otherCard).toHaveAttribute("aria-pressed", "true");
+  await expectNoSidewaysScroll(page, sheet);
+  await sheet.getByRole("button", { name: "Auf dem Fernseher zeigen", exact: true }).click();
+
+  await expectRemoteInApp(page, code);
+  await expect(tv.locator("html")).toHaveAttribute("data-state", "playing");
+  await expect(page.getByRole("heading", { name: OTHER_TITLE })).toBeVisible();
+
+  await page.getByRole("button", { name: "Zurück", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Am Fernseher · läuft", exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText(OTHER_TITLE).first()).toBeVisible();
 });
