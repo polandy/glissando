@@ -168,16 +168,12 @@
   .preview.bare {
     display: none;
   }
-  /* Zero-high and sticky: the toast lies over the preview, and stays in view once scrolled past. */
+  /* Zero-high, so a toast lies over the preview above it and moves nothing. */
   .toast-host {
-    position: sticky;
-    top: 130px;
+    position: relative;
     z-index: 2;
     height: 0;
     margin-top: -14px;
-  }
-  .toast-host.bare {
-    top: 0;
   }
   .toast-host :global(.toast) {
     position: absolute;

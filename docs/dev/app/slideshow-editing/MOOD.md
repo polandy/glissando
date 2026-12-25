@@ -47,7 +47,8 @@ its pace otherwise. Chosen duration, chosen transition and chosen motion of a pi
   and the Undo toast says "No mood is on. Everything else stays as with “{mood}”."; the choice in
   force stores nothing. "Back to automatic" deletes `transition` and `motion` in one edit, keeps the
   picture length and offers Undo; under a mood, or with both already automatic, it looks off and its
-  title says why.
+  title says why: "The mood sets transitions and motion" or "Transitions and motion are already
+  automatic".
 - **Leave by a single change** (`leaveMood`): setting the default transition, the motion, the picture
   length or the seconds per picture while a mood is set first writes `transition` = the mood's,
   `motion` = its own (Calm `"gentle"`, Lively `"strong"`), `pictureLength` = `"seconds"`,
@@ -103,8 +104,8 @@ its pace otherwise. Chosen duration, chosen transition and chosen motion of a pi
     the sentence naming pictures that keep a transition of their own; then "Back to automatic".
   - **Toasts**: while the sheet is open the app's toast moves into it (`components/toast-host.ts`),
     since a modal sheet makes everything outside inert. It lies over the preview's lower part, clear
-    of the "Sound" button. Once the preview is scrolled away it stays near the sheet's top, so Undo
-    stays reachable; without a preview it lies over the sheet's head.
+    of the "Sound" button, and scrolls with it, so it covers no control; with its "Undo" it does not
+    time out. Without a preview it lies over the sheet's head.
 
 ## Stored
 
