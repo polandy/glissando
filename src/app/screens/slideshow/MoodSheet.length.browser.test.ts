@@ -94,6 +94,21 @@ describe("MoodSheet, picture length", () => {
     expect(sectionText()).toContain("Bilddauer etwa 7 s");
   });
 
+  it("a drag back to its start without a release does not swallow a later release there", async () => {
+    const { sheet, stored } = await edited(undefined);
+    drag(8);
+    drag(5);
+    sheet.props.onMood("calm");
+    expect(Number(slider().value)).toBe(7);
+
+    drag(5);
+    expect(sentence()).toContain("Jedes Bild bleibt etwa 5 s.");
+    release();
+
+    expect(stored()).not.toHaveProperty("mood");
+    expect(stored()).toMatchObject({ pictureLength: "seconds", secondsPerPicture: 5 });
+  });
+
   it("offers Musik füllen only with music", async () => {
     await edited(undefined);
     expect(sectionText()).toContain("Bilddauer etwa 5 s");
