@@ -106,4 +106,4 @@ pictures are in, and the import goes on across screens ([ADR-0069](../adr/0069-a
 - Every "New slideshow" button is disabled meanwhile, described "Wait until the pictures of the other
   slideshow are in."
 
-E2E-184 covers the way through, E2E-185 the banner at five screen sizes in light and dark.
+E2E-184 covers the way through, E2E-037 removing and undoing, E2E-072 moving and shuffling, E2E-185 the banner at five screen sizes in light and dark.

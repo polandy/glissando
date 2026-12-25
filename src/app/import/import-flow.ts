@@ -154,7 +154,7 @@ export class ImportFlow<Session extends FlowSession> {
     await this.afterCreate();
   }
 
-  /** Its import goes on behind it; the import screen's own session stays. */
+  /** Its import goes on behind it and starts the focus search as it ends; the import screen's own session stays. */
   async createdFromLibrary(
     slideshow: StoredSlideshow,
     intake: PictureIntake,
@@ -162,7 +162,7 @@ export class ImportFlow<Session extends FlowSession> {
   ): Promise<void> {
     inBackground(this.running.start(slideshow, intake, endSaidAlready));
     if (show) this.#show(slideshow.id);
-    await this.afterCreate();
+    await this.#askForPersistence();
   }
 
   #show(slideshowId: string): void {
@@ -175,6 +175,10 @@ export class ImportFlow<Session extends FlowSession> {
   async afterCreate(): Promise<void> {
     this.#ports.focusPass.start();
     this.#ports.analysisPass.start();
+    await this.#askForPersistence();
+  }
+
+  async #askForPersistence(): Promise<void> {
     try {
       if (await this.#ports.persistencePrompt.afterCreate()) {
         this.#publish({ persistRefused: true });

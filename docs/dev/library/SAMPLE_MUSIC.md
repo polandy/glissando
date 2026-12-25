@@ -92,7 +92,7 @@ this song — try again".
 shows "✓" (`aria-pressed`, `aria-label` "Remove <title>") while the playlist holds it; tapping "✓"
 takes it out again, as × on its row does.
 
-A new slideshow's music step adds one song unasked, by the same path (ADR-0067; what differs from a
+The import wizard's music step adds one song unasked, by the same path (ADR-0067; what differs from a
 tap: app/import-wizard/MUSIC.md, "The suggested song"). Until the music is touched it is marked
 "Chosen for you" there.
 

@@ -19,7 +19,7 @@ One file per section in `app/`; open only the one a change touches.
 | [Editing the slideshow](app/SLIDESHOW_EDITING.md)       | Remove, select and reorder, move, add pictures, rename, transitions   |
 | [Picture editor](app/PICTURE_EDITOR.md)                 | Ken Burns frames, focus, caption, duration and transition per picture |
 | [Music editor](app/MUSIC_EDITOR.md)                     | Waveform, trim, fades                                                 |
-| [Import wizard](app/IMPORT_WIZARD.md)                   | The pictures and music steps to a new slideshow                       |
+| [Import wizard](app/IMPORT_WIZARD.md)                   | From Immich to a new slideshow; pictures that still come in           |
 | [Immich](app/IMMICH.md)                                 | Pictures from Immich on the self-hosted Glissando                     |
 | [Wiring](app/WIRING.md)                                 | `main.ts`, the composition root, and what it builds                   |
 | [Installing and offline](app/INSTALLING_AND_OFFLINE.md) | Service worker, install hint, status line                             |
