@@ -40,8 +40,8 @@ the excerpt is cut while playing.
 - **WebKit for Linux routes no music element.** A flushing seek of a routed element, sent while
   Web Audio's source is still adding its pads, deadlocks WebKit on GStreamer and hangs the page.
   WebKit seeks on its own too (a pending seek, committed as the pipeline reports ready), so the
-  app cannot time it away. There the element's own volume is used, capped at 1: a quiet song
-  whose levelled gain is above 1 (ADR-0040) plays unboosted. Clip sound still uses Web Audio.
+  app cannot time it away. There the element's own volume is used, capped at 1: no song is turned up
+  above its recorded volume, neither by levelling nor by its own volume (ADR-0040). Clip sound still uses Web Audio.
   Not routing anywhere `volume` works was rejected (it drops that boost in every desktop
   browser), and so was playing songs from decoded buffers (a new music player for one engine).
 
