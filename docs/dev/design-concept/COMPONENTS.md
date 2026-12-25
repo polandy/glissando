@@ -100,6 +100,9 @@ Caption size, semibold, padding 2 px 8 px, pill radius; one line.
 | coral    | coral tint         | A failed count                                           |
 | on-photo | `--gl-photo-badge` | Number, clip length or mark over a picture (radius 6 px) |
 
+Every tone but on-photo writes its text in `--gl-ink`; `--gl-accent-ink` belongs on the solid accent
+only, not on a tint.
+
 A badge is not a button. A pill that can be pressed is a small button.
 
 ## Tile — new (`Tile`)
