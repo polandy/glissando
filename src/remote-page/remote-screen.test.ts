@@ -1,12 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Command, PlaybackState } from "../tv-remote/tv-protocol";
-import {
-  INITIAL_REMOTE_MODEL,
-  remoteModelAfter,
-  remoteScreen,
-  type RemoteEvent,
-  type RemoteModel,
-} from "./remote-model";
+import { INITIAL_REMOTE_MODEL, remoteModelAfter, type RemoteEvent } from "./remote-model";
+import { remoteScreen, type RemoteModel } from "./remote-screen";
 
 const playing: PlaybackState = {
   playing: true,
