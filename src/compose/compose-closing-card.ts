@@ -27,6 +27,7 @@ export function composeClosing(
   sources: PictureSource,
   focus: ReadonlyMap<string, PictureFocus>,
   defaultTransition: SlideshowTransition,
+  kenBurnsStrength?: number,
 ): ComposedCards {
   if (card === undefined || card.title === "") {
     return { slides };
@@ -66,6 +67,7 @@ export function composeClosing(
     focus,
     aloneMs + CARD_SLIDE_MS + CARD_END_FADE_MS,
     { card: cardFace(card, ink, { veil, enterAtMs: aloneMs }) },
+    kenBurnsStrength,
   );
   return {
     slides: [...withTransitionToLast(slides, defaultTransition), trailingSlide],
