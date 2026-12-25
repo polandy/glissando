@@ -178,18 +178,19 @@ describe("The TV's remote in the app (app/TV_REMOTE_SCREEN.md)", () => {
     const { api, notice, button } = remote();
 
     api.shows({ needsTvOk: true, playing: false });
-
     expect(notice("status")).toContain("Drück einmal OK auf der Fernbedienung des Fernsehers");
     expect(button("Abspielen").disabled).toBe(false);
   });
 
-  it("command failed: says so, and Erneut versuchen sends it again", async () => {
-    const { api, notice, press } = remote();
+  it("command failed: says so with the controls in place, and Erneut versuchen sends it again", async () => {
+    const { api, notice, press, button } = remote();
     api.shows();
     api.failure = "failed";
+    const before = button("Pause").getBoundingClientRect().top;
 
     await press("Pause");
     expect(notice("alert")).toContain(NOT_ARRIVED);
+    expect(button("Pause").getBoundingClientRect().top).toBe(before);
     api.failure = null;
     await press("Erneut versuchen");
 
@@ -202,7 +203,6 @@ describe("The TV's remote in the app (app/TV_REMOTE_SCREEN.md)", () => {
     api.shows({ playing: false });
 
     for (const name of ["Vorheriges Bild", "Abspielen", "Nächstes Bild"]) await press(name);
-
     expect(api.commands).toEqual([{ type: "previous" }, { type: "play" }, { type: "next" }]);
   });
 
