@@ -17,6 +17,8 @@ function mountStart(demo?: { visible: boolean; state: DemoSlideshowState; onLoad
     onOpen: () => {},
     onSettings: () => {},
     onOpenFile: () => {},
+    onDrop: () => {},
+    onDropError: () => {},
     notice: null,
     onDismissNotice: () => {},
     onReload: () => {},

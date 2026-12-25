@@ -140,7 +140,7 @@ selection survive an error.
 
 ## Drag and drop
 
-A drop target shows a dashed accent edge and a line ("Drop to open the slideshow") while a
+A drop target shows a dashed accent edge and a line ("Drop pictures for a new slideshow, or a Glissando file to open it") while a
 file is over it. A dragged tile leaves a `--gl-hover` gap and travels as a ghost with the
 shadow; the others glide aside in 300 ms. Every drag has a second way: a file button, "Move"
 in the selection bar, arrow keys ([Interaction](INTERACTION.md)).

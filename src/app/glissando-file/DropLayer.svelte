@@ -2,12 +2,12 @@
   import { getTranslator } from "../i18n/context";
   import FileGlyph from "./FileGlyph.svelte";
 
-  /** Over a screen while a file is dragged onto it: dropping opens it as a slideshow. */
+  /** Over the library while files are dragged onto it: pictures make a slideshow, a Glissando file opens. */
   const { t } = getTranslator();
 </script>
 
 <div class="layer" aria-hidden="true">
-  <span><FileGlyph />{t("glissandoFile.dropToOpen")}</span>
+  <span><FileGlyph />{t("start.dropHere")}</span>
 </div>
 
 <style>

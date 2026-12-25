@@ -50,6 +50,8 @@ function mountStart({
     updateWaiting: false,
     onSettings: () => {},
     onOpenFile: () => {},
+    onDrop: () => {},
+    onDropError: () => {},
     notice: null,
     onDismissNotice: () => {},
     onReload: () => {},

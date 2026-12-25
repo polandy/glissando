@@ -40,6 +40,8 @@
     updateWaiting,
     onSettings,
     onOpenFile,
+    onDrop,
+    onDropError,
     notice,
     onDismissNotice,
     onReload,
@@ -70,8 +72,12 @@
     /** A new version waits to take over: the gear carries a dot. */
     updateWaiting: boolean;
     onSettings: () => void;
-    /** A .glissando file was chosen or dropped. */
+    /** A .glissando file was chosen, or a single file that is no picture was dropped. */
     onOpenFile: (file: File) => void;
+    /** Everything dropped onto the library. */
+    onDrop: (files: File[]) => void;
+    /** Reading what was dropped failed. */
+    onDropError: (error: unknown) => void;
     /** Why the last file opened from here was refused. */
     notice: OpenNoticeModel | null;
     onDismissNotice: () => void;
@@ -122,7 +128,11 @@
     />{/snippet}
   <main
     class="content"
-    use:fileDrop={{ onDragging: (next) => (dragging = next), onFile: onOpenFile }}
+    use:fileDrop={{
+      onDragging: (next) => (dragging = next),
+      onFiles: onDrop,
+      onError: onDropError,
+    }}
   >
     {#if notice !== null}
       <OpenNotice

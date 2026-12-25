@@ -47,6 +47,11 @@ Every "New slideshow" control starts the same way (`start/NewSlideshowEntry.svel
   row per source in the style of the Share sheet, then "Either way your pictures stay where they are." and
   "Cancel". Without a connection the Immich row is disabled and ends in " · needs a connection"; with an
   Immich problem it is disabled and names the problem. A cancelled chooser changes nothing.
+- **Dropped on the library** (a computer): pictures, videos or folders go through the same flow as
+  chosen files (`start/library-drop.ts`); a single `.glissando` file, or any single file that is neither
+  a picture nor a video, still goes to the open flow. A `.glissando` file among other files, or several of them, is left out
+  with the toast "The Glissando file was left out. Drop it alone to open it." While another import runs, a
+  dropped set of pictures is ignored like the disabled "New slideshow".
 - **Files or a folder**: the library stays, and its "New slideshow" card (in an empty library the hero's
   button) is disabled, `aria-busy`, and reads "Bringing in your pictures …" in full ink with a mint border
   instead of greyed out; the header's button is disabled. Once the first picture is stored, the slideshow is created on

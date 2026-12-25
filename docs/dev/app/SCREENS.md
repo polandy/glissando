@@ -20,7 +20,7 @@
   goes once a later look succeeds. Both lines show the same way on a device or a server card. A status bar at the bottom
   (`pwa/StatusBar.svelte`): "Works offline · stored on this device", or what
   [Installing and offline](INSTALLING_AND_OFFLINE.md) says. A file dragged over the library shows
-  the layer "Drop to open the slideshow"; dropped, it opens ([GLISSANDO_FILE_SCREENS.md](GLISSANDO_FILE_SCREENS.md)). With the server library on
+  the layer "Drop pictures for a new slideshow, or a Glissando file to open it"; dropped, pictures start a slideshow ([NAVIGATION.md](NAVIGATION.md)) and a lone Glissando file opens ([GLISSANDO_FILE_SCREENS.md](GLISSANDO_FILE_SCREENS.md)). With the server library on
   or offline, the library splits into "On this device" and "On your Glissando server", the
   server cards from the last list this device remembers while offline
   (server_library/IN_THE_APP.md).
