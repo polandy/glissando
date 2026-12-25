@@ -2,6 +2,7 @@ import "../../styles/tokens.css";
 import "../../styles/base.css";
 import { flushSync } from "svelte";
 import { afterEach, describe, expect, it } from "vitest";
+import { page } from "vitest/browser";
 import { m4a } from "../../import/testing/music-headers";
 import { FakeScheduler } from "../../ui-kit/testing/fake-scheduler";
 import { createTranslator } from "../i18n/translator";
@@ -17,6 +18,11 @@ afterEach(() => {
   for (const unmount of unmounts) unmount();
   unmounts = [];
 });
+
+const PHONES = [
+  { width: 360, height: 800 },
+  { width: 390, height: 844 },
+] as const;
 
 const song = (name: string): File => new File([name], name, { type: "audio/mpeg" });
 
@@ -60,6 +66,18 @@ describe("MusicStep, the import's song list", () => {
     ]);
     expect(target.textContent).toContain(
       "The music fades out with the last picture; the dimmed songs are not reached.",
+    );
+  });
+
+  it("says the music fades out with the last picture when every song is reached", async () => {
+    const { session } = await withTwoPictures();
+    await session.addSongs([song("Low Tide.mp3")]);
+
+    const target = mountStep(session);
+
+    expect(rows(target)).toEqual([{ name: "Low Tide.mp3", tag: "from 0:00", unreached: false }]);
+    expect(target.querySelector(".note")?.textContent.trim()).toBe(
+      "The music fades out with the last picture.",
     );
   });
 
@@ -197,5 +215,24 @@ describe("MusicStep, the pace a new slideshow starts on (ADR-0050)", () => {
     expect(paceLine(target)).toBe("Mood Calm · about 7 s per picture. Change it in the slideshow.");
     expect(target.querySelector('[aria-label="Longer"]')).toBeNull();
     expect(target.querySelector(".timing")?.textContent).toContain("0:14");
+  });
+});
+
+describe("MusicStep on a phone", () => {
+  it("fits the width with an unusable song and Create without music", async () => {
+    const { session } = await withTwoPictures();
+    await session.addSongs([song("Concert.broken")]);
+    const target = mountStep(session);
+
+    for (const { width, height } of PHONES) {
+      await page.viewport(width, height);
+      const create = buttonNamed(target, "Create without music");
+      expect(create.disabled).toBe(false);
+      expect(target.querySelector(".soundtrack")?.textContent).toContain("This file can't be used");
+      const root = document.documentElement;
+      expect(root.scrollWidth, `${width} px`).toBeLessThanOrEqual(root.clientWidth);
+      // Right-aligned, a button too wide leaves on the left, where nothing scrolls.
+      expect(create.getBoundingClientRect().left, `${width} px`).toBeGreaterThanOrEqual(0);
+    }
   });
 });

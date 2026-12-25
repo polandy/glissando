@@ -1,5 +1,6 @@
 // Spec: docs/dev/library/SAMPLE_MUSIC.md
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+import { LIBRARY_DATABASE_NAME } from "../src/library/indexeddb-store";
 import { picturesTakenOn } from "./support/app";
 import {
   closeAddSongDialog,
@@ -18,6 +19,23 @@ const SAMPLE_MUSIC_BASE_URL = "https://polandy.github.io/glissando-assets/music/
 const STORED_TRACK_TITLE = "Hold the Frame";
 const STORED_TRACK_MEDIA_ID = "sample-hold-the-frame";
 
+/** Whether the device's library holds a track under `mediaId`. */
+function isTrackOnDevice(page: Page, mediaId: string): Promise<boolean> {
+  return page.evaluate(
+    ({ database, id }) =>
+      new Promise<boolean>((resolve, reject) => {
+        const opening = indexedDB.open(database);
+        opening.onerror = () => reject(opening.error ?? new Error(`cannot open ${database}`));
+        opening.onsuccess = () => {
+          const keys = opening.result.transaction("music").objectStore("music").count(id);
+          keys.onsuccess = () => resolve(keys.result > 0);
+          keys.onerror = () => reject(keys.error ?? new Error("count failed"));
+        };
+      }),
+    { database: LIBRARY_DATABASE_NAME, id: mediaId },
+  );
+}
+
 test("E2E-140 offline, the sample-music block dims the tracks that are not on this device and still adds the one that is, without a download", async ({
   page,
   context,
@@ -29,8 +47,12 @@ test("E2E-140 offline, the sample-music block dims the tracks that are not on th
   });
   await openApp(page, "/", { ownSampleMusicRoute: true });
   await page.setViewportSize(PHONE);
+  // Once the start screen shows, the app's own first clean-up is queued ahead of this track.
+  await expect(page.getByRole("button", { name: "New slideshow" }).first()).toBeVisible();
+  await storeSampleTrackOnDevice(page, STORED_TRACK_MEDIA_ID);
   await createFromFiles(page, await picturesTakenOn(page, ["2025-07-12", "2025-07-14"]), "en");
-  // Stored now: the clean-up that creating a slideshow starts deletes a track no slideshow uses.
+  // Creating starts a clean-up that deletes the unused track; its going tells that it is done.
+  await expect.poll(() => isTrackOnDevice(page, STORED_TRACK_MEDIA_ID)).toBe(false);
   await storeSampleTrackOnDevice(page, STORED_TRACK_MEDIA_ID);
   // The suggested song's download failed above; only what follows counts.
   requestedUrls.length = 0;

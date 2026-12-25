@@ -7,6 +7,7 @@ import {
   GERMAN_BROWSER,
   openImport,
 } from "./support/app";
+import { createWithoutMusic } from "./support/creation-steps";
 import { openApp } from "./support/browser";
 import { pictureTakenOn, sceneTakenAt, stripedPictureTakenOn } from "./support/media";
 import { expectNoSidewaysOverflow } from "./support/overflow";
@@ -44,8 +45,7 @@ async function createWithTwoSetAside(page: Page): Promise<void> {
   await expect(page.getByRole("heading", { name: "Beiseitegelegt · 2" })).toBeVisible();
   await page.getByRole("button", { name: "Weiter" }).click();
   await expect(definitionOf(page, "Bilder")).toHaveText("2");
-  await page.getByRole("button", { name: "Ohne Musik erstellen" }).click();
-  await expectSlideshowScreen(page);
+  await createWithoutMusic(page);
   await expect(page.getByText("2 Bilder beiseitegelegt")).toBeVisible();
 }
 

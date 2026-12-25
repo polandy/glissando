@@ -12,7 +12,7 @@ import { openApp } from "./support/browser";
 import { textFile, toneTrack } from "./support/media";
 import { expectNoSidewaysOverflow } from "./support/overflow";
 
-// English, whose longer "Without music" title once widened the phone layout.
+// English matches the catalogue strings this case asserts.
 test.use({ locale: "en-GB" });
 
 const PHONE = { width: 390, height: 844 };
