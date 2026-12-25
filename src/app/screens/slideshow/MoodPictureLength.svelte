@@ -147,18 +147,18 @@
 <style>
   .length {
     display: grid;
-    gap: 8px;
+    gap: var(--gl-space-8);
   }
   .choices {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 4px;
-    padding: 4px;
+    gap: var(--gl-space-4);
+    padding: var(--gl-space-4);
     border-radius: var(--gl-radius);
     background: var(--gl-hover);
   }
   .choices button {
-    padding: 7px 6px;
+    padding: var(--gl-space-6);
     border: 0;
     border-radius: var(--gl-radius-small);
     background: transparent;
@@ -175,13 +175,13 @@
   .row {
     display: flex;
     justify-content: space-between;
-    gap: 12px;
+    gap: var(--gl-space-12);
     font-size: var(--gl-size-label);
   }
   .notice {
     display: flex;
     align-items: flex-start;
-    gap: 12px;
+    gap: var(--gl-space-12);
     color: var(--gl-muted);
     font-size: var(--gl-size-meta);
   }

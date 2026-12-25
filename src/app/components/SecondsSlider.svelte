@@ -21,7 +21,7 @@
     label: string;
     /** The length in force, at the right of the label. */
     valueText: string;
-    /** The step under the moving thumb; `null` while it stands on `seconds`. */
+    /** The step under the moving thumb; `null` while it stands on the step the drag began on. */
     onDraft: (seconds: number | null) => void;
     onSeconds: (seconds: number) => void;
   } = $props();
@@ -30,6 +30,8 @@
   const PERCENT = 100;
 
   let draft = $state<number | null>(null);
+  /** The step the drag began on; `seconds` follows the draft while it moves. */
+  let began: number | null = null;
   const share = $derived(
     ((draft ?? seconds) - MIN_SECONDS_PER_PICTURE) /
       (MAX_SECONDS_PER_PICTURE - MIN_SECONDS_PER_PICTURE),
@@ -37,15 +39,18 @@
 
   function moved(input: HTMLInputElement): void {
     const value = Number(input.value);
-    draft = value === seconds ? null : value;
+    began ??= seconds;
+    draft = value === began ? null : value;
     onDraft(draft);
   }
 
   function released(input: HTMLInputElement): void {
     const value = Number(input.value);
+    const start = began ?? seconds;
+    began = null;
     draft = null;
     onDraft(null);
-    if (value !== seconds) {
+    if (value !== start) {
       onSeconds(value);
     }
     // The thumb follows `seconds`, which a release that stores nothing leaves unchanged.
