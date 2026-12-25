@@ -1,12 +1,18 @@
 import { ServerLibraryUnavailableError } from "./server-library-client";
-import { TvRefusedError, type TvClient, type TvRefusal } from "./tv-client";
+import { TOO_MANY_ATTEMPTS, TvRefusedError, type TvClient, type TvRefusal } from "./tv-client";
 
 const CLAIM_PATH = "api/library/tv/claim";
 const JSON_MEDIA_TYPE = "application/json";
 const HTTP_SERVER_ERROR = 500;
 /** 16 random bytes as base64url without padding. */
 const REMOTE_SECRET = /^[A-Za-z0-9_-]{22}$/;
-const REFUSALS: readonly TvRefusal[] = ["noSuchCode", "noSuchTv", "notFound", "boundToLink"];
+const REFUSALS: readonly TvRefusal[] = [
+  "noSuchCode",
+  TOO_MANY_ATTEMPTS,
+  "noSuchTv",
+  "notFound",
+  "boundToLink",
+];
 /** A disconnect answered with these finds the session already over, or its TV gone. */
 const DISCONNECT_DONE = new Set(["noSuchTv", "tvAway"]);
 const DISCONNECT = { type: "disconnect" } as const;

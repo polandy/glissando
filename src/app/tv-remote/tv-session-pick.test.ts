@@ -50,7 +50,7 @@ describe("the TV sheet's pick step (tv_remote/IN_THE_APP.md)", () => {
 
     expect(session.state).toMatchObject({ step: "code", code: "", tvClosed: true });
     expect(opened).toEqual([]);
-    session.type("K");
+    await session.type("K");
     expect(session.state.tvClosed).toBe(false);
   });
 

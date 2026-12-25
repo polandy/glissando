@@ -8,8 +8,14 @@
   import ExportDialog from "../screens/slideshow/export-sheet/ExportDialog.svelte";
   import TvCodeBoxes from "./TvCodeBoxes.svelte";
   import TvSlideshowCards from "./TvSlideshowCards.svelte";
-  import { TV_CODE_LENGTH, isCompleteTvCode } from "./tv-code";
-  import type { TvRequest, TvSession, TvSessionState } from "./tv-session";
+  import {
+    CLAIM_REQUEST,
+    NO_MATCH,
+    TOO_MANY,
+    type TvRequest,
+    type TvSession,
+    type TvSessionState,
+  } from "./tv-session";
 
   /** "Show on TV" (tv_remote/IN_THE_APP.md): a dialog on desktop, a bottom sheet on a phone. */
   let { session }: { session: TvSession } = $props();
@@ -26,12 +32,6 @@
     list: "tvSheet.listFailed",
     show: "tvSheet.showFailed",
   };
-
-  const canConnect = $derived(isCompleteTvCode(view.code) && view.pending === null);
-
-  function connect(): void {
-    if (canConnect) background.run(() => session.connect());
-  }
 </script>
 
 <ExportDialog
@@ -49,19 +49,22 @@
     {/if}
     <TvCodeBoxes
       code={view.code}
-      disabled={view.pending !== null}
-      onType={(code) => session.type(code)}
-      onEnter={connect}
+      readOnly={view.pending === CLAIM_REQUEST}
+      disabled={view.refused === TOO_MANY}
+      onType={(code) => background.run(() => session.type(code))}
     />
-  {:else if view.step === "noMatch"}
-    <Notice tone="warn">
-      <b>{t("tvSheet.noMatchStrong")}</b><br />{t("tvSheet.noMatchText")}
-      {#snippet actions()}
-        <button class="btn ghost" type="button" onclick={() => session.retypeCode()}>
-          {t("tvSheet.typeAgain")}
-        </button>
-      {/snippet}
-    </Notice>
+    {#if view.refused === TOO_MANY}
+      <Notice tone="error">{t("tvSheet.tooMany")}</Notice>
+    {:else}
+      <p class="hint" role="status">
+        {view.pending === CLAIM_REQUEST ? t("tvSheet.connecting") : t("tvSheet.autoConnect")}
+      </p>
+    {/if}
+    {#if view.refused === NO_MATCH}
+      <Notice tone="error">
+        <b>{t("tvSheet.noMatchStrong")}</b>{t("tvSheet.noMatchText")}
+      </Notice>
+    {/if}
   {:else if view.step === "pick"}
     <span class="pill"><i></i>{t("tvSheet.connected", { code: view.connectedCode ?? "" })}</span>
     <p class="lead">{t("tvSheet.which")}</p>
@@ -97,16 +100,7 @@
       {/snippet}
     </Notice>
   {/if}
-  {#if view.step === "code"}
-    <footer class="split">
-      <span class="count">
-        {t("tvSheet.lettersTyped", { typed: view.code.length, count: TV_CODE_LENGTH })}
-      </span>
-      <button class="btn primary" type="button" disabled={!canConnect} onclick={connect}>
-        {view.pending === "claim" ? t("tvSheet.connecting") : t("tvSheet.connect")}
-      </button>
-    </footer>
-  {:else if view.step === "pick"}
+  {#if view.step === "pick"}
     <footer class="split">
       <button class="btn danger" type="button" onclick={() => session.close()}>
         {t("tvSheet.disconnect")}
@@ -132,10 +126,6 @@
   footer.split {
     justify-content: space-between;
     align-items: center;
-  }
-  .count {
-    color: var(--gl-muted);
-    font-size: var(--gl-size-label);
   }
   .pill {
     display: inline-flex;

@@ -8,8 +8,11 @@ export interface TvClient {
   disconnect(remoteSecret: string): Promise<void>;
 }
 
+export const TOO_MANY_ATTEMPTS = "tooManyAttempts";
+
 /** `noSuchTv`: the session ended; `boundToLink`: it plays a shared link and nothing else. */
-export type TvRefusal = "noSuchCode" | "noSuchTv" | "notFound" | "boundToLink";
+export type TvRefusal =
+  "noSuchCode" | typeof TOO_MANY_ATTEMPTS | "noSuchTv" | "notFound" | "boundToLink";
 
 export class TvRefusedError extends Error {
   constructor(

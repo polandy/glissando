@@ -1,5 +1,5 @@
 import { ServerLibraryUnavailableError } from "../../server-library/server-library-client";
-import { TvRefusedError, type TvClient } from "../../server-library/tv-client";
+import { TOO_MANY_ATTEMPTS, TvRefusedError, type TvClient } from "../../server-library/tv-client";
 import { isCompleteTvCode, normaliseTvCode } from "./tv-code";
 import { inBackground } from "../errors/background";
 
@@ -34,15 +34,21 @@ export interface TvSessionPorts {
   log(error: unknown): void;
 }
 
-/** "noMatch": the code matches no TV; "pick": connected, choosing the slideshow. */
-export type TvSheetStep = "closed" | "code" | "noMatch" | "pick";
+/** "pick": connected, choosing the slideshow. */
+export type TvSheetStep = "closed" | "code" | "pick";
 
-export type TvRequest = "claim" | "list" | "show";
+export const CLAIM_REQUEST = "claim";
+/** Why the server refused a code: it matches no TV, or too many wrong ones came before. */
+export const NO_MATCH = "noMatch";
+export const TOO_MANY = "tooMany";
+
+export type TvRequest = typeof CLAIM_REQUEST | "list" | "show";
 
 export interface TvSessionState {
   readonly step: TvSheetStep;
   /** The letters typed so far, normalised. */
   readonly code: string;
+  readonly refused: typeof NO_MATCH | typeof TOO_MANY | null;
   /** The code of the TV the sheet is connected to. */
   readonly connectedCode: string | null;
   /** Undefined until the server answered. */
@@ -59,6 +65,7 @@ export interface TvSessionState {
 const CLOSED: TvSessionState = {
   step: "closed",
   code: "",
+  refused: null,
   connectedCode: null,
   slideshows: undefined,
   selected: null,
@@ -93,10 +100,6 @@ export class TvSession {
     return `${new URL(this.#ports.origin).host}${TV_PATH}`;
   }
 
-  get canConnect(): boolean {
-    return isCompleteTvCode(this.#state.code) && this.#state.pending === null;
-  }
-
   /** Called with every change; returns the unsubscribe function. */
   subscribe(listener: (state: TvSessionState) => void): () => void {
     this.#listeners.add(listener);
@@ -105,29 +108,36 @@ export class TvSession {
 
   /** Opens the sheet; a complete `code` (the TV's QR code) connects at once. */
   open(code = ""): void {
-    this.#set({ ...CLOSED, step: "code", code: normaliseTvCode(code) });
-    if (this.canConnect) inBackground(this.connect());
+    this.#set({ ...CLOSED, step: "code" });
+    inBackground(this.type(code));
   }
 
-  type(typed: string): void {
-    this.#set({ code: normaliseTvCode(typed), tvClosed: false, unanswered: null });
+  /** A complete code connects at once; settles once the server has answered it. */
+  type(typed: string): Promise<void> {
+    const code = normaliseTvCode(typed);
+    const { pending, refused } = this.#state;
+    if (pending === CLAIM_REQUEST || refused === TOO_MANY) return Promise.resolve();
+    // A refused character leaves an unfinished code as it was, and what the sheet says about it.
+    if (code === this.#state.code && !isCompleteTvCode(code)) return Promise.resolve();
+    this.#set({ code, refused: null, tvClosed: false, unanswered: null });
+    return isCompleteTvCode(code) ? this.#claim() : Promise.resolve();
   }
 
-  connect(): Promise<void> {
+  #claim(): Promise<void> {
     const code = this.#state.code;
-    if (!isCompleteTvCode(code)) {
-      return Promise.reject(new Error(`a TV's code has 4 letters, not "${code}"`));
-    }
-    return this.#request("claim", async (closedSince) => {
+    return this.#request(CLAIM_REQUEST, async (closedSince) => {
       let secret: string;
       try {
         secret = await this.#ports.api.claim(code);
       } catch (error) {
-        if (error instanceof TvRefusedError && error.refusal === "noSuchCode") {
-          if (!closedSince()) this.#set({ step: "noMatch" });
+        if (!(error instanceof TvRefusedError)) throw error;
+        if (error.refusal === "noSuchCode") {
+          if (!closedSince()) this.#set({ code: "", refused: NO_MATCH });
           return;
         }
-        throw error;
+        if (error.refusal !== TOO_MANY_ATTEMPTS) throw error;
+        if (!closedSince()) this.#set({ refused: TOO_MANY });
+        return;
       }
       if (closedSince()) {
         this.#disconnect(secret);
@@ -137,11 +147,6 @@ export class TvSession {
       this.#set({ step: "pick", connectedCode: code, pending: null });
       inBackground(this.#list());
     });
-  }
-
-  /** "Type it again". */
-  retypeCode(): void {
-    this.#set({ step: "code", code: "" });
   }
 
   select(slideshowId: string): void {
@@ -194,8 +199,8 @@ export class TvSession {
   /** "Try again": repeats the request the server did not answer. */
   retry(): Promise<void> {
     switch (this.#state.unanswered) {
-      case "claim":
-        return this.connect();
+      case CLAIM_REQUEST:
+        return this.#claim();
       case "list":
         return this.#list();
       case "show":

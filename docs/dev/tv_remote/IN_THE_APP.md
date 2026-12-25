@@ -13,17 +13,29 @@
   1. **Code**: "Show on TV", "Open <address>/tv in the TV's browser, then scan the code on the
      screen with your camera or type it here.", four single-letter boxes (upper-cased, only the
      code's letters; a pasted code fills them; Backspace in an empty box removes the letter
-     before), "n of 4 letters" and "Connect". A prefilled code connects at once; a `?tv=` that is
-     not four letters opens on empty boxes. The camera isn't read in the app: the QR code opens
-     the app itself.
+     before) and "It connects by itself after the fourth letter." The fourth letter, typed or
+     pasted, claims the code at once; while it asks, the boxes are read-only, further typing is
+     ignored and that line
+     reads "Connecting …" instead. Enter does nothing. A prefilled code connects the same way; a `?tv=`
+     that is not four letters opens on empty boxes. The camera isn't read in the app: the QR code
+     opens the app itself.
   2. **Pick** (after a claim): a mint pill "Connected to TV <code>", "Which slideshow should the
      TV show?" and the server slideshows as cards (title, pictures · duration; no cover), the one
      the sheet was opened from selected, from the start screen the first one. "Show on TV" posts
      `show` and navigates to `/r/<remoteSecret>`; "Disconnect" closes the sheet like ✕.
-  3. **Errors** at their cause: "That code doesn't match a TV" (a lemon card) with "Type it
-     again" (404 `noSuchCode`); the server not answering shows the server sheet's usual error
-     with "Try again", which repeats the request; a 404 `noSuchTv` on `show` says the TV was
-     closed, back to the code step; a 404 `notFound` (the slideshow is gone) reads the list again.
+  3. **Errors** at their cause:
+     - 404 `noSuchCode`: the boxes are emptied, focus returns to the first, and an error card
+       under them reads "That code doesn't match a TV. Check the letters on the TV and type them
+       again." until the next letter.
+     - 429 `tooManyAttempts`: the boxes are disabled, still showing the letters, the line under
+       them goes and an error card reads "Too many wrong codes. Wait a few minutes, then try
+       again."; closing and reopening the sheet gives
+       fresh boxes.
+     - The server not answering shows the server sheet's usual error with "Try again", which
+       repeats the request; on the code step the boxes stay filled, and entering the fourth
+       letter again claims again too.
+     - A 404 `noSuchTv` on `show` says the TV was closed, back to the code step; a 404
+       `notFound` (the slideshow is gone) reads the list again.
 - **Disconnecting**: closing the sheet (✕, "Disconnect", or leaving the screen) before a
   slideshow was shown sends the public `disconnect` command, so the TV goes back to its code; a
   claim answered after the sheet closed is disconnected the same way, and any other answer that

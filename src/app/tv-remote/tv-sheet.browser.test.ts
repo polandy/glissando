@@ -109,8 +109,9 @@ describe("The Show on TV sheet (tv_remote/IN_THE_APP.md)", () => {
   });
 
   it("fills all four boxes from a pasted code", async () => {
-    const { openSheet, enter, boxes } = await mountControl();
+    const { openSheet, enter, boxes, api } = await mountControl();
     await openSheet();
+    api.hold("claim");
 
     await enter(0, "kx-qm");
 
@@ -146,6 +147,7 @@ describe("The Show on TV sheet (tv_remote/IN_THE_APP.md)", () => {
       "Zu viele falsche Codes. Warte ein paar Minuten und versuche es dann noch einmal.",
     );
     expect(boxes().map((box) => box.disabled)).toEqual([true, true, true, true]);
+    expect(boxes().map((box) => getComputedStyle(box).opacity)).toEqual(Array(4).fill("0.45"));
     expect(dialog()?.textContent).not.toContain("von selbst");
     expect(dialog()?.querySelector('button[aria-label="Schließen"]')).not.toBeNull();
   });

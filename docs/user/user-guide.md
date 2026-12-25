@@ -130,8 +130,10 @@ groups; choose a row and its sheet opens, with **Back** (or Esc) to the list and
 
 **Watch together** (server slideshows on a self-hosted Glissando)
 
-- **Show on a TV**: your phone becomes the remote of a TV you open `/tv` on. The **On TV** button
-  on the slideshow's cover, beside **Play**, does the same.
+- **Show on a TV**: your phone becomes the remote of a TV you open `/tv` on. Type the four letters
+  the TV shows; it connects by itself after the fourth. After several wrong codes the sheet asks
+  you to wait a few minutes. The **On TV** button on the slideshow's cover, beside **Play**, does
+  the same.
 
 **Keep or move**
 
