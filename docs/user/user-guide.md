@@ -37,6 +37,9 @@ other slideshow. A self-hosted Glissando has no demo.
    without opening it. After a delete, **Undo** stays on screen until you use it, dismiss it, another
    message replaces it or you leave the library; then the slideshow is gone. If you close the tab while
    **Undo** still shows, the slideshow is kept.
+   If some files could not be taken in (not a picture, unreadable, too large, or not downloaded from
+   Immich), the slideshow's screen names them, at most five for each reason and then how many more, until
+   you tap **OK** or reload Glissando. Duplicates and refused videos are not listed there.
    If pictures were set aside while you chose them, because they are blurry or nearly the same as a sharper
    one, the slideshow's screen says how many. **Look at them** shows them, **+** takes one into the slideshow
    at its place by date, and **Take all in** takes them all; **Undo** puts them back. The **✕** drops them.

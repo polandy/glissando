@@ -8,6 +8,8 @@
   import PlayPreview from "./PlayPreview.svelte";
   import SetAsideNotice from "./SetAsideNotice.svelte";
   import type { SetAsideOffer } from "./set-aside-offer";
+  import SkippedFilesNotice from "./SkippedFilesNotice.svelte";
+  import type { SkippedOffer } from "./skipped-offer";
   import StripHead from "./StripHead.svelte";
   import { endSelecting, startSelecting, type StripSelection } from "./strip-selection";
 
@@ -35,6 +37,7 @@
     storage,
     onStorageAction,
     setAside,
+    skipped,
     onLookAtSetAside,
     holdScheduler,
     frameScheduler,
@@ -68,6 +71,7 @@
     storage: SlideshowStorage | null;
     onStorageAction: (action: StorageAction) => void;
     setAside: SetAsideOffer | undefined;
+    skipped: SkippedOffer | undefined;
     /** Opens the sheet with the pictures set aside. */
     onLookAtSetAside: () => void;
     holdScheduler: Scheduler;
@@ -89,8 +93,8 @@
     else stripHead?.focusAdd();
   }
 
-  /** The notice goes with its pressed button, so focus moves on. */
-  function leaveSetAside(leave: () => void): void {
+  /** A notice goes with its pressed button, so focus moves on. */
+  function leaveNotice(leave: () => void): void {
     leave();
     flushSync();
     focusSetAside();
@@ -128,13 +132,21 @@
     {onTv}
   />
 
+  {#if skipped !== undefined}
+    <SkippedFilesNotice
+      groups={skipped.groups}
+      pictureCount={slideshow.pictures.length}
+      onAcknowledge={() => leaveNotice(skipped.onAcknowledge)}
+    />
+  {/if}
+
   {#if setAside !== undefined && setAside.count > 0}
     <SetAsideNotice
       bind:this={setAsideNotice}
       count={setAside.count}
       onLook={onLookAtSetAside}
-      onTakeAllIn={() => leaveSetAside(setAside.onTakeAllIn)}
-      onForget={() => leaveSetAside(setAside.onForget)}
+      onTakeAllIn={() => leaveNotice(setAside.onTakeAllIn)}
+      onForget={() => leaveNotice(setAside.onForget)}
     />
   {/if}
 

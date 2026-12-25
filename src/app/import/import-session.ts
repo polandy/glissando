@@ -1,6 +1,6 @@
 import { buildStoredSlideshow } from "../../compose";
 import type { ImmichPhoto } from "../../immich/immich-client";
-import type { PictureImport } from "../../import/picture-import";
+import type { PictureImport, SkippedFile } from "../../import/picture-import";
 import type { StoredSlideshow } from "../../library/stored-slideshow";
 import type { SampleTrack, SampleTrackId } from "../../sample-music/sample-tracks";
 import type { SlideshowHome } from "../routes/slideshow-storage";
@@ -68,6 +68,11 @@ export class ImportSession {
       return read;
     },
   };
+
+  /** The chosen files the import left out. */
+  get skipped(): readonly SkippedFile[] {
+    return this.pictures.state.skipped;
+  }
 
   /** The pictures the slideshow is created without. */
   get setAside(): readonly SetAsideGroup[] {
