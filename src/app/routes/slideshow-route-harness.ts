@@ -6,6 +6,7 @@ import { createMemoryStorage } from "../testing/memory-storage";
 import { analysisPassFindingNone } from "../../library/testing/music-analysis-pass-finding-none";
 import type { FocusPass } from "../../library/focus-pass";
 import { SetAsideHandover } from "../import/set-aside-handover";
+import { SkippedFilesHandover } from "../import/skipped-files-handover";
 import type { StoredSlideshow } from "../../library/stored-slideshow";
 import { MemoryLibraryStore } from "../../library/testing/memory-store";
 import { MusicOutput } from "../../player";
@@ -61,6 +62,7 @@ export function mountRoute(
       throw error;
     },
   }),
+  skippedFiles = new SkippedFilesHandover(),
 ) {
   const errors: unknown[] = [];
   /** What each draw of the route's `random` returned, in order. */
@@ -71,6 +73,7 @@ export function mountRoute(
     store,
     focusPass,
     setAside,
+    skippedFiles,
     analysisPass: analysisPassFindingNone(store),
     toaster,
     newId: () => "claim-1",

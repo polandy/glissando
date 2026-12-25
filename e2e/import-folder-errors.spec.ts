@@ -1,10 +1,12 @@
 // Spec: docs/dev/app/IMPORT_WIZARD.md
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { GERMAN_BROWSER, openImport, picturesTakenOn } from "./support/app";
 import { openApp } from "./support/browser";
+import { createWithoutMusic } from "./support/creation-steps";
 import { textFile } from "./support/media";
+import { expectNoSidewaysOverflow } from "./support/overflow";
 
 test.use(GERMAN_BROWSER);
 
@@ -16,7 +18,24 @@ test.beforeEach(async ({ page, browserName }) => {
   await openApp(page);
 });
 
-test("E2E-148 a folder holding a text file and a nested picture takes in its pictures, names the file it skipped and keeps Weiter available", async ({
+/** The narrow phones and a tablet, light and dark. */
+async function expectFits(page: Page): Promise<void> {
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    for (const [width, height] of [
+      [320, 640],
+      [360, 800],
+      [390, 844],
+      [412, 915],
+      [1194, 834],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await expectNoSidewaysOverflow(page, `${width} ${colorScheme}`);
+    }
+  }
+}
+
+test("E2E-148 a folder holding a text file and a nested picture takes in its pictures, names the file it skipped, on the slideshow's screen too until OK", async ({
   page,
 }, testInfo) => {
   const [first, second] = await picturesTakenOn(page, ["2025-07-12", "2025-07-14"]);
@@ -39,7 +58,18 @@ test("E2E-148 a folder holding a text file and a nested picture takes in its pic
   ).toBeVisible();
   await expect(page.getByText(/notizen\.txt\./)).toBeVisible();
   await expect(page.getByText("Die anderen 2 Bilder sind drin.")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Weiter" })).toBeEnabled();
+  await page.getByRole("button", { name: "Weiter" }).click();
+  await createWithoutMusic(page);
+
+  const leftOut = page.getByRole("status").filter({ hasText: "notizen.txt." });
+  await expect(leftOut).toContainText(
+    "1 Datei konnte nicht als Bild gelesen werden und wurde übersprungen:",
+  );
+  await expect(leftOut).toContainText("Die anderen 2 Bilder sind drin.");
+  await expectFits(page);
+  await leftOut.getByRole("button", { name: "OK" }).click();
+  await expect(page.getByRole("button", { name: "Abspielen", exact: true }).first()).toBeVisible();
+  await expect(page.getByText(/notizen\.txt/)).toHaveCount(0);
 });
 
 test("E2E-149 a folder holding no picture at all names what it skipped and leaves Weiter disabled", async ({

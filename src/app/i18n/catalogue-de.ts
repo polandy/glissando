@@ -236,6 +236,8 @@ export const de = {
     other: "{count} Bilder konnten nicht von Immich geladen werden und wurden übersprungen:",
   },
   "import.skippedFiles": "{files}.",
+  "import.skippedMore": "und {count} weitere",
+  "import.skippedOk": "OK",
   "import.skippedRest": {
     one: "Das andere Bild ist drin.",
     other: "Die anderen {count} Bilder sind drin.",

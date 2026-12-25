@@ -64,3 +64,18 @@ Creating the slideshow hands their list to its screen (`import/set-aside-handove
 - **How long**: the list lives in memory, so it is gone after a reload; leaving the screen keeps it. The files are sure to be kept for
   a day; a later clean-up may delete them ([ABANDONED_IMPORTS.md](../../library/ABANDONED_IMPORTS.md)). A picture whose file is gone is not offered, or is
   skipped when it is taken in, and the count is corrected.
+
+## Files left out
+
+Creating a slideshow also hands its screen the files the import could not take, in memory
+(`import/skipped-files-handover.ts`): not a picture or unreadable, not decodable, too large, or not
+downloaded from Immich. Duplicates and refused videos are not reported after creation. "Add media" hands
+over none.
+
+- **Notice** (`screens/slideshow/SkippedFilesNotice.svelte`): above the strip and above the set-aside
+  notice, tone warn. One paragraph per reason with the lead and the file names of the pictures step
+  ([IMPORT_WIZARD.md](../IMPORT_WIZARD.md)); past five names, the first five "and n more".
+- **The last line**, "The other n pictures are in.", counts the pictures the slideshow holds now, and is
+  left out when it holds none.
+- **"OK"** forgets the list, and the focus moves to the set-aside notice's "Look at them", or to "Add
+  media" without that notice. Until then, leaving the screen keeps the list; a reload drops it.

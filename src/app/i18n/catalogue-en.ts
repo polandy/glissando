@@ -237,6 +237,8 @@ export const en: Catalogue = {
     other: "{count} pictures could not be downloaded from Immich and were skipped:",
   },
   "import.skippedFiles": "{files}.",
+  "import.skippedMore": "and {count} more",
+  "import.skippedOk": "OK",
   "import.skippedRest": {
     one: "The other picture is in.",
     other: "The other {count} pictures are in.",
