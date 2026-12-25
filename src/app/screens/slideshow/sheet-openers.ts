@@ -5,9 +5,7 @@ type Focusers<Names extends string> = Readonly<Record<Names, () => void>> | unde
 /** The parts of the slideshow's screen that open its sheets; undefined until mounted. */
 export interface SheetOpeners {
   readonly moreMenu: Focusers<"focus">;
-  readonly infoPanel: Focusers<
-    "focusTransitions" | "focusLook" | "focusMood" | "focusPortraitPictures" | "focusShare"
-  >;
+  readonly infoPanel: Focusers<"focusLook" | "focusMood" | "focusPortraitPictures" | "focusShare">;
   readonly picturesColumn:
     | (Focusers<"focusOpeningCard" | "focusClosingCard" | "focusSetAside"> & {
         focusChapter(anchorPictureId: string): void;
@@ -21,7 +19,6 @@ export function focusSheetOpener(
   { moreMenu, infoPanel, picturesColumn }: SheetOpeners,
 ): void {
   const focusers: Readonly<Record<OpenSheet["kind"], () => void>> = {
-    transitions: () => infoPanel?.focusTransitions(),
     look: () => infoPanel?.focusLook(),
     mood: () => infoPanel?.focusMood(),
     portraitPictures: () => infoPanel?.focusPortraitPictures(),

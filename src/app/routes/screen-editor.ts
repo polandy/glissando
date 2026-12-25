@@ -42,7 +42,6 @@ export function createScreenEditor(
     motionAutomaticText: () => t("editor.motionAutomatic"),
     timingAutomaticText: () => t("editor.timingAutomatic"),
     captionClearedText: () => t("editor.captionCleared"),
-    slideshowTransitionResetText: () => t("transitions.resetDone"),
     portraitPicturesResetText: () => t("portrait.resetDone"),
     pairSplitText: (first, second) => t("slideshow.pairSplit", { first, second }),
     pairRejoinedText: (first, second) => t("slideshow.pairRejoined", { first, second }),

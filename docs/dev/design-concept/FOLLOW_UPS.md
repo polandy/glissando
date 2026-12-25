@@ -58,7 +58,7 @@ with `src/` or `docs/`.
 ## Copy
 
 - W2 "downscales" (`import` lead, `add.leadDownscale`) and "originals" are banned by the glossary.
-- W3 Glossary breaks in the catalogue: "Reset" (`clip.reset`), "Delete chapter" / "Chapter deleted", "Caption cleared", "Back to None", "Transitions back to crossfade", "trimmed to", "Video" for a clip (`clip.badge`), "Cut on the beat", "Saved on the server", "about 8 MB".
+- W3 Glossary breaks in the catalogue: "Reset" (`clip.reset`), "Delete chapter" / "Chapter deleted", "Caption cleared", "Back to None", "trimmed to", "Video" for a clip (`clip.badge`), "Cut on the beat", "Saved on the server", "about 8 MB".
 - W4 Ellipsis in three forms: no-break space (14), plain space (23), none (11: "Loading demo…", "Measuring…").
 - W5 Percent as "34 %" and "34%"; straight apostrophes in about 70 strings beside curly quotes.
 - W6 Toasts end with and without a full stop ("Saved to Downloads." / "Slideshow deleted" / "Couldn't copy the slideshow.").

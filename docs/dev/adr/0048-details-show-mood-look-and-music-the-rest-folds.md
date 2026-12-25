@@ -14,7 +14,7 @@ visit, so the settings people change most took a tap each time. Mockup, option A
 
 - **Three tiles up front, never folded:** Music, Mood and Look, in one row of three under the title (on a desktop panel: three rows, label left, value right)
   at every width (a compact chip on a stacked layout). Each tile is one button that opens its sheet.
-- **Everything else under "Fine settings"**: Transitions, Portrait pictures and Trip chapters,
+- **Everything else under "Fine settings"**: Portrait pictures and Trip chapters,
   then storage. It is the same fold at every width, beside the pictures as well
   as above them. The link sits with the copies under the Share button beside the title
   (share_link/IN_THE_APP.md).
@@ -33,8 +33,8 @@ visit, so the settings people change most took a tap each time. Mockup, option A
 
 - _One fold, remembered_ — rejected: mood, look and music would hide behind a tap whenever it
   was left closed.
-- _Fine settings folded on every visit_ — rejected: someone who tunes transitions would have
-  to open it every time.
+- _Fine settings folded on every visit_ — rejected: someone who tunes these settings would
+  have to open it every time.
 - _No fold beside the pictures_ — rejected: two structures for one panel, and a long panel on
   desktop too.
 - _The energy switch in both places_ (as before) — rejected: two controls for one setting. The

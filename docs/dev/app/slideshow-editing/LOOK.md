@@ -5,7 +5,7 @@ option A: `https://polandy.github.io/glissando-assets/mockups/slideshow-looks/`.
 
 - **Tile**: the info panel's "Look" tile, the third beside "Music" and "Mood", shows the look's
   name beside a swatch of it and opens the sheet ([SCREENS](../SCREENS.md)).
-- **Sheet** (`slideshow/LookSheet.svelte`): modal like the transitions sheet (bottom sheet up to
+- **Sheet** (`slideshow/LookSheet.svelte`): modal like the portrait pictures sheet (bottom sheet up to
   720 px wide, a centred dialog above, over a scrim), title "Look" and a state pill with
   the look's name, accent-tinted for any look but None.
   - **Preview**: one picture of the slideshow (the first one; a video shows its poster) large,

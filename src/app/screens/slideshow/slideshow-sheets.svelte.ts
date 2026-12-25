@@ -4,7 +4,6 @@ export const SET_ASIDE_SHEET = "setAside";
 export type OpenSheet =
   | {
       readonly kind:
-        | "transitions"
         | "look"
         | "mood"
         | "portraitPictures"

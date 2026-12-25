@@ -1,9 +1,4 @@
-import { automaticTransition } from "../../../compose";
-import {
-  CUT_TRANSITION,
-  type SlideshowTransition,
-  type TransitionChoice,
-} from "../../../library/own-timing";
+import { CUT_TRANSITION, type TransitionChoice } from "../../../library/own-timing";
 import { easeTransition, type TransitionEffect } from "../../../player";
 
 /** Laid out as the player lays out slides (ADR-0002): duration, transition, then what follows. */
@@ -93,7 +88,7 @@ export function transitionHoldMs(plan: PreviewPlan): number {
 }
 
 /** A transition tile's loop: a rest on this picture, the effect, a rest on the next. */
-export const TILE_LOOP_MS = 2400;
+const TILE_LOOP_MS = 2400;
 const TILE_EFFECT_FROM = 0.25;
 const TILE_EFFECT_SHARE = 0.45;
 const TILE_CUT_AT = 0.5;
@@ -108,9 +103,4 @@ export function tileProgress(choice: TransitionChoice, elapsedMs: number): numbe
     return loop < TILE_CUT_AT ? 0 : 1;
   }
   return easeTransition((loop - TILE_EFFECT_FROM) / TILE_EFFECT_SHARE);
-}
-
-/** What a tile shows `elapsedMs` into its loops: its choice, the alternating one's in turn. */
-export function tileEffect(choice: SlideshowTransition, elapsedMs: number): TransitionChoice {
-  return automaticTransition(Math.floor(elapsedMs / TILE_LOOP_MS), choice);
 }
