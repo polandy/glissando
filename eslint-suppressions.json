@@ -1901,7 +1901,7 @@
   },
   "src/culling/cull.ts": {
     "glissando-strings/no-magic-string": {
-      "count": 2
+      "count": 1
     }
   },
   "src/culling/worker-picture-checker.ts": {
@@ -3073,7 +3073,7 @@
   },
   "src/server-library/server-library-memory.ts": {
     "glissando-strings/no-magic-string": {
-      "count": 3
+      "count": 4
     },
     "glissando/cast-needs-reason": {
       "count": 2
