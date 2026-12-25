@@ -1,3 +1,4 @@
+import type { NewSlideshowSongs } from "../start/new-slideshow-song";
 import type { ChosenSongMarks } from "../sample-music/chosen-song-marks";
 import type { RunningImports } from "../import/running-imports";
 import type { SetAsideHandover } from "../import/set-aside-handover";
@@ -81,6 +82,8 @@ export interface SlideshowRouteProps {
   skippedFiles: SkippedFilesHandover;
   /** The imports that go on behind their slideshows (ADR-0069). */
   runningImports: RunningImports;
+  /** The song that may still be on its way to this slideshow. */
+  newSlideshowSongs: Pick<NewSlideshowSongs, "isComing" | "subscribe" | "follow">;
   /** Also taken when the slideshow is no longer on this device. */
   onBack: () => void;
   onPlay: () => void;

@@ -16,8 +16,9 @@ previewed or added, about 4 MB each.
 
 ## Decision
 
-A new slideshow made in the import wizard, which is the way from Immich, gets one of Glissando's songs, chosen by `suggestSong`
-(`src/sample-music/suggest-song.ts`):
+A new slideshow gets one of Glissando's songs, chosen by `suggestSong`
+(`src/sample-music/suggest-song.ts`), in the import wizard's music step (the way from Immich) or, made
+straight from files or a folder, right after it is stored:
 
 - The pool, in this order: `before-the-world-awakens`, `morning-latitude`,
   `through-the-rain-slicked-glass`, `seven-floors-above`, `top-down-cruising`, `hold-the-frame`.
@@ -34,8 +35,8 @@ only, never in a file or on a server.
 
 ## Consequences
 
-- A slideshow made straight from files or a folder starts without music
-  ([NAVIGATION.md](../app/NAVIGATION.md), "A new slideshow").
+- A slideshow made straight from files or a folder is stored without music and gets the song when
+  it has arrived ([NAVIGATION.md](../app/NAVIGATION.md), "A new slideshow").
 - The first use of a song fetches about 4 MB from the sample-music address without an explicit
   tap.
 - A build with sample music turned off suggests nothing.

@@ -130,6 +130,7 @@ export function mountRoute(
     onSaveOnServer: () => {},
     fineSettingsFold: createStorageFineSettingsFoldStore(createMemoryStorage()),
     musicEditorDetails: createStorageMusicEditorDetailsStore(createMemoryStorage()),
+    newSlideshowSongs: { isComing: () => false, subscribe: () => () => {}, follow: () => () => {} },
     chosenSongMarks: createStorageChosenSongMarks(createMemoryStorage(), () => {}),
     serverSessions: {
       newShareLinkSession: (): never => {

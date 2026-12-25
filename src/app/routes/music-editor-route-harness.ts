@@ -172,6 +172,7 @@ export async function mountRoute(
   const pass = makePass(store);
   const fake = fakeAudio();
   let backs = 0;
+  const removedMarks: string[] = [];
   const mounted = mountWithTranslator(MusicEditorRoute, {
     store,
     stored,
@@ -185,8 +186,16 @@ export async function mountRoute(
     log: (error: unknown) => errors.push(error),
     toaster: new Toaster(new FakeScheduler()),
     detailsStore: shownDetailsStore(),
-    chosenSongMarks: { has: () => false },
+    chosenSongMarks: { has: () => false, remove: (id: string) => void removedMarks.push(id) },
   });
   destroy = mounted.destroy;
-  return { ...fake, target: mounted.target, backs: () => backs, store, editor, errors };
+  return {
+    ...fake,
+    target: mounted.target,
+    backs: () => backs,
+    store,
+    editor,
+    errors,
+    removedMarks,
+  };
 }

@@ -92,9 +92,9 @@ this song — try again".
 shows "✓" (`aria-pressed`, `aria-label` "Remove <title>") while the playlist holds it; tapping "✓"
 takes it out again, as × on its row does.
 
-The import wizard's music step adds one song unasked, by the same path (ADR-0067; what differs from a
-tap: app/import-wizard/MUSIC.md, "The suggested song"). Until the music is touched it is marked
-"Chosen for you" there.
+A new slideshow gets one song unasked, by the same path (ADR-0067): in the wizard's music step
+(app/import-wizard/MUSIC.md, "The suggested song") or after "New slideshow" (app/NAVIGATION.md,
+"A new slideshow"). It is marked "Chosen for you" until the music is touched.
 
 - **Downloaded once**: a track not on this device is fetched (`fetch`, CORS; the server's
   `Content-Length` drives the progress) and checked against the catalogue's size and SHA-256

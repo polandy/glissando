@@ -18,7 +18,8 @@ other slideshow. A self-hosted Glissando has no demo.
    Glissando asks **Where are the pictures?** first: on this device, in a folder on this device (with its
    subfolders), or in Immich (on a self-hosted Glissando: its JPEG pictures, found by day, album, person,
    folder, favourites or month). They are ordered by capture date, and your pictures stay untouched.
-   With files or a folder, the slideshow opens as soon as the first picture is in, and the rest join it. Its
+   With files or a folder, the slideshow opens as soon as the first picture is in, and the rest join it. It
+   also gets one of the sample songs by itself (see **Add music**). Its
    screen counts them in; meanwhile you can play, sort and remove. If you go elsewhere before the first
    picture is in, a message tells you when the slideshow is in the library, and **Open** takes you there. If
    none of the files can be read as a picture, no slideshow is made and the library says why. Keep the
@@ -28,11 +29,12 @@ other slideshow. A self-hosted Glissando has no demo.
    From Immich, two steps follow: look through the pictures (**Next** works once one is in), then choose
    music and create the slideshow. (A slideshow that lives on your Glissando server is created once all its
    pictures are linked.)
-2. **Add music**: tap **Music** on the slideshow's screen, then **Add a song**. When you start from Immich, one of
-   the sample songs that come with Glissando is already chosen (offline, only
-   one already on this device). It is downloaded without asking (about 4 MB) and, as the only song,
-   repeats to the end of the slideshow; "Chosen for you" marks it until you change the music.
-   Choose from the nine sample songs, or add
+2. **Add music**: a new slideshow already gets one of the sample songs that come with Glissando
+   (offline, only one already on this device). It is downloaded without asking (about 4 MB) and, as the
+   only song, repeats to the end of the slideshow; "Chosen for you" marks it until you change the
+   music. While it is on its way, **Music** reads "Choosing a song …"; music you add, remove or change
+   meanwhile wins. If it cannot be downloaded, or you reload before it arrives, the slideshow has no
+   music. To add music yourself, tap **Music** on the slideshow's screen, then **Add a song**. Choose from the nine sample songs, or add
    your own in any common format (MP3, M4A, Ogg, FLAC, WAV …), up to 20 minutes long and 200 MB
    each. Pick the part of the song to use; the slideshow is timed to fit it. Several songs work too,
    automatically matched in loudness so none plays louder than the rest; the music editor lets you

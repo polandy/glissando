@@ -43,7 +43,7 @@ and an opened file holding one is refused.
 ## The suggested song
 
 The first time the step opens with no song chosen, the session asks `suggestSong` (ADR-0067; code:
-`import/song-suggestion.ts`) and adds its answer as a tap on that song's "+" would
+`import/song-suggestion.ts`, `sample-music/suggested-track.ts`) and adds its answer as a tap on that song's "+" would
 (library/SAMPLE_MUSIC.md, "Adding"). "On this device" is the device's music store, "used before"
 the sample songs of the slideshows stored on this device (not those on a server). A build without
 sample music suggests nothing. Unlike a tapped song:
