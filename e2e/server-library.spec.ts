@@ -1,9 +1,10 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { expectSlideshowScreen, GERMAN_BROWSER, openImport } from "./support/app";
+import { expectSlideshowScreen, GERMAN_BROWSER } from "./support/app";
 import { openApp } from "./support/browser";
 import { fakeGlissandoServer, LIBRARY_PAGE } from "./support/fake-glissando-server";
 import { holdImmichImages } from "./support/hold-immich-images";
 import { pictureTakenOn } from "./support/media";
+import { finishWizard, openPicturesStep, selectLibraryPhotos } from "./support/new-slideshow";
 
 test.use(GERMAN_BROWSER);
 
@@ -30,20 +31,15 @@ test("E2E-034 a slideshow created on the Glissando server links its Immich photo
   await expect(serverSection(page)).toBeVisible();
   await expect(page.getByText("Noch nichts auf diesem Gerät.")).toBeVisible();
 
-  await openImport(page);
+  await openPicturesStep(page);
   await expect(page.getByText("Wo soll sie liegen?")).toBeVisible();
   await page.getByRole("button", { name: /^Glissando-Server/ }).click();
   await page.getByRole("button", { name: "Immich öffnen" }).click();
-  for (const { originalFileName } of LIBRARY_PAGE.assets.items) {
-    await page.getByRole("button", { name: originalFileName, exact: true }).click();
-  }
+  await selectLibraryPhotos(page);
   await page.getByRole("button", { name: "3 hinzufügen" }).click();
   await expect(page.getByText("3 Bilder", { exact: true })).toBeVisible();
   await expect(page.getByText(/^Aus Immich verknüpft\./)).toBeVisible();
-  await page.getByRole("button", { name: "Weiter" }).click();
-  await page.getByRole("button", { name: "Ohne Musik erstellen" }).click();
-
-  await expectSlideshowScreen(page);
+  await finishWizard(page);
   // The storage row lives behind the Fine settings fold (ADR-0048).
   await page.getByRole("button", { name: "Weitere Einstellungen" }).click();
   await expect(page.getByText("Auf deinem Glissando-Server", { exact: true })).toBeVisible();
@@ -137,16 +133,14 @@ test("E2E-118 while the Immich link of the added photos is pending, the home of 
   await openApp(page);
   jpeg = (await pictureTakenOn(page, "photo.jpg", "2019-07-02", "#4db6ac")).buffer;
 
-  await openImport(page);
+  await openPicturesStep(page);
   const serverHome = page.getByRole("button", { name: /^Glissando-Server/ });
   const deviceHome = page.getByRole("button", { name: /^Dieses Gerät/ });
   await serverHome.click();
   await expect(serverHome).toHaveAttribute("aria-pressed", "true");
   await expect(deviceHome).toBeEnabled();
   await page.getByRole("button", { name: "Immich öffnen" }).click();
-  for (const { originalFileName } of LIBRARY_PAGE.assets.items) {
-    await page.getByRole("button", { name: originalFileName, exact: true }).click();
-  }
+  await selectLibraryPhotos(page);
   thumbnails.arm();
   await page.getByRole("button", { name: "3 hinzufügen" }).click();
   await thumbnails.firstHeld;
