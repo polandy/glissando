@@ -13,3 +13,12 @@ export class FakeClaimLocks implements ClaimLocks {
     if (!this.held.has(claimId)) await action();
   }
 }
+
+/** Locks the browser refuses to every import. */
+export class RefusingClaimLocks extends FakeClaimLocks {
+  readonly refusal = new Error("the lock is refused");
+
+  override hold(): Promise<ReleaseLock> {
+    return Promise.reject(this.refusal);
+  }
+}

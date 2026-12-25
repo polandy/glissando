@@ -25,7 +25,7 @@ export function heldImport(
 ) {
   const store = new MemoryLibraryStore();
   const gates = new Map(held.map((name) => [name, Promise.withResolvers<undefined>()]));
-  const { session } = sessionWith(store, {
+  const { session, logged } = sessionWith(store, {
     checker,
     claimLocks,
     decode: async (file) => {
@@ -57,7 +57,18 @@ export function heldImport(
     reportError,
   });
   const release = (name: string) => gates.get(name)?.resolve(undefined);
-  return { store, session, running, setAside, skippedFiles, errors, toasts, log, release };
+  return {
+    store,
+    session,
+    running,
+    setAside,
+    skippedFiles,
+    errors,
+    logged,
+    toasts,
+    log,
+    release,
+  };
 }
 
 export const fileNames = (slideshow: StoredSlideshow) =>

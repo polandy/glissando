@@ -55,6 +55,21 @@ describe("createStorageCutOffImports", () => {
     },
   );
 
+  it("logs a refused write and remembers nothing", () => {
+    const refusal = new Error("the storage is full");
+    const { cutOffImports, logged } = memoryOver({
+      getItem: () => null,
+      setItem: () => {
+        throw refusal;
+      },
+    });
+
+    cutOffImports.remember("show", CUT_OFF);
+
+    expect(cutOffImports.missingFrom("show")).toBe(0);
+    expect(logged).toEqual([refusal]);
+  });
+
   it("tells its followers of every change until they leave", () => {
     const { cutOffImports } = memoryOver();
     const seen: number[] = [];

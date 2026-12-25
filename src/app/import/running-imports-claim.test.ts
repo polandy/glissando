@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { MediaClaim } from "../../library/library-store";
+import { RefusingClaimLocks } from "./testing/fake-claim-locks";
 import { createdFromTheFirst, finish, type Created } from "./testing/held-import";
+
+const REFUSING_LOCKS = new RefusingClaimLocks();
 
 /** The import's claim once it says that `arrivedCount` pictures are in. */
 const claimWith = ({ store }: Pick<Created, "store">, arrivedCount: number) =>
@@ -119,8 +122,11 @@ describe("the claim of a running import", () => {
     expect([...setup.locks.held]).toEqual([]);
   });
 
-  it("names no slideshow where the browser has no Web Locks", async () => {
-    const setup = await createdFromTheFirst(null);
+  it.each([
+    { where: "the browser has no Web Locks", locks: null, logged: [] },
+    { where: "the lock is refused", locks: REFUSING_LOCKS, logged: [REFUSING_LOCKS.refusal] },
+  ])("names no slideshow where $where, and the import ends as ever", async ({ locks, logged }) => {
+    const setup = await createdFromTheFirst(locks);
     const claims: MediaClaim[] = [];
     const releaseClaim = setup.store.releaseClaim.bind(setup.store);
     setup.store.releaseClaim = async (claimId) => {
@@ -131,6 +137,10 @@ describe("the claim of a running import", () => {
     await finish(setup);
 
     expect(claims.map(({ slideshowId }) => slideshowId)).toEqual([undefined]);
+    expect(await setup.store.listClaims()).toEqual([]);
+    expect((await setup.read()).title).toBe("3 automatic");
+    expect(setup.toasts).toEqual(["ready 3"]);
     expect(setup.errors).toEqual([]);
+    expect(setup.logged).toEqual(logged);
   });
 });
