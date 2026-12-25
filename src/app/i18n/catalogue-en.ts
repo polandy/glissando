@@ -1422,6 +1422,8 @@ export const en: Catalogue = {
   "music.noMusicYet": "No music yet",
   "music.noMusicWhy":
     "Add one song or several; they play one after another and the pictures change on their beat.",
+  "music.noMusicOffline":
+    "Glissando's songs need a connection the first time they are used. Add your own file, or come back when you are online.",
   "music.songNotReached":
     "The slideshow ends before this song starts; it plays once the slideshow grows.",
   "music.songRemoved": "Song removed",

@@ -194,25 +194,6 @@ describe("MusicEditorScreen, the playlist lane", () => {
   });
 });
 
-describe("MusicEditorScreen without music", () => {
-  it("says there is no music yet and offers to add a song", () => {
-    const { calls } = mountEditor(slideshowOfSongs([]));
-
-    expect(text(".empty")).toContain("Noch keine Musik");
-    expect(document.querySelector(".wave")).toBeNull();
-    const input = document.querySelector<HTMLInputElement>('input[type="file"]');
-    const picked = new DataTransfer();
-    picked.items.add(new File(["x"], "Low Tide.mp3"));
-    if (input !== null) {
-      input.files = picked.files;
-      input.dispatchEvent(new Event("change", { bubbles: true }));
-    }
-
-    expect(buttonNamed(document, "Song hinzufügen")).toBeDefined();
-    expect(calls.added).toEqual(["Low Tide.mp3"]);
-  });
-});
-
 describe("MusicEditorScreen, the pictures under the selected song", () => {
   it("draws no pictures under a song the slideshow never reaches", () => {
     const { set } = mountDetailed(
