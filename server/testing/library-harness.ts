@@ -11,11 +11,13 @@ import {
 } from "../library-http";
 import { createMemoryRepository } from "../memory-repository";
 import { createMemoryMusicFileStore } from "../music-files";
+import { createMemoryPictureFileStore } from "../picture-files";
 
 /** The handler on an in-memory repository, a test-moved clock, sequential ids and bytes. */
 export function libraryHarness() {
   const repository = createMemoryRepository();
   const musicFiles = createMemoryMusicFileStore();
+  const pictureFiles = createMemoryPictureFileStore();
   const logged: string[] = [];
   let now = START_TIME;
   let ids = 0;
@@ -24,6 +26,7 @@ export function libraryHarness() {
   const handle = createLibraryHandler({
     repository,
     musicFiles,
+    pictureFiles,
     now: () => now,
     newId,
     // Each call's bytes differ, so each token does.
@@ -71,6 +74,7 @@ export function libraryHarness() {
   return {
     repository,
     musicFiles,
+    pictureFiles,
     logged,
     send,
     sendLater,

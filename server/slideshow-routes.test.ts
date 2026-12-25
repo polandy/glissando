@@ -216,11 +216,11 @@ describe("replacing a slideshow", () => {
 });
 
 describe("deleting a slideshow", () => {
-  it("answers 204, after which the slideshow is gone", () => {
+  it("answers 204, after which the slideshow is gone", async () => {
     const library = libraryHarness();
     const kept = library.create(sampleDocument("Kept"));
     const id = library.create();
-    const deleted = library.send("DELETE", at(id));
+    const deleted = await library.sendLater("DELETE", at(id));
     expect(deleted.status).toBe(204);
     expect(deleted.text).toBe("");
     expect(library.send("GET", at(kept)).status).toBe(200);
