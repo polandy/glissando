@@ -55,7 +55,9 @@ async function mountLibrary({ importRuns = false } = {}) {
       },
     },
   }).destroy;
-  await expect.element(page.getByRole("heading", { name: "Bilder rein, Diashow raus." })).toBeVisible();
+  await expect
+    .element(page.getByRole("heading", { name: "Bilder rein, Diashow raus." }))
+    .toBeVisible();
   return { opened, dropped, toaster, handedOn, toasted };
 }
 
