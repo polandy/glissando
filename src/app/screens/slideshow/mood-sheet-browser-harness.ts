@@ -1,6 +1,7 @@
 import type { SlideshowMood } from "../../../library/slideshow-mood";
 import { NO_SONG_BEATS, type SongBeats } from "../../../compose/playlist";
 import type { SlideshowTransition } from "../../../library/own-timing";
+import type { PictureLength } from "../../../library/picture-length";
 import type { SlideshowMotion } from "../../../library/slideshow-motion";
 import { GREY_PICTURE_COLOURS } from "../../../library/picture-colours";
 import { MemoryLibraryStore } from "../../../library/testing/memory-store";
@@ -88,6 +89,7 @@ export const energySwitch = (): HTMLInputElement | null =>
 
 const ignoreTransition: (transition: SlideshowTransition) => void = () => {};
 const ignoreMotion: (motion: SlideshowMotion | undefined) => void = () => {};
+const ignorePictureLength: (length: PictureLength | undefined) => void = () => {};
 
 let destroy: (() => void) | null = null;
 
@@ -106,19 +108,27 @@ export function setUp(
   const moodResets: null[] = [];
   const energyPacings: boolean[] = [];
   const closes: null[] = [];
+  const secondsSet: number[] = [];
   const props = reactiveProps({
     slideshow,
     previewPorts: ports,
     moodBeats,
-    onMood: (mood: SlideshowMood | undefined) => moods.push(mood),
+    onMood: (mood: SlideshowMood | undefined): void => {
+      moods.push(mood);
+    },
     onResetMood: () => moodResets.push(null),
     onEnergyPacing: (on: boolean) => energyPacings.push(on),
     onTransition: ignoreTransition,
     onMotion: ignoreMotion,
     onResetStyle: () => {},
+    onSeconds: (seconds: number): void => {
+      secondsSet.push(seconds);
+    },
+    onPictureLength: ignorePictureLength,
+    onRepeatMusic: () => {},
     onClose: () => closes.push(null),
   });
   const mounted = mountWithTranslator(MoodSheet, props, { current: createTranslator("de") });
   destroy = mounted.destroy;
-  return { target: mounted.target, props, moods, moodResets, energyPacings, closes };
+  return { target: mounted.target, props, moods, moodResets, energyPacings, closes, secondsSet };
 }

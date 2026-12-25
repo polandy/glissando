@@ -19,7 +19,7 @@ import { setPictureLength, setSecondsPerPicture } from "../../library/slideshow-
 import type { StoredMusic, StoredSlideshow } from "../../library/stored-slideshow";
 import type { ChosenSongMarks } from "../sample-music/chosen-song-marks";
 import { offerMoodLeftUndo } from "./mood-left-undo";
-import type { ResetUndo } from "./reset-undo";
+import { REPEAT_MUSIC_SETTING, type ResetUndo } from "./reset-undo";
 import type { SongRemovalUndo } from "./song-removal-undo";
 
 /** What `MusicSettingsEditor` needs from the screen to word its undo toast. */
@@ -27,6 +27,7 @@ export interface MusicSettingsPorts {
   /** The undo toast's text after this edit silently left an active mood (ADR-0045 `leaveMood`). */
   readonly moodNowCustomText: () => string;
   readonly chosenSongMarks: Pick<ChosenSongMarks, "remove">;
+  readonly moodRepeatOnText: () => string;
 }
 
 /** Playlist and timing edits; only a song's removal and leaving a mood offer an undo. */
@@ -86,7 +87,20 @@ export class MusicSettingsEditor {
 
   /** `true` repeats the playlist instead of shrinking pictures to fit it (ADR-0047). */
   setRepeatMusic(repeatMusic: true | undefined): void {
+    this.#reset.supersede(this.#current().id, REPEAT_MUSIC_SETTING);
     this.#applyMusic(setRepeatMusic(this.#current(), repeatMusic));
+  }
+
+  /** Repeats the playlist until the slideshow ends, with an undo (the Mood sheet's notice). */
+  repeatMusicToTheEnd(): void {
+    const before = this.#current();
+    if (before.repeatMusic === true) {
+      return;
+    }
+    this.#applyMusic(setRepeatMusic(before, true));
+    this.#reset.offer(before.id, REPEAT_MUSIC_SETTING, this.#ports.moodRepeatOnText(), () =>
+      this.#applyMusic(setRepeatMusic(this.#current(), undefined)),
+    );
   }
 
   /** Plays only `trim` of the song; `undefined` or the whole track plays all of it. */

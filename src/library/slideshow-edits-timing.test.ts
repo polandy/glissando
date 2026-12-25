@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { InvalidPictureLengthError, OWN_SECONDS_PICTURE_LENGTH } from "./picture-length";
 import {
+  setOwnSecondsPerPicture,
   setPictureLength,
   setSecondsPerPicture,
   setSlideshowMotion,
@@ -56,6 +57,28 @@ describe("setSecondsPerPicture", () => {
       expect(() => setSecondsPerPicture(SLIDESHOW, seconds)).toThrow(RangeError);
     },
   );
+});
+
+describe("setOwnSecondsPerPicture", () => {
+  it("stores seconds and the seconds mode together", () => {
+    expect(setOwnSecondsPerPicture(SLIDESHOW, 9.5)).toEqual({
+      ...SLIDESHOW,
+      secondsPerPicture: 9.5,
+      pictureLength: "seconds",
+    });
+  });
+
+  it("a length set under Calm leaves the mood and keeps its transition and motion", () => {
+    const set = setOwnSecondsPerPicture({ ...SLIDESHOW, mood: "calm", transition: "push-left" }, 4);
+
+    expect(set).not.toHaveProperty("mood");
+    expect(set).not.toHaveProperty("transition");
+    expect(set).toMatchObject({ motion: "gentle", pictureLength: "seconds", secondsPerPicture: 4 });
+  });
+
+  it("refuses a length off the half-second steps", () => {
+    expect(() => setOwnSecondsPerPicture(SLIDESHOW, 4.25)).toThrow(RangeError);
+  });
 });
 
 describe("setSlideshowMotion", () => {

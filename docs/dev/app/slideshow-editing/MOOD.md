@@ -71,6 +71,24 @@ its pace otherwise. Chosen duration, chosen transition and chosen motion of a pi
     Left out without pictures.
   - **Tiles**: a radiogroup — Calm "Slow, soft", Lively "Quick, on the beat", Custom "Your
     settings"; three columns. A tap stores at once; arrow keys move it.
+  - **Picture length** (`MoodPictureLength.svelte`, `mood-picture-length.ts`, on the stored record the sentence
+    reads): under every mood,
+    between the tiles and the energy switch. "Picture length" with the length in force at its
+    right, "about {seconds}" ("{seconds} on average" under energy pacing), the sentence's seconds;
+    a slider 2–15 s in 0.5 s steps (`components/SecondsSlider.svelte`), its thumb on the stored
+    seconds while the pictures have their own (also when fitted to the music, so arrow keys keep
+    stepping), else on the step nearest that length (under a mood, while filling). With music: radios "About {seconds} each" (the mood's
+    seconds, else the stored ones, also while filling) and "Fill the music"; then "Whole slideshow"
+    with the Play button's length; then one muted line from `pictureLengthNotice`: "Ends with the
+    music.", "The music fades out at the end.", "The music repeats and fades out at the end.",
+    "Shortened to {seconds} each so the pictures end with the music." or "The music ends {time}
+    before the pictures."; with the last two, "Repeat the music" turns `repeatMusic` on (toast "The
+    music repeats until the slideshow ends.", Undo; a later repeat choice ends it). Dragging recomposes value, sentence, whole
+    length (with the beats) and line live; a release stores `secondsPerPicture` and
+    `pictureLength: "seconds"` in one edit (`setOwnSecondsPerPicture`), nothing on the step it
+    began on. Under a mood a release or "Fill the music" leaves it as a chip does (toast "No mood
+    is on…"); "About … each" under a mood stores nothing. The line and the button keep their room,
+    so nothing below moves (E2E-198).
   - **Sentence**: one paragraph saying what the viewer sees, `role="status"` so a change of mood
     is announced (`moodSentence` in `mood-text.ts`). Its parts, in order:
     - Pace, the first that applies: "Each picture stays {from} to {to}, longer where the music is
@@ -85,7 +103,7 @@ its pace otherwise. Chosen duration, chosen transition and chosen motion of a pi
     - Beat, only with a known tempo: "Changes land on the beat of the music."
 
     The paragraph is as high as the longest wording this slideshow can get, so choosing another
-    mood or switching the energy moves nothing below it.
+    mood, switching the energy or dragging moves nothing below it.
 
   - **Note** under it, small and muted: "Pictures with a chosen picture length, transition or
     motion keep them."

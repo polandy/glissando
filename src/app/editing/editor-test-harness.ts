@@ -117,6 +117,7 @@ export async function setUp(
     moodNowCustomText: () => "Keine Stimmung ist an",
     moodLeftKeepsRestText: (mood) => t("mood.leftKeepsRest", { mood: moodName(t, mood) }),
     moodStyleResetText: () => t("mood.ownResetDone"),
+    moodRepeatOnText: () => t("mood.repeatOn"),
     songRemovedText: () => "Song entfernt",
     shuffledText: (count) => `${count} Bilder gemischt`,
     sortedByDateText: (count) => `${count} Bilder nach Datum sortiert`,

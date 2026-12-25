@@ -30,6 +30,10 @@ export abstract class MusicAndCardEdits {
     this.musicSettings.setRepeatMusic(repeatMusic);
   }
 
+  repeatMusicToTheEnd(): void {
+    this.musicSettings.repeatMusicToTheEnd();
+  }
+
   setMusicTrim(songId: string, trim: MusicTrim | undefined): void {
     this.musicSettings.setMusicTrim(songId, trim);
   }
