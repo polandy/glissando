@@ -253,7 +253,7 @@ test("E2E-169 on a phone the library shows two slideshows side by side", async (
   }
 });
 
-test("E2E-196 pictures dropped on the library become a slideshow", async ({ page }) => {
+test("E2E-197 pictures dropped on the library become a slideshow", async ({ page }) => {
   await openApp(page);
   await expect(page.getByRole("heading", { name: "Deine Diashows" })).toBeVisible();
   const pictures = await picturesTakenOn(page, ["2025-07-12", "2025-07-14"]);
