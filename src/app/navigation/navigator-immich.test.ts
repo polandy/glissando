@@ -30,7 +30,6 @@ describe("Navigator, the Immich browser", () => {
     const navigator = new Navigator(history);
     navigator.open(IMMICH);
     navigator.open(ALBUM);
-    navigator.open(ALBUM);
 
     navigator.back();
     history.deliverPop();

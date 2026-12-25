@@ -105,16 +105,12 @@ describe("ImportFlow with an import that still runs", () => {
     },
   );
 
-  it("opens the Immich browser over the import screen, for the preferred home", async () => {
-    const { flow, session, opened } = await createdWhileRunning();
-    await session.discard();
+  it("opens a slideshow made in the Immich browser with its play pulse", async () => {
+    const { flow, opened } = await createdWhileRunning();
 
-    flow.openImmich("server");
+    flow.showNew("from-immich");
 
-    expect(session.choices.current().home).toBe("server");
-    expect(opened.slice(-2)).toEqual([
-      { screen: "import", step: "pictures" },
-      { screen: "immich", opened: null, slideshowId: null },
-    ]);
+    expect(opened.at(-1)).toEqual({ screen: "slideshow", slideshowId: "from-immich" });
+    expect(flow.takePlayPulse("from-immich")).toBe(true);
   });
 });

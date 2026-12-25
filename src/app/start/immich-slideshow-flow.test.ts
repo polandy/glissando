@@ -110,10 +110,7 @@ describe("ImmichSlideshowFlow", () => {
     expect(onServer).toHaveLength(1);
     expect(onServer[0]?.title).toBe("July 2025");
     expect(onServer[0]?.songs).toEqual([]);
-    expect(onServer[0]?.pictures.map((picture) => picture.immichAssetId)).toEqual([
-      "lake",
-      "hill",
-    ]);
+    expect(onServer[0]?.pictures.map((picture) => picture.immichAssetId)).toEqual(["lake", "hill"]);
     expect(serverSongs).toEqual(["on-server"]);
     expect(shown).toEqual(["on-server"]);
     expect(states.at(-1)).toEqual({ creating: false, serverDown: false });

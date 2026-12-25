@@ -7,7 +7,7 @@ export type Route =
   | { readonly screen: "settings" }
   | { readonly screen: "slideshow"; readonly slideshowId: string }
   | { readonly screen: "import"; readonly step: ImportStep }
-  /** From the import (slideshow id null) or from adding; `opened` is an album or person. */
+  /** For a new slideshow (slideshow id null) or for adding; `opened` is an album or person. */
   | {
       readonly screen: "immich";
       readonly opened: OpenedSource | null;
@@ -56,7 +56,7 @@ export function parentOf(route: Route): Route | null {
         return { screen: "immich", opened: null, slideshowId: route.slideshowId };
       }
       return route.slideshowId === null
-        ? { screen: "import", step: "pictures" }
+        ? START_ROUTE
         : { screen: "add", slideshowId: route.slideshowId };
     case "add":
     case "player":

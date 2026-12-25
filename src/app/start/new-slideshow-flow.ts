@@ -1,4 +1,5 @@
 import { buildStoredSlideshow } from "../../compose";
+import type { ImmichPhoto } from "../../immich/immich-client";
 import type { PictureImport, PictureImportState, SkippedFile } from "../../import/picture-import";
 import type { LibraryStore } from "../../library/library-store";
 import type { StoredPicture, StoredSlideshow } from "../../library/stored-slideshow";
@@ -7,7 +8,13 @@ import type { AfterCreation } from "../import/import-flow";
 import { skippedNotices } from "../import/import-view";
 import type { PictureIntake } from "../import/picture-intake";
 import type { Navigator } from "../navigation/navigator";
-import { sameRoute, SLIDESHOW_SCREEN, START_ROUTE } from "../navigation/route";
+import {
+  IMMICH_SCREEN,
+  sameRoute,
+  SLIDESHOW_SCREEN,
+  START_ROUTE,
+  type Route,
+} from "../navigation/route";
 import { INFO_TONE, type Toaster, type ToastMessage } from "../toast/toaster";
 import {
   NOTHING_READABLE,
@@ -75,18 +82,27 @@ export class NewSlideshowFlow {
   }
 
   /** No files: the chooser was cancelled. */
-  async take(files: readonly File[]): Promise<void> {
-    if (files.length === 0 || this.#state.bringingIn) return;
+  take(files: readonly File[]): Promise<void> {
+    return this.#bringIn(files.length, (intake) => intake.addPictures(files));
+  }
+
+  /** Copies the pictures picked in Immich into a device slideshow, as `take` does files. */
+  takeFromImmich(photos: readonly ImmichPhoto[]): Promise<void> {
+    return this.#bringIn(photos.length, (intake) => intake.addImmichPhotos(photos));
+  }
+
+  async #bringIn(count: number, add: (intake: PictureIntake) => void): Promise<void> {
+    if (count === 0 || this.#state.bringingIn) return;
     this.#publish({ bringingIn: true, problem: null });
     const intake = this.#ports.newIntake();
     let problem: NewSlideshowProblem | null;
     try {
-      intake.addPictures(files);
+      add(intake);
       const { pictures, skipped, storageFull, failed } = await firstStored(intake.pictures);
       if (pictures.length > 0) problem = await this.#create(pictures, intake);
       else if (storageFull) problem = { kind: STORAGE_FULL };
       else if (failed) problem = { kind: UNEXPECTED_PROBLEM };
-      else problem = nothingReadable(files.length, skipped, intake.maxVideoBytes);
+      else problem = nothingReadable(count, skipped, intake.maxVideoBytes);
     } catch (error) {
       this.#ports.log(error);
       problem = { kind: isQuotaExceeded(error) ? STORAGE_FULL : UNEXPECTED_PROBLEM };
@@ -107,7 +123,7 @@ export class NewSlideshowFlow {
     const slideshow = { ...built, title: await automaticTitle(built) };
     await store.saveSlideshow(slideshow);
     this.#ports.chooseSong(slideshow.id);
-    const show = sameRoute(navigator.route, START_ROUTE);
+    const show = sameRoute(navigator.route, START_ROUTE) || isNewSlideshowImmich(navigator.route);
     const made = show ? null : this.#tellMade(slideshow.id);
     await this.#ports.created(slideshow, intake, {
       show,
@@ -143,6 +159,10 @@ export class NewSlideshowFlow {
     for (const listener of this.#listeners) listener(state);
   }
 }
+
+/** The Immich browser it was picked in, while the move back to the library lands. */
+const isNewSlideshowImmich = (route: Route): boolean =>
+  route.screen === IMMICH_SCREEN && route.slideshowId === null;
 
 function nothingReadable(
   fileCount: number,

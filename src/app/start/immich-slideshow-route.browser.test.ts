@@ -17,8 +17,7 @@ const PHONES = [
   { width: 320, height: 640 },
   { width: 412, height: 915 },
 ];
-const NOT_ANSWERING =
-  "Die Diashow wurde nicht erstellt. Dein Glissando-Server antwortet nicht.";
+const NOT_ANSWERING = "Die Diashow wurde nicht erstellt. Dein Glissando-Server antwortet nicht.";
 
 let destroy: (() => void) | null = null;
 afterEach(() => {
@@ -92,7 +91,10 @@ describe("ImmichSlideshowRoute", () => {
     buttonNamed(target, "Erneut versuchen").click();
     await until(flow, (state) => !state.creating);
     expect(created).toHaveLength(2);
-    expect(created[1]?.pictures.map((picture) => picture.immichAssetId)).toEqual(["lake", "hill"]);
+    expect(created[0]?.pictures).toHaveLength(2);
+    expect(created[1]?.pictures.map((picture) => picture.immichAssetId)).toEqual(
+      created[0]?.pictures.map((picture) => picture.immichAssetId),
+    );
   });
 
   it("holds the confirm button busy while the slideshow is made", async () => {

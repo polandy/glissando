@@ -3,8 +3,6 @@ import type { MusicAnalysisPass } from "../../library/music-analysis-pass";
 import type { StoredSlideshow } from "../../library/stored-slideshow";
 import { inBackground } from "../errors/background";
 import type { Navigator } from "../navigation/navigator";
-import { IMMICH_SCREEN } from "../navigation/route";
-import type { SlideshowHome } from "../routes/slideshow-storage";
 import type { PersistencePrompt } from "../storage/persistence-prompt";
 import type { SetAsideGroup } from "./picture-culling";
 import type { PictureIntake } from "./picture-intake";
@@ -27,8 +25,6 @@ interface FlowSession {
   readonly skipped: readonly SkippedFile[];
   /** The intake that goes on behind the created slideshow; null once every picture was in. */
   readonly running: PictureIntake | null;
-  /** Where the slideshow is to live, unless its pictures fix that already. */
-  preferHome(home: SlideshowHome): void;
   /** Resolves once the store spares the discarded import's media no more. */
   discard(): Promise<void>;
 }
@@ -101,11 +97,9 @@ export class ImportFlow<Session extends FlowSession> {
     this.#ports.navigator.open({ screen: "import", step: "pictures" });
   }
 
-  /** The Immich browser for a new slideshow; it lies over the import screen. */
-  openImmich(home: SlideshowHome): void {
-    this.open();
-    this.ensureSession().preferHome(home);
-    this.#ports.navigator.open({ screen: IMMICH_SCREEN, opened: null, slideshowId: null });
+  /** Opens a slideshow just made elsewhere, such as from the Immich browser. */
+  showNew(slideshowId: string): void {
+    this.#show(slideshowId);
   }
 
   async discard(leave: boolean): Promise<void> {
