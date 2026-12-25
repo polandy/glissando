@@ -1,4 +1,3 @@
-import { buildStoredSlideshow } from "../../compose";
 import type { ImmichPhoto } from "../../immich/immich-client";
 import type { PictureImport, SkippedFile } from "../../import/picture-import";
 import type { StoredSlideshow } from "../../library/stored-slideshow";
@@ -11,10 +10,9 @@ import {
   addSampleTrack as addSampleTrackRow,
   isSampleTrackAdded as isSampleTrackAddedRow,
   removeSampleTrack as removeSampleTrackRow,
-  songRecord,
-  storeChosenSongs,
 } from "./sample-track-intake";
 import { SessionArrangement } from "./session-arrangement";
+import { newSlideshow } from "./slideshow-creation";
 import type { SongRowHost } from "./song-row-host";
 import { SongSuggestion } from "./song-suggestion";
 import {
@@ -43,6 +41,7 @@ export class ImportSession {
   #choices = INITIAL_CHOICES;
   readonly #suggestion: SongSuggestion;
   #nextSongKey = 0;
+  #importRunsOn = false;
   /** Per song in the list, by key: cancels its reading when it is removed. */
   readonly #songReads = new Map<number, AbortController>();
   /** Songs are read one at a time, in the order picked: a conversion takes the device's power. */
@@ -77,6 +76,11 @@ export class ImportSession {
   /** The pictures the slideshow is created without. */
   get setAside(): readonly SetAsideGroup[] {
     return this.intake.culling.state.groups;
+  }
+
+  /** The intake that goes on behind the created slideshow; null once every picture was in. */
+  get running(): PictureIntake | null {
+    return this.#importRunsOn ? this.intake : null;
   }
 
   constructor(ports: ImportSessionPorts) {
@@ -202,59 +206,24 @@ export class ImportSession {
     this.#publish(repeatMusic === undefined ? rest : { ...rest, repeatMusic });
   }
 
-  /** Writes the slideshow record last, so a failure keeps the session as it was. */
+  /**
+   * Takes the pictures stored so far; the import goes on (`running`). The record is written last,
+   * so a failure keeps the session as it was.
+   */
   async create(locale: string, title?: string): Promise<StoredSlideshow> {
-    // A link still reading colours is waited for; one that failed is reported already.
-    await this.intake.linked();
-    const state = this.pictures.state;
-    if (state.busy) {
-      throw new Error("cannot create the slideshow: pictures are still being imported");
-    }
-    if (this.intake.culling.state.checking !== null) {
-      throw new Error("cannot create the slideshow: pictures are still being checked");
-    }
-    if (state.pictures.length === 0) {
-      throw new Error("cannot create a slideshow with no pictures: import at least one first");
-    }
-    if (
-      this.#choices.songs.some(
-        (song) =>
-          song.kind === "reading" ||
-          song.kind === "converting" ||
-          song.kind === "downloadingSample",
-      )
-    ) {
-      throw new Error(
-        "cannot create the slideshow: a song is still being read, converted or downloaded",
-      );
-    }
-    const onServer = this.#choices.home === "server";
-    const chosenForYou = this.#suggestion.untouched(this.#choices);
-    const chosen = chosenSongs(this.#choices);
-    const songs = onServer
-      ? chosen.map((song) => songRecord(this.#ports.newId(), song))
-      : await storeChosenSongs(chosen, {
-          putMusic: (id, audio) => this.#ports.store.putMusic(id, audio),
-          claim: (id) => this.intake.claim(id),
-          newId: () => this.#ports.newId(),
-        });
-    const slideshow = buildStoredSlideshow({
-      id: this.#ports.newId(),
-      createdAt: this.#ports.now().toISOString(),
-      pictures: state.pictures,
-      order: this.arrangement.state.order,
-      songs,
-      ...(this.arrangement.state.own ? { ownOrder: true } : {}),
-      ...(this.#choices.repeatMusic ? { repeatMusic: true } : {}),
+    const choices = this.#choices;
+    const chosenForYou = this.#suggestion.untouched(choices);
+    const { slideshow, songFiles, importRunsOn } = await newSlideshow(
+      { intake: this.intake, arrangement: this.arrangement, choices, ports: this.#ports },
       locale,
-      ...(title === undefined ? {} : { title }),
-    });
-    if (onServer) {
-      const files = chosen.map((song) => song.file);
-      return this.#marked(await this.#ports.createOnServer(slideshow, files), chosenForYou);
+      title,
+    );
+    if (choices.home === "server") {
+      return this.#marked(await this.#ports.createOnServer(slideshow, songFiles), chosenForYou);
     }
     await this.#ports.store.saveSlideshow(slideshow);
-    await this.intake.endClaim();
+    this.#importRunsOn = importRunsOn;
+    if (!importRunsOn) await this.intake.endClaim();
     return this.#marked(slideshow, chosenForYou);
   }
 
