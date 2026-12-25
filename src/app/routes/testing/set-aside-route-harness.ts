@@ -3,6 +3,7 @@ import { FocusPass } from "../../../library/focus-pass";
 import { FakeFocusDetector } from "../../../library/testing/fake-focus-detector";
 import type { MemoryLibraryStore } from "../../../library/testing/memory-store";
 import { SetAsideHandover } from "../../import/set-aside-handover";
+import type { SkippedFilesHandover } from "../../import/skipped-files-handover";
 import { buttonNamed } from "../../testing/by-role";
 import { storedPicture } from "../../testing/picture-fixtures";
 import { whenRendered } from "../../testing/when-rendered";
@@ -17,6 +18,7 @@ export const TAKE_IN_S2 = "Bild vom 04.07.2025 um 10:00:00 übernehmen";
 /** The slideshow of 1 and 3 July, with s1 (2 July, similar) and s2 (4 July, blurry) set aside. */
 export async function mountWithSetAside(
   prepare: (store: MemoryLibraryStore) => Promise<void> = () => Promise.resolve(),
+  skippedFiles?: SkippedFilesHandover,
 ) {
   const store = await storeWithShow();
   const show = await store.getSlideshow("show");
@@ -48,7 +50,7 @@ export async function mountWithSetAside(
     lookedAgain.push(...pictureIds);
     lookAgain(pictureIds);
   };
-  const mounted = mountRoute(store, focusPass, null, setAside);
+  const mounted = mountRoute(store, focusPass, null, setAside, skippedFiles);
   await whenRendered(mounted.target, ".strip .pick");
   return { ...mounted, store, setAside, lookedAgain };
 }

@@ -4,6 +4,7 @@ import type { Route } from "../navigation/route";
 import { storedPicture } from "../testing/picture-fixtures";
 import { ImportFlow, type ImportFlowState } from "./import-flow";
 import type { SetAsideGroup } from "./picture-culling";
+import type { SkippedFile } from "../../import/picture-import";
 
 const NOW = new Date("2026-10-08T12:00:00Z");
 const SET_ASIDE: readonly SetAsideGroup[] = [
@@ -15,6 +16,7 @@ const SET_ASIDE: readonly SetAsideGroup[] = [
 class FakeSession {
   readonly id: number;
   setAside: readonly SetAsideGroup[] = [];
+  skipped: readonly SkippedFile[] = [];
   #settle: { resolve: () => void; reject: (error: unknown) => void } | null = null;
 
   constructor(id: number) {
@@ -197,6 +199,33 @@ describe("ImportFlow", () => {
     expect(opened.at(-1)).toEqual({ screen: "slideshow", slideshowId: "show-1" });
     expect(errors).toEqual([failure]);
     expect(flow.persistRefused).toBe(false);
+  });
+
+  it("hands the skipped files to the slideshow it created", async () => {
+    const { flow, sessions } = setUp();
+    flow.open();
+    const session = sessions[0];
+    if (session === undefined) throw new Error("no import session started");
+    session.skipped = [
+      { fileName: "notizen.txt", reason: "unsupported" },
+      { fileName: "kaputt.jpg", reason: "undecodable" },
+      { fileName: "riesig.jpg", reason: "tooLarge" },
+      { fileName: "fern.jpg", reason: "notDownloaded" },
+      { fileName: "leer.jpg", reason: "unreadable" },
+      { fileName: "doppelt.jpg", reason: "chosenTwice" },
+      { fileName: "drin.jpg", reason: "alreadyIn" },
+      { fileName: "kurz.mp4", reason: "videoTooShort" },
+    ];
+
+    await flow.created("show-1");
+
+    expect(flow.skippedFiles.groupsOf("show-1")).toEqual([
+      { lead: "import.skipped", fileNames: ["notizen.txt", "leer.jpg"] },
+      { lead: "import.undecodable", fileNames: ["kaputt.jpg"] },
+      { lead: "import.tooLarge", fileNames: ["riesig.jpg"] },
+      { lead: "import.notDownloaded", fileNames: ["fern.jpg"] },
+    ]);
+    expect(flow.skippedFiles.groupsOf("other")).toEqual([]);
   });
 
   it("hands the pictures set aside to the slideshow it created and keeps them claimed", async () => {
