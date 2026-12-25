@@ -5,7 +5,8 @@
   import Notice from "../components/Notice.svelte";
   import { getTranslator } from "../i18n/context";
   import TvSlideshowCards from "./TvSlideshowCards.svelte";
-  import type { TvSession, TvSessionState } from "./tv-session";
+  import type { TvSession } from "./tv-session";
+  import type { TvSessionState } from "./tv-session-state";
 
   /** The connected step: one button for the slideshow it was opened from, else the list. */
   let {

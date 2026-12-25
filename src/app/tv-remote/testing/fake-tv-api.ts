@@ -1,6 +1,7 @@
 import { ServerLibraryUnavailableError } from "../../../server-library/server-library-client";
 import { TvRefusedError } from "../../../server-library/tv-client";
-import type { TvApi, TvSlideshowCard } from "../tv-session";
+import type { TvApi } from "../tv-session";
+import type { TvSlideshowCard } from "../tv-session-state";
 
 const REQUESTS = {
   claim: "POST /api/library/tv/claim",

@@ -1312,6 +1312,7 @@ export const de = {
   "share.groupWatch": "Zusammen ansehen",
   "share.tvTitle": "Auf einem Fernseher zeigen",
   "share.tvText": "Dein Handy wird zur Fernbedienung",
+  "share.tvRunning": "Läuft auf Fernseher {code}",
   "share.groupKeep": "Behalten oder umziehen",
   "share.videoTitle": "Video schicken",
   "share.videoText": "Eine Datei für einen Messenger · dauert etwa so lange wie die Diashow",
@@ -1371,6 +1372,7 @@ export const de = {
   "sizeScale.large": "Groß",
   // German copy of "Show on TV" in the app (tv_remote/IN_THE_APP.md); part of the German catalogue.
   "tvSheet.coverButton": "Am Fernseher",
+  "tvSheet.coverRunning": "Am Fernseher · läuft",
   "tvSheet.title": "Auf dem Fernseher zeigen",
   "tvSheet.codeBefore": "Öffne ",
   "tvSheet.codeAfter":

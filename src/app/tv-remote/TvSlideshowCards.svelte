@@ -1,7 +1,7 @@
 <script lang="ts">
   import Separated from "../components/Separated.svelte";
   import { getTranslator } from "../i18n/context";
-  import type { TvSlideshowCard } from "./tv-session";
+  import type { TvSlideshowCard } from "./tv-session-state";
 
   /** The pick step's choice of the server's slideshows; the chosen one is pressed. */
   let {

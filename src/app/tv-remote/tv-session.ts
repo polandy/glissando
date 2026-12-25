@@ -2,19 +2,19 @@ import { ServerLibraryUnavailableError } from "../../server-library/server-libra
 import { TOO_MANY_ATTEMPTS, TvRefusedError, type TvClient } from "../../server-library/tv-client";
 import { isCompleteTvCode, normaliseTvCode } from "./tv-code";
 import type { TvRemoteHolder } from "./tv-remote-holder";
+import {
+  CLAIM_REQUEST,
+  CLOSED,
+  NO_MATCH,
+  TOO_MANY,
+  type TvRequest,
+  type TvSessionState,
+  type TvSlideshowCard,
+} from "./tv-session-state";
 import { inBackground } from "../errors/background";
 
 /** What the TV opens to pair (tv_remote/TV_PAGE.md). */
 const TV_PATH = "/tv";
-
-/** A server slideshow as a card in the sheet's pick step. */
-export interface TvSlideshowCard {
-  readonly id: string;
-  readonly title: string;
-  readonly pictureCount: number;
-  readonly durationSeconds: number;
-  readonly durationApproximate?: boolean | undefined;
-}
 
 /** The calls the sheet makes; each rejects with `ServerLibraryUnavailableError` as `TvClient`. */
 export interface TvApi extends TvClient {
@@ -27,63 +27,13 @@ export interface TvSessionPorts {
   /** The origin the app is open at, e.g. `https://photos.example.org`. */
   readonly origin: string;
   /** Takes over the TV once it shows a slideshow. */
-  readonly holder: Pick<TvRemoteHolder, "hold" | "heldFor">;
+  readonly holder: Pick<TvRemoteHolder, "held" | "heldFor" | "hold" | "forget" | "subscribe">;
   /** Opens the remote's screen of the slideshow the TV shows. */
   openRemote(slideshowId: string): void;
   onError(error: unknown): void;
   /** A failure nobody waits on: a disconnect the server did not answer. */
   log(error: unknown): void;
 }
-
-/** "pick": connected, choosing the slideshow. */
-export type TvSheetStep = "closed" | "code" | "pick";
-
-export const CLAIM_REQUEST = "claim";
-/** Why the server refused a code: it matches no TV, or too many wrong ones came before. */
-export const NO_MATCH = "noMatch";
-export const TOO_MANY = "tooMany";
-
-/** The requests made one at a time; the list is read beside them. */
-export type TvRequest = typeof CLAIM_REQUEST | "show";
-
-export interface TvSessionState {
-  readonly step: TvSheetStep;
-  /** The letters typed so far, normalised. */
-  readonly code: string;
-  readonly refused: typeof NO_MATCH | typeof TOO_MANY | null;
-  /** The code of the TV the sheet is connected to. */
-  readonly connectedCode: string | null;
-  /** Undefined until the server answered. */
-  readonly slideshows: readonly TvSlideshowCard[] | undefined;
-  /** The list is on its way. */
-  readonly listing: boolean;
-  /** The server did not answer the list; "Try again" reads it once more. */
-  readonly listUnanswered: boolean;
-  readonly selected: string | null;
-  /** The slideshow `show` found no longer on the server. */
-  readonly gone: string | null;
-  /** The request on its way to the server. */
-  readonly pending: TvRequest | null;
-  /** The request the server did not answer; "Try again" repeats it. */
-  readonly unanswered: TvRequest | null;
-  /** The TV was closed before it showed anything: the code step says so. */
-  readonly tvClosed: boolean;
-}
-
-const CLOSED: TvSessionState = {
-  step: "closed",
-  code: "",
-  refused: null,
-  connectedCode: null,
-  slideshows: undefined,
-  listing: false,
-  listUnanswered: false,
-  selected: null,
-  gone: null,
-  pending: null,
-  unanswered: null,
-  tvClosed: false,
-};
 
 /** "Show on TV": from the TV's code through choosing a slideshow to its remote. */
 export class TvSession {
@@ -117,11 +67,27 @@ export class TvSession {
     return () => this.#listeners.delete(listener);
   }
 
+  /** The code of the TV that shows this screen's slideshow, or null; told at once and on change. */
+  subscribeRunning(listener: (tvCode: string | null) => void): () => void {
+    return this.#ports.holder.subscribe(() => {
+      const held = this.openedFrom === null ? null : this.#ports.holder.heldFor(this.openedFrom);
+      listener(held?.tvCode ?? null);
+    });
+  }
+
   /** Opens the held TV's remote, else the sheet; a complete `code` connects at once. */
   open(code = ""): void {
     const from = this.openedFrom;
-    if (from !== null && this.#ports.holder.heldFor(from) !== null) {
+    const held = from === null ? null : this.#ports.holder.held;
+    if (held !== null && held.slideshowId === from) {
       this.#ports.openRemote(from);
+      return;
+    }
+    // A held TV is still connected, so another slideshow's screen starts at the choice.
+    if (held !== null && code === "") {
+      this.#remoteSecret = held.secret;
+      this.#set({ ...CLOSED, step: "pick", connectedCode: held.tvCode });
+      inBackground(this.#list());
       return;
     }
     this.#set({ ...CLOSED, step: "code" });
@@ -181,6 +147,7 @@ export class TvSession {
       } catch (error) {
         if (!(error instanceof TvRefusedError)) throw error;
         if (error.refusal === "noSuchTv") {
+          this.#ports.holder.forget(secret);
           if (closedSince()) return;
           this.#remoteSecret = null;
           this.#set({ step: "code", code: "", connectedCode: null, tvClosed: true });
@@ -200,12 +167,12 @@ export class TvSession {
     });
   }
 
-  /** Closing before a slideshow was shown disconnects the TV, which nothing could control after. */
+  /** A TV nothing could control after closing is disconnected; a held one stays. */
   close(): void {
     this.#closings += 1;
     const secret = this.#remoteSecret;
     this.#remoteSecret = null;
-    if (secret !== null) this.#disconnect(secret);
+    if (secret !== null && secret !== this.#ports.holder.held?.secret) this.#disconnect(secret);
     this.#set(CLOSED);
   }
 

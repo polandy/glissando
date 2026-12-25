@@ -27,6 +27,7 @@
     newVideoExport,
     newHtmlExport,
     onShowOnTv,
+    runningTvCode = null,
     onClose,
   }: {
     slideshow: SlideshowDetails;
@@ -42,6 +43,8 @@
     newHtmlExport: () => HtmlExportSession;
     /** Takes over from the whole flow; absent without a TV session. */
     onShowOnTv?: (() => void) | undefined;
+    /** The TV code this slideshow plays on. */
+    runningTvCode?: string | null;
     onClose: () => void;
   } = $props();
 
@@ -132,6 +135,7 @@
     onChooseWebPage={chooseWebPage}
     onChooseFile={() => (step = "file")}
     onChooseTv={onShowOnTv}
+    {runningTvCode}
     {onClose}
   />
 {:else if step === "link" && linkSession !== null}

@@ -11,7 +11,8 @@ import { browserShareLinkDevice } from "../share-link/browser-share-link-device"
 import { ShareLinkSession, type ShareLinkApi } from "../share-link/share-link-session";
 import { readTvCodeQuery } from "../tv-remote/tv-code";
 import { TvRemoteHolder, type TvRemotes } from "../tv-remote/tv-remote-holder";
-import { TvSession, type TvApi, type TvSlideshowCard } from "../tv-remote/tv-session";
+import { TvSession, type TvApi } from "../tv-remote/tv-session";
+import type { TvSlideshowCard } from "../tv-remote/tv-session-state";
 import { browserScreenAwakePorts, keepScreenAwake } from "../video-export/screen-awake";
 
 export interface ServerSlideshowSessionPorts {
@@ -68,7 +69,7 @@ function browserTvApi(window: Window, ports: ServerSlideshowSessionPorts): TvApi
 function browserTvRemotes(window: Window, ports: ServerSlideshowSessionPorts): TvRemotes {
   const { scheduler, log } = ports;
   return {
-    holder: new TvRemoteHolder(),
+    holder: new TvRemoteHolder(window.sessionStorage, log),
     scheduler,
     connect: (secret) =>
       createRemoteApi(secret, {

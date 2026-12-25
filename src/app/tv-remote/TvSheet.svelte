@@ -7,14 +7,14 @@
   import ExportDialog from "../screens/slideshow/export-sheet/ExportDialog.svelte";
   import TvCodeBoxes from "./TvCodeBoxes.svelte";
   import TvConnected from "./TvConnected.svelte";
+  import type { TvSession } from "./tv-session";
   import {
     CLAIM_REQUEST,
     NO_MATCH,
     TOO_MANY,
     type TvRequest,
-    type TvSession,
     type TvSessionState,
-  } from "./tv-session";
+  } from "./tv-session-state";
 
   /** "Show on TV" (tv_remote/IN_THE_APP.md): a dialog on desktop, a bottom sheet on a phone. */
   let {

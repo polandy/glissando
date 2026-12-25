@@ -1,4 +1,4 @@
-import type { TvSlideshowCard } from "./tv-session";
+import type { TvSlideshowCard } from "./tv-session-state";
 import { TvSession } from "./tv-session";
 import { FakeTvApi } from "./testing/fake-tv-api";
 import { TvRemoteHolder } from "./tv-remote-holder";

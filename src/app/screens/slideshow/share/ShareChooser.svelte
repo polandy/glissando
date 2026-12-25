@@ -30,6 +30,7 @@
     onChooseWebPage,
     onChooseFile,
     onChooseTv,
+    runningTvCode = null,
     onClose,
   }: {
     subject: ShareSubject;
@@ -45,6 +46,8 @@
     onChooseFile: () => void;
     /** Absent: no TV can be reached, so there is no "Watch together" group. */
     onChooseTv?: (() => void) | undefined;
+    /** The TV code this slideshow plays on. */
+    runningTvCode?: string | null;
     onClose: () => void;
   } = $props();
 
@@ -70,6 +73,10 @@
 
 {#snippet best()}
   <span class="pill best">{t("share.best")}</span>
+{/snippet}
+
+{#snippet live()}
+  <i class="live"></i>
 {/snippet}
 
 <ExportDialog
@@ -127,7 +134,10 @@
       <ShareOption
         icon="tv"
         title={t("share.tvTitle")}
-        text={t("share.tvText")}
+        text={runningTvCode === null
+          ? t("share.tvText")
+          : t("share.tvRunning", { code: runningTvCode })}
+        badge={runningTvCode === null ? undefined : live}
         onChoose={onChooseTv}
       />
     </section>
@@ -173,6 +183,12 @@
   }
   .best {
     background: var(--gl-accent-tint);
+  }
+  .live {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--gl-mint);
   }
   .pill i {
     width: 6px;

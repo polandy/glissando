@@ -1,6 +1,7 @@
 <script lang="ts">
   import "./slideshow/selection-clearance.css";
-  import { flushSync } from "svelte";
+  import { flushSync, onMount } from "svelte";
+  import { initialOf } from "../components/initial-of";
   import Header from "../components/Header.svelte";
   import PictureViewer from "../components/PictureViewer.svelte";
   import { viewerEntries } from "../components/picture-viewer-view";
@@ -11,6 +12,7 @@
   import { pairAction } from "./slideshow/pair-action";
   import PicturesColumn from "./slideshow/PicturesColumn.svelte";
   import TvControl from "../tv-remote/TvControl.svelte";
+  import { SlideshowTv } from "./slideshow/slideshow-tv.svelte";
   import SelectionBar from "./slideshow/SelectionBar.svelte";
   import SlideshowEditSheets from "./slideshow/SlideshowEditSheets.svelte";
   import SlideshowScreenOverlays from "./slideshow/SlideshowScreenOverlays.svelte";
@@ -96,13 +98,13 @@
   // A removed picture leaves no selection, whatever removed it.
   const selection = $derived(withoutRemoved(storedSelection, order));
   const showBar = $derived(selection.ids.size > 0 || selection.several);
-  const tv = $derived(serverRows?.tv ?? null);
-  let tvFromShare = false;
+  // The route builds the rows once, for the screen's lifetime.
+  const tv = initialOf(() => new SlideshowTv(serverRows?.tv ?? null));
+  onMount(() => tv.watch());
 
   function openTv(fromShare: boolean): void {
-    tvFromShare = fromShare;
     if (fromShare) sheets.handOff();
-    tv?.open();
+    tv.open(fromShare);
   }
 
   /** Refuses removing every picture (toast); else ids leave the selection before the prop does. */
@@ -159,7 +161,8 @@
         {slideshow}
         {onPlay}
         {pulsePlay}
-        onTv={tv === null ? undefined : () => openTv(false)}
+        onTv={tv.session === null ? undefined : () => openTv(false)}
+        tvRunning={tv.runningCode !== null}
         {onAddPictures}
         {newPictureIds}
         bind:selection={() => selection, (next) => (storedSelection = next)}
@@ -263,15 +266,16 @@
   {onShareOpened}
   {newVideoExport}
   {newHtmlExport}
-  onShowOnTv={tv === null ? undefined : () => openTv(true)}
+  onShowOnTv={tv.session === null ? undefined : () => openTv(true)}
+  runningTvCode={tv.runningCode}
   {onDelete}
 />
 
-{#if tv !== null}
+{#if tv.session !== null}
   <TvControl
-    session={tv}
+    session={tv.session}
     title={slideshow.title}
-    onClosed={() => (tvFromShare ? infoPanel?.focusShare() : picturesColumn?.focusTv())}
+    onClosed={() => (tv.openedFromShare ? infoPanel?.focusShare() : picturesColumn?.focusTv())}
   />
 {/if}
 

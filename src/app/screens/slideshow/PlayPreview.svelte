@@ -2,7 +2,7 @@
   import Icon from "../../components/Icon.svelte";
   import { getTranslator } from "../../i18n/context";
 
-  /** The cover: a "Play · running time" button over the whole picture, "On TV" where offered. */
+  /** The cover: "Play · running time" over the whole picture, "On TV" (or running) where offered. */
   let {
     coverUrl,
     durationSeconds,
@@ -10,6 +10,7 @@
     onPlay,
     pulse = false,
     onTv,
+    tvRunning = false,
   }: {
     coverUrl: string;
     durationSeconds: number;
@@ -17,6 +18,8 @@
     onPlay: () => void;
     pulse?: boolean;
     onTv?: (() => void) | undefined;
+    /** This slideshow plays on a TV. */
+    tvRunning?: boolean;
   } = $props();
 
   const { t, formatTotalDuration } = getTranslator();
@@ -38,7 +41,11 @@
   </button>
   {#if onTv !== undefined}
     <button bind:this={tvButton} class="tv" type="button" onclick={onTv}>
-      <span class="pill"><Icon name="tv" />{t("tvSheet.coverButton")}</span>
+      <span class="pill">
+        <Icon name="tv" />
+        {#if tvRunning}<i class="dot"></i>{t("tvSheet.coverRunning")}
+        {:else}{t("tvSheet.coverButton")}{/if}
+      </span>
     </button>
   {/if}
 </div>
@@ -120,6 +127,13 @@
   .play {
     background: var(--gl-accent);
     color: var(--gl-accent-ink);
+  }
+  .dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--gl-mint);
   }
   .pill.pulse {
     animation: nudge calc(5 * var(--gl-motion-base)) var(--gl-ease) 1;

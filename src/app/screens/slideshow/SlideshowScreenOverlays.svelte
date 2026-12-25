@@ -32,6 +32,7 @@
     newVideoExport,
     newHtmlExport,
     onShowOnTv,
+    runningTvCode,
     setAside,
     onDelete,
   }: {
@@ -52,6 +53,7 @@
     newVideoExport: () => VideoExportSession<ExportPreview>;
     newHtmlExport: () => HtmlExportSession;
     onShowOnTv: (() => void) | undefined;
+    runningTvCode: string | null;
     setAside: SetAsideOffer | undefined;
     onDelete: () => void;
   } = $props();
@@ -72,6 +74,7 @@
     {newVideoExport}
     {newHtmlExport}
     {onShowOnTv}
+    {runningTvCode}
     onClose={close}
   />
 {:else if open === "focus"}

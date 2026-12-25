@@ -1,7 +1,8 @@
 <script lang="ts">
   import { onMount, tick } from "svelte";
   import TvSheet from "./TvSheet.svelte";
-  import type { TvSessionState, TvSession } from "./tv-session";
+  import type { TvSession } from "./tv-session";
+  import type { TvSessionState } from "./tv-session-state";
   import { inBackground } from "../errors/background";
 
   /** "Show on TV" (tv_remote/IN_THE_APP.md): the sheet while open; the session's creator ends it. */

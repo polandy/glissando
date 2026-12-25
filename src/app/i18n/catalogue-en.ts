@@ -1291,6 +1291,7 @@ export const en: Catalogue = {
   "share.groupWatch": "Watch together",
   "share.tvTitle": "Show on a TV",
   "share.tvText": "Your phone becomes the remote",
+  "share.tvRunning": "Showing on TV {code}",
   "share.groupKeep": "Keep or move",
   "share.videoTitle": "Send a video",
   "share.videoText": "A file for a messenger · takes about as long as the slideshow",
@@ -1346,6 +1347,7 @@ export const en: Catalogue = {
   "sizeScale.large": "Large",
   // English copy of "Show on TV" in the app; typed to the German keys.
   "tvSheet.coverButton": "On TV",
+  "tvSheet.coverRunning": "On TV · running",
   "tvSheet.title": "Show on TV",
   "tvSheet.codeBefore": "Open ",
   "tvSheet.codeAfter":
