@@ -115,7 +115,6 @@ describe("The TV's remote in the app (app/TV_REMOTE_SCREEN.md)", () => {
 
     api.shows({ playing: false });
     pass(2000);
-
     expect(text()).toContain("Bild 19 von 80 · Pausiert");
     expect(accents()).toEqual(["Abspielen"]);
     expect(slider("Position")?.getAttribute("aria-valuetext")).toBe("1:30");
@@ -134,13 +133,14 @@ describe("The TV's remote in the app (app/TV_REMOTE_SCREEN.md)", () => {
   });
 
   it("lost: warns with its controls off until the stream is back", () => {
-    const { api, notice, controlsOff, button } = remote();
+    const { api, text, notice, controlsOff, button } = remote();
     api.shows();
-
+    const before = button("Pause").getBoundingClientRect().top;
     api.tell({ type: "lost" });
     expect(notice("status")).toContain(LOST);
+    expect(text()).toContain("Verbinde mit dem Fernseher …");
+    expect(button("Pause").getBoundingClientRect().top).toBe(before);
     expect(controlsOff()).toBe(true);
-
     api.shows();
     expect(button("Pause").disabled).toBe(false);
     expect(notice("status")).toBe("");
@@ -170,6 +170,7 @@ describe("The TV's remote in the app (app/TV_REMOTE_SCREEN.md)", () => {
 
     expect(slider("Position")?.getAttribute("aria-valuetext")).toBe("1:30");
     expect(text()).toContain("Der Fernseher ist nicht da");
+    expect(text()).not.toContain("Läuft");
     expect(notice("status")).toContain("Der Fernseher hat seine Seite geschlossen.");
     expect(controlsOff()).toBe(true);
   });

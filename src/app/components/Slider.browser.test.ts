@@ -69,6 +69,16 @@ describe("Slider (docs/dev/design-concept/COMPONENTS.md)", () => {
     expect(shown()).toBe("12 s");
   });
 
+  it("drops the thumb's value untold when the touch turns into a scroll", () => {
+    const { told, moveTo, tell, shown } = setUp();
+
+    moveTo(40);
+    tell(new PointerEvent("pointercancel", { bubbles: true }));
+
+    expect(shown()).toBe("10 s");
+    expect(told).toEqual([]);
+  });
+
   it("lets go of the thumb when it is turned off in mid-drag", () => {
     const { props, told, moveTo, shown } = setUp();
 

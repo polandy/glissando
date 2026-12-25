@@ -48,6 +48,45 @@ describe("The remote's sliders until the TV reports (docs/dev/app/TV_REMOTE_SCRE
     expect(show()?.positionSeconds).toBe(PLAYING.positionSeconds + 2);
   });
 
+  it.each([
+    ["two seeks", { type: "seek", value: 100 }, { type: "seek", value: 200 }],
+    ["a seek and a volume", { type: "seek", value: 100 }, { type: "volume", value: 0.3 }],
+    ["a volume and a seek", { type: "volume", value: 0.3 }, { type: "seek", value: 100 }],
+  ] as const)("goes back to the TV's report when %s in flight both fail", async (_, one, other) => {
+    const { api, connection, show } = connected();
+    api.shows({ playing: false });
+    api.failure = "failed";
+
+    connection.send(one);
+    connection.send(other);
+
+    await expect.poll(() => connection.screen.failedCommand).toEqual(other);
+    expect(show()?.positionSeconds).toBe(PLAYING.positionSeconds);
+    expect(show()?.volume).toBe(PLAYING.volume);
+  });
+
+  it("keeps the value that arrived when only the one after it fails", async () => {
+    const { api, connection, show } = connected();
+    api.shows({ playing: false });
+
+    connection.send({ type: "seek", value: 100 });
+    api.failure = "failed";
+    connection.send({ type: "seek", value: 200 });
+
+    await expect.poll(() => connection.screen.failedCommand).not.toBeNull();
+    expect(show()?.positionSeconds).toBe(100);
+  });
+
+  it("stands at the TV's last report once the stream is lost", () => {
+    const { api, connection, show } = connected();
+    api.shows({ playing: false });
+
+    connection.send({ type: "seek", value: 200 });
+    api.tell({ type: "lost" });
+
+    expect(show()?.positionSeconds).toBe(PLAYING.positionSeconds);
+  });
+
   it("keeps a report that came before the failure", async () => {
     const { api, connection, show } = connected();
     api.failure = "failed";
