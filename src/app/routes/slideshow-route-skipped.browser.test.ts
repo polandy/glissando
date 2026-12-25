@@ -91,6 +91,43 @@ describe("the slideshow's screen after an import that left files out", () => {
     expect(noticeText(target)).not.toContain("weitere");
   });
 
+  it("names each refused video with its reason and says that a long clip is cut", async () => {
+    const handover = handoverOf([]);
+    handover.keep("show", [], {
+      refused: [
+        { fileName: "alt.mp4", reason: "videoUnplayable" },
+        { fileName: "kurz.mp4", reason: "videoTooShort" },
+      ],
+      longCount: 1,
+      maxVideoBytes: 1_000_000_000,
+    });
+    const { target } = await mountWithSkipped(handover);
+
+    expect(paragraphs(target)).toEqual([
+      "„alt.mp4“ lässt sich auf diesem Gerät nicht abspielen. Das Format wird hier nicht unterstützt.",
+      "„kurz.mp4“ ist kürzer als 0,5 s und wird nicht übernommen.",
+      "1 Clip ist länger als 5:00. In der Diashow läuft ein Ausschnitt bis 5:00; du wählst ihn später im Clip-Editor.",
+      "Die anderen 2 Bilder sind drin.",
+    ]);
+  });
+
+  it("names at most five refused videos, and a long clip alone leaves nothing out", async () => {
+    const handover = handoverOf([]);
+    const refused = ["1", "2", "3", "4", "5", "6", "7"].map((name) => ({
+      fileName: `${name}.mp4`,
+      reason: "videoUnplayable" as const,
+    }));
+    handover.keep("show", [], { refused, longCount: 0, maxVideoBytes: 1 });
+    const { target } = await mountWithSkipped(handover);
+    expect(paragraphs(target)).toHaveLength(7);
+    expect(paragraphs(target)[5]).toBe("und 2 weitere");
+    unmountRoute();
+
+    handover.keep("show", [], { refused: [], longCount: 1, maxVideoBytes: 1 });
+    const again = await mountWithSkipped(handover);
+    expect(paragraphs(again.target)).toHaveLength(1);
+  });
+
   it("OK forgets them", async () => {
     const handover = handoverOf(unsupported("notizen.txt"));
     const { target } = await mountWithSkipped(handover);

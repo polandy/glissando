@@ -1,6 +1,6 @@
 # Picking and arranging while importing
 
-The pictures step of the import wizard ([IMPORT_WIZARD.md](IMPORT_WIZARD.md)) and "Add media"
+The pictures step of the import wizard ([IMPORT_WIZARD.md](IMPORT_WIZARD.md), reached through Immich) and "Add media"
 ([ADDING_PICTURES.md](slideshow-editing/ADDING_PICTURES.md)) share one body
 (`import/PictureIntakeBody.svelte`). Mockup (approved):
 https://polandy.github.io/glissando-assets/mockups/import-arrange/

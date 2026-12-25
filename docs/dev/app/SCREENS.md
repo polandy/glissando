@@ -10,7 +10,7 @@
   card grid —
   a cover of the first three pictures (one large, two small), the title, "12 pictures · 1:00", a
   music icon and a muted "Created 2 Nov" line (the viewer's day, the year only when not the current one; a
-  server card remembered offline leaves the line out) — ending in a dashed "New slideshow" card. Device cards have a ⋯ menu ([LIBRARY_CARD_MENU](LIBRARY_CARD_MENU.md)). While the background search for the
+  server card remembered offline leaves the line out) — ending in a dashed "New slideshow" card, busy while a first picture comes in ([NAVIGATION.md](NAVIGATION.md), "A new slideshow"). Device cards have a ⋯ menu ([LIBRARY_CARD_MENU](LIBRARY_CARD_MENU.md)). While the background search for the
   focus (docs/dev/library/FOCUS_SEARCH.md) has pictures of a slideshow left, its card
   adds the line "Looking for subjects · 12 of 40" (every picture already having a record:
   "Looking again · 12 of 40") over a 2 px mint hairline filling with the

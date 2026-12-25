@@ -106,8 +106,8 @@ https://polandy.github.io/glissando-assets/mockups/studio-look/):
 
 - **Three levels, never more**: start → slideshow → (import steps | player). The player is a
   modal fullscreen layer, not a place in the navigation; back arrow and browser back do the same.
-- **Import is a two-step wizard** (pictures, then optional music); "Next" is enabled only once
-  every picture is downscaled and checked for similar shots and blur.
+- **A new slideshow asks nothing**: choose pictures, and its screen is there while they come in.
+  From Immich a two-step wizard follows (pictures, then optional music).
 - **Waiting has three forms**: inline progress with a count where the work belongs to the screen;
   a global indicator in the header for non-blocking background work; a blocking overlay only when
   the next screen cannot exist without the result. Never a spinner without a label.

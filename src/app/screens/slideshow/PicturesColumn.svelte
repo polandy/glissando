@@ -139,6 +139,7 @@
   {#if skipped !== undefined}
     <SkippedFilesNotice
       groups={skipped.groups}
+      videos={skipped.videos}
       pictureCount={slideshow.pictures.length}
       onAcknowledge={() => leaveNotice(skipped.onAcknowledge)}
     />

@@ -35,3 +35,35 @@ screens below their slideshow
   frame): left in the address bar it is outside `history.state` and outside every "history never
   restores what is gone" rule above, so a later reload would replay the same deep link even after
   the user explicitly exited the frame.
+
+## A new slideshow
+
+Every "New slideshow" control starts the same way (`start/NewSlideshowEntry.svelte`,
+`start/new-slideshow-flow.ts`): tap, choose, and the slideshow's screen is there. No step asks anything else.
+
+- **Sources**: files on this device (always), a folder on this device (where the browser can pick one)
+  and Immich (where this Glissando offers it). With files alone the tap opens the browser's file chooser
+  directly; with more it opens the sheet "Where are the pictures?" (`start/NewSlideshowSheet.svelte`), a
+  row per source in the style of the Share sheet, then "Either way your pictures stay where they are." and
+  "Cancel". Without a connection the Immich row is disabled and ends in " · needs a connection"; with an
+  Immich problem it is disabled and names the problem. A cancelled chooser changes nothing.
+- **Files or a folder**: the library stays, and its "New slideshow" card (in an empty library the hero's
+  button) is disabled, `aria-busy`, and reads "Bringing in your pictures …" in full ink with a mint border
+  instead of greyed out; the header's button is disabled. Once the first picture is stored, the slideshow is created on
+  this device without music, with an automatic title and the mood Calm; its screen opens and the rest
+  comes in there ([IMPORT_WIZARD.md](IMPORT_WIZARD.md), "While the pictures still come in").
+- **Left the library meanwhile**: the slideshow is created all the same and the app stays where the user
+  is. The toast "Your new slideshow is in the library" with "Open" says so; while it still shows as the
+  import ends, "Slideshow ready" does not replace it, so "Open" stays within reach.
+- **No slideshow is made** when no chosen file can be read as a picture, or the import fails or the storage
+  is full before the first picture is stored. The library says why in a coral notice with a ✕, which also goes
+  when pictures are chosen again. It names each refused video with its reason, and counts only the other
+  files as unreadable.
+- **Left out**: once all are in, the slideshow's screen names the files and videos not taken in and says that a long
+  clip is cut ([ADDING_PICTURES.md](slideshow-editing/ADDING_PICTURES.md)). A file chosen twice comes in once, without a word.
+- **Immich**: the row opens the Immich browser over the import wizard's pictures step, which its way back
+  and its confirmation lead to ([IMPORT_WIZARD.md](IMPORT_WIZARD.md)). With the server library on, the
+  slideshow's home starts as the one chosen last.
+
+E2E-190 covers the way with files alone, E2E-187 the sheet, E2E-188 leaving the library, E2E-189 a refused video, E2E-148 a folder
+and E2E-149 a folder without pictures.
