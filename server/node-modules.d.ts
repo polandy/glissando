@@ -121,8 +121,11 @@ declare module "node:fs/promises" {
   export function mkdir(path: string, options: { readonly recursive: boolean }): Promise<unknown>;
   export function readdir(path: string): Promise<string[]>;
   export function rename(from: string, to: string): Promise<void>;
-  export function rm(path: string, options: { readonly force: boolean }): Promise<void>;
-  export function stat(path: string): Promise<{ readonly size: number }>;
+  export function rm(
+    path: string,
+    options: { readonly recursive?: boolean; readonly force: boolean },
+  ): Promise<void>;
+  export function stat(path: string): Promise<{ readonly size: number; isDirectory(): boolean }>;
 }
 
 declare module "node:os" {

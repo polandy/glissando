@@ -6,8 +6,8 @@ import {
   errorResponse,
   HTTP_STATUS,
   isStreamedBody,
+  isStreamedUpload,
   maxBodyBytes,
-  MUSIC_PATH,
   type RequestBody,
 } from "./library-http";
 import { redactShareTokens } from "./share-token";
@@ -116,11 +116,6 @@ export async function serve(
     fail(error);
     response.destroy();
   }
-}
-
-/** Music is the one body too large to hold whole; its route reads the chunks as they come. */
-function isStreamedUpload(method: string, path: string): boolean {
-  return method === "POST" && path === MUSIC_PATH;
 }
 
 /** The request's chunks, noting whether they have all been read, and a way to drop the rest. */

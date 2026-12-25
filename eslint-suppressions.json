@@ -56,12 +56,12 @@
   },
   "server/music-files-sync.ts": {
     "glissando-strings/no-magic-string": {
-      "count": 4
+      "count": 2
     }
   },
   "server/music-files.ts": {
     "glissando-strings/no-magic-string": {
-      "count": 5
+      "count": 3
     },
     "glissando/cast-needs-reason": {
       "count": 1
@@ -89,7 +89,7 @@
   },
   "server/serve.ts": {
     "glissando-strings/no-magic-string": {
-      "count": 9
+      "count": 8
     },
     "glissando/cast-needs-reason": {
       "count": 1

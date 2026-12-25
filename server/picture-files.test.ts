@@ -118,7 +118,7 @@ describe("picture files on disk", () => {
 
   it("removes what an upload cut off by a crash left behind, and keeps the pictures", async () => {
     const directory = temporaryDirectory();
-    mkdirSync(join(directory, SHOW));
+    mkdirSync(join(directory, SHOW), { recursive: true });
     writeFileSync(join(directory, SHOW, "upload-left.tmp"), "half");
     writeFileSync(join(directory, SHOW, sha256(PICTURE)), PICTURE);
 

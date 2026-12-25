@@ -4,6 +4,7 @@ import type { StoredFocus } from "../src/library/picture-focus";
 import type {
   LibraryRepository,
   MusicRecord,
+  PictureRecord,
   ShareLink,
   SlideshowRecord,
 } from "./library-repository";
@@ -22,6 +23,13 @@ export function createMemoryRepository(): LibraryRepository {
   let musicLoudness = new Map<string, MusicLoudness>();
   let shareLinks = new Map<string, ShareLink>();
   let pictureFocus = new Map<string, PictureFocusEntry>();
+  let pictures: PictureRecord[] = [];
+  const isPicture = (slideshowId: string, sha256: string) => (record: PictureRecord) =>
+    record.slideshowId === slideshowId && record.sha256 === sha256;
+  const picturesOf = (slideshowId: string) =>
+    pictures
+      .filter((record) => record.slideshowId === slideshowId)
+      .sort((a, b) => a.sha256.localeCompare(b.sha256));
 
   const isMusicReferenced = (id: string): boolean =>
     [...slideshows.values()].some(({ document }) =>
@@ -42,6 +50,7 @@ export function createMemoryRepository(): LibraryRepository {
         musicLoudness: new Map(musicLoudness),
         shareLinks: new Map(shareLinks),
         pictureFocus: new Map(pictureFocus),
+        pictures: [...pictures],
       };
       try {
         return work();
@@ -52,6 +61,7 @@ export function createMemoryRepository(): LibraryRepository {
         musicLoudness = before.musicLoudness;
         shareLinks = before.shareLinks;
         pictureFocus = before.pictureFocus;
+        pictures = before.pictures;
         throw error;
       }
     },
@@ -71,6 +81,7 @@ export function createMemoryRepository(): LibraryRepository {
     deleteSlideshow(id) {
       slideshows.delete(id);
       shareLinks.delete(id);
+      pictures = pictures.filter((record) => record.slideshowId !== id);
     },
     share(id, link) {
       shareLinks.set(id, link);
@@ -141,5 +152,16 @@ export function createMemoryRepository(): LibraryRepository {
     deletePictureFocus(id) {
       pictureFocus.delete(id);
     },
+    listPictures: picturesOf,
+    findPicture: (slideshowId, sha256) => pictures.find(isPicture(slideshowId, sha256)),
+    insertPicture(record) {
+      pictures.push(record);
+    },
+    deletePicture(slideshowId, sha256) {
+      const matches = isPicture(slideshowId, sha256);
+      pictures = pictures.filter((record) => !matches(record));
+    },
+    pictureBytesOf: (slideshowId) =>
+      picturesOf(slideshowId).reduce((total, record) => total + record.bytes, 0),
   };
 }

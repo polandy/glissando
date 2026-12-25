@@ -234,12 +234,7 @@ describe("serve, a streamed upload", () => {
       bodies.push(request.body);
       return { status: 201, headers: {}, body: "" };
     };
-    const all: Handlers = {
-      library,
-      tv: library as unknown as Handlers["tv"],
-      openStreams: new Set(),
-      isHealthy: () => true,
-    };
+    const all: Handlers = { ...handlers({ status: 404, headers: {}, body: "" }), library };
 
     await serve(all, quiet, upload.request, response);
 
