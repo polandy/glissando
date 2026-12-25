@@ -1,15 +1,7 @@
-import { expect, type Locator, type Page } from "@playwright/test";
-import { expectSlideshowScreen, openImport } from "./app";
+import { expect, type Page } from "@playwright/test";
+import { expectSlideshowScreen, openSources } from "./creation-steps";
 import { LIBRARY_PAGE } from "./fake-glissando-server";
 import type { TestFile } from "./media";
-
-/** Opens "Where are the pictures?" from the library; the test engines can all pick a folder. */
-export async function openSources(page: Page): Promise<Locator> {
-  await openImport(page);
-  const sheet = page.getByRole("dialog", { name: "Wo sind die Bilder?" });
-  await expect(sheet).toBeVisible();
-  return sheet;
-}
 
 /** Chooses files, or the folder at a path, through the sheet's row named `row`. */
 export async function chooseFromSource(

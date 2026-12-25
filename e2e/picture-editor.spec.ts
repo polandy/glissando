@@ -236,7 +236,7 @@ test("E2E-175 the picture editor never scrolls sideways while a narrowed window 
     await expect
       .poll(async () => (await picture.boundingBox())?.width)
       .toBeGreaterThan(phone.width);
-    await recordFirstNarrowedLayout(page);
+    await recordFirstNarrowedLayout(page, phone.width);
 
     await page.setViewportSize(phone);
 
@@ -247,13 +247,16 @@ test("E2E-175 the picture editor never scrolls sideways while a narrowed window 
 });
 
 /** Reads the page's width in the resize event, before any script has followed the new size. */
-async function recordFirstNarrowedLayout(page: Page): Promise<void> {
-  await page.evaluate(() => {
+async function recordFirstNarrowedLayout(page: Page, narrowWidth: number): Promise<void> {
+  await page.evaluate((width) => {
     delete document.body.dataset["firstLayout"];
     const record = () => {
+      // The resize event of the widening before may still be on its way.
+      if (window.innerWidth > width) return;
+      window.removeEventListener("resize", record);
       const root = document.documentElement;
       document.body.dataset["firstLayout"] = `${root.scrollWidth}/${root.clientWidth}`;
     };
-    window.addEventListener("resize", record, { once: true });
-  });
+    window.addEventListener("resize", record);
+  }, narrowWidth);
 }

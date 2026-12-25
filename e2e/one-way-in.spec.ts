@@ -2,7 +2,8 @@
 import { expect, test } from "@playwright/test";
 import { createSlideshow, GERMAN_BROWSER } from "./support/app";
 import { openApp } from "./support/browser";
-import { DEVICE_ROW, openSources } from "./support/new-slideshow";
+import { openSources } from "./support/creation-steps";
+import { DEVICE_ROW } from "./support/new-slideshow";
 import { stripHead } from "./support/strip-head";
 
 test.use(GERMAN_BROWSER);

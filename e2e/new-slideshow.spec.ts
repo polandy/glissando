@@ -3,7 +3,8 @@ import { expect, test, type Page } from "@playwright/test";
 import { chooseFiles, expectSlideshowScreen, GERMAN_BROWSER, picturesTakenOn } from "./support/app";
 import { openApp } from "./support/browser";
 import { holdBlobReads } from "./support/hold-blob-reads";
-import { chooseFromSource, DEVICE_ROW, openSources } from "./support/new-slideshow";
+import { openSources } from "./support/creation-steps";
+import { chooseFromSource, DEVICE_ROW } from "./support/new-slideshow";
 import { expectNoSidewaysOverflow } from "./support/overflow";
 import { expectCapturedDates } from "./support/picture-dates";
 
