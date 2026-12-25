@@ -41,4 +41,4 @@ A notice below the controls does not move them. While they are off, the picture'
 Code: `routes/TvRemoteRoute.svelte` (loaded when first opened), `tv-remote/TvRemoteScreen.svelte`,
 `tv-remote/tv-remote-connection.svelte.ts` (the live stream and the commands),
 `tv-remote/tv-remote-holder.ts`; the browser's ports in `server-library/server-slideshow-sessions.ts`.
-E2E-051, E2E-147, E2E-186 and E2E-192 cover it.
+E2E-051, E2E-147, E2E-186 and E2E-193 cover it.

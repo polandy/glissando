@@ -128,7 +128,7 @@ test("E2E-145 a second phone that enters a code already claimed is told it match
   await expect(page.getByRole("button", { name: "Pause" })).toBeEnabled();
 });
 
-test("E2E-192 Back from the remote returns to the slideshow while the TV keeps playing, and Trennen brings the TV back to its code", async ({
+test("E2E-193 Back from the remote returns to the slideshow while the TV keeps playing, and Trennen brings the TV back to its code", async ({
   page,
 }) => {
   const server = await openServerSlideshow(page);
