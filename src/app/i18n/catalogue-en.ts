@@ -266,6 +266,15 @@ export const en: Catalogue = {
     "You can already play, sort and remove. Keep this tab open until all are in.",
   "import.stop": "Stop",
   "import.ready": "Slideshow ready · {pictures}",
+  "import.cutOffStrong": {
+    one: "{count} picture did not make it in.",
+    other: "{count} pictures did not make it in.",
+  },
+  "import.cutOffText":
+    " The tab was closed while they were coming in. What is already here is safe.",
+  "import.chooseAgain": "Choose them again",
+  "import.leaveIt": "Leave it",
+  "import.cutOffHint": "Pictures already in the slideshow are skipped.",
   "import.oneAtATime": "Wait until the pictures of the other slideshow are in.",
   "import.storageFull": "Not enough storage.",
   "import.storageFullRest": {

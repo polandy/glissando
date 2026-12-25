@@ -1,4 +1,4 @@
-import type { MediaClaim } from "./library-store";
+import type { ImportNote, MediaClaim } from "./library-store";
 import { CLAIM_SPARED_FOR_MS } from "./library-store";
 import type { StoredSlideshow } from "./stored-slideshow";
 
@@ -45,6 +45,12 @@ export function withClaimedMedia(
 ): MediaClaim {
   const record = existing ?? { id: claimId, startedAt: startedAt.toISOString(), mediaIds: [] };
   return { ...record, mediaIds: [...record.mediaIds, mediaId] };
+}
+
+/** `claim` with what its import now fills and how far it got. */
+export function withImportNote(claim: MediaClaim, note: ImportNote): MediaClaim {
+  const { slideshowId, expectedCount, arrivedCount } = note;
+  return { ...claim, slideshowId, expectedCount, arrivedCount };
 }
 
 /** Which media the claims spare at `now`, and which claims are stale. */

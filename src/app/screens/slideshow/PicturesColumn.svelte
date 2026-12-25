@@ -3,6 +3,8 @@
   import type { FrameScheduler } from "../../../player";
   import type { Scheduler } from "../../../ui-kit/scheduler";
   import type { SlideshowDetails, SlideshowStorage, StorageAction } from "../view-models";
+  import CutOffImportNotice from "./CutOffImportNotice.svelte";
+  import type { CutOffOffer } from "./cut-off-offer";
   import ImportBanner from "./ImportBanner.svelte";
   import type { ImportOffer } from "./import-offer";
   import MissingPicturesNotice from "./MissingPicturesNotice.svelte";
@@ -41,6 +43,7 @@
     setAside,
     skipped,
     importing,
+    cutOff,
     onLookAtSetAside,
     holdScheduler,
     frameScheduler,
@@ -76,6 +79,7 @@
     setAside: SetAsideOffer | undefined;
     skipped: SkippedOffer | undefined;
     importing: ImportOffer | undefined;
+    cutOff: CutOffOffer | undefined;
     /** Opens the sheet with the pictures set aside. */
     onLookAtSetAside: () => void;
     holdScheduler: Scheduler;
@@ -135,6 +139,14 @@
     pulse={pulsePlay}
     {onTv}
   />
+
+  {#if cutOff !== undefined}
+    <CutOffImportNotice
+      count={cutOff.count}
+      onChooseAgain={onAddPictures}
+      onLeave={() => leaveNotice(cutOff.onLeave)}
+    />
+  {/if}
 
   {#if skipped !== undefined}
     <SkippedFilesNotice

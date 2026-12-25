@@ -40,6 +40,7 @@ export function createAppFlows(
   const addFlow = new AddPicturesFlow<AddPicturesSession>({
     ...services,
     newSession: (slideshow, home) => services.newAddPicturesSession(slideshow, home),
+    committed: (slideshowId) => services.cutOffImports.forget(slideshowId),
     goneText: () => t("slideshow.gone"),
     refusalToast: (reason) => refusalToast(reason, { t }),
   });

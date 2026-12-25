@@ -263,6 +263,7 @@
         setAside={importFlow.setAside}
         skippedFiles={importFlow.skippedFiles}
         runningImports={importFlow.running}
+        cutOffImports={services.cutOffImports}
         onBack={() => navigator.back()}
         onPlay={() => startPlaying(services, slideshowId)}
         onPlayFrom={(pictureId) => startPlaying(services, slideshowId, pictureId)}

@@ -11,7 +11,7 @@ export async function deleteShownSlideshow(
   editor: { dispose(): void } | null,
   chosenSongMarks: Pick<ChosenSongMarks, "remove">,
   /** What else is kept for the slideshow, such as its running import. */
-  ...kept: readonly { forget(slideshowId: string): Promise<void> }[]
+  ...kept: readonly { forget(slideshowId: string): Promise<void> | void }[]
 ): Promise<void> {
   editor?.dispose();
   try {

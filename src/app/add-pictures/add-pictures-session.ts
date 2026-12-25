@@ -22,6 +22,7 @@ export function serverAddingStore(
     putPictureFocus: refused,
     putVideo: refused,
     claimMedia: () => Promise.resolve(),
+    noteImport: () => Promise.resolve(),
     releaseClaim: () => Promise.resolve(),
   };
 }

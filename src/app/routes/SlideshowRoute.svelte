@@ -59,6 +59,7 @@
     setAside,
     skippedFiles,
     runningImports,
+    cutOffImports,
     onBack,
     onPlay,
     onPlayFrom,
@@ -102,6 +103,7 @@
         setAside,
         skippedFiles,
         runningImports,
+        cutOffImports,
         focusPass,
         editorPorts: { chosenSongMarks, toaster, newId, now, random, onError, onGone },
         addedPictureIds,
@@ -233,6 +235,7 @@
         chosenSongMarks,
         runningImports,
         setAside,
+        cutOffImports,
       ).then(onDeleted, onError)}
     exportState={exports.menuState(exportProgress, slideshowId)}
     {onExport}
@@ -252,6 +255,7 @@
     setAside={screenSlideshow.setAside.offer(stored?.pictures ?? [])}
     skipped={screenSlideshow.skipped}
     importing={screenSlideshow.importing}
+    cutOff={screenSlideshow.cutOff}
   />
 {:else}
   <RouteSkeleton variant="strip" />
