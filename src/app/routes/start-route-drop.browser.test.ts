@@ -183,7 +183,7 @@ describe("dropping onto the library", () => {
       .dispatchEvent(new DragEvent("drop", { dataTransfer: transfer, bubbles: true }));
 
     await handedOn;
-    expect(dropped).toEqual([[inside]]);
+    expect(dropped.map((files) => files.map((file) => file.name))).toEqual([[inside.name]]);
     expect(opened).toEqual([]);
   });
 
