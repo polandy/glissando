@@ -69,7 +69,7 @@ describe("SongSuggestion", () => {
   it("aborts and removes the downloading suggestion when a file is added", async () => {
     const { session, download, opened } = await heldSuggestion();
 
-    const added = session.addSongs([new File(["x"], "Mine.mp3", { type: "audio/mpeg" })]);
+    const added = session.addSongs([new File(["ID3 x"], "Mine.mp3", { type: "audio/mpeg" })]);
     download.failNetwork();
     await Promise.all([opened, added]);
 
@@ -115,7 +115,7 @@ describe("SongSuggestion", () => {
     await session.openMusicStep();
     expect(choicesOf(session).repeatMusic).toBe(true);
 
-    await session.addSongs([new File(["x"], "Mine.mp3", { type: "audio/mpeg" })]);
+    await session.addSongs([new File(["ID3 x"], "Mine.mp3", { type: "audio/mpeg" })]);
 
     expect(trackIds(session)).toEqual([FIRST, undefined]);
     expect(choicesOf(session).repeatMusic).toBeUndefined();

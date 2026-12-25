@@ -49,7 +49,7 @@ describe("SongIntake", () => {
   it("keeps an unusable file as a pending row naming it, adding nothing, until dismissed", async () => {
     const { intake, editor, shown } = intakeWith();
 
-    await intake.add([new File(["x"], "Concert.broken")]);
+    await intake.add([new File(["ID3 x"], "Concert.broken")]);
 
     const row = shown.at(-1)?.[0];
     expect(row).toEqual(
@@ -62,6 +62,16 @@ describe("SongIntake", () => {
     expect(editor.added).toEqual([]);
     intake.dismiss(row?.key ?? -1);
     expect(shown.at(-1)).toEqual([]);
+  });
+
+  it("refuses a text file without asking the browser, which may never answer", async () => {
+    const { intake, shown } = intakeWith({ probeMusic: () => new Promise(() => {}) });
+
+    await intake.add([new File(["not a picture\n"], "Concert.mp3")]);
+
+    expect(shown.at(-1)).toEqual([
+      expect.objectContaining({ kind: "unusable", reason: "unreadable" }),
+    ]);
   });
 
   it("spares a song's media until the editor has stored the playlist with it", async () => {
