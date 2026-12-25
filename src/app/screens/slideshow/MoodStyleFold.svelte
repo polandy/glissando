@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { NEAREST } from "../../components/scroll-position";
   import { tick } from "svelte";
   import { MOOD_PROFILES } from "../../../compose/mood-settings";
   import {
@@ -55,7 +56,7 @@
     const running = fold?.getAnimations() ?? [];
     await Promise.allSettled(running.map((animation) => animation.finished));
     // The sheet may have closed meanwhile, which unbinds the fold.
-    fold?.scrollIntoView({ block: "nearest" });
+    fold?.scrollIntoView({ block: NEAREST });
   }
 </script>
 
@@ -98,7 +99,7 @@
       <div class="group">
         <span id="mood-motion" class="eyebrow">{t("slideshow.kenBurns")}</span>
         <div class="chips" role="radiogroup" aria-labelledby="mood-motion" use:radioGroupKeys>
-          {#each MOTION_CHOICES as choice (choice ?? "automatic")}
+          {#each MOTION_CHOICES as choice (choice)}
             <button
               class="chip"
               type="button"

@@ -12,7 +12,7 @@ import {
 } from "../../library/slideshow-edits";
 import type { StoredSlideshow } from "../../library/stored-slideshow";
 import { offerMoodLeftUndo } from "./mood-left-undo";
-import type { ResetUndo } from "./reset-undo";
+import { TRANSITION_SETTING, type ResetUndo } from "./reset-undo";
 
 /** What `PictureSettingsEditor` needs from the screen to word its undo toasts. */
 export interface PictureSettingsPorts {
@@ -101,7 +101,7 @@ export class PictureSettingsEditor {
 
   /** Leaves an active mood first (ADR-0045); the toast's undo restores the mood too. */
   setSlideshowTransition(transition: SlideshowTransition): void {
-    this.#reset.supersede(this.#current().id, "slideshowTransition");
+    this.#reset.supersede(this.#current().id, TRANSITION_SETTING);
     const before = this.#current();
     this.#apply(setSlideshowTransition(before, transition));
     offerMoodLeftUndo(
@@ -123,7 +123,7 @@ export class PictureSettingsEditor {
     this.#apply(setSlideshowTransition(slideshow, undefined));
     this.#reset.offer(
       slideshow.id,
-      "slideshowTransition",
+      TRANSITION_SETTING,
       this.#ports.slideshowTransitionResetText(),
       () => this.setSlideshowTransition(previous),
     );

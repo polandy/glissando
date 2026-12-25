@@ -18,6 +18,9 @@ export type ResettableSetting =
   | "videoClip"
   | "alone";
 
+export const MOOD_SETTING = "slideshowMood" satisfies ResettableSetting;
+export const TRANSITION_SETTING = "slideshowTransition" satisfies ResettableSetting;
+
 interface PendingReset {
   readonly toast: ToastMessage;
   /** The picture's id, or the slideshow's for its default transition. */

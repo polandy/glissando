@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { NEAREST } from "../../components/scroll-position";
   import { animationFrames } from "../../../player";
   import { browserScheduler } from "../../../ui-kit/scheduler";
   import { getTranslator } from "../../i18n/context";
@@ -131,7 +132,7 @@
       strip
         .querySelector(`[data-picture-id="${id}"]`)
         ?.closest("li")
-        ?.scrollIntoView({ block: "nearest" });
+        ?.scrollIntoView({ block: NEAREST });
     }
   });
 

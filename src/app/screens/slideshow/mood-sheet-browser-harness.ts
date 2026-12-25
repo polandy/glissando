@@ -86,6 +86,9 @@ export function tile(choice: string): HTMLButtonElement {
 export const energySwitch = (): HTMLInputElement | null =>
   dialogEl()?.querySelector<HTMLInputElement>('[role="switch"]') ?? null;
 
+const ignoreTransition: (transition: SlideshowTransition) => void = () => {};
+const ignoreMotion: (motion: SlideshowMotion | undefined) => void = () => {};
+
 let destroy: (() => void) | null = null;
 
 /** Unmounts the sheet the last `setUp` mounted; call from each test file's own `afterEach`. */
@@ -110,8 +113,8 @@ export function setUp(
     onMood: (mood: SlideshowMood | undefined) => moods.push(mood),
     onResetMood: () => moodResets.push(null),
     onEnergyPacing: (on: boolean) => energyPacings.push(on),
-    onTransition: (_transition: SlideshowTransition) => {},
-    onMotion: (_motion: SlideshowMotion | undefined) => {},
+    onTransition: ignoreTransition,
+    onMotion: ignoreMotion,
     onResetStyle: () => {},
     onClose: () => closes.push(null),
   });

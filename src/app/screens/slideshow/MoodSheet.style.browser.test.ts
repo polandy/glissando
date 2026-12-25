@@ -163,10 +163,8 @@ describe("MoodSheet, transitions and motion", () => {
 
     await userEvent.keyboard("{ArrowRight}");
 
-    expect(stored().transition).toBe(SLIDESHOW_TRANSITIONS[1]);
-    expect(document.activeElement).toBe(
-      chip("Übergänge", t(`effect.${SLIDESHOW_TRANSITIONS[1]!}`)),
-    );
+    expect(stored().transition).toBe("push-left");
+    expect(document.activeElement).toBe(chip("Übergänge", t("effect.push-left")));
   });
 
   it("Zurück auf Automatisch resets both, keeps the picture length and offers Undo", async () => {

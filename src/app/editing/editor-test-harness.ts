@@ -1,4 +1,6 @@
 /** Shared set-up of the `SlideshowEditor` tests. */
+import { createTranslator } from "../i18n/translator";
+import { moodName } from "../screens/slideshow/mood-text";
 import { createMemoryStorage } from "../testing/memory-storage";
 import { createStorageChosenSongMarks } from "../sample-music/chosen-song-marks";
 import { MediaNotFoundError } from "../../library/library-store";
@@ -59,6 +61,8 @@ class RecordingStore extends MemoryLibraryStore {
   }
 }
 
+const { t } = createTranslator("de");
+
 /** An editor over a stored slideshow whose pictures' media is stored too. */
 export async function setUp(
   ids: readonly string[] = ["a", "b", "c", "d"],
@@ -112,9 +116,8 @@ export async function setUp(
     lookResetText: () => "Look entfernt",
     moodResetText: () => "Stimmung ausgeschaltet",
     moodNowCustomText: () => "Keine Stimmung ist an",
-    moodLeftKeepsRestText: (mood) =>
-      `Keine Stimmung ist an. Alles andere bleibt wie bei „${mood === "calm" ? "Ruhig" : "Lebhaft"}“.`,
-    moodStyleResetText: () => "Deine Einstellungen stehen wieder auf Automatisch",
+    moodLeftKeepsRestText: (mood) => t("mood.leftKeepsRest", { mood: moodName(t, mood) }),
+    moodStyleResetText: () => t("mood.ownResetDone"),
     songRemovedText: () => "Song entfernt",
     shuffledText: (count) => `${count} Bilder gemischt`,
     sortedByDateText: (count) => `${count} Bilder nach Datum sortiert`,

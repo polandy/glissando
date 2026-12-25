@@ -8,7 +8,7 @@ import type { SlideshowMotion } from "../../library/slideshow-motion";
 import type { SlideshowMood } from "../../library/slideshow-mood";
 import type { StoredSlideshow } from "../../library/stored-slideshow";
 import { offerMoodLeftUndo } from "./mood-left-undo";
-import type { ResetUndo } from "./reset-undo";
+import { MOOD_SETTING, TRANSITION_SETTING, type ResetUndo } from "./reset-undo";
 
 /** What `MoodSettingsEditor` needs from the screen to word its undo toasts. */
 export interface MoodSettingsPorts {
@@ -43,8 +43,8 @@ export class MoodSettingsEditor {
 
   /** The slideshow's mood from now on; `undefined` is Custom. */
   set(mood: SlideshowMood | undefined): void {
-    this.#reset.supersede(this.#current().id, "slideshowMood");
-    this.#reset.supersede(this.#current().id, "slideshowTransition");
+    this.#reset.supersede(this.#current().id, MOOD_SETTING);
+    this.#reset.supersede(this.#current().id, TRANSITION_SETTING);
     this.#apply(setSlideshowMood(this.#current(), mood));
   }
 
@@ -56,7 +56,7 @@ export class MoodSettingsEditor {
       return;
     }
     this.#apply(setSlideshowMood(slideshow, undefined));
-    this.#reset.offer(slideshow.id, "slideshowMood", this.#ports.moodResetText(), () =>
+    this.#reset.offer(slideshow.id, MOOD_SETTING, this.#ports.moodResetText(), () =>
       this.set(previous),
     );
   }
@@ -88,15 +88,15 @@ export class MoodSettingsEditor {
       return;
     }
     this.#apply(setSlideshowMotion(setSlideshowTransition(slideshow, undefined), undefined));
-    this.#reset.offer(slideshow.id, "slideshowTransition", this.#ports.moodStyleResetText(), () =>
+    this.#reset.offer(slideshow.id, TRANSITION_SETTING, this.#ports.moodStyleResetText(), () =>
       this.#apply(setSlideshowMotion(setSlideshowTransition(this.#current(), transition), motion)),
     );
   }
 
   #choose(edit: (slideshow: StoredSlideshow) => StoredSlideshow): void {
     const before = this.#current();
-    this.#reset.supersede(before.id, "slideshowMood");
-    this.#reset.supersede(before.id, "slideshowTransition");
+    this.#reset.supersede(before.id, MOOD_SETTING);
+    this.#reset.supersede(before.id, TRANSITION_SETTING);
     this.#apply(edit(before));
     const { mood } = before;
     if (mood !== undefined) {

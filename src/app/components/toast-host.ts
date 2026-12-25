@@ -38,7 +38,7 @@ export function hostToasts(host: HTMLElement): { destroy(): void } {
 /** Marks a toast as one a host may take. */
 export function hostedToast(toast: HTMLElement): { destroy(): void } {
   const all = toasts(toast.ownerDocument);
-  const home = toast.ownerDocument.createComment("toast");
+  const home = toast.ownerDocument.createComment("");
   toast.before(home);
   all.homes.set(toast, home);
   place(all, toast, home);
