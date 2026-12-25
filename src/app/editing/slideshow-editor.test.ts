@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { addPictures } from "../../library/slideshow-edits";
+import { storedPicture } from "../testing/picture-fixtures";
 import { setUp } from "./editor-test-harness";
 
 describe("SlideshowEditor", () => {
@@ -175,6 +177,30 @@ describe("SlideshowEditor", () => {
     expect(editor.slideshow.durationApproximate).toBeUndefined();
     editor.adoptDurationStamp(editor.slideshow);
     expect(shown).toEqual([98000, 111000]);
+  });
+
+  it("takes over pictures added behind it, so a later save keeps them", async () => {
+    const { editor, order, storedOrder } = await setUp();
+    const added = { ...storedPicture("z"), capturedAt: "2030-01-01T10:00:00Z" };
+    const saving: boolean[] = [];
+    editor.subscribeSaving((isSaving) => saving.push(isSaving));
+
+    editor.takeOver((shown) => addPictures(shown, [added], "atEnd"));
+
+    expect(order()).toEqual(["a", "b", "c", "d", "z"]);
+    expect(saving).toEqual([]);
+    editor.remove("b");
+    expect(await storedOrder()).toEqual(["a", "c", "d", "z"]);
+  });
+
+  it("saves again what it takes over while an older version is still being stored", async () => {
+    const { editor, storedOrder } = await setUp();
+    const added = { ...storedPicture("z"), capturedAt: "2030-01-01T10:00:00Z" };
+
+    editor.remove("b");
+    editor.takeOver((shown) => addPictures(shown, [added], "atEnd"));
+
+    expect(await storedOrder()).toEqual(["a", "c", "d", "z"]);
   });
 
   it("reports saving from the first edit until every edit made so far is stored", async () => {

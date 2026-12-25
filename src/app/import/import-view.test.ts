@@ -6,6 +6,7 @@ import type { ChosenSong } from "./import-session";
 import type { CullingState } from "./picture-culling";
 import {
   canContinue,
+  canLeavePicturesStep,
   captureRange,
   hasSelection,
   importPlaylist,
@@ -79,6 +80,17 @@ describe("canContinue", () => {
     expect(canContinue(oneStored, { ...culled, checking: { checked: 0, total: 1 } })).toBe(false);
   });
 });
+
+describe("canLeavePicturesStep", () => {
+  it("lets Weiter through once one picture is stored", () => {
+    expect(canLeavePicturesStep(idle)).toBe(false);
+    expect(canLeavePicturesStep({ ...idle, total: 1, busy: true })).toBe(false);
+    expect(canLeavePicturesStep({ ...oneStored, total: 2, busy: true })).toBe(true);
+    expect(canLeavePicturesStep(oneStored)).toBe(true);
+    expect(canLeavePicturesStep({ ...oneStored, failed: true })).toBe(false);
+  });
+});
+
 describe("hasSelection", () => {
   it.each([
     ["a stored picture", oneStored, true],
