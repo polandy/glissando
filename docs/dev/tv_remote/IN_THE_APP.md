@@ -25,7 +25,8 @@
        TV" (a long title wraps and the button grows), "Pick another slideshow" and "Disconnect".
        The button shows that slideshow by its id, so it works while the list is still being read.
        "Pick another slideshow" reveals the list. If the list arrives without that slideshow, the
-       list takes the button's place.
+       list takes the button's place. Where the list replaces the button, its question takes
+       the focus.
      - Opened from the start screen (the list, also what "Pick another slideshow" reveals): a mint
        pill "Connected to TV <code>", "Which slideshow should the TV show?" and the server
        slideshows as cards (title, pictures · duration; no cover), the one the sheet was opened
@@ -43,12 +44,13 @@
        again."; closing and reopening the sheet gives
        fresh boxes.
      - The server not answering shows the server sheet's usual error with "Try again", which
-       repeats the request, and the TV stays connected. The list is read beside `show`, so
-       neither's answer replaces the other's error; a list that could not be read is reported
-       only where the list is shown. on the code step the boxes stay filled, and entering the fourth
-       letter again claims again too.
+       repeats the request, and the TV stays connected; on the code step the boxes stay filled,
+       and entering the fourth letter again claims again too. The list is read beside `show`,
+       so neither's answer replaces the other's error; a list that could not be read is
+       reported only where the list is shown.
      - A 404 `noSuchTv` on `show` says the TV was closed, back to the code step; a 404
-       `notFound` (the slideshow is gone) reads the list again.
+       `notFound` (the slideshow is gone) reads the list again, and the list takes the one button's
+       place.
 - **Disconnecting**: closing the sheet (✕, "Disconnect", or leaving the screen) before a
   slideshow was shown sends the public `disconnect` command, so the TV goes back to its code; a
   claim answered after the sheet closed is disconnected the same way, and any other answer that

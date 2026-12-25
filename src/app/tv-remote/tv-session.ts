@@ -59,6 +59,8 @@ export interface TvSessionState {
   /** The server did not answer the list; "Try again" reads it once more. */
   readonly listUnanswered: boolean;
   readonly selected: string | null;
+  /** The slideshow `show` found no longer on the server. */
+  readonly gone: string | null;
   /** The request on its way to the server. */
   readonly pending: TvRequest | null;
   /** The request the server did not answer; "Try again" repeats it. */
@@ -76,6 +78,7 @@ const CLOSED: TvSessionState = {
   listing: false,
   listUnanswered: false,
   selected: null,
+  gone: null,
   pending: null,
   unanswered: null,
   tvClosed: false,
@@ -179,6 +182,7 @@ export class TvSession {
         }
         if (error.refusal !== "notFound") throw error;
         if (closedSince()) return;
+        this.#set({ gone: slideshowId });
         inBackground(this.#list());
         return;
       }

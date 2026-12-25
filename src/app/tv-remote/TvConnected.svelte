@@ -25,12 +25,19 @@
   const { t } = getTranslator();
 
   let browsing = $state(false);
-  // Offered until a list that arrived turns out not to hold it.
+  // Offered until the server says it is gone, or a list that arrived does not hold it.
   const offered = $derived(
-    !browsing && (view.slideshows?.some(({ id }) => id === slideshow?.id) ?? true)
+    !browsing &&
+      view.gone !== slideshow?.id &&
+      (view.slideshows?.some(({ id }) => id === slideshow?.id) ?? true)
       ? slideshow
       : undefined,
   );
+
+  /** The list took the focused button's place. */
+  function takeFocus(question: HTMLElement): void {
+    if (slideshow !== undefined) question.focus();
+  }
 
   function showOffered(slideshowId: string): void {
     background.run(() => {
@@ -56,7 +63,7 @@
   </button>
 {:else}
   <span class="pill"><i></i>{t("tvSheet.connected", { code: view.connectedCode ?? "" })}</span>
-  <p class="lead">{t("tvSheet.which")}</p>
+  <p class="lead" tabindex="-1" {@attach takeFocus}>{t("tvSheet.which")}</p>
   {#if view.slideshows === undefined}
     {#if view.listing}<p class="hint">{t("tvSheet.loadingSlideshows")}</p>{/if}
   {:else if view.slideshows.length === 0}
@@ -110,7 +117,7 @@
   /* A long title wraps and the button grows with it. */
   button.show {
     height: auto;
-    min-height: 44px;
+    min-height: var(--gl-hit-min);
     padding-block: var(--gl-space-10);
     overflow-wrap: anywhere;
     white-space: normal;
