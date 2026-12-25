@@ -53,21 +53,35 @@ export interface MusicVolume {
   dispose(): void;
 }
 
+/** What tells the browser engine apart. */
+export type BrowserIdentity = Pick<Navigator, "vendor" | "platform">;
+
 const RUNNING = "running";
+const FULL_VOLUME = 1;
+const WEBKIT_VENDOR = "Apple Computer, Inc.";
+const LINUX_PLATFORM = "Linux";
+
+/** WebKit on GStreamer can deadlock on a seek of a routed element (ADR-0009). */
+function canHangOnRoutedElement({ vendor, platform }: BrowserIdentity): boolean {
+  return vendor === WEBKIT_VENDOR && platform.startsWith(LINUX_PLATFORM);
+}
 
 /** Routes volume through Web Audio because iOS ignores a media element's `volume` (ADR-0009). */
 export class MusicOutput<Element extends VolumeElement = HTMLMediaElement> {
   readonly #createContext: CreateMusicAudioContext<Element>;
   readonly #log: (error: unknown) => void;
+  readonly #routesElements: boolean;
   /** Undefined until first needed; null once Web Audio turned out unavailable. */
   #context: MusicAudioContext<Element> | null | undefined;
 
   constructor(
     createContext: CreateMusicAudioContext<Element>,
     log: (error: unknown) => void = warnInConsole,
+    browser: BrowserIdentity = navigator,
   ) {
     this.#createContext = createContext;
     this.#log = log;
+    this.#routesElements = !canHangOnRoutedElement(browser);
   }
 
   /** iOS allows this only synchronously within a user gesture, so call it before any await. */
@@ -81,7 +95,7 @@ export class MusicOutput<Element extends VolumeElement = HTMLMediaElement> {
 
   /** Routes `element` to the speakers; an element can be routed once. */
   route(element: Element): MusicVolume {
-    const context = this.#ensureContext();
+    const context = this.#routesElements ? this.#ensureContext() : null;
     if (context === null) {
       return elementVolume(element);
     }
@@ -130,7 +144,8 @@ function createOrNull<Element extends VolumeElement>(
 function elementVolume(element: VolumeElement): MusicVolume {
   return {
     set: (volume) => {
-      element.volume = volume;
+      // A levelled gain may exceed 1, which an element refuses.
+      element.volume = Math.min(volume, FULL_VOLUME);
     },
     dispose: () => undefined,
   };

@@ -102,7 +102,7 @@ describe("AudioElementMusic", () => {
     music.dispose();
   });
 
-  it("plays routed through Web Audio", async () => {
+  it("plays through the music output", async () => {
     const output = new MusicOutput(createMusicAudioContext);
     const music = await musicWithUserActivation(output);
 
