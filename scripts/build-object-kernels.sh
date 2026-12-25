@@ -10,6 +10,8 @@ RUST_VERSION=$(sed -n 's/^channel = "\(.*\)"$/\1/p' "$repo/wasm/object-kernels/r
 [[ "$RUST_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "no channel in rust-toolchain.toml" >&2; exit 1; }
 # The slim image of that version (multi-platform index); it carries the host target only.
 RUST_IMAGE=rust@sha256:6f14b2b4b278ec0d50aa1d69541c304ce0f95e0f6268487aa9924af1c2e9aebe
+# The clippy component and the sysroot link below are x86_64, also on an arm64 host.
+PLATFORM=linux/amd64
 WASM_STD=rust-std-$RUST_VERSION-wasm32-unknown-unknown
 WASM_STD_SHA256=19b7954d650fc0d22767eceb76b8e03d07ce0d6a9f4234f33c32a17ee8d6d7b9
 # The slim image has no clippy; its component joins a copy of the toolchain.
@@ -28,7 +30,9 @@ source_fingerprint() {
     echo scripts/build-object-kernels.sh
   } | LC_ALL=C sort | xargs sha256sum | sha256sum | cut -d' ' -f1)
 }
-work="$(mktemp -d)"
+# Inside the checkout, which a Docker VM shares; git and every tool that walks the tree skip node_modules.
+mkdir -p "$repo/node_modules/.cache"
+work="$(mktemp -d "$repo/node_modules/.cache/object-kernels.XXXXXX")"
 trap 'rm -rf "$work"' EXIT
 
 curl --silent --show-error --fail --location \
@@ -45,7 +49,7 @@ chmod 777 "$work/out"
 
 # The image's toolchain is read-only to a non-root user, so the wasm32 target joins it in a
 # sysroot of links.
-docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e CARGO_HOME=/tmp/cargo \
+docker run --rm --platform "$PLATFORM" --user "$(id -u):$(id -g)" -e HOME=/tmp -e CARGO_HOME=/tmp/cargo \
   -v "$repo/wasm/object-kernels:/src:ro" -v "$work/$WASM_STD/rust-std-$TARGET:/wasm-std:ro" -v "$work/$CLIPPY/clippy-preview:/clippy:ro" \
   -v "$work/out:/out" -w /src "$RUST_IMAGE" sh -euc "
     toolchain=\$(rustc --print sysroot)

@@ -76,6 +76,12 @@ Option 4.
   `src/focus/onnx/object-kernels.wasm`, pinned by sha256 in a unit test. The CI job
   `object-kernels` runs the script with `--check`, which fails unless the rebuild is byte for
   byte the committed file, so the committed binary is provably the source's.
+  The script runs on an x86_64 Linux host and on an arm64 host with Docker in a VM: the container is
+  always `linux/amd64` (emulated on arm64), as the pinned clippy component and the sysroot link are
+  x86_64, and the work directory is a fresh one under the checkout's `node_modules/.cache/`,
+  removed on exit. A Docker VM shares the checkout but not always the system's temporary directory;
+  `node_modules/` is ignored by git, lies outside the source fingerprint and is skipped by the
+  checks that walk the tree while `npm run verify` runs this one. No host skips a step of the check.
   A build also writes `object-kernels.source-sha256`, a fingerprint of the Rust sources and the
   script; a unit test recomputes it, so `npm run verify` flags a stale `.wasm` even without Docker,
   and with Docker it runs the `--check` rebuild as well.
