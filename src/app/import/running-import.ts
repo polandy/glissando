@@ -25,6 +25,7 @@ export class RunningImport {
   readonly #touched = new Set<string>();
   readonly #ports: RunningImportPorts;
   #progress: ImportProgress | null = null;
+  #noted: { readonly expected: number; readonly arrived: number } | null = null;
   #stored: Promise<unknown> = Promise.resolve();
   #gone = false;
   #stopped = false;
@@ -56,6 +57,7 @@ export class RunningImport {
   follow(): void {
     this.#unfollow = this.intake.pictures.subscribe((state) => {
       this.#join(state.pictures);
+      this.#note(state);
       this.#advance(state);
     });
   }
@@ -99,6 +101,18 @@ export class RunningImport {
     if (fresh.length === 0) return;
     for (const picture of fresh) this.originals.set(picture.id, picture);
     this.#stored = Promise.all([this.#stored, this.#ports.joined(fresh)]);
+  }
+
+  /** Noted only once the pictures so far are stored in the slideshow; after a stop none is missing. */
+  #note({ pictures, total, done }: PictureImportState): void {
+    const arrived = pictures.length;
+    const expected = this.#stopped ? arrived : arrived + total - done;
+    if (this.#noted?.expected === expected && this.#noted.arrived === arrived) return;
+    this.#noted = { expected, arrived };
+    const slideshowId = this.created.id;
+    this.#stored = this.#stored.then(() =>
+      this.intake.noteRunning({ slideshowId, expectedCount: expected, arrivedCount: arrived }),
+    );
   }
 
   /** The check after the last picture takes pictures out of the import, which is no progress. */

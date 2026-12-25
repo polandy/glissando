@@ -1,3 +1,4 @@
+import type { CutOffImports } from "../import/cut-off-imports";
 import type { RunningImports } from "../import/running-imports";
 import type { SetAsideHandover } from "../import/set-aside-handover";
 import type { ChosenSongMarks } from "../sample-music/chosen-song-marks";
@@ -19,6 +20,7 @@ export interface LibraryCardActionsPorts {
   readonly chosenSongMarks: Pick<ChosenSongMarks, "remove">;
   readonly setAside: Pick<SetAsideHandover, "forget">;
   readonly runningImports: Pick<RunningImports, "forget">;
+  readonly cutOffImports: Pick<CutOffImports, "forget">;
   readonly newId: () => string;
   readonly now: () => Date;
   readonly automaticTitle: (slideshow: StoredSlideshow) => string;
@@ -95,6 +97,7 @@ export class LibraryCardActions {
       }
     }
     this.#ports.chosenSongMarks.remove(slideshowId);
+    this.#ports.cutOffImports.forget(slideshowId);
     await this.#ports.runningImports.forget(slideshowId);
     await this.#ports.setAside.forget(slideshowId);
   }

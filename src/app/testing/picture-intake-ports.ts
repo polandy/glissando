@@ -121,6 +121,7 @@ export function fakeIntakePorts(
     onError: (error) => errors.push(error),
     log: (error) => logged.push(error),
     stoppedPickText: fakeStoppedPickText,
+    claimLocks: null,
     ...overrides,
   };
   return { ports, store, errors, logged, toaster: removal.toaster };

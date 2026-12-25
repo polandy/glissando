@@ -95,6 +95,7 @@ export function sessionWith(
     // Offline, so no test gets a suggested song unless it asks for one.
     network: { isOnline: () => false },
     stoppedPickText: fakeStoppedPickText,
+    claimLocks: null,
     ...overrides,
   };
   return {

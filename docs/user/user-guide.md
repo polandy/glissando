@@ -189,6 +189,11 @@ groups; choose a row and its sheet opens, with **Back** (or Esc) to the list and
   memory: up to 1 GiB on a device with 8 GB or more, 512 MiB where the browser does not tell (Safari,
   Firefox), less on a small phone. A larger one is skipped or refused with a message naming the
   limit; nothing is saved.
+- Keep the tab open while the pictures of a new slideshow come in. If it is closed or reloaded before
+  all are in, the slideshow keeps those that made it and says how many did not: **Choose them again**
+  lets you pick the files once more and skips the ones already there, **Leave it** keeps the slideshow
+  as it is. Opened over plain `http://` from another device, Glissando cannot tell and shows no such
+  message.
 - The path at the top (Library / your slideshow / …) is tappable: **Library** brings you home from
   any screen. A phone shows only where you are; the back arrow takes you up.
 - If the music is a little shorter than the pictures, they shrink to fit it on their own. If it

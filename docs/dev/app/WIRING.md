@@ -32,7 +32,8 @@ background analysis passes) live beside it, each handed its ports by `main.ts`.
 - **Abandoned imports**: at startup and whenever an import ends (created or discarded), media
   no slideshow references is deleted — except every media id an import in progress or a
   still-undoable removal claims, in any tab, so a picture stored before its slideshow record is
-  never lost and an Undo always finds its media.
+  never lost and an Undo always finds its media. At startup the imports that were cut off are
+  remembered first (`start-clean-up.ts`, docs/dev/library/ABANDONED_IMPORTS.md).
 - **Video exports** left in the origin private file system by a crash or a closed tab are
   deleted at startup; one another tab or the installed app still holds the lock for is kept
   (`sweepPrivateExports`, docs/dev/video_export/WRITING_THE_FILE.md).

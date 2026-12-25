@@ -268,6 +268,15 @@ export const de = {
     "Du kannst schon abspielen, sortieren und entfernen. Lass diesen Tab offen, bis alle da sind.",
   "import.stop": "Stoppen",
   "import.ready": "Diashow fertig · {pictures}",
+  "import.cutOffStrong": {
+    one: "{count} Bild ist nicht angekommen.",
+    other: "{count} Bilder sind nicht angekommen.",
+  },
+  "import.cutOffText":
+    " Der Tab wurde geschlossen, während sie hereinkamen. Was schon da ist, ist sicher.",
+  "import.chooseAgain": "Noch einmal auswählen",
+  "import.leaveIt": "So lassen",
+  "import.cutOffHint": "Bilder, die schon in der Diashow sind, werden übersprungen.",
   "import.oneAtATime": "Warte, bis die Bilder der anderen Diashow da sind.",
   "import.storageFull": "Nicht genug Speicherplatz.",
   "import.storageFullRest": {

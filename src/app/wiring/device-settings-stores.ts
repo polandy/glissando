@@ -1,4 +1,5 @@
 import { createStorageChosenSongMarks } from "../sample-music/chosen-song-marks";
+import { createStorageCutOffImports } from "../import/cut-off-imports";
 import type { KeyValueStorage } from "../storage/storage-port";
 import { createStorageMusicEditorDetailsStore } from "../music-editor/music-editor-details";
 import { createStorageFineSettingsFoldStore } from "../screens/slideshow/fine-settings-fold";
@@ -10,6 +11,7 @@ export function createDeviceSettingsStores(
 ) {
   return {
     chosenSongMarks: createStorageChosenSongMarks(storage, log),
+    cutOffImports: createStorageCutOffImports(storage, log),
     fineSettingsFold: createStorageFineSettingsFoldStore(storage),
     musicEditorDetails: createStorageMusicEditorDetailsStore(storage),
   };

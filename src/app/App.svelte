@@ -33,7 +33,6 @@
   import type { SettingsState } from "./settings/app-settings";
   import { effectivePlaybackQuality } from "./settings/playback-quality";
   import type { ToastMessage } from "./toast/toaster";
-  import { ServerCopyFlows } from "./server-library/server-copy-flows";
   import type { ServerLibraryState } from "../server-library/server-library-availability";
   import type { RunningSearch } from "../library/running-search";
   import { inBackground } from "./errors/background";
@@ -48,20 +47,7 @@
   const { t } = translator;
   const flows = initialOf(() => createAppFlows(services, translator));
   const { importFlow, addFlow, exportJob, openFlow, immichBrowsers, demoSlideshowFlow } = flows;
-
-  const serverCopies = initialOf(
-    () =>
-      new ServerCopyFlows({
-        serverLibrary: services.serverLibrary,
-        deviceStore: store,
-        toaster,
-        open: (slideshowId) => navigator.open({ screen: "slideshow", slideshowId }),
-        addFiles: (copy, files) => addFlow.open(copy, "device", files),
-        reportError,
-        log: services.log,
-        translator,
-      }),
-  );
+  const { serverCopies } = flows;
   const serverRoute = initialOf(() => serverRouteStore(services.serverLibrary.store));
   const openedSlideshow = openedSlideshowOf({
     device: store,
@@ -263,6 +249,7 @@
         setAside={importFlow.setAside}
         skippedFiles={importFlow.skippedFiles}
         runningImports={importFlow.running}
+        cutOffImports={services.cutOffImports}
         newSlideshowSongs={flows.newSlideshowSongs}
         onBack={() => navigator.back()}
         onPlay={() => startPlaying(services, slideshowId)}
