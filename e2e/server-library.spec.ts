@@ -209,7 +209,7 @@ test("E2E-199 pictures picked in Immich open as a slideshow on the Glissando ser
   expect(server.slideshows).toHaveLength(1);
   expect(server.slideshows[0]?.document.slideshow.pictures).toHaveLength(3);
   expect(server.originalsAsked).toEqual([]);
-  await page.getByRole("button", { name: "Öffnen" }).click();
+  await page.getByRole("button", { name: "Öffnen", exact: true }).click();
   await expectSlideshowScreen(page);
 });
 
