@@ -29,6 +29,8 @@
     type DemoSlideshowState,
   } from "../start/demo-slideshow-flow";
   import { inBackground } from "../errors/background";
+  import { classifyLibraryDrop } from "../start/library-drop";
+  import { INFO_TONE } from "../toast/toaster";
 
   let {
     store,
@@ -44,6 +46,7 @@
     updateWaiting,
     onSettings,
     onOpenFile,
+    onDropPictures,
     notice,
     onDismissNotice,
     onReload,
@@ -79,6 +82,8 @@
     updateWaiting: boolean;
     onSettings: () => void;
     onOpenFile: (file: File) => void;
+    /** Files dropped onto the library that make a new slideshow. */
+    onDropPictures: (files: File[]) => void;
     notice: OpenNotice | null;
     onDismissNotice: () => void;
     onReload: () => void;
@@ -121,6 +126,18 @@
   });
 
   let importing = $state(false);
+
+  function dropped(files: File[]): void {
+    const drop = classifyLibraryDrop(files);
+    if (drop.open !== null) {
+      onOpenFile(drop.open);
+      return;
+    }
+    if (drop.leftOutGlissando) {
+      toaster.show({ text: translator.t("start.dropMixed"), tone: INFO_TONE });
+    }
+    if (drop.pictures.length > 0 && !importing) onDropPictures([...drop.pictures]);
+  }
   let server = $state.raw<ServerShelf | null>(null);
 
   /** Cards deleted while their undo toast shows; they stay stored until it leaves. */
@@ -252,6 +269,8 @@
     {updateWaiting}
     {onSettings}
     {onOpenFile}
+    onDrop={dropped}
+    onDropError={onError}
     {notice}
     {onDismissNotice}
     {onReload}

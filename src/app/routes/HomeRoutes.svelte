@@ -95,6 +95,7 @@
     updateWaiting={pwaState.updateWaiting}
     onSettings={() => navigator.open({ screen: "settings" })}
     onOpenFile={(file) => inBackground(openFlow.open(file, "library"))}
+    onDropPictures={(files) => inBackground(newSlideshowFlow.take(files))}
     {notice}
     {onDismissNotice}
     onReload={services.reload}

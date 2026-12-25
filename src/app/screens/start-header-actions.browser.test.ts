@@ -69,6 +69,8 @@ describe.each(["light", "dark"])("the library header, %s theme", (theme) => {
       onOpen: () => {},
       onSettings: () => {},
       onOpenFile: () => {},
+      onDrop: () => {},
+      onDropError: () => {},
       notice: null,
       onDismissNotice: () => {},
       onReload: () => {},
