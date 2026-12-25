@@ -83,8 +83,9 @@ describe("ImportFlow with an import that still runs", () => {
   it.each([true, false])(
     "goes on behind a slideshow made from the library, shown: %s",
     async (show) => {
-      const { flow, session, created, opened } = await createdWhileRunning();
+      const { flow, session, created, log, opened } = await createdWhileRunning();
       const before = opened.length;
+      log.length = 0;
       const wizard = flow.ensureSession();
       const slideshow = { ...created, id: "made" };
 
@@ -97,6 +98,8 @@ describe("ImportFlow with an import that still runs", () => {
         show ? [{ screen: "slideshow", slideshowId: "made" }] : [],
       );
       expect(flow.running.stateOf("made").progress).toEqual({ done: 1, count: 2 });
+      // A search now would see the first picture only; the end of the import starts it.
+      expect(log).not.toContain("look for focus");
       expect(flow.takePlayPulse("made")).toBe(show);
       expect(flow.session).toBe(wizard);
     },
