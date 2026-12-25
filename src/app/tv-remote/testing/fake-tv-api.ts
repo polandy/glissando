@@ -16,6 +16,8 @@ export class FakeTvApi implements TvApi {
   down = false;
   /** Only the list of slideshows fails as a server that does not answer. */
   listDown = false;
+  /** Every claim is refused as after too many wrong codes. */
+  lockedOut = false;
   /** Secrets whose session ended, as a TV that was closed. */
   readonly ended = new Set<string>();
   readonly shown: { remoteSecret: string; slideshowId: string }[] = [];
@@ -41,6 +43,7 @@ export class FakeTvApi implements TvApi {
 
   claim(code: string): Promise<string> {
     return this.#answer(REQUESTS.claim, () => {
+      if (this.lockedOut) throw new TvRefusedError("claim", "tooManyAttempts");
       const secret = this.codes.get(code);
       if (secret === undefined) throw new TvRefusedError("claim", "noSuchCode");
       this.codes.delete(code);

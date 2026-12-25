@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.1.23](https://github.com/polandy/glissando/compare/glissando-v0.1.22...glissando-v0.1.23) (2026-12-25)
+
+
+### Features
+
+* **import:** a slideshow is created while its pictures still come in ([#612](https://github.com/polandy/glissando/issues/612)) ([8f7cf1b](https://github.com/polandy/glissando/commit/8f7cf1b75b835b123cb0a6fd02b2dd1605b8aaf9))
+* **share:** "Show on a TV" stands in the Share sheet under "Watch together" ([#604](https://github.com/polandy/glissando/issues/604)) ([c224c68](https://github.com/polandy/glissando/commit/c224c68db02e86426c3554b55e127a72771663db))
+* **slideshow:** files the import could not read are named on the slideshow's screen ([#610](https://github.com/polandy/glissando/issues/610)) ([6cca1cf](https://github.com/polandy/glissando/commit/6cca1cf2218df32a0ca93693f84962d28ef983ae))
+* **slideshow:** pictures the import set aside are offered on the slideshow's screen ([#607](https://github.com/polandy/glissando/issues/607)) ([7f28619](https://github.com/polandy/glissando/commit/7f28619364fd8e656475abac62ebb97892bf5fe8))
+
+
+### Bug Fixes
+
+* **music:** the Sample badge is readable in the dark theme ([#609](https://github.com/polandy/glissando/issues/609)) ([0a83d10](https://github.com/polandy/glissando/commit/0a83d109d43bec1d2813893925279b0fd184f37d))
+* **player:** a song reloading is not torn down, which hung WebKit ([#608](https://github.com/polandy/glissando/issues/608)) ([24ae8d7](https://github.com/polandy/glissando/commit/24ae8d7a7a9ea4a41cce85bf44cda9cf95ac71e8))
+* **player:** music is not routed through Web Audio on WebKit for Linux, which could hang the page ([#611](https://github.com/polandy/glissando/issues/611)) ([aef3949](https://github.com/polandy/glissando/commit/aef3949b1cfbd6a3817af93c5204d0199a73eef2))
+
 ## [0.1.22](https://github.com/polandy/glissando/compare/glissando-v0.1.21...glissando-v0.1.22) (2026-12-24)
 
 
