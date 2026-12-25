@@ -245,8 +245,8 @@ slideshows played in 1440 use the sharper preview too.
 ## 5. Optional: show on a TV, controlled from the phone
 
 Open `/tv` in the TV's browser: it shows a four-letter code and a QR code. On the phone, open a
-server slideshow, tap "On TV" on its cover, scan or type the code, and choose the slideshow; the phone
-becomes the remote. A TV playing a share link offers the same remote behind "On a TV? Use your
+server slideshow, tap "On TV" on its cover, scan or type the code, and tap the button that shows this
+slideshow on the TV (or "Pick another slideshow"); the phone becomes the remote. A TV playing a share link offers the same remote behind "On a TV? Use your
 phone as the remote"; a phone shows no such button, and held upright it says to turn it sideways
 while the slideshow plays. The TV and the remote talk through your Glissando server, so both need to reach it.
 

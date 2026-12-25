@@ -1,4 +1,4 @@
-// Spec: docs/dev/tv_remote/REMOTE_PAGE.md, docs/dev/tv_remote/SESSIONS.md, docs/dev/tv_remote/TV_PAGE.md
+// Spec: docs/dev/tv_remote/REMOTE_PAGE.md, docs/dev/tv_remote/SESSIONS.md, docs/dev/tv_remote/TV_PAGE.md, docs/dev/tv_remote/IN_THE_APP.md
 import { expect, test } from "@playwright/test";
 import { GERMAN_BROWSER } from "./support/app";
 import { SESSION_IDLE_MS } from "../server/tv/tv-hub";
@@ -220,8 +220,10 @@ test("E2E-186 Andere Diashow wählen shows another slideshow on the connected TV
   const server = await openServerSlideshow(page);
   const [own] = server.slideshows;
   if (own === undefined) throw new Error("the server holds no slideshow");
-  const other = structuredClone(own.document);
-  other.slideshow.title = OTHER_TITLE;
+  const other = {
+    ...own.document,
+    slideshow: { ...own.document.slideshow, title: OTHER_TITLE },
+  };
   server.slideshows.push({
     id: "server-slideshow-2",
     revision: 1,

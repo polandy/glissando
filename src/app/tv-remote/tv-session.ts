@@ -42,7 +42,8 @@ export const CLAIM_REQUEST = "claim";
 export const NO_MATCH = "noMatch";
 export const TOO_MANY = "tooMany";
 
-export type TvRequest = typeof CLAIM_REQUEST | "list" | "show";
+/** The requests made one at a time; the list is read beside them. */
+export type TvRequest = typeof CLAIM_REQUEST | "show";
 
 export interface TvSessionState {
   readonly step: TvSheetStep;
@@ -53,6 +54,10 @@ export interface TvSessionState {
   readonly connectedCode: string | null;
   /** Undefined until the server answered. */
   readonly slideshows: readonly TvSlideshowCard[] | undefined;
+  /** The list is on its way. */
+  readonly listing: boolean;
+  /** The server did not answer the list; "Try again" reads it once more. */
+  readonly listUnanswered: boolean;
   readonly selected: string | null;
   /** The request on its way to the server. */
   readonly pending: TvRequest | null;
@@ -68,6 +73,8 @@ const CLOSED: TvSessionState = {
   refused: null,
   connectedCode: null,
   slideshows: undefined,
+  listing: false,
+  listUnanswered: false,
   selected: null,
   pending: null,
   unanswered: null,
@@ -76,7 +83,8 @@ const CLOSED: TvSessionState = {
 
 /** "Show on TV": from the TV's code through choosing a slideshow to the remote page. */
 export class TvSession {
-  readonly #openedFrom: string | null;
+  /** The slideshow whose screen opened the sheet; null from the start screen. */
+  readonly openedFrom: string | null;
   readonly #ports: TvSessionPorts;
   readonly #listeners = new Set<(state: TvSessionState) => void>();
   #state: TvSessionState = CLOSED;
@@ -85,9 +93,8 @@ export class TvSession {
   /** An answer landing after a closing changes nothing, and a claim is disconnected. */
   #closings = 0;
 
-  /** `openedFrom`: the slideshow whose screen opened the sheet; null from the start screen. */
   constructor(openedFrom: string | null, ports: TvSessionPorts) {
-    this.#openedFrom = openedFrom;
+    this.openedFrom = openedFrom;
     this.#ports = ports;
   }
 
@@ -172,7 +179,6 @@ export class TvSession {
         }
         if (error.refusal !== "notFound") throw error;
         if (closedSince()) return;
-        this.#set({ pending: null });
         inBackground(this.#list());
         return;
       }
@@ -201,13 +207,16 @@ export class TvSession {
     switch (this.#state.unanswered) {
       case CLAIM_REQUEST:
         return this.#claim();
-      case "list":
-        return this.#list();
       case "show":
         return this.show();
       case null:
         throw new Error("no request to try again: the server answered the last one");
     }
+  }
+
+  /** "Try again" for the list. */
+  retryList(): Promise<void> {
+    return this.#list();
   }
 
   /** The screen closed: nobody listens any more, and a TV left unshown is let go as on ✕. */
@@ -216,28 +225,40 @@ export class TvSession {
     this.close();
   }
 
-  #list(): Promise<void> {
-    return this.#request("list", async (closedSince) => {
+  async #list(): Promise<void> {
+    if (this.#state.listing) return;
+    const closedSince = this.#closingCheck();
+    this.#set({ listing: true, listUnanswered: false });
+    try {
       const slideshows = await this.#ports.api.listSlideshows();
       if (closedSince()) return;
       const kept = slideshows.some(({ id }) => id === this.#state.selected);
-      const wanted = slideshows.find(({ id }) => id === this.#openedFrom) ?? slideshows[0];
+      const wanted = slideshows.find(({ id }) => id === this.openedFrom) ?? slideshows[0];
       this.#set({
         slideshows,
+        listing: false,
         selected: kept ? this.#state.selected : (wanted?.id ?? null),
       });
-    });
+    } catch (error) {
+      const unanswered = error instanceof ServerLibraryUnavailableError;
+      if (!closedSince()) this.#set({ listing: false, listUnanswered: unanswered });
+      if (!unanswered) this.#ports.onError(error);
+    }
+  }
+
+  /** Asked after each await, so a late answer cannot undo a close. */
+  #closingCheck(): () => boolean {
+    const closings = this.#closings;
+    return () => closings !== this.#closings;
   }
 
   #disconnect(secret: string): void {
     this.#ports.api.disconnect(secret).catch((error: unknown) => this.#ports.log(error));
   }
 
-  /** `closedSince` is asked after each await, so a late answer cannot undo the close. */
   async #request(request: TvRequest, call: (closedSince: () => boolean) => Promise<void>) {
     if (this.#state.pending !== null) return;
-    const closings = this.#closings;
-    const closedSince = () => closings !== this.#closings;
+    const closedSince = this.#closingCheck();
     this.#set({ pending: request, unanswered: null });
     try {
       await call(closedSince);
