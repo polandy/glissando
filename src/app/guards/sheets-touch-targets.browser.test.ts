@@ -5,12 +5,15 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { page, server } from "vitest/browser";
 import type { ExportMenuState } from "../glissando-file/export-menu";
 import DeleteDialog from "../screens/slideshow/DeleteDialog.svelte";
+import { details } from "../screens/slideshow/mood-sheet-browser-harness";
+import MoodStyleFold from "../screens/slideshow/MoodStyleFold.svelte";
 import MoreMenu from "../screens/slideshow/MoreMenu.svelte";
 import MoveToSheet from "../screens/slideshow/MoveToSheet.svelte";
 import SetAsideNotice from "../screens/slideshow/SetAsideNotice.svelte";
 import SetAsideSheet from "../screens/slideshow/SetAsideSheet.svelte";
 import GlissandoFileSheet from "../screens/slideshow/share/GlissandoFileSheet.svelte";
 import ShareChooser from "../screens/slideshow/share/ShareChooser.svelte";
+import { finishTransitions } from "../testing/finish-transitions";
 import { emulateCoarsePointer } from "../testing/coarse-pointer";
 import { mountWithTranslator } from "../testing/mount-with-translator";
 import { storedPicture } from "../testing/picture-fixtures";
@@ -46,6 +49,21 @@ function mount<Props extends Record<string, unknown>>(
 
 describe.skipIf(!canEmulate).each(THEMES)("sheet touch targets, %s theme", (theme) => {
   beforeEach(() => document.documentElement.setAttribute("data-theme", theme));
+
+  it("gives every control of the Mood sheet's transitions and motion a 44 px square", async () => {
+    const target = mount(MoodStyleFold, {
+      slideshow: details(),
+      onTransition: () => {},
+      onMotion: () => {},
+      onReset: () => {},
+    });
+    target.querySelector<HTMLButtonElement>("button[aria-expanded]")?.click();
+    flushSync();
+    finishTransitions();
+
+    expect(target.querySelectorAll('[role="radio"]')).toHaveLength(12);
+    expect(touchTargetViolations(target)).toEqual([]);
+  });
 
   it("gives every control of the share chooser a 44 px square", () => {
     const target = mount(ShareChooser, {

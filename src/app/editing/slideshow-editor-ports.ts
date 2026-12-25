@@ -1,3 +1,4 @@
+import type { SlideshowMood } from "../../library/slideshow-mood";
 import type { ChosenSongMarks } from "../sample-music/chosen-song-marks";
 import type { PictureFocus } from "../../library/picture-focus";
 import type { LibraryStore } from "../../library/library-store";
@@ -49,6 +50,8 @@ export interface SlideshowEditorPorts extends PairPorts {
   readonly moodResetText: () => string;
   /** The undo toast's text after a single setting's edit left an active mood (ADR-0045). */
   readonly moodNowCustomText: () => string;
+  readonly moodLeftKeepsRestText: (mood: SlideshowMood) => string;
+  readonly moodStyleResetText: () => string;
   /** The undo toast's text after the title slide was removed. */
   readonly openingCardRemovedText: () => string;
   /** The undo toast's text after the closing slide was removed. */

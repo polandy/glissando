@@ -309,16 +309,6 @@
       "count": 32
     }
   },
-  "src/app/editing/mood-left-undo.ts": {
-    "glissando-strings/no-magic-string": {
-      "count": 1
-    }
-  },
-  "src/app/editing/mood-settings-editor.ts": {
-    "glissando-strings/no-magic-string": {
-      "count": 2
-    }
-  },
   "src/app/editing/music-settings-editor.ts": {
     "glissando/cast-needs-reason": {
       "count": 1

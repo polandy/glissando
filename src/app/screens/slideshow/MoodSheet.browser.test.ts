@@ -3,7 +3,9 @@ import { afterEach, describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import { levelMs, syntheticLoudness } from "../../../compose/energy/testing/synthetic-loudness";
 import type { SongBeats } from "../../../compose/playlist";
+import { setSecondsPerPicture } from "../../../library/slideshow-edits-timing";
 import { MemoryLibraryStore } from "../../../library/testing/memory-store";
+import { finishTransitions } from "../../testing/finish-transitions";
 import { whenRendered } from "../../testing/when-rendered";
 import {
   cleanupMoodSheet,
@@ -45,6 +47,15 @@ describe("MoodSheet", () => {
     flushSync();
 
     expect(sentence()).toBe("Jedes Bild bleibt etwa 3 s. Gemischte Übergänge, kräftige Bewegung.");
+  });
+
+  it("after leaving Ruhig by a picture length the sheet names the gentle motion that plays", () => {
+    const left = setSecondsPerPicture({ ...previewPorts().stored, mood: "calm" }, 7);
+    setUp(details({ motion: left.motion ?? null }), previewPorts(left));
+
+    expect(tile("custom").getAttribute("aria-checked")).toBe("true");
+    expect(sentence()).toContain("Bewegung: Sanft.");
+    expect(sentence()).not.toContain("Automatisch");
   });
 
   it("has no badge naming the mood in its head", () => {
@@ -144,5 +155,30 @@ describe.each([
       const dialog = dialogEl();
       expect(dialog?.scrollWidth).toBeLessThanOrEqual(dialog?.clientWidth ?? 0);
     }
+  });
+});
+
+describe.each([
+  [320, 640, "light"],
+  [320, 640, "dark"],
+  [412, 915, "light"],
+  [412, 915, "dark"],
+] as const)("MoodSheet with the fold open at %i×%i, %s", (width, height, theme) => {
+  it("scrolls nowhere sideways", async () => {
+    await page.viewport(width, height);
+    document.documentElement.setAttribute("data-theme", theme);
+    setUp(details(), previewPorts());
+
+    const head = page.getByRole("button", { name: /^Übergänge und Bewegung/ }).element();
+    (head as HTMLElement).click();
+    flushSync();
+    const motion = page.getByRole("radiogroup", { name: "Bewegung" });
+    finishTransitions();
+
+    expect(motion.element()).toBeTruthy();
+    const root = document.documentElement;
+    expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth);
+    const dialog = dialogEl();
+    expect(dialog?.scrollWidth).toBeLessThanOrEqual(dialog?.clientWidth ?? 0);
   });
 });
