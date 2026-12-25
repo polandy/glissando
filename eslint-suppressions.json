@@ -574,7 +574,7 @@
   },
   "src/app/immich/immich-view.ts": {
     "glissando-strings/no-magic-string": {
-      "count": 21
+      "count": 20
     }
   },
   "src/app/immich/tool-list.ts": {
@@ -1039,7 +1039,7 @@
   },
   "src/app/routes/HomeRoutes.svelte": {
     "glissando-strings/no-magic-string": {
-      "count": 12
+      "count": 11
     }
   },
   "src/app/routes/IntakeRoutes.svelte": {

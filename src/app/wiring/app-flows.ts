@@ -5,12 +5,14 @@ import { refusalToast } from "../editing/edit-refusal";
 import { ExportJob } from "../glissando-file/export-job";
 import { OpenFlow } from "../glissando-file/open-flow";
 import type { Translator } from "../i18n/translator";
+import type { StoredSlideshow } from "../../library/stored-slideshow";
 import { ImmichBrowsers } from "../immich/immich-browsers";
 import { automaticTitleAmong } from "../import/existing-slideshows";
 import { ImportFlow } from "../import/import-flow";
 import type { ImportSession } from "../import/import-session";
 import type { AppServices } from "./services";
 import { DemoSlideshowFlow } from "../start/demo-slideshow-flow";
+import { NewSlideshowFlow } from "../start/new-slideshow-flow";
 import { inBackground } from "../errors/background";
 
 /** The app's long-running flows, wired to the services and worded by the translator. */
@@ -19,11 +21,21 @@ export function createAppFlows(
   translator: Pick<Translator, "t" | "formatBytes" | "language">,
 ) {
   const { t, formatBytes } = translator;
+  const automaticTitle = (slideshow: StoredSlideshow) =>
+    automaticTitleAmong(services.store, slideshow, translator.language);
   const importFlow = new ImportFlow<ImportSession>({
     ...services,
-    automaticTitle: (slideshow) =>
-      automaticTitleAmong(services.store, slideshow, translator.language),
+    automaticTitle,
     readyText: (count) => t("import.ready", { pictures: t("units.pictures", { count }) }),
+  });
+  const newSlideshowFlow = new NewSlideshowFlow({
+    ...services,
+    newIntake: () => services.newImportSession().intake,
+    language: () => translator.language,
+    automaticTitle,
+    created: (...creation) => importFlow.createdFromLibrary(...creation),
+    madeText: () => t("start.madeToast"),
+    openLabel: () => t("start.openIt"),
   });
   const addFlow = new AddPicturesFlow<AddPicturesSession>({
     ...services,
@@ -62,5 +74,13 @@ export function createAppFlows(
     failedText: () => t("start.demoLoadFailed"),
     log: (error) => services.log(error),
   });
-  return { importFlow, addFlow, exportJob, openFlow, immichBrowsers, demoSlideshowFlow };
+  return {
+    importFlow,
+    newSlideshowFlow,
+    addFlow,
+    exportJob,
+    openFlow,
+    immichBrowsers,
+    demoSlideshowFlow,
+  };
 }

@@ -1,7 +1,8 @@
 import type { SkippedFile } from "../../import/picture-import";
 import { skippedNotices } from "./import-view";
+import { NO_VIDEO_NOTES, type VideoNotes } from "./video-notes";
 
-/** The reasons a slideshow's screen reports, with their leads; duplicates and videos are not. */
+/** The reasons a slideshow's screen reports, with their leads; duplicates are not. */
 const REPORTED = [
   { reason: "unreadable", lead: "import.skipped" },
   { reason: "undecodable", lead: "import.undecodable" },
@@ -15,19 +16,22 @@ export interface SkippedGroup {
   readonly fileNames: readonly string[];
 }
 
-/** The files an import left out, per created slideshow, in memory: its screen names them. */
+/** The files an import left out and its words on videos, per created slideshow, in memory: its screen names them. */
 export class SkippedFilesHandover {
   readonly #held = new Map<string, readonly SkippedGroup[]>();
+  readonly #videos = new Map<string, VideoNotes>();
   readonly #listeners = new Set<() => void>();
 
-  keep(slideshowId: string, skipped: readonly SkippedFile[]): void {
+  /** `videos` where no import screen told of them already. */
+  keep(slideshowId: string, skipped: readonly SkippedFile[], videos = NO_VIDEO_NOTES): void {
     const notices = skippedNotices(skipped);
     const groups = REPORTED.map(({ reason, lead }) => ({
       lead,
       fileNames: notices[reason],
     })).filter(({ fileNames }) => fileNames.length > 0);
-    if (groups.length === 0) return;
+    if (groups.length === 0 && videos.refused.length === 0 && videos.longCount === 0) return;
     this.#held.set(slideshowId, groups);
+    this.#videos.set(slideshowId, videos);
     for (const listener of this.#listeners) listener();
   }
 
@@ -41,7 +45,13 @@ export class SkippedFilesHandover {
     return this.#held.get(slideshowId) ?? [];
   }
 
+  /** Null where nothing is held. */
+  videosOf(slideshowId: string): VideoNotes | null {
+    return this.#videos.get(slideshowId) ?? null;
+  }
+
   forget(slideshowId: string): void {
+    this.#videos.delete(slideshowId);
     this.#held.delete(slideshowId);
   }
 }

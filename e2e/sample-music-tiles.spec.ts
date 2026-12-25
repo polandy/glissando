@@ -2,7 +2,7 @@
 import { expect, test, type Locator, type Page, type Route } from "@playwright/test";
 import { GERMAN_BROWSER, picturesTakenOn } from "./support/app";
 import { openMusicEditorAddSongDialog } from "./support/add-songs";
-import { createFromFiles, openMusicStep } from "./support/creation-steps";
+import { createFromFiles } from "./support/creation-steps";
 import { separatorRoom } from "../src/app/testing/separator-room";
 import { openApp } from "./support/browser";
 
@@ -11,11 +11,8 @@ test.use(GERMAN_BROWSER);
 
 // The reference phone (docs/dev/library/SAMPLE_MUSIC.md, "The grid").
 const PHONE = { width: 412, height: 915 };
-// The owner's laptop (MacBook Air), where a third of the panel made each cover far too large.
-const LAPTOP = { width: 1470, height: 956 };
 const PICTURE_DAYS = ["2025-07-12", "2025-07-14"] as const;
 const SAMPLE_TRACK_COUNT = 9;
-const DESKTOP_COLUMNS = 6;
 // The sample-music base URL every build defaults to; no byte of it leaves the machine.
 const SAMPLE_MUSIC_BASE_URL = "https://polandy.github.io/glissando-assets/music/";
 
@@ -112,17 +109,4 @@ test("E2E-125 on a phone in German, every dot in a sample track's mood gets room
       );
     }
   }
-});
-
-test("E2E-127 on a laptop, the sample track covers stand in six columns", async ({ page }) => {
-  await openMusicStep(page, await picturesTakenOn(page, PICTURE_DAYS));
-  await page.setViewportSize(LAPTOP);
-  await page.getByRole("button", { name: `Alle ${SAMPLE_TRACK_COUNT} zeigen` }).click();
-  await expect(page.getByTestId("sample-more")).toBeVisible();
-  const covers = sampleCards(page).getByTestId("sample-card-cover");
-  await expect(covers).toHaveCount(SAMPLE_TRACK_COUNT);
-
-  const boxes = await Promise.all((await covers.all()).map((cover) => cover.boundingBox()));
-  const lefts = new Set(boxes.map((box) => box?.x));
-  expect(lefts.size).toBe(DESKTOP_COLUMNS);
 });

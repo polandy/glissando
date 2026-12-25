@@ -137,8 +137,11 @@ export class ScreenSlideshow {
   }
 
   #readSkipped(): void {
-    const groups = this.#ports.skippedFiles.groupsOf(this.#ports.slideshowId);
-    if (groups.length > 0) this.skipped = { groups, onAcknowledge: () => this.#forgetSkipped() };
+    const { skippedFiles, slideshowId } = this.#ports;
+    const videos = skippedFiles.videosOf(slideshowId);
+    if (videos === null) return;
+    const groups = skippedFiles.groupsOf(slideshowId);
+    this.skipped = { groups, videos, onAcknowledge: () => this.#forgetSkipped() };
   }
 
   #forgetSkipped(): void {

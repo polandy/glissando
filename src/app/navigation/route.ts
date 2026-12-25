@@ -30,6 +30,8 @@ export interface OpenedSource {
 
 const OPENED_KINDS: readonly OpenedSource["kind"][] = ["album", "person"];
 
+export const SLIDESHOW_SCREEN = "slideshow" satisfies Route["screen"];
+export const IMMICH_SCREEN = "immich" satisfies Route["screen"];
 export const START_ROUTE: Route = { screen: "start" };
 /** The wizard's second step, the only screen that creates a slideshow. */
 export const IMPORT_MUSIC_ROUTE: Route = { screen: "import", step: "music" };

@@ -25,7 +25,7 @@ const SCREEN_SIZES = [
 
 test.use(GERMAN_BROWSER);
 
-/** In the order they are chosen; the first two are stored before the slideshow is created. */
+/** In the order they are chosen; the pictures after the first two are held. */
 const FOUR_DAYS = ["2025-07-13", "2025-07-14", "2025-07-12", "2025-07-15"] as const;
 const STORED_FIRST = 2;
 
@@ -78,7 +78,7 @@ test("E2E-037 while pictures still come in, Undo brings a removed picture back, 
 });
 
 // Spec: docs/dev/app/IMPORT_WIZARD.md, While the pictures still come in
-test("E2E-184 Weiter works while pictures still come in; the slideshow's screen counts them in, a picture removed meanwhile stays removed, and the slideshow plays", async ({
+test("E2E-184 a slideshow opens while its pictures still come in; its screen counts them in, a picture removed meanwhile stays removed, and the slideshow plays", async ({
   page,
 }) => {
   const releaseImport = await createWhileImporting(

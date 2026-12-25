@@ -6,6 +6,7 @@
   import { browserObjectUrls, ObjectUrls } from "../media/object-urls";
   import type { RunningImports } from "../import/running-imports";
   import type { SetAsideHandover } from "../import/set-aside-handover";
+  import type { NewSlideshowView } from "../screens/view-models";
   import type { OpenNotice } from "../glissando-file/open-flow";
   import StartScreen from "../screens/StartScreen.svelte";
   import type { ServerShelf, SlideshowSummary, StartCardActions } from "../screens/view-models";
@@ -36,6 +37,7 @@
     playStartAnimation,
     onError,
     onCreate,
+    newSlideshow,
     now,
     onOpen,
     updateWaiting,
@@ -68,6 +70,7 @@
     playStartAnimation: boolean;
     onError: (error: unknown) => void;
     onCreate: () => void;
+    newSlideshow?: NewSlideshowView | undefined;
     now: () => Date;
     onOpen: (slideshowId: string) => void;
     /** A new version waits to take over: the gear carries a dot. */
@@ -189,9 +192,9 @@
   onMount(() => {
     const stopFocus = focusPass.subscribe((next) => (passState = next));
     const stopImports = runningImports.subscribe(() => {
-      const ended = importing && !runningImports.busy;
+      const changed = importing !== runningImports.busy;
       importing = runningImports.busy;
-      if (ended) reload();
+      if (changed) reload();
     });
     const stopDemo = demoSlideshow.subscribe((next) => (demoState = next));
     const stopServerFocus = serverFocusPass.subscribe((next) => (serverPassState = next));
@@ -237,6 +240,7 @@
     focusSearches={passState.slideshows}
     serverFocusSearches={serverPassState.slideshows}
     {onCreate}
+    {newSlideshow}
     createBlocked={importing}
     today={now().toISOString()}
     {onOpen}

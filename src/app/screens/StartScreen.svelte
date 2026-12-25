@@ -13,9 +13,17 @@
   import RenameDialog from "./RenameDialog.svelte";
   import { getTranslator } from "../i18n/context";
   import NewSlideshowCard from "./NewSlideshowCard.svelte";
+  import ServerShelfSection from "./ServerShelfSection.svelte";
   import SlideshowCard from "./SlideshowCard.svelte";
   import StartHeaderActions from "./StartHeaderActions.svelte";
-  import type { CardActions, ServerShelf, SlideshowSummary, StartCardActions } from "./view-models";
+  import type {
+    CardActions,
+    NewSlideshowView,
+    ServerShelf,
+    SlideshowSummary,
+    StartCardActions,
+  } from "./view-models";
+  import NewSlideshowNotice from "../start/NewSlideshowNotice.svelte";
   import type { DemoSlideshowState } from "../start/demo-slideshow-flow";
   import StartHero from "../start/StartHero.svelte";
 
@@ -25,7 +33,8 @@
     focusSearches,
     serverFocusSearches,
     onCreate,
-    createBlocked = false,
+    createBlocked: importing = false,
+    newSlideshow = { bringingIn: false, problem: null, onDismissProblem: () => {} },
     today,
     onOpen,
     updateWaiting,
@@ -54,6 +63,7 @@
     onCreate: () => void;
     /** The pictures of another slideshow still come in: "New slideshow" waits. */
     createBlocked?: boolean;
+    newSlideshow?: NewSlideshowView | undefined;
     /** ISO 8601 date-time of now, for the cards' Created lines. */
     today: string;
     onOpen: (slideshowId: string) => void;
@@ -85,6 +95,8 @@
   let picker: GlissandoFilePicker;
   let dragging = $state(false);
   let renaming = $state.raw<SlideshowSummary | null>(null);
+  const { bringingIn, problem, onDismissProblem } = $derived(newSlideshow);
+  const createBlocked = $derived(importing || bringingIn);
   const cardMenu = $derived<CardActions | undefined>(
     cardActions && {
       ...cardActions,
@@ -92,6 +104,10 @@
     },
   );
 </script>
+
+{#snippet newCard()}
+  <NewSlideshowCard {onCreate} createBlocked={importing} {bringingIn} />
+{/snippet}
 
 <GlissandoFilePicker bind:this={picker} onFile={onOpenFile} />
 
@@ -118,6 +134,9 @@
         onDismiss={onDismissNotice}
       />
     {/if}
+    {#if problem !== null}
+      <NewSlideshowNotice {problem} onDismiss={onDismissProblem} />
+    {/if}
     {#if logo}
       <div class="logo">{@render logo()}</div>
     {/if}
@@ -125,7 +144,13 @@
       <FrameCard onSetUp={onSetUpFrame} onHide={onHideFrameCard} />
     {/if}
     {#if slideshows.length === 0 && server === null}
-      <StartHero {demo} {onCreate} {createBlocked} onPickFile={() => picker.pick()} />
+      <StartHero
+        {demo}
+        {onCreate}
+        createBlocked={importing}
+        {bringingIn}
+        onPickFile={() => picker.pick()}
+      />
     {:else}
       <div class="head">
         <div>
@@ -159,41 +184,13 @@
           {/each}
           {#if server === null}
             <li>
-              <NewSlideshowCard {onCreate} {createBlocked} />
+              {@render newCard()}
             </li>
           {/if}
         </ul>
       {/if}
       {#if server !== null}
-        <section class="shelf" aria-labelledby="server-shelf">
-          <h2 class="title section" id="server-shelf">
-            <Icon name="server" />{t("server.sectionServer")}
-          </h2>
-          <p class="lead">
-            {#if server.offline}
-              <Icon name="cloudOff" />{t("server.sectionOffline")}
-            {:else}
-              {t("server.sectionLead")}
-            {/if}
-          </p>
-          <ul class="grid">
-            {#each server.slideshows as slideshow (slideshow.id)}
-              <li>
-                <SlideshowCard
-                  {slideshow}
-                  {today}
-                  search={serverFocusSearches.get(slideshow.id)}
-                  onServer
-                  offline={server.offline}
-                  {onOpen}
-                />
-              </li>
-            {/each}
-            <li>
-              <NewSlideshowCard {onCreate} {createBlocked} />
-            </li>
-          </ul>
-        </section>
+        <ServerShelfSection {server} {today} searches={serverFocusSearches} {onOpen} {newCard} />
       {/if}
     {/if}
     {#if dragging}
@@ -246,26 +243,10 @@
     align-items: center;
     gap: 10px;
   }
-  .shelf {
-    display: grid;
-    gap: 12px;
-    margin-top: 16px;
-  }
-  .shelf .title,
-  .shelf .lead {
-    margin: 0;
-  }
   .empty {
     margin: 0;
     color: var(--gl-muted);
     font-size: var(--gl-size-meta);
-  }
-  .shelf .lead {
-    display: flex;
-    gap: 8px;
-    color: var(--gl-muted);
-    font-size: var(--gl-size-meta);
-    --gl-icon-size: var(--gl-size-icon-small);
   }
   @container (max-width: 720px) {
     .grid {

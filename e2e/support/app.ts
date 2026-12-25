@@ -7,7 +7,6 @@ import {
   createFromFiles,
   editsStored,
   expectSlideshowScreen,
-  openImport,
 } from "./creation-steps";
 import { pictureTakenOnAt } from "./gps-media";
 import { pictureTakenOn, type TestFile } from "./media";
@@ -15,7 +14,7 @@ import { pictureTakenOn, type TestFile } from "./media";
 /** A German browser, so the copy a case asserts is the German catalogue's. */
 export const GERMAN_BROWSER = { locale: "de-DE" } as const;
 
-export { chooseFiles, choosePictures, editsStored, expectSlideshowScreen, openImport };
+export { chooseFiles, choosePictures, editsStored, expectSlideshowScreen };
 
 const PICTURE_COLOURS = ["#ff8a65", "#4db6ac", "#ffd54f", "#9575cd"] as const;
 

@@ -21,7 +21,7 @@ export const pictureFile = (name: string, capturedAt: string): File =>
 
 /** Where no test plays a video: every clip is unplayable. */
 export const noVideoClips: ImportSessionPorts["videoClips"] = {
-  captureDate: () => Promise.reject(new Error("no video in this test")),
+  captureDate: () => Promise.resolve("2025-07-01T10:00:00Z"),
   openClip: () => Promise.resolve(null),
 };
 
