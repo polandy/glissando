@@ -41,6 +41,8 @@
     const value = Number(input.value);
     began ??= seconds;
     draft = value === began ? null : value;
+    // Back on its start the drag is over; a browser may send no change for it.
+    if (draft === null) began = null;
     onDraft(draft);
   }
 
