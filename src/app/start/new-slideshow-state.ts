@@ -1,5 +1,5 @@
 import type { MessageKey } from "../i18n/messages";
-import type { RefusedVideo } from "../import/import-view";
+import type { RefusedVideo } from "../import/refused-video";
 
 export const NOTHING_READABLE = "nothingReadable";
 export const STORAGE_FULL = "storageFull";

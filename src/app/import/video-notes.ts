@@ -4,7 +4,8 @@ import { MAX_VIDEO_EXCERPT_MS, MIN_VIDEO_EXCERPT_MS } from "../../library/own-vi
 import type { StoredPicture } from "../../library/stored-slideshow";
 import type { MessageKey } from "../i18n/messages";
 import type { Translator } from "../i18n/translator";
-import { longVideoCount, skippedNotices, type RefusedVideo } from "./import-view";
+import { longVideoCount, skippedNotices } from "./import-view";
+import type { RefusedVideo } from "./refused-video";
 
 /** What an import has to say about the videos chosen for it. */
 export interface VideoNotes {
