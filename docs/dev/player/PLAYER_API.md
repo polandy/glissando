@@ -70,7 +70,8 @@ The player:
   `RangeError` refuses a negative or non-finite value. A video export leaves it at 0.
 - `redraw()` draws the current frame again; the renderers call it on resize.
 - `destroy()` frees pictures, textures, music and the drawing surface. A song still loading keeps
-  its source until its metadata or an error arrives (`releaseAudio`, ADR-0009).
+  its source until its metadata or an error arrives, and a seeking one until the seek ends or
+  [ADR-0068](../adr/0068-a-seek-that-never-ends.md) gives up on it (`releaseAudio`).
 
 Behaviour:
 
