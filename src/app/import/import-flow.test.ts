@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MemoryLibraryStore } from "../../library/testing/memory-store";
+import type { StoredSlideshow } from "../../library/stored-slideshow";
 import type { Route } from "../navigation/route";
 import { storedPicture } from "../testing/picture-fixtures";
 import { ImportFlow, type ImportFlowState } from "./import-flow";
@@ -7,6 +8,14 @@ import type { SetAsideGroup } from "./picture-culling";
 import type { SkippedFile } from "../../import/picture-import";
 
 const NOW = new Date("2026-10-08T12:00:00Z");
+const CREATED: StoredSlideshow = {
+  id: "show-1",
+  title: "Juli 2025",
+  createdAt: "2026-10-08T12:00:00Z",
+  pictures: [storedPicture("a")],
+  songs: [],
+  secondsPerPicture: 5,
+};
 const SET_ASIDE: readonly SetAsideGroup[] = [
   { kind: "similar", keptId: "a", pictures: [storedPicture("s1")] },
   { kind: "blurry", pictures: [storedPicture("s2")] },
@@ -17,6 +26,7 @@ class FakeSession {
   readonly id: number;
   setAside: readonly SetAsideGroup[] = [];
   skipped: readonly SkippedFile[] = [];
+  readonly running = null;
   #settle: { resolve: () => void; reject: (error: unknown) => void } | null = null;
 
   constructor(id: number) {
@@ -60,6 +70,9 @@ function setUp(
     focusPass: { start: () => log.push("look for focus") },
     analysisPass: { start: () => log.push("analyse music") },
     reportError: (error) => errors.push(error),
+    automaticTitle: ({ title }) => Promise.resolve(title),
+    toaster: { show: () => log.push("toast") },
+    readyText: String,
     store,
     newId: () => `claim-${++ids}`,
     now: () => NOW,
@@ -79,7 +92,7 @@ async function createdWithSetAside(store = new MemoryLibraryStore(), log: string
   const session = context.sessions[0];
   if (session === undefined) throw new Error("no import session started");
   session.setAside = SET_ASIDE;
-  await context.flow.created("show-1");
+  await context.flow.created(CREATED);
   return context;
 }
 
@@ -147,7 +160,7 @@ describe("ImportFlow", () => {
     const { flow, log, opened, sessions } = setUp();
     flow.open();
 
-    await flow.created("show-1");
+    await flow.created(CREATED);
 
     expect(sessions).toHaveLength(1);
     expect(flow.session).toBeNull();
@@ -159,7 +172,7 @@ describe("ImportFlow", () => {
     const { flow } = setUp();
     flow.open();
 
-    await flow.created("show-1");
+    await flow.created(CREATED);
 
     expect(flow.takePlayPulse("other")).toBe(false);
     expect(flow.takePlayPulse("show-1")).toBe(true);
@@ -177,7 +190,7 @@ describe("ImportFlow", () => {
   it("flags a refusal of persistent storage after creating", async () => {
     const { flow, states } = setUp(Promise.resolve(true));
 
-    await flow.created("show-1");
+    await flow.created(CREATED);
     expect(flow.persistRefused).toBe(true);
     expect(states.at(-1)?.persistRefused).toBe(true);
   });
@@ -185,7 +198,7 @@ describe("ImportFlow", () => {
   it("flags no refusal when storage is persistent", async () => {
     const { flow } = setUp(Promise.resolve(false));
 
-    await flow.created("show-1");
+    await flow.created(CREATED);
 
     expect(flow.persistRefused).toBe(false);
   });
@@ -194,7 +207,7 @@ describe("ImportFlow", () => {
     const failure = new Error("storage manager unavailable");
     const { flow, errors, opened } = setUp(Promise.reject(failure));
 
-    await flow.created("show-1");
+    await flow.created(CREATED);
 
     expect(opened.at(-1)).toEqual({ screen: "slideshow", slideshowId: "show-1" });
     expect(errors).toEqual([failure]);
@@ -217,7 +230,7 @@ describe("ImportFlow", () => {
       { fileName: "kurz.mp4", reason: "videoTooShort" },
     ];
 
-    await flow.created("show-1");
+    await flow.created(CREATED);
 
     expect(flow.skippedFiles.groupsOf("show-1")).toEqual([
       { lead: "import.skipped", fileNames: ["notizen.txt", "leer.jpg"] },

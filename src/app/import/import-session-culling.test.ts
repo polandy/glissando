@@ -17,14 +17,17 @@ const similarShots = () => [
 ];
 
 describe("ImportSession, culling", () => {
-  it("refuses to create the slideshow while pictures are still being checked", async () => {
+  it("creates the slideshow with every picture while they are still being checked, which goes on", async () => {
     const checker = similarShotsChecker();
     checker.hold();
     const { session } = sessionWith(new MemoryLibraryStore(), { checker });
     session.addPictures(similarShots());
     await session.pictures.settled();
 
-    await expect(session.create("en")).rejects.toThrow(/checked/);
+    const slideshow = await session.create("en");
+
+    expect(slideshow.pictures.map(({ fileName }) => fileName)).toEqual(["a.jpg", "b.jpg"]);
+    expect(session.running).toBe(session.intake);
   });
 
   it("creates the slideshow without the set-aside pictures, whose media the clean-up then deletes", async () => {

@@ -25,6 +25,7 @@
     focusSearches,
     serverFocusSearches,
     onCreate,
+    createBlocked = false,
     today,
     onOpen,
     updateWaiting,
@@ -51,6 +52,8 @@
     /** The same, for the server's own slideshows (ADR-0041). */
     serverFocusSearches: ReadonlyMap<string, SlideshowSearch>;
     onCreate: () => void;
+    /** The pictures of another slideshow still come in: "New slideshow" waits. */
+    createBlocked?: boolean;
     /** ISO 8601 date-time of now, for the cards' Created lines. */
     today: string;
     onOpen: (slideshowId: string) => void;
@@ -99,6 +102,7 @@
       showNew={slideshows.length > 0 || server !== null}
       {onSettings}
       {onCreate}
+      {createBlocked}
     />{/snippet}
   <main
     class="content"
@@ -109,6 +113,7 @@
         {notice}
         onPick={() => picker.pick()}
         {onCreate}
+        {createBlocked}
         {onReload}
         onDismiss={onDismissNotice}
       />
@@ -120,7 +125,7 @@
       <FrameCard onSetUp={onSetUpFrame} onHide={onHideFrameCard} />
     {/if}
     {#if slideshows.length === 0 && server === null}
-      <StartHero {demo} {onCreate} onPickFile={() => picker.pick()} />
+      <StartHero {demo} {onCreate} {createBlocked} onPickFile={() => picker.pick()} />
     {:else}
       <div class="head">
         <div>
@@ -154,7 +159,7 @@
           {/each}
           {#if server === null}
             <li>
-              <NewSlideshowCard {onCreate} />
+              <NewSlideshowCard {onCreate} {createBlocked} />
             </li>
           {/if}
         </ul>
@@ -185,7 +190,7 @@
               </li>
             {/each}
             <li>
-              <NewSlideshowCard {onCreate} />
+              <NewSlideshowCard {onCreate} {createBlocked} />
             </li>
           </ul>
         </section>

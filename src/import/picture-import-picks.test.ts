@@ -96,6 +96,24 @@ describe("PictureImport, picks", () => {
     expect(pictureImport.state).toMatchObject({ total: 0, done: 0, busy: false, pictures: [] });
   });
 
+  it("stops every unfinished pick at once, keeping what is in", async () => {
+    const decoder = new FakeDecoder();
+    const { pictureImport, addFiles } = setUp({ decoder });
+    addFiles([picture("a.jpg")]);
+    await pictureImport.settled();
+    decoder.hold();
+    addFiles([picture("b.jpg"), picture("c.jpg")]);
+    addFiles([picture("d.jpg")]);
+    await decoder.reached;
+
+    pictureImport.stopAll();
+    decoder.open();
+    await pictureImport.settled();
+
+    expect(fileNames(pictureImport.state)).toEqual(["a.jpg"]);
+    expect(pictureImport.state).toMatchObject({ total: 1, done: 1, busy: false });
+  });
+
   it("refuses to stop an unknown pick", () => {
     const { pictureImport } = setUp();
 

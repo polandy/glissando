@@ -8,6 +8,7 @@
     notice,
     onPick,
     onCreate,
+    createBlocked = false,
     onReload,
     onDismiss,
   }: {
@@ -16,6 +17,8 @@
     onPick: () => void;
     /** Offered with a foreign file; absent where the user already is in a new slideshow. */
     onCreate?: (() => void) | undefined;
+    /** The pictures of another slideshow still come in. */
+    createBlocked?: boolean;
     onReload: () => void;
     onDismiss: () => void;
   } = $props();
@@ -59,7 +62,13 @@
   {:else}
     <button class="btn" type="button" onclick={onPick}>{t("glissandoFile.chooseAnother")}</button>
     {#if problem.kind === "foreign" && onCreate}
-      <button class="btn ghost" type="button" onclick={onCreate}>
+      <button
+        class="btn ghost"
+        type="button"
+        disabled={createBlocked}
+        title={createBlocked ? t("import.oneAtATime") : undefined}
+        onclick={onCreate}
+      >
         {t("start.newSlideshow")}
       </button>
     {/if}

@@ -48,7 +48,7 @@ export class ScreenFocus {
     return this.#pass.subscribe((next) => (this.#passState = next));
   }
 
-  /** Edits never add pictures (adding reopens the screen), so the opened focus is enough. */
+  /** The opened focus is enough: the pass tells of pictures a running import adds later. */
   load(opened: StoredSlideshow): void {
     this.#store.pictureFocus(opened.pictures.map((picture) => picture.id)).then((read) => {
       if (!this.#left.aborted) {

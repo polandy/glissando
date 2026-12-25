@@ -1,4 +1,3 @@
-import type { SetAsideHandover } from "../import/set-aside-handover";
 import type { ChosenSongMarks } from "../sample-music/chosen-song-marks";
 import type { LibraryStore } from "../../library/library-store";
 import { SlideshowNotFoundError } from "../../library/library-store";
@@ -11,7 +10,8 @@ export async function deleteShownSlideshow(
   slideshowId: string,
   editor: { dispose(): void } | null,
   chosenSongMarks: Pick<ChosenSongMarks, "remove">,
-  setAside: Pick<SetAsideHandover, "forget">,
+  /** What else is kept for the slideshow, such as its running import. */
+  ...kept: readonly { forget(slideshowId: string): Promise<void> }[]
 ): Promise<void> {
   editor?.dispose();
   try {
@@ -22,7 +22,7 @@ export async function deleteShownSlideshow(
     }
   }
   chosenSongMarks.remove(slideshowId);
-  await setAside.forget(slideshowId);
+  for (const held of kept) await held.forget(slideshowId);
 }
 
 /** Leaves the slideshow screen for the library, then says why in a toast shown there. */

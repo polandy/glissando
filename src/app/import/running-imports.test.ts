@@ -124,7 +124,6 @@ describe("RunningImports", () => {
     const early = arrival(setup.running, setup.created, "early.jpg");
     setup.release("early.jpg");
     const earlyId = await early;
-    await setup.running.added(setup.created.id);
     await setup.store.updateSlideshowWith(setup.created.id, (current) =>
       takeOutPictures(current, [earlyId]),
     );
@@ -212,7 +211,6 @@ describe("RunningImports", () => {
     checker.hold();
     setup.release("sharp.jpg");
     const sharpId = await sharp;
-    await setup.running.added(created.id);
     await setup.store.updateSlideshowWith(created.id, (current) =>
       takeOutPictures(current, [...others.map(({ id }) => id), sharpId]),
     );

@@ -36,6 +36,7 @@ async function setUp() {
     hidden: [] as string[],
     restored: [] as string[],
     setAsideForgotten: [] as string[],
+    importsEnded: [] as string[],
     errors: [] as unknown[],
   };
   const chosenSongMarks = createStorageChosenSongMarks(createMemoryStorage(), () => {});
@@ -43,6 +44,9 @@ async function setUp() {
     chosenSongMarks,
     setAside: {
       forget: (id) => Promise.resolve(void log.setAsideForgotten.push(id)),
+    },
+    runningImports: {
+      forget: (id) => Promise.resolve(void log.importsEnded.push(id)),
     },
     store,
     toaster,
@@ -86,6 +90,19 @@ describe("LibraryCardActions, the pictures an import set aside", () => {
     await actions.settled();
 
     expect(log.setAsideForgotten).toEqual(["show"]);
+  });
+});
+
+describe("LibraryCardActions, the import still running", () => {
+  it("ends with the deletion of its slideshow, not while that can be undone", async () => {
+    const { actions, toaster, log } = await setUp();
+
+    actions.remove("show", { hide: () => {}, restore: () => {} });
+    expect(log.importsEnded).toEqual([]);
+    toaster.dismiss();
+    await actions.settled();
+
+    expect(log.importsEnded).toEqual(["show"]);
   });
 });
 

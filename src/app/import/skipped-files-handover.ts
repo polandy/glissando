@@ -18,6 +18,7 @@ export interface SkippedGroup {
 /** The files an import left out, per created slideshow, in memory: its screen names them. */
 export class SkippedFilesHandover {
   readonly #held = new Map<string, readonly SkippedGroup[]>();
+  readonly #listeners = new Set<() => void>();
 
   keep(slideshowId: string, skipped: readonly SkippedFile[]): void {
     const notices = skippedNotices(skipped);
@@ -25,7 +26,15 @@ export class SkippedFilesHandover {
       lead,
       fileNames: notices[reason],
     })).filter(({ fileNames }) => fileNames.length > 0);
-    if (groups.length > 0) this.#held.set(slideshowId, groups);
+    if (groups.length === 0) return;
+    this.#held.set(slideshowId, groups);
+    for (const listener of this.#listeners) listener();
+  }
+
+  /** Called whenever files are kept; returns the unsubscribe function. */
+  subscribe(listener: () => void): () => void {
+    this.#listeners.add(listener);
+    return () => this.#listeners.delete(listener);
   }
 
   groupsOf(slideshowId: string): readonly SkippedGroup[] {

@@ -115,15 +115,24 @@ describe("deleteShownSlideshow", () => {
     expect(marks.has("show")).toBe(false);
   });
 
-  it("forgets the pictures the import set aside for it", async () => {
+  it("forgets all that is kept for it: its running import and the pictures set aside", async () => {
     const store = new MemoryLibraryStore();
     await store.saveSlideshow(SHOW);
     const forgotten: string[] = [];
-    const setAside = { forget: (id: string) => Promise.resolve(void forgotten.push(id)) };
+    const keeper = (name: string) => ({
+      forget: (id: string) => Promise.resolve(void forgotten.push(`${name} ${id}`)),
+    });
 
-    await deleteShownSlideshow(store, "show", null, noMarks(), setAside);
+    await deleteShownSlideshow(
+      store,
+      "show",
+      null,
+      noMarks(),
+      keeper("import"),
+      keeper("set aside"),
+    );
 
-    expect(forgotten).toEqual(["show"]);
+    expect(forgotten).toEqual(["import show", "set aside show"]);
   });
 
   it("counts a slideshow deleted meanwhile, e.g. in another tab, as deleted", async () => {

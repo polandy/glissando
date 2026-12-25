@@ -2,9 +2,12 @@ import type { FocusPass } from "../../library/focus-pass";
 import { SlideshowNotFoundError, type LibraryStore } from "../../library/library-store";
 import type { StoredSlideshow } from "../../library/stored-slideshow";
 import type { SlideshowEditor } from "../editing/slideshow-editor";
+import type { SlideshowEdit } from "../import/running-import";
+import type { RunningImports } from "../import/running-imports";
 import type { SetAsideHandover } from "../import/set-aside-handover";
 import type { SkippedFilesHandover } from "../import/skipped-files-handover";
 import type { Translator } from "../i18n/translator";
+import type { ImportOffer } from "../screens/slideshow/import-offer";
 import type { SkippedOffer } from "../screens/slideshow/skipped-offer";
 import { loadSlideshowScreen } from "./route-loading";
 import { createScreenEditor, type ScreenEditorPorts } from "./screen-editor";
@@ -19,13 +22,15 @@ export interface ScreenSlideshowPorts {
     Pick<LibraryStore, "thumbnailBlob">;
   readonly slideshowId: string;
   readonly translator: Translator;
-  readonly thumbnails: Pick<ScreenThumbnails, "urls">;
+  readonly thumbnails: Pick<ScreenThumbnails, "get" | "urls">;
   readonly focus: Pick<ScreenFocus, "current" | "load">;
   readonly editorPorts: Omit<ScreenEditorPorts, "store" | "focusOf">;
   /** The pictures the import set aside, by slideshow. */
   readonly setAside: SetAsideHandover;
   /** The files the import left out, by slideshow. */
   readonly skippedFiles: SkippedFilesHandover;
+  /** The import that may still bring in this slideshow's pictures. */
+  readonly runningImports: RunningImports;
   readonly focusPass: Pick<FocusPass, "lookAgain">;
   /** The pictures just added, whose adding the editor offers to undo. */
   readonly addedPictureIds: readonly string[];
@@ -44,7 +49,11 @@ export class ScreenSlideshow {
   skipped = $state.raw<SkippedOffer>();
   readonly setAside: ScreenSetAside;
   readonly #ports: ScreenSlideshowPorts;
-  readonly #unfollowSetAside: () => void;
+  /** The import still running, or how it ended while that is to be told. */
+  importing = $state.raw<ImportOffer>();
+  readonly #unfollow: readonly (() => void)[];
+  /** What the import changed while the slideshow was still loading. */
+  #early: SlideshowEdit[] = [];
 
   constructor(ports: ScreenSlideshowPorts) {
     this.#ports = ports;
@@ -53,9 +62,14 @@ export class ScreenSlideshow {
       handover: ports.setAside,
       editor: () => this.editor,
     });
-    this.#unfollowSetAside = this.setAside.follow();
-    const groups = ports.skippedFiles.groupsOf(ports.slideshowId);
-    if (groups.length > 0) this.skipped = { groups, onAcknowledge: () => this.#forgetSkipped() };
+    const { runningImports, skippedFiles, slideshowId } = ports;
+    this.#readSkipped();
+    this.#unfollow = [
+      this.setAside.follow(),
+      skippedFiles.subscribe(() => this.#readSkipped()),
+      runningImports.subscribe(() => this.#readImport()),
+      runningImports.follow(slideshowId, (edit) => this.#takeOver(edit)),
+    ];
   }
 
   /** Loads the slideshow and opens its editor; a slideshow gone leaves the screen. */
@@ -86,6 +100,9 @@ export class ScreenSlideshow {
         this.editor = editor;
         editor.subscribe((edited) => (this.stored = edited));
         editor.subscribeSaving((isSaving) => (this.saving = isSaving));
+        for (const edit of this.#early.splice(0)) this.#takeOver(edit);
+        // Pictures set aside while loading.
+        thumbnails.urls.add(this.setAside.pictureIds);
         if (this.#ports.addedPictureIds.length > 0) {
           editor.offerAddUndo(this.#ports.addedPictureIds);
         }
@@ -95,6 +112,33 @@ export class ScreenSlideshow {
         else this.#ports.onError(error);
       },
     );
+  }
+
+  #takeOver(edit: SlideshowEdit): void {
+    if (this.editor === null) {
+      this.#early.push(edit);
+      return;
+    }
+    this.editor.takeOver(edit);
+    this.#ports.thumbnails.urls.add(this.stored?.pictures.map(({ id }) => id) ?? []);
+  }
+
+  #readImport(): void {
+    const { runningImports, slideshowId } = this.#ports;
+    const state = runningImports.stateOf(slideshowId);
+    this.importing =
+      state.progress === null && state.storageFull === null
+        ? undefined
+        : {
+            ...state,
+            onStop: () => runningImports.stop(slideshowId),
+            onDismissStorageFull: () => runningImports.dismissStorageFull(slideshowId),
+          };
+  }
+
+  #readSkipped(): void {
+    const groups = this.#ports.skippedFiles.groupsOf(this.#ports.slideshowId);
+    if (groups.length > 0) this.skipped = { groups, onAcknowledge: () => this.#forgetSkipped() };
   }
 
   #forgetSkipped(): void {
@@ -116,7 +160,7 @@ export class ScreenSlideshow {
   }
 
   dispose(): void {
-    this.#unfollowSetAside();
+    for (const unfollow of this.#unfollow) unfollow();
     this.editor?.dispose();
   }
 }

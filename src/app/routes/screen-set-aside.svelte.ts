@@ -12,7 +12,7 @@ export interface ScreenSetAsidePorts {
   readonly handover: SetAsideHandover;
   readonly slideshowId: string;
   readonly store: Pick<LibraryStore, "thumbnailBlob">;
-  readonly thumbnails: Pick<ScreenThumbnails, "urls">;
+  readonly thumbnails: Pick<ScreenThumbnails, "get" | "urls">;
   /** Looks for the focus of the pictures taken in. */
   readonly focusPass: Pick<FocusPass, "lookAgain">;
   /** Null until the slideshow is loaded. */
@@ -41,8 +41,11 @@ export class ScreenSetAside {
 
   /** Follows the list; returns the unsubscribe function. */
   follow(): () => void {
-    const { handover, slideshowId } = this.#ports;
-    return handover.subscribe(() => (this.#groups = handover.groupsOf(slideshowId)));
+    const { handover, slideshowId, thumbnails } = this.#ports;
+    return handover.subscribe(() => {
+      this.#groups = handover.groupsOf(slideshowId);
+      thumbnails.urls.add(this.pictureIds);
+    });
   }
 
   /** What the screen shows; `pictures` are the slideshow's own, where the kept ones are. */
@@ -51,7 +54,7 @@ export class ScreenSetAside {
       groups: this.#groups,
       count: this.pictureIds.length,
       pictures,
-      urls: thumbnailUrlsOf([...pictures, ...this.#pictures()], this.#ports.thumbnails.urls),
+      urls: thumbnailUrlsOf([...pictures, ...this.#pictures()], this.#ports.thumbnails),
       onTakeIn: (pictureId) => inBackground(this.#takeIn([pictureId])),
       onTakeAllIn: () => inBackground(this.#takeIn(this.pictureIds)),
       onForget: () => inBackground(this.#ports.handover.forget(this.#ports.slideshowId)),

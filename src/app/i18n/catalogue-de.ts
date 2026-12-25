@@ -242,7 +242,17 @@ export const de = {
     one: "Das andere Bild ist drin.",
     other: "Die anderen {count} Bilder sind drin.",
   },
+  "import.bringingIn": "Deine Bilder kommen herein · {done} von {count}",
+  "import.bringingInText":
+    "Du kannst schon abspielen, sortieren und entfernen. Lass diesen Tab offen, bis alle da sind.",
+  "import.stop": "Stoppen",
+  "import.ready": "Diashow fertig · {pictures}",
+  "import.oneAtATime": "Warte, bis die Bilder der anderen Diashow da sind.",
   "import.storageFull": "Nicht genug Speicherplatz.",
+  "import.storageFullRest": {
+    one: " {count} Bild ist da; der Rest fehlt.",
+    other: " {count} Bilder sind da; der Rest fehlt.",
+  },
   "import.storageFullText": "Es passen nicht alle Bilder auf dieses Gerät.",
   "import.chooseFewer": "Weniger Bilder wählen",
   "import.orDeleteOld": "oder alte Diashows löschen.",

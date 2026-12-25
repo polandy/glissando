@@ -18,14 +18,22 @@ export interface SlideshowRoutePictureActions {
 /** Calls whichever editor `current` returns, so the actions work once the editor loads. */
 export function slideshowRoutePictureActions(
   current: () => SlideshowEditor | null,
+  /** The user moved these pictures. */
+  onMoved: (pictureIds: readonly string[]) => void,
 ): SlideshowRoutePictureActions {
   return {
     onRemove: (pictureId) => current()?.remove(pictureId),
-    onShiftGroup: (pictureIds, offset) => current()?.shiftGroup(pictureIds, offset),
+    onShiftGroup: (pictureIds, offset) => {
+      onMoved(pictureIds);
+      current()?.shiftGroup(pictureIds, offset);
+    },
     onRemoveGroup: (pictureIds) => current()?.removeGroup(pictureIds),
     onShuffle: () => current()?.shuffle(),
     onSortByDate: () => current()?.sortByDate(),
-    onMoveGroup: (pictureIds, insertion) => current()?.moveGroup(pictureIds, insertion),
+    onMoveGroup: (pictureIds, insertion) => {
+      onMoved(pictureIds);
+      current()?.moveGroup(pictureIds, insertion);
+    },
     onRename: (typed) => current()?.rename(typed),
     onSplitPair: (pictureId) => current()?.splitPair(pictureId),
     onRejoinPair: (pictureId) => current()?.rejoinPair(pictureId),
