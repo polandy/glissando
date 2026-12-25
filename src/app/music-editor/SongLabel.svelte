@@ -26,7 +26,7 @@
   <span class="title">
     <b>{song.fileName}</b>
     {#if song.chosenForYou}
-      <span class="badge">{t("slideshow.songChosenForYou")}</span>
+      <span class="badge chosen">{t("slideshow.songChosenForYou")}</span>
     {:else if song.sampleTrack !== undefined}
       <span class="badge">{t("music.sampleBadge")}</span>
     {/if}
@@ -99,9 +99,12 @@
   .badge {
     padding: 1px 6px;
     border-radius: var(--gl-radius-pill);
-    background: var(--gl-accent-tint);
-    color: var(--gl-accent-ink);
+    background: var(--gl-hover);
+    color: var(--gl-ink);
     font-size: var(--gl-size-caption);
+  }
+  .badge.chosen {
+    background: var(--gl-accent-tint);
   }
   .name :global(small),
   .tag {
