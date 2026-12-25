@@ -27,8 +27,10 @@ export interface RemoteApiPorts {
 export interface RemoteApi {
   /** Opens the stream; each event and each loss goes to `listener` until `end`. */
   openStream(listener: (event: RemoteStreamEvent) => void): void;
-  /** Null once carried out. */
+  /** Null once carried out, and after `close`, when nothing is sent. */
   send(command: Command): Promise<CommandFailure | null>;
+  /** Ends the stream for good: no reconnect, no further events or commands. */
+  close(): void;
 }
 
 /** An event the remote stream sent that the page cannot read: a server fault. */
@@ -74,9 +76,13 @@ const STREAM_EVENTS: Readonly<Record<string, (data: unknown) => RemoteStreamEven
 export function createRemoteApi(secret: string, ports: RemoteApiPorts): RemoteApi {
   const base = `${REMOTE_API_PATH}${encodeURIComponent(secret)}`;
   const eventsUrl = `${base}/events`;
+  let stream: EventSourcePort | null = null;
+  let closed = false;
 
   function openStream(listener: (event: RemoteStreamEvent) => void): void {
+    if (closed) return;
     const source = ports.openEventSource(eventsUrl);
+    stream = source;
     for (const [name, read] of Object.entries(STREAM_EVENTS)) {
       source.addEventListener(name, (event) => {
         let streamEvent: RemoteStreamEvent;
@@ -102,17 +108,19 @@ export function createRemoteApi(secret: string, ports: RemoteApiPorts): RemoteAp
 
   /** Asks the status route whether the session still stands before the stream opens again. */
   async function probe(listener: (event: RemoteStreamEvent) => void): Promise<void> {
-    let response: Response;
+    if (closed) return;
+    let response: Response | null = null;
     try {
       response = await ports.fetch(base);
     } catch (error: unknown) {
       ports.reportError(error);
-      ports.schedule(() => probe(listener), RECONNECT_DELAY_MS);
-      return;
     }
-    if (response.ok) {
+    const gone = response?.ok === false && (await errorCode(response)) === NO_SUCH_TV;
+    // `close` may have come while the answer was awaited.
+    if (closed) return;
+    if (response?.ok === true) {
       openStream(listener);
-    } else if ((await errorCode(response)) === NO_SUCH_TV) {
+    } else if (gone) {
       listener({ type: "end" });
     } else {
       ports.schedule(() => probe(listener), RECONNECT_DELAY_MS);
@@ -121,7 +129,12 @@ export function createRemoteApi(secret: string, ports: RemoteApiPorts): RemoteAp
 
   return {
     openStream,
+    close() {
+      closed = true;
+      stream?.close();
+    },
     async send(command) {
+      if (closed) return null;
       let response: Response;
       try {
         response = await ports.fetch(`${base}/command`, {

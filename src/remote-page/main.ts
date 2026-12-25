@@ -1,13 +1,9 @@
 // The remote page's script (docs/dev/tv_remote/REMOTE_PAGE.md), built into remote.html; no Svelte.
 import type { Command } from "../tv-remote/tv-protocol";
-import {
-  INITIAL_REMOTE_MODEL,
-  remoteModelAfter,
-  remoteScreen,
-  type RemoteEvent,
-} from "./remote-model";
+import { INITIAL_REMOTE_MODEL, remoteModelAfter, type RemoteEvent } from "./remote-model";
 import { remoteSecret, REMOTE_WORDS_BLOCK_ID } from "./remote-page-contract";
 import { readRemoteWords, remoteLanguage } from "./remote-page-words";
+import { remoteScreen } from "./remote-screen";
 import { createRemoteApi } from "./remote-stream";
 import { createRemoteView } from "./remote-view";
 import "./remote-page.css";
