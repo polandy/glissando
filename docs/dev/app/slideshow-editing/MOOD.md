@@ -75,8 +75,9 @@ its pace otherwise. Chosen duration, chosen transition and chosen motion of a pi
     reads): under every mood,
     between the tiles and the energy switch. "Picture length" with the length in force at its
     right, "about {seconds}" ("{seconds} on average" under energy pacing), the sentence's seconds;
-    a slider 2–15 s in 0.5 s steps (`components/SecondsSlider.svelte`), its thumb on the step
-    nearest that length, also while filling. With music: radios "About {seconds} each" (the mood's
+    a slider 2–15 s in 0.5 s steps (`components/SecondsSlider.svelte`), its thumb on the stored
+    seconds while the pictures have their own (also when fitted to the music, so arrow keys keep
+    stepping), else on the step nearest that length (under a mood, while filling). With music: radios "About {seconds} each" (the mood's
     seconds, else the stored ones, also while filling) and "Fill the music"; then "Whole slideshow"
     with the Play button's length; then one muted line from `pictureLengthNotice`: "Ends with the
     music.", "The music fades out at the end.", "The music repeats and fades out at the end.",

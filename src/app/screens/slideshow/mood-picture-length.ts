@@ -43,7 +43,7 @@ export function shownLength(
 export interface MoodPictureLength {
   /** What an automatic picture shows, the length the sentence names. */
   readonly inForceMs: number;
-  /** The slider's step nearest to `inForceMs`. */
+  /** The stored seconds while the pictures have their own; else the step nearest to `inForceMs`. */
   readonly thumbSeconds: number;
   /** The seconds "About … each" names: the mood's, or the slideshow's own, also while filling. */
   readonly chosenSeconds: number;
@@ -91,9 +91,12 @@ export function moodPictureLength(
                 mood === undefined ? undefined : target,
               )),
         });
+  const ownStoredSeconds = mood === undefined && shown.pictureLength !== undefined;
   return {
     inForceMs,
-    thumbSeconds: nearestStep(inForceMs / MILLISECONDS_PER_SECOND),
+    thumbSeconds: nearestStep(
+      ownStoredSeconds ? shown.secondsPerPicture : inForceMs / MILLISECONDS_PER_SECOND,
+    ),
     chosenSeconds: target ?? shown.secondsPerPicture,
     ownSeconds: mood !== undefined || shown.pictureLength !== undefined,
     slideshowMs,

@@ -48,7 +48,7 @@
     if (value !== seconds) {
       onSeconds(value);
     }
-    // The thumb goes to the length in force, which music may keep where it was.
+    // The thumb follows `seconds`, which a release that stores nothing leaves unchanged.
     inBackground(tick().then(() => (input.value = String(seconds))));
   }
 </script>
