@@ -114,7 +114,7 @@ test.describe("in German", () => {
     }
   }
 
-  test("E2E-193 a slideshow made from Neue Diashow gets a song by itself, marked Für dich gewählt", async ({
+  test("E2E-195 a slideshow made from Neue Diashow gets a song by itself, marked Für dich gewählt", async ({
     page,
   }) => {
     // Once the start screen shows, the app's own first clean-up is queued ahead of this track.
