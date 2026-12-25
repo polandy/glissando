@@ -160,7 +160,9 @@ groups; choose a row and its sheet opens, with **Back** (or Esc) to the list and
   you to wait a few minutes. Once connected, one button shows this slideshow on the TV; **Pick
   another slideshow** lists the others. The remote then opens inside Glissando: play and pause, the
   picture before or after, the position, the music's volume and **Start over**. **Back** returns to the
-  slideshow while the TV plays on; **Disconnect** brings the TV back to its code.
+  slideshow while the TV plays on; there, **On TV** or **Show on a TV** opens the remote again, no
+  code needed, until you disconnect or reload Glissando. To connect another TV from that slideshow,
+  disconnect first. **Disconnect** brings the TV back to its code.
 
 **Keep or move**
 
