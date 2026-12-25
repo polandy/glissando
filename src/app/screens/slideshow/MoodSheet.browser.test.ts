@@ -5,6 +5,7 @@ import { levelMs, syntheticLoudness } from "../../../compose/energy/testing/synt
 import type { SongBeats } from "../../../compose/playlist";
 import { setSecondsPerPicture } from "../../../library/slideshow-edits-timing";
 import { MemoryLibraryStore } from "../../../library/testing/memory-store";
+import { finishTransitions } from "../../testing/finish-transitions";
 import { whenRendered } from "../../testing/when-rendered";
 import {
   cleanupMoodSheet,
@@ -172,12 +173,7 @@ describe.each([
     (head as HTMLElement).click();
     flushSync();
     const motion = page.getByRole("radiogroup", { name: "Bewegung" });
-    await Promise.all(
-      document
-        .getAnimations()
-        .filter((animation) => "transitionProperty" in animation)
-        .map((animation) => animation.finished),
-    );
+    finishTransitions();
 
     expect(motion.element()).toBeTruthy();
     const root = document.documentElement;

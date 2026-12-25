@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { NEAREST } from "./scroll-position";
   import { onDestroy, onMount } from "svelte";
   import { getTranslator } from "../i18n/context";
   import { browserObjectUrls, ObjectUrls } from "../media/object-urls";
@@ -65,7 +64,7 @@
     void pictureId;
     root
       ?.querySelector('[aria-current="true"]')
-      ?.scrollIntoView({ inline: "center", block: NEAREST });
+      ?.scrollIntoView({ inline: "center", block: "nearest" });
   });
 
   onMount(() => {

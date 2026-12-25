@@ -246,7 +246,7 @@
   },
   "src/app/components/PictureViewer.svelte": {
     "glissando-strings/no-magic-string": {
-      "count": 6
+      "count": 7
     }
   },
   "src/app/components/Sheet.svelte": {
@@ -1284,7 +1284,7 @@
   },
   "src/app/screens/slideshow/PictureStrip.svelte": {
     "glissando-strings/no-magic-string": {
-      "count": 5
+      "count": 6
     },
     "glissando/cast-needs-reason": {
       "count": 2

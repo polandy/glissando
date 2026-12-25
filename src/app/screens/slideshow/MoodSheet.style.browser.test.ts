@@ -11,6 +11,7 @@ import type { StoredSlideshow } from "../../../library/stored-slideshow";
 import Toast from "../../components/Toast.svelte";
 import { setUp as setUpEditor } from "../../editing/editor-test-harness";
 import { createTranslator } from "../../i18n/translator";
+import { finishTransitions } from "../../testing/finish-transitions";
 import { mountWithTranslator } from "../../testing/mount-with-translator";
 import { whenRendered } from "../../testing/when-rendered";
 import {
@@ -282,12 +283,9 @@ describe("MoodSheet, transitions and motion", () => {
   );
 });
 
-/** Resolves once the fold's opening transition has run. */
+/** Resolves once the fold is open and scrolled into view. */
 async function opened(): Promise<void> {
-  const animations = document
-    .getAnimations()
-    .filter((animation) => "transitionProperty" in animation);
-  await Promise.all(animations.map((animation) => animation.finished));
+  finishTransitions();
   // The sheet scrolls in a continuation of the same promises, all done by the next frame.
   await new Promise(requestAnimationFrame);
 }

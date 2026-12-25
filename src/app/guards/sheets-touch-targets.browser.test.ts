@@ -13,6 +13,7 @@ import SetAsideNotice from "../screens/slideshow/SetAsideNotice.svelte";
 import SetAsideSheet from "../screens/slideshow/SetAsideSheet.svelte";
 import GlissandoFileSheet from "../screens/slideshow/share/GlissandoFileSheet.svelte";
 import ShareChooser from "../screens/slideshow/share/ShareChooser.svelte";
+import { finishTransitions } from "../testing/finish-transitions";
 import { emulateCoarsePointer } from "../testing/coarse-pointer";
 import { mountWithTranslator } from "../testing/mount-with-translator";
 import { storedPicture } from "../testing/picture-fixtures";
@@ -58,7 +59,7 @@ describe.skipIf(!canEmulate).each(THEMES)("sheet touch targets, %s theme", (them
     });
     target.querySelector<HTMLButtonElement>("button[aria-expanded]")?.click();
     flushSync();
-    await Promise.all(document.getAnimations().map((animation) => animation.finished));
+    finishTransitions();
 
     expect(target.querySelectorAll('[role="radio"]')).toHaveLength(12);
     expect(touchTargetViolations(target)).toEqual([]);

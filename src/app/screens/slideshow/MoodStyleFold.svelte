@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { NEAREST } from "../../components/scroll-position";
   import { tick } from "svelte";
+  import { NEAREST } from "../../components/scroll-position";
   import { MOOD_PROFILES } from "../../../compose/mood-settings";
   import {
     DEFAULT_SLIDESHOW_TRANSITION,

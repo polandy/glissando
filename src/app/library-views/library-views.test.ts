@@ -31,7 +31,6 @@ const stored: StoredSlideshow = {
 const music = { id: "m", fileName: "Sommer.mp3", durationMs: 30_000, mimeType: "audio/mpeg" };
 const withMusic: StoredSlideshow = { ...stored, songs: [music] };
 const urlOf = (id: string) => `url:${id}`;
-
 describe("slideshowDetails", () => {
   it("lists the pictures in play order with their thumbnails", () => {
     expect(slideshowDetails(stored, urlOf, "en")).toEqual({

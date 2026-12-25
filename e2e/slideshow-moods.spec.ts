@@ -94,10 +94,30 @@ test("E2E-187 a transition and a motion chosen in the Mood sheet are stored and 
   await createSlideshowWithMusic(page, clickTrackWav("Takt.wav", 20, TRACK_BPM));
   await moodRow.click();
   await expect(fold).toContainText("Überblenden · Sanft");
+  await page.evaluate(() => {
+    const log: string[] = [];
+    (window as any).__log = log;
+    const name = (e: any) => `${e?.tagName}.${e?.getAttribute?.("class")?.split(" ")[0]}:${(e?.textContent ?? "").trim().slice(0, 14)}`;
+    const at = () => Math.round(performance.now());
+    for (const type of ["pointerdown", "mousedown", "pointerup", "click", "scroll", "transitionend"]) {
+      document.addEventListener(type, (e: any) => {
+        const chip = [...document.querySelectorAll('[role="radio"]')].find((c) => c.textContent?.trim() === "Schieben");
+        const r = chip?.getBoundingClientRect();
+        log.push(`${at()} ${type} ${name(e.target)} ${Math.round(e.clientX ?? -1)},${Math.round(e.clientY ?? -1)} chip=${Math.round(r?.x ?? -1)},${Math.round(r?.y ?? -1)}`);
+      }, true);
+    }
+  });
   await fold.click();
+  // The opened fold scrolls itself into view; a tap before that lands beside its chip.
+  await expect(sheet.getByRole("button", { name: "Zurück auf Automatisch" })).toBeInViewport({
+    ratio: 0.99,
+  });
 
   await push.click();
-  await expect(toast).toBeVisible();
+  await expect(toast).toBeVisible().catch(async (error) => {
+    console.log("PAGELOG\n" + (await page.evaluate(() => (window as any).__log.join("\n"))));
+    throw error;
+  });
   await expect(sheet.getByRole("radio", { name: "Keine Stimmung" })).toBeChecked();
   await strong.click();
   await expect(fold).toContainText("Schieben · Kräftig");
