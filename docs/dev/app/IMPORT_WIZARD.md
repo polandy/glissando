@@ -31,7 +31,7 @@ Immich photos, and is created on the server
   picker). A failed import is a coral notice "The import failed. No more pictures can be added."
   with "Start over" (discards the selection and shows the empty drop zone); the drop zone and
   "Add pictures" stay hidden until then. Its error is logged; the notice is its only message (no
-  "unexpected error" toast besides). "Next" is enabled once nothing is in flight, every picture is checked (Culling) and at least one picture is stored; until then the footer says why ("12 still importing", "Checking pictures …").
+  "unexpected error" toast besides). "Next" is enabled once one picture is stored; the rest join the created slideshow (below). For a server slideshow it waits until nothing is in flight. Until then the footer says why ("12 still importing").
   Cancel and ← with a selection ask "Discard selection?" (Keep choosing / Discard). The start
   screen's "Open file" is the one button for a .glissando file; a single one chosen or dropped
   on the drop zone opens it ([GLISSANDO_FILE_SCREENS.md](GLISSANDO_FILE_SCREENS.md)) instead of being
@@ -43,7 +43,7 @@ Immich photos, and is created on the server
   https://polandy.github.io/glissando-assets/mockups/culling/): each picture stored is checked
   in a worker on its 480 px thumbnail (`src/culling/`, `import/picture-culling.ts`); once the
   downscale is done the progress reads "k / N checked for similar shots and blur …" with Cancel and the
-  mint meter, and "Next" waits for it. Once every picture is checked and nothing is in flight,
+  mint meter. Once every picture is checked and nothing is in flight,
   all but the sharpest of each similar group (shots of the same scene within 2 minutes of the
   group's first) and the blurry ones leave the strip for a section "Set aside
   · n" below it, with "Take all in" and "These are not in the slideshow. Take one in with +.": a
@@ -59,7 +59,7 @@ Immich photos, and is created on the server
   ([ADDING_PICTURES.md](slideshow-editing/ADDING_PICTURES.md), Pictures set aside). Exact duplicates are skipped before the check, and neither
   duplicates taken in by "Add anyway" nor pictures the user moved are ever set aside. A picture the check cannot measure stays in;
   when the check worker crashes or a reply is unreadable, the pictures in flight stay in unchecked,
-  the error is logged once, "Next" is not held, and the next picture starts a fresh worker. Linked photos of a server
+  the error is logged once, and the next picture starts a fresh worker. Linked photos of a server
   slideshow are not downloaded, so they are not checked. Above that box, when this Glissando offers Immich ([IMMICH.md](IMMICH.md)), a box "From
   Immich" with "Open Immich" opens the Immich browser; offline it is greyed out ("Offline — Immich
   needs a connection to your Glissando server …"), with an Immich problem it names it and offers
@@ -75,3 +75,28 @@ Immich photos, and is created on the server
   music, the picture-length choice, and how the music and pictures end (ADR-0047). The step
   also holds the **Title** field above the create actions: prefilled with a title no other
   slideshow has, Enter creates, blank falls back to it.
+
+## While the pictures still come in
+
+A slideshow on this device created before all its pictures are in opens its screen at once, and the import
+goes on across screens ([ADR-0069](../adr/0069-a-new-slideshow-opens-while-its-import-runs.md),
+`import/running-imports.ts`), until all are in, it is stopped or the tab closes or reloads.
+
+- **Joining**: pictures join the stored slideshow one by one, as each is stored: at its place by capture date, or at
+  the end once the order is the user's own. The open screen's strip shows it at once and its editor's next
+  save keeps it. An open player keeps the pictures it opened with.
+- **Banner** (`screens/slideshow/ImportBanner.svelte`): a mint notice above the strip, "Bringing in your
+  pictures · 12 of 80" with the meter, that says what already works and asks to keep the tab open. The
+  count is that of the chosen pictures and videos; one skipped counts as done. "Stop" ends the import and
+  keeps what is in. Until the end the Play button gives the length as "ca.".
+- **The end**, also after "Stop" or a full storage: the check (Culling) runs. What it sets aside leaves the
+  slideshow for the set-aside notice, except a picture the user moved, edited, captioned or took in by hand;
+  nothing leaves when no picture would stay. Then the automatic title is computed again for all pictures,
+  unless the user has renamed the slideshow; the skipped files are named
+  ([ADDING_PICTURES.md](slideshow-editing/ADDING_PICTURES.md)); the toast says "Slideshow ready · 78 pictures".
+- **Full storage**: the banner turns coral, "Not enough storage. 40 pictures are in; the rest was left out.",
+  until its ✕.
+- **A failed import** ends the same way, without the toast; its error is reported ("unexpected error").
+- **Deleting** the slideshow ends its import.
+- Every "New slideshow" button is disabled meanwhile, described "Wait until the pictures of the other
+  slideshow are in."

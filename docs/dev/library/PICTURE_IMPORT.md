@@ -9,7 +9,7 @@ publishes a state with the Svelte store contract:
   Immich); `picks` lists them in pick order with their own `total` and `done`. `stop(pickId)`
   drops the pick's waiting files from the queue and from `total`; stored pictures stay, and the
   file in flight has its download aborted (the signal `PictureSource.read` gets) and is dropped.
-  `cancel` stops every pick the same way.
+  `stopAll` does so for every unfinished pick; `cancel` too, and clears the state.
 - `pictures` lists the stored pictures in capture-date order as they arrive.
 - **Storage full** (`QuotaExceededError`): the import stops, keeps what is stored, drops the
   remaining files from `total` and reports `storageFull`. Adding files again tries again.

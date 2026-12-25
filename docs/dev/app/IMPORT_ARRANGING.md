@@ -56,7 +56,8 @@ becomes ready is sorted in by its date. The first move (Earlier, Later, Shift+ar
 or Shuffle makes the order the user's own: from then on pictures that become ready, and
 set-aside pictures taken in, go at the end, in capture order among themselves; nothing placed
 moves. A picture the user moved counts as chosen and is never set aside by a cull. "Create
-slideshow" stores the order shown and, when it is the user's own, `ownOrder`.
+slideshow" stores the order shown and, when it is the user's own, `ownOrder`; pictures still coming in
+join the slideshow by the same rule (IMPORT_WIZARD.md, While the pictures still come in).
 
 "Sort by date" in the strip header (between Shuffle and Select, shown only while the order is the
 user's own) returns to capture order: the own order ends, pictures that become ready are sorted
