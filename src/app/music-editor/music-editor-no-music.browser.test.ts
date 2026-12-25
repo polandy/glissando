@@ -18,26 +18,34 @@ const OFFLINE_WHY =
   "Füge eine eigene Datei hinzu oder komm wieder, wenn du online bist.";
 
 /** The empty editor with sample music on; `lookedUp` settles once the card knows the device. */
-function mountEmpty({ online, onDevice = false }: { online: boolean; onDevice?: boolean }) {
+function mountEmpty({
+  online,
+  onDevice = false,
+  failure,
+}: {
+  online: boolean;
+  onDevice?: boolean;
+  failure?: Error;
+}) {
   const lookups: Promise<boolean>[] = [];
   const { preview, network } = previewWith({
     hasMusic: () => {
-      const lookup = Promise.resolve(onDevice);
+      const lookup = failure === undefined ? Promise.resolve(onDevice) : Promise.reject(failure);
       lookups.push(lookup);
       return lookup;
     },
   });
   network.go(online);
-  mountEditor(slideshowOfSongs([]), undefined, undefined, preview);
+  const { calls } = mountEditor(slideshowOfSongs([]), undefined, undefined, preview);
   const lookedUp = async (): Promise<void> => {
     flushSync();
     expect(lookups.length).toBeGreaterThan(0);
-    await Promise.all(lookups);
+    await Promise.allSettled(lookups);
     // A new task runs after every pending reaction to the lookups.
     await new Promise((resolve) => requestAnimationFrame(resolve));
     flushSync();
   };
-  return { network, lookups, lookedUp };
+  return { calls, network, lookedUp };
 }
 
 describe("MusicEditorScreen without music", () => {
@@ -82,6 +90,15 @@ describe("MusicEditorScreen without music", () => {
     const { lookedUp } = mountEmpty({ online: false, onDevice: true });
     await lookedUp();
 
+    expect(text(".empty")).toContain(USUAL_WHY);
+  });
+
+  it("keeps the usual text and reports the error when the device's songs cannot be read", async () => {
+    const failure = new Error("storage unreadable");
+    const { calls, lookedUp } = mountEmpty({ online: false, failure });
+    await lookedUp();
+
+    expect(calls.errors).toEqual([failure]);
     expect(text(".empty")).toContain(USUAL_WHY);
   });
 
