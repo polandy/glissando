@@ -1,6 +1,13 @@
+// Spec: docs/dev/library/SAMPLE_MUSIC.md
 import { expect, test, type Page, type Route } from "@playwright/test";
-import { chooseFiles, picturesTakenOn } from "./support/app";
-import { openMusicStep, createFromMusicStep, createWithoutMusic } from "./support/creation-steps";
+import {
+  chooseSongFiles,
+  closeAddSongDialog,
+  openAddSongDialog,
+  openMusicEditorAddSongDialog,
+} from "./support/add-songs";
+import { picturesTakenOn } from "./support/app";
+import { createFromFiles, createFromMusicStep, openMusicStep } from "./support/creation-steps";
 import { openApp } from "./support/browser";
 import { silentTrack } from "./support/media";
 import { expectSongsMeasured } from "./support/music-measuring";
@@ -12,7 +19,7 @@ declare const Buffer: { from(text: string, encoding: "utf8"): Uint8Array };
 // English matches the sample-music catalogue strings this case asserts.
 test.use({ locale: "en-GB" });
 
-// The import step's own phone screen (docs/dev/library/SAMPLE_MUSIC.md, "Where it shows").
+// A phone screen (docs/dev/library/SAMPLE_MUSIC.md, "Where it shows").
 const PHONE = { width: 412, height: 780 };
 
 // Routed below, so no byte of the default sample-music URL leaves the machine.
@@ -35,53 +42,53 @@ test.beforeEach(async ({ page }) => {
   await page.setViewportSize(PHONE);
 });
 
-async function openStepWithPictures(page: Page): Promise<void> {
-  await openMusicStep(page, await picturesTakenOn(page, ["2025-07-12", "2025-07-14"]), "en");
+/** The wrong bytes fail the suggested song too, so the slideshow starts without music. */
+async function createWithTwoPictures(page: Page): Promise<void> {
+  await createFromFiles(page, await picturesTakenOn(page, ["2025-07-12", "2025-07-14"]), "en");
 }
 
-test("E2E-075 the sample-music block offers 9 tracks behind Show all, and a failed download leaves its card offered again next to an own file", async ({
+test("E2E-075 the sample-music block opens with all 9 tracks and folds to 3, and a failed download leaves its card offered again next to an own file", async ({
   page,
 }) => {
-  // The wrong bytes fail the suggested song too, so the step settles without one.
-  await openStepWithPictures(page);
-  const toggle = page.getByRole("button", { name: "Show all 9" });
-  const soundtrack = page.getByRole("region", { name: "Music", exact: true });
-  // The first three cards stay rendered; the six in ".more" are collapsed by the accordion's box.
-  const sampleBlock = page.getByRole("region", { name: "Glissando music" });
+  await createWithTwoPictures(page);
+  const dialog = await openMusicEditorAddSongDialog(page, "en");
+  const sampleBlock = dialog.getByRole("region", { name: "Glissando music" });
+  // The first three cards stay rendered; the six in "sample-more" are collapsed by the accordion's box.
   const topCards = sampleBlock.getByRole("list").first().getByRole("listitem");
-  const more = page.getByTestId("sample-more");
-  const restCards = more.getByRole("listitem");
+  const more = sampleBlock.getByTestId("sample-more");
+  const showFewer = sampleBlock.getByRole("button", { name: "Show fewer" });
+  const showAll = sampleBlock.getByRole("button", { name: "Show all 9" });
+  const addFirstTrack = sampleBlock.getByRole("button", { name: `Add ${FIRST_TRACK_TITLE}` });
+  const songs = page.getByRole("list", { name: "Songs" });
 
-  // On entry: three cards show, the rest fold away.
+  // On opening: every card shows. Folding leaves three, and "Show all 9" brings the rest back.
+  await expect(showFewer).toHaveAttribute("aria-expanded", "true");
+  await expect(topCards).toHaveCount(3);
+  await expect(more).toBeVisible();
+  await expect(more.getByRole("listitem")).toHaveCount(6);
+  await showFewer.click();
+  await expect(showAll).toHaveAttribute("aria-expanded", "false");
   await expect(topCards).toHaveCount(3);
   await expect(more).toBeHidden();
-  await expect(toggle).toHaveAttribute("aria-expanded", "false");
-  await expect(page.getByText("Your own music")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Choose files" })).toBeVisible();
-
-  // Show all 9 (3 always rendered + the 6 the now-visible block reveals), then fold back.
-  await toggle.click();
-  const toggleOpen = page.getByRole("button", { name: "Show fewer" });
-  await expect(toggleOpen).toHaveAttribute("aria-expanded", "true");
+  await showAll.click();
   await expect(more).toBeVisible();
-  await expect(restCards).toHaveCount(6);
-  await toggleOpen.click();
-  await expect(more).toBeHidden();
+  await expect(dialog.getByText("Your own music")).toBeVisible();
 
   // Adding a track downloads it; the wrong bytes routed above fail its size check.
-  await page.getByRole("button", { name: `Add ${FIRST_TRACK_TITLE}` }).click();
-  await expect(soundtrack.getByText(FIRST_TRACK_TITLE)).toBeVisible();
-  await expect(soundtrack.getByText("Couldn't download this song")).toBeVisible();
-  await expect(page.getByRole("button", { name: `Add ${FIRST_TRACK_TITLE}` })).toHaveAttribute(
-    "aria-pressed",
-    "false",
-  );
+  await addFirstTrack.click();
+  await closeAddSongDialog(dialog, "en");
+  const failedDownload = songs.getByRole("listitem").filter({ hasText: FIRST_TRACK_TITLE });
+  await expect(failedDownload).toContainText("Couldn't download this song");
+  await openAddSongDialog(page, "en");
+  await expect(addFirstTrack).toHaveAttribute("aria-pressed", "false");
 
-  // An own file joins the same Soundtrack list, independently of the failed sample row.
-  await chooseFiles(page, page.getByRole("button", { name: "Choose files" }), [
-    silentTrack("My Own Song.wav", 5),
-  ]);
-  await expect(soundtrack.getByText("My Own Song.wav", { exact: true })).toBeVisible();
+  // An own file joins the same list, independently of the failed sample row.
+  await chooseSongFiles(page, dialog, [silentTrack("My Own Song.wav", 5)], "en");
+  await closeAddSongDialog(dialog, "en");
+  await expect(
+    songs.getByRole("button", { name: "Move My Own Song.wav", exact: true }),
+  ).toBeVisible();
+  await expect(failedDownload).toContainText("Couldn't download this song");
 });
 
 test.describe("in German", () => {
@@ -157,8 +164,7 @@ test.describe("on a phone, in the music editor's Add song sheet", () => {
   test("E2E-084 tapping a sample track's + adds it to a slideshow that started without music", async ({
     page,
   }) => {
-    await openStepWithPictures(page);
-    await createWithoutMusic(page, "en");
+    await createWithTwoPictures(page);
 
     await page.getByRole("button", { name: "Music None Add music" }).click();
     await expect(page.getByText("No music yet")).toBeVisible();

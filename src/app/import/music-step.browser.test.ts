@@ -2,6 +2,7 @@ import "../../styles/tokens.css";
 import "../../styles/base.css";
 import { flushSync } from "svelte";
 import { afterEach, describe, expect, it } from "vitest";
+import { m4a } from "../../import/testing/music-headers";
 import { FakeScheduler } from "../../ui-kit/testing/fake-scheduler";
 import { createTranslator } from "../i18n/translator";
 import { mountWithTranslator } from "../testing/mount-with-translator";
@@ -109,6 +110,24 @@ describe("MusicStep, the import's song list", () => {
     flushSync();
 
     expect(rows(target).map((row) => row.name)).toEqual(["Paper Lanterns.mp3", "Low Tide.mp3"]);
+  });
+});
+
+describe("MusicStep, a song converted on this device", () => {
+  it("says which format the song was converted from, under the name it was picked by", async () => {
+    const { session } = await withTwoPictures();
+    await session.addSongs([
+      new File([m4a("alac")], "Evening Walk.m4a", { type: "audio/mp4" }),
+      song("Low Tide.mp3"),
+    ]);
+
+    const target = mountStep(session);
+
+    const [converted, unconverted] = target.querySelectorAll(".song");
+    expect(converted?.textContent).toContain("Evening Walk.m4a");
+    expect(converted?.textContent).toContain("Converted from Apple Lossless on this device");
+    expect(unconverted?.textContent).toContain("Low Tide.mp3");
+    expect(unconverted?.textContent).not.toContain("Converted from");
   });
 });
 
