@@ -15,6 +15,7 @@ export async function finishImport(
   run: RunningImport,
   ports: RunningImportsPorts,
   edit: (change: SlideshowEdit) => Promise<void>,
+  endSaidAlready: () => boolean,
 ): Promise<number | null> {
   const { created, intake } = run;
   const groups = groupsToSetAside(run, await ports.store.getSlideshow(created.id));
@@ -31,7 +32,8 @@ export async function finishImport(
   await intake.endClaim();
   if (run.gone) return null;
   const count = checked.pictures.length;
-  if (!failed) ports.toaster.show({ ...READY_TOAST, text: ports.readyText(count) });
+  if (!failed && !endSaidAlready())
+    ports.toaster.show({ ...READY_TOAST, text: ports.readyText(count) });
   ports.focusPass.start();
   ports.deleteAbandonedMedia();
   return storageFull ? count : null;

@@ -1,14 +1,18 @@
 <script lang="ts">
   import Icon from "../components/Icon.svelte";
   import { getTranslator } from "../i18n/context";
+  import { newSlideshowLabel } from "../start/new-slideshow-state";
 
   let {
     onCreate,
     createBlocked = false,
+    bringingIn = false,
   }: {
     onCreate: () => void;
     /** The pictures of another slideshow still come in. */
     createBlocked?: boolean;
+    /** The first picture chosen for it is not stored yet. */
+    bringingIn?: boolean;
   } = $props();
   const { t } = getTranslator();
 </script>
@@ -16,11 +20,12 @@
 <button
   class="new"
   type="button"
-  disabled={createBlocked}
+  disabled={createBlocked || bringingIn}
+  aria-busy={bringingIn}
   title={createBlocked ? t("import.oneAtATime") : undefined}
   onclick={onCreate}
 >
-  <Icon name="plus" />{t("start.newSlideshow")}
+  <Icon name="plus" />{t(newSlideshowLabel(bringingIn))}
 </button>
 
 <style>
@@ -38,9 +43,17 @@
     font-weight: var(--gl-weight-semibold);
     cursor: pointer;
   }
+  /* Busy is not greyed out: its text is news, not an offer withheld. */
+  .new[aria-busy="true"] {
+    border-color: var(--gl-mint);
+    border-style: solid;
+    color: var(--gl-ink);
+  }
   .new:disabled {
-    opacity: 0.45;
     cursor: default;
+  }
+  .new:disabled[aria-busy="false"] {
+    opacity: 0.45;
   }
   .new:hover:not(:disabled) {
     border-color: var(--gl-accent);

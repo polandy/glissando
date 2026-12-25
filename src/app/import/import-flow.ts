@@ -3,6 +3,8 @@ import type { MusicAnalysisPass } from "../../library/music-analysis-pass";
 import type { StoredSlideshow } from "../../library/stored-slideshow";
 import { inBackground } from "../errors/background";
 import type { Navigator } from "../navigation/navigator";
+import { IMMICH_SCREEN } from "../navigation/route";
+import type { SlideshowHome } from "../routes/slideshow-storage";
 import type { PersistencePrompt } from "../storage/persistence-prompt";
 import type { SetAsideGroup } from "./picture-culling";
 import type { PictureIntake } from "./picture-intake";
@@ -11,6 +13,13 @@ import type { RunningImportsPorts } from "./running-imports-ports";
 import { SetAsideHandover, type SetAsideHandoverPorts } from "./set-aside-handover";
 import { SkippedFilesHandover } from "./skipped-files-handover";
 
+/** How the app goes on once a slideshow is made from the library. */
+export interface AfterCreation {
+  readonly show: boolean;
+  /** Whether a toast still says the slideshow is there, as its import ends. */
+  readonly endSaidAlready: () => boolean;
+}
+
 interface FlowSession {
   /** The pictures the import does not put into the slideshow. */
   readonly setAside: readonly SetAsideGroup[];
@@ -18,6 +27,8 @@ interface FlowSession {
   readonly skipped: readonly SkippedFile[];
   /** The intake that goes on behind the created slideshow; null once every picture was in. */
   readonly running: PictureIntake | null;
+  /** Where the slideshow is to live, unless its pictures fix that already. */
+  preferHome(home: SlideshowHome): void;
   /** Resolves once the store spares the discarded import's media no more. */
   discard(): Promise<void>;
 }
@@ -90,6 +101,13 @@ export class ImportFlow<Session extends FlowSession> {
     this.#ports.navigator.open({ screen: "import", step: "pictures" });
   }
 
+  /** The Immich browser for a new slideshow; it lies over the import screen. */
+  openImmich(home: SlideshowHome): void {
+    this.open();
+    this.ensureSession().preferHome(home);
+    this.#ports.navigator.open({ screen: IMMICH_SCREEN, opened: null, slideshowId: null });
+  }
+
   async discard(leave: boolean): Promise<void> {
     const discarding = this.#state.session?.discard();
     if (leave) {
@@ -121,6 +139,7 @@ export class ImportFlow<Session extends FlowSession> {
   async created(slideshow: StoredSlideshow): Promise<void> {
     const session = this.#state.session;
     const intake = session?.running ?? null;
+    this.#publish({ session: null });
     if (intake !== null) {
       inBackground(this.running.start(slideshow, intake));
       this.#show(slideshow.id);
@@ -135,8 +154,18 @@ export class ImportFlow<Session extends FlowSession> {
     await this.afterCreate();
   }
 
+  /** Its import goes on behind it; the import screen's own session stays. */
+  async createdFromLibrary(
+    slideshow: StoredSlideshow,
+    intake: PictureIntake,
+    { show, endSaidAlready }: AfterCreation,
+  ): Promise<void> {
+    inBackground(this.running.start(slideshow, intake, endSaidAlready));
+    if (show) this.#show(slideshow.id);
+    await this.afterCreate();
+  }
+
   #show(slideshowId: string): void {
-    this.#publish({ session: null });
     const slideshow = { screen: "slideshow", slideshowId } as const;
     this.#ports.navigator.open(slideshow);
     this.#playPulseFor = slideshowId;

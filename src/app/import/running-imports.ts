@@ -59,8 +59,12 @@ export class RunningImports {
     };
   }
 
-  /** Adds what the intake still takes in to the created slideshow; resolves once that has ended. */
-  async start(created: StoredSlideshow, intake: PictureIntake): Promise<void> {
+  /** Adds what the intake still takes in; resolves once it ended, untold if `endSaidAlready`. */
+  async start(
+    created: StoredSlideshow,
+    intake: PictureIntake,
+    endSaidAlready = () => false,
+  ): Promise<void> {
     const run: RunningImport = new RunningImport(created, intake, {
       joined: (pictures) =>
         this.#edit(run, (slideshow) => addPictures(slideshow, pictures, AT_END)),
@@ -71,7 +75,12 @@ export class RunningImports {
     try {
       const failure = await run.settled();
       if (run.gone) return;
-      const storageFull = await finishImport(run, this.#ports, (edit) => this.#edit(run, edit));
+      const storageFull = await finishImport(
+        run,
+        this.#ports,
+        (edit) => this.#edit(run, edit),
+        endSaidAlready,
+      );
       if (run.gone) return;
       if (storageFull !== null) this.#storageFull.set(created.id, storageFull);
       if (failure !== null) this.#ports.reportError(failure);

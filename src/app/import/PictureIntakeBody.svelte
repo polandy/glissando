@@ -13,6 +13,7 @@
   import PicturesProgress from "./PicturesProgress.svelte";
   import SetAsidePictures from "./SetAsidePictures.svelte";
   import type { PictureIntake } from "./picture-intake";
+  import { PICTURE_TYPES } from "./picture-types";
   import { orderedPictures, type ArrangementState } from "./import-arrangement";
   import type { SessionArrangement } from "./session-arrangement";
   import { viewerEntries } from "../components/picture-viewer-view";
@@ -61,7 +62,6 @@
     arrangement: SessionArrangement | null;
   } = $props();
 
-  const PICTURE_TYPES = "image/*,video/*,.mp4,.webm,.mov";
   const DUPLICATE_REASONS: readonly DuplicateReason[] = ["alreadyIn", "chosenTwice"];
   const DUPLICATE_LEADS = {
     alreadyIn: "add.alreadyIn",
