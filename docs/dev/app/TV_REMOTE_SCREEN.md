@@ -14,18 +14,19 @@ does ([tv_remote/REMOTE_PAGE.md](../tv_remote/REMOTE_PAGE.md)), whose stream and
   round), the volume slider with its percentage, "Start over" and "Disconnect". Cover, title and
   whether there is music come from the library, not from the TV; without music there is no volume.
 - **Accent**: play or pause; once finished, "Start over" instead. Play then starts over too.
-- **Sliders** (`components/Slider.svelte`) send their value once let go. While the TV plays, the
-  position runs on between its reports.
+- **Sliders** (`components/Slider.svelte`) send their value once let go and stay there
+  until the TV reports; if the value does not arrive, they return to where the TV is. While the TV
+  plays, the position runs on between its reports.
 - **Phone screen**: it stays on while the remote is open, where the browser can.
 
-| State                                                | What it shows                                                                               | Controls |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------------------- | -------- |
-| Connecting, or the TV has not reported yet           | "Connecting to the TV …" in place of the dot's line                                         | off      |
-| The stream is lost                                   | a warn notice "The connection to the TV is lost. Trying again …"; the position stands still | off      |
-| The TV is away                                       | "The TV is not there" and a warn notice how to carry on; the position stands still          | off      |
-| The TV needs OK for sound                            | a warn notice above the controls                                                            | on       |
-| A command failed                                     | an error notice with "Try again", which sends it again                                      | on       |
-| Ended: disconnected elsewhere or the session is gone | a warn notice and one accent button "Back to the slideshow"; the secret is forgotten        | none     |
+| State                                                | What it shows                                                                                   | Controls |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------- | -------- |
+| Connecting, or the TV has not reported yet           | "Connecting to the TV …" in place of the dot's line                                             | off      |
+| The stream is lost                                   | a warn notice "The connection to the TV is lost. Trying again …"; the position stands still     | off      |
+| The TV is away                                       | "The TV is not there" and a warn notice how to carry on; the position stands still              | off      |
+| The TV needs OK for sound                            | a warn notice above the controls                                                                | on       |
+| A command failed                                     | an error notice below the controls, which stay in place, with "Try again", which sends it again | on       |
+| Ended: disconnected elsewhere or the session is gone | a warn notice and one accent button "Back to the slideshow"; the secret is forgotten            | none     |
 
 "Off" leaves "Disconnect" on: the server ends a session whether or not the TV is there.
 

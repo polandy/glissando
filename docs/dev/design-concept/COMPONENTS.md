@@ -83,7 +83,7 @@ value.
 ## Slider (`Slider`)
 
 Track 6 px, pill, `--gl-hover`; filled part accent; thumb 18 px round, surface with a
-`--gl-field-line` edge, 44 px target. Its value is shown beside it in mono. Arrow keys step,
+`--gl-field-line` edge, 44 px target. Its value is shown beside it in mono. It tells its value once let go. Arrow keys step,
 Page Up/Down step ten, Home/End jump. Built on `<input type="range">`. The player's position
 bar and the excerpt handles are their own instruments and follow the same keys.
 

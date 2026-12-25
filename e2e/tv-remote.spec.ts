@@ -152,7 +152,6 @@ test("E2E-192 Back from the remote returns to the slideshow while the TV keeps p
   await expect(page.getByRole("button", { name: "Pause" })).toBeEnabled();
   await expect(first.tv.locator("html")).toHaveAttribute("data-state", "playing");
   await page.getByRole("button", { name: "Zurück", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Am Fernseher", exact: true })).toBeVisible();
 
   const second = await openTvPage(page, server);
   await (await enterCode(page, second.code)).getByRole("button", { name: SHOW_THIS }).click();

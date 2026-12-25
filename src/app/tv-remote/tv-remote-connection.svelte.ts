@@ -12,8 +12,27 @@ import type { HeldRemote, TvRemotes } from "./tv-remote-holder";
 /** How often the position runs on while the TV plays. */
 const TICK_MS = 250;
 const DISCONNECT = { type: "disconnect" } as const;
+const SLIDERS = { position: "seek", volume: "volume" } as const;
 const SESSION_ENDED = { reason: "ended" } as const;
 const EVENTS = { sent: "commandSent", failed: "commandFailed", end: "end" } as const;
+
+/** What a slider's command leads to, shown until the TV reports it. */
+function modelOnceObeyed(model: RemoteModel, command: Command, nowMs: number): RemoteModel {
+  const { playback } = model;
+  if (playback === null) return model;
+  switch (command.type) {
+    case SLIDERS.position:
+      return {
+        ...model,
+        playback: { ...playback, positionSeconds: command.value },
+        reportedAtMs: nowMs,
+      };
+    case SLIDERS.volume:
+      return { ...model, playback: { ...playback, volume: command.value } };
+    default:
+      return model;
+  }
+}
 
 export interface TvRemoteConnectionPorts {
   readonly remotes: TvRemotes;
@@ -45,9 +64,19 @@ export class TvRemoteConnection {
 
   send(command: Command): void {
     if (command.type === DISCONNECT.type) this.#disconnecting = true;
+    const reported = this.#model;
+    this.#nowMs = this.#ports.remotes.now();
+    this.#model = modelOnceObeyed(reported, command, this.#nowMs);
+    const expected = this.#model;
     this.#api
       .send(command)
-      .then((failure) => this.#answered(command, failure))
+      .then((failure) => {
+        if (failure !== null && this.#model.playback === expected.playback) {
+          const { playback, reportedAtMs } = reported;
+          this.#model = { ...this.#model, playback, reportedAtMs };
+        }
+        this.#answered(command, failure);
+      })
       .catch(this.#ports.onError);
   }
 

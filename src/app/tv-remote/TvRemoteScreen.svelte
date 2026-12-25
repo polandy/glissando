@@ -95,14 +95,6 @@
       {#if lost}<Notice tone="warn">{t("tvRemote.lost")}</Notice>{/if}
       {#if screen.tvAwayNote}<Notice tone="warn">{t("tvRemote.tvAwayNote")}</Notice>{/if}
       {#if screen.needsTvOkNote}<Notice tone="warn">{t("tvRemote.needsTvOkNote")}</Notice>{/if}
-      {#if screen.failedCommand !== null}
-        <Notice tone="error">
-          {t("tvRemote.commandFailed")}
-          {#snippet actions()}
-            <button class="btn" type="button" onclick={onTryAgain}>{t("server.tryAgain")}</button>
-          {/snippet}
-        </Notice>
-      {/if}
       <Slider
         label={t("tvRemote.position")}
         value={show?.positionSeconds ?? 0}
@@ -171,6 +163,14 @@
           {t("tvRemote.disconnect")}
         </button>
       </div>
+      {#if screen.failedCommand !== null}
+        <Notice tone="error">
+          {t("tvRemote.commandFailed")}
+          {#snippet actions()}
+            <button class="btn" type="button" onclick={onTryAgain}>{t("server.tryAgain")}</button>
+          {/snippet}
+        </Notice>
+      {/if}
     {/if}
   </main>
 </div>

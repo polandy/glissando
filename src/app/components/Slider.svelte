@@ -25,6 +25,18 @@
   let held = $state<number | null>(null);
   const shown = $derived(held ?? value);
   const fill = $derived(max > 0 ? (shown / max) * PERCENT : 0);
+
+  $effect(() => {
+    if (disabled) held = null;
+  });
+
+  /** On both events: dragged back to its start no change comes, by keyboard no pointer goes up. */
+  function letGo(): void {
+    if (held === null) return;
+    const value = held;
+    held = null;
+    onChange(value);
+  }
 </script>
 
 <div class="slider" style:--fill="{fill}%">
@@ -38,10 +50,8 @@
     aria-label={label}
     aria-valuetext={format(shown)}
     oninput={(event) => (held = event.currentTarget.valueAsNumber)}
-    onchange={(event) => {
-      held = null;
-      onChange(event.currentTarget.valueAsNumber);
-    }}
+    onpointerup={letGo}
+    onchange={letGo}
   />
   <output class="mono" aria-hidden="true">{format(shown)}</output>
 </div>

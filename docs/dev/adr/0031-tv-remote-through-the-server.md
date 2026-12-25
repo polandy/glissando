@@ -23,9 +23,8 @@ already stores slideshows (ADR-0018) and serves them to recipients without a sig
   visitor asks for the remote; the page makes a session bound to the link, and the QR code
   carries the remote's secret, so a guest can control it.
 - **The remote is a standalone page**, `/r/<secret>`, built like the share page (ADR-0025):
-  public, no app bundle, the same for guests and the owner. The phone's app only claims the
-  code, offers the library and then navigates there. (Since then the owner's phone keeps the remote
-  inside the app, `docs/dev/app/TV_REMOTE_SCREEN.md`; the page serves guests.)
+  public, no app bundle; it serves guests. The owner's phone claims the code, offers the library
+  and shows the remote inside the app (`docs/dev/app/TV_REMOTE_SCREEN.md`).
 - **The secret is in the path, never the code.** The remote's secret and the TV's key are 128 bit
   random values like a share token; the 4-letter code only trades for the secret at the claim.
 - `docs/dev/TV_REMOTE.md` holds the details.
