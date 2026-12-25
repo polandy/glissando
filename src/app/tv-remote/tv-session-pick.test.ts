@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { TvSession, TvSessionState } from "./tv-session";
 import { CODE, SECRET, SLIDESHOWS, harness } from "./tv-session-fixtures";
 
 async function connected(options: Parameters<typeof harness>[0] = {}) {
@@ -6,6 +7,15 @@ async function connected(options: Parameters<typeof harness>[0] = {}) {
   parts.session.open(CODE);
   await parts.api.settled();
   return parts;
+}
+
+/** Settles once a later change of the session fits. */
+function when(session: TvSession, fits: (state: TvSessionState) => boolean): Promise<void> {
+  return new Promise((resolve) => {
+    session.subscribe((state) => {
+      if (fits(state)) resolve();
+    });
+  });
 }
 
 describe("the TV sheet's pick step (tv_remote/IN_THE_APP.md)", () => {
@@ -85,14 +95,62 @@ describe("the TV sheet's pick step (tv_remote/IN_THE_APP.md)", () => {
     await api.settled();
     expect(session.state).toMatchObject({
       step: "pick",
-      unanswered: "list",
+      listUnanswered: true,
       slideshows: undefined,
     });
     api.listDown = false;
 
-    await session.retry();
+    await session.retryList();
 
     expect(session.state.slideshows).toEqual(SLIDESHOWS);
+  });
+
+  it("is listing until the list lands", async () => {
+    const { session, api } = harness();
+    const landList = api.hold("list");
+
+    session.open(CODE);
+    await api.settled();
+
+    expect(session.state).toMatchObject({ step: "pick", listing: true });
+    landList();
+  });
+
+  it("keeps a show pending when the list lands during it", async () => {
+    const { session, api, opened } = harness();
+    const landList = api.hold("list");
+    session.open(CODE);
+    await api.settled();
+    session.select("hike");
+    const answerShow = api.hold("show");
+    const showing = session.show();
+    const landed = when(session, (state) => state.slideshows !== undefined);
+
+    landList();
+    await landed;
+    await api.settled();
+
+    expect(session.state.pending).toBe("show");
+    answerShow();
+    await showing;
+    expect(opened).toEqual([`/r/${SECRET}`]);
+  });
+
+  it("keeps a failed show offered when the list fails after it", async () => {
+    const { session, api } = harness();
+    api.listDown = true;
+    const failList = api.hold("list");
+    session.open(CODE);
+    await api.settled();
+    session.select("hike");
+    api.down = true;
+    await session.show();
+    const failed = when(session, (state) => state.listUnanswered);
+
+    failList();
+    await failed;
+
+    expect(session.state).toMatchObject({ unanswered: "show", pending: null });
   });
 
   it("disconnects when the sheet closes before a slideshow was shown", async () => {

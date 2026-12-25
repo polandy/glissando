@@ -1,57 +1,43 @@
-// Spec: docs/dev/tv_remote/REMOTE_PAGE.md, docs/dev/tv_remote/SESSIONS.md, docs/dev/tv_remote/TV_PAGE.md
-import { expect, test, type Page } from "@playwright/test";
+// Spec: docs/dev/tv_remote/REMOTE_PAGE.md, docs/dev/tv_remote/SESSIONS.md, docs/dev/tv_remote/TV_PAGE.md, docs/dev/tv_remote/IN_THE_APP.md
+import { expect, test } from "@playwright/test";
 import { GERMAN_BROWSER } from "./support/app";
 import { SESSION_IDLE_MS } from "../server/tv/tv-hub";
 import { openApp } from "./support/browser";
 import { fakeGlissandoServer } from "./support/fake-glissando-server";
-import { pictureTakenOn } from "./support/media";
 import { createServerSlideshow } from "./support/server-slideshow";
+import {
+  TV_CODE_LENGTH,
+  enterCode,
+  expectNoSidewaysScroll,
+  openServerSlideshow,
+  openTvPage,
+  tvCode,
+} from "./support/tv";
 import { chooseShareRow } from "./support/share";
 
 test.use(GERMAN_BROWSER);
 
-const TV_CODE_LENGTH = 4;
 const TV_SCREENS = [
   { width: 400, height: 320 },
   { width: 1280, height: 720 },
   { width: 1920, height: 1080 },
 ];
 
-/** The 4-letter code the TV page shows while unpaired (`tv-parts.ts`'s `tv-code` test id). */
-function tvCode(tv: Page) {
-  return tv.getByTestId("tv-code");
-}
+const SHOW_THIS = /^„.+“ auf dem Fernseher zeigen$/;
+const OTHER_TITLE = "Winter in den Bergen";
 
 test("E2E-051 the TV shows a code, the phone claims it and chooses the slideshow, and the remote pauses it", async ({
   page,
 }) => {
-  let jpeg: Uint8Array | null = null;
-  const server = await fakeGlissandoServer(page, () => {
-    if (jpeg === null) throw new Error("a photo was asked for before the case made one");
-    return jpeg;
-  });
-  await openApp(page);
-  jpeg = (await pictureTakenOn(page, "photo.jpg", "2019-07-02", "#4db6ac")).buffer;
-  await createServerSlideshow(page);
+  const server = await openServerSlideshow(page);
 
-  const tv = await page.context().newPage();
-  server.attachPage(tv);
-  await tv.goto("/tv");
-  await expect(tvCode(tv)).toHaveText(new RegExp(`^.{${TV_CODE_LENGTH}}$`));
-  const code = (await tvCode(tv).textContent()) ?? "";
+  const { tv, code } = await openTvPage(page, server);
 
-  await page.getByRole("button", { name: "Am Fernseher", exact: true }).click();
-  const sheet = page.getByRole("dialog", { name: "Auf dem Fernseher zeigen" });
-  await sheet
-    .getByRole("group", { name: "Code vom Fernseher" })
-    .getByRole("textbox")
-    .first()
-    .fill(code);
+  const sheet = await enterCode(page, code);
   await expect(sheet.getByText(`Mit Fernseher ${code} verbunden`, { exact: true })).toBeVisible();
   await expect(tv.getByRole("heading", { name: /Handy verbunden/ })).toBeVisible();
 
-  await sheet.getByRole("button", { name: /\d+ Bild/ }).click();
-  await sheet.getByRole("button", { name: "Auf dem Fernseher zeigen", exact: true }).click();
+  await sheet.getByRole("button", { name: SHOW_THIS }).click();
 
   // Choosing the slideshow navigates this same tab away, to become the remote.
   await page.waitForURL(/\/r\//);
@@ -69,14 +55,7 @@ test("E2E-051 the TV shows a code, the phone claims it and chooses the slideshow
 test("E2E-052 a guest on the share page scans the QR, and the remote pauses and skips the TV's slideshow", async ({
   page,
 }) => {
-  let jpeg: Uint8Array | null = null;
-  const server = await fakeGlissandoServer(page, () => {
-    if (jpeg === null) throw new Error("a photo was asked for before the case made one");
-    return jpeg;
-  });
-  await openApp(page);
-  jpeg = (await pictureTakenOn(page, "photo.jpg", "2019-07-02", "#4db6ac")).buffer;
-  await createServerSlideshow(page);
+  const server = await openServerSlideshow(page);
 
   await chooseShareRow(page, "link");
   const sheet = page.getByRole("dialog", { name: "Link schicken" });
@@ -117,33 +96,11 @@ test("E2E-052 a guest on the share page scans the QR, and the remote pauses and 
 test("E2E-145 a second phone that enters a code already claimed is told it matches no TV, and the first stays connected", async ({
   page,
 }) => {
-  let jpeg: Uint8Array | null = null;
-  const server = await fakeGlissandoServer(page, () => {
-    if (jpeg === null) throw new Error("a photo was asked for before the case made one");
-    return jpeg;
-  });
-  await openApp(page);
-  jpeg = (await pictureTakenOn(page, "photo.jpg", "2019-07-02", "#4db6ac")).buffer;
-  await createServerSlideshow(page);
+  const server = await openServerSlideshow(page);
 
-  const tv = await page.context().newPage();
-  server.attachPage(tv);
-  await tv.goto("/tv");
-  await expect(tvCode(tv)).toHaveText(new RegExp(`^.{${TV_CODE_LENGTH}}$`));
-  const code = (await tvCode(tv).textContent()) ?? "";
+  const { tv, code } = await openTvPage(page, server);
 
-  const enterCode = async (phone: Page) => {
-    await phone.getByRole("button", { name: "Am Fernseher", exact: true }).click();
-    const sheet = phone.getByRole("dialog", { name: "Auf dem Fernseher zeigen" });
-    await sheet
-      .getByRole("group", { name: "Code vom Fernseher" })
-      .getByRole("textbox")
-      .first()
-      .fill(code);
-    return sheet;
-  };
-
-  const firstSheet = await enterCode(page);
+  const firstSheet = await enterCode(page, code);
   await expect(
     firstSheet.getByText(`Mit Fernseher ${code} verbunden`, { exact: true }),
   ).toBeVisible();
@@ -153,7 +110,7 @@ test("E2E-145 a second phone that enters a code already claimed is told it match
   server.attachPage(secondPhone);
   await openApp(secondPhone);
   await createServerSlideshow(secondPhone);
-  const secondSheet = await enterCode(secondPhone);
+  const secondSheet = await enterCode(secondPhone, code);
 
   await expect(secondSheet.getByText("Der Code passt zu keinem Fernseher.")).toBeVisible();
   await expect(secondSheet.getByText(/^Mit Fernseher .* verbunden$/)).toBeHidden();
@@ -166,31 +123,13 @@ test("E2E-145 a second phone that enters a code already claimed is told it match
 test("E2E-147 the TV closes its page mid-show, and the remote says the TV is not there and disables its controls", async ({
   page,
 }) => {
-  let jpeg: Uint8Array | null = null;
-  const server = await fakeGlissandoServer(page, () => {
-    if (jpeg === null) throw new Error("a photo was asked for before the case made one");
-    return jpeg;
-  });
-  await openApp(page);
-  jpeg = (await pictureTakenOn(page, "photo.jpg", "2019-07-02", "#4db6ac")).buffer;
-  await createServerSlideshow(page);
+  const server = await openServerSlideshow(page);
 
-  const tv = await page.context().newPage();
-  server.attachPage(tv);
-  await tv.goto("/tv");
-  await expect(tvCode(tv)).toHaveText(new RegExp(`^.{${TV_CODE_LENGTH}}$`));
-  const code = (await tvCode(tv).textContent()) ?? "";
+  const { tv, code } = await openTvPage(page, server);
 
-  await page.getByRole("button", { name: "Am Fernseher", exact: true }).click();
-  const sheet = page.getByRole("dialog", { name: "Auf dem Fernseher zeigen" });
-  await sheet
-    .getByRole("group", { name: "Code vom Fernseher" })
-    .getByRole("textbox")
-    .first()
-    .fill(code);
+  const sheet = await enterCode(page, code);
   await expect(sheet.getByText(`Mit Fernseher ${code} verbunden`, { exact: true })).toBeVisible();
-  await sheet.getByRole("button", { name: /\d+ Bild/ }).click();
-  await sheet.getByRole("button", { name: "Auf dem Fernseher zeigen", exact: true }).click();
+  await sheet.getByRole("button", { name: SHOW_THIS }).click();
   await page.waitForURL(/\/r\//);
   await expect(tv.locator("html")).toHaveAttribute("data-state", "playing");
   await expect(page.getByRole("button", { name: "Pause" })).toBeEnabled();
@@ -210,14 +149,7 @@ test("E2E-147 the TV closes its page mid-show, and the remote says the TV is not
 test("E2E-144 a code whose TV never connected idles out, and the phone is told it matches no TV", async ({
   page,
 }) => {
-  let jpeg: Uint8Array | null = null;
-  const server = await fakeGlissandoServer(page, () => {
-    if (jpeg === null) throw new Error("a photo was asked for before the case made one");
-    return jpeg;
-  });
-  await openApp(page);
-  jpeg = (await pictureTakenOn(page, "photo.jpg", "2019-07-02", "#4db6ac")).buffer;
-  await createServerSlideshow(page);
+  const server = await openServerSlideshow(page);
 
   // A TV page opens its stream at once; a session made by the API alone is a TV that never came.
   const createSession = () =>
@@ -280,4 +212,40 @@ test("E2E-176 the TV's pairing screen captions its QR code and code, without scr
       }),
     ).toBe(true);
   }
+});
+
+test("E2E-186 Andere Diashow wählen shows another slideshow on the connected TV", async ({
+  page,
+}) => {
+  const server = await openServerSlideshow(page);
+  const [own] = server.slideshows;
+  if (own === undefined) throw new Error("the server holds no slideshow");
+  const other = {
+    ...own.document,
+    slideshow: { ...own.document.slideshow, title: OTHER_TITLE },
+  };
+  server.slideshows.push({
+    id: "server-slideshow-2",
+    revision: 1,
+    document: other,
+    share: null,
+    focus: new Map(),
+  });
+
+  const { tv, code } = await openTvPage(page, server);
+
+  const sheet = await enterCode(page, code);
+  await expect(sheet.getByRole("button", { name: SHOW_THIS })).toBeVisible();
+  await expectNoSidewaysScroll(page, sheet);
+
+  await sheet.getByRole("button", { name: "Andere Diashow wählen" }).click();
+  const otherCard = sheet.getByRole("button", { name: new RegExp(`^${OTHER_TITLE}`) });
+  await otherCard.click();
+  await expect(otherCard).toHaveAttribute("aria-pressed", "true");
+  await expectNoSidewaysScroll(page, sheet);
+  await sheet.getByRole("button", { name: "Auf dem Fernseher zeigen", exact: true }).click();
+
+  await page.waitForURL(/\/r\//);
+  await expect(tv.locator("html")).toHaveAttribute("data-state", "playing");
+  await expect(page.getByText(OTHER_TITLE)).toBeVisible();
 });

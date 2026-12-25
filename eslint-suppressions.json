@@ -1632,7 +1632,7 @@
   },
   "src/app/tv-remote/TvSheet.svelte": {
     "glissando-strings/no-magic-string": {
-      "count": 4
+      "count": 2
     }
   },
   "src/app/tv-remote/tv-session-fixtures.ts": {
@@ -1642,7 +1642,7 @@
   },
   "src/app/tv-remote/tv-session.ts": {
     "glissando-strings/no-magic-string": {
-      "count": 11
+      "count": 10
     }
   },
   "src/app/video-export/browser-video-export-device.ts": {
