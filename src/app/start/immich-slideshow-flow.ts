@@ -12,7 +12,7 @@ import {
   START_ROUTE,
 } from "../navigation/route";
 import type { SlideshowHome } from "../routes/slideshow-storage";
-import { INFO_TONE, type Toaster } from "../toast/toaster";
+import { ERROR_TONE, INFO_TONE, type Toaster } from "../toast/toaster";
 import type { NewSlideshowFlow } from "./new-slideshow-flow";
 
 export interface ImmichSlideshowState {
@@ -109,7 +109,7 @@ export class ImmichSlideshowFlow {
       const serverDown = error instanceof ServerLibraryUnavailableError;
       if (!serverDown) this.#ports.reportError(error);
       const left = serverDown && !this.#stillThere();
-      if (left) this.#ports.toaster.show({ text: this.#ports.failedText(), tone: "error" });
+      if (left) this.#ports.toaster.show({ text: this.#ports.failedText(), tone: ERROR_TONE });
       this.#publish({ creating: false, serverDown: serverDown && !left });
     }
   }

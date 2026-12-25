@@ -24,9 +24,6 @@
 </script>
 
 <div class="actions" role="group" aria-label={t("slideshow.selection")} use:keepToastsClear>
-  {#if notice && summary.kind === "count"}
-    <div class="notice">{@render notice()}</div>
-  {/if}
   <span class="summary">
     {#if summary.kind === "hint"}
       {t("immich.pickHint")}
@@ -41,6 +38,9 @@
     {/if}
   </span>
   {#if summary.kind === "count"}
+    {#if notice}
+      <div class="notice">{@render notice()}</div>
+    {/if}
     <button class="btn ghost" type="button" onclick={onClear}>{t("immich.clear")}</button>
     <button class="btn primary" type="button" disabled={busy} aria-busy={busy} onclick={onAdd}>
       {#if busy}<span class="ring" aria-hidden="true"></span>{/if}
@@ -64,7 +64,9 @@
     border-top: 1px solid var(--gl-line);
     background: var(--gl-surface);
   }
+  /* Above the bar's row, though after the summary in the DOM, which holds nothing to focus. */
   .notice {
+    order: -1;
     flex-basis: 100%;
     min-width: 0;
   }
