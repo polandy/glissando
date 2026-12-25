@@ -209,6 +209,9 @@ export function mountScreen(
       onMoodTransition: () => {},
       onMoodMotion: () => {},
       onResetMoodStyle: () => {},
+      onMoodSeconds: () => {},
+      onMoodPictureLength: () => {},
+      onMoodRepeatMusic: () => {},
       onEnergyPacing: (on: boolean) => {
         calls.energyPacingChoices.push(on);
         props.slideshow = { ...props.slideshow, energyPacing: on };

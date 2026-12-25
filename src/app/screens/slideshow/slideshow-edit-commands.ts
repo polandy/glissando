@@ -3,6 +3,7 @@ import type { CardInput } from "../../../library/stored-card";
 import type { StoredCard } from "../../../library/stored-slideshow";
 import type { PortraitPictures } from "../../../library/portrait-pictures";
 import type { SlideshowTransition } from "../../../library/own-timing";
+import type { PictureLength } from "../../../library/picture-length";
 import type { SlideshowMotion } from "../../../library/slideshow-motion";
 import type { SlideshowMood } from "../../../library/slideshow-mood";
 import type { SlideshowLook } from "../../../player";
@@ -31,6 +32,12 @@ export interface SlideshowEditCommands {
   readonly onMoodMotion: (motion: SlideshowMotion | undefined) => void;
   /** "Back to automatic" for the Mood sheet's transition and motion. */
   readonly onResetMoodStyle: () => void;
+  /** The Mood sheet's slider was released on another step: own seconds, also with music. */
+  readonly onMoodSeconds: (seconds: number) => void;
+  /** The Mood sheet's picture-length radios; `undefined` fills the music. */
+  readonly onMoodPictureLength: (length: PictureLength | undefined) => void;
+  /** The Mood sheet's "Repeat the music", with an undo. */
+  readonly onMoodRepeatMusic: () => void;
   /** A choice was picked in the portrait pictures sheet. */
   readonly onPortraitPictures: (choice: PortraitPictures) => void;
   /** "Back to automatic" in the portrait pictures sheet. */

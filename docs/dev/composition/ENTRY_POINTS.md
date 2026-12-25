@@ -20,6 +20,8 @@
   loudness the library holds), and again when a song's beats or loudness arrive. A record with
   music whose beats were not all found carries `durationApproximate`, and is shown as "ca. 1:38".
   The field is derived, so a `.glissando` file does not hold it and a record without it stays valid.
+  The slideshow's screen rereads the stamp once each edit is saved and once beats are found, while
+  the player is closed (`refreshDuration`).
 
 See `docs/dev/adr/0002-transitions-inside-slide-durations.md` for why a transition runs inside
 its slide's duration, and `docs/dev/PLAYER.md` for the JSON contract these functions produce.

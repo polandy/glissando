@@ -16,10 +16,12 @@ export type ResettableSetting =
   | "chapterTitle"
   | "chapterSubtitle"
   | "videoClip"
-  | "alone";
+  | "alone"
+  | "repeatMusic";
 
 export const MOOD_SETTING = "slideshowMood" satisfies ResettableSetting;
 export const TRANSITION_SETTING = "slideshowTransition" satisfies ResettableSetting;
+export const REPEAT_MUSIC_SETTING = "repeatMusic" satisfies ResettableSetting;
 
 interface PendingReset {
   readonly toast: ToastMessage;

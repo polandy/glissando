@@ -123,6 +123,7 @@ export const en: Catalogue = {
   "slideshow.removeNoPictures": "Remove pictures",
   "slideshow.removePictures": { one: "Remove picture", other: "Remove {count} pictures" },
   "slideshow.done": "Done",
+  "slideshow.pictureTimes": "Picture length",
   "slideshow.lastPictureStays":
     "The last picture stays. To get rid of it, delete the whole slideshow.",
   "slideshow.everyPictureStays":
@@ -699,6 +700,14 @@ export const en: Catalogue = {
   "mood.keepsChosen": "Pictures with a chosen picture length, transition or motion keep them.",
   "mood.energyStripQuiet": "quiet → longer",
   "mood.energyStripLoud": "loud → quicker",
+  "mood.lengthAbout": "about {seconds}",
+  "mood.lengthAverage": "{seconds} on average",
+  "mood.wholeSlideshow": "Whole slideshow",
+  "mood.noticeEnds": "Ends with the music.",
+  "mood.noticeFades": "The music fades out at the end.",
+  "mood.noticeRepeats": "The music repeats and fades out at the end.",
+  "mood.noticeFitted": "Shortened to {seconds} each so the pictures end with the music.",
+  "mood.repeatOn": "The music repeats until the slideshow ends.",
   // English copy of the slideshow's portrait pictures setting and its picture editor toggle.
   "slideshow.portraitPictures": "Portrait pictures",
   "portrait.choice-automatic": "Automatic",

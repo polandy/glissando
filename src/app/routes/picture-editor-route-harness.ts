@@ -141,6 +141,7 @@ export async function mountRoute(
     moodNowCustomText: () => "Keine Stimmung ist an",
     moodLeftKeepsRestText: () => "",
     moodStyleResetText: () => "",
+    moodRepeatOnText: () => "",
     songRemovedText: () => "Song entfernt",
     shuffledText: () => "",
     sortedByDateText: () => "",

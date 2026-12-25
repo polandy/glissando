@@ -1,0 +1,148 @@
+<script lang="ts">
+  import { tick } from "svelte";
+  import {
+    MAX_SECONDS_PER_PICTURE,
+    MIN_SECONDS_PER_PICTURE,
+    SECONDS_PER_PICTURE_STEP,
+  } from "../../library/stored-slideshow";
+  import { inBackground } from "../errors/background";
+  import { getTranslator } from "../i18n/context";
+
+  /** 2 to 15 s in half seconds: live while it moves, stored on release unless back where it began. */
+  let {
+    seconds,
+    label,
+    valueText,
+    onDraft,
+    onSeconds,
+  }: {
+    /** Where the thumb stands while nothing moves it. */
+    seconds: number;
+    label: string;
+    /** The length in force, at the right of the label. */
+    valueText: string;
+    /** The step under the moving thumb; `null` while it stands on `seconds`. */
+    onDraft: (seconds: number | null) => void;
+    onSeconds: (seconds: number) => void;
+  } = $props();
+
+  const { t } = getTranslator();
+  const PERCENT = 100;
+
+  let draft = $state<number | null>(null);
+  const share = $derived(
+    ((draft ?? seconds) - MIN_SECONDS_PER_PICTURE) /
+      (MAX_SECONDS_PER_PICTURE - MIN_SECONDS_PER_PICTURE),
+  );
+
+  function moved(input: HTMLInputElement): void {
+    const value = Number(input.value);
+    draft = value === seconds ? null : value;
+    onDraft(draft);
+  }
+
+  function released(input: HTMLInputElement): void {
+    const value = Number(input.value);
+    draft = null;
+    onDraft(null);
+    if (value !== seconds) {
+      onSeconds(value);
+    }
+    // The thumb goes to the length in force, which music may keep where it was.
+    inBackground(tick().then(() => (input.value = String(seconds))));
+  }
+</script>
+
+<div class="slider">
+  <div class="top">
+    <span class="label">{label}</span>
+    <span class="mono value">{valueText}</span>
+  </div>
+  <div class="range" style:--fill="{share * PERCENT}%">
+    <input
+      type="range"
+      min={MIN_SECONDS_PER_PICTURE}
+      max={MAX_SECONDS_PER_PICTURE}
+      step={SECONDS_PER_PICTURE_STEP}
+      value={seconds}
+      aria-label={label}
+      aria-valuetext={valueText}
+      oninput={(event) => moved(event.currentTarget)}
+      onchange={(event) => released(event.currentTarget)}
+    />
+  </div>
+  <div class="scale mono" aria-hidden="true">
+    <span>{t("editor.lengthScale", { seconds: MIN_SECONDS_PER_PICTURE })}</span>
+    <span>{t("editor.lengthScale", { seconds: MAX_SECONDS_PER_PICTURE })}</span>
+  </div>
+</div>
+
+<style>
+  .slider {
+    --thumb: 24px;
+    display: grid;
+    gap: 2px;
+  }
+  .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .label {
+    font-size: var(--gl-size-label);
+    font-weight: var(--gl-weight-semibold);
+  }
+  .value {
+    font-size: var(--gl-size-label);
+    font-weight: var(--gl-weight-medium);
+  }
+  .range {
+    position: relative;
+    height: var(--gl-hit-min);
+  }
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    background: transparent;
+    appearance: none;
+    cursor: pointer;
+  }
+  input::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 3px;
+    background: linear-gradient(to right, var(--gl-accent) var(--fill), var(--gl-line) var(--fill));
+  }
+  input::-moz-range-track {
+    height: 6px;
+    border-radius: 3px;
+    background: linear-gradient(to right, var(--gl-accent) var(--fill), var(--gl-line) var(--fill));
+  }
+  input::-webkit-slider-thumb {
+    appearance: none;
+    width: var(--thumb);
+    height: var(--thumb);
+    margin-top: calc((6px - var(--thumb)) / 2);
+    border: 2px solid var(--gl-accent);
+    border-radius: 50%;
+    background: var(--gl-surface);
+    box-shadow: var(--gl-shadow);
+  }
+  input::-moz-range-thumb {
+    box-sizing: border-box;
+    width: var(--thumb);
+    height: var(--thumb);
+    border: 2px solid var(--gl-accent);
+    border-radius: 50%;
+    background: var(--gl-surface);
+  }
+  .scale {
+    display: flex;
+    justify-content: space-between;
+    color: var(--gl-muted);
+    font-size: var(--gl-size-small);
+  }
+</style>

@@ -91,7 +91,7 @@ function paceText(
 }
 
 /** How long a single automatic picture shows, as `composeSlideshow` shares it out. */
-function picturePace(
+export function picturePace(
   stored: StoredSlideshow,
   mood: SlideshowMood | undefined,
   beats: SongBeats,
