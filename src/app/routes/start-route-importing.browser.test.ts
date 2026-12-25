@@ -64,7 +64,7 @@ describe("the start screen while the pictures of a slideshow come in", () => {
     const { imports, end } = runningImport();
     const mounted = mountStart(await storeWithShow(), { runningImports: imports });
     destroy = mounted.destroy;
-    await whenRendered(mounted.target, "article");
+    await whenRendered(mounted.target, "ul.grid");
 
     await expectBlocked(2);
     end();
@@ -84,7 +84,7 @@ describe("the start screen while the pictures of a slideshow come in", () => {
 
   it("offers none beside a file that is no slideshow", async () => {
     const props = {
-      notice: { fileName: "x.zip", problem: { kind: "foreign" } } as const,
+      notice: { origin: "library", fileName: "x.zip", problem: { kind: "foreign" } } as const,
       onPick: () => {},
       onCreate: () => {},
       onReload: () => {},

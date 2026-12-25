@@ -110,10 +110,6 @@
       }),
   );
   const stored = $derived(screenSlideshow.stored);
-  const loaded = $derived(stored !== null);
-  const playerOpen = $derived(playing !== null);
-  // An open player keeps the pictures it opened with while an import adds more.
-  const played = $derived(playerOpen && loaded ? untrack(() => stored) : null);
   const editor = $derived(screenSlideshow.editor);
   const saving = $derived(screenSlideshow.saving);
   const exports = initialOf(
@@ -262,10 +258,12 @@
 {:else}
   <RouteSkeleton variant="strip" />
 {/if}
-{#if playing !== null && played !== null}
+{#if playing !== null && stored !== null}
+  <!-- An open player keeps the pictures it opened with while an import adds more. -->
+  {@const opened = untrack(() => stored)}
   <PlayerLayer
     {store}
-    stored={played}
+    stored={opened}
     {musicOutput}
     {decodeClipSound}
     onClose={onBack}
