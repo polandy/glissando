@@ -33,8 +33,11 @@ base64url characters shows the ended card without opening a stream.
 - **Commands** go out as POSTs; a 409 `tvAway` becomes the "The TV is not there" state; a 404
   `noSuchTv` ends the remote; any other failure is shown on the page as an error with "Try
   again", which resends the failed command.
-- **Code**: `src/remote-page/` — `remote-model.ts` (state and interpolation, pure),
-  `remote-stream.ts` (the `EventSource` behind a port), `remote-view.ts`, `main.ts`,
+- **Code**: `src/remote-page/` — `remote-model.ts` (what each stream event and
+  command answer changes, pure), `remote-screen.ts` (the state and what a remote shows of it at a
+  time, position interpolation included, pure), `remote-stream.ts` (the `EventSource` behind a
+  port, and the commands; its `close` ends both, which this page never calls, so that one restored
+  from the back/forward cache keeps working), `remote-view.ts`, `main.ts`,
   `remote-page-words.ts`, `remote-page-contract.ts` (the secret's path, the words block),
   `remote-page-html.ts` (the page and its policy), `remote-page.css`; the words from the
   catalogue in `src/app/remote-page/remote-page-languages.ts`; the dark tokens and inlined fonts

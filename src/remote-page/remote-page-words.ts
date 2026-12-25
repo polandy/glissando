@@ -1,4 +1,4 @@
-import type { Playback } from "./remote-model.ts";
+import type { Playback } from "./remote-screen.ts";
 
 /** Built into remote.html for both languages (docs/dev/tv_remote/REMOTE_PAGE.md). */
 export const REMOTE_TEXT_KEYS = [
