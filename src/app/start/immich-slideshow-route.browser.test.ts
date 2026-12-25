@@ -8,6 +8,7 @@ import { ImmichBrowser } from "../immich/immich-browser";
 import { until } from "../immich/testing/immich-route-harness";
 import { SERVER_HOME } from "../import/import-session-types";
 import { CREATED_AT, sessionWith } from "../import/testing/import-session-fixtures";
+import type { Route } from "../navigation/route";
 import { buttonNamed } from "../testing/by-role";
 import { mountWithTranslator } from "../testing/mount-with-translator";
 import { ImmichSlideshowFlow } from "./immich-slideshow-flow";
@@ -17,6 +18,7 @@ const PHONES = [
   { width: 320, height: 640 },
   { width: 412, height: 915 },
 ];
+const IMMICH_FOR_NEW: Route = { screen: "immich", opened: null, slideshowId: null };
 const NOT_ANSWERING = "Die Diashow wurde nicht erstellt. Dein Glissando-Server antwortet nicht.";
 
 let destroy: (() => void) | null = null;
@@ -31,7 +33,11 @@ function mountSelected(createOnServer: (slideshow: StoredSlideshow) => Promise<S
   const created: StoredSlideshow[] = [];
   const shown: string[] = [];
   const flow = new ImmichSlideshowFlow({
-    navigator: { open: () => {}, backTo: () => {} },
+    navigator: { route: IMMICH_FOR_NEW, open: () => {}, backTo: () => {} },
+    toaster: { show: () => {} },
+    madeText: () => "made",
+    openLabel: () => "open",
+    failedText: () => "not answering",
     library: { takeFromImmich: () => Promise.resolve() },
     newIntake: () => sessionWith().session.intake,
     newId: () => "new",
@@ -97,6 +103,19 @@ describe("ImmichSlideshowRoute", () => {
     );
   });
 
+  it("takes the notice away with the selection", async () => {
+    const { flow, target } = mountSelected(unanswered);
+    buttonNamed(target, "2 hinzufügen").click();
+    await until(flow, (state) => state.serverDown);
+    flushSync();
+    expect(target.querySelector('[role="alert"]')).not.toBeNull();
+
+    buttonNamed(target, "Auswahl entfernen").click();
+    flushSync();
+
+    expect(target.querySelector('[role="alert"]')).toBeNull();
+  });
+
   it("holds the confirm button busy while the slideshow is made", async () => {
     const answer = Promise.withResolvers<StoredSlideshow>();
     const { flow, target, created, shown } = mountSelected(() => answer.promise);
@@ -107,6 +126,7 @@ describe("ImmichSlideshowRoute", () => {
     const confirm = buttonNamed(target, "2 hinzufügen");
     expect(confirm.disabled).toBe(true);
     expect(confirm.getAttribute("aria-busy")).toBe("true");
+    expect(confirm.querySelector(".ring")).not.toBeNull();
     confirm.click();
 
     answer.resolve({ ...(created[0] as StoredSlideshow), id: "on-server" }); // cast: made above

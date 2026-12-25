@@ -66,10 +66,15 @@ function setUp(createOnServer: (slideshow: StoredSlideshow) => Promise<StoredSli
   });
   const libraryStates: NewSlideshowState[] = [];
   library.subscribe((state) => libraryStates.push(state));
+  const toaster = new Toaster(new FakeScheduler());
   const flow = new ImmichSlideshowFlow({
     ...common,
     navigator,
     library,
+    toaster,
+    madeText: () => "made",
+    openLabel: () => "open",
+    failedText: () => "not answering",
     newIntake,
     createOnServer: (slideshow) => {
       onServer.push(slideshow);
@@ -82,6 +87,7 @@ function setUp(createOnServer: (slideshow: StoredSlideshow) => Promise<StoredSli
   flow.subscribe((state) => states.push(state));
   return {
     flow,
+    toaster,
     store,
     navigator,
     songsChosen,
@@ -94,6 +100,8 @@ function setUp(createOnServer: (slideshow: StoredSlideshow) => Promise<StoredSli
     libraryStates,
   };
 }
+
+const SETTINGS: Route = { screen: "settings" };
 
 const asCreated = (slideshow: StoredSlideshow) =>
   Promise.resolve({ ...slideshow, id: "on-server" });
@@ -191,5 +199,56 @@ describe("ImmichSlideshowFlow", () => {
 
     expect(flow.browsing).not.toBe(first);
     expect(flow.withVideos).toBe(true);
+  });
+
+  it("leaves the user where they went and offers the slideshow made after the browser was left", async () => {
+    const answer = Promise.withResolvers<StoredSlideshow>();
+    const { flow, navigator, toaster, onServer, shown } = setUp(() => answer.promise);
+    flow.open(SERVER_HOME);
+    const taking = flow.take(PHOTOS);
+    navigator.open(SETTINGS);
+
+    answer.resolve({ ...(onServer[0] as StoredSlideshow), id: "on-server" }); // cast: taken above
+    await taking;
+
+    expect(shown).toEqual([]);
+    expect(navigator.route).toEqual(SETTINGS);
+    expect(toaster.current?.text).toBe("made");
+    toaster.current?.action?.run();
+    expect(navigator.route).toEqual({ screen: "slideshow", slideshowId: "on-server" });
+  });
+
+  it("says by a toast that the Glissando server did not answer after the browser was left", async () => {
+    const answer = Promise.withResolvers<StoredSlideshow>();
+    const { flow, navigator, toaster, shown } = setUp(() => answer.promise);
+    flow.open(SERVER_HOME);
+    const taking = flow.take(PHOTOS);
+    navigator.open(START_ROUTE);
+
+    answer.reject(new ServerLibraryUnavailableError("POST /api/slideshows"));
+    await taking;
+
+    expect(shown).toEqual([]);
+    expect(toaster.current).toEqual(expect.objectContaining({ text: "not answering", tone: "error" }));
+    expect(flow.state).toEqual({ creating: false, serverDown: false });
+  });
+
+  it("keeps a running creation busy across a new visit, which cannot start a second one", async () => {
+    const answer = Promise.withResolvers<StoredSlideshow>();
+    const { flow, navigator, onServer, shown } = setUp(() => answer.promise);
+    flow.open(SERVER_HOME);
+    const browsing = flow.browsing;
+    const taking = flow.take(PHOTOS);
+    navigator.open(START_ROUTE);
+
+    flow.open(SERVER_HOME);
+    expect(flow.state).toEqual({ creating: true, serverDown: false });
+    expect(flow.browsing).toBe(browsing);
+    const second = flow.take(PHOTOS);
+
+    answer.resolve({ ...(onServer[0] as StoredSlideshow), id: "on-server" }); // cast: taken above
+    await Promise.all([taking, second]);
+    expect(onServer).toHaveLength(1);
+    expect(shown).toEqual(["on-server"]);
   });
 });
