@@ -1,13 +1,13 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import type { ExifGps } from "../../src/import/exif-gps";
+import { addSongsInMusicEditor } from "./add-songs";
 import {
   chooseFiles,
   choosePictures,
-  createFromMusicStep,
-  createWithoutMusic,
+  createFromFiles,
+  editsStored,
   expectSlideshowScreen,
   openImport,
-  openMusicStep,
 } from "./creation-steps";
 import { pictureTakenOnAt } from "./gps-media";
 import { pictureTakenOn, type TestFile } from "./media";
@@ -15,7 +15,7 @@ import { pictureTakenOn, type TestFile } from "./media";
 /** A German browser, so the copy a case asserts is the German catalogue's. */
 export const GERMAN_BROWSER = { locale: "de-DE" } as const;
 
-export { chooseFiles, choosePictures, expectSlideshowScreen, openImport };
+export { chooseFiles, choosePictures, editsStored, expectSlideshowScreen, openImport };
 
 const PICTURE_COLOURS = ["#ff8a65", "#4db6ac", "#ffd54f", "#9575cd"] as const;
 
@@ -119,8 +119,7 @@ export async function createSlideshowFromFiles(
   files: TestFile[],
   secondsPerPicture?: number,
 ): Promise<void> {
-  await openMusicStep(page, files);
-  await createWithoutMusic(page);
+  await createFromFiles(page, files);
   if (secondsPerPicture !== undefined) {
     await setPictureLengthWithoutMusic(page, secondsPerPicture);
   }
@@ -133,11 +132,6 @@ export async function createSlideshow(
   secondsPerPicture?: number,
 ): Promise<void> {
   await createSlideshowFromFiles(page, await picturesTakenOn(page, days), secondsPerPicture);
-}
-
-/** The screen is busy from an edit until stored; assert the edit's own result first. */
-export async function editsStored(page: Page): Promise<void> {
-  await expect(page.getByTestId("editing-screen")).toHaveAttribute("aria-busy", "false");
 }
 
 /** The picture editor's caption field. */
@@ -188,18 +182,14 @@ export async function chooseCustomMood(page: Page): Promise<void> {
 /** The capture days a slideshow with music imports unless told otherwise. */
 const THREE_JULY_DAYS = ["2025-07-12", "2025-07-14", "2025-07-20"] as const;
 
-/** Imports `files` with `tracks` as the music's songs, in this order, left on Calm (ADR-0050). */
+/** Creates from `files`, then adds `tracks` as the music's songs, in this order; left on Calm. */
 export async function createSlideshowFromFilesWithSongs(
   page: Page,
   files: TestFile[],
   tracks: readonly TestFile[],
 ): Promise<void> {
-  await openMusicStep(page, files);
-  await chooseFiles(page, page.getByRole("button", { name: "Dateien wählen" }), [...tracks]);
-  for (const track of tracks) {
-    await expect(page.getByText(track.name, { exact: true })).toBeVisible();
-  }
-  await createFromMusicStep(page);
+  await createSlideshowFromFiles(page, files);
+  await addSongsInMusicEditor(page, tracks);
 }
 
 /** `createSlideshowFromFilesWithSongs` with one picture per capture day in `days`. */
@@ -211,7 +201,7 @@ export async function createSlideshowWithSongs(
   await createSlideshowFromFilesWithSongs(page, await picturesTakenOn(page, days), tracks);
 }
 
-/** Imports with `track`, left on Calm (ADR-0050); `fill` leaves the mood to fill the music. */
+/** Creates with `track`, left on Calm (ADR-0050); `fill` leaves the mood to fill the music. */
 export async function createSlideshowWithMusic(
   page: Page,
   track: TestFile,

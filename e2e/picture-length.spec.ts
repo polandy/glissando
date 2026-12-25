@@ -1,14 +1,11 @@
+// Spec: docs/dev/app/MUSIC_EDITOR.md
 import { showMusicDetails } from "./support/switch";
 import { expect, test } from "@playwright/test";
 import {
-  chooseFiles,
-  choosePictures,
   createSlideshow,
-  expectSlideshowScreen,
+  createSlideshowWithMusic,
   editsStored,
   GERMAN_BROWSER,
-  openImport,
-  picturesTakenOn,
 } from "./support/app";
 import { openApp } from "./support/browser";
 import { clickTrackWav } from "./support/media";
@@ -24,19 +21,7 @@ test("E2E-040 with music the pictures keep the mood's length on the beat until t
     lengthSection.getByRole("radio", { name: `Je etwa ${seconds}` });
   const fill = lengthSection.getByRole("radio", { name: "Musik füllen" });
   await openApp(page);
-  await openImport(page);
-  await choosePictures(
-    page,
-    await picturesTakenOn(page, ["2025-07-12", "2025-07-14", "2025-07-20"]),
-    3,
-  );
-  await page.getByRole("button", { name: "Weiter" }).click();
-  await chooseFiles(page, page.getByRole("button", { name: "Dateien wählen" }), [track]);
-
-  // Calm's 3 × 7 s are shorter than the 60 s track, so it fades out with the last picture.
-  await expect(page.getByText("Die Musik blendet mit dem letzten Bild aus.")).toBeVisible();
-  await page.getByRole("button", { name: "Diashow erstellen" }).click();
-  await expectSlideshowScreen(page);
+  await createSlideshowWithMusic(page, track, { days: ["2025-07-12", "2025-07-14", "2025-07-20"] });
 
   await page.getByRole("button", { name: /^Musik Takt\.wav/ }).click();
   await showMusicDetails(page);
