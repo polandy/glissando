@@ -1,5 +1,6 @@
 import { flushSync, tick } from "svelte";
 import { afterEach, describe, expect, it } from "vitest";
+import { page } from "vitest/browser";
 import { mountWithTranslator } from "../testing/mount-with-translator";
 import { CODE, SECRET, harness } from "./tv-session-fixtures";
 import TvControl from "./TvControl.svelte";
@@ -9,7 +10,13 @@ let destroy: (() => void) | null = null;
 afterEach(() => {
   destroy?.();
   destroy = null;
+  document.documentElement.removeAttribute("data-theme");
 });
+
+const PHONES = [
+  { width: 320, height: 640 },
+  { width: 412, height: 915 },
+];
 
 let opener: HTMLButtonElement | null = null;
 afterEach(() => {
@@ -68,8 +75,8 @@ describe("The Show on TV sheet (tv_remote/IN_THE_APP.md)", () => {
     expect(document.activeElement).toBe(boxes()[0]);
   });
 
-  it("fills the boxes letter by letter, upper-cased, and Verbinden waits for four", async () => {
-    const { openSheet, enter, boxes, button, dialog } = await mountControl();
+  it("fills the boxes letter by letter, upper-cased, and waits for four", async () => {
+    const { openSheet, enter, boxes, dialog, api } = await mountControl();
     await openSheet();
 
     await enter(0, "k");
@@ -80,10 +87,25 @@ describe("The Show on TV sheet (tv_remote/IN_THE_APP.md)", () => {
 
     expect(boxes().map((box) => box.value)).toEqual(["K", "X", "Q", ""]);
     expect(document.activeElement).toBe(boxes()[3]);
-    expect(dialog()?.textContent).toContain("3 von 4 Buchstaben");
-    expect(button("Verbinden").disabled).toBe(true);
+    expect(dialog()?.textContent).toContain(
+      "Nach dem vierten Buchstaben verbindet es sich von selbst.",
+    );
+    expect(api.codes.has(CODE)).toBe(true);
+  });
+
+  it("connects after the fourth letter without a button", async () => {
+    const { openSheet, enter, boxes, dialog, api } = await mountControl();
+    await openSheet();
+    await enter(0, "KXQ");
+    const answer = api.hold("claim");
+
     await enter(3, "m");
-    expect(button("Verbinden").disabled).toBe(false);
+
+    expect(dialog()?.querySelector('[role="status"]')?.textContent).toBe("Verbinde …");
+    expect(boxes().map((box) => box.readOnly)).toEqual([true, true, true, true]);
+    expect([...(dialog()?.querySelectorAll("button") ?? [])]).toHaveLength(1);
+    answer();
+    await expect.element(page.getByRole("button", { name: "Trennen" })).toBeVisible();
   });
 
   it("fills all four boxes from a pasted code", async () => {
@@ -95,24 +117,76 @@ describe("The Show on TV sheet (tv_remote/IN_THE_APP.md)", () => {
     expect(boxes().map((box) => box.value)).toEqual(["K", "X", "Q", "M"]);
   });
 
-  it("says a code matches no TV, and Neu eingeben empties the boxes", async () => {
-    const { openSheet, enter, click, dialog, boxes } = await mountControl();
+  it("shows the wrong-code notice under emptied boxes with focus on the first", async () => {
+    const { openSheet, enter, dialog, boxes } = await mountControl();
     await openSheet();
+
     await enter(0, "ABCD");
 
-    await click("Verbinden");
-    expect(dialog()?.textContent).toContain("Dieser Code passt zu keinem Fernseher");
-    await click("Neu eingeben");
-
+    const notice = dialog()?.querySelector('[role="alert"]');
+    expect(notice?.textContent?.replace(/\s+/g, " ").trim()).toBe(
+      "Der Code passt zu keinem Fernseher. Prüfe die Buchstaben am Fernseher und gib sie noch einmal ein.",
+    );
     expect(boxes().map((box) => box.value)).toEqual(["", "", "", ""]);
+    expect(document.activeElement).toBe(boxes()[0]);
+    const lastBox = boxes()[3]?.getBoundingClientRect();
+    expect(notice?.getBoundingClientRect().top).toBeGreaterThan(lastBox?.bottom ?? Infinity);
+    await enter(0, "k");
+    expect(dialog()?.querySelector('[role="alert"]')).toBeNull();
   });
+
+  it("disables the boxes after too many wrong codes", async () => {
+    const { openSheet, enter, dialog, boxes, api } = await mountControl();
+    api.lockedOut = true;
+    await openSheet();
+
+    await enter(0, CODE);
+
+    expect(dialog()?.querySelector('[role="alert"]')?.textContent).toContain(
+      "Zu viele falsche Codes. Warte ein paar Minuten und versuche es dann noch einmal.",
+    );
+    expect(boxes().map((box) => box.disabled)).toEqual([true, true, true, true]);
+    expect(dialog()?.textContent).not.toContain("von selbst");
+    expect(dialog()?.querySelector('button[aria-label="Schließen"]')).not.toBeNull();
+  });
+
+  it.each(["light", "dark"])(
+    "never scrolls sideways on a phone, whatever the code step says, %s",
+    async (theme) => {
+      document.documentElement.setAttribute("data-theme", theme);
+      const { openSheet, enter, dialog, api } = await mountControl();
+      await openSheet();
+      const fits = async () => {
+        for (const { width, height } of PHONES) {
+          await page.viewport(width, height);
+          const root = document.documentElement;
+          expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth);
+          const past = [...(dialog()?.querySelectorAll("*") ?? [])].filter(
+            (element) => element.getBoundingClientRect().right > root.clientWidth + 0.5,
+          );
+          expect(past).toEqual([]);
+        }
+      };
+
+      await fits();
+      await enter(0, "ABCD");
+      await fits();
+      api.down = true;
+      await enter(0, CODE);
+      await fits();
+      api.down = false;
+      api.lockedOut = true;
+      await enter(3, CODE.slice(3));
+      expect(dialog()?.textContent).toContain("Zu viele falsche Codes");
+      await fits();
+    },
+  );
 
   it("offers the slideshows after connecting, then shows the chosen one on the TV", async () => {
     const { openSheet, enter, click, dialog, opened, api } = await mountControl();
     await openSheet();
     await enter(0, CODE);
 
-    await click("Verbinden");
     expect(dialog()?.querySelector(".pill")?.textContent).toBe(`Mit Fernseher ${CODE} verbunden`);
     const pressed = dialog()?.querySelector('.card[aria-pressed="true"]');
     expect(pressed?.textContent).toContain("Mountain hike");
@@ -134,10 +208,9 @@ describe("The Show on TV sheet (tv_remote/IN_THE_APP.md)", () => {
   it("shows the server's error with Erneut versuchen, which connects", async () => {
     const { openSheet, enter, click, dialog, api } = await mountControl();
     await openSheet();
-    await enter(0, CODE);
     api.down = true;
+    await enter(0, CODE);
 
-    await click("Verbinden");
     expect(dialog()?.querySelector('[role="alert"]')?.textContent).toContain(
       "Dein Glissando-Server antwortet nicht.",
     );
@@ -152,7 +225,6 @@ describe("The Show on TV sheet (tv_remote/IN_THE_APP.md)", () => {
     const { openSheet, enter, click, dialog, openedBy, api } = await mountControl();
     await openSheet();
     await enter(0, CODE);
-    await click("Verbinden");
 
     await click("Trennen");
 
