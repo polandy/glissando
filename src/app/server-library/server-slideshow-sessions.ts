@@ -1,17 +1,24 @@
 import { storedDuration } from "../../compose";
 import type { LibraryStore } from "../../library/library-store";
 import { MILLISECONDS_PER_SECOND } from "../../player";
+import { createRemoteApi } from "../../remote-page/remote-stream";
 import { HttpTvClient } from "../../server-library/http-tv-client";
 import type { Scheduler } from "../../ui-kit/scheduler";
+import type { Navigator } from "../navigation/navigator";
+import { openTvRemote } from "../navigation/open-tv-remote";
+import { inBackground } from "../errors/background";
 import { browserShareLinkDevice } from "../share-link/browser-share-link-device";
 import { ShareLinkSession, type ShareLinkApi } from "../share-link/share-link-session";
 import { readTvCodeQuery } from "../tv-remote/tv-code";
+import { TvRemoteHolder, type TvRemotes } from "../tv-remote/tv-remote-holder";
 import { TvSession, type TvApi, type TvSlideshowCard } from "../tv-remote/tv-session";
+import { browserScreenAwakePorts, keepScreenAwake } from "../video-export/screen-awake";
 
 export interface ServerSlideshowSessionPorts {
   readonly shareApi: ShareLinkApi;
   readonly slideshows: Pick<LibraryStore, "listSlideshows">;
   readonly scheduler: Scheduler;
+  readonly navigator: Navigator;
   /** The share link was turned off and its sheet closed. */
   onTurnedOff(): void;
   onError(error: unknown): void;
@@ -30,6 +37,8 @@ export interface ServerSlideshowSessions {
   newTvSession(slideshowId: string): TvSession;
   /** The "Show on TV" sheet the TV's QR code opened the app with (`?tv=`); null without one. */
   readonly tvAtStart: TvSession | null;
+  /** The TV a session handed over, and how its remote's screen reaches it. */
+  readonly tvRemotes: TvRemotes;
 }
 
 /** The server's TV routes plus its slideshows as the sheet's cards, in the start screen's order. */
@@ -53,6 +62,26 @@ function browserTvApi(window: Window, ports: ServerSlideshowSessionPorts): TvApi
           durationApproximate: duration.approximate,
         };
       }),
+  };
+}
+
+function browserTvRemotes(window: Window, ports: ServerSlideshowSessionPorts): TvRemotes {
+  const { scheduler, log } = ports;
+  return {
+    holder: new TvRemoteHolder(),
+    scheduler,
+    connect: (secret) =>
+      createRemoteApi(secret, {
+        openEventSource: (url) => new EventSource(url),
+        fetch: window.fetch.bind(window),
+        schedule: (run, delayMs) => {
+          scheduler.after(delayMs, () => inBackground(run()));
+        },
+        reportError: log,
+      }),
+    now: () => window.performance.now(),
+    keepScreenAwake: () =>
+      keepScreenAwake(browserScreenAwakePorts(window.document, window.navigator, log)),
   };
 }
 
@@ -80,10 +109,12 @@ export function serverSlideshowSessions(
   ports: ServerSlideshowSessionPorts,
 ): ServerSlideshowSessions {
   const shareDevice = browserShareLinkDevice(window, ports.shareApi, ports.scheduler);
+  const tvRemotes = browserTvRemotes(window, ports);
   const tvPorts = {
     api: browserTvApi(window, ports),
     origin: window.location.origin,
-    openRemote: (path: string) => window.location.assign(path),
+    holder: tvRemotes.holder,
+    openRemote: (slideshowId: string) => openTvRemote(ports.navigator, slideshowId),
     onError: ports.onError,
     log: ports.log,
   };
@@ -97,5 +128,6 @@ export function serverSlideshowSessions(
       }),
     newTvSession: (slideshowId) => new TvSession(slideshowId, tvPorts),
     tvAtStart: openTvAtStart(window, () => new TvSession(null, tvPorts)),
+    tvRemotes,
   };
 }

@@ -161,12 +161,14 @@ describe("The TV's remote in the app (app/TV_REMOTE_SCREEN.md)", () => {
     expect(backs()).toBe(1);
   });
 
-  it("TV away: says where to carry on, its controls off", () => {
-    const { api, text, notice, controlsOff } = remote();
+  it("TV away: says where to carry on, its controls off and its position still", () => {
+    const { api, text, notice, controlsOff, slider, pass } = remote();
     api.shows();
 
     api.tell({ type: "tv", present: false });
+    pass(2000);
 
+    expect(slider("Position")?.getAttribute("aria-valuetext")).toBe("1:30");
     expect(text()).toContain("Der Fernseher ist nicht da");
     expect(notice("status")).toContain("Der Fernseher hat seine Seite geschlossen.");
     expect(controlsOff()).toBe(true);

@@ -1402,6 +1402,32 @@ export const de = {
     "Deine Diashows konnten nicht gelesen werden. Dein Glissando-Server antwortet nicht.",
   "tvSheet.showFailed":
     "Die Diashow konnte nicht auf den Fernseher geschickt werden. Dein Glissando-Server antwortet nicht.",
+  // German copy of the TV's remote in the app (app/TV_REMOTE_SCREEN.md).
+  "tvRemote.crumb": "Am Fernseher",
+  "tvRemote.showing": "Läuft auf Fernseher {code}",
+  "tvRemote.pictureOf": "Bild {number} von {count}",
+  "tvRemote.playing": "Läuft",
+  "tvRemote.paused": "Pausiert",
+  "tvRemote.finished": "Zu Ende",
+  "tvRemote.position": "Position",
+  "tvRemote.previous": "Vorheriges Bild",
+  "tvRemote.play": "Abspielen",
+  "tvRemote.pause": "Pause",
+  "tvRemote.next": "Nächstes Bild",
+  "tvRemote.volume": "Musiklautstärke",
+  "tvRemote.startOver": "Von vorn",
+  "tvRemote.disconnect": "Trennen",
+  "tvRemote.connecting": "Verbinde mit dem Fernseher …",
+  "tvRemote.lost": "Die Verbindung zum Fernseher ist weg. Neuer Versuch …",
+  "tvRemote.ended": "Der Fernseher zeigt diese Diashow nicht mehr.",
+  "tvRemote.tvAway": "Der Fernseher ist nicht da",
+  "tvRemote.tvAwayNote":
+    "Der Fernseher hat seine Seite geschlossen. Öffne sie dort wieder, dann geht es weiter.",
+  "tvRemote.needsTvOkNote":
+    "Drück einmal OK auf der Fernbedienung des Fernsehers, um den Ton zu erlauben.",
+  "tvRemote.commandFailed": "Das ist nicht beim Fernseher angekommen.",
+  "tvRemote.backToSlideshow": "Zurück zur Diashow",
+  "tvRemote.disconnected": "Getrennt. Der Fernseher zeigt wieder seinen Code.",
   // German copy of the playlist: its songs in the panel, the music editor and the import.
   "slideshow.addMusic": "Musik hinzufügen",
   "music.reason-crossfade-from-previous": "die Überblendung vom vorigen Song",

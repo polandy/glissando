@@ -59,7 +59,6 @@ describe.skipIf(!canEmulate).each(THEMES)("editor touch targets, %s theme", (the
       hasMusic: true,
       onCommand: () => {},
       onTryAgain: () => {},
-      onDisconnect: () => {},
       onBack: () => {},
     });
 

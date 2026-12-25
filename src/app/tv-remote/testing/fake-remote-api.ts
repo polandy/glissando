@@ -19,7 +19,7 @@ export const PLAYING: PlaybackState = {
 };
 
 /** A TV the test speaks for: `tell` is its stream, `failure` how it answers commands. */
-export class FakeRemoteApi implements RemoteApi {
+class FakeRemoteApi implements RemoteApi {
   readonly commands: Command[] = [];
   failure: CommandFailure | null = null;
   closed = false;

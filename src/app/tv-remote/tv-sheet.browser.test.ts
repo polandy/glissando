@@ -197,7 +197,7 @@ describe("The Show on TV sheet (tv_remote/IN_THE_APP.md)", () => {
     await click("Auf dem Fernseher zeigen");
 
     expect(api.shown).toEqual([{ remoteSecret: SECRET, slideshowId: "july" }]);
-    expect(opened).toEqual([`/r/${SECRET}`]);
+    expect(opened).toEqual(["july"]);
   });
 
   it("opens connected at once from the TV's QR code", async () => {

@@ -16,7 +16,7 @@
   import { getTranslator } from "./i18n/context";
   import ImportRoute from "./import/ImportRoute.svelte";
   import type { ImportSession } from "./import/import-session";
-  import type { Route } from "./navigation/route";
+  import { TV_SCREEN, type Route } from "./navigation/route";
   import { startPlaying } from "./navigation/start-playing";
   import type { PwaSheetContent } from "./pwa/pwa-sheet-content";
   import StatusBar from "./pwa/StatusBar.svelte";
@@ -221,7 +221,7 @@
     {immichState}
     onCopyAndAdd={(slideshow, files) => inBackground(serverCopies.keepCopyAndAdd(slideshow, files))}
   />
-{:else if route.screen === "slideshow" || route.screen === "player" || route.screen === "picture" || route.screen === "music"}
+{:else if route.screen === "slideshow" || route.screen === "player" || route.screen === "picture" || route.screen === "music" || route.screen === TV_SCREEN}
   {@const slideshowId = route.slideshowId}
   {#key slideshowId}
     {#await openedSlideshow(slideshowId)}
@@ -250,6 +250,7 @@
         )}
         editingPictureId={route.screen === "picture" ? route.pictureId : null}
         editingMusic={route.screen === "music"}
+        showingTv={route.screen === TV_SCREEN}
         musicAudio={services.musicAudio}
         musicOutput={services.musicOutput}
         decodeClipSound={services.decodeClipSound}

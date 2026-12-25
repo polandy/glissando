@@ -1,5 +1,9 @@
 # The remote page
 
+For a guest: the QR code on a shared slideshow's page opens it. The owner's phone gets the remote
+as a screen of the app after "Show on TV" ([app/TV_REMOTE_SCREEN.md](../app/TV_REMOTE_SCREEN.md)),
+on the same `remote-model.ts`, `remote-screen.ts` and `remote-stream.ts`.
+
 `/r/<remoteSecret>` is `remote.html`, built by `build/remote-page-plugin.ts` as the share page
 is: one inline file, no app bundle, both languages built in (`remotePage.*` in the message
 catalogue, German when `navigator.language` starts with `de`), `Referrer-Policy: no-referrer`,
@@ -37,7 +41,7 @@ base64url characters shows the ended card without opening a stream.
   command answer changes, pure), `remote-screen.ts` (the state and what a remote shows of it at a
   time, position interpolation included, pure), `remote-stream.ts` (the `EventSource` behind a
   port, and the commands; `close` ends the stream and its reconnecting, and a later command sends
-  nothing and answers as carried out. This page never calls it, so that one restored from the
+  nothing and answers as carried out. The app calls it on leaving the remote; this page never does, so that one restored from the
   back/forward cache keeps working), `remote-view.ts`, `main.ts`,
   `remote-page-words.ts`, `remote-page-contract.ts` (the secret's path, the words block),
   `remote-page-html.ts` (the page and its policy), `remote-page.css`; the words from the
