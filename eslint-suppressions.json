@@ -1162,7 +1162,7 @@
   },
   "src/app/sample-music/sample-song-pick.ts": {
     "glissando-strings/no-magic-string": {
-      "count": 10
+      "count": 7
     }
   },
   "src/app/screens/CardMenu.svelte": {

@@ -79,3 +79,12 @@ describe("musicTileValue, a song Glissando chose", () => {
     expect(value.summary).toBe("Für dich gewählt");
   });
 });
+
+describe("musicTileValue, a song still on its way", () => {
+  it("says a song is being chosen", () => {
+    const value = musicTileValue(t, formatDuration, input({ songComing: true }));
+
+    expect(value.value).toBe(t("slideshow.noMusic"));
+    expect(value.summary).toBe("Choosing a song …");
+  });
+});

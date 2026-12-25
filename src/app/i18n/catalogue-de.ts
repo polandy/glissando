@@ -561,6 +561,7 @@ export const de = {
   "add.addAnyway": "Trotzdem hinzufügen",
   // German copy of a picture's chosen picture length and transition; part of the German catalogue.
   "slideshow.musicLength": "{duration} Musik",
+  "slideshow.songComing": "Ein Song wird ausgesucht …",
   "slideshow.songChosenForYou": "Für dich gewählt",
   "slideshow.pictureLabelOwnDuration": ", gewählte Bilddauer {duration}",
   "slideshow.pictureLabelOwnTransition": ", gewählter Übergang {effect}",

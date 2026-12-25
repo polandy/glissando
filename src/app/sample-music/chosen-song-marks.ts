@@ -5,6 +5,8 @@ export interface ChosenSongMarks {
   has(slideshowId: string): boolean;
   add(slideshowId: string): void;
   remove(slideshowId: string): void;
+  /** Told of every removal, with or without a mark; returns the unsubscribe function. */
+  onRemove(listener: (slideshowId: string) => void): () => void;
 }
 
 const MARKS_KEY = "glissando.songChosenForYou";
@@ -34,10 +36,16 @@ export function createStorageChosenSongMarks(
       log(error);
     }
   };
+  const removalListeners = new Set<(slideshowId: string) => void>();
   return {
+    onRemove: (listener) => {
+      removalListeners.add(listener);
+      return () => removalListeners.delete(listener);
+    },
     has: (slideshowId) => read().includes(slideshowId),
     add: (slideshowId) => write([...new Set([...read(), slideshowId])]),
     remove: (slideshowId) => {
+      for (const listener of removalListeners) listener(slideshowId);
       const ids = read();
       // Every music edit ends here: nothing is written for a slideshow without a mark.
       if (ids.includes(slideshowId)) write(ids.filter((id) => id !== slideshowId));

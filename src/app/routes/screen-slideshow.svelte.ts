@@ -6,6 +6,7 @@ import type { SlideshowEdit } from "../import/running-import";
 import type { RunningImports } from "../import/running-imports";
 import type { SetAsideHandover } from "../import/set-aside-handover";
 import type { SkippedFilesHandover } from "../import/skipped-files-handover";
+import type { NewSlideshowSongs } from "../start/new-slideshow-song";
 import type { Translator } from "../i18n/translator";
 import type { ImportOffer } from "../screens/slideshow/import-offer";
 import type { SkippedOffer } from "../screens/slideshow/skipped-offer";
@@ -31,6 +32,8 @@ export interface ScreenSlideshowPorts {
   readonly skippedFiles: SkippedFilesHandover;
   /** The import that may still bring in this slideshow's pictures. */
   readonly runningImports: RunningImports;
+  /** The song that may still be on its way to this slideshow. */
+  readonly newSlideshowSongs: Pick<NewSlideshowSongs, "isComing" | "subscribe" | "follow">;
   readonly focusPass: Pick<FocusPass, "lookAgain">;
   /** The pictures just added, whose adding the editor offers to undo. */
   readonly addedPictureIds: readonly string[];
@@ -45,6 +48,8 @@ export class ScreenSlideshow {
   stored = $state.raw<StoredSlideshow | null>(null);
   editor = $state.raw<SlideshowEditor | null>(null);
   saving = $state(false);
+  /** A song is being chosen for this slideshow. */
+  songComing = $state(false);
   /** The files the import left out, until acknowledged. */
   skipped = $state.raw<SkippedOffer>();
   readonly setAside: ScreenSetAside;
@@ -62,13 +67,17 @@ export class ScreenSlideshow {
       handover: ports.setAside,
       editor: () => this.editor,
     });
-    const { runningImports, skippedFiles, slideshowId } = ports;
+    const { runningImports, newSlideshowSongs, skippedFiles, slideshowId } = ports;
     this.#readSkipped();
     this.#unfollow = [
       this.setAside.follow(),
       skippedFiles.subscribe(() => this.#readSkipped()),
       runningImports.subscribe(() => this.#readImport()),
       runningImports.follow(slideshowId, (edit) => this.#takeOver(edit)),
+      newSlideshowSongs.subscribe(
+        () => (this.songComing = newSlideshowSongs.isComing(slideshowId)),
+      ),
+      newSlideshowSongs.follow(slideshowId, (edit) => this.#takeOver(edit)),
     ];
   }
 
