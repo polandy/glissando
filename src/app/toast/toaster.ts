@@ -3,7 +3,8 @@ import { sameRoute, type Route } from "../navigation/route";
 
 export const TOAST_DURATION_MS = 6000;
 
-export type ToastTone = "info" | "error";
+export const INFO_TONE = "info";
+export type ToastTone = typeof INFO_TONE | "error";
 
 export interface ToastAction {
   readonly label: string;

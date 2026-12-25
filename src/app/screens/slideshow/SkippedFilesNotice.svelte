@@ -2,14 +2,18 @@
   import Notice from "../../components/Notice.svelte";
   import { getTranslator } from "../../i18n/context";
   import type { SkippedGroup } from "../../import/skipped-files-handover";
+  import type { VideoNotes } from "../../import/video-notes";
+  import VideoNoteLines from "../../import/VideoNoteLines.svelte";
 
   /** Above the strip of a just-created slideshow whose import could not take every file. */
   let {
     groups,
+    videos,
     pictureCount,
     onAcknowledge,
   }: {
     groups: readonly SkippedGroup[];
+    videos: VideoNotes;
     /** How many pictures the slideshow holds. */
     pictureCount: number;
     onAcknowledge: () => void;
@@ -18,6 +22,7 @@
   const MAX_NAMES = 5;
   const FILE_NAME_SEPARATOR = ", ";
   const { t } = getTranslator();
+  const someLeftOut = $derived(groups.length + videos.refused.length > 0);
 
   function filesText(fileNames: readonly string[]): string {
     const named = fileNames.slice(0, MAX_NAMES).join(FILE_NAME_SEPARATOR);
@@ -34,7 +39,8 @@
       {filesText(fileNames)}
     </p>
   {/each}
-  {#if pictureCount > 0}
+  <VideoNoteLines {...videos} />
+  {#if pictureCount > 0 && someLeftOut}
     <p>{t("import.skippedRest", { count: pictureCount })}</p>
   {/if}
   {#snippet actions()}

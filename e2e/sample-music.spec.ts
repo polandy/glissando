@@ -6,11 +6,13 @@ import {
   openAddSongDialog,
   openMusicEditorAddSongDialog,
 } from "./support/add-songs";
-import { picturesTakenOn } from "./support/app";
-import { createFromFiles, createFromMusicStep, openMusicStep } from "./support/creation-steps";
+import { choosePictures, expectSlideshowScreen, picturesTakenOn } from "./support/app";
+import { createFromFiles } from "./support/creation-steps";
 import { openApp } from "./support/browser";
-import { silentTrack } from "./support/media";
+import { fakeGlissandoServer } from "./support/fake-glissando-server";
+import { pictureTakenOn, silentTrack } from "./support/media";
 import { expectSongsMeasured } from "./support/music-measuring";
+import { openPicturesStep } from "./support/new-slideshow";
 import { storeSampleTrackOnDevice } from "./support/sample-track";
 
 /** Node's Buffer, as route.fulfill's body takes it; see support/media.ts for why this is local. */
@@ -112,11 +114,18 @@ test.describe("in German", () => {
     }
   }
 
-  test("E2E-180 a new slideshow's music step opens with a song chosen, marked as chosen until the music is touched", async ({
+  test("E2E-180 the import wizard's music step opens with a song chosen, marked as chosen until the music is touched", async ({
     page,
   }) => {
+    // Only Immich leads to the wizard; the case picks its pictures from this device there.
+    const pictures = await picturesTakenOn(page, ["2025-07-12", "2025-07-14"]);
+    const thumbnail = await pictureTakenOn(page, "immich.jpg", "2025-07-01", "#4db6ac");
+    await fakeGlissandoServer(page, () => thumbnail.buffer);
+    await page.reload();
+    await openPicturesStep(page);
+    await choosePictures(page, pictures, 2);
     await storeSampleTrackOnDevice(page, SUGGESTED_TRACK_MEDIA_ID);
-    await openMusicStep(page, await picturesTakenOn(page, ["2025-07-12", "2025-07-14"]));
+    await page.getByRole("button", { name: "Weiter" }).click();
 
     const soundtrack = page.getByRole("region", { name: "Musik", exact: true });
     await expect(soundtrack.getByText(`${SUGGESTED_TRACK_TITLE}.mp3`)).toBeVisible();
@@ -125,7 +134,8 @@ test.describe("in German", () => {
     ).toHaveAttribute("aria-pressed", "true");
     await expectNoSidewaysScroll(page, "music step");
 
-    await createFromMusicStep(page);
+    await page.getByRole("button", { name: "Diashow erstellen" }).click();
+    await expectSlideshowScreen(page);
     const tile = page.getByRole("button", { name: /^Musik / });
     // The tile shortens a long file name in its middle.
     await expect(tile).toContainText(/Before the .*Awakens/);

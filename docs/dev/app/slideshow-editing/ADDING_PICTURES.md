@@ -69,13 +69,16 @@ Creating the slideshow, or the end of an import that still ran then, hands their
 
 Creating a slideshow, or the end of an import that still ran then, also hands its screen the files the import could not take, in memory
 (`import/skipped-files-handover.ts`): not a picture or unreadable, not decodable, too large, or not
-downloaded from Immich. Duplicates and refused videos are not reported after creation. "Add media" hands
-over none.
+downloaded from Immich. An import that still ran then, as every one started from the library does, also hands over each refused
+video and the number of clips over 5 minutes; the wizard has told of them before otherwise. Duplicates are
+not reported after creation. "Add media" hands over none.
 
 - **Notice** (`screens/slideshow/SkippedFilesNotice.svelte`): above the strip and above the set-aside
   notice, tone warn. One paragraph per reason with the lead and the file names of the pictures step
   ([IMPORT_WIZARD.md](../IMPORT_WIZARD.md)); past five names, the first five "and n more".
+  Then a paragraph per refused video with its reason (past five, "and n more") and one for the long
+  clips, in the wizard's words.
 - **The last line**, "The other n pictures are in.", counts the pictures the slideshow holds now, and is
-  left out when it holds none.
+  left out when it holds none or when nothing but a long clip is named.
 - **"OK"** forgets the list, and the focus moves to the set-aside notice's "Look at them", or to "Add
   media" without that notice. Until then, leaving the screen keeps the list; a reload drops it.

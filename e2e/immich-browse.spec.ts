@@ -1,8 +1,9 @@
 // Spec: docs/dev/app/IMMICH.md
 import { expect, test, type Page, type Route } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { GERMAN_BROWSER, openImport } from "./support/app";
+import { GERMAN_BROWSER } from "./support/app";
 import { openApp } from "./support/browser";
+import { openImmichFromLibrary } from "./support/new-slideshow";
 
 test.use(GERMAN_BROWSER);
 
@@ -103,8 +104,7 @@ async function fakeImmich(page: Page): Promise<BrowseTraffic> {
 async function openBrowser(page: Page): Promise<BrowseTraffic> {
   const traffic = await fakeImmich(page);
   await openApp(page);
-  await openImport(page);
-  await page.getByRole("button", { name: "Immich öffnen" }).click();
+  await openImmichFromLibrary(page);
   return traffic;
 }
 

@@ -1,16 +1,18 @@
 # Import wizard
 
+The way to a new slideshow from Immich: "In Immich" in the sheet "Where are the pictures?" leads here, files
+and folders do not ([NAVIGATION.md](NAVIGATION.md), "A new slideshow").
 `import/ImportRoute.svelte` shows two steps under the crumbs "Library / New slideshow /
 Pictures | Music" and a numbered two-step bar (a done step shows a mint check); the actions sit at the bottom. One `ImportSession`
 (`import/import-session.ts`) holds the selection for the tab: leaving by the browser back
-gesture (which cannot be stopped) keeps it, and "New slideshow" resumes it. With the server
+gesture (which cannot be stopped) keeps it, and "In Immich" resumes it. With the server
 library on, the pictures step starts with "Where should it live?"; a server slideshow links its
 Immich photos, and is created on the server
 (server_library/IN_THE_APP.md).
 
 - **Videos** are chosen with the pictures (`video/*`, mp4, webm, mov). A video tile carries a play glyph and
   its length; "Ausschnitt" marks a clip cut to its first 5 minutes. A video the browser cannot play, or over 1 GiB or the device limit (`deviceMediaLimitBytes`), is
-  refused with a red notice naming it; the rest goes on. A clip over 5 minutes gets an amber notice (the excerpt is picked in the clip editor).
+  refused with a red notice naming it; the rest goes on. A clip over 5 minutes gets an amber notice (the excerpt is picked in the clip editor). Without the wizard, the slideshow's screen or the library says both.
 - **Pictures**: a drop zone with "Choose pictures" (several files, `image/*`), "choose a
   folder", and drag-and-drop on desktop (folders read recursively). While anything is in flight, more can be picked at any time; each pick joins the
   running import as a row of a queue, and the tiles arrange like the editor's
@@ -77,8 +79,8 @@ Immich photos, and is created on the server
 
 ## While the pictures still come in
 
-A slideshow on this device created before all its pictures are in opens its screen at once, and the import
-goes on across screens ([ADR-0069](../adr/0069-a-new-slideshow-opens-while-its-import-runs.md),
+A slideshow on this device, created here or straight from the library, opens its screen before all its
+pictures are in, and the import goes on across screens ([ADR-0069](../adr/0069-a-new-slideshow-opens-while-its-import-runs.md),
 `import/running-imports.ts`), until all are in, it is stopped or the tab closes or reloads.
 
 - **Joining**: pictures join the stored slideshow one by one, as each is stored: at its place by capture date, or at
@@ -104,4 +106,4 @@ goes on across screens ([ADR-0069](../adr/0069-a-new-slideshow-opens-while-its-i
 - Every "New slideshow" button is disabled meanwhile, described "Wait until the pictures of the other
   slideshow are in."
 
-E2E-184 covers the way through, E2E-185 the banner at five screen sizes in light and dark.
+E2E-184 covers the way through, E2E-037 removing and undoing, E2E-072 moving and shuffling, E2E-185 the banner at five screen sizes in light and dark.

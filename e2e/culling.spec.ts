@@ -1,13 +1,6 @@
 // Spec: docs/dev/library/PICTURE_IMPORT.md
 import { expect, test, type Page } from "@playwright/test";
-import {
-  chooseFiles,
-  expectSlideshowScreen,
-  definitionOf,
-  GERMAN_BROWSER,
-  openImport,
-} from "./support/app";
-import { createWithoutMusic } from "./support/creation-steps";
+import { createSlideshowFromFiles, expectSlideshowScreen, GERMAN_BROWSER } from "./support/app";
 import { openApp } from "./support/browser";
 import { pictureTakenOn, sceneTakenAt, stripedPictureTakenOn } from "./support/media";
 import { expectNoSidewaysOverflow } from "./support/overflow";
@@ -36,16 +29,7 @@ async function picturesWithTwoToSetAside(page: Page) {
 
 /** Creates a slideshow of `picturesWithTwoToSetAside` and waits for the notice about the two. */
 async function createWithTwoSetAside(page: Page): Promise<void> {
-  await openImport(page);
-  await chooseFiles(
-    page,
-    page.getByRole("button", { name: "Bilder auswählen" }),
-    await picturesWithTwoToSetAside(page),
-  );
-  await expect(page.getByRole("heading", { name: "Beiseitegelegt · 2" })).toBeVisible();
-  await page.getByRole("button", { name: "Weiter" }).click();
-  await expect(definitionOf(page, "Bilder")).toHaveText("2");
-  await createWithoutMusic(page);
+  await createSlideshowFromFiles(page, await picturesWithTwoToSetAside(page));
   await expect(page.getByText("2 Bilder beiseitegelegt")).toBeVisible();
 }
 

@@ -1,9 +1,10 @@
 import { expect, test, type Page, type Route } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { expectSlideshowScreen, GERMAN_BROWSER, openImport } from "./support/app";
+import { GERMAN_BROWSER } from "./support/app";
 import { expectCapturedDates } from "./support/picture-dates";
 import { openApp } from "./support/browser";
 import { pictureTakenOn } from "./support/media";
+import { finishWizard, openImmichFromLibrary } from "./support/new-slideshow";
 
 test.use(GERMAN_BROWSER);
 
@@ -126,9 +127,7 @@ test("E2E-029 photos picked in Immich by day, by range and by whole album are im
   const footer = page.getByRole("group", { name: "Auswahl" });
   const tile = (fileName: string) => page.getByRole("button", { name: fileName, exact: true });
 
-  await openImport(page);
-  await expect(page.getByText("Aus Immich", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Immich öffnen" }).click();
+  await openImmichFromLibrary(page);
 
   await expect(page.getByRole("tab", { name: "Alle Bilder" })).toHaveAttribute(
     "aria-selected",
@@ -178,8 +177,7 @@ test("E2E-029 photos picked in Immich by day, by range and by whole album are im
     "03.07.2019",
     "12.07.2025",
   ]);
-  const next = page.getByRole("button", { name: "Weiter" });
-  await expect(next).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Weiter" })).toBeEnabled();
 
   // No slideshow yet, so every stored focus is Immich's faces; the landscapes have none.
   const stored = await storedFocus(page);
@@ -190,9 +188,7 @@ test("E2E-029 photos picked in Immich by day, by range and by whole album are im
     expect(record.focus.box?.x).toBeCloseTo(FACE_LEFT);
   }
 
-  await next.click();
-  await page.getByRole("button", { name: "Ohne Musik erstellen" }).click();
-  await expectSlideshowScreen(page);
+  await finishWizard(page);
 
   expect([...traffic.facesAsked]).toHaveLength(9);
   expect(traffic.headers.length).toBeGreaterThan(traffic.facesAsked.size);

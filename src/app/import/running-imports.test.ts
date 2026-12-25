@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { FakePictureChecker } from "../../culling/testing/fake-picture-checker";
+import { MAX_VIDEO_EXCERPT_MS } from "../../library/own-video";
 import { setPictureCaption, takeOutPictures } from "../../library/slideshow-edits";
 import {
   arrival,
@@ -24,6 +25,36 @@ describe("RunningImports", () => {
     expect(fileNames(await setup.read())).toEqual(["early.jpg", "middle.jpg", "late.jpg"]);
     expect(setup.toasts).toEqual(["ready 3"]);
     expect(setup.errors).toEqual([]);
+  });
+
+  it("hands over the refused videos with their reasons and counts the clips cut", async () => {
+    const setup = await createdFromTheFirst();
+    setup.session.addPictures([new File(["clip"], "clip.mp4", { type: "video/mp4" })]);
+    const video = { mediaId: "v", startMs: 0, endMs: 1000, sourceMs: MAX_VIDEO_EXCERPT_MS + 1 };
+    await setup.store.updateSlideshowWith(setup.created.id, (slideshow) => ({
+      ...slideshow,
+      pictures: slideshow.pictures.map((picture) => ({ ...picture, video })),
+    }));
+
+    await finish(setup);
+
+    expect(setup.skippedFiles.videosOf(setup.created.id)).toEqual({
+      refused: [{ fileName: "clip.mp4", reason: "videoUnplayable" }],
+      longCount: 1,
+      maxVideoBytes: setup.session.intake.maxVideoBytes,
+    });
+  });
+
+  it("tells nobody the slideshow is ready where that is said already", async () => {
+    const setup = heldImport([]);
+    setup.session.addPictures([pictureFile("only.jpg", "2025-07-02T10:00:00Z")]);
+    await storedPictures(setup.session, 1);
+    const created = await setup.session.create("en");
+
+    await setup.running.start(created, setup.session.intake, () => true);
+
+    expect(setup.log).toContain("clean up");
+    expect(setup.toasts).toEqual([]);
   });
 
   it("adds at the end once the order is the user's", async () => {

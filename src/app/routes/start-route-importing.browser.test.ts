@@ -31,8 +31,8 @@ function runningImport() {
       },
       forget: () => Promise.resolve(),
     },
-    end: () => {
-      busy = false;
+    become: (next: boolean) => {
+      busy = next;
       for (const listener of listeners) listener();
       flushSync();
     },
@@ -61,18 +61,18 @@ async function expectOffered(count: number): Promise<void> {
 
 describe("the start screen while the pictures of a slideshow come in", () => {
   it("offers no second new slideshow in the header and the library until they are in", async () => {
-    const { imports, end } = runningImport();
+    const { imports, become } = runningImport();
     const mounted = mountStart(await storeWithShow(), { runningImports: imports });
     destroy = mounted.destroy;
     await whenRendered(mounted.target, "ul.grid");
 
     await expectBlocked(2);
-    end();
+    become(false);
     await expectOffered(2);
   });
 
   it("shows the slideshow as it is once its pictures are in", async () => {
-    const { imports, end } = runningImport();
+    const { imports, become } = runningImport();
     const store = await storeWithShow();
     const mounted = mountStart(store, { runningImports: imports });
     destroy = mounted.destroy;
@@ -83,19 +83,32 @@ describe("the start screen while the pictures of a slideshow come in", () => {
       pictures: show.pictures.slice(0, 1),
     }));
 
-    end();
+    become(false);
 
     await expect.element(page.getByRole("button", { name: /^Sommer 2025 1 Bild/ })).toBeVisible();
   });
 
+  it("shows what the library holds as soon as pictures start to come in", async () => {
+    const { imports, become } = runningImport();
+    become(false);
+    const store = await storeWithShow();
+    destroy = mountStart(store, { runningImports: imports }).destroy;
+    await expect.element(page.getByRole("button", { name: /^Juli 2025 2 Bilder/ })).toBeVisible();
+    await store.updateSlideshowWith("show", (show) => ({ ...show, title: "Sommer 2025" }));
+
+    become(true);
+
+    await expect.element(page.getByRole("button", { name: /^Sommer 2025/ })).toBeVisible();
+  });
+
   it("offers none in an empty library's welcome either", async () => {
-    const { imports, end } = runningImport();
+    const { imports, become } = runningImport();
     const mounted = mountStart(new MemoryLibraryStore(), { runningImports: imports });
     destroy = mounted.destroy;
     await whenRendered(mounted.target, ".hero");
 
     await expectBlocked(1);
-    end();
+    become(false);
     await expectOffered(1);
   });
 

@@ -7,6 +7,7 @@ import type { SampleSongPickPorts, SampleSongRow } from "../sample-music/sample-
 import type { ChosenMusic, MusicPickPorts, PendingSong } from "./music-pick";
 import type { PictureIntakePorts } from "./picture-intake";
 
+export const DEVICE_HOME = "device" satisfies SlideshowHome;
 export const SERVER_HOME = "server" satisfies SlideshowHome;
 
 /** What `ImportSession` needs from its host: storage, the server and picking music and pictures. */
@@ -50,6 +51,6 @@ export function chosenSongs(choices: ImportChoices): ChosenSong[] {
 }
 
 export const INITIAL_CHOICES: ImportChoices = {
-  home: "device",
+  home: DEVICE_HOME,
   songs: [],
 };

@@ -5,24 +5,24 @@ import type { TestFile } from "./media";
 const CREATION_COPY = {
   de: {
     newSlideshow: "Neue Diashow",
+    sources: "Wo sind die Bilder?",
+    device: /^Auf diesem Gerät/,
+    ready: /^Diashow fertig/,
+    comingIn: /^Deine Bilder kommen herein/,
     choosePictures: "Bilder auswählen",
     picture: "Bild",
     pictures: "Bilder",
-    next: "Weiter",
-    musicHeading: "Welche Musik?",
-    create: "Diashow erstellen",
-    createWithoutMusic: "Ohne Musik erstellen",
     play: "Abspielen",
   },
   en: {
     newSlideshow: "New slideshow",
+    sources: "Where are the pictures?",
+    device: /^On this device/,
+    ready: /^Slideshow ready/,
+    comingIn: /^Bringing in your pictures/,
     choosePictures: "Choose pictures",
     picture: "picture",
     pictures: "pictures",
-    next: "Next",
-    musicHeading: "Which music?",
-    create: "Create slideshow",
-    createWithoutMusic: "Create without music",
     play: "Play",
   },
 } as const;
@@ -36,12 +36,31 @@ export async function chooseFiles(page: Page, button: Locator, files: TestFile[]
   await (await chooser).setFiles(files);
 }
 
-export function openImport(page: Page, language: CreationLanguage = "de"): Promise<void> {
-  const name = CREATION_COPY[language].newSlideshow;
-  return page.getByRole("button", { name }).first().click();
+/** Opens "Where are the pictures?" from the library; the test engines can all pick a folder. */
+export async function openSources(page: Page, language: CreationLanguage = "de"): Promise<Locator> {
+  const { newSlideshow, sources } = CREATION_COPY[language];
+  await page.getByRole("button", { name: newSlideshow }).first().click();
+  const sheet = page.getByRole("dialog", { name: sources });
+  await expect(sheet).toBeVisible();
+  return sheet;
 }
 
-/** Chooses `files` on the pictures step and waits until every picture is stored. */
+/** Chooses `files` for a new slideshow and waits for its screen; the rest may still come in. */
+export async function startFromFiles(
+  page: Page,
+  files: TestFile[],
+  language: CreationLanguage = "de",
+): Promise<void> {
+  const sheet = await openSources(page, language);
+  await chooseFiles(
+    page,
+    sheet.getByRole("button", { name: CREATION_COPY[language].device }),
+    files,
+  );
+  await expectSlideshowScreen(page, language);
+}
+
+/** Chooses `files` in "Add pictures" and waits until every picture is stored. */
 export async function choosePictures(
   page: Page,
   files: TestFile[],
@@ -55,22 +74,6 @@ export async function choosePictures(
   await expect(page.getByText(new RegExp(`^${storedCount} ${noun}\\s*·`))).toBeVisible();
 }
 
-/** Starts a new slideshow with `files` and goes on to its music step. */
-export async function openMusicStep(
-  page: Page,
-  files: TestFile[],
-  language: CreationLanguage = "de",
-): Promise<void> {
-  const copy = CREATION_COPY[language];
-  await openImport(page, language);
-  await choosePictures(page, files, files.length, language);
-  await page.getByRole("button", { name: copy.next }).click();
-  await expect(page.getByRole("heading", { name: copy.musicHeading })).toBeVisible();
-  // Disabled while a song is being suggested: enabled, the step has settled.
-  const settled = new RegExp(`^(${copy.create}|${copy.createWithoutMusic})$`);
-  await expect(page.getByRole("button", { name: settled })).toBeEnabled();
-}
-
 /** The slideshow screen is shown, as right after creating a slideshow: its Play button is there. */
 export async function expectSlideshowScreen(
   page: Page,
@@ -80,32 +83,17 @@ export async function expectSlideshowScreen(
   await expect(page.getByRole("button", { name, exact: true }).first()).toBeVisible();
 }
 
-/** Ends the music step with the songs chosen there. */
-export async function createFromMusicStep(
-  page: Page,
-  language: CreationLanguage = "de",
-): Promise<void> {
-  await page.getByRole("button", { name: CREATION_COPY[language].create }).click();
-  await expectSlideshowScreen(page, language);
-}
-
-/** Ends the music step without music. */
-export async function createWithoutMusic(
-  page: Page,
-  language: CreationLanguage = "de",
-): Promise<void> {
-  await page.getByRole("button", { name: CREATION_COPY[language].createWithoutMusic }).click();
-  await expectSlideshowScreen(page, language);
-}
-
-/** Creates a slideshow of `files` without music; ends on the slideshow's screen. */
+/** Creates a slideshow of `files`; ends on its screen once every picture is in. */
 export async function createFromFiles(
   page: Page,
   files: TestFile[],
   language: CreationLanguage = "de",
 ): Promise<void> {
-  await openMusicStep(page, files, language);
-  await createWithoutMusic(page, language);
+  const { ready, comingIn } = CREATION_COPY[language];
+  await startFromFiles(page, files, language);
+  await expect(page.getByText(ready)).toBeVisible();
+  // The toast of a slideshow made just before may still show; the banner is this one's own.
+  await expect(page.getByText(comingIn)).toHaveCount(0);
 }
 
 /** The screen is busy from an edit until stored; assert the edit's own result first. */

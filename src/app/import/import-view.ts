@@ -13,6 +13,7 @@ import type { PlaylistSongView } from "../music-editor/playlist-view";
 import type { Translator } from "../i18n/translator";
 import type { ChosenSong } from "./import-session";
 import type { CullingState } from "./picture-culling";
+import type { RefusedVideo } from "./refused-video";
 
 /** A failed import takes no more files until it is started over. */
 export type PicturesPhase = "empty" | "importing" | "done" | "failed";
@@ -97,11 +98,6 @@ export interface SkippedNotices {
   readonly chosenTwice: readonly string[];
   /** Videos refused, each with why: one notice each. */
   readonly videosRefused: readonly RefusedVideo[];
-}
-
-export interface RefusedVideo {
-  readonly fileName: string;
-  readonly reason: VideoRefusal;
 }
 
 const VIDEO_REFUSALS: ReadonlySet<SkipReason> = new Set<VideoRefusal>([

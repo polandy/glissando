@@ -1,7 +1,9 @@
 // Spec: docs/dev/app/SLIDESHOW_EDITING.md
 import { expect, test } from "@playwright/test";
-import { createSlideshow, GERMAN_BROWSER, openImport } from "./support/app";
+import { createSlideshow, GERMAN_BROWSER } from "./support/app";
 import { openApp } from "./support/browser";
+import { openSources } from "./support/creation-steps";
+import { DEVICE_ROW } from "./support/new-slideshow";
 import { stripHead } from "./support/strip-head";
 
 test.use(GERMAN_BROWSER);
@@ -16,13 +18,12 @@ test("E2E-088 each slideshow action has one way in: the cover plays, the strip h
   const openFile = page.getByRole("button", { name: "Datei öffnen" });
   await expect(openFile).toBeVisible();
 
-  await openImport(page);
+  const sources = await openSources(page);
+  await expect(sources.getByRole("button", { name: DEVICE_ROW })).toBeVisible();
+  await expect(sources.getByRole("button", { name: /Datei öffnen/ })).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(sources).toBeHidden();
 
-  await expect(page.getByRole("button", { name: "Bilder auswählen" })).toBeVisible();
-  await expect(openFile).toHaveCount(0);
-  await expect(page.getByRole("button", { name: ".glissando-Datei öffnen" })).toHaveCount(0);
-
-  await page.goto("/");
   await createSlideshow(page, ["2025-07-12", "2025-07-14"]);
 
   const play = page.getByRole("button", { name: /^Abspielen/ });

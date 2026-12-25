@@ -1,3 +1,4 @@
+import type { NewSlideshowState } from "../start/new-slideshow-state";
 import type { SlideshowChapter } from "../../compose/chapters-of-slideshow";
 import type { SlideshowTransition, TransitionChoice } from "../../library/own-timing";
 import type { PictureColours } from "../../library/picture-colours";
@@ -34,6 +35,11 @@ export interface CardActions {
 export type StartCardActions = Omit<CardActions, "onRename"> & {
   readonly onRename: (slideshowId: string, typed: string) => void;
 };
+
+/** How the start of a new slideshow stands: its first picture, and why none was made. */
+export interface NewSlideshowView extends NewSlideshowState {
+  readonly onDismissProblem: () => void;
+}
 
 /** The library's section of server slideshows (`docs/dev/server_library/IN_THE_APP.md`). */
 export interface ServerShelf {

@@ -46,9 +46,8 @@
     initialOf(() => services);
   const translator = getTranslator();
   const { t } = translator;
-  const { importFlow, addFlow, exportJob, openFlow, immichBrowsers, demoSlideshowFlow } = initialOf(
-    () => createAppFlows(services, translator),
-  );
+  const flows = initialOf(() => createAppFlows(services, translator));
+  const { importFlow, addFlow, exportJob, openFlow, immichBrowsers, demoSlideshowFlow } = flows;
 
   const serverCopies = initialOf(
     () =>
@@ -168,6 +167,7 @@
     {route}
     {services}
     {importFlow}
+    newSlideshowFlow={flows.newSlideshowFlow}
     {openFlow}
     {actions}
     {statusBar}
