@@ -3,26 +3,14 @@ import { LIBRARY_DATABASE_NAME } from "../../src/library/indexeddb-store";
 
 /** The library's object store of picture files. */
 const PICTURE_STORE = "pictures";
-/** The library's object store of claims; an import claims each picture before storing it. */
-const CLAIM_STORE = "imports";
 
-/** Where the page keeps the release of the held store. */
+/** Where the page keeps the release of a held picture store. */
 interface HoldingWindow {
-  releaseHeldStore?: () => void;
+  releasePictureStore?: () => void;
 }
 
-/** Holds whatever reads or writes a picture file. Returns the release. */
-export function holdPictureStore(page: Page): Promise<() => Promise<void>> {
-  return holdStore(page, PICTURE_STORE);
-}
-
-/** Holds an import at its next picture, while stored pictures can be read. Returns the release. */
-export function holdImport(page: Page): Promise<() => Promise<void>> {
-  return holdStore(page, CLAIM_STORE);
-}
-
-/** An open read-write transaction on the store: later ones queue. */
-async function holdStore(page: Page, name: string): Promise<() => Promise<void>> {
+/** An open read-write transaction on the picture store: later ones queue. Returns the release. */
+export async function holdPictureStore(page: Page): Promise<() => Promise<void>> {
   await page.evaluate(
     ({ database, store }) =>
       new Promise<void>((resolve, reject) => {
@@ -31,23 +19,23 @@ async function holdStore(page: Page, name: string): Promise<() => Promise<void>>
         request.onsuccess = () => {
           const connection = request.result;
           const transaction = connection.transaction(store, "readwrite");
-          const records = transaction.objectStore(store);
+          const pictures = transaction.objectStore(store);
           let held = true;
           // A transaction ends once no request is pending, so one request follows the next.
           const keepAlive = (): void => {
             if (held) {
-              records.count().onsuccess = keepAlive;
+              pictures.count().onsuccess = keepAlive;
             }
           };
           keepAlive();
           transaction.oncomplete = () => connection.close();
-          (globalThis as HoldingWindow).releaseHeldStore = () => {
+          (globalThis as HoldingWindow).releasePictureStore = () => {
             held = false;
           };
           resolve();
         };
       }),
-    { database: LIBRARY_DATABASE_NAME, store: name },
+    { database: LIBRARY_DATABASE_NAME, store: PICTURE_STORE },
   );
-  return () => page.evaluate(() => (globalThis as HoldingWindow).releaseHeldStore?.());
+  return () => page.evaluate(() => (globalThis as HoldingWindow).releasePictureStore?.());
 }

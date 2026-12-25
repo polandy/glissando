@@ -10,7 +10,7 @@ import {
 } from "./support/app";
 import { expectCapturedDates } from "./support/picture-dates";
 import { openApp } from "./support/browser";
-import { holdImport } from "./support/hold-pictures";
+import { holdBlobReads } from "./support/hold-blob-reads";
 import { silentTrack, textFile } from "./support/media";
 import { expectNoSidewaysOverflow } from "./support/overflow";
 import { player } from "./support/player";
@@ -198,10 +198,11 @@ test("E2E-184 Weiter works while pictures still come in; the slideshow's screen 
   ]);
   await openImport(page);
   await choosePictures(page, pictures.slice(0, 2), 2);
-  const releaseImport = await holdImport(page);
+  const releaseImport = await holdBlobReads(page);
+  await page.getByRole("button", { name: "Bilder hinzufügen" }).click();
   await chooseFiles(
     page,
-    page.getByRole("button", { name: "Bilder auswählen" }),
+    page.getByRole("menuitem", { name: "Bilder und Videos" }),
     pictures.slice(2),
   );
   await expect(page.getByText("Import läuft · 2 von 4 fertig")).toBeVisible();
