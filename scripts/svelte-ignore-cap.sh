@@ -5,7 +5,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
-CAP=66
+CAP=65
 count="$(grep -rn 'svelte-ignore state_referenced_locally' src | wc -l)"
 
 if ((count > CAP)); then

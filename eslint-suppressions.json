@@ -306,7 +306,7 @@
   },
   "src/app/editing/editor-test-harness.ts": {
     "glissando-strings/no-magic-string": {
-      "count": 32
+      "count": 31
     }
   },
   "src/app/editing/music-settings-editor.ts": {
@@ -1084,7 +1084,7 @@
   },
   "src/app/routes/music-editor-route-harness.ts": {
     "glissando-strings/no-magic-string": {
-      "count": 34
+      "count": 33
     },
     "glissando/cast-needs-reason": {
       "count": 2
@@ -1097,7 +1097,7 @@
   },
   "src/app/routes/picture-editor-route-harness.ts": {
     "glissando-strings/no-magic-string": {
-      "count": 28
+      "count": 27
     }
   },
   "src/app/routes/screen-exports.svelte.ts": {
@@ -1208,10 +1208,10 @@
   },
   "src/app/screens/slideshow-screen-harness.ts": {
     "glissando-strings/no-magic-string": {
-      "count": 22
+      "count": 21
     },
     "glissando/cast-needs-reason": {
-      "count": 27
+      "count": 26
     }
   },
   "src/app/screens/slideshow/DeleteDialog.svelte": {
@@ -1312,7 +1312,7 @@
   },
   "src/app/screens/slideshow/SlideshowEditSheets.svelte": {
     "glissando-strings/no-magic-string": {
-      "count": 7
+      "count": 6
     }
   },
   "src/app/screens/slideshow/SlideshowScreenOverlays.svelte": {
@@ -1443,7 +1443,7 @@
   },
   "src/app/screens/slideshow/mood-text.ts": {
     "glissando-strings/no-magic-string": {
-      "count": 4
+      "count": 3
     }
   },
   "src/app/screens/slideshow/move-target.ts": {

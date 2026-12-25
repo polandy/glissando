@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { NO_SONG_BEATS, type SongBeats } from "../../../compose/playlist";
 import type { StoredPicture, StoredSlideshow } from "../../../library/stored-slideshow";
 import { createTranslator } from "../../i18n/translator";
-import { moodName, moodSentence, moodTransitionText, type MoodSentenceInput } from "./mood-text";
+import { moodName, moodSentence, type MoodSentenceInput } from "./mood-text";
 
 const en = createTranslator("en");
 const de = createTranslator("de");
@@ -56,13 +56,6 @@ describe("moodName", () => {
     expect(moodName(en.t, undefined)).toBe("No mood");
     expect(moodName(en.t, "calm")).toBe("Calm");
     expect(moodName(en.t, "lively")).toBe("Lively");
-  });
-});
-
-describe("moodTransitionText", () => {
-  it("names calm's crossfade as long, lively's mix as short", () => {
-    expect(moodTransitionText(en.t, "calm")).toBe("Crossfade, long");
-    expect(moodTransitionText(en.t, "lively")).toBe("Mixed, short");
   });
 });
 

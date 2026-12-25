@@ -7,8 +7,6 @@ export function slideshowRouteEditorActions(
   current: () => SlideshowEditor | null,
 ): SlideshowEditCommands {
   return {
-    onTransition: (transition) => current()?.setSlideshowTransition(transition),
-    onResetTransition: () => current()?.resetSlideshowTransition(),
     onLook: (look) => current()?.look.set(look),
     onResetLook: () => current()?.look.reset(),
     onMood: (mood) => current()?.mood.set(mood),

@@ -11,10 +11,6 @@ const SLIDESHOW_EDIT_COMMANDS_CONTEXT = Symbol("slideshow edit commands");
 
 /** The slideshow-level edits the slideshow screen's setting sheets store. */
 export interface SlideshowEditCommands {
-  /** The slideshow's default transition was picked in its sheet. */
-  readonly onTransition: (transition: SlideshowTransition) => void;
-  /** "Back to crossfade" in the transitions sheet. */
-  readonly onResetTransition: () => void;
   /** The slideshow's colour grade was picked in its sheet (ADR-0044). */
   readonly onLook: (look: SlideshowLook) => void;
   /** "Back to None" in the look sheet. */

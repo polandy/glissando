@@ -71,9 +71,9 @@ export interface SlideshowScreenProps {
   editCommands: SlideshowEditCommands;
   /** The trip chapters editor (TRIP_CHAPTERS.md); null while importing. */
   chapterEditor: ChapterSettingsEditor | null;
-  /** The transitions sheet's tiles loop on these. */
+  /** The card preview runs on these. */
   previewPorts: MotionPreviewPorts;
-  /** The transitions sheet's tiles stand still. */
+  /** The card preview stands still. */
   reducedMotion: boolean;
   /** The user confirmed deleting the whole slideshow. */
   onDelete: () => void;

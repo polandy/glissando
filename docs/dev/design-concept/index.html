@@ -2221,10 +2221,7 @@
             <div class="dc-spec">
               <h3>Rows</h3>
               <div class="rows">
-                <button class="row">
-                  <span><small>Transitions</small><b>Crossfade, long</b></span
-                  ><svg class="ic"><use href="#i-right" /></svg></button
-                ><button class="row is-hover">
+                <button class="row is-hover">
                   <span><small>Portrait pictures</small><b>Automatic</b></span
                   ><svg class="ic"><use href="#i-right" /></svg></button
                 ><button class="row is-disabled" aria-disabled="true">
@@ -2802,7 +2799,6 @@
             </div>
             <button class="fold" aria-expanded="${state.more}" data-fold>More settings${ic("down")}</button>
             <div class="rows" ${state.more ? "" : "hidden"}>
-              <button class="row" data-toast="Opens the Transitions sheet"><span><small>Transitions</small><b>Crossfade, long</b></span>${ic("right")}</button>
               <button class="row" data-toast="Opens the Portrait pictures sheet"><span><small>Portrait pictures</small><b>Automatic</b></span>${ic("right")}</button>
               <div class="switch-row" style="padding:0 var(--gl-space-12)"><div><b>Trip chapters</b><p class="helper">A short slide wherever the trip moves on to a new place.</p></div><button class="switch" role="switch" aria-checked="true" aria-label="Trip chapters"></button></div>
             </div>

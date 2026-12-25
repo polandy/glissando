@@ -15,7 +15,6 @@
     onRename,
     onShare,
     onEditMusic,
-    onEditTransitions,
     onEditLook,
     onEditMood,
     onEditPortraitPictures,
@@ -29,8 +28,6 @@
     /** Opens the Share sheet. */
     onShare: () => void;
     onEditMusic: () => void;
-    /** Opens the sheet of the slideshow's default transition. */
-    onEditTransitions: () => void;
     /** Opens the sheet of the slideshow's colour grade (ADR-0044). */
     onEditLook: () => void;
     /** Opens the Mood sheet. */
@@ -60,11 +57,6 @@
   /** The Mood sheet closed: focus goes back to the tile it was opened from. */
   export function focusMood(): void {
     tiles.focusMood();
-  }
-
-  /** The transitions sheet closed: focus goes back to the row it was opened from. */
-  export function focusTransitions(): void {
-    fineSettings.focusTransitions();
   }
 
   /** The portrait pictures sheet closed: focus goes back to the row it was opened from. */
@@ -103,7 +95,6 @@
     {slideshow}
     {fineSettingsFold}
     {storage}
-    {onEditTransitions}
     {onEditPortraitPictures}
     {chapterEditor}
   />
