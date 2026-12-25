@@ -24,6 +24,7 @@ import {
   serveFakeRemoteApi,
   stopFakeRemoteApi,
 } from "./src/remote-page/testing/fake-remote-api-command.ts";
+import { oneScriptWorkersPlugin } from "./src/testing/one-script-workers-plugin.ts";
 import {
   releaseFakeSharePicture,
   serveFakeShareApi,
@@ -98,7 +99,7 @@ export default defineConfig({
       {
         // WebGL and the DOM only exist in a browser; these run in each engine CI supports.
         extends: true,
-        plugins: [fakeRemoteStreamPlugin()],
+        plugins: [fakeRemoteStreamPlugin(), oneScriptWorkersPlugin()],
         test: {
           name: "browser",
           setupFiles: ["src/testing/browser-setup.ts"],

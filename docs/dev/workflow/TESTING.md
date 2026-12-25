@@ -52,8 +52,13 @@ A section of [WORKFLOW.md](../WORKFLOW.md), binding.
   test page waits until each has sent a message or failed (`src/testing/browser-setup.ts`).
 - **WebKit "the page crashed" while workers start** is another WebKit bug: a null pointer while the
   page handles a network response, in code that reports to the inspector (Playwright's connection).
-  Workers that are never terminated trigger it too, so no worker lifetime avoids it; it showed about
-  once in 14,000 worker starts of the player's stress runs.
+  Workers that are never terminated trigger it too, so no worker lifetime avoids it. A worker that
+  loads as a module graph makes one such response per module, so the browser tests' server bundles
+  each module worker into one script (`src/testing/one-script-workers-plugin.ts`). It answers at the
+  worker's own URL, so the URLs of models and wasm files inside a worker keep working, and in all three
+  engines, whose tests share the server; the shipped build bundles its workers too. To check a
+  new WebKit without the plugin, keep eight picture decode workers starting at a time on one CPU:
+  the page crashes within the first few hundred starts.
 - **WebKit's e2e cases paint on the CPU** (why: `playwright.config.ts`). With
   `MESA_SHADER_CACHE_DISABLE=true` in the container, every run is a cold start.
 - **Touch emulation** (`src/app/testing/coarse-pointer.ts`, `touch-input.ts`) leaves Chromium's
