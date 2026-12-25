@@ -56,6 +56,7 @@
   to it (the TV sheet has none), and Close gives the focus back to the Share button. The file row's subtitle names the
   size (a server slideshow: its Immich hint), measured when the sheet opens, again only after its
   pictures or music changed.
+- **TV remote** ([TV_REMOTE_SCREEN.md](TV_REMOTE_SCREEN.md)): controls the TV after "Show on TV".
 - **Glissando file** ([GLISSANDO_FILE_SCREENS.md](GLISSANDO_FILE_SCREENS.md)): its sheet, the background export and opening a `.glissando` file.
 - **Open notice**: an open's notice shows on the screen the open started from ([GLISSANDO_FILE_SCREENS.md](GLISSANDO_FILE_SCREENS.md)).
 - **Import** (`import/`, [IMPORT_WIZARD.md](IMPORT_WIZARD.md)) and the **player** ([PLAYER_OVERLAY.md](PLAYER_OVERLAY.md)) open from these.

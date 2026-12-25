@@ -67,7 +67,7 @@ describe("The connected sheet of a slideshow (tv_remote/IN_THE_APP.md)", () => {
     await click(SHOW_HIKE);
 
     expect(api.shown).toEqual([{ remoteSecret: SECRET, slideshowId: "hike" }]);
-    expect(opened).toEqual([`/r/${SECRET}`]);
+    expect(opened).toEqual(["hike"]);
   });
 
   it("shows its slideshow while the server's list is still loading", async () => {
@@ -121,7 +121,7 @@ describe("The connected sheet of a slideshow (tv_remote/IN_THE_APP.md)", () => {
     expect(api.disconnected).toEqual([]);
     api.down = false;
     await click("Erneut versuchen");
-    expect(opened).toEqual([`/r/${SECRET}`]);
+    expect(opened).toEqual(["hike"]);
   });
 
   it("reports a list that could not be read only where the list is shown", async () => {

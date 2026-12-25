@@ -28,7 +28,7 @@ with `src/` or `docs/`.
 
 - C2 Menu exists four times with different sizes and keys: `MoreMenu`, `AddPicturesMenu` (no arrow keys), `start/CardMenu`, `music-editor/InfoButton` — build `Menu`.
 - C3 Text field exists seven times (38 px with and without the coarse 44 px, 1.5 px accent borders, focus by border colour): `FilterField`, `CaptionField`, `ChapterSheet`, `CardTitleFields`, `TitleEditor`, `RenameDialog` — build `TextField`.
-- C4 Slider exists six times (`ClipScrub`, `PictureLengthSlider`, `ClipSoundPanel`, `VolumeSection`, `CardFadeSlider` unstyled) — build `Slider`.
+- C4 Six local sliders beside the shared one (`ClipScrub`, `PictureLengthSlider`, `ClipSoundPanel`, `VolumeSection`, `CardFadeSlider` unstyled) — move them to `components/Slider.svelte`.
 - C5 Progress bar exists about ten times at 8, 6, 3 and 2 px with pill and 3 px ends (`ExportRunning`, `PageRunning`, `GlissandoFileSheet`, `BlockingOverlay`, `PicturesProgress`, `ExportIndicator`) — build `ProgressBar`; the header's save line is 3 px, the search's 2 px.
 - C6 Segmented control exists five times: `ChipRow`, `picture-editor/ViewSwitch`, `MotionPanel` `.keys`, `immich/BrowserTabs`, `frame/FrameSetupScreen` `.opt`.
 - C7 Switch re-implemented in `picture-editor/LayoutSection.svelte`.

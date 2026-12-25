@@ -16,6 +16,7 @@ import { FakeScheduler } from "../../ui-kit/testing/fake-scheduler";
 import { createMountSlot, storedPicture } from "../testing/picture-fixtures";
 import { mountWithTranslator } from "../testing/mount-with-translator";
 import { reactiveProps } from "../testing/reactive-props.svelte";
+import { fakeTvRemotes } from "../tv-remote/testing/fake-remote-api";
 import { Toaster } from "../toast/toaster";
 import SlideshowRoute from "./SlideshowRoute.svelte";
 import { fakeHtmlExportDevice } from "../html-export/testing/fake-html-export-ports";
@@ -108,6 +109,7 @@ export function mountRoute(
     playing: null,
     editingPictureId,
     editingMusic: false,
+    showingTv: false,
     musicAudio: browserMusicEditorAudio(musicOutput),
     musicOutput,
     decodeClipSound: () => Promise.resolve(null),
@@ -138,6 +140,7 @@ export function mountRoute(
       newTvSession: (): never => {
         throw new Error("a device slideshow is not shown on a TV from its screen");
       },
+      tvRemotes: fakeTvRemotes().remotes,
     },
   });
   const mounted = mountWithTranslator(SlideshowRoute, props);

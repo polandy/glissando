@@ -1632,7 +1632,7 @@
   },
   "src/app/tv-remote/tv-session.ts": {
     "glissando-strings/no-magic-string": {
-      "count": 10
+      "count": 9
     }
   },
   "src/app/video-export/browser-video-export-device.ts": {
@@ -3129,7 +3129,7 @@
   },
   "src/share-page/tv-offer.ts": {
     "glissando-strings/no-magic-string": {
-      "count": 10
+      "count": 9
     }
   },
   "src/share-page/tv-pairing-page.ts": {

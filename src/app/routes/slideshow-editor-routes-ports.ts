@@ -1,15 +1,18 @@
 import type { StoredSlideshow } from "../../library/stored-slideshow";
+import type { SlideshowDetails } from "../screens/view-models";
+import type { TvRemotes } from "../tv-remote/tv-remote-holder";
 import type { SlideshowEditor } from "../editing/slideshow-editor";
 import type { PicturesFocus } from "../focus/pictures-focus";
 import type { SlideshowRouteProps } from "./slideshow-route-props";
 
-/** What the picture editor and music editor routes of one slideshow are handed. */
+/** What the picture editor, music editor and TV remote routes of one slideshow are handed. */
 export interface SlideshowEditorRoutesPorts extends Pick<
   SlideshowRouteProps,
   | "store"
   | "focusPass"
   | "analysisPass"
   | "editingPictureId"
+  | "showingTv"
   | "onBack"
   | "onEdit"
   | "onPlayFrom"
@@ -24,6 +27,8 @@ export interface SlideshowEditorRoutesPorts extends Pick<
   | "toaster"
 > {
   stored: StoredSlideshow;
+  details: SlideshowDetails;
+  tvRemotes: TvRemotes;
   editor: SlideshowEditor;
   focus: PicturesFocus;
   passPaused: boolean;

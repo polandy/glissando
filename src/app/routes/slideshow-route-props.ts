@@ -21,7 +21,7 @@ import type { VideoExportDevice } from "../video-export/slideshow-video-export";
 import type { HtmlExportDevice } from "../html-export/slideshow-html-export";
 import type { ServerSlideshowSessions } from "../server-library/server-slideshow-sessions";
 
-/** The slideshow screen plus the picture editor, music editor and player it can switch to. */
+/** The slideshow screen plus the picture editor, music editor, TV remote and player it can switch to. */
 export interface SlideshowRouteProps {
   /** Where the slideshow lives; a server slideshow's store spares no media and measures none. */
   store: RouteStore;
@@ -33,7 +33,10 @@ export interface SlideshowRouteProps {
   /** "Save on the server" of a device slideshow, as shown. */
   onSaveOnServer: (slideshow: StoredSlideshow) => void;
   /** A server slideshow's share link and TV session (share_link/, tv_remote/). */
-  serverSessions: Pick<ServerSlideshowSessions, "newShareLinkSession" | "newTvSession">;
+  serverSessions: Pick<
+    ServerSlideshowSessions,
+    "newShareLinkSession" | "newTvSession" | "tvRemotes"
+  >;
   /** Updates automatic motions and focus marks as it goes; "Look again" asks it (ADR-0041). */
   focusPass: Pick<FocusPass, "state" | "subscribe" | "lookAgain">;
   /** Puts changes on beats and levels songs as it goes; a mood reads its tempo (ADR-0045). */
@@ -58,6 +61,8 @@ export interface SlideshowRouteProps {
   editingPictureId: string | null;
   /** The music editor is open, in place of the screen. */
   editingMusic: boolean;
+  /** The remote of the TV that shows this slideshow is open, in place of the screen. */
+  showingTv: boolean;
   musicAudio: MusicEditorAudio;
   /** Where the player's music sounds. */
   musicOutput: MusicOutput;
