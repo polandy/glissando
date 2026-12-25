@@ -11,7 +11,9 @@ import { automaticTitleAmong } from "../import/existing-slideshows";
 import { ImportFlow } from "../import/import-flow";
 import { DEVICE_HOME } from "../import/import-session-types";
 import type { ImportSession } from "../import/import-session";
+import { SLIDESHOW_SCREEN } from "../navigation/route";
 import type { AppServices } from "./services";
+import { ServerCopyFlows } from "../server-library/server-copy-flows";
 import { DemoSlideshowFlow } from "../start/demo-slideshow-flow";
 import { NewSlideshowFlow } from "../start/new-slideshow-flow";
 import { NewSlideshowSongs } from "../start/new-slideshow-song";
@@ -53,8 +55,19 @@ export function createAppFlows(
   const addFlow = new AddPicturesFlow<AddPicturesSession>({
     ...services,
     newSession: (slideshow, home) => services.newAddPicturesSession(slideshow, home),
+    committed: (slideshowId) => services.cutOffImports.forget(slideshowId),
     goneText: () => t("slideshow.gone"),
     refusalToast: (reason) => refusalToast(reason, { t }),
+  });
+  const serverCopies = new ServerCopyFlows({
+    serverLibrary: services.serverLibrary,
+    deviceStore: services.store,
+    toaster: services.toaster,
+    open: (slideshowId) => services.navigator.open({ screen: SLIDESHOW_SCREEN, slideshowId }),
+    addFiles: (copy, files) => addFlow.open(copy, DEVICE_HOME, files),
+    reportError: services.reportError,
+    log: services.log,
+    translator,
   });
   const exportJob = new ExportJob({
     ...services,
@@ -92,6 +105,7 @@ export function createAppFlows(
     newSlideshowFlow,
     newSlideshowSongs,
     addFlow,
+    serverCopies,
     exportJob,
     openFlow,
     immichBrowsers,

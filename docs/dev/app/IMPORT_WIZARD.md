@@ -101,6 +101,7 @@ pictures are in, and the import goes on across screens ([ADR-0069](../adr/0069-a
 - **Full storage**: the banner turns coral, "Not enough storage. 40 pictures are in; the rest was left out.",
   until its ✕.
 - **A failed import** ends the same way, without the toast; its error is reported ("unexpected error").
+- **A closed or reloaded tab** cuts the import off; the slideshow says so next time ([ADDING_PICTURES.md](slideshow-editing/ADDING_PICTURES.md)).
 - **Deleting** the slideshow ends its import.
 - **The library** shows the card anew when the import ends.
 - Every "New slideshow" button is disabled meanwhile, described "Wait until the pictures of the other

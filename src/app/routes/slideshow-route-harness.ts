@@ -5,6 +5,7 @@ import { createStorageFineSettingsFoldStore } from "../screens/slideshow/fine-se
 import { createMemoryStorage } from "../testing/memory-storage";
 import { analysisPassFindingNone } from "../../library/testing/music-analysis-pass-finding-none";
 import type { FocusPass } from "../../library/focus-pass";
+import { createStorageCutOffImports } from "../import/cut-off-imports";
 import { RunningImports } from "../import/running-imports";
 import type { NewSlideshowSongs } from "../start/new-slideshow-song";
 import { SetAsideHandover } from "../import/set-aside-handover";
@@ -73,10 +74,13 @@ export function mountRoute(
     subscribe: () => () => {},
     follow: () => () => {},
   },
+  cutOffImports = createStorageCutOffImports(createMemoryStorage(), () => {}),
 ) {
   const errors: unknown[] = [];
   /** What each draw of the route's `random` returned, in order. */
   const randomDraws: number[] = [];
+  /** The slideshows whose screen opened adding pictures. */
+  const addingTo: string[] = [];
   const toaster = new Toaster(new FakeScheduler());
   const musicOutput = new MusicOutput(() => null);
   const runningImports =
@@ -98,6 +102,7 @@ export function mountRoute(
     runningImports,
     setAside,
     skippedFiles,
+    cutOffImports,
     analysisPass: analysisPassFindingNone(store),
     toaster,
     newId: () => "claim-1",
@@ -124,7 +129,7 @@ export function mountRoute(
     onBack: () => {},
     onPlay: () => {},
     onPlayFrom: () => {},
-    onAddPictures: () => {},
+    onAddPictures: ({ id }: StoredSlideshow) => void addingTo.push(id),
     addedPictureIds: [],
     onEdit: () => {},
     onEditMusic: () => {},
@@ -152,5 +157,5 @@ export function mountRoute(
   });
   const mounted = mountWithTranslator(SlideshowRoute, props);
   mountSlot.hold(mounted.destroy);
-  return { target: mounted.target, props, errors, toaster, randomDraws, runningImports };
+  return { target: mounted.target, props, errors, toaster, randomDraws, runningImports, addingTo };
 }

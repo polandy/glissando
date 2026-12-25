@@ -82,3 +82,17 @@ not reported after creation. "Add media" hands over none.
   left out when it holds none or when nothing but a long clip is named.
 - **"OK"** forgets the list, and the focus moves to the set-aside notice's "Look at them", or to "Add
   media" without that notice. Until then, leaving the screen keeps the list; a reload drops it.
+
+## Pictures that did not make it in
+
+An import that ended with its tab, closed or reloaded, leaves its slideshow short. From the next app start the
+slideshow's screen says so, in every session until the user decides. How it is found out, and
+where no notice can appear: [ABANDONED_IMPORTS.md](../../library/ABANDONED_IMPORTS.md), An import that was cut off.
+
+- **Notice** (`screens/slideshow/CutOffImportNotice.svelte`): above the strip and above the other notices, tone warn:
+  "12 pictures did not make it in. The tab was closed while they were coming in. What is already here
+  is safe." Below the buttons, muted: "Pictures already in the slideshow are skipped."
+- **"Choose them again"** opens "Add media". The notice stays until pictures are added, so going back
+  without adding keeps it.
+- **"Leave it"** drops the notice for good, and the focus moves on as after "OK".
+- The library card says nothing of it.

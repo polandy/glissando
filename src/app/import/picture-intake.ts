@@ -12,10 +12,11 @@ import type { PictureSource } from "../../import/picture-source";
 import { localVideoSource, type LocalVideoReaders } from "../../import/local-video-source";
 import type { PictureColours, RgbPixel } from "../../library/picture-colours";
 import type { PictureIdentity } from "../../library/picture-identity";
-import type { LibraryStore } from "../../library/library-store";
+import type { ImportNote, LibraryStore } from "../../library/library-store";
 import type { Place } from "../../places/nearest-place";
 import { linkImmichPhotos } from "../../server-library/link-immich-photos";
 import type { PictureChecker } from "../../culling/picture-checker";
+import { IntakeClaim, type IntakeClaimPorts } from "./intake-claim";
 import { PictureCulling } from "./picture-culling";
 import { MAX_VIDEO_BYTES } from "../../library/own-video";
 import { PictureRemovals, type PictureRemovalsPorts } from "./picture-removals";
@@ -24,8 +25,9 @@ export interface PictureIntakePorts
   extends LocalPictureReaders, Omit<PictureRemovalsPorts, "pictures"> {
   readonly store: Pick<
     LibraryStore,
-    "putPicture" | "putPictureFocus" | "putVideo" | "claimMedia" | "releaseClaim"
+    "putPicture" | "putPictureFocus" | "putVideo" | "claimMedia" | "noteImport" | "releaseClaim"
   >;
+  readonly claimLocks: IntakeClaimPorts["claimLocks"];
   /** What a video file is opened and dated with; its poster is decoded by `decode`. */
   readonly videoClips: Pick<LocalVideoReaders, "openClip" | "captureDate" | "maxBytes">;
   /** Measures each stored picture's thumbnail for culling (ADR-0024). */
@@ -72,14 +74,12 @@ export class PictureIntake {
   /** Counts `discard`s, so a link started before one can tell its result is no longer wanted. */
   #generation = 0;
   readonly #linkListeners = new Set<(linking: boolean) => void>();
-  #claimId: string;
-  /** Set by the first claim; a claim that covers nothing is never recorded. */
-  #startedAt: Date | null = null;
+  readonly #claim: IntakeClaim;
 
   constructor(ports: PictureIntakePorts, known: readonly PictureIdentity[] = []) {
     this.#ports = ports;
     this.#known = known;
-    this.#claimId = ports.newId();
+    this.#claim = new IntakeClaim(ports);
     this.pictures = new PictureImport({
       store: {
         putPicture: async (id, blobs) => {
@@ -239,16 +239,17 @@ export class PictureIntake {
 
   /** Spares `mediaId` from every tab's clean-up until the claim ends. */
   claim(mediaId: string): Promise<void> {
-    this.#startedAt ??= this.#ports.now();
-    return this.#ports.store.claimMedia(this.#claimId, this.#startedAt, mediaId);
+    return this.#claim.cover(mediaId);
+  }
+
+  /** Lets a later start tell what was missing, should the tab go before the import ends. */
+  noteRunning(note: ImportNote): Promise<void> {
+    return this.#claim.note(note);
   }
 
   /** The pictures are kept or discarded: the store spares them no longer; a new claim starts. */
   endClaim(): Promise<void> {
-    const ended = this.#claimId;
-    this.#claimId = this.#ports.newId();
-    this.#startedAt = null;
-    return this.#ports.store.releaseClaim(ended);
+    return this.#claim.end();
   }
 
   /** Resolves once the store no longer spares their media. */

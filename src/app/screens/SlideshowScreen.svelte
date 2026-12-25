@@ -78,6 +78,7 @@
     onLookAgain,
     setAside,
     skipped,
+    cutOff,
     importing,
   }: SlideshowScreenProps = $props();
 
@@ -178,6 +179,7 @@
         {onStorageAction}
         {setAside}
         {skipped}
+        {cutOff}
         {importing}
         onLookAtSetAside={() => sheets.open({ kind: SET_ASIDE_SHEET })}
         {holdScheduler}

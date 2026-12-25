@@ -4,7 +4,9 @@
   slideshow …". With a progress it shows a bar instead of the spinner, optionally a note (the
   file name) and "Cancel".
 - **Notice** (`Notice`): inline at the cause; lemon for warnings, coral for errors, mint for
-  progress (the pictures of a new slideshow still coming in, with a meter). Links in its
+  progress (the pictures of a new slideshow still coming in, with a meter). An import that ended with its
+  tab is told of at the next start by a lemon notice on the slideshow's screen
+  ([ADDING_PICTURES.md](slideshow-editing/ADDING_PICTURES.md), Pictures that did not make it in). Links in its
   text, optionally buttons below it and a ✕ that dismisses it.
 - **Toast** (`Toast` + `toast/toaster.ts`): one at a time, bottom (right from 700 px viewport width); an optional
   action and a close button. A toast without an action is gone after 6 s; one with an action stays until the
