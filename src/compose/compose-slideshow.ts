@@ -63,7 +63,7 @@ export function composeSlideshow(
   const motion = mood?.motion ?? stored.motion;
   const kenBurnsStrength = motion === undefined ? undefined : KEN_BURNS_STRENGTHS[motion];
   // A card slide of its own takes a strength only to stand still (KEN_BURNS.md).
-  const cardStrength = motion === "none" ? kenBurnsStrength : undefined;
+  const cardStrength = kenBurnsStrength === KEN_BURNS_STRENGTHS.none ? kenBurnsStrength : undefined;
   const look = slideshowLook(stored);
   const timedPictures = units.map((unit) => timedUnit(stored.pictures, unit));
   const target = targetSecondsPerPicture(
