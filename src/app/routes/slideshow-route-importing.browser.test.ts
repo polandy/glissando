@@ -1,6 +1,6 @@
 import "../../styles/tokens.css";
 import "../../styles/base.css";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import { FakePictureChecker } from "../../culling/testing/fake-picture-checker";
 import { FocusPass } from "../../library/focus-pass";
@@ -23,7 +23,13 @@ const BANNER = "Deine Bilder kommen herein";
 const SHARP = { sharpness: 1000, hash: 0x0f0f_0f0f_0f0f_0f0fn };
 const BLURRY = { sharpness: 1, hash: 0x00ff_ff00_00ff_ff00n };
 
+// A player granted fullscreen would leave Chromium's window at a size no later case can change.
+beforeEach(() => {
+  Object.defineProperty(document, "fullscreenEnabled", { configurable: true, value: false });
+});
+
 afterEach(() => {
+  Reflect.deleteProperty(document, "fullscreenEnabled");
   unmountRoute();
   document.documentElement.removeAttribute("data-theme");
 });
