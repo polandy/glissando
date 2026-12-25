@@ -45,6 +45,7 @@ function details(
     ownDurationCount: 0,
     ownTransitionCount: 0,
     transition: "crossfade",
+    motion: null,
     energyPacing: false,
     look: "none",
     portraitPictures: "automatic",

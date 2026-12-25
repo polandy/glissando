@@ -3,6 +3,7 @@ import type { CardInput } from "../../../library/stored-card";
 import type { StoredCard } from "../../../library/stored-slideshow";
 import type { PortraitPictures } from "../../../library/portrait-pictures";
 import type { SlideshowTransition } from "../../../library/own-timing";
+import type { SlideshowMotion } from "../../../library/slideshow-motion";
 import type { SlideshowMood } from "../../../library/slideshow-mood";
 import type { SlideshowLook } from "../../../player";
 
@@ -24,6 +25,12 @@ export interface SlideshowEditCommands {
   readonly onResetMood: () => void;
   /** The Mood sheet's "Follow the music's energy" switch (ADR-0046): stores at once. */
   readonly onEnergyPacing: (on: boolean) => void;
+  /** A transition chip in the Mood sheet. */
+  readonly onMoodTransition: (transition: SlideshowTransition) => void;
+  /** A motion chip in the Mood sheet; `undefined` is automatic. */
+  readonly onMoodMotion: (motion: SlideshowMotion | undefined) => void;
+  /** "Back to automatic" for the Mood sheet's transition and motion. */
+  readonly onResetMoodStyle: () => void;
   /** A choice was picked in the portrait pictures sheet. */
   readonly onPortraitPictures: (choice: PortraitPictures) => void;
   /** "Back to automatic" in the portrait pictures sheet. */

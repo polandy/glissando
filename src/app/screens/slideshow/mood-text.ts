@@ -20,6 +20,11 @@ const MOTION_NAME_KEYS = {
   none: "mood.motionNone",
 } as const satisfies Record<SlideshowMotion, string>;
 
+/** A motion's name; `undefined` is automatic. */
+export function motionName(t: Translator["t"], motion: SlideshowMotion | undefined): string {
+  return t(motion === undefined ? "mood.motionAutomatic" : MOTION_NAME_KEYS[motion]);
+}
+
 /** The mood's display name, or Custom's (MOOD.md). */
 export function moodName(t: Translator["t"], mood: SlideshowMood | undefined): string {
   if (mood === undefined) {
@@ -120,9 +125,7 @@ function styleText(
   if (mood === undefined) {
     return t("mood.styleNone", {
       transition: t(`effect.${slideshowTransition(stored)}`),
-      motion: t(
-        stored.motion === undefined ? "mood.motionAutomatic" : MOTION_NAME_KEYS[stored.motion],
-      ),
+      motion: motionName(t, stored.motion),
     });
   }
   return mood === "calm" ? t("mood.styleCalm") : t("mood.styleLively");

@@ -1,3 +1,4 @@
+import { moodName } from "../screens/slideshow/mood-text";
 import { titleForCaptureRange } from "../../compose";
 import type { StoredSlideshow } from "../../library/stored-slideshow";
 import { refusalToast, type EditRefusal } from "../editing/edit-refusal";
@@ -61,6 +62,8 @@ export function createScreenEditor(
     chapterSubtitleResetText: () => t("chapters.subtitleResetDone"),
     clipResetText: () => t("clip.resetDone"),
     moodNowCustomText: () => t("mood.nowCustom"),
+    moodLeftKeepsRestText: (mood) => t("mood.leftKeepsRest", { mood: moodName(t, mood) }),
+    moodStyleResetText: () => t("mood.ownResetDone"),
     songRemovedText: () => t("music.songRemoved"),
     automaticTitle: (slideshow) =>
       titleForCaptureRange(

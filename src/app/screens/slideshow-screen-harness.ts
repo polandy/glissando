@@ -77,6 +77,7 @@ export function details(ids: readonly string[], overrides: Partial<SlideshowDeta
     ownDurationCount: 0,
     ownTransitionCount: 0,
     transition: "crossfade",
+    motion: null,
     energyPacing: false,
     look: "none",
     portraitPictures: "automatic",
@@ -205,6 +206,9 @@ export function mountScreen(
         calls.moodResets += 1;
         props.slideshow = withMood(props.slideshow, undefined);
       },
+      onMoodTransition: () => {},
+      onMoodMotion: () => {},
+      onResetMoodStyle: () => {},
       onEnergyPacing: (on: boolean) => {
         calls.energyPacingChoices.push(on);
         props.slideshow = { ...props.slideshow, energyPacing: on };

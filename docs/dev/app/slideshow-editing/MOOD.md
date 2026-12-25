@@ -42,6 +42,13 @@ its pace otherwise. Chosen duration, chosen transition and chosen motion of a pi
 
 - **Choose**: `setSlideshowMood(slideshow, mood | undefined)`; Custom deletes the field. The
   single settings are not touched, so Custom brings them back as they were.
+- **Transitions and motion in the Mood sheet** (`MoodSettingsEditor`): a chip stores the slideshow's
+  `transition` or `motion` (automatic deletes `motion`). Under a mood it leaves the mood as below,
+  and the Undo toast says "No mood is on. Everything else stays as with “{mood}”."; the choice in
+  force stores nothing. "Back to automatic" deletes `transition` and `motion` in one edit, keeps the
+  picture length and offers Undo; under a mood, or with both already automatic, it looks off and its
+  title says why: "The mood sets transitions and motion" or "Transitions and motion are already
+  automatic".
 - **Leave by a single change** (`leaveMood`): setting the default transition, the motion, the picture
   length or the seconds per picture while a mood is set first writes `transition` = the mood's,
   `motion` = its own (Calm `"gentle"`, Lively `"strong"`), `pictureLength` = `"seconds"`,
@@ -87,6 +94,18 @@ its pace otherwise. Chosen duration, chosen transition and chosen motion of a pi
   - **Footer**: "Back to Custom" (disabled-looking under Custom; toast "Mood back to Custom"
     with "Undo") and "Done". Done, Esc or a tap on the scrim closes it; focus starts on the
     checked tile and goes back to the row.
+  - **Transitions and motion** (`MoodStyleFold.svelte`): one fold below the energy switch, under
+    every mood, closed when the sheet opens; it animates (not under reduced motion) and scrolls into
+    view once open. Its head names the values in force, "{transition} · {motion}" (the mood's under
+    a mood, else the stored ones, "Automatic" for no motion). Inside are two radiogroups of wrapping
+    chips, "Transitions" (the eight of `SLIDESHOW_TRANSITIONS`) and "Motion" (Automatic, Gentle,
+    Strong, None; outlined, radius `--gl-radius`, the checked one with an accent edge and hover
+    fill), moved by arrow keys, at least 44 px high under a coarse pointer; under the first,
+    the sentence naming pictures that keep a transition of their own; then "Back to automatic".
+  - **Toasts**: while the sheet is open the app's toast moves into it (`components/toast-host.ts`),
+    since a modal sheet makes everything outside inert. It lies over the preview's lower part, clear
+    of the "Sound" button, and scrolls with it, so it covers no control; with its "Undo" it does not
+    time out. Without a preview it lies over the sheet's head.
 
 ## Stored
 

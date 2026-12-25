@@ -1,11 +1,14 @@
 <script lang="ts">
   import type { SongBeats } from "../../../compose/playlist";
   import type { SongLoudness } from "../../../compose/song-loudness";
+  import type { SlideshowTransition } from "../../../library/own-timing";
   import { SLIDESHOW_MOODS, type SlideshowMood } from "../../../library/slideshow-mood";
+  import type { SlideshowMotion } from "../../../library/slideshow-motion";
   import ResetButton from "../../components/ResetButton.svelte";
   import SectionHead from "../../components/SectionHead.svelte";
   import Sheet from "../../components/Sheet.svelte";
   import Switch from "../../components/Switch.svelte";
+  import { hostToasts } from "../../components/toast-host";
   import { radioGroupKeys } from "../../components/radio-group-keys";
   import { getTranslator } from "../../i18n/context";
   import type { SlideshowDetails } from "../view-models";
@@ -15,6 +18,7 @@
   import { moodSentence } from "./mood-text";
   import type { MoodPreviewPorts } from "./mood-preview-ports";
   import MoodPreview from "./MoodPreview.svelte";
+  import MoodStyleFold from "./MoodStyleFold.svelte";
   import MoodTile from "./MoodTile.svelte";
 
   /** The sheet's three tiles, in the mockup's order: Calm, Lively, then Custom (`undefined`). */
@@ -28,6 +32,9 @@
     onMood,
     onResetMood,
     onEnergyPacing,
+    onTransition,
+    onMotion,
+    onResetStyle,
     onClose,
   }: {
     slideshow: SlideshowDetails;
@@ -40,6 +47,12 @@
     onResetMood: () => void;
     /** The "Follow the music's energy" switch (ADR-0046): stores at once. */
     onEnergyPacing: (on: boolean) => void;
+    /** A transition chip: stores at once, leaving a mood. */
+    onTransition: (transition: SlideshowTransition) => void;
+    /** A motion chip; `undefined` is automatic. */
+    onMotion: (motion: SlideshowMotion | undefined) => void;
+    /** "Back to automatic" for transition and motion. */
+    onResetStyle: () => void;
     /** "Done", the scrim, Esc. */
     onClose: () => void;
   } = $props();
@@ -96,18 +109,21 @@
 
 <Sheet labelId="mood-title" onOpen={focusChosenMood} {onClose}>
   <SectionHead id="mood-title" title={t("mood.title")} own={false} />
-  {#if hasPictures}
-    <MoodPreview
-      ports={previewPorts}
-      mood={slideshow.mood}
-      {moodBeats}
-      onLoaded={(loaded) => (loudness = loaded.loudness)}
-    >
-      {#if stripGeometry !== null}
-        <EnergyStrip geometry={stripGeometry} />
-      {/if}
-    </MoodPreview>
-  {/if}
+  <div class="preview" class:bare={!hasPictures}>
+    {#if hasPictures}
+      <MoodPreview
+        ports={previewPorts}
+        mood={slideshow.mood}
+        {moodBeats}
+        onLoaded={(loaded) => (loudness = loaded.loudness)}
+      >
+        {#if stripGeometry !== null}
+          <EnergyStrip geometry={stripGeometry} />
+        {/if}
+      </MoodPreview>
+    {/if}
+  </div>
+  <div class="toast-host" class:bare={!hasPictures} use:hostToasts></div>
   <div class="tiles" role="radiogroup" aria-labelledby="mood-title" use:radioGroupKeys>
     {#each MOOD_CHOICES as choice, index (choice ?? "custom")}
       <MoodTile
@@ -135,6 +151,7 @@
       <p class="reserve" aria-hidden="true">{wording}</p>
     {/each}
   </div>
+  <MoodStyleFold {slideshow} {onTransition} {onMotion} onReset={onResetStyle} />
   <p class="keeps">{t("mood.keepsChosen")}</p>
   <footer>
     <ResetButton
@@ -148,6 +165,30 @@
 </Sheet>
 
 <style>
+  .preview.bare {
+    display: none;
+  }
+  /* Zero-high, so a toast lies over the preview above it and moves nothing. */
+  .toast-host {
+    position: relative;
+    z-index: 2;
+    height: 0;
+    margin-top: -14px;
+  }
+  .toast-host :global(.toast) {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    left: 8px;
+    gap: 6px;
+    max-width: none;
+    padding: 6px 6px 6px 12px;
+    font-size: var(--gl-size-meta);
+  }
+  .toast-host.bare :global(.toast) {
+    top: 0;
+    bottom: auto;
+  }
   .tiles {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
