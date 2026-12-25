@@ -71,7 +71,8 @@ its pace otherwise. Chosen duration, chosen transition and chosen motion of a pi
     Left out without pictures.
   - **Tiles**: a radiogroup — Calm "Slow, soft", Lively "Quick, on the beat", Custom "Your
     settings"; three columns. A tap stores at once; arrow keys move it.
-  - **Picture length** (`MoodPictureLength.svelte`, `mood-picture-length.ts`): under every mood,
+  - **Picture length** (`MoodPictureLength.svelte`, `mood-picture-length.ts`, on the stored record the sentence
+    reads): under every mood,
     between the tiles and the energy switch. "Picture length" with the length in force at its
     right, "about {seconds}" ("{seconds} on average" under energy pacing), the sentence's seconds;
     a slider 2–15 s in 0.5 s steps (`components/SecondsSlider.svelte`), its thumb on the step

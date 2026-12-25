@@ -664,7 +664,7 @@
   },
   "src/app/import/music-fit.ts": {
     "glissando-strings/no-magic-string": {
-      "count": 3
+      "count": 1
     }
   },
   "src/app/import/music-pick.ts": {
@@ -830,11 +830,6 @@
   "src/app/music-editor/picture-fit.ts": {
     "glissando/cast-needs-reason": {
       "count": 1
-    }
-  },
-  "src/app/music-editor/picture-length-notice.ts": {
-    "glissando-strings/no-magic-string": {
-      "count": 3
     }
   },
   "src/app/music-editor/playlist-view.ts": {
