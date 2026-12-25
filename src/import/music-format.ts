@@ -18,17 +18,18 @@ export const MUSIC_FILE_PICKER_ACCEPT = [
   ...[".aif", ".aiff", ".aifc", ".caf", ".ac3", ".eac3", ".wma", ".amr"],
 ].join(",");
 
+export const PLAIN_TEXT = "plainText";
+
 /** `convertible`: a target browser cannot decode it, so a FLAC copy is stored. */
 export type MusicFormat =
   | { readonly kind: "playable" }
   | { readonly kind: "convertible"; readonly source: ConvertibleSource }
   | { readonly kind: "protected" }
-  | { readonly kind: "notAudio" }
+  | { readonly kind: typeof PLAIN_TEXT }
   | { readonly kind: "unknown" };
 
 const PLAYABLE: MusicFormat = { kind: "playable" };
 const PROTECTED: MusicFormat = { kind: "protected" };
-const NOT_AUDIO: MusicFormat = { kind: "notAudio" };
 const UNKNOWN: MusicFormat = { kind: "unknown" };
 
 function convertible(source: ConvertibleSource): MusicFormat {
@@ -86,7 +87,7 @@ export async function recogniseMusicFormat(file: Blob): Promise<MusicFormat> {
   if (head[0] === 0x0b && head[1] === 0x77) return dolbyFormat(head);
   if (startsWith(head, [0x1a, 0x45, 0xdf, 0xa3])) return webmFormat(head);
   if (text(4, 4) === "ftyp") return mp4Format(file);
-  return isPlainText(head) ? NOT_AUDIO : UNKNOWN;
+  return isPlainText(head) ? { kind: PLAIN_TEXT } : UNKNOWN;
 }
 
 const FIRST_PRINTABLE_BYTE = 0x20;

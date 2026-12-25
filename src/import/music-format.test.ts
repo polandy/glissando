@@ -60,7 +60,7 @@ describe("recogniseMusicFormat, which music every target browser plays and which
     ["text beyond ASCII", new TextEncoder().encode("Lied über den Fluss\n")],
     ["an empty file", new Uint8Array(0)],
   ])("knows %s as no audio at all", async (_name, bytes) => {
-    expect(await recognise(bytes)).toEqual({ kind: "notAudio" });
+    expect(await recognise(bytes)).toEqual({ kind: "plainText" });
   });
 
   it.each([

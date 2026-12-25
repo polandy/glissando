@@ -1,7 +1,11 @@
 import type { ConvertMusic } from "../../import/music-conversion";
 import { UnconvertibleMusicError } from "../../import/music-conversion";
 import { MAX_MUSIC_BYTES, MAX_MUSIC_DURATION_MS } from "../../import/music-limits";
-import { recogniseMusicFormat, type ConvertibleSource } from "../../import/music-format";
+import {
+  PLAIN_TEXT,
+  recogniseMusicFormat,
+  type ConvertibleSource,
+} from "../../import/music-format";
 import { UnreadableMusicError, type MusicProbe } from "../../import/music-probe";
 import type { SampleOrigin } from "../sample-music/sample-song-pick";
 
@@ -70,7 +74,7 @@ export async function readPickedMusic(
     const format = await recogniseMusicFormat(file);
     if (format.kind === "protected") return unusable("protected");
     // WebKit is not relied on to answer for bytes that are no audio.
-    if (format.kind === "notAudio") return unusable("unreadable");
+    if (format.kind === PLAIN_TEXT) throw new UnreadableMusicError(file.name);
     let playable = file;
     if (format.kind === "convertible") {
       const converting = (progress: number): ConvertingMusic => ({
