@@ -17,18 +17,15 @@
     type StripSelection,
   } from "../screens/slideshow/strip-selection";
   import { importPictureTile } from "./import-tile";
-  import { orderedPictures, type ArrangementState } from "./import-arrangement";
-  import type { SessionArrangement } from "./session-arrangement";
 
   const NO_NEW_PICTURES: ReadonlySet<string> = new Set();
 
-  /** `arrangement` is null in "Add media", which has no arranging (IMPORT_ARRANGING.md). */
+  /** The strip of "Add media", which has no arranging (IMPORT_ARRANGING.md). */
   let {
     pictures,
     urls,
     pending,
     busy,
-    arrangement,
     onAddMore,
     onOpenImmich,
     onRemove,
@@ -43,7 +40,6 @@
     pending: number;
     /** An import is still running: says where a newly-ready picture joins the order. */
     busy: boolean;
-    arrangement: SessionArrangement | null;
     /** Null where no pictures come from the device, as for a server slideshow. */
     onAddMore: { readonly onPickFiles: () => void; readonly onPickFolder: () => void } | null;
     /** Null where Immich cannot be opened. */
@@ -59,23 +55,15 @@
   // Not a plain $derived: pruning a removed id reads the selection's own value.
   // eslint-disable-next-line svelte/prefer-writable-derived -- see comment above
   let selection = $state<StripSelection>(NO_SELECTION);
-  // svelte-ignore state_referenced_locally
-  let arrangementState = $state.raw<ArrangementState | null>(arrangement?.state ?? null);
-
-  $effect(() => arrangement?.subscribe((next) => (arrangementState = next)));
-
-  const ordered = $derived(
-    arrangementState === null ? pictures : orderedPictures(arrangementState, pictures),
-  );
   const tiles = $derived(
-    ordered.flatMap((picture) => {
+    pictures.flatMap((picture) => {
       const url = urls.get(picture.id);
       return url === undefined ? [] : [importPictureTile(picture, url)];
     }),
   );
   const order = $derived(tiles.map((tile) => tile.id));
   // A picture whose thumbnail has not loaded yet shimmers like a file still being read.
-  const placeholderCount = $derived(pending + (ordered.length - tiles.length));
+  const placeholderCount = $derived(pending + (pictures.length - tiles.length));
   const showBar = $derived(selection.ids.size > 0 || selection.several);
   // With neither on offer (linking a server slideshow, Immich unavailable), no add button.
   const showAddMenu = $derived(onAddMore !== null || onOpenImmich !== null);
@@ -89,13 +77,8 @@
     for (const pictureId of pictureIds) onRemove(pictureId);
   }
 
-  function shiftGroup(pictureIds: readonly string[], offset: number): void {
-    arrangement?.shiftGroup(new Set(pictureIds), offset);
-  }
-
-  function moveGroup(pictureIds: readonly string[], insertion: number): void {
-    arrangement?.moveGroup(new Set(pictureIds), insertion);
-  }
+  /** "Add media" moves no pictures; the strip and its bar ask for a handler nonetheless. */
+  const noMove = (): void => undefined;
 
   /** The focus follows a picture taken in from the set-aside ones, or back by an undo. */
   export function focusPicture(pictureId: string): void {
@@ -114,13 +97,11 @@
 
 <div bind:this={root} class="import-strip">
   <StripHead
-    count={ordered.length}
-    ownOrder={arrangementState?.own ?? false}
+    count={pictures.length}
+    ownOrder={false}
     selecting={selection.several}
     onToggleSelect={() =>
       (selection = selection.several ? endSelecting() : startSelecting(selection))}
-    onShuffle={() => arrangement?.shuffle()}
-    onSortByDate={() => arrangement?.sortByDate()}
     variant="import"
     {busy}
     add={showAddMenu ? headAdd : undefined}
@@ -135,9 +116,9 @@
     onOpen={onView}
     {onView}
     onRemoveGroup={removeGroup}
-    onShiftGroup={shiftGroup}
-    onMoveGroup={moveGroup}
-    arranging={arrangement !== null}
+    onShiftGroup={noMove}
+    onMoveGroup={noMove}
+    arranging={false}
     suppressCards
     {placeholderCount}
     {holdScheduler}
@@ -147,11 +128,11 @@
     <SelectionBar
       {selection}
       {order}
-      onShiftGroup={shiftGroup}
+      onShiftGroup={noMove}
       onRemoveGroup={removeGroup}
       onEdit={onView}
       onDone={() => (selection = endSelecting())}
-      arranging={arrangement !== null}
+      arranging={false}
       viewMode
     />
   {/if}

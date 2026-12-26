@@ -4,7 +4,7 @@ import { MemoryLibraryStore } from "../../library/testing/memory-store";
 import { ServerLibraryUnavailableError } from "../../server-library/server-library-client";
 import { FakeScheduler } from "../../ui-kit/testing/fake-scheduler";
 import { CREATED_AT, immichPhoto, intakeWith } from "../import/testing/intake-fixtures";
-import { DEVICE_HOME, SERVER_HOME } from "../import/import-session-types";
+import { DEVICE_HOME, SERVER_HOME } from "../import/slideshow-homes";
 import { START_ROUTE, type Route } from "../navigation/route";
 import { Toaster } from "../toast/toaster";
 import { ImmichSlideshowFlow, type ImmichSlideshowState } from "./immich-slideshow-flow";

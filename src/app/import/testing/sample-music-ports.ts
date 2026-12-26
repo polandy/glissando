@@ -1,23 +1,5 @@
-import { sha256 } from "../../../sample-music/sha256";
-import type { SampleTrack, SampleTrackId } from "../../../sample-music/sample-tracks";
+import type { SampleTrackId } from "../../../sample-music/sample-tracks";
 import type { SampleSongPickPorts } from "../../sample-music/sample-song-pick";
-
-const SAMPLE_BYTES = new TextEncoder().encode("sample bytes");
-
-function toBase64(bytes: Uint8Array): string {
-  let binary = "";
-  for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary);
-}
-
-/** A catalogue track whose size and hash match the bytes `heldDownload` answers with. */
-export const track: SampleTrack = {
-  id: "hold-the-frame",
-  title: "Hold the Frame",
-  durationMs: 175_099,
-  bytes: SAMPLE_BYTES.length,
-  sha256: toBase64(sha256(SAMPLE_BYTES)),
-};
 
 export function sampleMusicPorts(
   overrides: Partial<SampleSongPickPorts> = {},

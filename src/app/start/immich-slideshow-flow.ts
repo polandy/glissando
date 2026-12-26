@@ -2,7 +2,7 @@ import { buildStoredSlideshow } from "../../compose";
 import type { ImmichPhoto } from "../../immich/immich-client";
 import type { StoredSlideshow } from "../../library/stored-slideshow";
 import { ServerLibraryUnavailableError } from "../../server-library/server-library-client";
-import { DEVICE_HOME } from "../import/import-session-types";
+import { DEVICE_HOME } from "../import/slideshow-homes";
 import type { PictureIntake } from "../import/picture-intake";
 import type { Navigator } from "../navigation/navigator";
 import {

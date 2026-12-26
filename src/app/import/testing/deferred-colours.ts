@@ -1,7 +1,7 @@
 import type { ImmichPhoto } from "../../../immich/immich-client";
 import type { PictureColours } from "../../../library/picture-colours";
 
-export const LINKED_COLOURS: PictureColours = { veil: "#404040", accent: "#C0C0C0" };
+const LINKED_COLOURS: PictureColours = { veil: "#404040", accent: "#C0C0C0" };
 
 export interface ColourRead {
   resolve(): void;

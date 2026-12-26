@@ -1,6 +1,4 @@
 import type { VideoRefusal } from "../../import/video-refusal";
-import type { ConvertibleSource } from "../../import/music-format";
-import { musicExcerptMs, placeSongs, playlistMs } from "../../compose";
 import type {
   ImportPick,
   PictureImportState,
@@ -9,9 +7,7 @@ import type {
 } from "../../import/picture-import";
 import { MAX_VIDEO_EXCERPT_MS } from "../../library/own-video";
 import type { StoredPicture } from "../../library/stored-slideshow";
-import type { PlaylistSongView } from "../music-editor/playlist-view";
 import type { Translator } from "../i18n/translator";
-import type { ChosenSong } from "./import-session";
 import type { CullingState } from "./picture-culling";
 import type { RefusedVideo } from "./refused-video";
 
@@ -36,11 +32,6 @@ export function pendingPictureCount(state: PictureImportState): number {
 /** Waits until every picture is downscaled and checked (SCOPE.md, interaction rules). */
 export function canContinue(state: PictureImportState, culling: CullingState): boolean {
   return !state.busy && culling.checking === null && !state.failed && state.pictures.length > 0;
-}
-
-/** One stored picture is enough for a new slideshow; the others join it as they come in. */
-export function canLeavePicturesStep(state: PictureImportState): boolean {
-  return !state.failed && state.pictures.length > 0;
 }
 
 /** Why "Next" is disabled; null once `canContinue` allows it. */
@@ -138,68 +129,4 @@ export function captureRange(
   return first === undefined || last === undefined
     ? null
     : { from: first.capturedAt, to: last.capturedAt };
-}
-
-/** Step 2's songs as the slideshow will play them; a song's id is its key. */
-export interface ImportPlaylist {
-  readonly songs: readonly PlaylistSongView[];
-  /** What "Fill the music" fills; 0 without songs. */
-  readonly playlistMs: number;
-}
-
-/** Placed as the composer places them, crossfading (ADR-0023). */
-export function importPlaylist(songs: readonly ChosenSong[], slideshowMs: number): ImportPlaylist {
-  const playlist = {
-    songs: songs.map((song) => ({
-      id: String(song.key),
-      fileName: song.pickedName,
-      durationMs: song.durationMs,
-      mimeType: song.file.type,
-    })),
-  };
-  return {
-    // `placeSongs` keeps the input order, one placed song per song: `index` is also `songs`'s.
-    songs: placeSongs(playlist).map(({ song, atMs }, index) => {
-      const trackId = songs[index]?.sample?.trackId;
-      return {
-        id: song.id,
-        number: index + 1,
-        fileName: song.fileName,
-        durationMs: song.durationMs,
-        excerptMs: musicExcerptMs(song),
-        trimmed: false,
-        atMs,
-        laneAtMs: atMs,
-        laneMs: musicExcerptMs(song),
-        reached: atMs < slideshowMs,
-        volumeBadge: { kind: "none" },
-        ...(trackId !== undefined ? { sampleTrack: trackId } : {}),
-      };
-    }),
-    playlistMs: playlistMs(playlist) ?? 0,
-  };
-}
-
-/** A short format name for the track card: the file extension, else the type's subtype. */
-export function musicFormatLabel(fileName: string, mimeType: string): string {
-  const dot = fileName.lastIndexOf(".");
-  const extension = dot < 0 ? "" : fileName.slice(dot + 1);
-  const subtype = mimeType.split("/")[1] ?? "";
-  return (extension || subtype).toUpperCase();
-}
-
-/** Format names, the same in every language. */
-const CONVERTIBLE_SOURCE_LABELS: Readonly<Record<ConvertibleSource, string>> = {
-  alac: "Apple Lossless",
-  aiff: "AIFF",
-  caf: "CAF",
-  ac3: "AC-3",
-  eac3: "E-AC-3",
-  wma: "WMA",
-  amr: "AMR",
-  vorbis: "Ogg Vorbis",
-};
-
-export function convertibleSourceLabel(source: ConvertibleSource): string {
-  return CONVERTIBLE_SOURCE_LABELS[source];
 }

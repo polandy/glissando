@@ -17,7 +17,7 @@ export const pictureFile = (name: string, capturedAt: string): File =>
   Object.assign(new File([name], name, { type: "image/jpeg" }), { capturedAt });
 
 /** Where no test plays a video: every clip is unplayable. */
-export const noVideoClips: PictureIntakePorts["videoClips"] = {
+const noVideoClips: PictureIntakePorts["videoClips"] = {
   captureDate: () => Promise.resolve("2025-07-01T10:00:00Z"),
   openClip: () => Promise.resolve(null),
 };

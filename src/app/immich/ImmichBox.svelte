@@ -10,13 +10,10 @@
     state,
     onOpen,
     onSettings,
-    primary = false,
   }: {
     state: ImmichAvailabilityState;
     onOpen: () => void;
     onSettings: () => void;
-    /** "Open Immich" is the step's main way in, as for a server slideshow. */
-    primary?: boolean;
   } = $props();
 
   const { t } = getTranslator();
@@ -37,7 +34,7 @@
       {/if}
     </div>
     {#if box.kind === "open"}
-      <button class="btn" class:primary type="button" onclick={onOpen}>
+      <button class="btn" type="button" onclick={onOpen}>
         {t("immich.open")}<Icon name="chevronRight" />
       </button>
     {:else if box.kind === "offline"}

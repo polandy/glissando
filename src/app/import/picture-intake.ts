@@ -70,10 +70,8 @@ export class PictureIntake {
   #reportedDrain: Promise<void> | null = null;
   /** The end of the last queued link, failed or not; each link waits for it, `settled()` too. */
   #linkQueue: Promise<void> = Promise.resolve();
-  #pendingLinks = 0;
   /** Counts `discard`s, so a link started before one can tell its result is no longer wanted. */
   #generation = 0;
-  readonly #linkListeners = new Set<(linking: boolean) => void>();
   readonly #claim: IntakeClaim;
 
   constructor(ports: PictureIntakePorts, known: readonly PictureIdentity[] = []) {
@@ -150,29 +148,10 @@ export class PictureIntake {
     this.#watchDrain();
   }
 
-  /** The Svelte store contract over whether Immich photos are being linked. */
-  readonly linking = {
-    current: (): boolean => this.#pendingLinks > 0,
-    subscribe: (listener: (linking: boolean) => void): (() => void) => {
-      this.#linkListeners.add(listener);
-      listener(this.#pendingLinks > 0);
-      return () => this.#linkListeners.delete(listener);
-    },
-  };
-
-  #setPendingLinks(count: number): void {
-    const was = this.#pendingLinks > 0;
-    this.#pendingLinks = count;
-    if (was !== count > 0) {
-      for (const listener of this.#linkListeners) listener(count > 0);
-    }
-  }
-
   /** Links run one after another so a photo is never taken twice (ADR-0033). */
   linkImmichPhotos(photos: readonly ImmichPhoto[]): Promise<void> {
     this.#removals.end();
     const generation = this.#generation;
-    this.#setPendingLinks(this.#pendingLinks + 1);
     const linking = this.#linkQueue.then(async () => {
       if (generation !== this.#generation) return;
       const { pictures, skipped } = await linkImmichPhotos(
@@ -184,12 +163,7 @@ export class PictureIntake {
       if (generation === this.#generation) this.pictures.link(pictures, skipped);
     });
     // The queue only waits for the end; a failure is the caller's to handle.
-    const ended = linking
-      .catch(() => undefined)
-      .then(() => {
-        if (generation === this.#generation) this.#setPendingLinks(this.#pendingLinks - 1);
-      });
-    this.#linkQueue = ended;
+    this.#linkQueue = linking.catch(() => undefined).then(() => undefined);
     return linking;
   }
 
@@ -256,7 +230,6 @@ export class PictureIntake {
   discard(): Promise<void> {
     this.#removals.end();
     this.#generation += 1;
-    this.#setPendingLinks(0);
     this.pictures.cancel();
     this.culling.reset();
     return this.endClaim();

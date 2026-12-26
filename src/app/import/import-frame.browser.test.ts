@@ -23,6 +23,7 @@ afterEach(() => {
 
 function mountFrame(): HTMLElement {
   const frame = mountWithTranslator(ImportFrame, {
+    crumbs: ["Bibliothek", "Medien hinzufügen"],
     onBack: () => undefined,
     children: TALL_BODY,
     actions: NEXT_BUTTON,

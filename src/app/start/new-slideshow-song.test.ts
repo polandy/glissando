@@ -8,7 +8,7 @@ import {
   ONLINE,
   sampleMusicPorts,
 } from "../import/testing/sample-music-ports";
-import { SERVER_HOME } from "../import/import-session-types";
+import { SERVER_HOME } from "../import/slideshow-homes";
 import { deviceSongStorage } from "../music-editor/song-intake";
 import { createStorageChosenSongMarks } from "../sample-music/chosen-song-marks";
 import type { SampleSongPickPorts } from "../sample-music/sample-song-pick";

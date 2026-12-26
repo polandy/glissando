@@ -6,7 +6,7 @@ import { ServerLibraryUnavailableError } from "../../server-library/server-libra
 import { FakeImmichClient, photo } from "../../immich/testing/fake-immich-client";
 import { ImmichBrowser } from "../immich/immich-browser";
 import { until } from "../immich/testing/immich-route-harness";
-import { SERVER_HOME } from "../import/import-session-types";
+import { SERVER_HOME } from "../import/slideshow-homes";
 import { CREATED_AT, intakeWith } from "../import/testing/intake-fixtures";
 import type { Route } from "../navigation/route";
 import { buttonNamed } from "../testing/by-role";

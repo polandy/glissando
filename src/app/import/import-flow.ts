@@ -1,10 +1,8 @@
-import type { SkippedFile } from "../../import/picture-import";
 import type { MusicAnalysisPass } from "../../library/music-analysis-pass";
 import type { StoredSlideshow } from "../../library/stored-slideshow";
 import { inBackground } from "../errors/background";
 import type { Navigator } from "../navigation/navigator";
 import type { PersistencePrompt } from "../storage/persistence-prompt";
-import type { SetAsideGroup } from "./picture-culling";
 import type { PictureIntake } from "./picture-intake";
 import { RunningImports } from "./running-imports";
 import type { RunningImportsPorts } from "./running-imports-ports";
@@ -18,50 +16,35 @@ export interface AfterCreation {
   readonly endSaidAlready: () => boolean;
 }
 
-interface FlowSession {
-  /** The pictures the import does not put into the slideshow. */
-  readonly setAside: readonly SetAsideGroup[];
-  /** The chosen files the import left out. */
-  readonly skipped: readonly SkippedFile[];
-  /** The intake that goes on behind the created slideshow; null once every picture was in. */
-  readonly running: PictureIntake | null;
-  /** Resolves once the store spares the discarded import's media no more. */
-  discard(): Promise<void>;
-}
-
 type RunningPorts = Omit<RunningImportsPorts, "setAside" | "skippedFiles">;
 
-export interface ImportFlowPorts<Session extends FlowSession>
-  extends Omit<SetAsideHandoverPorts, "store">, RunningPorts {
+export interface ImportFlowPorts extends Omit<SetAsideHandoverPorts, "store">, RunningPorts {
   readonly store: SetAsideHandoverPorts["store"] & RunningPorts["store"];
-  newImportSession(): Session;
-  readonly navigator: Pick<Navigator, "open" | "back">;
+  readonly navigator: Pick<Navigator, "open">;
   readonly persistencePrompt: Pick<PersistencePrompt, "afterCreate">;
   /** Finds the new slideshow's music's beats and loudness in the background. */
   readonly analysisPass: Pick<MusicAnalysisPass, "start">;
 }
 
-export interface ImportFlowState<Session> {
-  /** The import the import screen shows; it outlives leaving that screen until it ends. */
-  readonly session: Session | null;
+export interface ImportFlowState {
   /** The "persistent storage refused" notice is due. */
   readonly persistRefused: boolean;
 }
 
 /** The methods never reject; failures go to `reportError`. */
-export class ImportFlow<Session extends FlowSession> {
+export class ImportFlow {
   /** The pictures set aside, for the screens of the slideshows this flow created. */
   readonly setAside: SetAsideHandover;
   /** The files left out, likewise. */
   readonly skippedFiles = new SkippedFilesHandover();
   /** The imports that go on behind their slideshows. */
   readonly running: RunningImports;
-  readonly #ports: ImportFlowPorts<Session>;
-  readonly #listeners = new Set<(state: ImportFlowState<Session>) => void>();
-  #state: ImportFlowState<Session> = { session: null, persistRefused: false };
+  readonly #ports: ImportFlowPorts;
+  readonly #listeners = new Set<(state: ImportFlowState) => void>();
+  #state: ImportFlowState = { persistRefused: false };
   #playPulseFor: string | null = null;
 
-  constructor(ports: ImportFlowPorts<Session>) {
+  constructor(ports: ImportFlowPorts) {
     this.#ports = ports;
     this.setAside = new SetAsideHandover(ports);
     this.running = new RunningImports({
@@ -71,53 +54,19 @@ export class ImportFlow<Session extends FlowSession> {
     });
   }
 
-  get session(): Session | null {
-    return this.#state.session;
-  }
-
   get persistRefused(): boolean {
     return this.#state.persistRefused;
   }
 
-  subscribe(listener: (state: ImportFlowState<Session>) => void): () => void {
+  subscribe(listener: (state: ImportFlowState) => void): () => void {
     this.#listeners.add(listener);
     listener(this.#state);
     return () => this.#listeners.delete(listener);
   }
 
-  /** The import screen is shown, e.g. restored from history: it needs a session. */
-  ensureSession(): Session {
-    const session = this.#state.session ?? this.#ports.newImportSession();
-    this.#publish({ session });
-    return session;
-  }
-
-  open(): void {
-    this.ensureSession();
-    this.#ports.navigator.open({ screen: "import", step: "pictures" });
-  }
-
   /** Opens a slideshow just made elsewhere, such as from the Immich browser. */
   showNew(slideshowId: string): void {
     this.#show(slideshowId);
-  }
-
-  async discard(leave: boolean): Promise<void> {
-    const discarding = this.#state.session?.discard();
-    if (leave) {
-      this.#publish({ session: null });
-      this.#ports.navigator.back();
-    }
-    if (discarding === undefined) {
-      return;
-    }
-    try {
-      await discarding;
-    } catch (error) {
-      this.#ports.reportError(error);
-      return;
-    }
-    this.#ports.deleteAbandonedMedia();
   }
 
   /** True once for a just-created slideshow, false afterwards. */
@@ -129,26 +78,7 @@ export class ImportFlow<Session extends FlowSession> {
     return due;
   }
 
-  /** Opens the slideshow's screen; an import that still runs goes on behind it. */
-  async created(slideshow: StoredSlideshow): Promise<void> {
-    const session = this.#state.session;
-    const intake = session?.running ?? null;
-    this.#publish({ session: null });
-    if (intake !== null) {
-      inBackground(this.running.start(slideshow, intake));
-      this.#show(slideshow.id);
-    } else {
-      const claimed = this.setAside.keep(slideshow.id, session?.setAside ?? []);
-      this.skippedFiles.keep(slideshow.id, session?.skipped ?? []);
-      this.#show(slideshow.id);
-      // The clean-up waits until the pictures set aside are claimed.
-      await claimed;
-      this.#ports.deleteAbandonedMedia();
-    }
-    await this.afterCreate();
-  }
-
-  /** Its import goes on behind it and starts the focus search as it ends; the import screen's own session stays. */
+  /** Its import goes on behind it and starts the focus search as it ends. */
   async createdFromLibrary(
     slideshow: StoredSlideshow,
     intake: PictureIntake,
@@ -182,7 +112,7 @@ export class ImportFlow<Session extends FlowSession> {
     }
   }
 
-  #publish(change: Partial<ImportFlowState<Session>>): void {
+  #publish(change: Partial<ImportFlowState>): void {
     this.#state = { ...this.#state, ...change };
     for (const listener of this.#listeners) {
       listener(this.#state);

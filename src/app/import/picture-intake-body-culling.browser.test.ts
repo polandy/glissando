@@ -28,7 +28,6 @@ function mountBody(checker: FakePictureChecker) {
     onDiscard: () => undefined,
     immich: { kind: "notSetUp" },
     onOpenImmich: () => undefined,
-    arrangement: null,
     sources: NO_SOURCES,
   });
   unmounts.push(body.destroy);

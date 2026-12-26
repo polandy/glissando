@@ -10,8 +10,8 @@
     ownOrder,
     selecting,
     onToggleSelect,
-    onShuffle,
-    onSortByDate,
+    onShuffle = () => undefined,
+    onSortByDate = () => undefined,
     onAdd = () => undefined,
     variant = "editor",
     busy = false,
@@ -23,9 +23,9 @@
     selecting: boolean;
     onToggleSelect: () => void;
     /** Puts the pictures in a new random order. */
-    onShuffle: () => void;
+    onShuffle?: () => void;
     /** Puts every picture back in capture-date order; offered while the order is the user's own. */
-    onSortByDate: () => void;
+    onSortByDate?: () => void;
     /** Unused while `add` is given. */
     onAdd?: () => void;
     /** "import" reads the order as capture order, not sorted by date (IMPORT_ARRANGING.md). */
@@ -53,8 +53,6 @@
         <Separator /><span class="wide">{t("slideshow.reorderHintWide")}</span><span class="narrow">
           {t("slideshow.reorderHintNarrow")}
         </span>
-      {:else if busy}
-        <Separator />{t("import.sortedInAtEnd")}
       {/if}
     {:else if variant === "import"}
       {t("import.captureOrder")}
