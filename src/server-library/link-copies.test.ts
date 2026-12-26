@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createMemoryStorage } from "../app/testing/memory-storage";
-import { createStorageLinkCopies } from "./link-copies";
+import { createStorageLinkCopies, slideshowOfCopy } from "./link-copies";
 
 const KEY = "glissando.linkCopies";
 const UPLOADING = { copyId: "copy-1", madeAt: "2026-12-26T10:00:00.000Z", finished: false };
@@ -19,6 +19,15 @@ describe("the memory of link copies on this device", () => {
 
     expect(later.get("show-2")).toEqual(FINISHED);
     expect(later.get("show-1")).toBeUndefined();
+  });
+
+  it("finds the slideshow a copy was made of, and none for a copy made elsewhere", () => {
+    const copies = createStorageLinkCopies(createMemoryStorage(), () => undefined);
+    copies.set("show-1", UPLOADING);
+    copies.set("show-2", FINISHED);
+
+    expect(slideshowOfCopy(copies, "copy-2")).toBe("show-2");
+    expect(slideshowOfCopy(copies, "copy-9")).toBeUndefined();
   });
 
   it.each(["{", "null", "[]", '"text"', '{"show-1":{"copyId":3}}'])(

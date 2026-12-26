@@ -120,5 +120,6 @@ One rule: **undo when the step can be taken back, confirm when it cannot; never 
 
 - Every screen is one history entry; the back arrow, the browser's back and the phone's back
   gesture do the same ([app/NAVIGATION.md](../app/NAVIGATION.md)).
-- Sheets, dialogs, menus and the viewer push no entry: back closes the open layer first.
+- Sheets, dialogs, menus and the viewer push no entry: back closes the open layer first. Settings and its
+  Links step are entries of their own instead, so back leads from the step to Settings.
 - At most four levels deep. Where the user is shows in the breadcrumb.

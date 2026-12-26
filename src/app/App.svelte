@@ -14,7 +14,7 @@
   import { setFocusSearchStatus } from "./focus/focus-search-status";
   import type { OpenFlowState } from "./glissando-file/open-flow";
   import { getTranslator } from "./i18n/context";
-  import { TV_SCREEN, type Route } from "./navigation/route";
+  import { isSettingsSheet, TV_SCREEN, type Route } from "./navigation/route";
   import { startPlaying } from "./navigation/start-playing";
   import type { PwaSheetContent } from "./pwa/pwa-sheet-content";
   import StatusBar from "./pwa/StatusBar.svelte";
@@ -124,7 +124,7 @@
   />
 {/snippet}
 
-{#if route.screen === "start" || route.screen === "settings" || route.screen === "frame" || route.screen === "frameSetup"}
+{#if route.screen === "start" || isSettingsSheet(route) || route.screen === "frame" || route.screen === "frameSetup"}
   <HomeRoutes
     {route}
     {services}

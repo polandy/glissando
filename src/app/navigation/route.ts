@@ -2,6 +2,8 @@
 export type Route =
   | { readonly screen: "start" }
   | { readonly screen: "settings" }
+  /** The links step of the settings sheet (`docs/dev/share_link/LINK_LIST.md`). */
+  | { readonly screen: "links" }
   | { readonly screen: "slideshow"; readonly slideshowId: string }
   /** For a new slideshow (slideshow id null) or for adding; `opened` is an album or person. */
   | {
@@ -32,7 +34,10 @@ export const SLIDESHOW_SCREEN = "slideshow" satisfies Route["screen"];
 export const TV_SCREEN = "tv";
 export const FRAME_SCREEN = "frame" satisfies Route["screen"];
 export const IMMICH_SCREEN = "immich" satisfies Route["screen"];
+export const LINKS_SCREEN = "links" satisfies Route["screen"];
 export const START_ROUTE: Route = { screen: "start" };
+export const SETTINGS_ROUTE = { screen: "settings" } as const satisfies Route;
+export const LINKS_ROUTE: Route = { screen: LINKS_SCREEN };
 
 /** The Immich browser picking pictures for a new slideshow. */
 export const isNewSlideshowImmich = (route: Route): boolean =>
@@ -43,11 +48,13 @@ export function parentOf(route: Route): Route | null {
   switch (route.screen) {
     case "start":
       return null;
-    case "settings":
+    case SETTINGS_ROUTE.screen:
     case "slideshow":
     case "frameSetup":
     case "frame":
       return START_ROUTE;
+    case LINKS_SCREEN:
+      return SETTINGS_ROUTE;
     case "immich":
       if (route.opened !== null) {
         return { screen: "immich", opened: null, slideshowId: route.slideshowId };
@@ -67,6 +74,18 @@ export function parentOf(route: Route): Route | null {
 /** The screens whose selection of pictures lives in memory only. */
 const SELECTING_SCREENS: ReadonlySet<Route["screen"]> = new Set(["immich", "add"]);
 
+/** The steps of the one settings sheet. */
+const SETTINGS_SHEET_SCREENS: ReadonlySet<Route["screen"]> = new Set([
+  SETTINGS_ROUTE.screen,
+  LINKS_SCREEN,
+]);
+
+export function isSettingsSheet(
+  route: Route,
+): route is Extract<Route, { screen: "settings" | "links" }> {
+  return SETTINGS_SHEET_SCREENS.has(route.screen);
+}
+
 /** The screens whose selection of pictures lives in memory; moving between them keeps it. */
 export function isSelectingScreen(route: Route): boolean {
   return SELECTING_SCREENS.has(route.screen);
@@ -76,9 +95,12 @@ export function isSelectingScreen(route: Route): boolean {
 export function isRestorable(route: Route, from: Route | null): boolean {
   switch (route.screen) {
     case "player":
-    case "settings":
+    case LINKS_SCREEN:
     case "frame":
       return false;
+    case SETTINGS_ROUTE.screen:
+      // Back from its links step leads here; a closed sheet stays closed.
+      return from !== null && SETTINGS_SHEET_SCREENS.has(from.screen);
     case "immich":
     case "add":
       return from !== null && SELECTING_SCREENS.has(from.screen);
@@ -119,8 +141,10 @@ export function parseRoute(state: unknown): Route | null {
     case "start":
     case "import":
       return START_ROUTE;
-    case "settings":
-      return { screen: "settings" };
+    case SETTINGS_ROUTE.screen:
+      return SETTINGS_ROUTE;
+    case LINKS_SCREEN:
+      return LINKS_ROUTE;
     case "frameSetup":
       return { screen: "frameSetup" };
     case "frame": {

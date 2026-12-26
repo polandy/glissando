@@ -6,7 +6,7 @@
   import { inBackground } from "../errors/background";
   import { getTranslator } from "../i18n/context";
   import WhatsNewCard from "./WhatsNewCard.svelte";
-  import WhatsNewSheetHeader from "./WhatsNewSheetHeader.svelte";
+  import SheetHeader from "../components/SheetHeader.svelte";
   import WhatsNewVersions from "./WhatsNewVersions.svelte";
   import type { WhatsNew } from "./whats-new.svelte";
 
@@ -94,7 +94,7 @@
     {@const onClose = () => inBackground(close({ moveFocus: true }))}
     {@const shown = { running: whatsNew.build.version, isNew: notice.since !== null }}
     <Sheet labelId={LIST_TITLE_ID} placement="corner" gap="roomy" {onClose}>
-      <WhatsNewSheetHeader labelId={LIST_TITLE_ID} {onClose} />
+      <SheetHeader labelId={LIST_TITLE_ID} title={t("whatsNew.title")} {onClose} />
       <WhatsNewVersions versions={notice.recent} {...shown} />
       {#if notice.earlier.length > 0}
         <div class="eyebrow">{t("whatsNew.earlier")}</div>

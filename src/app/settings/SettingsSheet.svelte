@@ -1,11 +1,15 @@
 <script lang="ts">
-  import { tick } from "svelte";
+  import { tick, untrack } from "svelte";
   import type { ImmichAvailabilityState } from "../../immich/immich-availability";
   import ImmichSettingsGroup from "../immich/ImmichSettingsGroup.svelte";
-  import Icon from "../components/Icon.svelte";
   import Sheet from "../components/Sheet.svelte";
+  import SheetHeader from "../components/SheetHeader.svelte";
+  import type { LinksSettings } from "../link-list/links-settings";
+  import { hostToasts } from "../components/toast-host";
+  import LinksStep from "../link-list/LinksStep.svelte";
   import BackupGroup from "./BackupGroup.svelte";
   import FrameSettingsGroup from "./FrameSettingsGroup.svelte";
+  import LinksGroup from "./LinksGroup.svelte";
   import SlideshowHintGroup from "./SlideshowHintGroup.svelte";
   import RadioGroup, { type RadioOption } from "../components/RadioGroup.svelte";
   import { getTranslator } from "../i18n/context";
@@ -25,7 +29,6 @@
   import VersionGroup from "./VersionGroup.svelte";
   import { inBackground } from "../errors/background";
   import type { WhatsNew } from "../whatsnew/whats-new.svelte";
-  import WhatsNewSheetHeader from "../whatsnew/WhatsNewSheetHeader.svelte";
   import WhatsNewVersions from "../whatsnew/WhatsNewVersions.svelte";
 
   let {
@@ -47,6 +50,7 @@
     onCheckImmich,
     onReload,
     onSaveAll,
+    links,
     onClose,
   }: {
     state: SettingsState;
@@ -76,6 +80,7 @@
     frameCardShown: boolean;
     onSetUpFrame: () => void;
     onFrameCardShown: (shown: boolean) => void;
+    links: LinksSettings;
     /** ✕, the scrim, Esc; it should go back through history (see docs/dev/app/NAVIGATION.md). */
     onClose: () => void;
   } = $props();
@@ -98,6 +103,14 @@
     await tick();
     whatsNewRow?.focus();
   }
+
+  let linksGroup = $state<ReturnType<typeof LinksGroup>>();
+  let linksWereOpen = false;
+  $effect(() => {
+    const isOpen = links.open;
+    if (linksWereOpen && !isOpen) untrack(() => linksGroup?.focus());
+    linksWereOpen = isOpen;
+  });
 
   const CURRENTLY: Readonly<Record<Language, MessageKey>> = {
     de: "settings.currentlyGerman",
@@ -151,27 +164,31 @@
   ]);
 </script>
 
-<Sheet labelId={TITLE_ID} placement="corner" gap="roomy" {onClose}>
-  {#if releasesOpen}
-    <WhatsNewSheetHeader
+<Sheet
+  labelId={TITLE_ID}
+  placement="corner"
+  gap="roomy"
+  {onClose}
+  onCancel={links.open ? links.onBack : undefined}
+>
+  {#if links.open}
+    <LinksStep
+      newSession={links.newSession}
+      toasts={links.toasts}
       labelId={TITLE_ID}
+      onBack={links.onBack}
+      {onClose}
+    />
+  {:else if releasesOpen}
+    <SheetHeader
+      labelId={TITLE_ID}
+      title={t("whatsNew.title")}
       onBack={() => inBackground(backToSettings())}
       {onClose}
     />
     <WhatsNewVersions versions={releases} running={build.version} />
   {:else}
-    <header>
-      <h2 id={TITLE_ID}>{t("settings.title")}</h2>
-      <button
-        class="icon-btn"
-        type="button"
-        title={t("common.close")}
-        aria-label={t("common.close")}
-        onclick={onClose}
-      >
-        <Icon name="close" />
-      </button>
-    </header>
+    <SheetHeader labelId={TITLE_ID} title={t("settings.title")} {onClose} />
     <section class="group">
       <div class="eyebrow">{t("settings.appearance")}</div>
       <RadioGroup
@@ -208,6 +225,9 @@
       />
       <ImmichSettingsGroup state={immich} onCheck={onCheckImmich} {onReload} />
     {/if}
+    {#if links.shown}
+      <LinksGroup bind:this={linksGroup} reachability={links.reachability} onOpen={links.onOpen} />
+    {/if}
     <BackupGroup {onSaveAll} />
     <VersionGroup
       {build}
@@ -233,20 +253,13 @@
       </a>
     </div>
   {/if}
+  <div class="toasts" use:hostToasts></div>
 </Sheet>
 
 <style>
-  header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-  h2 {
-    margin: 0;
-    font-family: var(--gl-font-display);
-    font-weight: var(--gl-weight-title);
-    font-size: var(--gl-size-panel-title);
-    letter-spacing: var(--gl-tracking-title);
+  /* Only the toast in it takes a place, on the screen's edge. */
+  .toasts {
+    display: contents;
   }
   .group {
     display: grid;

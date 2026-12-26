@@ -96,6 +96,7 @@
     - **Later**: a remembered copy's link shows at once; a copy the server no longer has (404) is
       forgotten and the sheet starts before a copy. A server that does not answer that reading
       gets the notice "Couldn't read the link. …" with "Try again" and "Send a video instead".
+    - **Elsewhere**: Settings → Links finds the link again ([LINK_LIST.md](LINK_LIST.md)).
     - **Deleted**: deleting the slideshow (its card or its screen) deletes the copy on the server,
       and its link with it (DEVICE_COPY.md, Removal).
   - **Turn off?**: "Turn off the link?", "Anyone who has it can no longer watch “<title>”. If you
@@ -109,9 +110,7 @@
     elsewhere, open Glissando through its public address and share from there."
   - **Failures**: the server not answering shows the server sheet's usual error with "Try again";
     a failed change of the end date reads "Couldn't change the link."
-- **QR code**: `uqr` (MIT, no dependencies) encodes the link. It's the one new dependency,
-  because QR encoding with error correction and masking is a well-specified but error-prone
-  algorithm.
+- **QR code**: `uqr` (MIT, no dependencies) encodes the link; writing our own is error-prone.
 - `src/app/share-link/`: the session (`share-link-session.ts`, its states and the calls through a
   `ShareLinkApi` port, unit-tested with a fake), the origin check, and the sheet's parts.
 - **Reading the link**: the screen of a server slideshow asks `GET /api/library/slideshows/{id}`

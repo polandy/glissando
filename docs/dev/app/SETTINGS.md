@@ -2,11 +2,12 @@
 
 `settings/SettingsSheet.svelte`, opened by the gear on the start screen. Like the player it is
 a route with its own history entry, so ✕, a tap on the scrim, Esc and the browser or phone back
-gesture all close it the same way: by going back. A native modal dialog (focus trapped, the page
+gesture all close it the same way: by going back (in the Links step, Esc and back lead to the settings). A native modal dialog (focus trapped, the page
 behind inert, focus back on the gear when closed): above 720 px viewport width a 380 px panel at
 the top right, narrower a bottom sheet. Radio groups, three with the server library on, else two
 (`components/RadioGroup.svelte`: one tab stop, arrows and Home/End move the choice with the
-focus), the Picture frame and Immich groups (server library on), the Backup group (always), the
+focus), the Picture frame and Immich groups (server library on), the Links group (server library on or
+offline), the Backup group (always), the
 version group, the footnote
 "Applies at once and is stored on this device" and a row of four links, wrapping when narrow:
 "Documentation", "Source code on GitHub", "Open-source licences" and, always last, "Self-hosting
@@ -40,6 +41,10 @@ comes in):
 - **Immich** (`immich/ImmichSettingsGroup.svelte`), only while the server library is on: read-only,
   see [IMMICH.md](IMMICH.md). Without a server the group is absent; the "Self-hosting and Immich"
   link stands in for it.
+- **Links** (`settings/LinksGroup.svelte`), while the server library is on or offline: "Links to
+  slideshows on a device" replaces the sheet's content with the list of every such link, to copy one or
+  turn it off ([share_link/LINK_LIST.md](../share_link/LINK_LIST.md)). Its Back, Esc and the back
+  gesture return here, with the focus on the row; it waits, dimmed, for the server.
 - **Version** (`settings/VersionGroup.svelte`): "Glissando 0.0.2" and below it, in mono, the
   abbreviated commit and its date ("416d018 · 12/10/2026"). While a new version waits the box
   turns peach and offers "Reload to update", the same as the status bar's "Reload now";

@@ -17,6 +17,7 @@ import {
 
 /** How long "Copy" reads "Copied" after copying the link. */
 export const COPIED_FEEDBACK_MS = 2000;
+export const NO_CLIPBOARD = "this browser offers no clipboard to copy the link to";
 
 /** Each rejects with `ServerLibraryUnavailableError` when the server does not answer. */
 export interface ShareLinkApi {
@@ -149,7 +150,7 @@ export class ShareLinkSession {
   async copy(): Promise<void> {
     const url = this.#url();
     const clipboard = this.#ports.clipboard;
-    if (clipboard === null) throw new Error("this browser offers no clipboard to copy the link to");
+    if (clipboard === null) throw new Error(NO_CLIPBOARD);
     const closings = this.#closings;
     try {
       await clipboard.writeText(url);

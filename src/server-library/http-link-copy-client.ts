@@ -6,6 +6,7 @@ import {
   type LibraryRequests,
   libraryRequests,
   type LibraryRequestsOptions,
+  picturePath,
   slideshowPath,
   SLIDESHOWS_PATH,
 } from "./http-library-requests";
@@ -71,8 +72,4 @@ export class HttpLinkCopyClient {
     });
     await check(HTTP_METHOD.put, path, response);
   }
-}
-
-function picturePath(copyId: string, sha256: string): string {
-  return `${slideshowPath(copyId)}/pictures/${sha256}`;
 }

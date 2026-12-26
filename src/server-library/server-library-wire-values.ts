@@ -50,22 +50,30 @@ export function readRecord(value: unknown, path: string): ServerSlideshowRecord 
   };
 }
 
+export function dateTime(value: unknown, name: string, path: string): string {
+  const answer = text(value, name, path);
+  if (Number.isNaN(Date.parse(answer))) throw mismatch(path, name, "an ISO 8601 date-time", answer);
+  return answer;
+}
+
+/** An absent field reads as null. */
+export function dateTimeOrNull(value: unknown, name: string, path: string): string | null {
+  const answer = field(value, name, path) ?? null;
+  if (answer !== null && (typeof answer !== "string" || Number.isNaN(Date.parse(answer)))) {
+    throw mismatch(path, name, "an ISO 8601 date-time or null", answer);
+  }
+  return answer;
+}
+
 export function readShareLink(value: unknown, path: string): ShareLink {
   const token = text(value, "token", path);
   if (!SHARE_TOKEN.test(token)) throw mismatch(path, "token", "22 characters of base64url", token);
-  const createdAt = text(value, "createdAt", path);
-  if (Number.isNaN(Date.parse(createdAt))) {
-    throw mismatch(path, "createdAt", "an ISO 8601 date-time", createdAt);
-  }
-  // A server from before expiries sends none: its links never expire.
-  const expiresAt = field(value, "expiresAt", path) ?? null;
-  if (
-    expiresAt !== null &&
-    (typeof expiresAt !== "string" || Number.isNaN(Date.parse(expiresAt)))
-  ) {
-    throw mismatch(path, "expiresAt", "an ISO 8601 date-time or null", expiresAt);
-  }
-  return { token, createdAt, expiresAt };
+  return {
+    token,
+    createdAt: dateTime(value, "createdAt", path),
+    // A server from before expiries sends none: its links never expire.
+    expiresAt: dateTimeOrNull(value, "expiresAt", path),
+  };
 }
 
 /** The `error` code and `detail` a refusal names; reads the body. */

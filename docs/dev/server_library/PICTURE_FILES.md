@@ -30,6 +30,8 @@ changes. A link copy uses the slideshow routes of `HTTP_API.md`, with these diff
   the file. A row whose file was lost is found with `HEAD` (above).
 - **Replacing** the document deletes no picture file; one no longer named stays until the slideshow
   is deleted.
+- **Listing them**: `HttpLinkListClient` (`src/server-library/http-link-list-client.ts`) reads every copy with
+  a link and shows its first picture through `GET` ([the list of links](../share_link/LINK_LIST.md)).
 - **It goes with its link**: turning the link off deletes the copy, and a daily clean-up deletes
   copies without a link or with one long expired (`SERVICE.md`, Clean-up). The app sends `DELETE`
   for the copy once its device slideshow is deleted (`HttpLinkCopyClient.remove`, a 404 counting as

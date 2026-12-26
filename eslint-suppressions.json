@@ -153,7 +153,7 @@
   },
   "src/app/App.svelte": {
     "glissando-strings/no-magic-string": {
-      "count": 19
+      "count": 18
     }
   },
   "src/app/add-pictures/AddPicturesRoute.svelte": {
@@ -214,11 +214,6 @@
   "src/app/clip-editor/clip-excerpt.ts": {
     "glissando-strings/no-magic-string": {
       "count": 4
-    }
-  },
-  "src/app/components/Dialog.svelte": {
-    "glissando-strings/no-magic-string": {
-      "count": 3
     }
   },
   "src/app/components/FocusSearchIndicator.svelte": {
@@ -789,7 +784,7 @@
   },
   "src/app/navigation/route.ts": {
     "glissando-strings/no-magic-string": {
-      "count": 41
+      "count": 37
     }
   },
   "src/app/navigation/start-playing.ts": {
@@ -951,7 +946,7 @@
   },
   "src/app/routes/HomeRoutes.svelte": {
     "glissando-strings/no-magic-string": {
-      "count": 9
+      "count": 8
     }
   },
   "src/app/routes/IntakeRoutes.svelte": {
@@ -1589,7 +1584,7 @@
   },
   "src/app/wiring/app-subscriptions.ts": {
     "glissando-strings/no-magic-string": {
-      "count": 3
+      "count": 2
     }
   },
   "src/app/wiring/session-factories.ts": {
@@ -2975,7 +2970,7 @@
   },
   "src/server-library/server-library-wire-values.ts": {
     "glissando-strings/no-magic-string": {
-      "count": 9
+      "count": 8
     }
   },
   "src/server-library/server-picture-focus.ts": {

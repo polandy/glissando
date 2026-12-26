@@ -1,6 +1,6 @@
 # Navigation
 
-Routes: `start`, `settings`, `slideshow(id)`, `immich(albumId | null)`
+Routes: `start`, `settings`, `links` (a step of the settings sheet), `slideshow(id)`, `immich(albumId | null)`
 (below the library for a new slideshow, below "Add media" for adding; an album below the browser), `player(slideshowId, pictureId?)`
 (the optional picture the show opens at; a malformed id makes the route invalid),
 `picture(slideshowId, pictureId)`, `music(slideshowId)`, `tv(slideshowId)`, `frameSetup`, `frame(albumId)` — four
@@ -22,11 +22,12 @@ screens below their slideshow
 - The header's crumbs before the current one are links to their screens (`Navigator.backTo`, so
   the leave guard applies); a crumb that names no screen is a label, not a link.
 - Sheets (native `<dialog>`), menus and the picture viewer push no history entry: Android's back
-  gesture closes the open layer itself and leaves the screen in place.
+  gesture closes the open layer itself and leaves the screen in place. The settings sheet is a route
+  instead, and so is its Links step, which has an entry above it: back leads from the links to the settings.
 - History state is validated on every read; anything unknown is the start screen.
 - History never restores what is gone: after a reload, or on browser forward, the Immich browser
   returns to start (its selection lived in memory), the player to its slideshow (music needs
-  a user gesture), after a reload the TV's remote to its slideshow, whose button leads back (tv_remote/IN_THE_APP.md) and the settings sheet to start (a closed overlay stays closed). A history entry of a removed
+  a user gesture), after a reload the TV's remote to its slideshow, whose button leads back (tv_remote/IN_THE_APP.md) and the settings sheet, with its Links step, to start (a closed overlay stays closed). A history entry of a removed
   `import` route opens the library.
 - **`#frame=<albumId>`** (`docs/dev/app/FRAME.md`) is the one route with a real URL, not just
   history state: opening the app on that hash goes straight to `frame(albumId)`, skipping start

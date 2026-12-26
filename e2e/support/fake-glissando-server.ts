@@ -5,6 +5,7 @@ import type { ServerDocument } from "../../src/server-library/server-document";
 import {
   FAKE_SHARE_CREATED_AT,
   answerCopyPicture,
+  answerLinkList,
   answerShare,
   answerShareApi,
 } from "./fake-glissando-share";
@@ -44,6 +45,8 @@ export interface LibraryRecord {
     readonly createdAt: string;
     readonly expiresAt: string | null;
   } | null;
+  /** The UTC day its link was last opened, as the list of links tells it. */
+  lastOpenedAt?: string;
   /** Each picture's focus the library service holds (ADR-0041), by Immich asset id. */
   readonly focus: Map<string, StoredFocus>;
   /** Set for a link copy (`?kind=linkCopy`): its picture files by SHA-256; null where unread. */
@@ -120,7 +123,7 @@ export async function fakeGlissandoServer(
   };
   const attachLibraryRoutes = async (target: Page) => {
     await target.route(IMMICH_ROUTE, (route) => answerImmich(route, server, photo));
-    await target.route(LIBRARY_ROUTE, (route) => answerLibrary(route, server));
+    await target.route(LIBRARY_ROUTE, (route) => answerLibrary(route, server, photo));
   };
   await attachLibraryRoutes(page);
   const tvApi = attachTvApi(page, server, photo);
@@ -170,7 +173,7 @@ function answerImmich(route: Route, server: FakeGlissandoServer, photo: () => Ui
   return route.fulfill({ contentType: "image/jpeg", body: photo() });
 }
 
-function answerLibrary(route: Route, server: FakeGlissandoServer) {
+function answerLibrary(route: Route, server: FakeGlissandoServer, photo: () => Uint8Array) {
   const request = route.request();
   const method = request.method();
   const path = new URL(request.url()).pathname.match(LIBRARY_ROUTE)?.[1] ?? "";
@@ -199,13 +202,14 @@ function answerLibrary(route: Route, server: FakeGlissandoServer) {
       json: { id: record.id, revision: record.revision },
     });
   }
+  if (path === "/link-copies" && method === "GET") return answerLinkList(route, server);
   const [, id, suffix, focusAssetId, sha256] = path.match(SLIDESHOW_PATH) ?? [];
   const record = server.slideshows.find((slideshow) => slideshow.id === id);
   if (record === undefined) {
     return route.fulfill({ status: HTTP_NOT_FOUND, json: { error: "notFound", detail: path } });
   }
   if (suffix === "/share") return answerShare(route, server, record, path);
-  if (sha256 !== undefined) return answerCopyPicture(route, record, sha256, path);
+  if (sha256 !== undefined) return answerCopyPicture(route, record, sha256, path, photo);
   if (suffix === "/focus") return answerFocusList(route, record);
   if (focusAssetId !== undefined) return answerFocusPut(route, record, focusAssetId, path);
   if (method === "GET") return route.fulfill({ json: record });

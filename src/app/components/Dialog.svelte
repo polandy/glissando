@@ -1,11 +1,20 @@
 <script lang="ts" module>
   import type { IconName } from "../../ui-kit/icons";
 
+  /** Button tones: `primary` expected answer, `danger` irreversible, `ghost` dismissal. */
+  export const DIALOG_TONE = {
+    default: "default",
+    primary: "primary",
+    danger: "danger",
+    ghost: "ghost",
+  } as const;
+
   export interface DialogAction {
     readonly label: string;
-    /** Button tone: `primary` expected answer, `danger` irreversible, `ghost` dismissal. */
-    readonly tone?: "default" | "primary" | "danger" | "ghost";
+    readonly tone?: (typeof DIALOG_TONE)[keyof typeof DIALOG_TONE];
     readonly icon?: IconName;
+    /** For work the dialog waits for: "Deleting …" while `running`; the width never changes. */
+    readonly progress?: { readonly label: string; readonly running: boolean };
     readonly onSelect: () => void;
   }
 </script>
@@ -13,6 +22,7 @@
 <script lang="ts">
   import { onMount, type Snippet } from "svelte";
   import Icon from "./Icon.svelte";
+  import SteadyLabel from "./SteadyLabel.svelte";
 
   /** Only when the user must decide or would otherwise lose data (docs/dev/app/WAITING_AND_ERRORS.md). */
   let {
@@ -62,14 +72,25 @@
     {#each actions as action (action.label)}
       <button
         class="btn"
-        class:primary={action.tone === "primary"}
-        class:danger={action.tone === "danger"}
-        class:ghost={action.tone === "ghost"}
+        class:primary={action.tone === DIALOG_TONE.primary}
+        class:danger={action.tone === DIALOG_TONE.danger}
+        class:ghost={action.tone === DIALOG_TONE.ghost}
         type="button"
-        onclick={action.onSelect}
+        aria-disabled={action.progress?.running}
+        onclick={() => {
+          if (action.progress?.running !== true) action.onSelect();
+        }}
       >
         {#if action.icon !== undefined}<Icon name={action.icon} />{/if}
-        {action.label}
+        {#if action.progress === undefined}
+          {action.label}
+        {:else}
+          {@const { label, running } = action.progress}
+          <SteadyLabel changed={running}>
+            {action.label}
+            {#snippet other()}<span class="ring" aria-hidden="true"></span>{label}{/snippet}
+          </SteadyLabel>
+        {/if}
       </button>
     {/each}
   </div>
