@@ -1,12 +1,14 @@
 import { randomUUID } from "node:crypto";
 import { createReadStream } from "node:fs";
-import { mkdir, readdir, rename, rm, stat } from "node:fs/promises";
+import { mkdir, readdir, rm, stat } from "node:fs/promises";
 import { join } from "node:path";
 import {
   createContentFingerprint,
+  type FsMusicFileOperations,
   isMissing,
   isMusicHash,
   isUploadUnderWay,
+  realFileOperations,
   streamToFile,
   TEMP_PREFIX,
   TEMP_SUFFIX,
@@ -102,7 +104,11 @@ export function createMemoryPictureFileStore(): PictureFileStore {
 }
 
 /** Each slideshow's folder also holds its uploads under way, so a rename never crosses folders. */
-export async function openFsPictureFileStore(directory: string): Promise<PictureFileStore> {
+export async function openFsPictureFileStore(
+  directory: string,
+  replaced: Partial<FsMusicFileOperations> = {},
+): Promise<PictureFileStore> {
+  const operations = { ...realFileOperations, ...replaced };
   await mkdir(directory, { recursive: true });
   for (const entry of await readdir(directory)) {
     const folder = join(directory, entry);
@@ -132,11 +138,14 @@ export async function openFsPictureFileStore(directory: string): Promise<Picture
   return {
     async receive(slideshowId, chunks) {
       const folder = folderOf(slideshowId);
-      await mkdir(folder, { recursive: true });
+      if ((await mkdir(folder, { recursive: true })) !== undefined) {
+        await operations.sync(directory);
+      }
       const temporary = join(folder, `${TEMP_PREFIX}${randomUUID()}${TEMP_SUFFIX}`);
       let stored;
       try {
         stored = await streamToFile(chunks, temporary);
+        await operations.sync(temporary);
       } catch (error) {
         await rm(temporary, { force: true });
         throw error;
@@ -145,7 +154,10 @@ export async function openFsPictureFileStore(directory: string): Promise<Picture
       return {
         hash,
         size,
-        keep: () => rename(temporary, pathOf(slideshowId, hash)),
+        async keep() {
+          await operations.rename(temporary, pathOf(slideshowId, hash));
+          await operations.sync(folder);
+        },
         discard: () => rm(temporary, { force: true }),
       };
     },

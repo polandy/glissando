@@ -72,7 +72,7 @@ export function pictureRoutes({ repository, pictureFiles, now }: PictureRouteDep
     repository.inTransaction(() => {
       if (repository.findSlideshow(slideshowId) === undefined) return OUTCOME.slideshowGone;
       if (repository.findPicture(slideshowId, received.hash) !== undefined) {
-        // A row whose file a crash or a restore lost gets the file again.
+        // A row whose file a crash or a restore lost or cut short gets the file again.
         return fileThere ? OUTCOME.alreadyThere : OUTCOME.fileRestored;
       }
       const total = repository.pictureBytesOf(slideshowId) + received.size;
@@ -106,7 +106,7 @@ export function pictureRoutes({ repository, pictureFiles, now }: PictureRouteDep
     }
     let outcome;
     try {
-      const fileThere = (await pictureFiles.size(slideshowId, hash)) !== undefined;
+      const fileThere = (await pictureFiles.size(slideshowId, hash)) === received.size;
       outcome = record(slideshowId, received, fileThere);
     } catch (error) {
       await received.discard();
@@ -136,9 +136,11 @@ export function pictureRoutes({ repository, pictureFiles, now }: PictureRouteDep
     },
 
     async read(slideshowId: string, hash: string, request: LibraryRequest) {
-      if (repository.findPicture(slideshowId, hash) === undefined) return notFound();
+      const row = repository.findPicture(slideshowId, hash);
+      if (row === undefined) return notFound();
       const length = await pictureFiles.size(slideshowId, hash);
-      if (length === undefined) return notFound();
+      // A file cut short by a crash is not there; the next PUT replaces it.
+      if (length !== row.bytes) return notFound();
       const headers = { "content-type": JPEG_TYPE, "cache-control": IMMUTABLE_PRIVATE };
       if (request.method === HEAD) {
         return {
