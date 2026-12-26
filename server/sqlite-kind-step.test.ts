@@ -19,13 +19,12 @@ function versionSixDatabase(ids: readonly string[]): DatabaseSync {
 
 describe("SQLite step 7: the slideshow's kind", () => {
   it("migrates to the new version and marks every existing row as a slideshow", () => {
-    expect(SQLITE_SCHEMA_VERSION).toBe(KIND_STEP_VERSION);
     const database = versionSixDatabase(["show-a", "show-b"]);
 
     const repository = openSqliteRepository(database, ignoreLog);
 
     const version = database.prepare("PRAGMA user_version").get();
-    expect(version).toEqual({ user_version: KIND_STEP_VERSION });
+    expect(version).toEqual({ user_version: SQLITE_SCHEMA_VERSION });
     expect(database.prepare("SELECT id, kind FROM slideshows ORDER BY id").all()).toEqual([
       { id: "show-a", kind: "slideshow" },
       { id: "show-b", kind: "slideshow" },
