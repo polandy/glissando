@@ -20,6 +20,11 @@ export interface LinkCopies {
   slideshowIds(): string[];
 }
 
+/** The slideshow on this device whose copy `copyId` is; undefined for a copy made elsewhere. */
+export function slideshowOfCopy(copies: LinkCopies, copyId: string): string | undefined {
+  return copies.slideshowIds().find((id) => copies.get(id)?.copyId === copyId);
+}
+
 const LINK_COPIES_KEY = "glissando.linkCopies";
 
 type Entries = ReadonlyMap<string, LinkCopyEntry>;

@@ -27,6 +27,12 @@
   off, which removes the copy, and checks the sheet before and after the copy for sideways
   scrolling at 320 and 412 px, light and dark. The fake keeps a link copy's pictures by hash;
   WebKit hands Playwright no uploaded Blob body, so there it serves its own photo.
+- E2E-214 makes a device slideshow's link, clears `glissando.linkCopies`, finds the link in Settings →
+  Links, copies it, plays it in a second page, turns it off, sees the list empty and the second page
+  say `gone` on reload. E2E-215 goes back from the list to its row by history and by Back, closes both
+  with Close, and checks Settings and three links for sideways scrolling at 320, 360, 390, 744 and
+  1194 px, light and dark. E2E-216 goes offline: the row waits, an open list keeps its links with
+  "Turn off link" disabled, and both return with the connection.
 - E2E-089 opens the info panel's Share button on a server slideshow, opens each chooser row's
   own sheet and returns with Back, then saves the Glissando file and closes, with the focus back
   on the Share button.

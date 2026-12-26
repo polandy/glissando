@@ -176,6 +176,13 @@ groups; choose a row and its sheet opens, with **Back** (or Esc) to the list and
   (the sheet gives the date): your later edits reach it only with **Update the link**, which
   keeps the address; if that fails, the link stays as it was. Turning the link off, or deleting
   the slideshow, deletes the copy from the server.
+- **Find such a link again**: Settings → **Links** lists every link to a slideshow on a device, whoever
+  made it and from whichever browser, with its first picture, the day it was last opened and how long
+  it works. **Copy link** copies it (missing where Glissando is open over plain `http://`), **Turn off
+  link** ends it for good and deletes the copy from the server; the slideshow on the device stays.
+  Expired links stand below the others with the day they are removed. Everyone who can sign in to your
+  Glissando sees this list. To change an end date, open the slideshow's own link sheet. Links to
+  slideshows on the server are not in the list; you find those under the slideshow's **Share**.
 - **Send a video**: an MP4 you can send with a messenger or put on a TV stick. Making it takes about as long as the slideshow, and Glissando has to stay in front meanwhile; if making the video paused because Glissando was in the background, the sheet says so when you come back, nothing is lost, and it carries on. Where the browser cannot make AAC sound (some Chromium builds), the row says the video won't play on iPhone, iPad or Apple TV; create it in Safari for those.
 
 **Watch together** (server slideshows on a self-hosted Glissando)
@@ -254,5 +261,5 @@ groups; choose a row and its sheet opens, with **Back** (or Esc) to the list and
   site to store data.
 - Language and light/dark follow your device; both can be changed in Settings. Picture length,
   music and mood are not there: you set them in each slideshow, opened from the library.
-  Immich and the server quality settings appear in Settings only when Glissando runs with its own
+  Immich, Links and the server quality settings appear in Settings only when Glissando runs with its own
   server (see the self-hosting guide).

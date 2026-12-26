@@ -282,6 +282,7 @@ const services = {
   htmlExport: browserHtmlExportDevice({ window, download, log: logError }),
   playerPage: bundledFilePage,
   ...server.sessions,
+  newLinkListSession: server.newLinkListSession,
   reload: () => window.location.reload(),
   ...createFrameServices(window, browserScheduler, logError),
   demoSlideshow,

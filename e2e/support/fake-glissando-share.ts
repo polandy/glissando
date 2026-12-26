@@ -1,4 +1,5 @@
 import type { Route } from "@playwright/test";
+import { EXPIRED_LINK_GRACE_MS } from "../../server/link-copy-cleanup";
 import { shareDocumentOf } from "../../server/share-document";
 import type { FakeGlissandoServer, LibraryRecord } from "./fake-glissando-server";
 import { silentTrack } from "./media";
@@ -7,6 +8,8 @@ const SHARE_API_PATH = /^\/api\/share\/([^/]+)(?:\/(\d+)\/pictures\/(\d+)|\/song
 const FAKE_SHARE_TOKEN_PREFIX = "fakeShareToken";
 const FAKE_SHARE_TOKEN_COUNT_DIGITS = 8;
 const MS_PER_SECOND = 1000;
+/** What the list counts for each picture, whatever its file holds. */
+const FAKE_PICTURE_BYTES = 1_800_000;
 const HTTP_OK = 200;
 const HTTP_NO_CONTENT = 204;
 const HTTP_CREATED = 201;
@@ -54,12 +57,13 @@ export function answerShare(
   return route.fulfill({ status: HTTP_NOT_FOUND, json: { error: "notFound", detail: path } });
 }
 
-/** A link copy's picture file (server_library/PICTURE_FILES.md): `HEAD` asks, `PUT` stores. */
+/** A link copy's picture file (server_library/PICTURE_FILES.md): `HEAD` asks, `PUT` stores, `GET` reads. */
 export function answerCopyPicture(
   route: Route,
   record: LibraryRecord,
   sha256: string,
   path: string,
+  photo: () => Uint8Array,
 ) {
   const pictures = record.linkCopyPictures;
   const method = route.request().method();
@@ -71,8 +75,41 @@ export function answerCopyPicture(
     pictures.set(sha256, route.request().postDataBuffer());
     return route.fulfill({ status: HTTP_CREATED });
   }
+  const file = pictures?.get(sha256);
+  if (file !== undefined && method === "GET") {
+    return route.fulfill({ contentType: "image/jpeg", body: file ?? photo() });
+  }
   return route.fulfill({ status: HTTP_NOT_FOUND, json: { error: "notFound", detail: path } });
 }
+
+/** Every link to a device slideshow, newest first (share_link/LINK_LIST.md). */
+export function answerLinkList(route: Route, server: FakeGlissandoServer) {
+  const linkCopies = server.slideshows.flatMap(
+    ({ id, document, share, lastOpenedAt, ...record }) =>
+      record.linkCopyPictures === undefined || share === null
+        ? []
+        : [
+            {
+              id,
+              title: document.slideshow.title,
+              pictureCount: document.slideshow.pictures.length,
+              pictureBytes: document.slideshow.pictures.length * FAKE_PICTURE_BYTES,
+              firstPicture: document.slideshow.pictures[0]?.storedPicture?.sha256 ?? null,
+              share: {
+                ...share,
+                lastOpenedAt: lastOpenedAt ?? null,
+                removedAt: share.expiresAt === null ? null : removedAt(share.expiresAt),
+              },
+            },
+          ],
+  );
+  return route.fulfill({
+    json: { opensRecordedSince: FAKE_SHARE_CREATED_AT, linkCopies: linkCopies.reverse() },
+  });
+}
+
+const removedAt = (expiresAt: string): string =>
+  new Date(Date.parse(expiresAt) + EXPIRED_LINK_GRACE_MS).toISOString();
 
 /** When a link ends that the request asks for: ISO 8601, or null for never. */
 function requestedEnd(route: Route, server: FakeGlissandoServer): string | null {

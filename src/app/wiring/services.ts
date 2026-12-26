@@ -32,6 +32,7 @@ import type { FrameCardPreference } from "../frame/frame-card-preference";
 import type { FramePreferences } from "../frame/frame-preferences";
 import type { DemoSlideshowServices } from "../start/demo-slideshow-services";
 import type { MusicEditorDetailsStore } from "../music-editor/music-editor-details";
+import type { LinkListSession } from "../link-list/link-list-session";
 import type { WhatsNew } from "../whatsnew/whats-new.svelte";
 import type { FineSettingsFoldStore } from "../screens/slideshow/fine-settings-fold";
 
@@ -73,6 +74,8 @@ export interface AppServices extends ServerSlideshowSessions {
   readonly build: BuildInfo;
   /** What an update brought, and whether this device has seen it (docs/dev/app/WHATSNEW_SCREEN.md). */
   readonly whatsNew: WhatsNew;
+  /** The settings' list of links to device slideshows (share_link/LINK_LIST.md). */
+  newLinkListSession(): LinkListSession;
   newIntake(): PictureIntake;
   newAddPicturesSession(slideshow: StoredSlideshow, home: SlideshowHome): AddPicturesSession;
   /** Reads songs picked in the music editor and stores their audio where the slideshow lives. */

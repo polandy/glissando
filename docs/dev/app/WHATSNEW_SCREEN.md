@@ -6,7 +6,7 @@ itself, and the decision which versions count as new, are in [WHATSNEW.md](WHATS
 Code in `src/app/whatsnew/`: `create-whats-new.ts` (reads the `whatsnew.md` shipped in the build),
 `whats-new.svelte.ts` (`WhatsNew`: what is new, seen or not), `whats-new-view.ts` (the notice's words),
 `WhatsNewOnStart.svelte` (the notice, its list and how they close), `WhatsNewCard.svelte`,
-`WhatsNewVersions.svelte` and `WhatsNewSheetHeader.svelte`.
+`WhatsNewVersions.svelte`; the list's head is the shared `components/SheetHeader.svelte`.
 
 ## The notice
 

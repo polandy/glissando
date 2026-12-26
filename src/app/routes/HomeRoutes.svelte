@@ -5,7 +5,14 @@
   import type { AppActions } from "../wiring/app-actions";
   import type { OpenFlow, OpenNotice } from "../glissando-file/open-flow";
   import type { ImportFlow } from "../import/import-flow";
-  import { FRAME_SCREEN, type Route } from "../navigation/route";
+  import {
+    FRAME_SCREEN,
+    isSettingsSheet,
+    LINKS_ROUTE,
+    LINKS_SCREEN,
+    START_ROUTE,
+    type Route,
+  } from "../navigation/route";
   import type { PwaState } from "../../pwa/status-bar-view";
   import FrameRoutes from "../frame/FrameRoutes.svelte";
   import type { AppServices } from "../wiring/services";
@@ -19,6 +26,8 @@
   import type { ImmichSlideshowFlow } from "../start/immich-slideshow-flow";
   import NewSlideshowEntry from "../start/NewSlideshowEntry.svelte";
   import { initialOf } from "../components/initial-of";
+  import { getTranslator } from "../i18n/context";
+  import { linkToasts } from "../link-list/link-toasts";
   import StartRoute from "./StartRoute.svelte";
   import { inBackground } from "../errors/background";
 
@@ -45,7 +54,7 @@
     onSaveAsFile,
     onSaveAll,
   }: {
-    route: Extract<Route, { screen: "start" | "settings" | "frame" | "frameSetup" }>;
+    route: Extract<Route, { screen: "start" | "settings" | "links" | "frame" | "frameSetup" }>;
     services: AppServices;
     importFlow: ImportFlow;
     newSlideshowFlow: NewSlideshowFlow;
@@ -72,6 +81,10 @@
   // svelte-ignore state_referenced_locally
   const { store, serverLibrary, navigator, reportError, settings, pwa, immich } = services;
   const serverOn = $derived(serverState.kind === "on");
+  const listToasts = linkToasts(
+    initialOf(() => services.toaster),
+    getTranslator().t,
+  );
   let entry: ReturnType<typeof NewSlideshowEntry> | undefined = $state();
   let newSlideshow = $state.raw<NewSlideshowState>(initialOf(() => newSlideshowFlow.state));
   $effect(() => newSlideshowFlow.subscribe((next) => (newSlideshow = next)));
@@ -81,7 +94,7 @@
   }
 </script>
 
-{#if route.screen === "start" || route.screen === "settings" || route.screen === FRAME_SCREEN}
+{#if route.screen === "start" || isSettingsSheet(route) || route.screen === FRAME_SCREEN}
   <StartRoute
     {store}
     {serverLibrary}
@@ -125,7 +138,7 @@
     onImmich={openImmich}
   />
   <FrameRoutes {route} {services} {navigator} />
-  {#if route.screen === "settings"}
+  {#if isSettingsSheet(route)}
     <SettingsSheet
       state={settingsState}
       immich={immichState}
@@ -145,7 +158,16 @@
       {frameCardShown}
       onSetUpFrame={() => navigator.open({ screen: "frameSetup" })}
       onFrameCardShown={(shown) => services.frameCardPreference.setShown(shown)}
-      onClose={() => navigator.back()}
+      links={{
+        shown: serverOn || serverState.kind === "offline",
+        open: route.screen === LINKS_SCREEN,
+        reachability: services.reachability,
+        newSession: () => services.newLinkListSession(),
+        toasts: listToasts,
+        onOpen: () => navigator.open(LINKS_ROUTE),
+        onBack: () => navigator.back(),
+      }}
+      onClose={() => navigator.backTo(START_ROUTE)}
     />
   {/if}
 {:else if route.screen === "frameSetup"}

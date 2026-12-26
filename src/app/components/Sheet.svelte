@@ -106,11 +106,12 @@
     background: var(--gl-backdrop);
   }
   .sheet {
+    --gl-sheet-padding: 18px;
     display: grid;
     /* A long line that does not wrap, such as a link, ellipsizes instead of widening the sheet. */
     grid-template-columns: minmax(0, 1fr);
     gap: 14px;
-    padding: 18px;
+    padding: var(--gl-sheet-padding);
   }
   .sheet.roomy {
     gap: 16px;
@@ -143,7 +144,7 @@
       border-radius: var(--gl-radius-large) var(--gl-radius-large) 0 0;
     }
     .sheet {
-      padding-bottom: calc(18px + env(safe-area-inset-bottom));
+      padding-bottom: calc(var(--gl-sheet-padding) + env(safe-area-inset-bottom));
     }
   }
 </style>

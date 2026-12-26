@@ -40,6 +40,8 @@ For a choice or a task that keeps the screen in view. Up to 720 px a bottom shee
   badge beside it and one muted meta line below.
 - A close button (✕, "Close") top right, always. Inside a flow a back arrow replaces the
   title's left edge ("Back").
+- The header stays in view (sticky, surface colour) over a step whose list can grow long
+  (Settings → Links).
 - Body with 20 px padding and 16 px between groups.
 - Footer, optional and sticky: the main action right ("Done", "Save video"), a reset or
   destructive ghost left. A sheet whose controls apply at once has "Done" as its only footer
@@ -56,7 +58,9 @@ radius 14 px. Title (title size, semibold) says the question with its object ("D
 in the hills”?"), one or two sentences say the consequence, buttons right-aligned: Cancel
 (ghost) then the action named by its outcome ("Delete", "Discard"), `.danger` when it destroys,
 otherwise `.primary`. Never "OK" / "Yes" / "No". The focus starts on Cancel for a destructive
-dialog, on the action otherwise. Esc is Cancel; the backdrop does not close it.
+dialog, on the action otherwise. Esc is Cancel; the backdrop does not close it. A dialog that waits
+for its request stays open with the action in its loading form ("Turning off …", same width);
+until the answer, Cancel and Esc do nothing, as the request can't be taken back.
 
 ## Notice (`Notice`)
 
@@ -121,7 +125,8 @@ An empty container explains itself and offers the way out, in the place the cont
 take: an icon (26 px, muted), a title (title size) saying what will be here, one muted line,
 and the one action that fills it — the primary button when the whole screen is empty, a
 default button inside a section. Dashed hairline when it is also a drop target. Never a bare
-"No items".
+"No items". One exception has no action: the list of links in Settings, because a link is made from a
+slideshow's Share.
 
 ## Loading
 

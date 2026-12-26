@@ -5,6 +5,7 @@ import type { SettingsState } from "../app-settings";
 import type { BuildInfo } from "../build-info";
 import { mountWithTranslator } from "../../testing/mount-with-translator";
 import { newsOnDevice } from "../../whatsnew/testing/start-with-news";
+import { linkListPorts } from "../../link-list/testing/link-list-ports";
 import SettingsSheet from "../SettingsSheet.svelte";
 
 let destroy = () => {};
@@ -14,6 +15,9 @@ export function unmountSheet(): void {
   destroy();
 }
 
+/** A list of links no case here opens. */
+const NO_LINKS = linkListPorts([]);
+
 export const STATE: SettingsState = {
   theme: "system",
   language: "auto",
@@ -22,7 +26,7 @@ export const STATE: SettingsState = {
   effectiveLanguage: "de",
 };
 
-const BUILD: BuildInfo = {
+export const BUILD: BuildInfo = {
   version: "0.0.2",
   commit: "87dd486",
   commitDate: "2026-10-12T16:30:00.000Z",
@@ -68,6 +72,15 @@ export function mountSheet(
     frameCardShown,
     onSetUpFrame: () => (frameSetUps += 1),
     onFrameCardShown: (shown: boolean) => chosen.frameCardShown.push(shown),
+    links: {
+      shown: serverOn,
+      open: false,
+      reachability: NO_LINKS.reachability,
+      newSession: NO_LINKS.newSession,
+      toasts: { turnedOff: () => undefined, notTurnedOff: () => undefined },
+      onOpen: () => undefined,
+      onBack: () => undefined,
+    },
     onClose: () => (closes += 1),
   });
   destroy = mounted.destroy;

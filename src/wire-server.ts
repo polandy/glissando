@@ -8,6 +8,7 @@ import type { Scheduler } from "./ui-kit/scheduler";
 import { HttpServerLibraryClient } from "./server-library/http-server-library-client";
 import { HttpShareLinkClient } from "./server-library/http-share-link-client";
 import { HttpLinkCopyClient } from "./server-library/http-link-copy-client";
+import { HttpLinkListClient } from "./server-library/http-link-list-client";
 import { createStorageLinkCopies } from "./server-library/link-copies";
 import { canvasPictureScaler } from "./html-export/browser/canvas-picture-scaler";
 import { sha256 } from "./sample-music/sha256";
@@ -17,6 +18,8 @@ import {
   serverSlideshowSessions,
   type ServerSlideshowSessions,
 } from "./app/server-library/server-slideshow-sessions";
+import { browserLinkListSession } from "./app/link-list/browser-link-list";
+import type { LinkListSession } from "./app/link-list/link-list-session";
 import { startServerFocusPass } from "./app/focus/server-focus-pass";
 import type { FocusPass } from "./library/focus-pass";
 
@@ -43,6 +46,8 @@ export interface ServerWiring {
   readonly serverLibraryForAdding: ServerLibrary;
   readonly serverFocusPass: FocusPass;
   readonly sessions: ServerSlideshowSessions;
+  /** The settings' list of links to device slideshows (share_link/LINK_LIST.md). */
+  newLinkListSession(): LinkListSession;
 }
 
 const HEX = 16;
@@ -72,8 +77,12 @@ export function wireServer(window: Window, ports: ServerWiringPorts): ServerWiri
     now,
     log,
   });
+  const shareApi = new HttpShareLinkClient(api);
+  const linkListApi = new HttpLinkListClient(api);
+  const copies = createStorageLinkCopies(window.localStorage, log);
+  const { scheduler } = ports;
   const sessions = serverSlideshowSessions(window, {
-    shareApi: new HttpShareLinkClient(api),
+    shareApi,
     slideshows: serverLibraryForAdding.store,
     deviceSlideshows: ports.deviceStore,
     linkCopy: {
@@ -82,10 +91,10 @@ export function wireServer(window: Window, ports: ServerWiringPorts): ServerWiri
       scaler: canvasPictureScaler,
       hash: sha256Hex,
       store: ports.deviceStore,
-      copies: createStorageLinkCopies(window.localStorage, log),
+      copies,
       now,
     },
-    scheduler: ports.scheduler,
+    scheduler,
     navigator: ports.navigator,
     onTurnedOff: ports.onShareTurnedOff,
     onError: reportError,
@@ -100,5 +109,15 @@ export function wireServer(window: Window, ports: ServerWiringPorts): ServerWiri
     log,
     reportError,
   });
-  return { serverLibrary, serverLibraryForAdding, serverFocusPass, sessions };
+  const newLinkListSession = () =>
+    browserLinkListSession(window, {
+      listApi: linkListApi,
+      reachability: sessions.reachability,
+      onError: reportError,
+      ...{ shareApi, copies, scheduler, log },
+    });
+  return {
+    ...{ serverLibrary, serverLibraryForAdding, serverFocusPass },
+    ...{ sessions, newLinkListSession },
+  };
 }

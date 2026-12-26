@@ -8,7 +8,7 @@ import type { createAppFlows } from "./app-flows";
 import type { ExportProgress } from "../glissando-file/export-job";
 import { openLaunchedFiles } from "../glissando-file/launched-files";
 import type { OpenFlowState } from "../glissando-file/open-flow";
-import type { Route } from "../navigation/route";
+import { isSettingsSheet, type Route } from "../navigation/route";
 import type { AppServices } from "./services";
 import type { SettingsState } from "../settings/app-settings";
 import type { ToastMessage } from "../toast/toaster";
@@ -46,7 +46,7 @@ export function subscribeAppState(
   const { importFlow, addFlow, exportJob, openFlow, serverCopies } = flows;
 
   const stopRoute = navigator.subscribe((next) => {
-    if (next.screen !== "start" && next.screen !== "settings") {
+    if (next.screen !== "start" && !isSettingsSheet(next)) {
       setters.stopLogoPlaying();
     }
     addFlow.follow(next);

@@ -73,6 +73,11 @@ export function slideshowPath(id: string): string {
   return `${SLIDESHOWS_PATH}/${encodeURIComponent(id)}`;
 }
 
+/** A picture file of a link copy (server_library/PICTURE_FILES.md). */
+export function picturePath(copyId: string, sha256: string): string {
+  return `${slideshowPath(copyId)}/pictures/${sha256}`;
+}
+
 export function jsonBody(value: object): RequestInit {
   return { body: JSON.stringify(value), headers: { [CONTENT_TYPE]: JSON_MEDIA_TYPE } };
 }
