@@ -109,6 +109,25 @@ describe("serve", () => {
     expect(oversized.seen.destroyed).toBe(1);
   });
 
+  it("hands the handler the path and, apart from it, the query", async () => {
+    const { response } = recordingResponse(oversizedRequest());
+    const targets: Pick<LibraryRequest, "path" | "query">[] = [];
+    const library = ({ path, query }: LibraryRequest) => {
+      targets.push({ path, query });
+      return { status: 201, headers: {}, body: "" };
+    };
+    const all: Handlers = { library, tv: library, openStreams: new Set(), isHealthy: () => true };
+
+    await serve(
+      all,
+      { repeatEvery: () => () => {}, logError: () => {}, log: () => {} },
+      request("/api/library/slideshows?kind=linkCopy"),
+      response,
+    );
+
+    expect(targets).toEqual([{ path: "/api/library/slideshows", query: "kind=linkCopy" }]);
+  });
+
   it("logs a plain answer that cannot be written and closes the socket", async () => {
     const { lines, seen } = await serveBroken({ status: 200, headers: {}, body: "" });
     expect(lines).toHaveLength(1);

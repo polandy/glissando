@@ -51,6 +51,30 @@ describe("reading an older server document", () => {
     expect(readServerDocument(stored)).toEqual(stored);
   });
 
+  it.each(VERSIONS.slice(0, -1))("reads every older version as before: version %i", (version) => {
+    const stored = fixture(versionName(version))["slideshow"] as {
+      pictures: { immichAssetId: string }[];
+    };
+
+    const { pictures } = readServerDocument(fixture(versionName(version))).slideshow;
+
+    expect(pictures.map((picture) => picture.immichAssetId)).toEqual(
+      stored.pictures.map((picture) => picture.immichAssetId),
+    );
+  });
+
+  it("refuses a picture stored on the server in version 8, which only links Immich pictures", () => {
+    const { pictures } = fixture("08")["slideshow"] as { pictures: object[] };
+    const stored = pictures.map((picture) => ({
+      ...without(picture, "immichAssetId"),
+      storedPicture: { sha256: "a".repeat(64) },
+    }));
+
+    expect(readFails(withSlideshow("08", { pictures: stored }))).toContain(
+      "slideshow.pictures[0].storedPicture: expected one of",
+    );
+  });
+
   it("reads a version 7 document as before, its motion automatic", () => {
     const stored = fixture("07");
 

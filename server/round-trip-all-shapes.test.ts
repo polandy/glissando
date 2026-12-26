@@ -191,6 +191,29 @@ describe("the server shape", () => {
     expect(withoutKeys(stored, ["id"])).toEqual(carriedByServer(SERVER_FIXTURE));
   });
 
+  it("returns every field of a link copy, whose pictures are stored on the server", () => {
+    const copy: StoredSlideshow = {
+      ...SERVER_FIXTURE,
+      pictures: SERVER_FIXTURE.pictures.map((picture, index) => ({
+        ...withoutKeys(picture, [...SERVER_WITHHELD.picture, "focus", "immichAssetId"]),
+        id: `stored-${String(index).repeat(64)}`,
+      })) as StoredPicture[],
+    };
+    const cards = { openingCard: copy.openingCard, closingCard: copy.closingCard };
+    const swapped = JSON.parse(
+      JSON.stringify(cards)
+        .replaceAll("full-p1", `stored-${"0".repeat(64)}`)
+        .replaceAll("full-p2", `stored-${"1".repeat(64)}`),
+    ) as Partial<StoredSlideshow>;
+    const show = { ...copy, ...swapped };
+
+    const read = readServerDocument(json(serverDocumentFor(show)));
+
+    expect(storedSlideshowFrom(show.id, read)).toEqual(
+      withoutKeys(show, ["automaticChaptersOff", "chapterEdits", "addedChapters"]),
+    );
+  });
+
   it("names every key of the stored slideshow, pictures and songs as carried or withheld", () => {
     const stored = EVERY_FIELD_SLIDESHOW;
     const knownSlideshowKeys = new Set([
@@ -217,7 +240,7 @@ describe("the server shape", () => {
 /** What a share document leaves out of a server document, by design (ADR-0018). */
 const SHARE_WITHHELD = {
   slideshow: [] as readonly string[],
-  picture: ["fileName", "immichAssetId"],
+  picture: ["fileName", "immichAssetId", "storedPicture"],
   song: ["musicId", "fileName"],
 };
 

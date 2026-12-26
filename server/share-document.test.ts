@@ -124,7 +124,7 @@ describe("the share document", () => {
     const MARKER = "marker";
     const removed = {
       slideshow: new Set<string>(),
-      picture: new Set(["immichAssetId", "fileName"]),
+      picture: new Set(["immichAssetId", "storedPicture", "fileName"]),
       song: new Set(["musicId", "fileName"]),
     };
     /** `value` with every one of `keys` set: its own value, or a marker. */
