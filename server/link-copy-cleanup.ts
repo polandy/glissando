@@ -1,6 +1,5 @@
-import type { LibraryHandlerDependencies } from "./library-handler";
 import { deleteOrphanedPictures } from "./orphaned-pictures";
-import { slideshowRemoval } from "./slideshow-removal";
+import { slideshowRemoval, type RemovalDependencies } from "./slideshow-removal";
 import type { Repeat } from "./tv/event-stream";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -9,10 +8,7 @@ const UPLOAD_GRACE_MS = DAY_MS;
 /** How long an expired link can still be given a new end. */
 const EXPIRED_LINK_GRACE_MS = 30 * DAY_MS;
 
-interface CleanupDependencies extends Pick<
-  LibraryHandlerDependencies,
-  "repository" | "pictureFiles" | "now" | "log"
-> {
+interface CleanupDependencies extends RemovalDependencies {
   /** The folder `pictureFiles` keeps its files in. */
   readonly picturesDirectory: string;
   readonly repeatEvery: Repeat;

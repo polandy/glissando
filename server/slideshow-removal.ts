@@ -1,11 +1,14 @@
 import type { ServerDocument } from "../src/server-library/server-document";
-import type { LibraryHandlerDependencies } from "./library-handler";
-import type { SlideshowRecord } from "./library-repository";
+import type { LibraryRepository, SlideshowRecord } from "./library-repository";
+import type { PictureFileStore } from "./picture-files";
 
-type RemovalDependencies = Pick<
-  LibraryHandlerDependencies,
-  "repository" | "pictureFiles" | "now" | "log"
->;
+export interface RemovalDependencies {
+  readonly repository: LibraryRepository;
+  readonly pictureFiles: PictureFileStore;
+  /** Milliseconds since the epoch. */
+  readonly now: () => number;
+  readonly log: (line: string) => void;
+}
 
 /** Deleting a slideshow, and releasing what its document alone named. */
 export function slideshowRemoval({ repository, pictureFiles, now, log }: RemovalDependencies) {
