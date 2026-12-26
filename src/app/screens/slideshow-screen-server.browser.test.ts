@@ -138,7 +138,7 @@ describe("SlideshowScreen, the cover of a server slideshow", () => {
     },
   );
 
-  it("disables Am Fernseher on the cover with the reason as its description", () => {
+  it("disables Am Fernseher on the cover with the reason as its description, said on a press", () => {
     const { rows, tv } = mountCover();
 
     rows.reachability.set(false);
@@ -150,6 +150,7 @@ describe("SlideshowScreen, the cover of a server slideshow", () => {
     const description = document.getElementById(tv.getAttribute("aria-describedby") ?? "");
     expect(description?.textContent).toBe("Braucht eine Verbindung zu deinem Glissando-Server.");
     expect(document.querySelector("dialog")).toBeNull();
+    expect(rows.said).toHaveLength(1);
 
     rows.reachability.set(true);
     flushSync();

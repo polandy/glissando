@@ -2,6 +2,7 @@ import "../../../../styles/tokens.css";
 import "../../../../styles/base.css";
 import { flushSync } from "svelte";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { ServerLibraryUnavailableError } from "../../../../server-library/server-library-client";
 import { DEVICE, destroyShare, LINK, mountShare } from "./testing/mount-share";
 
 const NEEDS_SERVER = "Braucht eine Verbindung zu deinem Glissando-Server.";
@@ -30,5 +31,25 @@ describe("a device slideshow's link without the Glissando server", () => {
     flushSync();
 
     await vi.waitFor(() => expect(disabled(option("Link ist an"))).toBe(false));
+  });
+});
+
+describe("an open link sheet while the server goes away and comes back", () => {
+  it("keeps offering to try an unanswered link again", async () => {
+    const { option, press, reachability, api, dialog } = await mountShare();
+    api.share = () => Promise.reject(new ServerLibraryUnavailableError("POST share"));
+    const tryAgain = () =>
+      [...(dialog()?.querySelectorAll("button") ?? [])].find(
+        (button) => button.textContent.trim() === "Erneut versuchen",
+      );
+    await press(option("Link schicken"));
+    await vi.waitFor(() => expect(tryAgain()).toBeDefined());
+
+    reachability.set(false);
+    flushSync();
+    reachability.set(true);
+    flushSync();
+
+    expect(tryAgain()).toBeDefined();
   });
 });

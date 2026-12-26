@@ -23,11 +23,14 @@ export function serverRows({ openedFrom = SHOWN_ID } = {}) {
     },
   });
   const tv = harness({ openedFrom });
+  const said: true[] = [];
   return {
     shareLink,
     deviceCopy: null,
     tv: tv.session,
     reachability: new FakeReachability(),
+    sayNeedsServer: () => said.push(true),
+    said,
     remote: tv,
   };
 }

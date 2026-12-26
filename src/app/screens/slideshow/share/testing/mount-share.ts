@@ -107,6 +107,6 @@ export async function mountShare({
   await press(shareButton() ?? undefined);
   return {
     ...{ target, calls, dialog, heading, labelled, option, eyebrows, groups, press, shareButton },
-    ...{ reachability, copy },
+    ...{ reachability, copy, api },
   };
 }

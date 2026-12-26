@@ -12,9 +12,13 @@ import { FakeShareLinkApi } from "../share-link/testing/fake-share-link-api";
 import type { TvSession } from "../tv-remote/tv-session";
 import { harness } from "../tv-remote/tv-session-fixtures";
 import { ScreenStorage } from "./screen-storage.svelte";
+import { createTranslator } from "../i18n/translator";
+import { Toaster } from "../toast/toaster";
 import type { SlideshowHome } from "./slideshow-storage";
 
 const REACHABILITY = new FakeReachability();
+const toaster = new Toaster(new FakeScheduler());
+const translator = createTranslator("de");
 
 function screenStorage(home: SlideshowHome) {
   const sessions: ShareLinkSession[] = [];
@@ -58,6 +62,7 @@ function screenStorage(home: SlideshowHome) {
     },
     thumbnails: { missing: new Set(), missingCount: () => 0 },
     editor: () => null,
+    notices: { toaster, translator },
   });
   return { storage, sessions, tvSessions, copySessions };
 }
@@ -71,6 +76,7 @@ describe("the slideshow screen's storage, share link and TV (share_link/, tv_rem
       deviceCopy: null,
       tv: server.tvSessions[0],
       reachability: REACHABILITY,
+      sayNeedsServer: expect.any(Function),
     });
     expect(server.copySessions).toEqual([]);
   });
@@ -85,9 +91,16 @@ describe("the slideshow screen's storage, share link and TV (share_link/, tv_rem
       deviceCopy: copy,
       tv: null,
       reachability: REACHABILITY,
+      sayNeedsServer: expect.any(Function),
     });
     expect(device.sessions).toEqual([]);
     expect(device.tvSessions).toEqual([]);
+  });
+
+  it("says in a toast that the Glissando server is needed", () => {
+    screenStorage("server").storage.serverRows.sayNeedsServer();
+
+    expect(toaster.current?.text).toBe("Braucht eine Verbindung zu deinem Glissando-Server.");
   });
 
   it("ends the share link and TV sessions with the screen", async () => {
