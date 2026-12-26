@@ -49,6 +49,7 @@ export async function linkCopyHarness({ pictures, songs }: StoredSlideshow) {
   };
   return {
     service,
+    store,
     control,
     pictureUploads,
     ports,
