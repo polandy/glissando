@@ -1,6 +1,7 @@
 import type { ServerResponse } from "node:http";
 import type { Plugin } from "vite";
 import type { BrowserCommand } from "vitest/node";
+import { FakeRoutes } from "../../share-page/testing/fake-routes.ts";
 import type { FakeRemoteApi } from "./fake-remote-api.ts";
 
 const OK = 200;
@@ -26,6 +27,7 @@ class Queue<T> {
 }
 
 interface ServedFake {
+  readonly routes: FakeRoutes;
   readonly snapshot: unknown;
   readonly streams: Set<ServerResponse>;
   /** Called, and emptied, whenever a stream opens. */
@@ -70,11 +72,13 @@ export const serveFakeRemoteApi: BrowserCommand<[fake: FakeRemoteApi]> = async (
   if (!("page" in context)) throw new Error("the fake remote API needs the Playwright provider");
   await stopFakeRemoteApi(context, fake.secret);
   const commands = new Queue<unknown>();
-  served.set(fake.secret, { snapshot: fake.snapshot, streams: new Set(), onOpen: [], commands });
-  await context.page.route(PAGE_PATTERN(fake.secret), (route) =>
+  const routes = new FakeRoutes(context.page);
+  const { secret, snapshot } = fake;
+  served.set(secret, { routes, snapshot, streams: new Set(), onOpen: [], commands });
+  await routes.answer(PAGE_PATTERN(secret), (route) =>
     route.fulfill({ body: fake.remotePage, contentType: "text/html; charset=utf-8" }),
   );
-  await context.page.route(COMMAND_PATTERN(fake.secret), (route) => {
+  await routes.answer(COMMAND_PATTERN(secret), (route) => {
     commands.put(route.request().postDataJSON());
     return route.fulfill({ status: NO_CONTENT, body: "" });
   });
@@ -99,11 +103,9 @@ export const sendFakeRemoteEvent: BrowserCommand<
 export const nextFakeRemoteCommand: BrowserCommand<[secret: string]> = (_context, secret) =>
   servedFake(secret).commands.take();
 
-export const stopFakeRemoteApi: BrowserCommand<[secret: string]> = async (context, secret) => {
-  if (!("page" in context)) throw new Error("the fake remote API needs the Playwright provider");
-  await context.page.unroute(PAGE_PATTERN(secret));
-  await context.page.unroute(COMMAND_PATTERN(secret));
+export const stopFakeRemoteApi: BrowserCommand<[secret: string]> = async (_context, secret) => {
   const fake = served.get(secret);
   served.delete(secret);
   for (const response of fake?.streams ?? []) response.end();
+  await fake?.routes.stop();
 };
