@@ -35,7 +35,10 @@ tab or in another one. Every dependency is pinned and weighed (`CODING_PRINCIPLE
   the next launch runs it. Meanwhile the start screen's footer turns into a "New version ready"
   strip offering "Reload now", and the settings offer "Reload to update"; only such a click
   asks the waiting worker to take over, and only the tab that clicked reloads. The footer exists
-  only on the start screen, so the offer never shows during playback or an import.
+  only on the start screen, so the offer never shows during playback. Imports and exports go on
+  across screens (ADR-0069), so while a reload would lose work of this tab, neither place offers
+  one: they say what to finish first, and offer the reload once that has ended. What counts is
+  listed in [UPDATES.md](../app/UPDATES.md).
 - **Only in a secure context and only in the production build.** Over `http://<lan-ip>` the
   browser offers no service worker; the app stays a web app and says so. The dev server
   registers none, so code changes are never served from a cache.
@@ -53,6 +56,8 @@ tab or in another one. Every dependency is pinned and weighed (`CODING_PRINCIPLE
   delay every start, while the app is meant to start offline-first.
 - _Take over at once (`skipWaiting` + `clients.claim` on install)_ — updates land fastest;
   rejected because a running tab would then fetch files of a version it was not built with.
+- _Ask before a reload that would lose work_ — the reload stays one tap away; rejected because
+  its "Reload" would still lose the import, the export or the selection, while the update can wait.
 - _Reload by itself when the start screen is idle_ — no click needed; rejected by the owner: the
   page would jump unexpectedly.
 

@@ -24,6 +24,7 @@ One file per section in `app/`; open only the one a change touches.
 | [Immich](app/IMMICH.md)                                 | Pictures from Immich on the self-hosted Glissando                     |
 | [Wiring](app/WIRING.md)                                 | `main.ts`, the composition root, and what it builds                   |
 | [Installing and offline](app/INSTALLING_AND_OFFLINE.md) | Service worker, install hint, status line                             |
+| [Updates](app/UPDATES.md)                               | Taking over a new version, and what holds it back                     |
 | [Navigation](app/NAVIGATION.md)                         | Routes and history                                                    |
 | [Waiting and errors](app/WAITING_AND_ERRORS.md)         | Blocking overlay, notices, dialogs                                    |
 | [Player overlay](app/PLAYER_OVERLAY.md)                 | The player's controls over the slideshow                              |

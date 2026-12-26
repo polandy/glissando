@@ -91,7 +91,7 @@ export function checkCardFade(value: unknown, where: string): number {
 
 /** `value` as a card's colour, a swatch id or a `#RRGGBB`; throws `InvalidCardError`. */
 export function checkCardColour(value: unknown, where: string): CardColour {
-  if (typeof value === "string" && value in CARD_SWATCHES) {
+  if (typeof value === "string" && Object.hasOwn(CARD_SWATCHES, value)) {
     return value as CardSwatchId;
   }
   if (isHexColour(value)) {

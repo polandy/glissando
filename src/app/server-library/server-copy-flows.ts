@@ -11,6 +11,7 @@ import type { ExportProgress } from "../glissando-file/export-job";
 import type { Translator } from "../i18n/translator";
 import type { Toaster } from "../toast/toaster";
 import { inBackground } from "../errors/background";
+import { TrackedWork } from "../unfinished-work/tracked-work";
 
 export interface ServerCopyFlowsPorts {
   readonly serverLibrary: Pick<ServerLibrary, "keepCopy" | "saveOnServer">;
@@ -32,6 +33,8 @@ function isUnavailable(error: unknown): boolean {
 
 /** Copies run in the background, progress keyed by slideshow; ends in a toast. Never rejects. */
 export class ServerCopyFlows {
+  /** Every copy to this device and every save on the server. */
+  readonly work = new TrackedWork();
   readonly #ports: ServerCopyFlowsPorts;
   readonly #listeners = new Set<(copies: readonly ExportProgress[]) => void>();
   /** The running copies by server slideshow id, in the order they started. */
@@ -58,18 +61,18 @@ export class ServerCopyFlows {
 
   /** Copies a server slideshow to this device, or joins its copy already running. */
   keepCopy(serverSlideshow: StoredSlideshow): Promise<void> {
-    this.#settled = this.#keepCopy(serverSlideshow);
+    this.#settled = this.work.during(() => this.#keepCopy(serverSlideshow));
     return this.#settled;
   }
 
   /** Joins a copy already running; a failed copy drops the files. */
   keepCopyAndAdd(serverSlideshow: StoredSlideshow, files: readonly File[]): Promise<void> {
-    this.#settled = this.#keepCopyAndAdd(serverSlideshow, files);
+    this.#settled = this.work.during(() => this.#keepCopyAndAdd(serverSlideshow, files));
     return this.#settled;
   }
 
   saveOnServer(deviceSlideshow: StoredSlideshow): Promise<void> {
-    this.#settled = this.#saveOnServer(deviceSlideshow);
+    this.#settled = this.work.during(() => this.#saveOnServer(deviceSlideshow));
     return this.#settled;
   }
 

@@ -15,6 +15,11 @@ export interface PwaState {
   readonly online: boolean;
 }
 
+export interface StatusBarState extends PwaState {
+  /** An import, an export or a kept selection that a reload would lose. */
+  readonly workUnfinished: boolean;
+}
+
 export type InstallOffer =
   | { readonly kind: "installPrompt" }
   | { readonly kind: "installGuide"; readonly guide: InstallGuide };
@@ -26,16 +31,26 @@ export type StatusBarAction =
   | { readonly kind: "keepSafe"; readonly offer: InstallOffer | null }
   | (InstallOffer & { readonly dismissible: boolean });
 
+const NO_ACTION: StatusBarAction = { kind: "none" };
+
 export const NO_CONNECTION = "noConnection";
+export const UPDATE_READY = "updateReady";
+export const UPDATE_HELD = "updateHeld";
 
 export interface StatusBarView {
   readonly status:
-    "updateReady" | "insecure" | typeof NO_CONNECTION | "storageRefused" | "installed" | "offline";
+    | typeof UPDATE_READY
+    | typeof UPDATE_HELD
+    | "insecure"
+    | typeof NO_CONNECTION
+    | "storageRefused"
+    | "installed"
+    | "offline";
   readonly action: StatusBarAction;
 }
 
 /** The status line and its one action; the rules and their precedence are in docs/dev/app/INSTALLING_AND_OFFLINE.md. */
-export function statusBarView(state: PwaState): StatusBarView {
+export function statusBarView(state: StatusBarState): StatusBarView {
   return { status: statusOf(state), action: actionOf(state) };
 }
 
@@ -50,9 +65,9 @@ export function installOffer(state: PwaState): InstallOffer | null {
   return state.installGuide === null ? null : { kind: "installGuide", guide: state.installGuide };
 }
 
-function statusOf(state: PwaState): StatusBarView["status"] {
+function statusOf(state: StatusBarState): StatusBarView["status"] {
   if (state.updateWaiting) {
-    return "updateReady";
+    return state.workUnfinished ? UPDATE_HELD : UPDATE_READY;
   }
   if (!state.secureContext) {
     return "insecure";
@@ -66,9 +81,9 @@ function statusOf(state: PwaState): StatusBarView["status"] {
   return state.storageRefused ? "storageRefused" : "offline";
 }
 
-function actionOf(state: PwaState): StatusBarAction {
+function actionOf(state: StatusBarState): StatusBarAction {
   if (state.updateWaiting) {
-    return { kind: "reload" };
+    return state.workUnfinished ? NO_ACTION : { kind: "reload" };
   }
   if (!state.secureContext) {
     return { kind: "why" };
@@ -78,7 +93,7 @@ function actionOf(state: PwaState): StatusBarAction {
     return { kind: "keepSafe", offer };
   }
   if (offer === null || (state.hintDismissed && !state.storageRefused)) {
-    return { kind: "none" };
+    return NO_ACTION;
   }
   return { ...offer, dismissible: true };
 }
