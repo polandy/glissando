@@ -10,8 +10,9 @@ import {
   heldImport,
   idOf,
   storedPictures,
+  createSlideshow,
 } from "./testing/held-import";
-import { CREATED_AT, pictureFile } from "./testing/import-session-fixtures";
+import { CREATED_AT, pictureFile } from "./testing/intake-fixtures";
 
 const SCENES = [0x0f0f_0f0f_0f0f_0f0fn, 0xffff_0000_ffff_0000n, 0x00ff_ff00_00ff_ff00n] as const;
 
@@ -29,7 +30,7 @@ describe("RunningImports", () => {
 
   it("hands over the refused videos with their reasons and counts the clips cut", async () => {
     const setup = await createdFromTheFirst();
-    setup.session.addPictures([new File(["clip"], "clip.mp4", { type: "video/mp4" })]);
+    setup.intake.addPictures([new File(["clip"], "clip.mp4", { type: "video/mp4" })]);
     const video = { mediaId: "v", startMs: 0, endMs: 1000, sourceMs: MAX_VIDEO_EXCERPT_MS + 1 };
     await setup.store.updateSlideshowWith(setup.created.id, (slideshow) => ({
       ...slideshow,
@@ -41,17 +42,17 @@ describe("RunningImports", () => {
     expect(setup.skippedFiles.videosOf(setup.created.id)).toEqual({
       refused: [{ fileName: "clip.mp4", reason: "videoUnplayable" }],
       longCount: 1,
-      maxVideoBytes: setup.session.intake.maxVideoBytes,
+      maxVideoBytes: setup.intake.maxVideoBytes,
     });
   });
 
   it("tells nobody the slideshow is ready where that is said already", async () => {
     const setup = heldImport([]);
-    setup.session.addPictures([pictureFile("only.jpg", "2025-07-02T10:00:00Z")]);
-    await storedPictures(setup.session, 1);
-    const created = await setup.session.create("en");
+    setup.intake.addPictures([pictureFile("only.jpg", "2025-07-02T10:00:00Z")]);
+    await storedPictures(setup.intake, 1);
+    const created = await createSlideshow(setup.store, setup.intake);
 
-    await setup.running.start(created, setup.session.intake, () => true);
+    await setup.running.start(created, setup.intake, () => true);
 
     expect(setup.log).toContain("clean up");
     expect(setup.toasts).toEqual([]);
@@ -108,16 +109,16 @@ describe("RunningImports", () => {
       ),
     );
     const setup = heldImport(["last.jpg"], checker);
-    setup.session.addPictures([
+    setup.intake.addPictures([
       ...SCENES.flatMap((_, scene) => [
         pictureFile(`blurrier${scene}.jpg`, `2025-07-0${scene + 1}T14:02:10Z`),
         pictureFile(`sharper${scene}.jpg`, `2025-07-0${scene + 1}T14:02:11Z`),
       ]),
       pictureFile("last.jpg", "2025-07-09T10:00:00Z"),
     ]);
-    await storedPictures(setup.session, SCENES.length * 2);
-    const created = await setup.session.create("en");
-    const ended = setup.running.start(created, setup.session.intake);
+    await storedPictures(setup.intake, SCENES.length * 2);
+    const created = await createSlideshow(setup.store, setup.intake);
+    const ended = setup.running.start(created, setup.intake);
     await setup.store.updateSlideshowWith(created.id, (current) =>
       setPictureCaption(current, idOf(created, "blurrier0.jpg"), "Am See"),
     );
@@ -146,16 +147,16 @@ describe("RunningImports", () => {
       "thumbnail blurred.jpg": { sharpness: 1, hash: SCENES[0] },
     });
     const setup = heldImport(["sharp.jpg"], checker);
-    setup.session.addPictures([
+    setup.intake.addPictures([
       pictureFile("blurred.jpg", "2025-07-01T10:00:00Z"),
       ...["s1.jpg", "s2.jpg", "s3.jpg", "s4.jpg", "s5.jpg"].map((name, at) =>
         pictureFile(name, `2025-07-01T1${at + 1}:00:00Z`),
       ),
       pictureFile("sharp.jpg", "2025-07-02T10:00:00Z"),
     ]);
-    await storedPictures(setup.session, 6);
-    const created = await setup.session.create("en");
-    const ended = setup.running.start(created, setup.session.intake);
+    await storedPictures(setup.intake, 6);
+    const created = await createSlideshow(setup.store, setup.intake);
+    const ended = setup.running.start(created, setup.intake);
     const others = created.pictures.filter(({ fileName }) => fileName !== "blurred.jpg");
     const sharp = arrival(setup.running, created, "sharp.jpg");
     checker.hold();
@@ -216,7 +217,7 @@ describe("RunningImports", () => {
 
     await finish(setup);
 
-    expect(setup.session.pictures.state.pictures).toEqual([]);
+    expect(setup.intake.pictures.state.pictures).toEqual([]);
     expect(setup.running.busy).toBe(false);
     expect(setup.toasts).toEqual([]);
     expect(setup.errors).toEqual([]);

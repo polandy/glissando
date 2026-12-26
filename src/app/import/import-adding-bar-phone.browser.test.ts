@@ -3,11 +3,9 @@ import "../../styles/base.css";
 import { flushSync } from "svelte";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { page } from "vitest/browser";
-import type { PictureImportState } from "../../import/picture-import";
 import type { StoredPicture } from "../../library/stored-slideshow";
 import { mountWithTranslator } from "../testing/mount-with-translator";
 import ImportPicturesStrip from "./ImportPicturesStrip.svelte";
-import { SessionArrangement } from "./session-arrangement";
 
 /** The narrowest phone the bar is held to, in CSS pixels. */
 const NARROW = { width: 360, height: 740 };
@@ -21,31 +19,6 @@ const picture = (id: string): StoredPicture => ({
   height: 100,
   colours: { veil: "#404040", accent: "#C0C0C0" },
 });
-
-/** A real arrangement over `ids` (Earlier and Later in the bar), fed by a static store sliver. */
-function arrangementWith(ids: readonly string[]) {
-  const state = {
-    total: 0,
-    done: 0,
-    pictures: ids.map(picture),
-    picks: [],
-    skipped: [],
-    storageFull: false,
-    busy: false,
-    failed: false,
-  } satisfies PictureImportState;
-  return new SessionArrangement({
-    pictures: {
-      state,
-      subscribe: (listener: (state: PictureImportState) => void) => {
-        listener(state);
-        return () => undefined;
-      },
-    },
-    exempt: () => undefined,
-    random: () => 0,
-  });
-}
 
 let destroy = (): void => undefined;
 beforeEach(async () => {
@@ -64,7 +37,6 @@ it("on a phone the adding bar keeps its actions and Done in one row inside the b
     urls: new Map(ids.map((id) => [id, "data:,"])),
     pending: 0,
     busy: false,
-    arrangement: arrangementWith(ids),
     onAddMore: { onPickFiles: () => {}, onPickFolder: () => {} },
     onOpenImmich: null,
     onRemove: () => {},
@@ -84,8 +56,8 @@ it("on a phone the adding bar keeps its actions and Done in one row inside the b
   expect(bar).not.toBeNull();
   const barBox = bar?.getBoundingClientRect();
   const buttons = [...(bar?.querySelectorAll("button") ?? [])];
-  expect(buttons.length).toBe(5);
-  // Icon buttons and word buttons differ in height; one row shares their vertical centre.
+  expect(buttons.length).toBe(3);
+  // One row shares the buttons' vertical centre.
   const centre = (box: DOMRect) => Math.round(box.top + box.height / 2);
   const centres = new Set(buttons.map((button) => centre(button.getBoundingClientRect())));
   expect(centres.size).toBe(1);

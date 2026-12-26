@@ -1,7 +1,6 @@
 import { sha256 } from "../../../sample-music/sha256";
 import type { SampleTrack, SampleTrackId } from "../../../sample-music/sample-tracks";
 import type { SampleSongPickPorts } from "../../sample-music/sample-song-pick";
-import type { ImportSession } from "../import-session";
 
 const SAMPLE_BYTES = new TextEncoder().encode("sample bytes");
 
@@ -80,15 +79,3 @@ export function holding(...trackIds: readonly SampleTrackId[]): SampleSongPickPo
 }
 
 export const ONLINE = { isOnline: () => true };
-
-/** Resolves once `trackId` is a chosen song. */
-export function waitForChosen(session: ImportSession, trackId: SampleTrackId): Promise<void> {
-  return new Promise((resolve) => {
-    const unsubscribe = session.choices.subscribe((next) => {
-      if (next.songs.some((song) => song.kind === "chosen" && song.sample?.trackId === trackId)) {
-        resolve();
-        queueMicrotask(() => unsubscribe());
-      }
-    });
-  });
-}

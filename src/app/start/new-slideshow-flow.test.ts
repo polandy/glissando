@@ -6,7 +6,7 @@ import { FakeScheduler } from "../../ui-kit/testing/fake-scheduler";
 import type { AfterCreation } from "../import/import-flow";
 import type { PictureIntake } from "../import/picture-intake";
 import { fileNames } from "../import/testing/held-import";
-import { CREATED_AT, pictureFile, sessionWith } from "../import/testing/import-session-fixtures";
+import { CREATED_AT, pictureFile, intakeWith } from "../import/testing/intake-fixtures";
 import { START_ROUTE, type Route } from "../navigation/route";
 import { Toaster } from "../toast/toaster";
 import { NewSlideshowFlow } from "./new-slideshow-flow";
@@ -56,13 +56,13 @@ function setUp({
   const flow = new NewSlideshowFlow({
     newIntake: () => {
       imports += 1;
-      return sessionWith(store, {
+      return intakeWith(store, {
         decode: async (file) => {
           await gates.get(file.name)?.promise;
           const blob = new Blob([file.name]);
           return { width: 300, height: 200, display: blob, thumbnail: blob };
         },
-      }).session.intake;
+      }).intake;
     },
     store,
     newId: () => `show-${(ids += 1)}`,
