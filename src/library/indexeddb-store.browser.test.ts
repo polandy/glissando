@@ -27,6 +27,11 @@ describeLibraryStoreContract("IndexedDbLibraryStore", async () => {
       opened.push(reopened);
       return reopened;
     },
+    async otherWindow() {
+      const other = await openLibraryStore(indexedDB);
+      opened.push(other);
+      return other;
+    },
     close() {
       for (const store of opened) {
         store.close();
@@ -41,6 +46,7 @@ describeLibraryStoreContract("MemoryLibraryStore", () => {
   return Promise.resolve({
     store,
     reopen: () => Promise.resolve(store),
+    otherWindow: () => Promise.resolve(store.otherWindow()),
     close: () => Promise.resolve(),
   });
 });

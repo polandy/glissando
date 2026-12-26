@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { SlideshowChangedError } from "../../server-library/server-slideshow-store";
+import { SlideshowChangedError } from "../../library/library-store";
 import { ServerLibraryUnavailableError } from "../../server-library/server-library-client";
+import { serverStoreHarness } from "../../server-library/testing/server-store-harness";
+import type { EditRefusal } from "./edit-refusal";
+import { EditSaver } from "./edit-saver";
 import { setUp, stored } from "./editor-test-harness";
 
 describe("SlideshowEditor, an edit the server refuses", () => {
@@ -31,6 +34,47 @@ describe("SlideshowEditor, an edit the server refuses", () => {
     await editor.settled();
 
     expect(order()).toEqual(["a", "b", "c"]);
+    expect(refused).toEqual(["unavailable"]);
+    expect(errors).toEqual([]);
+  });
+});
+
+describe("EditSaver, edits queued before a refusal", () => {
+  it("drops edits queued before a refusal, and keeps the other device's change on the server", async () => {
+    const { store, seed, editElsewhere, secondsPerPictureOnServer, titleOnServer } =
+      serverStoreHarness();
+    const seeded = await seed();
+    const shown = await store.getSlideshow(seeded.id);
+    await editElsewhere({ ...seeded, secondsPerPicture: 9 });
+    const refused: EditRefusal[] = [];
+    const errors: unknown[] = [];
+    const saver = new EditSaver(shown, {
+      store,
+      onError: (error) => errors.push(error),
+      onGone: () => errors.push("gone"),
+      onRefused: (_current, reason) => refused.push(reason),
+    });
+
+    saver.save({ ...shown, title: "S" });
+    saver.save({ ...shown, title: "Su" });
+    await saver.settled();
+
+    expect(refused).toEqual(["changed"]);
+    expect(errors).toEqual([]);
+    expect(await titleOnServer(seeded.id)).toBe(seeded.title);
+    expect(await secondsPerPictureOnServer(seeded.id)).toBe(9);
+  });
+
+  it("drops edits queued behind one the server did not answer, and shows the last saved version", async () => {
+    const { editor, store, order, refused, errors } = await setUp();
+    store.refusals.push(new ServerLibraryUnavailableError("the edit"));
+
+    editor.remove("d");
+    editor.remove("c");
+    await editor.settled();
+
+    expect(order()).toEqual(["a", "b", "c", "d"]);
+    expect(editor.slideshow.pictures.map(({ id }) => id)).toEqual(["a", "b", "c", "d"]);
     expect(refused).toEqual(["unavailable"]);
     expect(errors).toEqual([]);
   });

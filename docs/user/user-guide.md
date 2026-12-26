@@ -222,6 +222,10 @@ groups; choose a row and its sheet opens, with **Back** (or Esc) to the list and
   lets you pick the files once more and skips the ones already there, **Leave it** keeps the slideshow
   as it is. Opened over plain `http://` from another device, Glissando cannot tell and shows no such
   message.
+- The same slideshow open in two windows, tabs or devices: when one saves a change, an edit in the
+  other, still showing the older version, is not saved. That one shows the latest version and says
+  "Changed in another window or on another device. Showing the latest version."; make the edit again
+  there.
 - The path at the top (Library / your slideshow / …) is tappable: **Library** brings you home from
   any screen. A phone shows only where you are; the back arrow takes you up.
 - If the music is a little shorter than the pictures, they shrink to fit it on their own. If it

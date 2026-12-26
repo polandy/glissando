@@ -26,7 +26,7 @@ export class SongRemovalUndo {
   add(song: StoredMusic, index: number, restore: (song: StoredMusic, index: number) => void): void {
     this.end();
     const claimId = this.#ports.newId();
-    this.#ports.track(this.#ports.store.claimMedia(claimId, this.#ports.now(), song.id));
+    this.#ports.track(() => this.#ports.store.claimMedia(claimId, this.#ports.now(), song.id));
     const toast: ToastMessage = {
       text: this.#ports.songRemovedText(),
       tone: "info",
@@ -57,6 +57,6 @@ export class SongRemovalUndo {
   }
 
   #release(claimId: string): void {
-    this.#ports.track(this.#ports.store.releaseClaim(claimId));
+    this.#ports.track(() => this.#ports.store.releaseClaim(claimId));
   }
 }

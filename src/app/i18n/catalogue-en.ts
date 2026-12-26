@@ -1138,7 +1138,8 @@ export const en: Catalogue = {
     other: "All {count} from this device · plays offline",
   },
   "server.storageMixed": "{immich} from Immich, {device} from this device · plays offline",
-  "server.changedElsewhere": "Changed on another device. Showing the latest version.",
+  "server.changedElsewhere":
+    "Changed in another window or on another device. Showing the latest version.",
   "server.saveFailed": "Couldn't save. Your Glissando server isn't answering.",
   "server.missingTile": "No longer in Immich",
   "server.missingNotice": {

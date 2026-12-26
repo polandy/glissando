@@ -119,7 +119,7 @@ describe("SlideshowEditor, the slideshow's mood", () => {
     await editor.settled();
     const saved = await store.getSlideshow("show");
     expect(saved.pictures.map(({ id }) => id)).toEqual(["a", "b", "c", "d", "z"]);
-    expect({ ...saved, pictures: before.pictures }).toEqual(before);
+    expect({ ...saved, pictures: before.pictures, revision: before.revision }).toEqual(before);
   });
 
   it("filling the music's undo restores the mood as it was", async () => {

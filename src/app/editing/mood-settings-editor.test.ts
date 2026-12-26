@@ -46,7 +46,7 @@ describe("MoodSettingsEditor, transitions and motion", () => {
 
     toaster.act();
 
-    expect(await stored()).toEqual(before);
+    expect({ ...(await stored()), revision: before.revision }).toEqual(before);
   });
 
   it("stores nothing for the choice already in force", async () => {

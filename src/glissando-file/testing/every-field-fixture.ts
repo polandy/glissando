@@ -103,9 +103,9 @@ const ADDED_CHAPTER: Complete<AddedChapter> = {
   subtitle: "Mit dem Zug",
 };
 
-/** Every optional stored field set, nested ones included, but the derived length (not in files). */
+/** Every optional stored field set, nested ones included, but the derived length and the store's revision (not in files). */
 export const EVERY_FIELD_SLIDESHOW: Complete<
-  Omit<StoredSlideshow, "durationMs" | "durationApproximate">
+  Omit<StoredSlideshow, "durationMs" | "durationApproximate" | "revision">
 > = {
   id: "full-show",
   title: "Alles drin",

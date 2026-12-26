@@ -71,7 +71,10 @@
     Picking one file or several (`song-intake.ts`): each is read as
     [library/MUSIC.md](../library/MUSIC.md), "Reading a picked song", says (converted to FLAC where a target browser cannot play it,
     ADR-0020), its audio stored where the slideshow lives (on this device claimed until the
-    playlist with it is stored; on the server uploaded), and appended in the order picked.
+    playlist with it is stored; on the server uploaded), and appended in the order picked. A song
+    stored or uploaded only after the screen was left is not added, and its media is released
+    (on this device cleaned up as unreferenced), as for a sample track: the closed screen's editor
+    must not save its older version.
     Until then it is a dashed row with its name ("Converting to FLAC · 42 %" while converting);
     a file that cannot be used stays as a coral row "This file can't be used" until its ×; one over
     its limits reads "This file is larger than 200 MB" or "This file is

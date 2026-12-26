@@ -30,7 +30,7 @@ describe("SlideshowEditor removal batches and slideshows deleted meanwhile", () 
       toaster: new Toaster(new FakeScheduler()),
       newId: () => "removal-1",
       now: () => REMOVED_AT,
-      track: (work) => tracked.push(work),
+      track: (work) => tracked.push(work()),
       removedText: () => "Bild entfernt",
       undoLabel: () => "Rückgängig",
     });
@@ -62,6 +62,7 @@ describe("SlideshowEditor removal batches and slideshows deleted meanwhile", () 
     editor.remove("b");
     editor.remove("d");
     toaster.act();
+    await editor.settled();
 
     expect(store.calls).toEqual([
       "claim b",
