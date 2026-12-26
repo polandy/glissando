@@ -36,6 +36,8 @@ add_step release-pages scripts/release-pages.test.sh
 add_step wait-for-artifact scripts/wait-for-artifact.test.sh
 add_step e2e-ids scripts/e2e-ids.sh
 add_step e2e-absences scripts/e2e-absences.sh
+# R5 of the whatsnew check compares with the base and needs its history; CI's shallow checkout runs R1 to R4.
+add_step whatsnew bash -c 'bash scripts/whatsnew-check.test.sh && if git merge-base origin/main HEAD >/dev/null 2>&1; then bash scripts/whatsnew-check.sh --base origin/main; else bash scripts/whatsnew-check.sh; fi'
 add_step lint npx eslint --concurrency auto .
 add_step typecheck npx svelte-check --fail-on-warnings
 add_step typecheck-sw npx tsc -p src/sw/tsconfig.json

@@ -32,3 +32,4 @@ One file per section in `app/`; open only the one a change touches.
 | [Settings](app/SETTINGS.md)                             | The settings sheet                                                    |
 | [Themes](app/THEMES.md)                                 | Light, dark, system                                                   |
 | [Languages](app/LANGUAGES.md)                           | German, English, the browser's pick                                   |
+| [What's new](app/WHATSNEW.md)                           | The release text after an update: file, check, what the app shows     |

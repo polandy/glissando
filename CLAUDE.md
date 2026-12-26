@@ -20,6 +20,7 @@ pointers only. Detail lives in `docs/dev/`. **Don't grow it** — move detail ou
   success, only the failing cases otherwise. A Playwright bump moves `@playwright/test` and the
   `ci.yml` image digest together.
 - Slow jobs (full e2e, three-engine matrix, image) run on GitHub, not here.
+- Release text people see after an update (`whatsnew.md`): the `whatsnew` skill, `/whatsnew feature` in a PR that changes what a person sees, `/whatsnew release` when the release PR's check is red.
 
 ## Reading budget
 
