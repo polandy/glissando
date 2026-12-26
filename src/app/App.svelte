@@ -198,6 +198,7 @@
         skippedFiles={importFlow.skippedFiles}
         runningImports={importFlow.running}
         cutOffImports={services.cutOffImports}
+        deviceLinks={{ forget: (id) => services.forgetDeviceLink(id) }}
         newSlideshowSongs={flows.newSlideshowSongs}
         onBack={() => navigator.back()}
         onPlay={() => startPlaying(services, slideshowId)}

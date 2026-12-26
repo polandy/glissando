@@ -70,9 +70,10 @@
     if (storage === null || linkSession === null) return { kind: "absent" };
     const shared = linkView?.link ?? null;
     if (deviceCopy === null) return { kind: "server", shared };
-    // A copy holds no video clips (ADR-0034), so a slideshow of clips only gets no link.
+    // A copy holds no video clips (ADR-0034), so a slideshow of clips only gets no new link;
+    // one it still has keeps its row, so it can be turned off.
     const clipsOnly = slideshow.pictures.every(({ clipMs }) => clipMs !== undefined);
-    return clipsOnly ? { kind: "absent" } : { kind: "device", shared };
+    return clipsOnly && shared === null ? { kind: "absent" } : { kind: "device", shared };
   });
 
   onMount(() => {

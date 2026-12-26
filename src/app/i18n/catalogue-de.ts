@@ -1283,6 +1283,10 @@ export const de = {
     "Dein Glissando-Server hat keinen Platz für diese Kopie. Es wurde kein Link erstellt.",
   "share.copyAsOf": "Zeigt die Diashow, wie sie am {date} war.",
   "share.updateCopy": "Link aktualisieren",
+  "share.updateFailed":
+    "Dein Glissando-Server antwortet nicht. Der Link wurde nicht aktualisiert, er funktioniert aber weiter wie bisher.",
+  "share.updateNoRoom":
+    "Dein Glissando-Server hat keinen Platz für die neue Fassung. Der Link wurde nicht aktualisiert, er funktioniert aber weiter wie bisher.",
   "share.button": "Teilen",
   "share.sheetTitle": "Teilen",
   "share.groupSend": "Jemandem schicken",

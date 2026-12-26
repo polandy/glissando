@@ -2871,8 +2871,8 @@
           "link",
           "link",
           "Send a link",
-          "They tap it and watch in the browser. Nothing to install.",
-          "Send …",
+          "They tap it and watch in the browser. Nothing to install. Puts a copy on your Glissando server first.",
+          "Make the link",
         ],
         [
           "video",
@@ -2919,7 +2919,7 @@
                 : running
                   ? `<div><div class="dc-row" style="justify-content:space-between"><span>Saving${NBSP}…</span><span class="mono" id="save-pct">${state.saving}${NBSP}%</span></div><div class="bar" style="margin-top:var(--gl-space-6)"><i id="save-bar" style="width:${state.saving}%"></i></div><p class="helper" style="margin-top:var(--gl-space-8)">You can close this and keep working. The progress stays in the header.</p></div>`
                   : step === "link"
-                    ? `<p class="helper">Anyone with the link can watch in a browser, with its music. They see nothing else of yours.</p>`
+                    ? `<p class="helper">Anyone with the link can watch in a browser, with its music. They see nothing else of yours.</p><p class="helper">This slideshow is on this device. To make the link work, Glissando puts a copy of it on your own Glissando server (about${NBSP}<span class="mono">38</span>${NBSP}MB). Nothing goes anywhere else.</p>`
                     : `<div class="radios" role="radiogroup" aria-label="Size"><button class="radio" role="radio" aria-checked="true"><span><b>Full HD</b><small class="helper">Plays everywhere, ca.${NBSP}120${NBSP}MB</small></span>${ic("check")}</button><button class="radio" role="radio" aria-checked="false"><span><b>4K</b><small class="helper">For a large TV, ca.${NBSP}410${NBSP}MB</small></span>${ic("check")}</button></div>`
             }</div>
             <div class="actions">${done ? `<button class="btn primary" data-close>Done</button>` : running ? `<button class="btn ghost" data-cancel>Cancel</button>` : `<button class="btn ghost" data-step="choose">Back</button><button class="btn primary" ${step === "link" ? "data-close" : `data-save="${step}"`}>${action}</button>`}</div>`;

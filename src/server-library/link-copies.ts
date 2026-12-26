@@ -16,6 +16,8 @@ export interface LinkCopies {
   get(slideshowId: string): LinkCopyEntry | undefined;
   set(slideshowId: string, entry: LinkCopyEntry): void;
   remove(slideshowId: string): void;
+  /** The slideshows with an entry. */
+  slideshowIds(): string[];
 }
 
 const LINK_COPIES_KEY = "glissando.linkCopies";
@@ -66,5 +68,6 @@ export function createStorageLinkCopies(
     get: (slideshowId) => read().get(slideshowId),
     set: (slideshowId, entry) => write(new Map(read()).set(slideshowId, entry)),
     remove: (slideshowId) => write(new Map([...read()].filter(([id]) => id !== slideshowId))),
+    slideshowIds: () => [...read().keys()],
   };
 }

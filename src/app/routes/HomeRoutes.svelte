@@ -87,6 +87,7 @@
     setAside={importFlow.setAside}
     runningImports={importFlow.running}
     cutOffImports={services.cutOffImports}
+    deviceLinks={{ forget: (id) => services.forgetDeviceLink(id) }}
     focusPass={services.focusPass}
     serverFocusPass={services.serverFocusPass}
     playStartAnimation={logoPlays}

@@ -4,12 +4,18 @@ import type { LinkCopyProgress, PublishedLinkCopy } from "../../server-library/l
 import { LINK_COPY_FAILURE, LinkCopyError } from "../../server-library/link-copy-error";
 import type { ShareLinkSession } from "./share-link-session";
 
-/** Why no copy was made, each with a notice of its own. */
+/** Why no copy was made or updated, each with a notice of its own. */
 const COPY_FAILURE = {
   /** The Glissando server did not answer. */
   unanswered: "unanswered",
   /** The server or the slideshow's quota has no room for the copy. */
   noRoom: "noRoom",
+  /** As `unanswered`, for "Update the link": the link stays on, as it was. */
+  updateUnanswered: "updateUnanswered",
+  /** As `noRoom`, for "Update the link": the link stays on, as it was. */
+  updateNoRoom: "updateNoRoom",
+  /** The slideshow or its size could not be read as the sheet opened; also reported. */
+  unexpected: "unexpected",
   /** The server did not answer when asked for a remembered copy's link. */
   unread: "unread",
 } as const;
@@ -101,10 +107,16 @@ export class DeviceCopySession {
       }
       if (this.link.state.link) return this.#showLink();
     }
-    const slideshow = await this.#ports.slideshow();
-    const sizeBytes = await this.#ports.estimate(slideshow);
-    const clipCount = slideshow.pictures.filter((picture) => !isStill(picture)).length;
-    this.#before = { kind: STEP.before, sizeBytes, clipCount };
+    try {
+      const slideshow = await this.#ports.slideshow();
+      const sizeBytes = await this.#ports.estimate(slideshow);
+      const clipCount = slideshow.pictures.filter((picture) => !isStill(picture)).length;
+      this.#before = { kind: STEP.before, sizeBytes, clipCount };
+    } catch (error) {
+      this.#fail(COPY_FAILURE.unexpected, () => this.open());
+      this.#ports.onError(error);
+      return;
+    }
     this.#set(this.#before);
   }
 
@@ -148,6 +160,8 @@ export class DeviceCopySession {
     if (this.#running !== null) return;
     const running = new AbortController();
     this.#running = running;
+    const updating = Boolean(this.link.state.link);
+    const copyBefore = this.#ports.copies.get(this.#slideshowId)?.copyId;
     try {
       const slideshow = await this.#ports.slideshow();
       this.#set({ kind: STEP.copying, done: 0, count: slideshow.pictures.filter(isStill).length });
@@ -161,7 +175,7 @@ export class DeviceCopySession {
     } catch (error) {
       if (running.signal.aborted) return;
       this.#running = null;
-      const failure = failureOf(error);
+      const failure = failureOf(error, updating);
       if (failure !== undefined) return this.#fail(failure, () => this.#publish());
       this.#set(this.link.state.link ? this.#linkState() : this.#before);
       this.#ports.onError(error);
@@ -169,6 +183,8 @@ export class DeviceCopySession {
     }
     if (running.signal.aborted) return;
     this.#running = null;
+    // A copy the server had lost was made anew: its link is read again, and made if absent.
+    if (this.#ports.copies.get(this.#slideshowId)?.copyId !== copyBefore) await this.link.load();
     await this.#showLink();
   }
 
@@ -203,12 +219,15 @@ function isStill(picture: StoredPicture): boolean {
 }
 
 /** The notice a failure gets; `undefined` for one the app reports as unexpected. */
-function failureOf(error: unknown): CopyFailure | undefined {
+function failureOf(error: unknown, updating: boolean): CopyFailure | undefined {
   if (!(error instanceof LinkCopyError)) return undefined;
-  if (error.reason === LINK_COPY_FAILURE.serverUnavailable) return COPY_FAILURE.unanswered;
+  if (error.reason === LINK_COPY_FAILURE.serverUnavailable) {
+    return updating ? COPY_FAILURE.updateUnanswered : COPY_FAILURE.unanswered;
+  }
   const noRoom: readonly string[] = [
     LINK_COPY_FAILURE.quotaExceeded,
     LINK_COPY_FAILURE.serverStorageFull,
   ];
-  return noRoom.includes(error.reason) ? COPY_FAILURE.noRoom : undefined;
+  if (!noRoom.includes(error.reason)) return undefined;
+  return updating ? COPY_FAILURE.updateNoRoom : COPY_FAILURE.noRoom;
 }

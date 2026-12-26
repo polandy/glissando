@@ -59,11 +59,15 @@
   const COPY_FAILED_TEXT: Readonly<Record<CopyFailure, MessageKey>> = {
     unanswered: "share.copyFailed",
     noRoom: "share.copyNoRoom",
+    updateUnanswered: "share.updateFailed",
+    updateNoRoom: "share.updateNoRoom",
+    unexpected: "common.unexpectedError",
     unread: FAILED_TEXT.load,
   };
 
   const confirming = $derived(view.sheet === SHARE_SHEET_VIEW.confirmTurnOff);
-  const copying = $derived(
+  /** The device copy's step while it has no link to show; null at the link. */
+  const copyStep = $derived(
     copyView !== null && copyView.kind !== DEVICE_COPY_STEP.link ? copyView : null,
   );
   const copyMadeAt = $derived(copyView?.kind === DEVICE_COPY_STEP.link ? copyView.madeAt : null);
@@ -91,17 +95,17 @@
 >
   {#if confirming}
     <p class="confirm">{t("share.confirmText", { title: subject.title })}</p>
-  {:else if copy !== null && copying !== null}
+  {:else if copy !== null && copyStep !== null}
     <DeviceCopyBody
-      view={copying}
+      view={copyStep}
       title={subject.title}
       hasMusic={subject.hasMusic}
       onMake={() => background.run(() => copy.makeLink())}
-      onCancel={() => (copying.kind === DEVICE_COPY_STEP.copying ? copy.cancel() : back())}
+      onCancel={() => (copyStep.kind === DEVICE_COPY_STEP.copying ? copy.cancel() : back())}
       onRetry={() => background.run(() => copy.retry())}
       {onVideoInstead}
-      failedText={copying.kind === DEVICE_COPY_STEP.failed
-        ? t(COPY_FAILED_TEXT[copying.failure])
+      failedText={copyStep.kind === DEVICE_COPY_STEP.failed
+        ? t(COPY_FAILED_TEXT[copyStep.failure])
         : ""}
     />
   {:else if view.link === undefined}
@@ -130,7 +134,7 @@
       <b>{t("share.homeNetworkStrong")}</b>{t("share.homeNetworkAfter")}
     </Notice>
   {/if}
-  {#if copying === null && view.unanswered !== null}
+  {#if copyStep === null && view.unanswered !== null}
     <Notice tone="error">
       {t(FAILED_TEXT[view.unanswered])}
       {#snippet actions()}
@@ -145,7 +149,7 @@
       {/snippet}
     </Notice>
   {/if}
-  {#if copying === null && view.makeFailed}
+  {#if copyStep === null && view.makeFailed}
     <Notice tone="error">
       {t("common.unexpectedError")}
       {#snippet actions()}
@@ -179,7 +183,7 @@
         {t("share.turnOff")}
       </button>
     </footer>
-  {:else if view.link && copying === null}
+  {:else if view.link && copyStep === null}
     <footer class="split">
       <button class="btn danger-text" type="button" onclick={() => session.askTurnOff()}>
         <Icon name="unlink" />{t("share.turnOff")}

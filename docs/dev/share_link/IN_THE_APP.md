@@ -9,7 +9,8 @@
   Share button. The sheets are `ShareSheet` (link), `VideoExportSheet`, `HtmlExportSheet` and
   `GlissandoFileSheet`, each headed by its row's title (the link sheet: "Send a link"). Group
   "Send to someone" holds the link row (with a Glissando server; for a device slideshow only when it
-  has a picture that is not a video clip, since a copy holds no clips), then Send a video. Group "Watch together" (only where the
+  has a picture that is not a video clip, since a copy holds no clips, or while its link is on, so
+  it can be turned off), then Send a video. Group "Watch together" (only where the
   cover has "On TV", tv_remote/IN_THE_APP.md) holds Show on a TV. Group "Keep or move" holds Save the
   whole slideshow, then Save as a web page. The video row carries the Apple note ("won't play on
   iPhone, iPad or Apple TV from this browser") under its text whenever the browser has no AAC
@@ -69,20 +70,27 @@
       then "Cancel" (back to the Share sheet) and the accent "Make the link".
     - **Copying**: a meter with "Putting a copy on your Glissando server · <done> of <count>
       pictures", "The link is ready in a moment. Your pictures on this device stay as they are."
-      and "Cancel", which stops it and returns to the step before; Back, Close and "Send a video
-      instead" stop it too. What was sent is reused by the next upload.
+      and "Cancel", which stops it and returns to the step before; Back and Close stop it too.
+      What was sent is reused by the next upload.
     - **Failed**: an error notice, "Your Glissando server isn't answering. No link was made. It may
       be restarting." or, for a full server or quota, "Your Glissando server has no room for this
-      copy. No link was made.", with "Try again" and "Send a video instead". Another failure goes
-      to the app's error report and returns to the step before.
+      copy. No link was made.", with "Try again" and "Send a video instead". After "Update the
+      link" they read "Your Glissando server isn't answering. The link wasn't updated, but it still
+      works as before." and "Your Glissando server has no room for the new version. The link
+      wasn't updated, but it still works as before.". Another failure goes to the app's error
+      report and returns to the step before; one while reading the slideshow or its size as the
+      sheet opens also shows "Something went wrong." with "Try again".
     - **Done**: the link is made for the copy and the sheet shows it as above, except that "Your
       edits show up in the link." gives way to a line of its own: "Shows the slideshow as it was
       on <date>." with "Update the link", which sends the slideshow again into the same copy
-      (the address stays; the meter shows meanwhile). Turning the link off deletes the copy on the
+      (the address stays; the meter shows meanwhile). A copy the server lost meanwhile is made
+      anew and gets a new link, which the sheet shows. Turning the link off deletes the copy on the
       server and forgets it.
     - **Later**: a remembered copy's link shows at once; a copy the server no longer has (404) is
       forgotten and the sheet starts before a copy. A server that does not answer that reading
       gets the notice "Couldn't read the link. …" with "Try again" and "Send a video instead".
+    - **Deleted**: deleting the slideshow (its card or its screen) deletes the copy on the server,
+      and its link with it (DEVICE_COPY.md, Removal).
   - **Turn off?**: "Turn off the link?", "Anyone who has it can no longer watch “<title>”. If you
     share it again, it gets a new link and this one stays off.", then "Cancel" and "Turn off
     link" (coral). Afterwards the sheet closes and a toast says "Link turned off".

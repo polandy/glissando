@@ -1263,6 +1263,10 @@ export const en: Catalogue = {
   "share.copyNoRoom": "Your Glissando server has no room for this copy. No link was made.",
   "share.copyAsOf": "Shows the slideshow as it was on {date}.",
   "share.updateCopy": "Update the link",
+  "share.updateFailed":
+    "Your Glissando server isn't answering. The link wasn't updated, but it still works as before.",
+  "share.updateNoRoom":
+    "Your Glissando server has no room for the new version. The link wasn't updated, but it still works as before.",
   "share.button": "Share",
   "share.sheetTitle": "Share",
   "share.groupSend": "Send to someone",

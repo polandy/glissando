@@ -1,5 +1,5 @@
 import { storedDuration } from "../../compose";
-import type { LibraryStore } from "../../library/library-store";
+import { SlideshowNotFoundError, type LibraryStore } from "../../library/library-store";
 import { MILLISECONDS_PER_SECOND } from "../../player";
 import { createRemoteApi } from "../../remote-page/remote-stream";
 import { HttpTvClient } from "../../server-library/http-tv-client";
@@ -16,6 +16,11 @@ import {
   publishLinkCopy,
   type LinkCopyPorts,
 } from "../../server-library/link-copy";
+import {
+  removeLeftLinkCopies,
+  removeLinkCopy,
+  type LinkCopyRemovalPorts,
+} from "../../server-library/link-copy-removal";
 import { readTvCodeQuery } from "../tv-remote/tv-code";
 import { TvRemoteHolder, type TvRemotes } from "../tv-remote/tv-remote-holder";
 import { TvSession, type TvApi, type TvSlideshowCard } from "../tv-remote/tv-session";
@@ -51,6 +56,8 @@ export interface ServerSlideshowSessions {
   /** A device slideshow's link, through a copy on the server (share_link/DEVICE_COPY.md). */
   newDeviceCopySession(slideshowId: string): DeviceCopySession;
   newTvSession(slideshowId: string): TvSession;
+  /** Turns off a deleted device slideshow's link and deletes its copy (share_link/DEVICE_COPY.md). */
+  forgetDeviceLink(slideshowId: string): Promise<void>;
   /** The "Show on TV" sheet the TV's QR code opened the app with (`?tv=`); null without one. */
   readonly tvAtStart: TvSession | null;
   /** The TV a session handed over, and how its remote's screen reaches it. */
@@ -120,6 +127,20 @@ export function openTvAtStart(
   return session;
 }
 
+/** Whether this device still stores the slideshow; one that cannot be read counts as stored. */
+async function isStored(
+  slideshows: ServerSlideshowSessionPorts["deviceSlideshows"],
+  slideshowId: string,
+): Promise<boolean> {
+  try {
+    await slideshows.getSlideshow(slideshowId);
+    return true;
+  } catch (error) {
+    return !(error instanceof SlideshowNotFoundError);
+  }
+}
+
+/** Also deletes, in the background, the copies of slideshows deleted while the server was away. */
 export function serverSlideshowSessions(
   window: Window,
   ports: ServerSlideshowSessionPorts,
@@ -143,6 +164,13 @@ export function serverSlideshowSessions(
       log: ports.log,
     });
   const { linkCopy } = ports;
+  const removal: LinkCopyRemovalPorts = {
+    client: linkCopy.client,
+    copies: linkCopy.copies,
+    isStored: (slideshowId) => isStored(ports.deviceSlideshows, slideshowId),
+    log: ports.log,
+  };
+  inBackground(removeLeftLinkCopies(removal));
   return {
     newShareLinkSession: (slideshowId) => linkSession(slideshowId, ports.shareApi),
     newDeviceCopySession: (slideshowId) =>
@@ -159,6 +187,7 @@ export function serverSlideshowSessions(
         },
       ),
     newTvSession: (slideshowId) => new TvSession(slideshowId, tvPorts),
+    forgetDeviceLink: (slideshowId) => removeLinkCopy(slideshowId, removal),
     tvAtStart: openTvAtStart(window, () => new TvSession(null, tvPorts)),
     tvRemotes,
   };

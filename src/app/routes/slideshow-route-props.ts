@@ -90,6 +90,8 @@ export interface SlideshowRouteProps {
   runningImports: RunningImports;
   /** The imports that ended with their tab, told of on the screen until decided on. */
   cutOffImports: CutOffImports;
+  /** Turns off a deleted device slideshow's link and deletes its copy on the server. */
+  deviceLinks: { forget(slideshowId: string): Promise<void> };
   /** The song that may still be on its way to this slideshow. */
   newSlideshowSongs: Pick<NewSlideshowSongs, "isComing" | "subscribe" | "follow">;
   /** Also taken when the slideshow is no longer on this device. */

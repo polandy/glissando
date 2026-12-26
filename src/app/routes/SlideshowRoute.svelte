@@ -60,6 +60,7 @@
     skippedFiles,
     runningImports,
     cutOffImports,
+    deviceLinks,
     newSlideshowSongs,
     onBack,
     onPlay,
@@ -241,6 +242,7 @@
         runningImports,
         setAside,
         cutOffImports,
+        deviceLinks,
       ).then(onDeleted, onError)}
     exportState={exports.menuState(exportProgress, slideshowId)}
     {onExport}

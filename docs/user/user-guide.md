@@ -169,11 +169,13 @@ groups; choose a row and its sheet opens, with **Back** (or Esc) to the list and
 - **A link to a slideshow on this device** puts a copy of it on your own Glissando server first;
   the sheet says so, with the copy's size, and sends nothing until you choose **Make the link**.
   The copy holds the pictures at up to 1920 × 1080 and the music, never the video clips (the
-  sheet says how many it leaves out); a slideshow of video clips only gets no link. A meter shows
+  sheet says how many it leaves out), and no trip chapters; its pictures change at even times, not
+  on the beat. A slideshow of video clips only gets no link. A meter shows
   the upload, and **Cancel** stops it; the next try reuses what was already sent. Your pictures
   on this device stay as they are. The link then shows the slideshow as it was when you made it
   (the sheet gives the date): your later edits reach it only with **Update the link**, which
-  keeps the address. Turning the link off deletes the copy from the server.
+  keeps the address; if that fails, the link stays as it was. Turning the link off, or deleting
+  the slideshow, deletes the copy from the server.
 - **Send a video**: an MP4 you can send with a messenger or put on a TV stick. Making it takes about as long as the slideshow, and Glissando has to stay in front meanwhile; if making the video paused because Glissando was in the background, the sheet says so when you come back, nothing is lost, and it carries on. Where the browser cannot make AAC sound (some Chromium builds), the row says the video won't play on iPhone, iPad or Apple TV; create it in Safari for those.
 
 **Watch together** (server slideshows on a self-hosted Glissando)
