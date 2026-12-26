@@ -10,7 +10,7 @@
     ownOrder = false,
     selecting,
     onToggleSelect,
-    onShuffle = () => undefined,
+    onShuffle,
     onSortByDate = () => undefined,
     onAdd = () => undefined,
     variant = "editor",
@@ -22,7 +22,7 @@
     /** Selecting several is on (docs/dev/app/slideshow-editing/SELECTING_SEVERAL.md, Selecting several). */
     selecting: boolean;
     onToggleSelect: () => void;
-    /** Puts the pictures in a new random order. */
+    /** Puts the pictures in a new random order; without it there is no Shuffle button. */
     onShuffle?: () => void;
     /** Puts every picture back in capture-date order; offered while the order is the user's own. */
     onSortByDate?: () => void;
@@ -65,15 +65,17 @@
   </p>
   <span class="mono muted count">{count}</span>
   <div class="head-buttons">
-    <button
-      class="btn small shuffle"
-      type="button"
-      onclick={onShuffle}
-      disabled={count < 2}
-      aria-label={t("slideshow.shuffle")}
-    >
-      <Icon name="shuffle" /><span>{t("slideshow.shuffle")}</span>
-    </button>
+    {#if onShuffle}
+      <button
+        class="btn small shuffle"
+        type="button"
+        onclick={onShuffle}
+        disabled={count < 2}
+        aria-label={t("slideshow.shuffle")}
+      >
+        <Icon name="shuffle" /><span>{t("slideshow.shuffle")}</span>
+      </button>
+    {/if}
     {#if ownOrder}
       <button
         class="btn small sort-by-date"

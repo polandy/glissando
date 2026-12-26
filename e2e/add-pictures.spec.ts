@@ -137,6 +137,8 @@ test("E2E-200 the add screen fits a phone and a tablet without sideways scrollin
   const added = await pictureTakenOn(page, "picture-added.jpg", "2025-07-13", "#4db6ac");
   await choosePictures(page, [added], 1);
   await expect(page.getByRole("button", { name: "1 hinzufügen", exact: true })).toBeEnabled();
+  await expect(stripHead(page).getByRole("button", { name: "Auswählen" })).toBeVisible();
+  await expect(stripHead(page).getByRole("button", { name: "Mischen" })).toHaveCount(0);
 
   for (const [width, height] of [
     [320, 640],

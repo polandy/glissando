@@ -59,6 +59,16 @@ describe("ImportPicturesStrip, the selection bar", () => {
   });
 });
 
+describe("ImportPicturesStrip, the strip head", () => {
+  it("offers Select but no Shuffle, as there is no arranging", () => {
+    const { target } = mountStrip({ ids: ["a", "b"] });
+
+    const head = target.querySelector(".strip-head");
+    expect(head?.querySelector('button[aria-label="Auswählen"]')).not.toBeNull();
+    expect(head?.querySelector('button[aria-label="Mischen"]')).toBeNull();
+  });
+});
+
 describe("ImportPicturesStrip, adding more", () => {
   it("offers the add menu from the strip head", () => {
     const { target } = mountStrip({ ids: ["a", "b"] });
