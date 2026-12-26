@@ -118,6 +118,18 @@ describe("ExportJob", () => {
     expect(downloads).toHaveLength(1);
   });
 
+  it("counts as running before the slideshow is read, until the file is handed over", async () => {
+    const { job, downloads } = await setUp();
+
+    const run = job.start("show-1");
+    expect(job.running).toBeNull();
+    expect(job.work.busy).toBe(true);
+    await run;
+
+    expect(downloads).toHaveLength(1);
+    expect(job.work.busy).toBe(false);
+  });
+
   it("resolves a start with how the export ended: saved, or failed", async () => {
     const { job } = await setUp();
 

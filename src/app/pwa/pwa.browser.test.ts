@@ -45,6 +45,11 @@ describe("StatusBar", () => {
       narrow: "Neue Version bereit",
     },
     {
+      status: "updateHeld",
+      wide: "Neue Version bereit · erst Import, Speichern oder Hinzufügen abschließen, dann neu laden",
+      narrow: "Neue Version bereit · erst Import, Speichern oder Hinzufügen abschließen",
+    },
+    {
       status: "offline",
       wide: "Funktioniert offline · gespeichert auf diesem Gerät",
       narrow: "Funktioniert offline · auf diesem Gerät",

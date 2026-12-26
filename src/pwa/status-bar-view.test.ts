@@ -1,8 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { installOffer, statusBarView, type PwaState, type StatusBarView } from "./status-bar-view";
+import {
+  installOffer,
+  statusBarView,
+  type StatusBarState,
+  type StatusBarView,
+} from "./status-bar-view";
 
 /** A secure, plain browser tab with nothing to offer. */
-const TAB: PwaState = {
+const TAB: StatusBarState = {
   secureContext: true,
   installed: false,
   installPromptAvailable: false,
@@ -11,11 +16,12 @@ const TAB: PwaState = {
   storageRefused: false,
   updateWaiting: false,
   online: true,
+  workUnfinished: false,
 };
 
 const statusCases: readonly {
   readonly rule: string;
-  readonly state: Partial<PwaState>;
+  readonly state: Partial<StatusBarState>;
   readonly status: StatusBarView["status"];
 }[] = [
   { rule: "a secure tab is offline and stored", state: {}, status: "offline" },
@@ -41,6 +47,16 @@ const statusCases: readonly {
     status: "installed",
   },
   {
+    rule: "a waiting version held back by unfinished work says what to finish first",
+    state: { updateWaiting: true, workUnfinished: true },
+    status: "updateHeld",
+  },
+  {
+    rule: "unfinished work without a waiting version changes nothing",
+    state: { workUnfinished: true },
+    status: "offline",
+  },
+  {
     rule: "a waiting version says a new version is ready",
     state: { updateWaiting: true },
     status: "updateReady",
@@ -54,7 +70,7 @@ const statusCases: readonly {
 
 const actionCases: readonly {
   readonly rule: string;
-  readonly state: Partial<PwaState>;
+  readonly state: Partial<StatusBarState>;
   readonly action: StatusBarView["action"];
 }[] = [
   { rule: "nothing to offer shows no action", state: {}, action: { kind: "none" } },
@@ -72,6 +88,16 @@ const actionCases: readonly {
     rule: "a waiting version offers a reload",
     state: { updateWaiting: true },
     action: { kind: "reload" },
+  },
+  {
+    rule: "a waiting version offers no reload while an import, an export or a selection would be lost",
+    state: { updateWaiting: true, workUnfinished: true },
+    action: { kind: "none" },
+  },
+  {
+    rule: "unfinished work without a waiting version leaves the install hint",
+    state: { workUnfinished: true, installPromptAvailable: true },
+    action: { kind: "installPrompt", dismissible: true },
   },
   {
     rule: "a waiting version wins over the install hint",
