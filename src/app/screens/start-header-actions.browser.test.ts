@@ -48,25 +48,24 @@ describe("StartHeaderActions", () => {
 
 function mountStart(server: { slideshows: never[]; offline: boolean } | null) {
   return mountWithTranslator(StartScreen, {
-
-      slideshows: [],
-      server,
-      focusSearches: new Map(),
-      serverFocusSearches: new Map(),
-      updateWaiting: true,
-      onCreate: () => {},
-      today: "2025-12-01T10:00:00Z",
-      onOpen: () => {},
-      onSettings: () => {},
-      onOpenFile: () => {},
-      onDrop: () => {},
-      onDropError: () => {},
-      notice: null,
-      onDismissNotice: () => {},
-      onReload: () => {},
-      onSetUpFrame: () => {},
-      onHideFrameCard: () => {},
-      statusBar: createRawSnippet(() => ({ render: () => "<footer></footer>" })),
+    slideshows: [],
+    server,
+    focusSearches: new Map(),
+    serverFocusSearches: new Map(),
+    updateWaiting: true,
+    onCreate: () => {},
+    today: "2025-12-01T10:00:00Z",
+    onOpen: () => {},
+    onSettings: () => {},
+    onOpenFile: () => {},
+    onDrop: () => {},
+    onDropError: () => {},
+    notice: null,
+    onDismissNotice: () => {},
+    onReload: () => {},
+    onSetUpFrame: () => {},
+    onHideFrameCard: () => {},
+    statusBar: createRawSnippet(() => ({ render: () => "<footer></footer>" })),
   });
 }
 
@@ -96,20 +95,23 @@ describe.each(["light", "dark"])("the library header, %s theme", (theme) => {
 });
 
 describe("the library header while the library loads", () => {
-  it.each(VIEWPORTS)("keeps the gear in place when New slideshow appears at %i × %i", async (width, height) => {
-    await page.viewport(width, height);
-    const gearRight = (target: HTMLElement) =>
-      target.querySelector<HTMLElement>("button.gear")?.getBoundingClientRect().right;
+  it.each(VIEWPORTS)(
+    "keeps the gear in place when New slideshow appears at %i × %i",
+    async (width, height) => {
+      await page.viewport(width, height);
+      const gearRight = (target: HTMLElement) =>
+        target.querySelector<HTMLElement>("button.gear")?.getBoundingClientRect().right;
 
-    const loading = mountStart(null);
-    await expect.element(gear()).toBeInTheDocument();
-    expect(create().query()).toBeNull();
-    const before = gearRight(loading.target);
-    loading.destroy();
+      const loading = mountStart(null);
+      await expect.element(gear()).toBeInTheDocument();
+      expect(create().query()).toBeNull();
+      const before = gearRight(loading.target);
+      loading.destroy();
 
-    const loaded = mountStart({ slideshows: [], offline: false });
-    destroy = loaded.destroy;
-    await expect.element(create().first()).toBeInTheDocument();
-    expect(gearRight(loaded.target)).toBe(before);
-  });
+      const loaded = mountStart({ slideshows: [], offline: false });
+      destroy = loaded.destroy;
+      await expect.element(create().first()).toBeInTheDocument();
+      expect(gearRight(loaded.target)).toBe(before);
+    },
+  );
 });
