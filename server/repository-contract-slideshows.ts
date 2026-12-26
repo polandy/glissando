@@ -32,9 +32,11 @@ export function describeSlideshowsContract(createRepository: () => LibraryReposi
     ]);
   });
 
-  it("finds a link copy by its id, also once replaced, and lists only the slideshows", () => {
+  it("finds a link copy without pictures by its id, also once replaced, and lists only the slideshows", () => {
     const repository = createRepository();
-    const copy = { ...slideshow("copy", 2000), kind: SLIDESHOW_KIND.linkCopy };
+    const { document, ...row } = slideshow("copy", 2000);
+    const empty = { ...document, slideshow: { ...document.slideshow, pictures: [] } };
+    const copy = { ...row, kind: SLIDESHOW_KIND.linkCopy, document: empty };
     repository.insertSlideshow(slideshow("show-a", 1000));
     repository.insertSlideshow(copy);
     expect(repository.findSlideshow("copy")).toEqual(copy);

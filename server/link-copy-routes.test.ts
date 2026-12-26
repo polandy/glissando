@@ -132,6 +132,14 @@ describe("a link copy", () => {
     expect(refused.json).toMatchObject({ error: "missingPictures", missing: [HASH_1] });
   });
 
+  it("answers 404 to replacing a deleted link copy, with stored pictures or none", async () => {
+    const { library, id, replace } = withLinkCopy();
+    expect((await library.sendLater("DELETE", at(id))).status).toBe(204);
+
+    expectRefusal(replace(documentStoring(HASH_1)), 404, "notFound");
+    expectRefusal(replace(documentStoring()), 404, "notFound");
+  });
+
   it("accepts it once the pictures are stored", async () => {
     const { library, id, upload, replace } = withLinkCopy();
     await upload(jpeg(1));
