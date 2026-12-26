@@ -1,8 +1,9 @@
 # Picture files on the server
 
-The server keeps copies of a slideshow's pictures for a link to a device slideshow (ADR-0070). No
-public route serves them yet, and nothing in the app uploads them or creates a link
-copy yet. The routes sit under `/api/library/`, behind the same proxy rules as the music routes (ADR-0063).
+The server keeps copies of a slideshow's pictures for a link to a device slideshow (ADR-0070). Once a
+link copy is shared, its link and a TV showing it play these files
+(`../share_link/HTTP_API.md`, How a picture is served); nothing in the app uploads them or creates a
+link copy yet. The routes below sit under `/api/library/`, behind the same proxy rules as the music routes (ADR-0063).
 
 | Request                                                               | Answer                                                                                                                 |
 | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |

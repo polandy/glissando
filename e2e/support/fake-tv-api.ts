@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import type { APIRequestContext, Page, Route } from "@playwright/test";
 import { maxBodyBytes, type RequestBody } from "../../server/library-http";
 import { createMemoryMusicFileStore } from "../../server/music-files";
+import { createMemoryPictureFileStore } from "../../server/picture-files";
 import { SLIDESHOW_KIND } from "../../src/server-library/slideshow-kind";
 import { createTvHub, type TvHub } from "../../server/tv/tv-hub";
 import type { LibraryRepository, SlideshowRecord } from "../../server/library-repository";
@@ -222,6 +223,7 @@ export function attachTvApi(
   const handle = createTvHandler({
     repository: tvRepositoryOf(server),
     musicFiles: createMemoryMusicFileStore(),
+    pictureFiles: createMemoryPictureFileStore(),
     hub,
     now,
     log: () => undefined,

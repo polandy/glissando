@@ -60,7 +60,7 @@ or code (`redactTvSecrets`), as share paths do. Caddy routes exactly these shape
 secrets are 22 base64url characters), flushes the two stream routes unbuffered
 (`flush_interval -1`), sends the picture route through `forward_auth` to
 `/internal/tv-picture/{tvKey}/{n}` as `/internal/share-picture/` does (both through the
-Caddyfile snippet `immich_preview`), and answers 404 under `/api/tv/`, `/tv` and `/r/` to
+Caddyfile snippet `shared_picture`, so a link copy's stored pictures play on a TV too), and answers 404 under `/api/tv/`, `/tv` and `/r/` to
 anything else. `/tv` serves `share.html` and `/r/{remoteSecret}` serves `remote.html`, both
 `no-cache` and `no-referrer`. Caddy's access log replaces every segment that may be a key or
 secret with `…`, but keeps `/api/tv/sessions`, `/api/tv/remote` and `/api/library/tv/claim`

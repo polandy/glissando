@@ -5,6 +5,9 @@
 - `deploy/test-image-library.sh`: a slideshow shared through the private API plays its document
   through `/api/share/<token>`, a picture comes back from the fake Immich through Caddy with no
   header but the allowed ones, and the same URL answers 404 once the link is turned off.
+- `deploy/test-image-link-copy.sh` (sourced by it): with Immich down, a link copy's picture comes
+  from the data volume with the same headers, for a link and for a TV; a crafted file name in a
+  header or path reaches no other file; an unknown number, a lost file and a turned-off link answer 404.
 - A browser test opens `share.html` at `/s/<token>` against a fake share API (Playwright
   routing, as Vitest browser commands in `src/share-page/testing/`) and plays a generated three-picture slideshow
   to `ended`, also with a late picture (the chip) and a missing one (skipped), plays a new

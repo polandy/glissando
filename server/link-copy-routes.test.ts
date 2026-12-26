@@ -1,30 +1,14 @@
-import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import type { ServerDocument } from "../src/server-library/server-document";
 import { libraryHarness, sampleDocument, type TestResponse } from "./testing/library-harness";
+import { documentStoring, jpeg, LINK_COPIES, sha256 } from "./testing/link-copy";
 
 const SLIDESHOWS = "/api/library/slideshows";
-const LINK_COPIES = `${SLIDESHOWS}?kind=linkCopy`;
 const at = (id: string) => `${SLIDESHOWS}/${id}`;
 const FIRST = { "if-match": '"1"' };
 
-const jpeg = (fill: number) => new Uint8Array([0xff, 0xd8, 0xff, fill]);
-const sha256 = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
 const HASH_1 = sha256(jpeg(1));
 const HASH_2 = sha256(jpeg(2));
-
-/** The sample document, its pictures the files `hashes` stored on the server. */
-function documentStoring(...hashes: readonly string[]): ServerDocument {
-  const document = sampleDocument();
-  const pictures = document.slideshow.pictures.flatMap((picture) =>
-    hashes.map((hash) => ({
-      ...picture,
-      immichAssetId: undefined,
-      storedPicture: { sha256: hash },
-    })),
-  );
-  return { ...document, slideshow: { ...document.slideshow, pictures } };
-}
 
 function expectRefusal(response: TestResponse, status: number, error: string): void {
   expect([response.status, response.json["error"]]).toEqual([status, error]);

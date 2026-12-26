@@ -48,6 +48,11 @@ created_at)` (schema version 6). Deleting the slideshow deletes its rows and its
   ordinary slideshow none, so one slideshow never needs two ways to hand out its pictures.
 - **A document never names a picture that was not uploaded**: such a save is refused with the list
   of missing hashes, so a copy is created empty and filled once its pictures are uploaded.
+- **Caddy sends a shared copy's files, the service names them**: the public address and its check are
+  those of an Immich picture (ADR-0025), so there is one token check and one public shape. Streaming
+  through the service would work too, but would need a second public picture route in the proxy; the
+  cost of Caddy reading the data volume is that both must keep running as the same user in one
+  container (`docs/dev/share_link/HTTP_API.md`, How a picture is served).
 
 ## Consequences
 

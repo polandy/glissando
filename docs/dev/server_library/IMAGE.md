@@ -10,6 +10,10 @@
   (SIGTERM) ends both and exits 0. On SIGTERM or SIGINT the service ends every open event
   stream, closes the database and exits 0; a stop not finished after 5 s (`FORCED_EXIT_AFTER_MS`)
   exits 1. An `uncaughtException` or `unhandledRejection` is logged and exits 1.
+- Who sends what: Caddy serves the app, a shared or TV picture (Immich's preview, or a link copy's
+  file from `$GLISSANDO_DATA_DIR/pictures/`, which it reads as the same user as the service) and
+  `/immich/`; the service answers `/api/library/`, documents, songs and which picture Caddy sends
+  (share_link/HTTP_API.md, How a picture is served).
 - `/healthz`: the service answers it (200, or 503 when `SELECT 1` fails) through
   `library-on.caddy`; `library-off.caddy` answers 200. The Dockerfile's `HEALTHCHECK` asks it.
 - Every response from the Caddyfile's site carries `X-Content-Type-Options: nosniff` and a
