@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createMemoryMusicFileStore, type ByteRange } from "../music-files";
 import {
   apeTag,
+  asText,
   AUDIO,
   box,
   flacFile,
@@ -19,10 +20,9 @@ import {
   vorbisStream,
   wavFile,
   webmFile,
+  webmFileWithLongSizes,
 } from "./testing/song-bytes";
 import { withoutSongTags } from "./without-song-tags";
-
-const text = (bytes: Uint8Array) => Buffer.from(bytes).toString("latin1");
 
 async function collected(chunks: AsyncIterable<Uint8Array> | undefined): Promise<Uint8Array> {
   if (chunks === undefined) throw new Error("the store has no such file");
@@ -42,7 +42,7 @@ async function untagged(file: Uint8Array, range?: ByteRange): Promise<Uint8Array
 function brokenPages(file: Uint8Array): number[] {
   const broken: number[] = [];
   let pages = 0;
-  for (let at = file.indexOf(0x4f); text(file.subarray(at, at + 4)) === "OggS"; pages++) {
+  for (let at = file.indexOf(0x4f); asText(file.subarray(at, at + 4)) === "OggS"; pages++) {
     const segments = file.subarray(at + 27, at + 27 + (file[at + 26] ?? 0));
     const end = segments.reduce((sum, length) => sum + length, at + 27 + segments.length);
     const page = file.slice(at, end);
@@ -68,19 +68,20 @@ const TAGGED_FILES: readonly [string, Uint8Array][] = [
   ["an Ogg FLAC", oggFlacStream()],
   ["two Ogg streams in a row", join(vorbisStream(1), opusStream(2))],
   ["a WebM", webmFile()],
+  ["a WebM with eight-byte sizes", webmFileWithLongSizes()],
 ];
 
 describe("a song read without its tags", () => {
   it.each(TAGGED_FILES)("%s keeps its length and audio, its tags blank", async (_, file) => {
-    expect(text(file)).toContain(MARKER);
+    expect(asText(file)).toContain(MARKER);
 
     const read = await untagged(file);
 
     expect(read).toHaveLength(file.length);
-    expect(text(read)).not.toContain(MARKER);
-    const audio = text(AUDIO.subarray(0, 100));
-    expect(text(read).indexOf(audio)).toBe(text(file).indexOf(audio));
-    expect(text(read)).toContain(audio);
+    expect(asText(read)).not.toContain(MARKER);
+    const audio = asText(AUDIO.subarray(0, 100));
+    expect(asText(read).indexOf(audio)).toBe(asText(file).indexOf(audio));
+    expect(asText(read)).toContain(audio);
   });
 
   it.each(TAGGED_FILES)("%s reads the same in ranges as whole", async (_, file) => {
@@ -102,7 +103,7 @@ describe("a song read without its tags", () => {
     const { hash } = store.putSync(file);
     const before = file.slice();
 
-    expect(text(await collected(await withoutSongTags(store).read(hash)))).not.toContain(MARKER);
+    expect(asText(await collected(await withoutSongTags(store).read(hash)))).not.toContain(MARKER);
 
     expect(await collected(await store.read(hash))).toEqual(before);
   });
@@ -145,13 +146,13 @@ describe("a song read without its tags", () => {
 
   it("keeps the boxes an MP4 plays by and turns every other into free space", async () => {
     const file = mp4File();
-    const read = text(await untagged(file));
+    const read = asText(await untagged(file));
     for (const kept of ["ftyp", "mdat", "mvhd", "tkhd", "hdlr", "stsd", "mp4a", "stco"]) {
-      expect(read.indexOf(kept)).toBe(text(file).indexOf(kept));
+      expect(read.indexOf(kept)).toBe(asText(file).indexOf(kept));
     }
     expect(read).toContain("decoder setup");
     for (const dropped of ["udta", "meta", "ilst", "pinf", "uuid"]) {
-      expect(text(file)).toContain(dropped);
+      expect(asText(file)).toContain(dropped);
       expect(read).not.toContain(dropped);
     }
   });
@@ -179,7 +180,7 @@ describe("a song read without its tags", () => {
         ),
       );
     for (const sound of [entry(1, 16), entry(2, 36)]) {
-      const read = text(await untagged(file(sound)));
+      const read = asText(await untagged(file(sound)));
       expect(read).toContain("decoder setup");
       expect(read).not.toContain(MARKER);
     }
@@ -187,8 +188,8 @@ describe("a song read without its tags", () => {
 
   it("reads on behind an MP4 box with a 64-bit size", async () => {
     const largeAudio = join(u32(1), "mdat", u32(0), u32(16 + AUDIO.length), AUDIO);
-    const read = text(await untagged(join(box("ftyp", "M4A "), largeAudio, box("udta", MARKER))));
-    expect(read).toContain(text(AUDIO));
+    const read = asText(await untagged(join(box("ftyp", "M4A "), largeAudio, box("udta", MARKER))));
+    expect(read).toContain(asText(AUDIO));
     expect(read).not.toContain(MARKER);
   });
 
@@ -202,22 +203,29 @@ describe("a song read without its tags", () => {
   });
 
   it("leaves a comment header without comments, its framing bit set, in an Ogg Vorbis", async () => {
-    const read = Buffer.from(await untagged(vorbisStream()));
-    const at = read.indexOf("\x03vorbis", 0, "latin1") + 7;
-    // The packet: 352 - 7 bytes after its name; 255 - 7 of them before the next page's 31-byte header.
-    const setup = read.indexOf("\x05vorbis setup", 0, "latin1");
-    expect(read[setup - 1]).toBe(1);
-    expect(read.subarray(setup - 5, setup - 1)).toEqual(Buffer.alloc(4));
-    const pageHeader = read.lastIndexOf("OggS", setup, "latin1");
-    const segments = read[pageHeader + 26] ?? 0;
-    expect(read.readUInt32LE(at)).toBe(setup - at - 27 - segments - 4 - 4 - 1);
+    const read = await untagged(vorbisStream());
+    const fields = new DataView(read.buffer);
+    const vendorAt = asText(read).indexOf("\x03vorbis") + 7;
+    const packetEnd = asText(read).indexOf("\x05vorbis setup");
+    const secondPage = asText(read).lastIndexOf("OggS", packetEnd);
+    const pageHeader = 27 + (read[secondPage + 26] ?? 0);
+
+    expect(read[packetEnd - 1]).toBe(1);
+    expect(fields.getUint32(packetEnd - 5, true)).toBe(0);
+    expect(fields.getUint32(vendorAt, true)).toBe(packetEnd - 5 - pageHeader - (vendorAt + 4));
   });
 
-  it("keeps a WebM's elements in place, the tags as empty space", async () => {
-    const read = await untagged(webmFile());
-    const file = webmFile();
-    const tags = Buffer.from(file).indexOf(Buffer.from([0x12, 0x54, 0xc3, 0x67]));
-    // Void, then a four-byte size that fills the rest of the old five-byte header.
-    expect([...read.slice(tags, tags + 5)]).toEqual([0xec, 0x10, 0, 0, MARKER.length]);
+  it.each([
+    // Void, then a size as long as the rest of the old header allows, up to eight bytes.
+    ["four bytes", webmFile(), [0xec, 0x10, 0, 0, MARKER.length]],
+    ["eight bytes", webmFileWithLongSizes(), [0xec, 0x01, 0, 0, 0, 0, 0, 0, MARKER.length + 3]],
+  ])("empties a WebM's tags as one Void with a size of %s", async (_, file, empty) => {
+    const read = await untagged(file);
+    const tags = asText(file).indexOf("\x12\x54\xc3\x67");
+    expect(tags).toBeGreaterThan(0);
+    expect([...read.slice(tags, tags + empty.length)]).toEqual(empty);
+    // The element behind the tags is untouched but for its content.
+    const behind = file.length - MARKER.length - 2;
+    expect(read.slice(behind, behind + 2)).toEqual(file.slice(behind, behind + 2));
   });
 });

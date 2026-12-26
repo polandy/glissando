@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { libraryHarness, sampleDocument } from "./testing/library-harness";
 import { shareOf } from "./testing/shared-library";
-import { AUDIO, id3v1, id3v2, join, MARKER } from "./song-tags/testing/song-bytes";
+import { asText, AUDIO, id3v1, id3v2, join, MARKER } from "./song-tags/testing/song-bytes";
 
 const SONG = join(id3v2(), AUDIO, id3v1());
 const JSON_BODY = { body: {} };
@@ -15,7 +15,7 @@ async function sharedSong() {
   return { library, musicId, path: `/api/share/${token}/songs/0` };
 }
 
-const text = (body: unknown) => Buffer.from(body as Uint8Array).toString("latin1");
+const text = (body: unknown) => asText(body as Uint8Array);
 
 describe("a shared song's tags", () => {
   it("reach no recipient, and the audio is unchanged", async () => {

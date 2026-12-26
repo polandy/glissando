@@ -5,6 +5,9 @@ export const MARKER = "MARKER-owner@example.org";
 /** What a song's audio is made of, which stays as it is. */
 export const AUDIO = Uint8Array.from({ length: 300 }, (_, index) => (index * 7) % 251);
 
+/** One character a byte, as the formats spell their names. */
+export const asText = (bytes: Uint8Array): string => new TextDecoder("latin1").decode(bytes);
+
 type Part = string | Uint8Array | readonly number[];
 
 export const latin1 = (text: string) => Uint8Array.from(text, (char) => char.charCodeAt(0));
@@ -207,24 +210,33 @@ const UNKNOWN_SIZE = 0xff;
 export const element = (id: readonly number[], body: Uint8Array) =>
   join(id, [0x80 | body.length], body);
 
+/** An element with an eight-byte size, as ffmpeg writes the long ones. */
+export const longElement = (id: readonly number[], body: Uint8Array) =>
+  join(id, [0x01], uint(body.length, 7), body);
+
 const SEGMENT = [0x18, 0x53, 0x80, 0x67];
 const CLUSTER = [0x1f, 0x43, 0xb6, 0x75];
 const TAGS = [0x12, 0x54, 0xc3, 0x67];
 
 /** As a browser records it: a segment and a cluster of unknown size, `Tags` after them. */
-export const webmFile = () =>
+export const webmFile = () => webmWith(element);
+
+/** As ffmpeg writes it: the sizes of the long elements in eight bytes. */
+export const webmFileWithLongSizes = () => webmWith(longElement);
+
+const webmWith = (outer: typeof element) =>
   join(
     element([0x1a, 0x45, 0xdf, 0xa3], latin1("webm")),
     SEGMENT,
     [UNKNOWN_SIZE],
-    element([0x15, 0x49, 0xa9, 0x66], element([0x7b, 0xa9], latin1(MARKER))),
-    element(
+    outer([0x15, 0x49, 0xa9, 0x66], element([0x7b, 0xa9], latin1(MARKER))),
+    outer(
       [0x16, 0x54, 0xae, 0x6b],
-      element([0xae], join(element([0xd7], u16(1)), element([0x53, 0x6e], latin1(MARKER)))),
+      element([0xae], join(element([0xd7], join(u16(1))), element([0x53, 0x6e], latin1(MARKER)))),
     ),
     CLUSTER,
     [UNKNOWN_SIZE],
     element([0xa3], AUDIO.subarray(0, 100)),
-    element(TAGS, latin1(MARKER)),
+    outer(TAGS, latin1(MARKER)),
     element([0xec], latin1(MARKER)),
   );

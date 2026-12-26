@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { sampleDocument } from "../testing/library-harness";
+import { asText, AUDIO, id3v2, join, MARKER } from "../song-tags/testing/song-bytes";
 import { tvHarness } from "./testing/tv-routes-harness";
 
 const SECRET_PATTERN = /^[A-Za-z0-9_-]{22}$/;
@@ -102,6 +104,22 @@ describe("the slideshow a way A TV shows", () => {
     tv.send("POST", `/api/library/tv/${session.remoteSecret}/show`, { body: { slideshowId } });
     return { tv, ...session, slideshowId };
   }
+
+  it("sends a song without its tags, its audio unchanged", async () => {
+    const tv = tvHarness();
+    const { tvKey, remoteSecret } = tv.claimedSession();
+    const song = join(id3v2(), AUDIO);
+    const musicId = await tv.library.uploadMusicThroughRoute(song, "audio/mpeg");
+    const slideshowId = tv.library.create(sampleDocument("Tagged", musicId));
+    tv.send("POST", `/api/library/tv/${remoteSecret}/show`, { body: { slideshowId } });
+
+    const answer = await tv.sendLater("GET", `/api/tv/${tvKey}/show/songs/0`);
+
+    const sent = asText(answer.body as Uint8Array);
+    expect(asText(song)).toContain(MARKER);
+    expect(sent).not.toContain(MARKER);
+    expect(sent.slice(id3v2().length)).toBe(asText(AUDIO));
+  });
 
   it("answers a song's bytes and a picture's Immich asset for Caddy", async () => {
     const { tv, tvKey } = showing();
