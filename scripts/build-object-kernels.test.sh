@@ -20,7 +20,9 @@ done
 [ -n "$(find "$out" -maxdepth 0 -perm -o=wx)" ] || { echo "/out: Permission denied" >&2; exit 1; }
 cp "$BUILT_WASM" "$out/object_kernels.wasm"
 FAKE
-printf '#!/usr/bin/env bash\n' | tee "$tmp/bin/curl" "$tmp/bin/tar" "$tmp/bin/sha256sum" >/dev/null
+printf '#!/usr/bin/env bash\n' | tee "$tmp/bin/curl" "$tmp/bin/tar" >/dev/null
+# Reads its input like the real tool, so a piping caller never dies of SIGPIPE.
+printf '#!/usr/bin/env bash\ncat >/dev/null\n' >"$tmp/bin/sha256sum"
 chmod +x "$tmp/bin/"*
 
 failures=0
