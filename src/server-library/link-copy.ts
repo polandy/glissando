@@ -18,6 +18,8 @@ import { ServerLibraryNotFoundError, type ServerLibraryClient } from "./server-l
 /** The web page export's Full HD size, enough for the screen a link is watched on. */
 const LINK_COPY_SIZE = "sharp" as const satisfies PageSizeId;
 const NEW_COPY_REVISION = 1;
+/** What the server takes for a JPEG (server_library/PICTURE_FILES.md, The files). */
+const JPEG_START: readonly number[] = [0xff, 0xd8, 0xff];
 
 type DeviceMedia = Pick<SlideshowStore, "pictureBlob" | "musicBlob">;
 
@@ -67,6 +69,7 @@ export async function publishLinkCopy(
       const jpeg = await linkCopyJpeg(picture, ports);
       const sha256 = await ports.hash(jpeg);
       if (!(await ports.client.hasPicture(copyId, sha256))) {
+        signal?.throwIfAborted();
         await ports.client.putPicture(copyId, sha256, jpeg);
       }
       sha256ByPicture.set(picture.id, sha256);
@@ -75,8 +78,8 @@ export async function publishLinkCopy(
     }
     const songs: StoredMusic[] = [];
     for (const song of slideshow.songs) {
-      signal?.throwIfAborted();
       const audio = await songAudio(song, ports.store);
+      signal?.throwIfAborted();
       songs.push({ ...song, id: await ports.music.uploadMusic(audio, song.mimeType) });
       bytesDone += audio.size;
       onProgress({ done: stills.length, count: stills.length, bytesDone });
@@ -146,25 +149,31 @@ async function openCopy(
   return { copyId, revision: NEW_COPY_REVISION };
 }
 
-/** The size the picture is scaled down to; `undefined` when it goes up as it is. */
+/** The size the picture is scaled down to; `undefined` when it already fits. */
 function scaledSizeOf(picture: StoredPicture): Size | undefined {
   const { bound } = pageSizeById(LINK_COPY_SIZE);
   return fitsWithin(picture, bound) ? undefined : fitWithin(picture, bound);
 }
 
-/** The picture as the copy holds it: its stored JPEG, or that scaled down. */
+/** The picture as the copy holds it: its stored JPEG, or one made of the stored picture. */
 async function linkCopyJpeg(
   picture: StoredPicture,
   { store, scaler }: LinkCopyPorts,
 ): Promise<Blob> {
   const stored = await pictureBytes(picture, store);
   const scaled = scaledSizeOf(picture);
-  if (scaled === undefined) return stored;
+  if (scaled === undefined && (await isJpeg(stored))) return stored;
   try {
-    return await scaler.scale(stored, scaled, PAGE_JPEG_QUALITY);
+    return await scaler.scale(stored, scaled ?? picture, PAGE_JPEG_QUALITY);
   } catch (error) {
     throw new LinkCopyError(LINK_COPY_FAILURE.pictureUnreadable, { cause: error });
   }
+}
+
+/** A picture from a .glissando file may be PNG or WebP, and storage may lose the blob's type. */
+async function isJpeg(picture: Blob): Promise<boolean> {
+  const start = new Uint8Array(await picture.slice(0, JPEG_START.length).arrayBuffer());
+  return JPEG_START.every((byte, index) => start[index] === byte);
 }
 
 function pictureBytes({ id }: StoredPicture, store: DeviceMedia): Promise<Blob> {

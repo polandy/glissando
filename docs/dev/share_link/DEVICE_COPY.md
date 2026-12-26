@@ -9,7 +9,8 @@ memory and clock injected. `crypto.subtle` is missing over plain `http:`, so has
 1. **Open**: create the copy without pictures, or go on with the remembered one. One the server no
    longer has (404) is replaced by a new copy.
 2. **Pictures**, one by one: scaled to the web page's Standard size (`sharp`, at most 1920 × 1080,
-   JPEG q 0.85; one that fits goes as stored), hashed, asked for with `HEAD`, sent if absent.
+   JPEG q 0.85; one that fits goes as stored, or, a PNG or WebP from
+   a `.glissando` file, as a JPEG of its own size), hashed, asked for with `HEAD`, sent if absent.
 3. **Songs**, as saving on the server sends them. The server has no lookup for a song, so every run
    sends them all again; the same bytes stay one file there.
 4. **Document**: replaced only now, so until then a link shows the copy as it was.
