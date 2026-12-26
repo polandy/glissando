@@ -36,6 +36,8 @@ declare module "node:http" {
     once(event: "close", listener: () => void): void;
     /** True once the client went away; its "close" has then already fired. */
     readonly destroyed: boolean;
+    /** Bytes written that the client has not taken yet. */
+    readonly writableLength: number;
     /** Closes the connection without finishing the answer. */
     destroy(): void;
   }
@@ -70,6 +72,7 @@ declare module "node:crypto" {
 
 declare module "node:path" {
   export function join(...parts: string[]): string;
+  export function basename(path: string): string;
 }
 
 declare module "node:process" {
@@ -104,6 +107,9 @@ declare module "node:fs" {
   export function utimesSync(path: string, accessed: number, modified: number): void;
   export function symlinkSync(target: string, path: string): void;
   export function renameSync(from: string, to: string): void;
+  export function openSync(path: string, flags: "r"): number;
+  export function fsyncSync(descriptor: number): void;
+  export function closeSync(descriptor: number): void;
   export function statSync(path: string): { readonly size: number };
   export interface Dirent {
     readonly name: string;
@@ -127,7 +133,16 @@ declare module "node:fs" {
 }
 
 declare module "node:fs/promises" {
-  export function mkdir(path: string, options: { readonly recursive: boolean }): Promise<unknown>;
+  /** Answers the first folder it made, or undefined when all were there. */
+  export function mkdir(
+    path: string,
+    options: { readonly recursive: boolean },
+  ): Promise<string | undefined>;
+  export interface FileHandle {
+    sync(): Promise<void>;
+    close(): Promise<void>;
+  }
+  export function open(path: string, flags: "r"): Promise<FileHandle>;
   export function readdir(path: string): Promise<string[]>;
   export function rename(from: string, to: string): Promise<void>;
   export function rm(

@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { readdir, rename } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   createMemoryMusicFileStore,
@@ -131,6 +131,28 @@ describe("filesystem music file store crash safety", () => {
     const reopened = await openFsMusicFileStore(directory);
     expect(await readdir(directory)).toEqual([hash]);
     expect(await collect(await reopened.read(hash))).toBe("kept");
+  });
+
+  it("syncs the file before the rename and the folder after it", async () => {
+    const directory = join(temporaryDirectory(), "music");
+    const steps: string[][] = [];
+    const store = await openFsMusicFileStore(directory, {
+      sync: async (path) => {
+        steps.push(["sync", basename(path)]);
+      },
+      rename: async (from, to) => {
+        steps.push(["rename", basename(from), basename(to)]);
+        await rename(from, to);
+      },
+    });
+    const { hash } = await store.write(chunked(bytesOf("song")));
+    const temporary = steps[0]?.[1] ?? "";
+    expect(temporary).toMatch(/^upload-.*\.tmp$/);
+    expect(steps).toEqual([
+      ["sync", temporary],
+      ["rename", temporary, hash],
+      ["sync", "music"],
+    ]);
   });
 
   it("writes again after a crashed attempt", async () => {
