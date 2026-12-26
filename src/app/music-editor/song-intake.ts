@@ -174,6 +174,10 @@ export class SongIntake {
         return;
       }
       const audio = await this.#ports.storage.store(read.file);
+      if (signal.aborted) {
+        await audio.release();
+        return;
+      }
       const song: StoredMusic = {
         id: audio.id,
         fileName: read.file.name,
