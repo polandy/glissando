@@ -8,7 +8,8 @@ const editOf = (bytes: number): SongEdit[] => [{ start: 0, bytes: new Uint8Array
 /** Each song's edits hold as many bytes as its name says. */
 const remembering = () => {
   const find = vi.fn((hash: string) => Promise.resolve(editOf(Number(hash))));
-  return { find, editsOf: rememberedEdits(find, LIMIT_BYTES) };
+  const remembered = rememberedEdits(LIMIT_BYTES);
+  return { find, editsOf: (hash: string) => remembered(hash, () => find(hash)) };
 };
 
 describe("the remembered edits of songs", () => {
@@ -40,17 +41,17 @@ describe("the remembered edits of songs", () => {
   it("count each edit, also one that only names zeros", async () => {
     const zeros = Array.from({ length: LIMIT_BYTES }, (_, start) => ({ start, end: start + 1 }));
     const find = vi.fn(() => Promise.resolve(zeros));
-    const editsOf = rememberedEdits(find, LIMIT_BYTES);
-    await editsOf("a");
-    await editsOf("a");
+    const editsOf = rememberedEdits(LIMIT_BYTES);
+    await editsOf("a", find);
+    await editsOf("a", find);
     expect(find).toHaveBeenCalledTimes(2);
   });
 
   it("are looked for again after a failure", async () => {
     const find = vi.fn(() => Promise.resolve(editOf(1)));
     find.mockRejectedValueOnce(new Error("gone"));
-    const editsOf = rememberedEdits(find, LIMIT_BYTES);
-    await expect(editsOf("a")).rejects.toThrow("gone");
-    expect(await editsOf("a")).toEqual(editOf(1));
+    const editsOf = rememberedEdits(LIMIT_BYTES);
+    await expect(editsOf("a", find)).rejects.toThrow("gone");
+    expect(await editsOf("a", find)).toEqual(editOf(1));
   });
 });
