@@ -69,6 +69,21 @@ describe("AudioElementMusic", () => {
     music.dispose();
   });
 
+  it("really plays only once the start's own seek has landed, not on a playing event before", async () => {
+    const output = new ElementKeepingOutput();
+    const music = await musicWithUserActivation(output);
+    await music.play(0.5);
+    music.seek(1);
+    expect(music.playingSeconds()).toBeNull();
+
+    const settled = reallyPlaying(music, output);
+    output.element?.dispatchEvent(new Event("playing"));
+    await settled;
+
+    expect(music.playingSeconds()).not.toBeNull();
+    music.dispose();
+  });
+
   it("resumes a song within a frame of where it paused without seeking it", async () => {
     const output = new ElementKeepingOutput();
     const music = await musicWithUserActivation(output);
