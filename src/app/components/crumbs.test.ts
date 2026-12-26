@@ -4,7 +4,6 @@ import { crumbTarget, type Crumb } from "./crumbs";
 
 const WIZARD: Crumb = { label: "New slideshow", isScreen: false };
 const START: Route = { screen: "start" };
-const PICTURES: Route = { screen: "import", step: "pictures" };
 
 describe("crumbTarget", () => {
   it("counts screen crumbs after the link, not labels", () => {
@@ -13,11 +12,10 @@ describe("crumbTarget", () => {
       opened: { kind: "album", id: "a1" },
       slideshowId: null,
     };
-    const crumbs = ["Library", WIZARD, "Pictures", "Immich", "Album"];
+    const crumbs = ["Library", WIZARD, "Immich", "Album"];
 
     expect(crumbTarget(crumbs, 0, immich)).toEqual(START);
-    expect(crumbTarget(crumbs, 2, immich)).toEqual(PICTURES);
-    expect(crumbTarget(crumbs, 3, immich)).toEqual({
+    expect(crumbTarget(crumbs, 2, immich)).toEqual({
       screen: "immich",
       opened: null,
       slideshowId: null,

@@ -124,12 +124,6 @@ export class ImportSession {
     this.#setChoices({ home });
   }
 
-  /** Lets the slideshow live in `home`, unless its pictures fix that already. */
-  preferHome(home: SlideshowHome): void {
-    const { pictures, busy } = this.pictures.state;
-    if (pictures.length === 0 && !busy && !this.intake.linking.current()) this.chooseHome(home);
-  }
-
   addPictures(files: readonly File[]): void {
     if (this.#choices.home === "server") {
       throw new Error("a server slideshow only links photos from Immich: add none from the device");

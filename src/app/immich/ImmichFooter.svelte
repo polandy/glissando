@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Snippet } from "svelte";
   import { keepToastsClear } from "../components/toast-clearance";
   import { getTranslator } from "../i18n/context";
   import type { SelectionSummary } from "./immich-view";
@@ -6,9 +7,18 @@
   /** The browser's bottom bar: what is selected, Clear selection and Add n. */
   let {
     summary,
+    busy = false,
+    notice,
     onClear,
     onAdd,
-  }: { summary: SelectionSummary; onClear: () => void; onAdd: () => void } = $props();
+  }: {
+    summary: SelectionSummary;
+    /** Add was confirmed and is not done yet. */
+    busy?: boolean;
+    notice?: Snippet | undefined;
+    onClear: () => void;
+    onAdd: () => void;
+  } = $props();
 
   const { t } = getTranslator();
 </script>
@@ -28,8 +38,12 @@
     {/if}
   </span>
   {#if summary.kind === "count"}
+    {#if notice}
+      <div class="notice">{@render notice()}</div>
+    {/if}
     <button class="btn ghost" type="button" onclick={onClear}>{t("immich.clear")}</button>
-    <button class="btn primary" type="button" onclick={onAdd}>
+    <button class="btn primary" type="button" disabled={busy} aria-busy={busy} onclick={onAdd}>
+      {#if busy}<span class="ring" aria-hidden="true"></span>{/if}
       {t("immich.add", { count: summary.count })}
     </button>
   {:else}
@@ -49,6 +63,12 @@
     padding: 12px 24px calc(12px + env(safe-area-inset-bottom));
     border-top: 1px solid var(--gl-line);
     background: var(--gl-surface);
+  }
+  /* Above the bar's row, though after the summary in the DOM, which holds nothing to focus. */
+  .notice {
+    order: -1;
+    flex-basis: 100%;
+    min-width: 0;
   }
   .summary {
     margin-right: auto;

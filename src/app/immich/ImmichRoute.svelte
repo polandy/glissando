@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Snippet } from "svelte";
   import type { OptionalImmichPermission } from "../../immich/immich-client";
   import type { ImmichAlbum, ImmichPerson, ImmichPhoto } from "../../immich/immich-client";
   import type { PhotoFeed } from "../../immich/photo-feed";
@@ -19,9 +20,10 @@
   import PeopleTab from "./PeopleTab.svelte";
   import PhotoFeedView from "./PhotoFeedView.svelte";
   import PhotosTab from "./PhotosTab.svelte";
+  import { loadShown } from "./shown-loads";
   import SourceView from "./SourceView.svelte";
 
-  /** Immich browser (pictures, albums, people, folders); picks join the intake on Add. */
+  /** Immich browser (pictures, albums, people, folders); Add hands the picks to `onAdd`. */
   let {
     browser,
     parentCrumbs,
@@ -36,6 +38,9 @@
     onAdd,
     onError,
     onReload,
+    keepSelection = false,
+    busy = false,
+    notice,
     observeEnd = browserEndObserver,
   }: {
     browser: ImmichBrowser;
@@ -57,6 +62,12 @@
     onError: (error: unknown) => void;
     /** Reloads the app: the remedy for an expired sign-in at the owner's proxy. */
     onReload: () => void;
+    /** The caller ends the selection: a new slideshow keeps it should creating fail. */
+    keepSelection?: boolean;
+    /** Confirmed and not done yet: Add is disabled. */
+    busy?: boolean;
+    /** Shown above the footer's buttons, such as why the last Add failed. */
+    notice?: Snippet | undefined;
     observeEnd?: EndObserver;
   } = $props();
 
@@ -104,18 +115,7 @@
     ...(openedName === null ? [] : [openedName]),
   ]);
 
-  $effect(() => {
-    if (opened?.kind === "album" || (opened === null && tab === "albums")) {
-      browser.loadAlbums().catch(onError);
-    }
-    if (opened?.kind === "person" || (opened === null && tab === "people")) {
-      browser.loadPeople().catch(onError);
-    }
-    if (opened === null && tab === "photos" && !hidden.has("months")) {
-      browser.loadMonths().catch(onError);
-    }
-    if (opened === null && tab === "folders") browser.loadFolders().catch(onError);
-  });
+  $effect(() => loadShown(browser, { opened, tab, monthsHidden: hidden.has("months") }, onError));
 
   function selectDay(photos: readonly ImmichPhoto[], select: boolean): void {
     if (select) browser.selection.selectAll(photos);
@@ -128,7 +128,7 @@
 
   function add(): void {
     const photos = browser.selection.photos();
-    browser.selection.clear();
+    if (!keepSelection) browser.selection.clear();
     onAdd(photos);
   }
 </script>
@@ -274,7 +274,7 @@
       {/if}
     {/if}
   </main>
-  <ImmichFooter {summary} onClear={() => browser.selection.clear()} onAdd={add} />
+  <ImmichFooter {summary} {busy} {notice} onClear={() => browser.selection.clear()} onAdd={add} />
 </div>
 
 <style>

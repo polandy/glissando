@@ -34,6 +34,7 @@ function mountStart(store: MemoryLibraryStore) {
         store: {},
         memory: {},
       } as never,
+      serverMade: () => () => {},
       focusPass: pass,
       serverFocusPass: pass,
       playStartAnimation: false,

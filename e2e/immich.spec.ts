@@ -1,10 +1,10 @@
 import { expect, test, type Page, type Route } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { GERMAN_BROWSER } from "./support/app";
-import { expectCapturedDates } from "./support/picture-dates";
+import { expectSlideshowScreen, GERMAN_BROWSER } from "./support/app";
+import { capturedDates } from "./support/picture-dates";
 import { openApp } from "./support/browser";
 import { pictureTakenOn } from "./support/media";
-import { finishWizard, openImmichFromLibrary } from "./support/new-slideshow";
+import { openImmichFromLibrary } from "./support/new-slideshow";
 
 test.use(GERMAN_BROWSER);
 
@@ -113,7 +113,7 @@ function storedFocus(page: Page): Promise<{ pictures: number; focus: StoredFocus
   );
 }
 
-test("E2E-029 photos picked in Immich by day, by range and by whole album are imported with Immich's capture dates and faces as focus, and become a slideshow; the browser never sends the key", async ({
+test("E2E-029 photos picked in Immich by day, by range and by whole album are imported with Immich's capture dates and faces as focus, and open as a slideshow on this device without any further step; the browser never sends the key", async ({
   page,
 }) => {
   let jpeg: Uint8Array | null = null;
@@ -164,31 +164,29 @@ test("E2E-029 photos picked in Immich by day, by range and by whole album are im
   await expect(footer).toContainText("9 gewählt");
   await footer.getByRole("button", { name: "9 hinzufügen" }).click();
 
-  await expect(page.getByRole("heading", { name: "Welche Bilder?" })).toBeVisible();
-  await expect(page.getByText("9 Bilder", { exact: true })).toBeVisible();
-  await expectCapturedDates(page, [
-    "15.06.2019",
-    "16.06.2019",
-    "17.06.2019",
-    "18.06.2019",
-    "19.06.2019",
-    "01.07.2019",
-    "02.07.2019",
-    "03.07.2019",
-    "12.07.2025",
-  ]);
-  await expect(page.getByRole("button", { name: "Weiter" })).toBeEnabled();
+  // No further step: the slideshow's screen opens, and its pictures keep coming in behind it.
+  await expectSlideshowScreen(page);
+  await expect(page.getByRole("img", { name: /^Bild \d+, aufgenommen am / })).toHaveCount(9);
+  expect((await capturedDates(page)).sort()).toEqual(
+    [
+      "15.06.2019",
+      "16.06.2019",
+      "17.06.2019",
+      "18.06.2019",
+      "19.06.2019",
+      "01.07.2019",
+      "02.07.2019",
+      "03.07.2019",
+      "12.07.2025",
+    ].sort(),
+  );
 
-  // No slideshow yet, so every stored focus is Immich's faces; the landscapes have none.
+  // Immich's faces are the stored focus of the six portraits; the landscapes have none from Immich.
   const stored = await storedFocus(page);
   expect(stored.pictures).toBe(9);
-  expect(stored.focus).toHaveLength(6);
-  for (const record of stored.focus) {
-    expect(record.focus.kind).toBe("subject");
-    expect(record.focus.box?.x).toBeCloseTo(FACE_LEFT);
-  }
-
-  await finishWizard(page);
+  const faces = stored.focus.filter((record) => record.focus.kind === "subject");
+  expect(faces).toHaveLength(6);
+  for (const record of faces) expect(record.focus.box?.x).toBeCloseTo(FACE_LEFT);
 
   expect([...traffic.facesAsked]).toHaveLength(9);
   expect(traffic.headers.length).toBeGreaterThan(traffic.facesAsked.size);

@@ -28,15 +28,17 @@ other slideshow. A self-hosted Glissando has no demo.
    leave the slideshow and are offered as set aside. Until then you cannot start another new slideshow.
    On a computer you can instead drop pictures, videos or a folder onto the library: they make a new
    slideshow the same way. A dropped Glissando file opens when it is alone; among pictures it is left out.
-   From Immich, two steps follow: look through the pictures (**Next** works once one is in), then choose
-   music and create the slideshow. (A slideshow that lives on your Glissando server is created once all its
-   pictures are linked.)
-2. **Add music**: a slideshow made from your files or a folder already gets one of the sample songs that come with Glissando
+   From Immich, pick the pictures and tap **Add**: that makes the slideshow, nothing more is asked. With a
+   Glissando server it lives there and links its pictures, and its screen opens at once; if the server
+   doesn't answer, the pictures stay picked and **Try again** makes it. If you go back meanwhile, it is
+   still made, and a message offers **Open** (or says the server didn't answer). Without one, the pictures are copied
+   to this device as files are, and the slideshow opens once the first is in.
+2. **Add music**: a new slideshow already gets one of the sample songs that come with Glissando
    (offline, only one already on this device). It is downloaded without asking (about 4 MB) and, as the
    only song, repeats to the end of the slideshow; "Chosen for you" marks it until you change the
    music. While it is on its way, **Music** reads "Choosing a song …"; music you add, remove or change
    meanwhile wins. If it cannot be downloaded, or you reload before it arrives, the slideshow has no
-   music. From Immich you choose the song in the music step instead. To add music yourself, tap **Music** on the slideshow's screen, then **Add a song**. Choose from the nine sample songs, or add
+   music. To add music yourself, tap **Music** on the slideshow's screen, then **Add a song**. Choose from the nine sample songs, or add
    your own in any common format (MP3, M4A, Ogg, FLAC, WAV …), up to 20 minutes long and 200 MB
    each. Pick the part of the song to use; the slideshow is timed to fit it. Several songs work too,
    automatically matched in loudness so none plays louder than the rest; the music editor lets you
