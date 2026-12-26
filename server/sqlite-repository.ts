@@ -8,6 +8,7 @@ import { readStoredFocus } from "../src/library/read-stored-focus";
 import { readServerDocument } from "../src/server-library/server-document";
 import { readSlideshowKind, SLIDESHOW_KIND } from "../src/server-library/slideshow-kind";
 import type { LibraryRepository, MusicRecord, SlideshowRecord } from "./library-repository";
+import { sqliteLinkCopyMethods } from "./sqlite-link-copies";
 import { sqlitePictureMethods } from "./sqlite-pictures";
 import {
   backupBeforeSteps,
@@ -101,6 +102,7 @@ export function openSqliteRepository(
 
   return {
     ...sqlitePictureMethods(database),
+    ...sqliteLinkCopyMethods(database),
     inTransaction(work) {
       database.exec("BEGIN IMMEDIATE");
       try {

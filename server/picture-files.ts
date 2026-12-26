@@ -6,6 +6,7 @@ import {
   createContentFingerprint,
   isMissing,
   isMusicHash,
+  isUploadUnderWay,
   streamToFile,
   TEMP_PREFIX,
   TEMP_SUFFIX,
@@ -33,6 +34,12 @@ export interface PictureFileStore {
 /** Server-made slideshow ids are UUIDs; this refuses anything that could name another folder. */
 const SLIDESHOW_ID_PATTERN = /^[0-9A-Za-z_-]+$/;
 
+export const isSlideshowFolderName = (name: string): boolean => SLIDESHOW_ID_PATTERN.test(name);
+
+/** Whether the store gives its files such a name: a kept picture or an upload under way. */
+export const isPictureFileName = (name: string): boolean =>
+  isMusicHash(name) || isUploadUnderWay(name);
+
 export class InvalidPictureNameError extends Error {
   constructor(name: string) {
     super(
@@ -42,7 +49,7 @@ export class InvalidPictureNameError extends Error {
 }
 
 function assertNames(slideshowId: string, hash?: string): void {
-  if (!SLIDESHOW_ID_PATTERN.test(slideshowId)) throw new InvalidPictureNameError(slideshowId);
+  if (!isSlideshowFolderName(slideshowId)) throw new InvalidPictureNameError(slideshowId);
   if (hash !== undefined && !isMusicHash(hash)) throw new InvalidPictureNameError(hash);
 }
 
@@ -101,7 +108,7 @@ export async function openFsPictureFileStore(directory: string): Promise<Picture
     const folder = join(directory, entry);
     if (!(await stat(folder)).isDirectory()) continue;
     for (const name of await readdir(folder)) {
-      if (name.startsWith(TEMP_PREFIX) && name.endsWith(TEMP_SUFFIX)) {
+      if (isUploadUnderWay(name)) {
         await rm(join(folder, name), { force: true });
       }
     }

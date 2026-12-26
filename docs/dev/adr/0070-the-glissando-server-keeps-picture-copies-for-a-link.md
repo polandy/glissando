@@ -25,8 +25,8 @@ is a lot of work for "send this to grandma", and impossible for pictures that ar
 
 - **The server may keep copies of a device slideshow's pictures**, made when the user asks for a
   link and removed when the link is turned off. They stay on the user's own Glissando server.
-  The server part comes first: it keeps the copies and removes them with their slideshow; making
-  them for a link and removing them when the link is turned off follow with the link itself.
+  The server part comes first: it keeps the copies and removes them with their slideshow or their
+  link; the app's part, making them for a link, follows.
 - **One folder per slideshow**: `<data dir>/pictures/<slideshowId>/<sha256>`, each file named by
   the SHA-256 of its JPEG bytes, recorded in the table `pictures (slideshow_id, sha256, bytes,
 created_at)` (schema version 6). Deleting the slideshow deletes its rows and its folder.
@@ -58,7 +58,8 @@ created_at)` (schema version 6). Deleting the slideshow deletes its rows and its
 
 - The server's disk use grows with every linked device slideshow, bounded per slideshow by the
   quota; the setup guide says so.
-- The backup of the data volume must cover the `pictures/` folder, not only the database.
+- The backup covers the `pictures/` folder, not only the database.
 - The privacy sentences in the app and the README stay true only as "on this device or your own
   Glissando server"; the task that lets the app make such a link changes them.
-- Copies nobody links any more are not cleaned up yet.
+- The server deletes data on a schedule: a copy without a link after a day, one whose link expired
+  after 30 more days, and picture files no row names (`docs/dev/server_library/SERVICE.md`, Clean-up).

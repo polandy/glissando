@@ -44,6 +44,12 @@ export interface PictureRecord {
   readonly createdAt: number;
 }
 
+/** Before which times, in ms, a link copy is outdated. */
+export interface LinkCopyDeadlines {
+  readonly createdBefore: number;
+  readonly expiredBefore: number;
+}
+
 export interface LibraryRepository {
   /** Runs `work` as one transaction: every write it makes, or none when it throws. */
   inTransaction<Result>(work: () => Result): Result;
@@ -96,6 +102,11 @@ export interface LibraryRepository {
   isPictureReferenced(id: string): boolean;
   /** Deletes the stored focus of the picture asset `id`, if any. */
   deletePictureFocus(id: string): void;
+  /**
+   * The ids of the link copies without a link created before `createdBefore`, and of those whose
+   * link expired before `expiredBefore`; never an ordinary slideshow.
+   */
+  outdatedLinkCopies(deadlines: LinkCopyDeadlines): string[];
   /** The slideshow's picture files, by hash. */
   listPictures(slideshowId: string): PictureRecord[];
   findPicture(slideshowId: string, sha256: string): PictureRecord | undefined;

@@ -60,7 +60,7 @@ describe("the picture check of a shared link copy", () => {
   it("answers 404 notShared for a turned-off link", async () => {
     const { library, id, check } = await sharedLinkCopy();
     expect((await check("0")).status).toBe(200);
-    expect(library.send("DELETE", shareOf(id)).status).toBe(204);
+    expect((await library.sendLater("DELETE", shareOf(id))).status).toBe(204);
     const answer = await check("0");
     expect([answer.status, answer.json["error"]]).toEqual([404, "notShared"]);
   });

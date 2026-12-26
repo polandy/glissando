@@ -185,6 +185,9 @@ grep -q -F "Stale" "$WORK/log-library" && fail "the library log has a body" ||
 docker exec "$LIBRARY" node /usr/local/lib/glissando/glissando-library.mjs backup /data/backup.sqlite >/dev/null 2>&1
 expect_equal "docker exec backup copies the running library into a SQLite file" "SQLite format 3" \
 	"$(docker exec "$LIBRARY" head -c 15 /data/backup.sqlite)"
+docker exec "$LIBRARY" diff -r /data/music /data/backup.sqlite.files/music >/dev/null &&
+	docker exec "$LIBRARY" diff -r /data/pictures /data/backup.sqlite.files/pictures >/dev/null &&
+	pass "the backup holds the music and picture files" || fail "the backup holds the music and picture files"
 docker exec "$LIBRARY" node /usr/local/lib/glissando/glissando-library.mjs backup /data/backup.sqlite >/dev/null 2>&1 &&
 	fail "a backup overwrites an existing file" || pass "a backup refuses to overwrite an existing file"
 docker stop "$LIBRARY" >/dev/null

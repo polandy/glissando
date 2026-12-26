@@ -35,6 +35,25 @@
   database, one JPEG at most 8 MiB (`MAX_PICTURE_BYTES`), one slideshow's at most 2 GiB together
   (`SLIDESHOW_PICTURES_QUOTA_BYTES`). Step 6 only adds the empty `pictures` table;
   step 7 adds `slideshows.kind`, `slideshow` on every existing row (`PICTURE_FILES.md`, Link copies).
+- **Clean-up** (`server/link-copy-cleanup.ts`, started by `main.ts`): once the service listens and then
+  every 24 hours, on the injected clock and `Repeat` timer, it deletes
+  - every link copy without a link that was created more than one day ago (a younger one may still
+    be uploading);
+  - every link copy whose link expired more than 30 days ago (until then a new end revives it);
+  - every file `pictures/<slideshowId>/<name>` last written more than one day ago that no row names
+    (`server/orphaned-pictures.ts`), if its name is a SHA-256 or `upload-<uuid>.tmp`. Anything else
+    in that folder is not the service's and stays, and so does an emptied slideshow folder.
+
+  It never deletes an ordinary slideshow. Each run logs
+  `clean-up deleted: link copies <n>, orphaned picture files <n>`; a copy that cannot be deleted is
+  logged to stderr and tried again the next day, the others still go.
+
+- **Backup** (`server/backup.ts`): `glissando-library.mjs backup <file>`, run beside the service,
+  writes the database into the new file (`VACUUM INTO`), then copies `pictures/` and `music/` into the
+  new folder `<file>.files/` (real copies, no hard links). It fails when the file or the folder
+  exists, before it writes anything. The database goes first, so a file its rows name is there to be copied unless it
+  was deleted meanwhile; uploads under way are left out. A copy that fails midway exits 1 and leaves
+  what it wrote.
 - **Ports**: a `LibraryRepository` (the SQLite adapter and an in-memory fake run the same contract
   suite), a clock, an id source and a random source (for share tokens), all injected into the request handler, which is a pure
   function of request → response tested in-process without sockets.

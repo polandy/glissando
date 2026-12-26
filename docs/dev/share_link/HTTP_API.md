@@ -19,6 +19,8 @@
 - **`PUT` changes when the link ends**: `expiresInSeconds` from now, or never with `null` (or
   without it, as in `POST`). The token stays, so the address does too, and an expired link works
   again.
+- **`DELETE` on a link copy** deletes the copy itself with its pictures, so its id answers 404
+  afterwards; an ordinary slideshow only loses its link (STORAGE.md).
 - `POST` and `PUT` need `Content-Type: application/json`, like every other write, so another site can't
   turn a link on or prolong it through the owner's browser (server_library/HTTP_API.md).
 

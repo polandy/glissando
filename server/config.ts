@@ -1,3 +1,7 @@
+/** The folders of the data directory that hold the music and the picture files. */
+export const MUSIC_DIRECTORY = "music" as const;
+export const PICTURES_DIRECTORY = "pictures" as const;
+
 /** The library service's settings, read once at start from its environment. */
 export interface LibraryConfig {
   /** A writable directory; the database lives in it. */

@@ -77,6 +77,7 @@ function tvRepositoryOf(server: FakeGlissandoServer): LibraryRepository {
     putPictureFocus: unsupported("putPictureFocus"),
     isPictureReferenced: unsupported("isPictureReferenced"),
     deletePictureFocus: unsupported("deletePictureFocus"),
+    outdatedLinkCopies: unsupported("outdatedLinkCopies"),
     listPictures: unsupported("listPictures"),
     findPicture: unsupported("findPicture"),
     insertPicture: unsupported("insertPicture"),
