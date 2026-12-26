@@ -34,6 +34,7 @@ for real findings rather than rubber-stamping, and finish with a verdict.
   user, the user docs — in this PR. Check the reverse too: no doc describes behaviour the PR
   removed or changed.
 - Comments on touched code describe the current state only; no history narration.
+- A `feat` PR changes `whatsnew.md` or says `Whats-New: none (<reason>)` in its description (the `whatsnew` skill).
 
 ## 2. ADRs (`docs/dev/adr/`)
 
