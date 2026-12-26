@@ -100,7 +100,8 @@ export class DeviceCopySession {
     if (this.link.state.link) return this.#showLink();
     this.#set(READING);
     if (this.#finishedCopy()) {
-      await this.link.load();
+      // Opening the link's sheet keeps the Share flow on it while the link is read.
+      await this.link.open({ readAgain: true, make: false });
       if (this.link.state.unanswered !== null) {
         this.#fail(COPY_FAILURE.unread, () => this.open());
         return;
@@ -183,14 +184,13 @@ export class DeviceCopySession {
     }
     if (running.signal.aborted) return;
     this.#running = null;
-    // A copy the server had lost was made anew: its link is read again, and made if absent.
-    if (this.#ports.copies.get(this.#slideshowId)?.copyId !== copyBefore) await this.link.load();
-    await this.#showLink();
+    // A copy made anew, also for one the server had lost, has its link read again or made.
+    await this.#showLink(this.#ports.copies.get(this.#slideshowId)?.copyId !== copyBefore);
   }
 
-  async #showLink(): Promise<void> {
+  async #showLink(readAgain = false): Promise<void> {
     this.#set(this.#linkState());
-    await this.link.open();
+    await this.link.open({ readAgain });
   }
 
   #linkState(): DeviceCopyState {
