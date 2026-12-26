@@ -6,7 +6,7 @@ import { slideshow } from "./repository-contract-fixtures";
 const CREATED_BEFORE = 1000;
 const EXPIRED_BEFORE = 5000;
 
-/** Which link copies the clean-up may delete (ADR-0070). */
+/** Listing link copies, and which of them the clean-up may delete (ADR-0070). */
 export function describeLinkCopiesContract(createRepository: () => LibraryRepository): void {
   const outdated = (repository: LibraryRepository) =>
     repository.outdatedLinkCopies({ createdBefore: CREATED_BEFORE, expiredBefore: EXPIRED_BEFORE });
@@ -16,6 +16,17 @@ export function describeLinkCopiesContract(createRepository: () => LibraryReposi
     createdAt: number,
     kind: SlideshowKind = SLIDESHOW_KIND.linkCopy,
   ) => repository.insertSlideshow({ ...slideshow(id, createdAt), kind });
+
+  it("lists the link copies alone when asked for them, newest first", () => {
+    const repository = createRepository();
+    insert(repository, "old-copy", 1);
+    insert(repository, "ordinary", 2, SLIDESHOW_KIND.slideshow);
+    insert(repository, "new-copy", 3);
+
+    const listed = repository.listSlideshows(SLIDESHOW_KIND.linkCopy);
+
+    expect(listed.map(({ id }) => id)).toEqual(["new-copy", "old-copy"]);
+  });
 
   it("names the link copies without a link that are old enough, never an ordinary slideshow", () => {
     const repository = createRepository();
