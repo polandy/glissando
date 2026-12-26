@@ -87,7 +87,11 @@ export class MemoryLibraryStore implements LibraryStore {
       return Promise.reject(new SlideshowNotFoundError(id));
     }
     this.#slideshows.delete(id);
-    for (const mediaId of mediaOnlyIn(deleted, [...this.#slideshows.values()])) {
+    for (const mediaId of mediaOnlyIn(
+      deleted,
+      [...this.#slideshows.values()],
+      [...this.#imports.values()],
+    )) {
       this.#deleteMedia(mediaId);
     }
     return Promise.resolve();

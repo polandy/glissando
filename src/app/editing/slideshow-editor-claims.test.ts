@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { SlideshowNotFoundError } from "../../library/library-store";
+import type { StoredPicture } from "../../library/stored-slideshow";
+import { MemoryLibraryStore } from "../../library/testing/memory-store";
+import { FakeScheduler } from "../../ui-kit/testing/fake-scheduler";
+import { Toaster } from "../toast/toaster";
 import { setUp, stored } from "./editor-test-harness";
+import { RemovalUndo } from "./removal-undo";
+
+const REMOVED_AT = new Date("2026-10-08T12:00:00Z");
 
 describe("SlideshowEditor removal batches and slideshows deleted meanwhile", () => {
   it("keeps a removed picture's media from any clean-up until its undo toast is dismissed", async () => {
@@ -13,6 +20,39 @@ describe("SlideshowEditor removal batches and slideshows deleted meanwhile", () 
 
     expect(await mediaSurvivesCleanUp("a")).toBe(true);
     expect(await mediaSurvivesCleanUp("b")).toBe(false);
+  });
+
+  it("keeps a removed video slide's clip from any clean-up while it can be undone", async () => {
+    const store = new MemoryLibraryStore();
+    const tracked: Promise<void>[] = [];
+    const undo = new RemovalUndo({
+      store,
+      toaster: new Toaster(new FakeScheduler()),
+      newId: () => "removal-1",
+      now: () => REMOVED_AT,
+      track: (work) => tracked.push(work),
+      removedText: () => "Bild entfernt",
+      undoLabel: () => "Rückgängig",
+    });
+    const video = { mediaId: "b-clip", sourceMs: 4000, startMs: 0, endMs: 4000 };
+    const poster: StoredPicture = {
+      id: "b",
+      capturedAt: "2025-07-01T10:00:00Z",
+      width: 100,
+      height: 100,
+      fileName: "b.mp4",
+      colours: { veil: "#404040", accent: "#C0C0C0" },
+      video,
+    };
+    await store.putPicture("b", { display: new Blob(["poster"]), thumbnail: new Blob(["b"]) });
+    await store.putVideo("b-clip", new Blob(["clip"]));
+
+    undo.add({ picture: poster, index: 0 }, () => {});
+    await Promise.all(tracked);
+    await store.deleteUnreferencedMedia(REMOVED_AT);
+
+    expect(await (await store.pictureBlob("b")).text()).toBe("poster");
+    expect(await (await store.videoBlob("b-clip")).text()).toBe("clip");
   });
 
   it("claims removed media before storing the removal, and releases it after storing the undo", async () => {

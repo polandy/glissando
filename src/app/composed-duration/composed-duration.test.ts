@@ -11,6 +11,7 @@ import { slideshowTimes } from "../music-editor/slideshow-times";
 import { shareSummary } from "../share-link/share-summary";
 import { createTranslator } from "../i18n/translator";
 import { stampingComposedDuration } from "./duration-stamping-store";
+import { storedSongsAnalysis, withComposedDuration } from "./stamp-duration";
 
 function picture(id: string): StoredPicture {
   return {
@@ -102,6 +103,34 @@ describe("one total duration everywhere", () => {
 
     expect(edited.durationMs).toBe(30_000);
     expect(edited.durationApproximate).toBeUndefined();
+  });
+
+  it("starts an edit's write in the call that made it, and stamps the length after", async () => {
+    const inner = new MemoryLibraryStore();
+    const store = stampingComposedDuration(inner);
+    await store.putMusic("m1", new Blob(["song"]));
+    await store.putMusicBeats("m1", BEATS);
+    await store.saveSlideshow(SHOW);
+    const writes: string[] = [];
+    const write = inner.updateSlideshowWith.bind(inner);
+    inner.updateSlideshowWith = (id, edit) => {
+      writes.push(id);
+      return write(id, edit);
+    };
+
+    const updated = store.updateSlideshow({ ...SHOW, title: "Summer", secondsPerPicture: 10 });
+    expect(writes).toEqual(["s1"]);
+    await updated;
+
+    const stored = await store.getSlideshow("s1");
+    expect(stored.title).toBe("Summer");
+    expect(stored.durationMs).toBe(
+      withComposedDuration(
+        { ...SHOW, secondsPerPicture: 10 },
+        await storedSongsAnalysis(inner, ["m1"]),
+      ).durationMs,
+    );
+    expect(stored.durationApproximate).toBeUndefined();
   });
 
   it("estimates a record stored before the duration was stamped, approximately with music", () => {
