@@ -9,6 +9,7 @@ import {
   HTTP_STATUS,
   jsonResponse,
   LIBRARY_PATH,
+  LINK_COPIES_PATH,
   MUSIC_PATH,
   notFound,
   PICTURES_PATH_PART,
@@ -20,6 +21,7 @@ import {
   type LibraryRequest,
   type LibraryResponse,
 } from "./library-http";
+import { linkCopyRoutes } from "./link-copy-routes";
 import { isMusicHash, type MusicFileStore } from "./music-files";
 import { musicRoutes } from "./music-routes";
 import type { PictureFileStore } from "./picture-files";
@@ -61,6 +63,7 @@ export function createLibraryHandler(dependencies: LibraryHandlerDependencies): 
   const music = musicRoutes(dependencies);
   const share = shareRoutes(dependencies);
   const focus = focusRoutes(dependencies);
+  const linkCopies = linkCopyRoutes(dependencies.repository);
   const pictures = pictureRoutes(dependencies);
 
   const discovery = () => jsonResponse(HTTP_STATUS.ok, DISCOVERY);
@@ -70,6 +73,9 @@ export function createLibraryHandler(dependencies: LibraryHandlerDependencies): 
     }
     if (path === SLIDESHOWS_PATH) {
       return { GET: slideshows.list, POST: slideshows.create };
+    }
+    if (path === LINK_COPIES_PATH) {
+      return { GET: linkCopies.list };
     }
     if (path === MUSIC_PATH) {
       return { POST: music.upload };

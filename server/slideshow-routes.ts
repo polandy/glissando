@@ -3,7 +3,7 @@ import { readServerDocument, type ServerDocument } from "../src/server-library/s
 import { SLIDESHOW_KIND, type SlideshowKind } from "../src/server-library/slideshow-kind";
 import type { LibraryHandlerDependencies } from "./library-handler";
 import type { SlideshowRecord } from "./library-repository";
-import { shareLinkJson } from "./share-routes";
+import { shareLinkJson } from "./share-link-json";
 import { slideshowRemoval } from "./slideshow-removal";
 import {
   errorResponse,
@@ -72,23 +72,9 @@ export function slideshowRoutes(dependencies: LibraryHandlerDependencies) {
     share: shareLinkJson(repository.shareOf(record.id)),
   });
 
-  /** The shared link copies, also those whose device forgot them (PICTURE_FILES.md, Link copies). */
-  const sharedLinkCopies = () =>
-    repository.listSlideshows(SLIDESHOW_KIND.linkCopy).flatMap(({ id, document }) => {
-      const link = shareLinkJson(repository.shareOf(id));
-      if (link === null) return [];
-      const { createdAt, expiresAt } = link;
-      return [{ id, title: document.slideshow.title, createdAt, expiresAt }];
-    });
-
   return {
-    list(request: LibraryRequest): LibraryResponse {
-      const kind = requestedKind(request);
-      if (kind === undefined) return invalidKind();
-      return kind === SLIDESHOW_KIND.linkCopy
-        ? jsonResponse(HTTP_STATUS.ok, { linkCopies: sharedLinkCopies() })
-        : jsonResponse(HTTP_STATUS.ok, { slideshows: repository.listSlideshows().map(asListed) });
-    },
+    list: (): LibraryResponse =>
+      jsonResponse(HTTP_STATUS.ok, { slideshows: repository.listSlideshows().map(asListed) }),
 
     read(id: string): LibraryResponse {
       const record = repository.findSlideshow(id);
@@ -100,7 +86,11 @@ export function slideshowRoutes(dependencies: LibraryHandlerDependencies) {
     create(request: LibraryRequest): LibraryResponse {
       const kind = requestedKind(request);
       if (kind === undefined) {
-        return invalidKind();
+        return errorResponse(
+          HTTP_STATUS.badRequest,
+          INVALID_KIND,
+          `${KIND_PARAMETER} is ${SLIDESHOW_KIND.linkCopy}, or left out for an ordinary slideshow`,
+        );
       }
       const read = readDocument(request, kind);
       if (read.kind === "refused") {
@@ -177,14 +167,7 @@ type DocumentReading =
 
 const refused = (response: LibraryResponse): DocumentReading => ({ kind: "refused", response });
 
-const invalidKind = () =>
-  errorResponse(
-    HTTP_STATUS.badRequest,
-    INVALID_KIND,
-    `${KIND_PARAMETER} is ${SLIDESHOW_KIND.linkCopy}, or left out for an ordinary slideshow`,
-  );
-
-/** The kind `POST` creates or `GET` lists, or undefined when the query names none it knows. */
+/** The kind `POST` creates, or undefined when the query names none it knows. */
 function requestedKind({ query }: LibraryRequest): SlideshowKind | undefined {
   const [kind, ...repeated] = new URLSearchParams(query).getAll(KIND_PARAMETER);
   if (kind === undefined) return SLIDESHOW_KIND.slideshow;

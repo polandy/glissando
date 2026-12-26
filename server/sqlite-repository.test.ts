@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { describeLibraryRepositoryContract } from "./repository-contract";
-import { music } from "./repository-contract-fixtures";
+import { music, OPENS_RECORDED_SINCE } from "./repository-contract-fixtures";
 import { openSqliteRepository } from "./sqlite-repository";
 import {
   migrateSqliteSchema,
@@ -31,7 +31,7 @@ const musicDirectoryFixture = () => {
 };
 
 describeLibraryRepositoryContract("SQLite", () =>
-  openSqliteRepository(new DatabaseSync(IN_MEMORY), ignoreLog),
+  openSqliteRepository(new DatabaseSync(IN_MEMORY), ignoreLog, { now: () => OPENS_RECORDED_SINCE }),
 );
 
 describe("openSqliteRepository", () => {

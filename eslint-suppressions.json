@@ -117,7 +117,7 @@
   },
   "server/sqlite-repository.ts": {
     "glissando-strings/no-magic-string": {
-      "count": 11
+      "count": 8
     },
     "glissando/cast-needs-reason": {
       "count": 4
@@ -2975,7 +2975,7 @@
   },
   "src/server-library/server-library-wire-values.ts": {
     "glissando-strings/no-magic-string": {
-      "count": 11
+      "count": 9
     }
   },
   "src/server-library/server-picture-focus.ts": {

@@ -1,5 +1,5 @@
 import type { LibraryHandlerDependencies } from "./library-handler";
-import type { LibraryRepository, ShareLink, SlideshowRecord } from "./library-repository";
+import type { LibraryRepository, SlideshowRecord } from "./library-repository";
 import {
   errorResponse,
   HTTP_STATUS,
@@ -16,6 +16,7 @@ import type { MusicFileStore } from "./music-files";
 import { musicFileResponse, type MusicReadRequest } from "./music-read";
 import type { PictureFileStore } from "./picture-files";
 import { shareDocumentOf } from "./share-document";
+import { shareLinkJson } from "./share-link-json";
 import { newShareToken } from "./share-token";
 import { slideshowRemoval } from "./slideshow-removal";
 import { withoutSongTags } from "./song-tags/without-song-tags";
@@ -27,6 +28,7 @@ const MEDIA_CACHE_CONTROL = "private, max-age=86400";
 const DOCUMENT_CACHE_CONTROL = "no-store";
 const CACHE_CONTROL = "cache-control";
 const MS_PER_SECOND = 1000;
+const MS_PER_DAY = 24 * 60 * 60 * MS_PER_SECOND;
 /** The longest expiry a request may ask for: ten years. */
 const MAX_EXPIRY_SECONDS = 10 * 365 * 24 * 60 * 60;
 /** The header Caddy copies from the picture check into its request to Immich. */
@@ -37,16 +39,6 @@ const STORED_PICTURE_HEADER = "x-glissando-stored-picture" as const;
 const IMMICH_ASSET_ID = /^[0-9a-fA-F-]{36}$/;
 /** A position: a whole number from 0, written without leading zeros. */
 const POSITION = /^(0|[1-9][0-9]*)$/;
-
-/** The JSON of a slideshow's share link, as the private API answers it. */
-export const shareLinkJson = (link: ShareLink | undefined) =>
-  link === undefined
-    ? null
-    : {
-        token: link.token,
-        createdAt: new Date(link.createdAt).toISOString(),
-        expiresAt: link.expiresAt === undefined ? null : new Date(link.expiresAt).toISOString(),
-      };
 
 const notShared = () =>
   errorResponse(HTTP_STATUS.notFound, "notShared", "no slideshow is shared by this link");
@@ -103,7 +95,7 @@ function at<Item>(items: readonly Item[], position: string): Item | undefined {
 
 /** The private routes under `/api/library/slideshows/{id}/share` and the public `/api/share/`. */
 export function shareRoutes(dependencies: LibraryHandlerDependencies) {
-  const { repository, musicFiles, pictureFiles, now, randomBytes } = dependencies;
+  const { repository, musicFiles, pictureFiles, now, randomBytes, log } = dependencies;
   const removal = slideshowRemoval(dependencies);
   const untaggedSongs = withoutSongTags(musicFiles);
   const sharedBy = <Answer extends LibraryAnswer>(
@@ -112,6 +104,16 @@ export function shareRoutes(dependencies: LibraryHandlerDependencies) {
   ) => {
     const live = liveShare(repository, now(), token);
     return "refusal" in live ? live.refusal : answer(live.record);
+  };
+
+  /** Best effort: a day that cannot be written does not keep the recipient from watching. */
+  const noteOpened = (id: string): void => {
+    const openedAt = now();
+    try {
+      repository.noteShareOpened(id, openedAt - (openedAt % MS_PER_DAY));
+    } catch (error) {
+      log(`the day a link was opened was not noted: ${String(error)}`);
+    }
   };
 
   return {
@@ -165,7 +167,11 @@ export function shareRoutes(dependencies: LibraryHandlerDependencies) {
     },
 
     document: (token: string): LibraryResponse =>
-      sharedBy(token, (record) => shareDocumentAnswer(repository, record)),
+      sharedBy(token, (record) => {
+        const answer = shareDocumentAnswer(repository, record);
+        noteOpened(record.id);
+        return answer;
+      }),
 
     song: (token: string, position: string, request: MusicReadRequest): LibraryAnswer =>
       sharedBy(token, (record) =>

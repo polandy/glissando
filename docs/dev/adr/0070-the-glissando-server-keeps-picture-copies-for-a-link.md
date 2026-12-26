@@ -54,6 +54,19 @@ created_at)` (schema version 6). Deleting the slideshow deletes its rows and its
   cost of Caddy reading the data volume is that both must keep running as the same user in one
   container (`docs/dev/share_link/HTTP_API.md`, How a picture is served).
 
+## Finding and ending a link
+
+- **Whoever is signed in can list every link to a device slideshow** (`GET /api/library/link-copies`)
+  and turn any of them off. The browser that made a link remembers its copy only until its storage is
+  cleared, and then nobody could end the link. The proxy's sign-in is the proof (ADR-0063), so every
+  member of the household sees the title and first picture of every such link. No public path lists
+  anything.
+- **The server records the day a link was last opened**, so a person can tell a link in use from a
+  forgotten one: the UTC day of the last opening, written at most once per day (schema version 8). It
+  keeps no counter, address or user agent, which would say more about the recipient than the question
+  needs. The time the schema step ran is stored too, since "never opened" would be a guess for an
+  older link.
+
 ## Consequences
 
 - The server's disk use grows with every linked device slideshow, bounded per slideshow by the
