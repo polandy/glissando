@@ -12,8 +12,16 @@ export const MUSIC_PATH = `${LIBRARY_PATH}/music`;
 export const FOCUS_SUFFIX = "/focus";
 export const HTTP_NOT_FOUND = 404;
 const HTTP_SERVER_ERROR = 500;
+/** The server answered, but has no room: a refusal, unlike every other 5xx. */
+export const HTTP_INSUFFICIENT_STORAGE = 507;
 
-export const HTTP_METHOD = { get: "GET", post: "POST", put: "PUT", delete: "DELETE" } as const;
+export const HTTP_METHOD = {
+  get: "GET",
+  head: "HEAD",
+  post: "POST",
+  put: "PUT",
+  delete: "DELETE",
+} as const;
 
 type HttpMethod = (typeof HTTP_METHOD)[keyof typeof HTTP_METHOD];
 
@@ -87,7 +95,7 @@ export function requireJson(method: HttpMethod, path: string, response: Response
 /** Throws the typed error a failed answer stands for. */
 export async function check(method: HttpMethod, path: string, response: Response): Promise<void> {
   if (response.ok) return;
-  throwIfUnavailable(method, path, response);
+  if (response.status !== HTTP_INSUFFICIENT_STORAGE) throwIfUnavailable(method, path, response);
   const request = `${method} ${path}`;
   if (response.status === HTTP_NOT_FOUND) throw new ServerLibraryNotFoundError(request);
   const { code, detail } = await refusal(response);

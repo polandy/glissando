@@ -180,7 +180,11 @@ function readMusic(value: unknown, path: string, keys: readonly string[]): Serve
 }
 
 /** Throws if a picture is neither an Immich asset nor stored on the server; each song is named by its `musicId`. */
-export function serverDocumentFor(slideshow: StoredSlideshow): ServerDocument {
+export function serverDocumentFor(
+  slideshow: StoredSlideshow,
+  /** The hash of each picture that is a stored file whatever its origin, by the picture's id. */
+  sha256ByPicture: ReadonlyMap<string, string> = new Map(),
+): ServerDocument {
   const pictureIds = slideshow.pictures.map((picture) => picture.id);
   const openingCard = cardToManifest(slideshow.openingCard, pictureIds);
   const closingCard = cardToManifest(slideshow.closingCard, pictureIds);
@@ -202,7 +206,9 @@ export function serverDocumentFor(slideshow: StoredSlideshow): ServerDocument {
       ...(slideshow.motion === undefined ? {} : { motion: slideshow.motion }),
       ...(slideshow.energyPacing ? { energyPacing: true } : {}),
       ...(slideshow.repeatMusic ? { repeatMusic: true } : {}),
-      pictures: slideshow.pictures.map(serverPictureFor),
+      pictures: slideshow.pictures.map((picture) =>
+        serverPictureFor(picture, sha256ByPicture.get(picture.id)),
+      ),
       songs: slideshow.songs.map((song) => ({
         musicId: song.id,
         fileName: song.fileName,
@@ -217,8 +223,9 @@ export function serverDocumentFor(slideshow: StoredSlideshow): ServerDocument {
   };
 }
 
-function serverPictureFor(picture: StoredPicture): ServerPicture {
-  return { ...pictureFieldsOf(picture), ...pictureSourceOf(picture) };
+function serverPictureFor(picture: StoredPicture, sha256: string | undefined): ServerPicture {
+  const source = sha256 === undefined ? pictureSourceOf(picture) : { storedPicture: { sha256 } };
+  return { ...pictureFieldsOf(picture), ...source };
 }
 
 function pictureSourceOf({ id, immichAssetId, fileName }: StoredPicture): PictureSource {
