@@ -159,6 +159,7 @@
 
   /** Bumped by every availability change, so only the latest shelf load shows. */
   let shelfLoads = 0;
+  // The server library is fixed for the screen's lifetime.
   const serverCovers = new ObjectUrls({
     ...browserObjectUrls,
     load: (id) => serverLibrary.store.thumbnailBlob(id),
@@ -172,9 +173,7 @@
 
   function reload(): void {
     loadStartSlideshows(store, covers, left.signal).then((loaded) => {
-      if (loaded !== null) {
-        slideshows = loaded;
-      }
+      if (loaded !== null) slideshows = loaded;
     }, onError);
   }
 

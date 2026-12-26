@@ -227,7 +227,7 @@ groups; choose a row and its sheet opens, with **Back** (or Esc) to the list and
   is unfinished, they ask you to finish it first; the button comes back once it is done.
 - After an update the library shows once, above your slideshows, what is new in that version, or in
   the versions you skipped. **Got it** or the Escape key closes it for good on this device;
-  **See all** opens the full list. You find the list again in Settings → Version → **What's new**.
+  **See all** (**Read more** when there is just one thing) opens the full list. You find the list again in Settings → Version → **What's new**.
 - The same slideshow open in two windows, tabs or devices: when one saves a change, an edit in the
   other, still showing the older version, is not saved. That one shows the latest version and says
   "Changed in another window or on another device. Showing the latest version."; make the edit again

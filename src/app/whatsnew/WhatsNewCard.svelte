@@ -87,7 +87,7 @@
     width: 44px;
     height: 44px;
     border-radius: var(--gl-radius);
-    background: color-mix(in srgb, var(--gl-accent) 16%, var(--gl-surface));
+    background: var(--gl-accent-tint);
     color: var(--gl-accent-text);
   }
   header {

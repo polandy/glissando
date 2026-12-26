@@ -31,7 +31,8 @@ when it appears. It never opens by itself as a window and covers nothing.
 - On any screen but the library: the slideshow, the editors, the player, the TV remote. It waits
   for the next visit to the library.
 - While the picture frame runs, which lies over the start screen.
-- While the library is empty: the hero keeps its one action, and the news wait.
+- While the library is empty and the server library off: the hero keeps its one action, and the
+  news wait. With the server library on there is no hero, so the notice shows.
 - On the viewers' pages (share, TV, remote, file page, exported player): they do not hold it.
 - Where the browser's storage takes no write: the notice would return on every start.
 
