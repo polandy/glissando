@@ -42,17 +42,6 @@ describe("ImportSession, a slideshow on the Glissando server", () => {
     expect(choicesOf(session).home).toBe("device");
   });
 
-  it("takes the preferred home while no picture is in, and keeps its own once one is", async () => {
-    const { session } = sessionWith();
-    session.preferHome("server");
-    expect(choicesOf(session).home).toBe("server");
-
-    session.addImmichPhotos([immichPhoto("asset-1", "2025-07-01T10:00:00Z")]);
-    await session.intake.settled();
-    session.preferHome("device");
-    expect(choicesOf(session).home).toBe("server");
-  });
-
   it("creates it on the server with every song's audio in order, storing nothing on the device", async () => {
     const { session, store, onServer } = sessionWith();
     session.chooseHome("server");

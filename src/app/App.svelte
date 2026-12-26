@@ -154,6 +154,7 @@
     {services}
     {importFlow}
     newSlideshowFlow={flows.newSlideshowFlow}
+    immichSlideshows={flows.immichSlideshows}
     {openFlow}
     {actions}
     {statusBar}
@@ -199,7 +200,7 @@
 {:else if route.screen === "add" || route.screen === "immich"}
   <IntakeRoutes
     {route}
-    {importSession}
+    immichSlideshows={flows.immichSlideshows}
     {addSession}
     {addFlow}
     {immichBrowsers}

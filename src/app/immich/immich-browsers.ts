@@ -1,6 +1,6 @@
 import { ImmichBrowser, type ImmichBrowserOptions } from "./immich-browser";
 
-/** One per picture intake and listing kind, so its selection lives as long as the intake. */
+/** One per key (an adding's intake, a new slideshow's visit) and listing kind; its selection lives as long. */
 export class ImmichBrowsers {
   readonly #options: Omit<ImmichBrowserOptions, "withVideos">;
   readonly #photosOnly = new WeakMap<object, ImmichBrowser>();

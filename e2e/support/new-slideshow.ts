@@ -1,5 +1,5 @@
 import { expect, type Page } from "@playwright/test";
-import { expectSlideshowScreen, openSources } from "./creation-steps";
+import { openSources } from "./creation-steps";
 import { LIBRARY_PAGE } from "./fake-glissando-server";
 import type { TestFile } from "./media";
 
@@ -25,23 +25,9 @@ export async function openImmichFromLibrary(page: Page): Promise<void> {
   await expect(page.getByRole("tab", { name: "Alle Bilder" })).toBeVisible();
 }
 
-/** Opens the pictures step, which lies under the Immich browser, before anything is chosen. */
-export async function openPicturesStep(page: Page): Promise<void> {
-  await openImmichFromLibrary(page);
-  await page.getByRole("button", { name: "Zurück", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Welche Bilder?" })).toBeVisible();
-}
-
 /** Selects the fake server's three photos in the open Immich browser. */
 export async function selectLibraryPhotos(page: Page): Promise<void> {
   for (const { originalFileName } of LIBRARY_PAGE.assets.items) {
     await page.getByRole("button", { name: originalFileName, exact: true }).click();
   }
-}
-
-/** Ends the wizard without music. */
-export async function finishWizard(page: Page): Promise<void> {
-  await page.getByRole("button", { name: "Weiter" }).click();
-  await page.getByRole("button", { name: "Ohne Musik erstellen" }).click();
-  await expectSlideshowScreen(page);
 }

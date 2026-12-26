@@ -1,16 +1,61 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+// Spec: docs/dev/server_library/NEW_SLIDESHOW_HOME.md
+import {
+  expect,
+  test,
+  type Locator,
+  type Page,
+  type Route as PlaywrightRoute,
+} from "@playwright/test";
 import { expectSlideshowScreen, GERMAN_BROWSER } from "./support/app";
 import { openApp } from "./support/browser";
 import { fakeGlissandoServer, LIBRARY_PAGE } from "./support/fake-glissando-server";
 import { holdImmichImages } from "./support/hold-immich-images";
+import { expectNoSidewaysOverflow } from "./support/overflow";
+import { createServerSlideshow } from "./support/server-slideshow";
 import { pictureTakenOn } from "./support/media";
-import { finishWizard, openPicturesStep, selectLibraryPhotos } from "./support/new-slideshow";
+import { openImmichFromLibrary, selectLibraryPhotos } from "./support/new-slideshow";
 
 test.use(GERMAN_BROWSER);
 
 const SERVER_TITLE = "Sommer auf dem Server";
 const SERVER_TITLE_CARD = { name: new RegExp(`^(Server )?${SERVER_TITLE}`) };
 const SLIDESHOW_URL = /\/api\/library\/slideshows\/[^/]+$/;
+
+// The width checks' phone and tablet sizes, the notice's own at 320 and 412 px among them.
+const NOTICE_SIZES = [
+  { width: 320, height: 640 },
+  { width: 360, height: 800 },
+  { width: 390, height: 844 },
+  { width: 412, height: 915 },
+  { width: 1194, height: 834 },
+];
+const CREATE_PATH = /\/api\/library\/slideshows$/;
+
+/** Refuses or holds the next `POST /api/library/slideshows`; register after the fake (newest wins). */
+async function holdServerCreation(page: Page) {
+  let next: ((route: PlaywrightRoute) => Promise<void>) | null = null;
+  await page.route(CREATE_PATH, async (route) => {
+    const handle = route.request().method() === "POST" ? next : null;
+    if (handle === null) return route.fallback();
+    next = null;
+    return handle(route);
+  });
+  return {
+    refuseNext(): void {
+      next = (route) => route.fulfill({ status: 503 });
+    },
+    holdNext() {
+      const asked = Promise.withResolvers<undefined>();
+      const released = Promise.withResolvers<undefined>();
+      next = async (route) => {
+        asked.resolve(undefined);
+        await released.promise;
+        await route.fallback();
+      };
+      return { asked: asked.promise, release: () => released.resolve(undefined) };
+    },
+  };
+}
 
 function serverSection(page: Page): Locator {
   return page.getByRole("region", { name: "Auf deinem Glissando-Server" });
@@ -31,15 +76,7 @@ test("E2E-034 a slideshow created on the Glissando server links its Immich photo
   await expect(serverSection(page)).toBeVisible();
   await expect(page.getByText("Noch nichts auf diesem Gerät.")).toBeVisible();
 
-  await openPicturesStep(page);
-  await expect(page.getByText("Wo soll sie liegen?")).toBeVisible();
-  await page.getByRole("button", { name: /^Glissando-Server/ }).click();
-  await page.getByRole("button", { name: "Immich öffnen" }).click();
-  await selectLibraryPhotos(page);
-  await page.getByRole("button", { name: "3 hinzufügen" }).click();
-  await expect(page.getByText("3 Bilder", { exact: true })).toBeVisible();
-  await expect(page.getByText(/^Aus Immich verknüpft\./)).toBeVisible();
-  await finishWizard(page);
+  await createServerSlideshow(page);
   // The storage row lives behind the Fine settings fold (ADR-0048).
   await page.getByRole("button", { name: "Weitere Einstellungen" }).click();
   await expect(page.getByText("Auf deinem Glissando-Server", { exact: true })).toBeVisible();
@@ -51,14 +88,6 @@ test("E2E-034 a slideshow created on the Glissando server links its Immich photo
   const serverCards = serverSection(page).getByRole("button", { name: /Server/ });
   await expect(serverCards).toHaveCount(1);
 
-  // The next one from Immich starts with the home chosen last.
-  await openPicturesStep(page);
-  await expect(page.getByRole("button", { name: /^Glissando-Server/ })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
-  await page.getByRole("button", { name: "Zurück", exact: true }).click();
-  await expect(serverCards).toHaveCount(1);
   await serverCards.first().click();
 
   await page.getByRole("button", { name: "Titel umbenennen" }).click();
@@ -130,41 +159,58 @@ test("E2E-034 a slideshow created on the Glissando server links its Immich photo
   ).toBeVisible();
 });
 
-test("E2E-118 while the Immich link of the added photos is pending, the home of a new slideshow stays locked", async ({
+test("E2E-199 pictures picked in Immich open as a slideshow on the Glissando server without any further step", async ({
   page,
 }) => {
   let jpeg: Uint8Array | null = null;
-  await fakeGlissandoServer(page, () => {
+  const server = await fakeGlissandoServer(page, () => {
     if (jpeg === null) throw new Error("a photo was asked for before the case made one");
     return jpeg;
   });
-  const thumbnails = await holdImmichImages(page, "thumbnail");
   await openApp(page);
+  const creating = await holdServerCreation(page);
   jpeg = (await pictureTakenOn(page, "photo.jpg", "2019-07-02", "#4db6ac")).buffer;
 
-  await openPicturesStep(page);
-  const serverHome = page.getByRole("button", { name: /^Glissando-Server/ });
-  const deviceHome = page.getByRole("button", { name: /^Dieses Gerät/ });
-  await serverHome.click();
-  await expect(serverHome).toHaveAttribute("aria-pressed", "true");
-  await expect(deviceHome).toBeEnabled();
-  await page.getByRole("button", { name: "Immich öffnen" }).click();
+  await openImmichFromLibrary(page);
+  await page.getByRole("button", { name: "Zurück", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Neue Diashow" }).first()).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Alle Bilder" })).toHaveCount(0);
+
+  await openImmichFromLibrary(page);
   await selectLibraryPhotos(page);
-  thumbnails.arm();
-  await page.getByRole("button", { name: "3 hinzufügen" }).click();
-  await thumbnails.firstHeld;
-
-  const lockNote = page.getByText(
-    "Für diese Diashow gewählt. Entferne die Bilder, um es zu ändern.",
+  creating.refuseNext();
+  const confirm = page.getByRole("button", { name: "3 hinzufügen" });
+  await confirm.click();
+  await expect(page.getByRole("alert")).toContainText(
+    "Die Diashow wurde nicht erstellt. Dein Glissando-Server antwortet nicht.",
   );
-  await expect(lockNote).toBeVisible();
-  await expect(serverHome).toBeDisabled();
-  await expect(deviceHome).toBeDisabled();
-  await expect(page.getByText("3 Bilder", { exact: true })).toHaveCount(0);
+  await expect(page.getByRole("group", { name: "Auswahl" })).toContainText("3 gewählt");
+  for (const scheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme: scheme });
+    for (const size of NOTICE_SIZES) {
+      await page.setViewportSize(size);
+      await expectNoSidewaysOverflow(page, `${scheme} ${size.width}×${size.height}`);
+    }
+  }
+  expect(server.slideshows).toEqual([]);
 
-  thumbnails.release();
-  await expect(page.getByText("3 Bilder", { exact: true })).toBeVisible();
-  await expect(page.getByText(/^Aus Immich verknüpft\./)).toBeVisible();
+  const held = creating.holdNext();
+  await page.getByRole("button", { name: "Erneut versuchen" }).click();
+  await held.asked;
+  await expect(confirm).toBeDisabled();
+  await expect(confirm).toHaveAttribute("aria-busy", "true");
+  // Back to the library while the creation runs: it goes on and lands on the shelf shown.
+  await page.getByRole("button", { name: "Zurück", exact: true }).click();
+  await expect(serverSection(page)).toBeVisible();
+  await expect(serverSection(page).getByRole("button", { name: /Server/ })).toHaveCount(0);
+  held.release();
+  await expect(page.getByText("Deine neue Diashow ist in der Bibliothek")).toBeVisible();
+  await expect(serverSection(page).getByRole("button", { name: /Server/ })).toHaveCount(1);
+  expect(server.slideshows).toHaveLength(1);
+  expect(server.slideshows[0]?.document.slideshow.pictures).toHaveLength(3);
+  expect(server.originalsAsked).toEqual([]);
+  await page.getByRole("button", { name: "Öffnen", exact: true }).click();
+  await expectSlideshowScreen(page);
 });
 
 test("E2E-155 a Glissando server that needs a newer app makes the app ask for an update and keeps the server shelf away", async ({

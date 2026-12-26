@@ -16,7 +16,8 @@
   import { immichBox } from "../immich/immich-view";
   import type { NewSlideshowFlow } from "../start/new-slideshow-flow";
   import type { NewSlideshowState } from "../start/new-slideshow-state";
-  import { DEVICE_HOME } from "../import/import-session-types";
+  import { DEVICE_HOME, SERVER_HOME } from "../import/import-session-types";
+  import type { ImmichSlideshowFlow } from "../start/immich-slideshow-flow";
   import NewSlideshowEntry from "../start/NewSlideshowEntry.svelte";
   import { initialOf } from "../components/initial-of";
   import StartRoute from "./StartRoute.svelte";
@@ -28,6 +29,7 @@
     services,
     importFlow,
     newSlideshowFlow,
+    immichSlideshows,
     openFlow,
     actions,
     statusBar,
@@ -47,6 +49,7 @@
     services: AppServices;
     importFlow: ImportFlow<ImportSession>;
     newSlideshowFlow: NewSlideshowFlow;
+    immichSlideshows: ImmichSlideshowFlow;
     openFlow: OpenFlow;
     actions: AppActions;
     statusBar: Snippet;
@@ -72,7 +75,7 @@
   $effect(() => newSlideshowFlow.subscribe((next) => (newSlideshow = next)));
 
   function openImmich(): void {
-    importFlow.openImmich(serverOn ? serverLibrary.memory.newSlideshowHome() : DEVICE_HOME);
+    immichSlideshows.open(serverOn ? SERVER_HOME : DEVICE_HOME);
   }
 </script>
 
@@ -80,6 +83,7 @@
   <StartRoute
     {store}
     {serverLibrary}
+    serverMade={(listener) => immichSlideshows.onServerMade(listener)}
     chosenSongMarks={services.chosenSongMarks}
     setAside={importFlow.setAside}
     runningImports={importFlow.running}

@@ -65,8 +65,7 @@ a song, crossfade, excerpt, fades, volume, repeat, picture changes) drops it, un
 does deleting the slideshow; picture times keep it.
 
 While a song is being suggested or any sample song downloads, the primary button reads "Create
-slideshow" (with no song chosen or coming, "Create without music") and is disabled. E2E-180 runs
-the step with a suggestion.
+slideshow" (with no song chosen or coming, "Create without music") and is disabled.
 
 ## Pace and timing
 
