@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { CAPTION_GLIDE_MS, isGroundSlide, MILLISECONDS_PER_SECOND } from "../../player";
 import { oneSlideShow } from "../../player/testing/browser-pictures";
 import { OPENED_PICTURE_SHOW, redPng } from "../../player/testing/opened-pictures";
-import { CONTROLS_HIDE_DELAY_MS } from "../../ui-kit/controls-visibility";
+import { CONTROLS_HIDE_DELAY_MS, TOUCH_POINTER } from "../../ui-kit/controls-visibility";
 import { FakeScheduler } from "../../ui-kit/testing/fake-scheduler";
 import { tap } from "../../export-player/testing/touch-tap";
 import { mountWithTranslator } from "../testing/mount-with-translator";
@@ -115,16 +115,16 @@ describe("PlayerOverlay", () => {
       async (withMove) => {
         const { scheduler, stage, shown } = await hidden();
 
-        tap(stage, "touch", withMove);
+        tap(stage, TOUCH_POINTER, withMove);
         expect(shown()).toBe(true);
         scheduler.advance(CONTROLS_HIDE_DELAY_MS - 1);
         expect(shown()).toBe(true);
         scheduler.advance(1);
         expect(shown()).toBe(false);
 
-        tap(stage, "touch", withMove);
+        tap(stage, TOUCH_POINTER, withMove);
         expect(shown()).toBe(true);
-        tap(stage, "touch", withMove);
+        tap(stage, TOUCH_POINTER, withMove);
         expect(shown()).toBe(false);
       },
     );
