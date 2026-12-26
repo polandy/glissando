@@ -27,7 +27,7 @@ afterEach(() => {
 
 function handoverOf(skipped: readonly SkippedFile[]): SkippedFilesHandover {
   const handover = new SkippedFilesHandover();
-  handover.keep("show", skipped);
+  handover.keep("show", skipped, { refused: [], longCount: 0, maxVideoBytes: 0 });
   return handover;
 }
 

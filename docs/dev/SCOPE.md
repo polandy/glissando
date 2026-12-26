@@ -104,10 +104,9 @@ https://polandy.github.io/glissando-assets/mockups/studio-look/):
 
 - **Light and dark**: the theme follows the device by default and can be set in the settings.
 
-- **Three levels, never more**: start → slideshow → (import steps | player). The player is a
+- **Three levels, never more**: start → slideshow → (add media | player). The player is a
   modal fullscreen layer, not a place in the navigation; back arrow and browser back do the same.
 - **A new slideshow asks nothing**: choose pictures, and its screen is there while they come in.
-  From Immich a two-step wizard follows (pictures, then optional music).
 - **Waiting has three forms**: inline progress with a count where the work belongs to the screen;
   a global indicator in the header for non-blocking background work; a blocking overlay only when
   the next screen cannot exist without the result. Never a spinner without a label.
@@ -136,8 +135,8 @@ Not in the MVP: per-slide settings, detection, Immich, video export, audio conve
    an own libav.js build (ADR-0020). Mockup:
    https://polandy.github.io/glissando-assets/mockups/audio-formats/.
 6. **Beat sync** — transitions land on the music's beats, detected in the browser.
-7. **Culling** — similar shots (e.g. bursts) and blurry pictures are set aside at import, below
-   the pictures step's strip, and one tap takes one in again — ADR-0024. Mockup:
+7. **Culling** — similar shots (e.g. bursts) and blurry pictures are set aside at import, and one
+   tap takes one in again — ADR-0024. Mockup:
    https://polandy.github.io/glissando-assets/mockups/culling/.
 8. **Portrait layouts** — two portrait pictures side by side, or one over a blurred fill,
    instead of a hard crop — ADR-0028. Mockup:

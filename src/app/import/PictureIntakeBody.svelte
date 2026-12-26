@@ -14,8 +14,6 @@
   import SetAsidePictures from "./SetAsidePictures.svelte";
   import type { PictureIntake } from "./picture-intake";
   import { PICTURE_TYPES } from "./picture-types";
-  import { orderedPictures, type ArrangementState } from "./import-arrangement";
-  import type { SessionArrangement } from "./session-arrangement";
   import { viewerEntries } from "../components/picture-viewer-view";
   import {
     captureRange,
@@ -26,7 +24,7 @@
   } from "./import-view";
   import VideoNotices from "./VideoNotices.svelte";
 
-  /** For a new slideshow and for adding to one. */
+  /** The picture intake of "Add media". */
   let {
     intake,
     loadThumbnail,
@@ -38,8 +36,6 @@
     onOpenImmich,
     sources,
     linking = false,
-    copyToAdd = false,
-    arrangement,
   }: {
     intake: PictureIntake;
     loadThumbnail: (pictureId: string) => Promise<Blob>;
@@ -54,12 +50,8 @@
     onOpenImmich: () => void;
     /** The boxes below the drop zone. */
     sources: Snippet;
-    /** Server slideshows link Immich photos only, none from the device. */
+    /** Server slideshows link Immich photos; files from this device go into a device copy. */
     linking?: boolean;
-    /** While linking, files from this device are taken for a device copy (`PictureIntakeEmpty`). */
-    copyToAdd?: boolean;
-    /** A new slideshow's own order (IMPORT_ARRANGING.md, Arranging); null while adding, which has none. */
-    arrangement: SessionArrangement | null;
   } = $props();
 
   const DUPLICATE_REASONS: readonly DuplicateReason[] = ["alreadyIn", "chosenTwice"];
@@ -80,15 +72,12 @@
   let emptyStep: ReturnType<typeof PictureIntakeEmpty> | undefined = $state();
   let strip: ReturnType<typeof ImportPicturesStrip> | undefined = $state();
   let viewing: string | null = $state(null);
-  let arrangementState = $state.raw<ArrangementState | null>(
-    initialOf(() => arrangement?.state ?? null),
-  );
 
   const thumbnails = initialOf(
     () => new ObjectUrls({ ...browserObjectUrls, load: loadThumbnail, onError }),
   );
   onDestroy(() => thumbnails.dispose());
-  // Leaving the step makes the removals final.
+  // Leaving the screen makes the removals final.
   onDestroy(() => intake.endRemovals());
 
   $effect(() => intake.pictures.subscribe((next) => (importState = next)));
@@ -99,7 +88,6 @@
     }
     previousPictureCount = importState.pictures.length;
   });
-  $effect(() => arrangement?.subscribe((next) => (arrangementState = next)));
   $effect(() => intake.culling.subscribe((next) => (cullingState = next)));
   $effect(() => thumbnails.subscribe((next) => (urls = next)));
   $effect(() =>
@@ -113,13 +101,7 @@
   const range = $derived(captureRange(importState.pictures));
   const pending = $derived(pendingPictureCount(importState));
   const skipped = $derived(skippedNotices(importState.skipped));
-  // The viewer steps through the pictures as the strip shows them.
-  const stripPictures = $derived(
-    arrangementState === null
-      ? importState.pictures
-      : orderedPictures(arrangementState, importState.pictures),
-  );
-  const entries = $derived(viewerEntries(stripPictures, cullingState.groups));
+  const entries = $derived(viewerEntries(importState.pictures, cullingState.groups));
 
   function picked(event: Event & { currentTarget: HTMLInputElement }): void {
     onFiles([...(event.currentTarget.files ?? [])]);
@@ -140,7 +122,6 @@
   <PictureIntakeEmpty
     bind:this={emptyStep}
     {linking}
-    {copyToAdd}
     {sources}
     {onFiles}
     {onError}
@@ -226,7 +207,6 @@
     {urls}
     {pending}
     busy={importState.busy}
-    {arrangement}
     onAddMore={linking
       ? null
       : { onPickFiles: () => pickFiles.click(), onPickFolder: () => pickFolder.click() }}

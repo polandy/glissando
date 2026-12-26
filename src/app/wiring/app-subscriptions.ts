@@ -8,7 +8,6 @@ import type { createAppFlows } from "./app-flows";
 import type { ExportProgress } from "../glissando-file/export-job";
 import { openLaunchedFiles } from "../glissando-file/launched-files";
 import type { OpenFlowState } from "../glissando-file/open-flow";
-import type { ImportSession } from "../import/import-session";
 import type { Route } from "../navigation/route";
 import type { AppServices } from "./services";
 import type { SettingsState } from "../settings/app-settings";
@@ -31,7 +30,6 @@ export interface AppStateSetters {
   setServerCopies(copies: readonly ExportProgress[]): void;
   setFocusSearch(search: RunningSearch | null): void;
   setOpenState(state: OpenFlowState): void;
-  setImportSession(session: ImportSession | null): void;
   setAddState(session: AddPicturesSession | null, added: AddedPictures | null): void;
   setPwaState(state: PwaState): void;
   setImmichState(state: ImmichAvailabilityState): void;
@@ -53,12 +51,9 @@ export function subscribeAppState(
     if (next.screen !== "start" && next.screen !== "settings") {
       setters.stopLogoPlaying();
     }
-    if (next.screen === "import" || (next.screen === "immich" && next.slideshowId === null)) {
-      importFlow.ensureSession();
-    }
     addFlow.follow(next);
     toaster.follow(next);
-    if ((next.screen === "import" && next.step === "pictures") || next.screen === "add") {
+    if (next.screen === "add") {
       immich.availability.check().catch(reportError);
     }
     // A refused file's notice belongs to the screen it was opened from.
@@ -82,7 +77,6 @@ export function subscribeAppState(
   const stopOpen = openFlow.subscribe(setters.setOpenState);
   const stopAdd = addFlow.subscribe((next) => setters.setAddState(next.session, next.added));
   const stopImport = importFlow.subscribe((next) => {
-    setters.setImportSession(next.session);
     if (next.persistRefused) {
       pwa.storageRefusalTold();
     }
@@ -93,7 +87,7 @@ export function subscribeAppState(
   const stopServer = services.serverLibrary.availability.subscribe(setters.setServerState);
   // A double-clicked file starts a new window (`launch_handler`), so it opens from the library.
   openLaunchedFiles(launchQueue, {
-    open: (file) => openFlow.open(file, "library"),
+    open: (file) => openFlow.open(file),
     reportError,
   });
   return () => {

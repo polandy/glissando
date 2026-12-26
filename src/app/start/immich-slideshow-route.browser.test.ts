@@ -6,8 +6,8 @@ import { ServerLibraryUnavailableError } from "../../server-library/server-libra
 import { FakeImmichClient, photo } from "../../immich/testing/fake-immich-client";
 import { ImmichBrowser } from "../immich/immich-browser";
 import { until } from "../immich/testing/immich-route-harness";
-import { SERVER_HOME } from "../import/import-session-types";
-import { CREATED_AT, sessionWith } from "../import/testing/import-session-fixtures";
+import { SERVER_HOME } from "../import/slideshow-homes";
+import { CREATED_AT, intakeWith } from "../import/testing/intake-fixtures";
 import type { Route } from "../navigation/route";
 import { buttonNamed } from "../testing/by-role";
 import { mountWithTranslator } from "../testing/mount-with-translator";
@@ -39,7 +39,7 @@ function mountSelected(createOnServer: (slideshow: StoredSlideshow) => Promise<S
     openLabel: () => "open",
     failedText: () => "not answering",
     library: { takeFromImmich: () => Promise.resolve() },
-    newIntake: () => sessionWith().session.intake,
+    newIntake: () => intakeWith().intake,
     newId: () => "new",
     now: () => CREATED_AT,
     language: () => "de",

@@ -5,18 +5,15 @@
   import ImmichGlyph from "./ImmichGlyph.svelte";
   import { immichBox, PROBLEM_MESSAGES } from "./immich-view";
 
-  /** Step 1's way into Immich; hidden while unknown or where this Glissando has no Immich. */
+  /** The add screen's way into Immich; hidden while unknown or where this Glissando has no Immich. */
   let {
     state,
     onOpen,
     onSettings,
-    primary = false,
   }: {
     state: ImmichAvailabilityState;
     onOpen: () => void;
     onSettings: () => void;
-    /** "Open Immich" is the step's main way in, as for a server slideshow. */
-    primary?: boolean;
   } = $props();
 
   const { t } = getTranslator();
@@ -37,7 +34,7 @@
       {/if}
     </div>
     {#if box.kind === "open"}
-      <button class="btn" class:primary type="button" onclick={onOpen}>
+      <button class="btn" type="button" onclick={onOpen}>
         {t("immich.open")}<Icon name="chevronRight" />
       </button>
     {:else if box.kind === "offline"}

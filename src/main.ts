@@ -251,7 +251,6 @@ const services = {
   immich: { client: immichClient, availability: immichAvailability },
   serverLibrary: server.serverLibrary,
   ...createSessionFactories({
-    chosenSongMarks: deviceStores.chosenSongMarks,
     store,
     serverLibrary: server.serverLibrary,
     serverLibraryForAdding: server.serverLibraryForAdding,
@@ -259,7 +258,6 @@ const services = {
     sampleMusic,
     newId,
     now,
-    random,
     log: logError,
   }),
   newId,

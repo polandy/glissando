@@ -19,9 +19,9 @@ export interface PictureStripProps {
   /** The selection bar's Remove, or Delete/Backspace on a focused (selected) tile. */
   onRemoveGroup: (pictureIds: readonly string[]) => void;
   /** Earlier/Later or Shift+arrows: moves the group by `offset` steps (ADR-0019). */
-  onShiftGroup: (pictureIds: readonly string[], offset: number) => void;
+  onShiftGroup?: (pictureIds: readonly string[], offset: number) => void;
   /** A drop: moves the group to the slot before the tile at `insertion`. */
-  onMoveGroup: (pictureIds: readonly string[], insertion: number) => void;
+  onMoveGroup?: (pictureIds: readonly string[], insertion: number) => void;
   /** Opens the picture editor. */
   onOpen: (pictureId: string) => void;
   /** F on a focused tile: opens it in the full-screen viewer. */

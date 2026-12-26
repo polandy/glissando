@@ -10,8 +10,7 @@ import { ImmichBrowsers } from "../immich/immich-browsers";
 import { distinctTitleForCaptureRange } from "../../compose";
 import { automaticTitleAmong, existingSlideshowsOf } from "../import/existing-slideshows";
 import { ImportFlow } from "../import/import-flow";
-import { DEVICE_HOME, SERVER_HOME } from "../import/import-session-types";
-import type { ImportSession } from "../import/import-session";
+import { DEVICE_HOME, SERVER_HOME } from "../import/slideshow-homes";
 import { SLIDESHOW_SCREEN } from "../navigation/route";
 import type { AppServices } from "./services";
 import { ServerCopyFlows } from "../server-library/server-copy-flows";
@@ -29,7 +28,7 @@ export function createAppFlows(
   const { t, formatBytes } = translator;
   const automaticTitle = (slideshow: StoredSlideshow) =>
     automaticTitleAmong(services.store, slideshow, translator.language);
-  const importFlow = new ImportFlow<ImportSession>({
+  const importFlow = new ImportFlow({
     ...services,
     automaticTitle,
     readyText: (count) => t("import.ready", { pictures: t("units.pictures", { count }) }),
@@ -52,7 +51,7 @@ export function createAppFlows(
   });
   const newSlideshowFlow = new NewSlideshowFlow({
     ...services,
-    newIntake: () => services.newImportSession().intake,
+    newIntake: () => services.newIntake(),
     language: () => translator.language,
     automaticTitle,
     chooseSong: (slideshowId) => inBackground(newSlideshowSongs.choose(slideshowId)),
@@ -63,13 +62,13 @@ export function createAppFlows(
   const immichSlideshows = new ImmichSlideshowFlow({
     ...services,
     library: newSlideshowFlow,
-    newIntake: () => services.newImportSession().intake,
+    newIntake: () => services.newIntake(),
     language: () => translator.language,
     automaticTitle: async ({ pictures }) =>
       distinctTitleForCaptureRange(
         pictures.map(({ capturedAt }) => capturedAt),
         translator.language,
-        await existingSlideshowsOf({ device: services.store, server: serverLibrary.store }, true),
+        await existingSlideshowsOf({ device: services.store, server: serverLibrary.store }),
       ),
     createOnServer: (slideshow) => serverLibrary.createSlideshow(slideshow, []),
     chooseSong: (slideshowId) => inBackground(newSlideshowSongs.choose(slideshowId, SERVER_HOME)),
@@ -120,7 +119,7 @@ export function createAppFlows(
     url: services.demoSlideshow.config.url,
     download: services.demoSlideshow.download,
     connectivity: services.demoSlideshow.connectivity,
-    openFile: (file) => inBackground(openFlow.open(file, "library")),
+    openFile: (file) => inBackground(openFlow.open(file)),
     isWholeFile: isWholeZip,
     toaster: services.toaster,
     failedText: () => t("start.demoLoadFailed"),

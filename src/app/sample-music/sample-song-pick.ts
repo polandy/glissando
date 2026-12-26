@@ -69,19 +69,6 @@ export function sampleTrackIsAdded<Song extends SampleRowLike>(
   );
 }
 
-/** The row (chosen, downloading or failed) holding `trackId` among `songs`, if any. */
-export function sampleTrackRow<Song extends SampleRowLike>(
-  songs: readonly Song[],
-  trackId: SampleTrackId,
-): Song | undefined {
-  return songs.find(
-    (song) =>
-      ((song.kind === "downloadingSample" || song.kind === "failedSampleDownload") &&
-        song.trackId === trackId) ||
-      (song.kind === "chosen" && song.sample?.trackId === trackId),
-  );
-}
-
 /** A `File` like a picked MP3, taking the same path (ADR-0042); on-device skips `onProgress`. */
 export async function pickSampleTrack(
   track: SampleTrack,

@@ -54,7 +54,7 @@
     missingPermissions?: readonly OptionalImmichPermission[];
     thumbnailUrl: (photoId: string) => string;
     faceUrl: (personId: string) => string;
-    /** A level up: album or person → its tab → pictures step. */
+    /** A level up: album or person → its tab → the screen below. */
     onBack: () => void;
     onOpenAlbum: (album: ImmichAlbum) => void;
     onOpenPerson: (person: ImmichPerson) => void;
@@ -73,7 +73,7 @@
 
   const { t } = getTranslator();
 
-  // The browser lives as long as the import session, longer than this route.
+  // The browser outlives this route.
   // svelte-ignore state_referenced_locally
   let browserState = $state.raw(browser.state);
   // svelte-ignore state_referenced_locally

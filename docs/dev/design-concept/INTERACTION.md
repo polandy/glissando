@@ -97,7 +97,7 @@ One rule: **undo when the step can be taken back, confirm when it cannot; never 
   visible helper line or is said when the control is activated. The `disabled` attribute only
   when the reason is plain on screen (a stepper at its limit, a form's main button while a
   required field beside it is empty).
-- The main action of a wizard step is never silently dead: pressed while incomplete, it says
+- The main action of a screen with a required choice is never silently dead: pressed while incomplete, it says
   what is missing.
 
 ## Feedback for actions that take time
@@ -121,5 +121,4 @@ One rule: **undo when the step can be taken back, confirm when it cannot; never 
 - Every screen is one history entry; the back arrow, the browser's back and the phone's back
   gesture do the same ([app/NAVIGATION.md](../app/NAVIGATION.md)).
 - Sheets, dialogs, menus and the viewer push no entry: back closes the open layer first.
-- At most four levels deep. Where the user is shows in the breadcrumb; a wizard shows its
-  steps and never loses a step's input when going back.
+- At most four levels deep. Where the user is shows in the breadcrumb.

@@ -1,4 +1,3 @@
-import { createRawSnippet } from "svelte";
 import { afterEach, describe, expect, it } from "vitest";
 import { mountWithTranslator } from "../testing/mount-with-translator";
 import type { PlaylistSongView } from "./playlist-view";
@@ -60,19 +59,5 @@ describe("SongLabel", () => {
       expect(style.color).toBe(tokenColour("--gl-ink"));
       expect(style.backgroundColor).toBe(tokenColour(fill));
     });
-  });
-
-  it("puts each line of a two-line detail on its own line", () => {
-    const detail = createRawSnippet(() => ({
-      render: () => `<span style="display: contents"><small>1:00</small><small>new</small></span>`,
-    }));
-    const mounted = mountWithTranslator(SongLabel, { song: SONG, detail });
-    unmounts.push(mounted.destroy);
-    const [first, second] = [...mounted.target.querySelectorAll("small")].map((line) =>
-      line.getBoundingClientRect(),
-    );
-    if (first === undefined || second === undefined) throw new Error("no two detail lines");
-
-    expect(second.top).toBeGreaterThanOrEqual(first.bottom);
   });
 });

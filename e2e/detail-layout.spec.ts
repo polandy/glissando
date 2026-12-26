@@ -104,7 +104,7 @@ test("E2E-104 on a phone the slideshow screen shows Play and a row of pictures w
     page.getByRole("button", { name: "Bild 1, aufgenommen am 12.07.2025", exact: true }),
     page.getByRole("button", { name: "Bild 2, aufgenommen am 13.07.2025", exact: true }),
   ] as const;
-  // Waited for first: the import step's sample tracks have Abspielen buttons of their own.
+  // Waited for first: the sample music grid's tracks have Abspielen buttons of their own.
   for (const visible of [play, ...firstRow]) await expect(visible).toBeInViewport({ ratio: 1 });
   const playBox = await boxOf(play);
   const foldBox = await boxOf(fineSettings);

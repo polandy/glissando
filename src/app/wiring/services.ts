@@ -15,7 +15,7 @@ import type { AddPicturesSession } from "../add-pictures/add-pictures-session";
 import type { ReadClipPeaks } from "../clip-editor/clip-sound-wave";
 import type { SlideshowHome } from "../routes/slideshow-storage";
 import type { CutOffImports } from "../import/cut-off-imports";
-import type { ImportSession } from "../import/import-session";
+import type { PictureIntake } from "../import/picture-intake";
 import type { MusicEditorAudio } from "../music-editor/music-editor-audio";
 import type { SongIntakeDevice } from "../music-editor/song-intake";
 import type { SamplePreview } from "../sample-music/sample-preview";
@@ -70,7 +70,7 @@ export interface AppServices extends ServerSlideshowSessions {
   readonly appAddress: string;
   /** Which build is running, shown in the settings. */
   readonly build: BuildInfo;
-  newImportSession(): ImportSession;
+  newIntake(): PictureIntake;
   newAddPicturesSession(slideshow: StoredSlideshow, home: SlideshowHome): AddPicturesSession;
   /** Reads songs picked in the music editor and stores their audio where the slideshow lives. */
   songIntake(home: SlideshowHome): SongIntakeDevice;

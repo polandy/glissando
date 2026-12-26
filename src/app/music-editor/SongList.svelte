@@ -19,7 +19,6 @@
     pending,
     sampleRows,
     onSelect,
-    detail,
     onMove,
     onRemove,
     onDismiss,
@@ -27,13 +26,10 @@
     addRow,
   }: {
     songs: readonly PlaylistSongView[];
-    /** Without it, a row selects nothing. */
-    selectedSongId?: string;
+    selectedSongId: string;
     pending: readonly PendingSong[];
     sampleRows: readonly SampleSongRow[];
-    onSelect?: (songId: string) => void;
-    /** The line under a song's name; by default its length and excerpt. */
-    detail?: Snippet<[PlaylistSongView]>;
+    onSelect: (songId: string) => void;
     onMove: (songId: string, toIndex: number) => void;
     onRemove: (songId: string) => void;
     /** Takes an unusable file's, or a failed sample download's, row away. */
@@ -124,18 +120,14 @@
       >
         <Icon name="grip" />
       </button>
-      {#if onSelect === undefined}
-        <div class="pick"><SongLabel {song} {detail} /></div>
-      {:else}
-        <button
-          class="pick"
-          type="button"
-          aria-pressed={song.id === selectedSongId}
-          onclick={() => onSelect(song.id)}
-        >
-          <SongLabel {song} {detail} />
-        </button>
-      {/if}
+      <button
+        class="pick"
+        type="button"
+        aria-pressed={song.id === selectedSongId}
+        onclick={() => onSelect(song.id)}
+      >
+        <SongLabel {song} />
+      </button>
       <button
         class="remove"
         type="button"

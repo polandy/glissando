@@ -3,8 +3,8 @@ import type { StoredSlideshow } from "../../library/stored-slideshow";
 import { MemoryLibraryStore } from "../../library/testing/memory-store";
 import { ServerLibraryUnavailableError } from "../../server-library/server-library-client";
 import { FakeScheduler } from "../../ui-kit/testing/fake-scheduler";
-import { CREATED_AT, immichPhoto, sessionWith } from "../import/testing/import-session-fixtures";
-import { DEVICE_HOME, SERVER_HOME } from "../import/import-session-types";
+import { CREATED_AT, immichPhoto, intakeWith } from "../import/testing/intake-fixtures";
+import { DEVICE_HOME, SERVER_HOME } from "../import/slideshow-homes";
 import { START_ROUTE, type Route } from "../navigation/route";
 import { Toaster } from "../toast/toaster";
 import { ImmichSlideshowFlow, type ImmichSlideshowState } from "./immich-slideshow-flow";
@@ -40,7 +40,7 @@ function setUp(createOnServer: (slideshow: StoredSlideshow) => Promise<StoredSli
   const onDevice: StoredSlideshow[] = [];
   const onServer: StoredSlideshow[] = [];
   let ids = 0;
-  const newIntake = () => sessionWith(store).session.intake;
+  const newIntake = () => intakeWith(store).intake;
   const common = {
     newId: () => `show-${(ids += 1)}`,
     now: () => CREATED_AT,

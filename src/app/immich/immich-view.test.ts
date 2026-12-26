@@ -29,7 +29,7 @@ function album(id: string, name: string): ImmichAlbum {
   return { id, name, photoCount: 3, coverId: null, startDate: null, endDate: null };
 }
 
-describe("immichBox, the pictures step's Immich box", () => {
+describe("immichBox, the add screen's Immich box", () => {
   it.each([
     [{ kind: "checking" }, { kind: "hidden" }],
     [{ kind: "notSetUp" }, { kind: "hidden" }],

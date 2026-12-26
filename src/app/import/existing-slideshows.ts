@@ -12,12 +12,11 @@ const titlesAndDates = (slideshows: readonly StoredSlideshow[]): readonly Existi
   }));
 
 /** An unreachable server is left out; the title is then only distinct on the device. */
-export async function existingSlideshowsOf(
-  stores: { readonly device: Listing; readonly server: Listing },
-  onServer: boolean,
-): Promise<readonly ExistingSlideshow[]> {
+export async function existingSlideshowsOf(stores: {
+  readonly device: Listing;
+  readonly server: Listing;
+}): Promise<readonly ExistingSlideshow[]> {
   const device = titlesAndDates(await stores.device.listSlideshows());
-  if (!onServer) return device;
   try {
     return [...device, ...titlesAndDates(await stores.server.listSlideshows())];
   } catch (error) {

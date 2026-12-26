@@ -26,8 +26,8 @@ With exactly one picture selected the bar's first item is "Play from here" (acce
   single selection, the selection follows; while selecting several, only the focus),
   Shift+arrows move the selection (up and down by a row; an unselected focused tile is
   selected alone first), Esc deselects, F shows the focused tile's picture full screen
-  ([PICTURE_VIEWER.md](../PICTURE_VIEWER.md)). The same strip and keys serve the import's
-  pictures step ([IMPORT_ARRANGING.md](../IMPORT_ARRANGING.md)). Any move makes the order the user's own.
+  ([PICTURE_VIEWER.md](../PICTURE_VIEWER.md)). The same strip serves
+  "Add media", without moving ([IMPORT_ARRANGING.md](../IMPORT_ARRANGING.md)). Any move makes the order the user's own.
 - **Removing several**: Remove (named with the count, "Remove 3 pictures") or Delete (on a
   selected tile) removes the whole selection;
   the toast counts them all ("3 pictures removed") and Undo puts each back where it was. At

@@ -2,6 +2,8 @@
 
 **Status:** accepted; supersedes ADR-0049
 
+**Superseded in part:** the import's music step is gone; creating a slideshow has no steps ([ADR-0069](0069-a-new-slideshow-opens-while-its-import-runs.md)).
+
 ## Context
 
 ADR-0049 started a new slideshow on Calm unless the import's music step set the pace: "Time per

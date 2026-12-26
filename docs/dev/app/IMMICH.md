@@ -2,7 +2,7 @@
 
 Only the self-hosted Glissando offers Immich (ADR-0013, `docs/user/self-hosting.md`); the key lives in
 its container, the app has no key field. `immich/immich-availability.ts` asks
-`./immich/api/server/version` when the app opens, when the pictures step opens and on "Check
+`./immich/api/server/version` when the app opens, when the add screen opens and on "Check
 again", and publishes an `ImmichStatus` (`src/immich/immich-client.ts`): available, not set up
 (the Immich box stays hidden), offline, Immich unreachable from the server, key rejected,
 permission missing, sign-in expired (the owner's proxy redirected). If the version answer does
