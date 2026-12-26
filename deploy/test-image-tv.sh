@@ -71,6 +71,22 @@ head -c 5000 /dev/zero | tr '\0' ' ' >"$WORK/large-body"
 request "$LIBRARY" POST /api/tv/sessions "${JSON[@]}" --data-binary "@$WORK/large-body"
 expect_equal "a TV request over 4 KiB answers 413" 413 "$STATUS"
 
+# An appending proxy leaves what the client wrote on the left of X-Forwarded-For; the address it
+# added itself, on the right, is the origin. Ten sessions is an origin's limit (SESSIONS.md).
+appended_keys=()
+for n in {1..11}; do
+	request "$LIBRARY" POST /api/tv/sessions "${JSON[@]}" --data-binary '{}' \
+		-H "X-Forwarded-For: 1.0.0.$n, 9.9.9.9"
+	expect_equal "session $n behind an appending proxy is made" 201 "$STATUS"
+	appended_keys+=("$(json_field tvKey)")
+done
+request "$LIBRARY" GET "/api/tv/${appended_keys[1]}/show"
+expect_equal "the second session behind an appending proxy is still there" "404 notShown" \
+	"$STATUS $(json_field error)"
+request "$LIBRARY" GET "/api/tv/${appended_keys[0]}/show"
+expect_equal "the eleventh replaced the first: made-up addresses are one origin" "404 noSuchTv" \
+	"$STATUS $(json_field error)"
+
 request "$LIBRARY" GET "/r/$bound_secret"
 expect_equal "/r/<secret> answers remote.html, revalidated, without a referrer" \
 	"200 no-cache no-referrer" \
