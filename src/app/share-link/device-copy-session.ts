@@ -5,7 +5,7 @@ import { LINK_COPY_FAILURE, LinkCopyError } from "../../server-library/link-copy
 import type { ShareLinkSession } from "./share-link-session";
 
 /** Why no copy was made, each with a notice of its own. */
-export const COPY_FAILURE = {
+const COPY_FAILURE = {
   /** The Glissando server did not answer. */
   unanswered: "unanswered",
   /** The server or the slideshow's quota has no room for the copy. */

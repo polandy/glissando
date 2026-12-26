@@ -10,9 +10,9 @@ import { DeviceCopySession } from "../device-copy-session";
 import { ShareLinkSession } from "../share-link-session";
 import { FakeShareLinkApi } from "./fake-share-link-api";
 
-export const COPY_ID = "copy-1";
+const COPY_ID = "copy-1";
 /** When the fake copy was published: the sheet's "as it was on" date. */
-export const COPIED_AT = "2026-10-11T09:30:00.000Z";
+const COPIED_AT = "2026-10-11T09:30:00.000Z";
 const TWELVE_MB = 12_000_000;
 
 function still(id: string): StoredPicture {
