@@ -106,7 +106,10 @@ export function mountRoute(
     setAside,
     skippedFiles,
     cutOffImports,
-    deviceLinks: { forget: (id: string) => Promise.resolve(void linksForgotten.push(id)) },
+    // Never settles, as with a Glissando server that does not answer: no screen may wait on it.
+    deviceLinks: {
+      forget: (id: string) => (linksForgotten.push(id), new Promise<void>(() => {})),
+    },
     analysisPass: analysisPassFindingNone(store),
     toaster,
     newId: () => "claim-1",
