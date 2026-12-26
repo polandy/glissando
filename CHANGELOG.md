@@ -1,5 +1,42 @@
 # Changelog
 
+## [0.1.25](https://github.com/polandy/glissando/compare/glissando-v0.1.24...glissando-v0.1.25) (2026-12-26)
+
+
+### Features
+
+* **immich:** pictures picked in Immich become a slideshow without the wizard ([#634](https://github.com/polandy/glissando/issues/634)) ([83bc21f](https://github.com/polandy/glissando/commit/83bc21f695ceb835443d8c2a46083375d717085c))
+* **import:** a slideshow whose import was cut off says so and offers the rest ([#630](https://github.com/polandy/glissando/issues/630)) ([1bbdbcc](https://github.com/polandy/glissando/commit/1bbdbcc4cfc34203e7831b732f4d705355b25822))
+* **mood:** the picture length is set in the Mood sheet ([#633](https://github.com/polandy/glissando/issues/633)) ([19118c9](https://github.com/polandy/glissando/commit/19118c981fb08c61fef917927767f4c20b2a124d))
+* **mood:** transitions and motion are chosen in the Mood sheet ([#626](https://github.com/polandy/glissando/issues/626)) ([7caac1a](https://github.com/polandy/glissando/commit/7caac1a57f965618563a8dbd05bca621cd38bda7))
+* **music-editor:** the picture length is set in Mood only ([#647](https://github.com/polandy/glissando/issues/647)) ([765a694](https://github.com/polandy/glissando/commit/765a694d9bdf45b84e6dad81dcbe4ffead311979))
+* **music-editor:** without music and without a connection, the editor says why ([#624](https://github.com/polandy/glissando/issues/624)) ([f8c866f](https://github.com/polandy/glissando/commit/f8c866f3b38cdc50f96ea716d4f48e2ad8d96a14))
+* **music:** a new slideshow gets its song without being asked ([#627](https://github.com/polandy/glissando/issues/627)) ([8f79235](https://github.com/polandy/glissando/commit/8f79235d7f00072c109f010765d971641de1f563))
+* **server:** a link to a copy serves its pictures from the server ([#640](https://github.com/polandy/glissando/issues/640)) ([da8fcc4](https://github.com/polandy/glissando/commit/da8fcc4a1ca624fc52a3b3a8229b13846a6083a1))
+* **server:** a server document can hold pictures stored on the server, as a link copy ([#637](https://github.com/polandy/glissando/issues/637)) ([510f63e](https://github.com/polandy/glissando/commit/510f63e7e1fc84992033b189d8bebb5f2aa803df))
+* **server:** link copies are cleaned up and backed up ([#641](https://github.com/polandy/glissando/issues/641)) ([a4ecc64](https://github.com/polandy/glissando/commit/a4ecc64b1bd7775791a80f1e3cb08bb11ea42de3))
+* **server:** the Glissando server can keep picture files for a link ([#635](https://github.com/polandy/glissando/issues/635)) ([4b66069](https://github.com/polandy/glissando/commit/4b66069b49f312e412a140c3345883aff631fdb1))
+* **share-link:** a slideshow on this device can get a link ([#646](https://github.com/polandy/glissando/issues/646)) ([1b627fe](https://github.com/polandy/glissando/commit/1b627fe5db35156a07da4c8676fe254f9ea8d773))
+* **share-link:** the app can put a copy of a device slideshow on the Glissando server ([#643](https://github.com/polandy/glissando/issues/643)) ([a5b97d3](https://github.com/polandy/glissando/commit/a5b97d32cfc17844a5f70d32530a0ab82f9ae4a9))
+* **slideshow:** the picture length is easy to find on the slideshow and in the settings ([#645](https://github.com/polandy/glissando/issues/645)) ([ad40a38](https://github.com/polandy/glissando/commit/ad40a38576aeaa71bd3dd5ae18577b3791eb8af7))
+* **slideshow:** transitions are set in Mood only ([#629](https://github.com/polandy/glissando/issues/629)) ([54a3527](https://github.com/polandy/glissando/commit/54a352729e619e48c83028ac32c35139dbf32612))
+* **start:** "New slideshow" opens the picture chooser and lands on the slideshow ([#617](https://github.com/polandy/glissando/issues/617)) ([9cc847b](https://github.com/polandy/glissando/commit/9cc847bd5d21ddf8441d4b1744d5313c39d7bc2f))
+* **start:** pictures dropped on the library start a new slideshow ([#631](https://github.com/polandy/glissando/issues/631)) ([5808446](https://github.com/polandy/glissando/commit/58084462ed371f681c164f66030953cb084457a7))
+* **tv:** after connecting, one button shows this slideshow on the TV ([#618](https://github.com/polandy/glissando/issues/618)) ([7b32b25](https://github.com/polandy/glissando/commit/7b32b25c9f5f60bc9f78c73b7a541238d7e45c7c))
+* **tv:** the link and TV entries show a running remote and a server out of reach ([#649](https://github.com/polandy/glissando/issues/649)) ([d544562](https://github.com/polandy/glissando/commit/d5445623cdbdac930966b290b8a926943ad343c5))
+* **tv:** the remote is a screen inside the app ([#625](https://github.com/polandy/glissando/issues/625)) ([f83833b](https://github.com/polandy/glissando/commit/f83833b9f7b142115a12b44d9e0dd357f78e1123))
+
+
+### Bug Fixes
+
+* **ci:** the object-kernels check also passes on an arm64 host ([#632](https://github.com/polandy/glissando/issues/632)) ([8426d23](https://github.com/polandy/glissando/commit/8426d23a9cab7c484809b1498d44eb4f1584126d))
+* **compose:** no motion holds the pictures of title, closing and chapter slides still too ([#622](https://github.com/polandy/glissando/issues/622)) ([374363d](https://github.com/polandy/glissando/commit/374363d7d74f767752fc7f029efa712cbddf9519))
+* **import:** Add media shows no Shuffle button ([#644](https://github.com/polandy/glissando/issues/644)) ([472e453](https://github.com/polandy/glissando/commit/472e4535313c771142e51f89d2e80413f71d4520))
+* **music:** refuse a text file as music without opening it in an audio element ([#619](https://github.com/polandy/glissando/issues/619)) ([ff069c5](https://github.com/polandy/glissando/commit/ff069c5135237e6506d202a1ec2924b02bbd663a))
+* **player:** a finger tap brings the controls and they stay ([#651](https://github.com/polandy/glissando/issues/651)) ([38c6b59](https://github.com/polandy/glissando/commit/38c6b59e71a90a8dba712ae0fac6750b2fe5a50d))
+* **start:** the gear keeps its place when New slideshow appears ([#648](https://github.com/polandy/glissando/issues/648)) ([eb4ece4](https://github.com/polandy/glissando/commit/eb4ece426da3207eb04befc3f7d70485de40648c))
+* **tv:** On TV leads back to the remote of the TV the slideshow is on ([#628](https://github.com/polandy/glissando/issues/628)) ([7cb26eb](https://github.com/polandy/glissando/commit/7cb26eb49b11104365ea4c1bcaf0a69b9eb38a75))
+
 ## [0.1.24](https://github.com/polandy/glissando/compare/glissando-v0.1.23...glissando-v0.1.24) (2026-12-25)
 
 
