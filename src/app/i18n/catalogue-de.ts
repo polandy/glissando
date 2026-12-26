@@ -27,7 +27,7 @@ export const de = {
 
   "start.heroTitle": "Bilder rein, Diashow raus.",
   "start.heroText":
-    "Wähle Bilder und ein Musikstück — Reihenfolge, Zoom und Übergänge macht Glissando. Alles bleibt auf diesem Gerät.",
+    "Wähle Bilder und ein Musikstück — Reihenfolge, Zoom und Übergänge macht Glissando. Alles bleibt auf diesem Gerät, außer du verschickst es.",
   "start.newSlideshow": "Neue Diashow",
   "start.dropHere": "Bilder ablegen für eine neue Diashow oder eine Glissando-Datei zum Öffnen",
   "start.dropMixed":
@@ -1261,7 +1261,23 @@ export const de = {
   "share.rowExpiredText": "Schalte ihn aus, um einen neuen zu erstellen.",
   "share.on": "An",
   "share.best": "Empfohlen",
-  "share.deviceHint": "Speichere sie auf deinem Glissando-Server, um einen Link zu schicken.",
+  "share.rowCopyNote": " Legt dazu erst eine Kopie auf deinem Glissando-Server ab.",
+  "share.copyExplain":
+    "Diese Diashow liegt auf diesem Gerät. Damit der Link funktioniert, legt Glissando eine Kopie davon auf deinem eigenen Glissando-Server ab (ca. {size}). Nichts geht woanders hin.",
+  "share.copyNoClips": {
+    one: "{count} Videoclip fehlt im Link.",
+    other: "{count} Videoclips fehlen im Link.",
+  },
+  "share.makeLink": "Link erstellen",
+  "share.copying": "Kopie wird auf deinem Glissando-Server abgelegt · {done} von {count} Bildern",
+  "share.copyingText":
+    "Der Link ist gleich fertig. Deine Bilder auf diesem Gerät bleiben, wie sie sind.",
+  "share.copyFailed":
+    "Dein Glissando-Server antwortet nicht. Es wurde kein Link erstellt. Vielleicht startet er gerade neu.",
+  "share.copyNoRoom":
+    "Dein Glissando-Server hat keinen Platz für diese Kopie. Es wurde kein Link erstellt.",
+  "share.copyAsOf": "Zeigt die Diashow, wie sie am {date} war.",
+  "share.updateCopy": "Link aktualisieren",
   "share.button": "Teilen",
   "share.sheetTitle": "Teilen",
   "share.groupSend": "Jemandem schicken",

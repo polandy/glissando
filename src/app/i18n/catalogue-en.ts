@@ -27,7 +27,7 @@ export const en: Catalogue = {
 
   "start.heroTitle": "Pictures in, slideshow out.",
   "start.heroText":
-    "Choose pictures and a piece of music — Glissando takes care of order, zoom and transitions. Everything stays on this device.",
+    "Choose pictures and a piece of music — Glissando takes care of order, zoom and transitions. Everything stays on this device unless you send it.",
   "start.newSlideshow": "New slideshow",
   "start.dropHere": "Drop pictures for a new slideshow, or a Glissando file to open it",
   "start.dropMixed": "The Glissando file was left out. Drop it alone to open it.",
@@ -1242,7 +1242,22 @@ export const en: Catalogue = {
   "share.rowExpiredText": "Turn it off to make a new one.",
   "share.on": "On",
   "share.best": "Best",
-  "share.deviceHint": "Save it on your Glissando server to send a link.",
+  "share.rowCopyNote": " Puts a copy on your Glissando server first.",
+  "share.copyExplain":
+    "This slideshow is on this device. To make the link work, Glissando puts a copy of it on your own Glissando server (about {size}). Nothing goes anywhere else.",
+  "share.copyNoClips": {
+    one: "{count} video clip is left out of the link.",
+    other: "{count} video clips are left out of the link.",
+  },
+  "share.makeLink": "Make the link",
+  "share.copying": "Putting a copy on your Glissando server · {done} of {count} pictures",
+  "share.copyingText":
+    "The link is ready in a moment. Your pictures on this device stay as they are.",
+  "share.copyFailed":
+    "Your Glissando server isn't answering. No link was made. It may be restarting.",
+  "share.copyNoRoom": "Your Glissando server has no room for this copy. No link was made.",
+  "share.copyAsOf": "Shows the slideshow as it was on {date}.",
+  "share.updateCopy": "Update the link",
   "share.button": "Share",
   "share.sheetTitle": "Share",
   "share.groupSend": "Send to someone",

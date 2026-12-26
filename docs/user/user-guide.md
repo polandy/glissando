@@ -163,6 +163,14 @@ groups; choose a row and its sheet opens, with **Back** (or Esc) to the list and
   **See what they see** opens it as they will, **QR code** shows it to scan. It has no end date;
   **Change** gives it one (1, 7 or 30 days). After that it shows "This link has expired" and your
   row reads **Link expired**: choose a new end date under **Change**, or turn the link off.
+- **A link to a slideshow on this device** puts a copy of it on your own Glissando server first;
+  the sheet says so, with the copy's size, and sends nothing until you choose **Make the link**.
+  The copy holds the pictures at up to 1920 × 1080 and the music, never the video clips (the
+  sheet says how many it leaves out); a slideshow of video clips only gets no link. A meter shows
+  the upload, and **Cancel** stops it; the next try reuses what was already sent. Your pictures
+  on this device stay as they are. The link then shows the slideshow as it was when you made it
+  (the sheet gives the date): your later edits reach it only with **Update the link**, which
+  keeps the address. Turning the link off deletes the copy from the server.
 - **Send a video**: an MP4 you can send with a messenger or put on a TV stick. Making it takes about as long as the slideshow, and Glissando has to stay in front meanwhile; if making the video paused because Glissando was in the background, the sheet says so when you come back, nothing is lost, and it carries on. Where the browser cannot make AAC sound (some Chromium builds), the row says the video won't play on iPhone, iPad or Apple TV; create it in Safari for those.
 
 **Watch together** (server slideshows on a self-hosted Glissando)

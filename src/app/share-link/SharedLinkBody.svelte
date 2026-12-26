@@ -3,6 +3,7 @@
   import RadioGroup from "../components/RadioGroup.svelte";
   import { getTranslator } from "../i18n/context";
   import QrCodeFigure from "./QrCodeFigure.svelte";
+  import { sharePromise } from "./share-summary";
   import { SHARE_EXPIRY_CHOICES, DEFAULT_SHARE_EXPIRY, type ShareExpiryId } from "./share-expiry";
   import type { ShareLinkSession } from "./share-link-session";
   import type { SharedLink } from "./shared-link";
@@ -17,6 +18,8 @@
     qrCodeShown,
     title,
     hasMusic,
+    copyMadeAt = null,
+    onUpdate = () => {},
   }: {
     session: ShareLinkSession;
     link: SharedLink;
@@ -27,9 +30,14 @@
     /** The slideshow's title, handed to the browser's share sheet. */
     title: string;
     hasMusic: boolean;
+    /** A device slideshow's link shows its copy, sent at this ISO 8601 time; null otherwise. */
+    copyMadeAt?: string | null;
+    /** "Update the link": sends the slideshow again into the same copy. */
+    onUpdate?: () => void;
   } = $props();
 
-  const { t, formatDate } = getTranslator();
+  const translator = getTranslator();
+  const { t, formatDate } = translator;
   const options = $derived(
     SHARE_EXPIRY_CHOICES.map(({ id, label }) => ({ value: id, label: t(label) })),
   );
@@ -51,7 +59,7 @@
 </script>
 
 {#if !link.expired}
-  <p class="promise">{t(hasMusic ? "share.promise" : "share.promiseSilent", { title })}</p>
+  <p class="promise">{sharePromise(translator, { title, hasMusic })}</p>
 {/if}
 <div class="link-box">
   <output class="mono" aria-label={t("share.link")}>{link.url}</output>
@@ -92,8 +100,17 @@
 {#if qrCodeShown}
   <QrCodeFigure url={link.url} />
 {/if}
+{#if copyMadeAt !== null}
+  <div class="end">
+    <p>{t("share.copyAsOf", { date: formatDate(copyMadeAt) })}</p>
+    <button class="btn" type="button" onclick={onUpdate}>{t("share.updateCopy")}</button>
+  </div>
+{/if}
 <div class="end">
-  <p>{endLine} {t("share.liveBefore")}</p>
+  <p>
+    {endLine}
+    {#if copyMadeAt === null}{t("share.liveBefore")}{/if}
+  </p>
   <button
     bind:this={changeButton}
     class="btn"

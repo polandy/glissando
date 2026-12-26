@@ -258,6 +258,7 @@
   {onLookAgain}
   {setAside}
   linkSession={serverRows?.shareLink ?? null}
+  deviceCopy={serverRows?.deviceCopy ?? null}
   {exportState}
   {onExport}
   {onShareOpened}
