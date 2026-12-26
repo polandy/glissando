@@ -75,7 +75,7 @@ test("E2E-089 the Share button's chooser opens each row's own sheet, Zurück ret
   await expect(page.getByRole("button", { name: "Teilen", exact: true })).toBeFocused();
 });
 
-test("E2E-199 offline, the Share sheet marks the link and the TV as needing the Glissando server and still makes a video row available", async ({
+test("E2E-203 offline, the Share sheet marks the link and the TV as needing the Glissando server and still makes a video row available", async ({
   page,
 }) => {
   await openServerSlideshow(page);

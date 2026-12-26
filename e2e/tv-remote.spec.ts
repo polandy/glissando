@@ -2,6 +2,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { GERMAN_BROWSER } from "./support/app";
 import { openApp } from "./support/browser";
+import { expectNoSidewaysOverflow } from "./support/overflow";
 import { createServerSlideshow } from "./support/server-slideshow";
 import {
   TV_CODE_LENGTH,
@@ -14,6 +15,12 @@ import {
 import { chooseShareRow } from "./support/share";
 
 test.use(GERMAN_BROWSER);
+
+const COVER_VIEWPORTS = [
+  { width: 360, height: 800 },
+  { width: 390, height: 844 },
+  { width: 1194, height: 834 },
+];
 
 const SHOW_THIS = /^„.+“ auf dem Fernseher zeigen$/;
 const OTHER_TITLE = "Winter in den Bergen";
@@ -158,7 +165,7 @@ test("E2E-193 Back from the remote leaves the TV playing, On TV and the Share sh
   await expect(page.getByRole("dialog", { name: "Auf dem Fernseher zeigen" })).toBeVisible();
 });
 
-test("E2E-200 after a reload the slideshow's On TV button leads back to the running remote", async ({
+test("E2E-204 after a reload the slideshow's On TV button leads back to the running remote", async ({
   page,
 }) => {
   const server = await openServerSlideshow(page);
@@ -170,6 +177,11 @@ test("E2E-200 after a reload the slideshow's On TV button leads back to the runn
   await expect(running).toBeVisible();
 
   await page.reload();
+  for (const viewport of COVER_VIEWPORTS) {
+    await page.setViewportSize(viewport);
+    await expect(running).toBeEnabled();
+    await expectNoSidewaysOverflow(page, `running ${String(viewport.width)} px`);
+  }
   await running.click();
 
   await expectRemoteInApp(page, code);
