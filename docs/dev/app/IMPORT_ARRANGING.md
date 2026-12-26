@@ -33,13 +33,13 @@ https://polandy.github.io/glissando-assets/mockups/import-arrange/
 The strip is the editor's (`screens/slideshow/PictureStrip.svelte`, `SelectionBar.svelte`; a tap
 selects, ADR-0039): everything in [SELECTING_SEVERAL.md](slideshow-editing/SELECTING_SEVERAL.md)
 holds, on stored pictures, while the import runs. There is no arranging: no Earlier, Later, drag,
-Shift+arrows or "Sort by date". The strip head's Shuffle button is shown and does nothing. The strip
-head reads "Capture order"; while the import runs it adds "· new pictures are sorted in by date". The
-selection bar has **View** (the picture full screen, [PICTURE_VIEWER.md](PICTURE_VIEWER.md), as do F
-on a focused tile and a double-click with a mouse), Remove and Done. No title-slide tiles; the
-placeholders follow the last picture. The head's button is the only add control, shown where "Add
-pictures" or "From Immich" is on offer (none while adding to a server slideshow with neither). The
-pictures go into the slideshow as ADDING_PICTURES.md places them.
+Shift+arrows, "Shuffle" or "Sort by date". The strip head reads "Capture order"; while the import
+runs it adds "· new pictures are sorted in by date". The selection bar has **View**
+(the picture full screen, [PICTURE_VIEWER.md](PICTURE_VIEWER.md), as do F on a focused tile and a
+double-click with a mouse), Remove and Done. No title-slide tiles; the placeholders
+follow the last picture. The head's button is the only add control, shown where "Add pictures"
+or "From Immich" is on offer (none while adding to a server slideshow with neither). The pictures
+go into the slideshow as ADDING_PICTURES.md places them.
 
 ## Keys (on a focused tile)
 
