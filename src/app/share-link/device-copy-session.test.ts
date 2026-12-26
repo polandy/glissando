@@ -163,6 +163,19 @@ describe("A device slideshow's link through a copy (share_link/IN_THE_APP.md)", 
     expect(ports.copies.get("show")).toBeUndefined();
   });
 
+  it("says that the slideshow could not be read for the copy, and reads it again", async () => {
+    const { session, shown, errors } = await deviceCopyHarness(TWO);
+    shown.slideshow = { ...TWO, pictures: [...TWO.pictures, devicePicture("lost")] };
+
+    await session.open();
+    expect(session.state).toEqual({ kind: "failed", failure: "unexpected" });
+    expect(errors.splice(0)).toHaveLength(1);
+
+    shown.slideshow = TWO;
+    await session.retry();
+    expect(session.state).toEqual({ kind: "before", sizeBytes: 8, clipCount: 0 });
+  });
+
   it("says that a failed update left the link on, and updates on Try again", async () => {
     const { session, link, control, ports } = await deviceCopyHarness(TWO);
     await session.open();

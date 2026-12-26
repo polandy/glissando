@@ -187,7 +187,9 @@ describe("The link sheet of a slideshow on this device (share_link/IN_THE_APP.md
     expect(sheet.text()).not.toContain("Deine Änderungen erscheinen auch hinter dem Link.");
     expect(sheet.hasButton("Link ausschalten")).toBe(true);
 
+    const copying = reached(sheet.copy.session, "copying");
     await sheet.click("Link aktualisieren");
+    await copying;
     await reached(sheet.copy.session, "link");
     flushSync();
     expect(sheet.copy.server.published).toBe(2);
