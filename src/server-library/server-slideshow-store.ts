@@ -10,7 +10,11 @@ import type { DecodedPicture } from "../import/downscale";
 import { decodeImmichPhoto } from "../import/immich-picture-source";
 import type { StoredFocus } from "../library/picture-focus";
 import type { SlideshowStore } from "../library/library-store";
-import { MediaNotFoundError, SlideshowNotFoundError } from "../library/library-store";
+import {
+  MediaNotFoundError,
+  SlideshowChangedError,
+  SlideshowNotFoundError,
+} from "../library/library-store";
 import { OwnRevisions } from "../library/own-revisions";
 import type { StoredSlideshow } from "../library/stored-slideshow";
 import { serverDocumentFor, storedSlideshowFrom } from "./server-document";
@@ -250,14 +254,6 @@ export class ServerSlideshowStore implements SlideshowStore {
       if (error instanceof ImmichUnavailableError) this.#options.reportUnavailable(error.kind);
       throw error;
     }
-  }
-}
-
-/** An edit named a revision the slideshow no longer has: it changed on another device. */
-export class SlideshowChangedError extends Error {
-  constructor(readonly current: StoredSlideshow) {
-    super(`slideshow "${current.id}" changed on another device; the edit was not applied`);
-    this.name = "SlideshowChangedError";
   }
 }
 

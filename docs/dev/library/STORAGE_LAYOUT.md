@@ -23,7 +23,15 @@ replace the record through `updateSlideshow`, which reads it in the same transac
 `SlideshowNotFoundError` when it is gone (`updateSlideshowWith(id, edit)` does the same with a pure
 edit of the record as stored), so an edit (or an Undo) from a tab still showing a
 slideshow deleted elsewhere never brings it back; that tab goes back to start with the toast
-"This slideshow no longer exists." `ownOrder` marks pictures the user reordered. A picture's
+"This slideshow no longer exists." Every write of the record through `updateSlideshow` or
+`updateSlideshowWith` raises its optional `revision` (absent counts as 0, so older records need no
+migration). `updateSlideshow` stores only an edit whose `revision`, followed through the writes this
+store (one tab or window) made itself, is the stored one; otherwise it throws `SlideshowChangedError`
+with the record as stored, and the screen shows that with the toast "Changed in another window or on
+another device. Showing the latest version." So a tab still showing an older version never writes
+it over what another tab or window saved, and pictures another tab's import added stay referenced.
+Edits with a function and the screen's own saves (which take those edits over) move the base on;
+a reread does not. `ownOrder` marks pictures the user reordered. A picture's
 optional `kenBurns` (`{ from, to }`, two framings as in the player's JSON: zoom 1 to
 `MAX_OWN_KEN_BURNS_ZOOM` = 3, centre 0..1) is its chosen motion from the picture editor; absent, the
 motion is automatic (ADR-0006). `setPictureKenBurns` validates it before it is stored

@@ -19,9 +19,13 @@ export interface LibraryStore {
   putVideo(id: string, blob: Blob): Promise<void>;
   /** Writes the record atomically; replaces one with the same id. */
   saveSlideshow(slideshow: StoredSlideshow): Promise<void>;
-  /** Throws `SlideshowNotFoundError` when gone, so an edit never revives a deleted slideshow. */
+  /**
+   * `slideshow.revision` names the version the edit was made on, followed through this store's own
+   * later writes; `SlideshowChangedError` when the record moved on elsewhere, `SlideshowNotFoundError`
+   * when gone, so an edit never revives a deleted slideshow.
+   */
   updateSlideshow(slideshow: StoredSlideshow): Promise<void>;
-  /** One transaction; `SlideshowNotFoundError` when gone; an `edit` error keeps the record. */
+  /** One transaction raising the revision; `SlideshowNotFoundError` when gone; an `edit` error keeps the record. */
   updateSlideshowWith(
     id: string,
     edit: (current: StoredSlideshow) => StoredSlideshow,
@@ -107,6 +111,16 @@ export class SlideshowNotFoundError extends Error {
   constructor(readonly slideshowId: string) {
     super(`no slideshow with id "${slideshowId}" is stored on this device`);
     this.name = "SlideshowNotFoundError";
+  }
+}
+
+/** An update was based on an older revision than the stored one: another device or window saved since. */
+export class SlideshowChangedError extends Error {
+  constructor(readonly current: StoredSlideshow) {
+    super(
+      `slideshow "${current.id}" changed in another window or on another device; the edit was not applied`,
+    );
+    this.name = "SlideshowChangedError";
   }
 }
 

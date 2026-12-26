@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { SlideshowNotFoundError } from "../library/library-store";
 import { serverDocumentFor } from "./server-document";
 import { ServerLibraryUnavailableError } from "./server-library-client";
-import { SlideshowChangedError } from "./server-slideshow-store";
+import { SlideshowChangedError, SlideshowNotFoundError } from "../library/library-store";
 import { serverSlideshow, serverStoreHarness } from "./testing/server-store-harness";
 
 async function rejection(promise: Promise<unknown>): Promise<unknown> {
@@ -135,7 +134,7 @@ describe("ServerSlideshowStore editing", () => {
     const seeded = await seed();
 
     const error = await rejection(
-      store.updateSlideshow({ ...seeded, revision: undefined, title: "Unbased" }),
+      store.updateSlideshow({ ...serverSlideshow({ title: "Unbased" }), id: seeded.id }),
     );
 
     expect(error).toBeInstanceOf(Error);

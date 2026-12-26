@@ -22,7 +22,7 @@ import {
   VIDEOS,
   type StoreName,
 } from "./indexeddb-schema";
-import { editSlideshowRecord } from "./indexeddb-edit";
+import { SlideshowRecordEdits } from "./indexeddb-edit";
 import { CLEAN_UP_STORES, deleteUnreferenced, measureMediaBytes } from "./indexeddb-media";
 import type { MusicBeats } from "../beats";
 import type { MusicLoudness } from "../loudness";
@@ -34,6 +34,7 @@ export { LIBRARY_DATABASE_NAME } from "./indexeddb-schema";
 export class IndexedDbLibraryStore implements LibraryStore {
   readonly #database: IDBDatabase;
   readonly #storeBlobs: boolean;
+  readonly #edits = new SlideshowRecordEdits();
 
   /** `storeBlobs` writes media as Blobs; false writes bytes, for browsers that refuse Blobs. */
   constructor(
@@ -84,15 +85,15 @@ export class IndexedDbLibraryStore implements LibraryStore {
     });
   }
 
-  async updateSlideshow(slideshow: StoredSlideshow): Promise<void> {
-    await this.updateSlideshowWith(slideshow.id, () => slideshow);
+  updateSlideshow(slideshow: StoredSlideshow): Promise<void> {
+    return this.#edits.update(this.#database, slideshow);
   }
 
   updateSlideshowWith(
     id: string,
     edit: (current: StoredSlideshow) => StoredSlideshow,
   ): Promise<StoredSlideshow> {
-    return editSlideshowRecord(this.#database, id, edit);
+    return this.#edits.edit(this.#database, id, edit);
   }
 
   async listSlideshows(): Promise<readonly StoredSlideshow[]> {

@@ -53,8 +53,8 @@ By its source, Immich on the server: [NEW_SLIDESHOW_HOME.md](NEW_SLIDESHOW_HOME.
   was made on: the one the screen opened or a refusal showed, moved on only by this app's own
   saves. A reread or list (after playing, "Show on TV", a focus scan) never moves it, so an edit
   of a version another device has replaced is refused, not stored over it. 412: the
-  edit is not applied, the edits queued behind it (made on the same version) are dropped, the screen shows the returned current version and the toast "Changed on
-  another device. Showing the latest version." 404: back to start with "This slideshow no longer
+  edit is not applied, the edits queued behind it (made on the same version) are dropped, the screen shows the returned current version and the toast "Changed in
+  another window or on another device. Showing the latest version." 404: back to start with "This slideshow no longer
   exists." A network failure: the edit and those queued behind it are not applied, the coral toast "Couldn't save. Your
   Glissando server isn't answering." and the screen keeps the last saved version.
 - **Adding pictures**: Immich only, linked, as a new server slideshow's (the lead leaves out

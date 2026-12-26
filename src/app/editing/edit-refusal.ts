@@ -1,6 +1,6 @@
 import type { StoredSlideshow } from "../../library/stored-slideshow";
 import { ServerLibraryUnavailableError } from "../../server-library/server-library-client";
-import { SlideshowChangedError } from "../../server-library/server-slideshow-store";
+import { SlideshowChangedError } from "../../library/library-store";
 import type { Translator } from "../i18n/translator";
 import type { ToastMessage } from "../toast/toaster";
 

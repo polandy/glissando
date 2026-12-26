@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SlideshowChangedError } from "../../server-library/server-slideshow-store";
+import { SlideshowChangedError } from "../../library/library-store";
 import { ServerLibraryUnavailableError } from "../../server-library/server-library-client";
 import { serverStoreHarness } from "../../server-library/testing/server-store-harness";
 import type { EditRefusal } from "./edit-refusal";

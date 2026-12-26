@@ -21,7 +21,9 @@ lose its change to the next edit, or undo one.
   level (`RunningImports`, `src/app/import/running-imports.ts`), across screens.
 - The import changes the slideshow only through a read-modify-write on the stored record
   (`updateSlideshowWith`). It hands the same edit to the open screen, whose editor applies it to
-  the version it shows (`SlideshowEditor.takeOver`), so the editor's next save contains it.
+  the version it shows (`SlideshowEditor.takeOver`), so the editor's next save contains it. A
+  screen in another tab or window, which takes nothing over, is refused when it saves the version
+  from before the import's edit (`StoredSlideshow.revision`, library/STORAGE_LAYOUT.md).
 - The check, the title and the notices follow once the last picture is in, also after "Stop" and
   after a full storage. A picture the user moved or edited is never set aside, and a title the user
   gave stays: it is compared with the one the creation gave, which is kept in memory.

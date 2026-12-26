@@ -1,3 +1,5 @@
+import type { StoredSlideshow } from "./stored-slideshow";
+
 /** The revisions a store wrote itself, so an edit based on one goes on from its own later writes. */
 export class OwnRevisions {
   readonly #next = new Map<string, Map<number, number>>();
@@ -18,4 +20,9 @@ export class OwnRevisions {
     }
     return revision;
   }
+}
+
+/** A record stored before revisions were counted is revision 0. */
+export function revisionOf(slideshow: StoredSlideshow): number {
+  return slideshow.revision ?? 0;
 }

@@ -7,22 +7,59 @@ import {
   withImportNote,
 } from "../slideshow-queries";
 import type { ImportNote, LibraryStore, MediaClaim, PictureBlobs } from "../library-store";
-import { MediaNotFoundError, SlideshowNotFoundError } from "../library-store";
+import {
+  MediaNotFoundError,
+  SlideshowChangedError,
+  SlideshowNotFoundError,
+} from "../library-store";
+import { OwnRevisions, revisionOf } from "../own-revisions";
 import type { StoredSlideshow } from "../stored-slideshow";
 import type { MusicBeats } from "../../beats";
 import type { MusicLoudness } from "../../loudness";
 import type { StoredFocus } from "../picture-focus";
 
+function emptyLibrary() {
+  return {
+    slideshows: new Map<string, StoredSlideshow>(),
+    pictures: new Map<string, PictureBlobs>(),
+    music: new Map<string, Blob>(),
+    videos: new Map<string, Blob>(),
+    imports: new Map<string, MediaClaim>(),
+    focus: new Map<string, StoredFocus>(),
+    beats: new Map<string, MusicBeats>(),
+    loudness: new Map<string, MusicLoudness>(),
+  };
+}
+
 /** An in-memory `LibraryStore` for tests; holds copies, like a real store, so callers share nothing. */
 export class MemoryLibraryStore implements LibraryStore {
-  readonly #slideshows = new Map<string, StoredSlideshow>();
-  readonly #pictures = new Map<string, PictureBlobs>();
-  readonly #music = new Map<string, Blob>();
-  readonly #videos = new Map<string, Blob>();
-  readonly #imports = new Map<string, MediaClaim>();
-  readonly #focus = new Map<string, StoredFocus>();
-  readonly #beats = new Map<string, MusicBeats>();
-  readonly #loudness = new Map<string, MusicLoudness>();
+  readonly #library: ReturnType<typeof emptyLibrary>;
+  readonly #slideshows: Map<string, StoredSlideshow>;
+  readonly #pictures: Map<string, PictureBlobs>;
+  readonly #music: Map<string, Blob>;
+  readonly #videos: Map<string, Blob>;
+  readonly #imports: Map<string, MediaClaim>;
+  readonly #focus: Map<string, StoredFocus>;
+  readonly #beats: Map<string, MusicBeats>;
+  readonly #loudness: Map<string, MusicLoudness>;
+  readonly #own = new OwnRevisions();
+
+  constructor(library = emptyLibrary()) {
+    this.#library = library;
+    this.#slideshows = library.slideshows;
+    this.#pictures = library.pictures;
+    this.#music = library.music;
+    this.#videos = library.videos;
+    this.#imports = library.imports;
+    this.#focus = library.focus;
+    this.#beats = library.beats;
+    this.#loudness = library.loudness;
+  }
+
+  /** A second store over the same data, as another tab or window opens the library. */
+  otherWindow(): MemoryLibraryStore {
+    return new MemoryLibraryStore(this.#library);
+  }
 
   putPicture(id: string, blobs: PictureBlobs): Promise<void> {
     this.#pictures.set(id, { display: blobs.display, thumbnail: blobs.thumbnail });
@@ -45,10 +82,16 @@ export class MemoryLibraryStore implements LibraryStore {
   }
 
   updateSlideshow(slideshow: StoredSlideshow): Promise<void> {
-    if (!this.#slideshows.has(slideshow.id)) {
-      return Promise.reject(new SlideshowNotFoundError(slideshow.id));
+    const { id } = slideshow;
+    const current = this.#slideshows.get(id);
+    if (current === undefined) {
+      return Promise.reject(new SlideshowNotFoundError(id));
     }
-    return this.saveSlideshow(slideshow);
+    if (revisionOf(current) !== this.#own.latestFrom(id, revisionOf(slideshow))) {
+      return Promise.reject(new SlideshowChangedError(structuredClone(current)));
+    }
+    this.#write(slideshow, current);
+    return Promise.resolve();
   }
 
   updateSlideshowWith(
@@ -60,12 +103,18 @@ export class MemoryLibraryStore implements LibraryStore {
       return Promise.reject(new SlideshowNotFoundError(id));
     }
     try {
-      const edited = edit(structuredClone(current));
-      this.#slideshows.set(id, structuredClone(edited));
-      return Promise.resolve(structuredClone(edited));
+      return Promise.resolve(this.#write(edit(structuredClone(current)), current));
     } catch (error) {
       return Promise.reject(error as Error);
     }
+  }
+
+  #write(slideshow: StoredSlideshow, current: StoredSlideshow): StoredSlideshow {
+    const from = revisionOf(current);
+    const saved = { ...slideshow, revision: from + 1 };
+    this.#slideshows.set(saved.id, structuredClone(saved));
+    this.#own.wrote(saved.id, from, saved.revision);
+    return structuredClone(saved);
   }
 
   listSlideshows(): Promise<readonly StoredSlideshow[]> {
