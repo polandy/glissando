@@ -121,7 +121,12 @@ Every response carries `X-Content-Type-Options: nosniff` and a Content-Security-
 forbids framing the page and loads scripts, media and connections from the page's own origin
 only (plus the sample music's host, `polandy.github.io`). Your proxy must be on a private
 network (as Docker's is) and send `X-Forwarded-For`, so that the limits on TV sessions and
-wrong TV codes apply per client, not to everyone behind the proxy. Pin a version (`ghcr.io/polandy/glissando:0.1.0`) instead of `latest` if you update
+wrong TV codes apply per client, not to everyone behind the proxy. The proxy may replace the header
+(as Traefik and Caddy do by default) or append to it (as nginx does with
+`$proxy_add_x_forwarded_for`): Glissando takes the last address in it, the one your proxy wrote, so
+a client cannot name its own. With a CDN or a second proxy in front of yours, that last address is
+the CDN's or the second proxy's, and everyone behind it shares the limits, unless you set your proxy
+to find the client's own address (nginx: `set_real_ip_from` and `real_ip_header`). Pin a version (`ghcr.io/polandy/glissando:0.1.0`) instead of `latest` if you update
 deliberately.
 
 ### Settings
@@ -217,7 +222,8 @@ skipped when playing.
 A slideshow on the server can get a link that anyone can open in a browser to watch it, without
 signing in: **Share** next to the slideshow's title, then "Send a link", which makes the link at once. Whoever has the link
 sees that slideshow with its music and captions, and nothing else: not your Immich, not your
-other slideshows, no file names or places. Your edits show up behind the link, and it works until
+other slideshows, no file names or places, and no tags inside the music files (title, cover, a
+buyer's name). Your edits show up behind the link, and it works until
 you turn it off in the same sheet. There "Change" can give it an end date (1 day, 7 days or
 30 days); by default it has none. Whoever opens it after that sees "This link has expired"; a new
 end date brings the same link back. The sheet shows until when the link works. Turning it off
@@ -232,6 +238,10 @@ the link off deletes the copy and its picture files; the daily clean-up deletes 
 had no link for a day since it was made, and one whose link expired more than 30 days ago. A
 copy's pictures may take up to 2 GiB; past that, the app says "Your Glissando server has no room
 for this copy".
+If that device is lost or reset, the app no longer knows the link, but the server does: signed in,
+open `/api/library/link-copies` on your Glissando to see every copy that has a link, with its `id`,
+title and end date (`expiresAt`, `null` without one). A `DELETE` request to `/api/library/slideshows/<id>/share` turns that link
+off and deletes the copy; the app has no button for it yet.
 
 **Let the link past your sign-in.** Links live under two paths, `/s/` (the page) and
 `/api/share/` (what the page loads); everything else stays behind your sign-in. With Authelia,

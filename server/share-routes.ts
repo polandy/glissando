@@ -19,6 +19,7 @@ import { shareDocumentOf } from "./share-document";
 import { shareLinkJson } from "./share-link-json";
 import { newShareToken } from "./share-token";
 import { slideshowRemoval } from "./slideshow-removal";
+import { withoutSongTags } from "./song-tags/without-song-tags";
 import { SLIDESHOW_KIND } from "../src/server-library/slideshow-kind";
 import { musicLoudnessToJson } from "../src/loudness/music-loudness-json";
 
@@ -96,6 +97,7 @@ function at<Item>(items: readonly Item[], position: string): Item | undefined {
 export function shareRoutes(dependencies: LibraryHandlerDependencies) {
   const { repository, musicFiles, pictureFiles, now, randomBytes, log } = dependencies;
   const removal = slideshowRemoval(dependencies);
+  const untaggedSongs = withoutSongTags(musicFiles);
   const sharedBy = <Answer extends LibraryAnswer>(
     token: string,
     answer: (record: SlideshowRecord) => Answer,
@@ -173,7 +175,7 @@ export function shareRoutes(dependencies: LibraryHandlerDependencies) {
 
     song: (token: string, position: string, request: MusicReadRequest): LibraryAnswer =>
       sharedBy(token, (record) =>
-        shareSongAnswer(repository, musicFiles, record, position, request),
+        shareSongAnswer(repository, untaggedSongs, record, position, request),
       ),
 
     pictureCheck: (token: string, position: string): LibraryAnswer =>
@@ -203,10 +205,13 @@ export function shareDocumentAnswer(
   );
 }
 
-/** The song at `position` of a shown slideshow, whole or a range of it. */
+/** Differs from the stored file's, whose tags a cache may still hold. */
+const untaggedEtag = (hash: string): string => `"${hash}-untagged"`;
+
+/** The song at `position` of a shown slideshow, whole or a range of it, from `untaggedSongs`. */
 export async function shareSongAnswer(
   repository: LibraryRepository,
-  musicFiles: MusicFileStore,
+  untaggedSongs: MusicFileStore,
   { document }: SlideshowRecord,
   position: string,
   request: MusicReadRequest,
@@ -216,9 +221,13 @@ export async function shareSongAnswer(
   if (music === undefined) {
     return errorResponse(HTTP_STATUS.notFound, "noSuchSong", "the slideshow has no such song");
   }
-  const answer = await musicFileResponse(musicFiles, music, request, {
-    [CACHE_CONTROL]: MEDIA_CACHE_CONTROL,
-  });
+  const answer = await musicFileResponse(
+    untaggedSongs,
+    music,
+    request,
+    { [CACHE_CONTROL]: MEDIA_CACHE_CONTROL },
+    untaggedEtag(music.hash),
+  );
   return answer.status === HTTP_STATUS.notFound
     ? errorResponse(HTTP_STATUS.notFound, "noSuchSong", "the slideshow has no such song")
     : answer;

@@ -40,6 +40,7 @@ Put a change in the folder whose row describes it (checked by `scripts/code-map.
 | `src/video-export/`    | saving a slideshow as video                                     |
 | `src/worker-requests/` | request and response messaging with a web worker                |
 | `server/`              | the optional library server: routes, storage and share links    |
+| `server/song-tags/`    | blanking the tags in a song that a link or a TV gets            |
 | `server/tv/`           | the server's TV sessions: codes, events and routes              |
 | `e2e/`                 | Playwright end-to-end cases                                     |
 | `e2e/support/`         | helpers and fake servers for the end-to-end cases               |

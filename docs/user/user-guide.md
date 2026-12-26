@@ -163,6 +163,7 @@ groups; choose a row and its sheet opens, with **Back** (or Esc) to the list and
   taps the link and watches in the browser, with nothing to install. The link stays up to date
   until you turn it off (the row then reads **Link is on**). Choosing the row makes the link at
   once; **Send …** hands it to your phone's share menu (where there is none, **Copy** it).
+  The songs go out without the tags in their files, such as title, cover or a buyer's name.
   **See what they see** opens it as they will, **QR code** shows it to scan. It has no end date;
   **Change** gives it one (1, 7 or 30 days). After that it shows "This link has expired" and your
   row reads **Link expired**: choose a new end date under **Change**, or turn the link off.

@@ -23,6 +23,7 @@ readonly NODE_IMAGE
 
 readonly RUN="glissando-test-$$"
 readonly NETWORK=$RUN
+readonly PUBLIC_NETWORK="$RUN-public"
 readonly UPSTREAM="$RUN-immich"
 readonly PROXY="$RUN-proxy"
 readonly UNSET="$RUN-unset"
@@ -50,7 +51,7 @@ readonly WORK
 
 cleanup() {
 	docker rm --force "$UPSTREAM" "$PROXY" "$UNSET" "$KEY_FILE_PROXY" "$STARTUP" "$LIBRARY" >/dev/null 2>&1 || true
-	docker network rm "$NETWORK" >/dev/null 2>&1 || true
+	docker network rm "$NETWORK" "$PUBLIC_NETWORK" >/dev/null 2>&1 || true
 	docker volume rm "$VOLUME" >/dev/null 2>&1 || true
 	rm -rf "$WORK"
 }

@@ -39,8 +39,8 @@ the server.
   same transaction as the write. An `If-Match` other than the
   current `"<revision>"` (also `*` or a weak tag) is a stale one: 412.
 - **Music storage** (ADR-0065): an upload is streamed to a hash-named file in `<data dir>/music/`
-  and read from it; the row holds the hash and size and there is no `bytes` column (schema step 5). Deleting
-  a row deletes its file only when no other row has the same hash. A row whose file is missing answers 404. A shared song (`/api/share/{token}/songs/{n}`, the TV's `show/songs/{n}`) answers `Range` the same way.
+  and read from it; the row holds the hash and size; there is no `bytes` column (schema step 5). Deleting
+  a row deletes its file only when no other row has the same hash. A row without its file answers 404. A shared song (`/api/share/{token}/songs/{n}`, a TV's `show/songs/{n}`) answers `Range` alike, untagged (THE_LINK.md).
 - **Music**: a document naming, in any song, a `musicId` the server does not have is refused
   (409). Music no document references is deleted, its beats and loudness with it, on the first
   upload after `UNREFERENCED_MUSIC_GRACE_MS` (1 h, the service's injected clock) passed without an
