@@ -73,7 +73,7 @@ outside):
   `X-Glissando-Immich-Asset: <uuid>`, or `X-Glissando-Stored-Picture: <slideshowId>/<sha256>` for a
   link copy (server_library/PICTURE_FILES.md, Link copies). Otherwise it answers 404 `notShared`,
   `expired` or `noSuchPicture` (also for an asset id that is no UUID, so nothing else lands in
-  Immich's path, and for a stored picture whose file is gone).
+  Immich's path, and for a stored picture whose file is gone or is not the size its row records).
 - The file's name comes from the document and the slideshow's own id, never from the request: the
   request gives only the token and the number, and Caddy drops both headers when a client sends them.
   Caddy passes a non-2xx answer on to the client as it is. Caddy answers every other
