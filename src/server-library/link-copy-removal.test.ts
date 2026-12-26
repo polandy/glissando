@@ -55,9 +55,9 @@ describe("The copy of a deleted device slideshow (share_link/DEVICE_COPY.md)", (
   });
 
   it("counts a copy the server has already deleted as removed", async () => {
-    const { ports, service, logged } = await linkedCopy();
+    const { ports, api, logged } = await linkedCopy();
     const copyId = ports.copies.get("show")?.copyId ?? "";
-    service.send("DELETE", `/api/library/slideshows/${copyId}`);
+    await api.fetch(new URL(`api/library/slideshows/${copyId}`, api.appUrl), { method: "DELETE" });
 
     await removeLinkCopy("show", ports);
 

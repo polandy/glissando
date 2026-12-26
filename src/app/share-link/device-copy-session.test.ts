@@ -181,12 +181,13 @@ describe("A device slideshow's link through a copy (share_link/IN_THE_APP.md)", 
   });
 
   it("shows the working link of a new copy once an update finds the copy gone", async () => {
-    const { session, link, ports, service } = await deviceCopyHarness(TWO);
+    const { session, link, ports, service, api } = await deviceCopyHarness(TWO);
     await session.open();
     await session.makeLink();
     const gone = ports.copies.get("show")?.copyId ?? "";
     // Deleted on the server meanwhile, as its clean-up or another device may do.
-    service.send("DELETE", `/api/library/slideshows/${gone}`);
+    const path = `api/library/slideshows/${gone}`;
+    await api.fetch(new URL(path, api.appUrl), { method: "DELETE" });
 
     await session.update();
 
