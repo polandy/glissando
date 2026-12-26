@@ -1157,7 +1157,8 @@ export const de = {
     other: "Alle {count} von diesem Gerät · läuft offline",
   },
   "server.storageMixed": "{immich} aus Immich, {device} von diesem Gerät · läuft offline",
-  "server.changedElsewhere": "Auf einem anderen Gerät geändert. Hier ist die neueste Fassung.",
+  "server.changedElsewhere":
+    "In einem anderen Fenster oder auf einem anderen Gerät geändert. Hier ist die neueste Fassung.",
   "server.saveFailed": "Nicht gespeichert. Dein Glissando-Server antwortet nicht.",
   "server.missingTile": "Nicht mehr in Immich",
   "server.missingNotice": {

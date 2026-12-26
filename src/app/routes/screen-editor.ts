@@ -20,7 +20,7 @@ export type ScreenEditorPorts = Pick<
   | "chosenSongMarks"
 >;
 
-/** A server slideshow's refused edit is told in a toast. */
+/** A refused edit is told in a toast. */
 export function createScreenEditor(
   initial: StoredSlideshow,
   ports: ScreenEditorPorts,

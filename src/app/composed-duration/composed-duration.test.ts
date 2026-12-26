@@ -112,10 +112,10 @@ describe("one total duration everywhere", () => {
     await store.putMusicBeats("m1", BEATS);
     await store.saveSlideshow(SHOW);
     const writes: string[] = [];
-    const write = inner.updateSlideshowWith.bind(inner);
-    inner.updateSlideshowWith = (id, edit) => {
-      writes.push(id);
-      return write(id, edit);
+    const write = inner.updateSlideshow.bind(inner);
+    inner.updateSlideshow = (slideshow) => {
+      writes.push(slideshow.id);
+      return write(slideshow);
     };
 
     const updated = store.updateSlideshow({ ...SHOW, title: "Summer", secondsPerPicture: 10 });

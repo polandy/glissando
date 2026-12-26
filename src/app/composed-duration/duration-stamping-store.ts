@@ -26,7 +26,11 @@ export function stampingComposedDuration(store: LibraryStore): LibraryStore {
   const overrides: Partial<LibraryStore> = {
     saveSlideshow: async (slideshow) => store.saveSlideshow(await stamped(slideshow)),
     updateSlideshow: async (slideshow) => {
-      await updateSlideshowWith(slideshow.id, () => slideshow);
+      await store.updateSlideshow(slideshow);
+      const analysis = await storedSongsAnalysis(store, songIds(slideshow));
+      await store.updateSlideshowWith(slideshow.id, (current) =>
+        withComposedDuration(current, analysis),
+      );
     },
     updateSlideshowWith,
     putMusicBeats: async (musicId, beats) => {

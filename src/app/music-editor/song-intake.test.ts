@@ -140,6 +140,38 @@ describe("SongIntake", () => {
     expect(editor.added).toEqual([]);
     expect(errors).toEqual([]);
   });
+
+  it("adds no song whose upload finishes after leaving, and releases its media", async () => {
+    const log: string[] = [];
+    let finishUpload = (): void => undefined;
+    const uploaded = new Promise<void>((resolve) => {
+      finishUpload = resolve;
+    });
+    let uploading = (): void => undefined;
+    const started = new Promise<void>((resolve) => {
+      uploading = resolve;
+    });
+    const { intake, editor, errors } = intakeWith({
+      storage: {
+        store: async () => {
+          uploading();
+          await uploaded;
+          return { id: "song-1", release: () => Promise.resolve(void log.push("release song-1")) };
+        },
+        storeSample: () => Promise.reject(new Error("no sample in this case")),
+      },
+    });
+
+    const adding = intake.add([mp3("Morning Drive.mp3")]);
+    await started;
+    intake.dispose();
+    finishUpload();
+    await adding;
+
+    expect(log).toEqual(["release song-1"]);
+    expect(editor.added).toEqual([]);
+    expect(errors).toEqual([]);
+  });
 });
 
 describe("deviceSongStorage", () => {

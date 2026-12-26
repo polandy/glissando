@@ -49,11 +49,13 @@ By its source, Immich on the server: [NEW_SLIDESHOW_HOME.md](NEW_SLIDESHOW_HOME.
   "Saving …" while an edit is in flight. A device slideshow's row reads "On this device" with
   "All 24 from Immich · plays offline" or "20 from Immich, 4 from this device · plays offline"
   (only when the server library is on).
-- **Edits** go through the same editors; each is a `PUT` with the revision last seen. 412: the
-  edit is not applied, the screen shows the returned current version and the toast "Changed on
-  another device. Showing the latest version." 404: back to start with "This slideshow no longer
-  exists." A network failure: the edit is not applied, the coral toast "Couldn't save. Your
-  Glissando server isn't answering." and the screen keeps the last saved version.
+- **Edits** go through the same editors; each is a `PUT` naming the revision of the version it
+  was made on, never one a reread or list saw (ADR-0018). 412: the edit and those
+  queued behind it are not applied, the screen shows the returned current version and the toast
+  "Changed in another window or on another device. Showing the latest version." 404: back to
+  start with "This slideshow no longer exists." A network failure: the edit and those queued
+  behind it are not applied, the coral toast "Couldn't save. Your Glissando server isn't
+  answering." and the screen keeps the last saved version.
 - **Adding pictures**: Immich only, linked, as a new server slideshow's (the lead leaves out
   downscaling); "Add" stores them with one edit at the revision last seen. Refused as an edit
   is, with its toasts: 412 adds nothing and the add screen takes the current version (its
@@ -113,10 +115,9 @@ By its source, Immich on the server: [NEW_SLIDESHOW_HOME.md](NEW_SLIDESHOW_HOME.
   device; an edit at a stale revision `SlideshowChangedError` carrying the current slideshow; a
   server out of reach or failing (network, 5xx) `ServerLibraryUnavailableError`; a picture Immich
   answers 404 for `PictureMissingFromImmichError`; Immich itself unavailable
-  `ImmichUnavailableError` (also reported to `ImmichAvailability`). Edits are applied one at a
-  time, each naming the revision the one before left; one that failed leaves the last saved
-  version as the one the next edit names. A list or read answered with an older revision than
-  the one last seen (sent before an edit, answered after it) keeps the newer one.
+  `ImmichUnavailableError` (also reported to `ImmichAvailability`). `updateSlideshow` names the edited version's `revision` (ADR-0018). `updateSlideshowWith` edits the version last seen. A list or
+  read answered with an older revision than the one last seen (sent before an edit, answered
+  after it) keeps the newer one.
 - Before playing, the player measures and prepares the pictures in this device's quality
   ([app/PREPARING.md](../app/PREPARING.md), ADR-0027): 1440 from `playbackPictureBlob`, 4K from
   `pictureBlob` (`serverRenditionFor` in `server-playing.ts`). It opens them from the prepared
