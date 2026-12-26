@@ -73,8 +73,10 @@ export function fakeDeviceCopySession({
     /** Awaited after the first picture while set. */
     gate: null as Promise<void> | null,
     published: 0,
+    /** The last publish, settled once it has ended either way. */
+    running: null as Promise<PublishedLinkCopy> | null,
   };
-  const publish = async (
+  const publishing = async (
     stored: StoredSlideshow,
     onProgress: (progress: LinkCopyProgress) => void,
     signal?: AbortSignal,
@@ -90,6 +92,7 @@ export function fakeDeviceCopySession({
     copies.set(stored.id, { copyId: COPY_ID, madeAt: COPIED_AT, finished: true });
     return { copyId: COPY_ID, leftOut: [] };
   };
+  const publish: typeof publishing = (...args) => (server.running = publishing(...args));
   const session = new DeviceCopySession(slideshow.id, link, {
     slideshow: () => Promise.resolve(slideshow),
     publish,
