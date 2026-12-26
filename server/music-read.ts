@@ -51,14 +51,20 @@ export interface MusicReadRequest {
   readonly headers: Readonly<Record<string, string | undefined>>;
 }
 
-/** The music's file as a 200, 206, 304 or 416 answer; `extraHeaders` ride on every one. */
+/** The entity tag of a file sent as stored. */
+const storedEtag = (music: MusicRecord): string => `"${music.hash}"`;
+
+/**
+ * The music's file, as `store` reads it, as a 200, 206, 304 or 416 answer; `extraHeaders` ride on
+ * every one. A store that changes the bytes needs an `etag` of its own.
+ */
 export async function musicFileResponse(
   store: MusicFileStore,
   music: MusicRecord,
   { method, headers }: MusicReadRequest,
   extraHeaders: Readonly<Record<string, string>> = {},
+  etag = storedEtag(music),
 ): Promise<LibraryResponse> {
-  const etag = `"${music.hash}"`;
   const common = {
     ...extraHeaders,
     "accept-ranges": BYTES_UNIT,

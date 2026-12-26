@@ -13,4 +13,31 @@
   Only the private API, which sits behind the owner's sign-in, ever answers with it.
 - **What a recipient gets**: the share document (below), the pictures by their position, and the
   songs by their position. Never Immich asset ids, music ids, file names, exact capture dates,
-  the slideshow's id, or anything about other slideshows.
+  the slideshow's id, the tags inside a song's file, or anything about other slideshows.
+
+## Song tags
+
+A song's file may say who owns it: a title, a comment, a cover, and in an M4A bought at iTunes the
+buyer's name and account. The public song routes (`/api/share/{token}/songs/{n}` and a TV's
+`show/songs/{n}`) send each song with its tags blank (`withoutSongTags`, `server/song-tags/`). The
+stored file and the household's own playback keep them.
+
+- **Blanked while it is sent, in place**: the bytes of a tag are overwritten with what every player
+  skips, so the file keeps its length, the audio its position, and a `Range` means the same bytes. No
+  second copy is stored, so songs uploaded at any time are covered. A copy stripped at upload would
+  need its own row, backup and clean-up, and would miss the songs already stored.
+- **By format**, recognised from the first bytes, never from the `Content-Type`:
+
+  | Format   | What is blanked                                                                                                               |
+  | -------- | ----------------------------------------------------------------------------------------------------------------------------- |
+  | MP3, AAC | ID3v2 in front and behind, ID3v1, APE                                                                                         |
+  | MP4, M4A | every box that playing does not need (an allow-list, `KEPT_BOXES`): `udta`, `meta`, `uuid`, free space, the purchase's `pinf` |
+  | FLAC     | every metadata block but the stream's description and seek table, and ID3 around the file                                     |
+  | Ogg      | the comments of Vorbis, Opus and FLAC streams, pictures included; the page checksums are made anew                            |
+  | WAV      | every chunk but `fmt `, `fact` and `data`                                                                                     |
+  | WebM     | `Tags`, `Attachments`, `Chapters`, the title, file names, date and track names                                                |
+
+- **Its `ETag` differs** from the stored file's (`"<hash>-untagged"`), so a browser that kept the file
+  with its tags fetches it again once its copy is a day old.
+- **Not covered**: what is part of the media itself, such as an M4A's chapter or picture track, and a
+  file in none of these formats, which goes out as it is.
