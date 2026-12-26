@@ -1,5 +1,9 @@
 import { flushSync } from "svelte";
-import { KEYBOARD_FOCUS, tapReveal, type ControlsVisibility } from "../../ui-kit/controls-visibility";
+import {
+  KEYBOARD_FOCUS,
+  tapReveal,
+  type ControlsVisibility,
+} from "../../ui-kit/controls-visibility";
 
 const FOCUSABLE = "button:not(:disabled), input:not(:disabled)";
 

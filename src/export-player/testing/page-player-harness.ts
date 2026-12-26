@@ -1,4 +1,3 @@
-import type { Scheduler } from "../../ui-kit/scheduler";
 import { vi } from "vitest";
 import {
   OPENED_PICTURE_SHOW,
@@ -106,7 +105,7 @@ const openPages: { readonly player: PagePlayer; readonly view: PageView }[] = []
 export function playerIn(
   shownView: PageView,
   hooks: PagePlayerHooks = {},
-  scheduler?: Scheduler,
+  scheduler?: Parameters<typeof createPagePlayer>[5],
 ): PagePlayer {
   const music = new MutableMusicOutput(createMusicAudioContext);
   const player = createPagePlayer(
