@@ -32,6 +32,17 @@ export interface ShareLink {
   readonly createdAt: number;
   /** When the link stops working, in ms; none when it never does. */
   readonly expiresAt?: number;
+  /** The start, in ms, of the UTC day the link was last opened; none when no opening was noted. */
+  readonly lastOpenedDay?: number;
+}
+
+/** A link copy that has a link, as the list of links reads it (ADR-0070). */
+export interface LinkCopyWithLink {
+  readonly id: string;
+  readonly document: ServerDocument;
+  /** The sizes of its picture files, added up. */
+  readonly pictureBytes: number;
+  readonly share: ShareLink;
 }
 
 /** A picture file a slideshow keeps for a link (ADR-0070). */
@@ -62,7 +73,7 @@ export interface LibraryRepository {
   /** Deletes the slideshow `id`, its share link and its picture rows. */
   deleteSlideshow(id: string): void;
   /** Gives the slideshow `id`, which exists and has no share link, the share link `link`. */
-  share(id: string, link: ShareLink): void;
+  share(id: string, link: Omit<ShareLink, "lastOpenedDay">): void;
   /**
    * Ends the share link of the slideshow `id`, which exists and has one, at `expiresAt`,
    * or never when that is `undefined`.
@@ -71,6 +82,13 @@ export interface LibraryRepository {
   /** Deletes the share link of the slideshow `id`, if it has one. */
   unshare(id: string): void;
   shareOf(id: string): ShareLink | undefined;
+  /**
+   * Notes that the share link of the slideshow `id` was opened on the UTC day that starts at `day`;
+   * writes, and answers true, only when that day is not the one noted.
+   */
+  noteShareOpened(id: string, day: number): boolean;
+  /** When this library began to note the days links are opened, in ms. */
+  opensRecordedSince(): number;
   /** The slideshow whose share link has `token`, if one has. */
   slideshowByShareToken(token: string): SlideshowRecord | undefined;
   findMusic(id: string): MusicRecord | undefined;
@@ -107,6 +125,8 @@ export interface LibraryRepository {
    * link expired before `expiredBefore`; never an ordinary slideshow.
    */
   outdatedLinkCopies(deadlines: LinkCopyDeadlines): string[];
+  /** The link copies that have a link, expired or not; newest link first, of two alike the later. */
+  linkCopiesWithLink(): LinkCopyWithLink[];
   /** The slideshow's picture files, by hash. */
   listPictures(slideshowId: string): PictureRecord[];
   findPicture(slideshowId: string, sha256: string): PictureRecord | undefined;

@@ -46,6 +46,8 @@ start_library() { # a fresh container on the same data volume
 echo "# slideshows on the server"
 request "$PROXY" GET /api/library
 expect_equal "without a data volume /api/library answers 404" 404 "$STATUS"
+request "$PROXY" GET /api/library/link-copies
+expect_equal "without a data volume the list of link copies answers 404" 404 "$STATUS"
 start_library
 request "$LIBRARY" GET /api/library
 expect_equal "with a data volume /api/library answers the discovery" "200 $DISCOVERY" "$STATUS $(cat "$WORK/body")"

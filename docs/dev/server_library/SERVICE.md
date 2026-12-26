@@ -13,7 +13,8 @@
   `music(id, content_type, uploaded_at, owner, file_hash, size)`, `music_beats(music_id, beats)`,
   `picture_focus(asset_id, detector, focus, found_at)` (ADR-0041),
   `pictures(slideshow_id, sha256, bytes, created_at)` (step 6, ADR-0070) and
-  `share_links(slideshow_id, token, created_at, expires_at, owner)` (share_link/STORAGE.md), times in
+  `share_links(slideshow_id, token, created_at, expires_at, owner, last_opened_at)` with
+  `share_link_opens(recorded_since)` (step 8, share_link/STORAGE.md), times in
   milliseconds since the epoch; `owner` is a nullable text column, unread and unwritten (ADR-0063), and every non-read request carrying a `Remote-User` header is logged as `<method> <redacted path> by "<user>"`; WAL mode; every write in one transaction. The schema version is
   `PRAGMA user_version` (`SQLITE_SCHEMA_VERSION`, the number of steps in `SQLITE_STEPS`); each step after the database's version runs with its stamp in one transaction, and a newer one stops the start, untouched (ADR-0059). Whether music or a
   picture is referenced is read from the documents (`json_extract`), so no second record of it can
@@ -34,7 +35,8 @@
 - **Picture files** (ADR-0070, `PICTURE_FILES.md`): `pictures/<slideshowId>/<sha256>` next to the
   database, one JPEG at most 8 MiB (`MAX_PICTURE_BYTES`), one slideshow's at most 2 GiB together
   (`SLIDESHOW_PICTURES_QUOTA_BYTES`). Step 6 only adds the empty `pictures` table;
-  step 7 adds `slideshows.kind`, `slideshow` on every existing row (`PICTURE_FILES.md`, Link copies).
+  step 7 adds `slideshows.kind`, `slideshow` on every existing row (`PICTURE_FILES.md`, Link copies);
+  step 8 adds the empty `share_links.last_opened_at` and notes when it ran.
 - **Clean-up** (`server/link-copy-cleanup.ts`, started by `main.ts`): once the service listens and then
   every 24 hours, on the injected clock and `Repeat` timer, it deletes
   - every link copy without a link that was created more than one day ago (a younger one may still

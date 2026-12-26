@@ -14,6 +14,8 @@ export const MAX_TV_REQUEST_BYTES = 4 * KIB;
 
 export const LIBRARY_PATH = "/api/library";
 export const SLIDESHOWS_PATH = `${LIBRARY_PATH}/slideshows`;
+/** The links to device slideshows, for whoever is signed in (`docs/dev/share_link/LINK_LIST.md`). */
+export const LINK_COPIES_PATH = `${LIBRARY_PATH}/link-copies`;
 export const MUSIC_PATH = `${LIBRARY_PATH}/music`;
 /** The most bytes of one picture file a slideshow keeps for a link (ADR-0070). */
 export const MAX_PICTURE_BYTES = 8 * MIB;

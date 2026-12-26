@@ -6,7 +6,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 /** A younger copy or file may still be uploading. */
 const UPLOAD_GRACE_MS = DAY_MS;
 /** How long an expired link can still be given a new end. */
-const EXPIRED_LINK_GRACE_MS = 30 * DAY_MS;
+export const EXPIRED_LINK_GRACE_MS = 30 * DAY_MS;
 
 interface CleanupDependencies extends RemovalDependencies {
   /** The folder `pictureFiles` keeps its files in. */

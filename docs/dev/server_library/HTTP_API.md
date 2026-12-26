@@ -22,7 +22,7 @@ the server.
 | `PUT /api/library/slideshows/{id}/focus/{assetId}` body: a `StoredFocus` | 204; 400 `invalidFocus`; 404; 409 `newerFocus`; 413 `tooLarge`; 415 `notJson`                                                                                                                                                                                                      |
 
 - **Picture files** (`…/slideshows/{id}/pictures/{sha256}`) and **link copies** (unlisted; more refusals): `PICTURE_FILES.md`.
-- **Share links** add `…/slideshows/{id}/share` (`POST`, `PUT`, `DELETE`) and the public `/api/share/` (`docs/dev/SHARE_LINK.md`).
+- **Share links** add `…/slideshows/{id}/share` (`POST`, `PUT`, `DELETE`), `…/link-copies` and the public `/api/share/` (`docs/dev/SHARE_LINK.md`).
 - **TV remote** adds `/api/library/tv/`, the public `/api/tv/` and `/api/share/{token}/tv`, served by `server/tv/` beside the library (`docs/dev/TV_REMOTE.md`).
 - **Too large**: a body over its path's limit answers 413 `tooLarge` with `Connection: close`.
   Up to `DRAIN_BUDGET_BYTES` (1 MiB) past the limit is read and dropped first so the answer
