@@ -90,9 +90,9 @@ describe("turning a share link off", () => {
     expect(library.send("DELETE", shareOf("no-such-slideshow")).json["error"]).toBe("notFound");
   });
 
-  it("happens when the slideshow is deleted", () => {
+  it("happens when the slideshow is deleted", async () => {
     const { library, id, token } = sharedLibrary();
-    library.send("DELETE", `${SLIDESHOWS}/${id}`);
+    await library.sendLater("DELETE", `${SLIDESHOWS}/${id}`);
     expect(library.send("GET", `/api/share/${token}`).json["error"]).toBe("notShared");
   });
 });

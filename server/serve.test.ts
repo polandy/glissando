@@ -109,6 +109,20 @@ describe("serve", () => {
     expect(oversized.seen.destroyed).toBe(1);
   });
 
+  it("hands the handler the path and, apart from it, the query", async () => {
+    const { response } = recordingResponse(oversizedRequest());
+    const targets: unknown[] = [];
+    const library = ({ path, query }: LibraryRequest) => {
+      targets.push([path, query]);
+      return { status: 201, headers: {}, body: "" };
+    };
+    const all: Handlers = { library, tv: library, openStreams: new Set(), isHealthy: () => true };
+
+    const dependencies = { repeatEvery: () => () => {}, logError: () => {}, log: () => {} };
+    await serve(all, dependencies, request(`${FOCUS_PATH}?kind=linkCopy`), response);
+    expect(targets).toEqual([[FOCUS_PATH, "kind=linkCopy"]]);
+  });
+
   it("logs a plain answer that cannot be written and closes the socket", async () => {
     const { lines, seen } = await serveBroken({ status: 200, headers: {}, body: "" });
     expect(lines).toHaveLength(1);
@@ -180,7 +194,7 @@ describe("GET /healthz", () => {
 const MUSIC_UPLOAD_PATH = "/api/library/music";
 
 /** A request whose chunks are the given sizes; `read` counts the chunks handed out. */
-function uploadRequest(sizes: readonly number[], path = MUSIC_UPLOAD_PATH) {
+function uploadRequest(sizes: readonly number[], path = MUSIC_UPLOAD_PATH, method = "POST") {
   const seen = { destroyed: 0, read: 0 };
   async function* body() {
     for (const size of sizes) {
@@ -189,7 +203,7 @@ function uploadRequest(sizes: readonly number[], path = MUSIC_UPLOAD_PATH) {
     }
   }
   const request = Object.assign(body(), {
-    method: "POST",
+    method,
     url: path,
     headers: { "content-type": "audio/mp4" },
     destroy: () => (seen.destroyed += 1),
@@ -223,6 +237,22 @@ describe("serve, a streamed upload", () => {
     expect(readAtHandling).toBe(0);
     expect(written.status).toBe(201);
     expect(upload.seen.destroyed).toBe(0);
+  });
+
+  it("hands the picture route the chunks and the 8 MiB limit", async () => {
+    const path = `/api/library/slideshows/some-id/pictures/${"a".repeat(64)}`;
+    const upload = uploadRequest([3], path, "PUT");
+    const { response } = recordingResponse(upload);
+    const bodies: LibraryRequest["body"][] = [];
+    const library = async (request: LibraryRequest) => {
+      bodies.push(request.body);
+      return { status: 201, headers: {}, body: "" };
+    };
+    const all: Handlers = { ...handlers({ status: 404, headers: {}, body: "" }), library };
+
+    await serve(all, quiet, upload.request, response);
+
+    expect(bodies).toEqual([{ kind: "stream", chunks: expect.anything(), limit: 8 * 1024 * 1024 }]);
   });
 
   it("drops what an early answer left unread, then keeps the connection", async () => {

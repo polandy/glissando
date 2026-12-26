@@ -1,6 +1,8 @@
 import { flushSync, tick } from "svelte";
 import { afterEach, describe, expect, it } from "vitest";
 import { ServerLibraryUnavailableError } from "../../server-library/server-library-client";
+// ShareFlow imports this sheet lazily; loading it here makes that import a cache hit, not a cold compile.
+import "../screens/slideshow/VideoExportSheet.svelte";
 import { mountControl, unmountShareSheet, LINK, errors } from "./testing/share-sheet-harness";
 
 afterEach(() => {

@@ -19,6 +19,7 @@ function documentWithTwoPictures(): ReturnType<typeof sampleDocument> {
     ...firstPicture,
     fileName: "b.jpg",
     immichAssetId: OTHER_ASSET_ID,
+    storedPicture: undefined,
   };
   return {
     ...document,

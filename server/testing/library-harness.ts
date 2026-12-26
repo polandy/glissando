@@ -11,9 +11,10 @@ import {
 } from "../library-http";
 import { createMemoryRepository } from "../memory-repository";
 import { createMemoryMusicFileStore } from "../music-files";
+import { createMemoryPictureFileStore, type PictureFileStore } from "../picture-files";
 
 /** The handler on an in-memory repository, a test-moved clock, sequential ids and bytes. */
-export function libraryHarness() {
+export function libraryHarness(pictureFiles: PictureFileStore = createMemoryPictureFileStore()) {
   const repository = createMemoryRepository();
   const musicFiles = createMemoryMusicFileStore();
   const logged: string[] = [];
@@ -24,6 +25,7 @@ export function libraryHarness() {
   const handle = createLibraryHandler({
     repository,
     musicFiles,
+    pictureFiles,
     now: () => now,
     newId,
     // Each call's bytes differ, so each token does.
@@ -32,9 +34,10 @@ export function libraryHarness() {
   });
   const send = (
     method: string,
-    path: string,
+    target: string,
     options: { body?: unknown; headers?: Record<string, string> } = {},
   ): TestResponse => {
+    const [path = "", query = ""] = target.split("?");
     const bytes =
       options.body instanceof Uint8Array
         ? options.body
@@ -44,6 +47,7 @@ export function libraryHarness() {
         handle({
           method,
           path,
+          query,
           headers: { "content-type": "application/json", ...options.headers },
           body: { kind: "received", bytes },
         }),
@@ -71,6 +75,7 @@ export function libraryHarness() {
   return {
     repository,
     musicFiles,
+    pictureFiles,
     logged,
     send,
     sendLater,

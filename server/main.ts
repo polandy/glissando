@@ -7,6 +7,7 @@ import { backupDatabase } from "./backup";
 import { InvalidLibraryConfigError, parseDataDir, parseLibraryConfig } from "./config";
 import { createLibraryHandler } from "./library-handler";
 import { openFsMusicFileStore } from "./music-files";
+import { openFsPictureFileStore } from "./picture-files";
 import { openSqliteRepository } from "./sqlite-repository";
 import { serve, type Handlers } from "./serve";
 import type { Repeat } from "./tv/event-stream";
@@ -19,6 +20,7 @@ import { createTvHandler } from "./tv/tv-routes";
 const LOOPBACK = "127.0.0.1";
 const DATABASE_FILE = "library.sqlite";
 const MUSIC_DIRECTORY = "music";
+const PICTURES_DIRECTORY = "pictures" as const;
 const BACKUP_SUFFIX = ".pre-v4";
 const LOG_PREFIX = "glissando-library:";
 const SHUTDOWN_SIGNALS = ["SIGTERM", "SIGINT"] as const;
@@ -61,6 +63,7 @@ async function start(): Promise<void> {
     backupPath: join(config.dataDir, `${DATABASE_FILE}${BACKUP_SUFFIX}`),
   });
   const musicFiles = await openFsMusicFileStore(musicDirectory);
+  const pictureFiles = await openFsPictureFileStore(join(config.dataDir, PICTURES_DIRECTORY));
   const now = () => Date.now();
   const isHealthy = () => {
     try {
@@ -75,6 +78,7 @@ async function start(): Promise<void> {
     library: createLibraryHandler({
       repository,
       musicFiles,
+      pictureFiles,
       now,
       newId: randomUUID,
       randomBytes,

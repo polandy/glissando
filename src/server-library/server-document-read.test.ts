@@ -28,8 +28,8 @@ describe("readServerDocument", () => {
     ],
     [
       "a newer version",
-      { formatVersion: 9 },
-      "formatVersion: expected a whole number from 1 to 8, got 9",
+      { formatVersion: 10 },
+      "formatVersion: expected a whole number from 1 to 9, got 10",
     ],
     ["an unknown key", { extra: true }, "extra: expected one of format, formatVersion, slideshow"],
   ])("refuses %s at the root, naming path and value", (_case, change, reason) => {

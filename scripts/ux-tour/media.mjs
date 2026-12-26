@@ -1,33 +1,5 @@
-import { chromium } from "@playwright/test";
 import { syntheticJpeg } from "./exif.mjs";
-export const OUT = process.env.UX_TOUR_OUT ?? new URL("./shots/", import.meta.url).pathname;
-export const VP = {
-  phone: {
-    viewport: { width: 390, height: 844 },
-    deviceScaleFactor: 2,
-    hasTouch: true,
-    isMobile: true,
-  },
-  desktop: { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 },
-};
-export async function launch(kind) {
-  const browser = await chromium.launch();
-  const ctx = await browser.newContext({
-    ...VP[kind],
-    colorScheme: "light",
-    locale: "en-US",
-    ignoreHTTPSErrors: true,
-    serviceWorkers: "block",
-    acceptDownloads: true,
-  });
-  const page = await ctx.newPage();
-  await page.addInitScript(() => {
-    StorageManager.prototype.persisted = () => Promise.resolve(true);
-    Element.prototype.requestFullscreen = () => Promise.reject(new TypeError("no fs"));
-  });
-  page.on("pageerror", (e) => console.log("PAGEERROR", e.message));
-  return { browser, ctx, page };
-}
+
 export function wav(seconds) {
   const rate = 8000,
     n = rate * seconds,
@@ -65,7 +37,12 @@ const COLS = [
   ["#81c784", "#e57373"],
   ["#64b5f6", "#ba68c8"],
 ];
+const generated = new Map();
+
+/** Dated synthetic pictures, drawn once per run and shared by every page. */
 export async function pictures(page, n, dayStart = 10, size = [640, 480]) {
+  const key = `${n} ${dayStart} ${size}`;
+  if (generated.has(key)) return generated.get(key);
   const out = [];
   for (let i = 0; i < n; i++) {
     const b64 = await page.evaluate(
@@ -122,31 +99,6 @@ export async function pictures(page, n, dayStart = 10, size = [640, 480]) {
     ]);
     out.push({ name: `pic-${i + 1}.jpg`, mimeType: "image/jpeg", buffer: jpg2 });
   }
+  generated.set(key, out);
   return out;
-}
-let counter = 0;
-export function shotter(page, kind, startAt = 0) {
-  counter = startAt;
-  return async (name) => {
-    counter++;
-    const f = `${OUT}${String(counter).padStart(2, "0")}-${name}-${kind}.png`;
-    await page.waitForTimeout(500);
-    await page.screenshot({ path: f });
-    console.log("shot", f.split("/").pop());
-  };
-}
-export async function dump(page) {
-  const items = await page.evaluate(() =>
-    [
-      ...document.querySelectorAll(
-        "button,a,[role=radio],[role=tab],input,[role=switch],[role=checkbox]",
-      ),
-    ]
-      .filter((e) => e.getBoundingClientRect().width > 0)
-      .map(
-        (e) =>
-          `${e.tagName}|${e.getAttribute("role") ?? ""}|${(e.getAttribute("aria-label") || e.innerText || e.value || "").replace(/\s+/g, " ").slice(0, 60)}`,
-      ),
-  );
-  console.log(items.join("\n"));
 }

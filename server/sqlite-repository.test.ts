@@ -84,6 +84,7 @@ describe("openSqliteRepository", () => {
       id: "show-a",
       revision: 1,
       createdAt: 1000,
+      kind: "slideshow",
       document: sampleDocument(),
     });
     repository.share("show-a", { token: "AAAAAAAAAAAAAAAAAAAAAA", createdAt: 2000 });
@@ -101,6 +102,7 @@ describe("openSqliteRepository", () => {
       id: "show-a",
       revision: 1,
       createdAt: 1000,
+      kind: "slideshow",
       document: sampleDocument(),
     });
     database

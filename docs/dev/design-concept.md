@@ -62,7 +62,7 @@ the only one allowed in its place.
 
 ## Checklist: a UI change against this concept
 
-Apply it to the PR's screenshots (phone 390 px and desktop 1280 px, light and dark) and its
+Apply it to the PR's screenshots (320, 390, 820 and 1280 px, light and dark) and its
 diff. Any "no" without an ADR or an approved mockup covering it blocks the PR.
 
 1. **Tokens** — no raw colour, font size, weight, radius, z-index or duration in the diff;
@@ -75,7 +75,7 @@ diff. Any "no" without an ADR or an approved mockup covering it blocks the PR.
    only for status.
 4. **States** — default, hover, focus, active/selected, disabled (with its reason), loading,
    empty and error exist and are shown or tested where they can occur.
-5. **Both widths, both themes** — the screenshots look right at 390 and 1280 px, light and
+5. **Both widths, both themes** — the screenshots look right at 320, 390, 820 and 1280 px, light and
    dark; breakpoints are 720 / 1024 only ([Layout](design-concept/LAYOUT.md)).
 6. **Touch and keyboard** — targets reach 44 px under a coarse pointer; every action is
    reachable without hover and by keyboard, the focus ring is the standard one, focus returns

@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import type { APIRequestContext, Page, Route } from "@playwright/test";
 import { maxBodyBytes, type RequestBody } from "../../server/library-http";
 import { createMemoryMusicFileStore } from "../../server/music-files";
+import { SLIDESHOW_KIND } from "../../src/server-library/slideshow-kind";
 import { createTvHub, type TvHub } from "../../server/tv/tv-hub";
 import type { LibraryRepository, SlideshowRecord } from "../../server/library-repository";
 import { createTvHandler, isStreamAnswer } from "../../server/tv/tv-routes";
@@ -36,6 +37,7 @@ function tvRepositoryOf(server: FakeGlissandoServer): LibraryRepository {
     revision,
     // The TV routes never read createdAt; a fixed value only satisfies the type.
     createdAt: 0,
+    kind: SLIDESHOW_KIND.slideshow,
     document,
   });
   return {
@@ -74,6 +76,11 @@ function tvRepositoryOf(server: FakeGlissandoServer): LibraryRepository {
     putPictureFocus: unsupported("putPictureFocus"),
     isPictureReferenced: unsupported("isPictureReferenced"),
     deletePictureFocus: unsupported("deletePictureFocus"),
+    listPictures: unsupported("listPictures"),
+    findPicture: unsupported("findPicture"),
+    insertPicture: unsupported("insertPicture"),
+    deletePicture: unsupported("deletePicture"),
+    pictureBytesOf: unsupported("pictureBytesOf"),
   };
 }
 
@@ -177,7 +184,7 @@ function attachApiRoute(
     if (picture === undefined) {
       return route.fulfill({ status: HTTP_NOT_FOUND, json: { error: "notShown", detail: "" } });
     }
-    if (server.goneFromImmich.has(picture.immichAssetId)) {
+    if (server.goneFromImmich.has(picture.immichAssetId ?? "")) {
       return route.fulfill({ status: HTTP_NOT_FOUND });
     }
     return route.fulfill({ contentType: "image/jpeg", body: photo() });

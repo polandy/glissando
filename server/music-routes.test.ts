@@ -122,7 +122,7 @@ describe("music no slideshow references", async () => {
     const song = await library.uploadMusicThroughRoute();
     library.advanceClock(2 * HOUR_MS);
     const id = library.create(sampleDocument("Deleted", song));
-    library.send("DELETE", `/api/library/slideshows/${id}`);
+    await library.sendLater("DELETE", `/api/library/slideshows/${id}`);
     await library.uploadMusicThroughRoute();
     expect((await library.sendLater("GET", `${MUSIC}/${song}`)).status).toBe(200);
   });

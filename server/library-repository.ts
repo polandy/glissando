@@ -2,6 +2,7 @@ import type { MusicBeats } from "../src/beats/music-beats";
 import type { MusicLoudness } from "../src/loudness/measure-loudness";
 import type { StoredFocus } from "../src/library/picture-focus";
 import type { ServerDocument } from "../src/server-library/server-document";
+import type { SlideshowKind } from "../src/server-library/slideshow-kind";
 
 /** What a `putPictureFocus` did: replaced the stored focus, or kept a newer one already there. */
 export type PutPictureFocusOutcome = "stored" | "newerKept";
@@ -12,6 +13,7 @@ export interface SlideshowRecord {
   readonly id: string;
   readonly revision: number;
   readonly createdAt: number;
+  readonly kind: SlideshowKind;
   readonly document: ServerDocument;
 }
 
@@ -32,16 +34,26 @@ export interface ShareLink {
   readonly expiresAt?: number;
 }
 
+/** A picture file a slideshow keeps for a link (ADR-0070). */
+export interface PictureRecord {
+  readonly slideshowId: string;
+  /** Hex SHA-256 of the bytes, the name of its file. */
+  readonly sha256: string;
+  /** The file's size. */
+  readonly bytes: number;
+  readonly createdAt: number;
+}
+
 export interface LibraryRepository {
   /** Runs `work` as one transaction: every write it makes, or none when it throws. */
   inTransaction<Result>(work: () => Result): Result;
-  /** Newest `createdAt` first; of two created at the same time, the later one first. */
+  /** Without the link copies; newest `createdAt` first, of two created at the same time the later. */
   listSlideshows(): SlideshowRecord[];
   findSlideshow(id: string): SlideshowRecord | undefined;
   insertSlideshow(record: SlideshowRecord): void;
   /** Replaces the document and revision of the slideshow `id`, which exists. */
   updateSlideshow(id: string, revision: number, document: ServerDocument): void;
-  /** Deletes the slideshow `id` and its share link. */
+  /** Deletes the slideshow `id`, its share link and its picture rows. */
   deleteSlideshow(id: string): void;
   /** Gives the slideshow `id`, which exists and has no share link, the share link `link`. */
   share(id: string, link: ShareLink): void;
@@ -84,4 +96,12 @@ export interface LibraryRepository {
   isPictureReferenced(id: string): boolean;
   /** Deletes the stored focus of the picture asset `id`, if any. */
   deletePictureFocus(id: string): void;
+  /** The slideshow's picture files, by hash. */
+  listPictures(slideshowId: string): PictureRecord[];
+  findPicture(slideshowId: string, sha256: string): PictureRecord | undefined;
+  /** For a slideshow that exists and has no picture `sha256` yet. */
+  insertPicture(record: PictureRecord): void;
+  deletePicture(slideshowId: string, sha256: string): void;
+  /** The sizes of the slideshow's picture files, added up. */
+  pictureBytesOf(slideshowId: string): number;
 }

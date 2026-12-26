@@ -92,7 +92,7 @@ export function answerShareApi(route: Route, server: FakeGlissandoServer, photo:
   }
   const picture = slideshow.pictures[Number(position)];
   if (picture === undefined) return notFound("noSuchPicture");
-  if (server.goneFromImmich.has(picture.immichAssetId)) {
+  if (server.goneFromImmich.has(picture.immichAssetId ?? "")) {
     return route.fulfill({ status: HTTP_NOT_FOUND });
   }
   return route.fulfill({ contentType: "image/jpeg", body: photo() });
