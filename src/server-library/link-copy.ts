@@ -87,6 +87,8 @@ export async function publishLinkCopy(
     signal?.throwIfAborted();
     const document = linkCopyDocument(slideshow, sha256ByPicture, songs);
     await ports.client.replace(copyId, revision, document);
+    // A Cancel during the replace leaves the copy unfinished, to be renewed by the next try.
+    signal?.throwIfAborted();
     ports.copies.set(slideshow.id, { copyId, madeAt: ports.now().toISOString(), finished: true });
     const clips = slideshow.pictures.filter((picture) => !isStill(picture));
     return { copyId, leftOut: clips.map(({ id }) => ({ pictureId: id, reason: VIDEO_CLIP })) };

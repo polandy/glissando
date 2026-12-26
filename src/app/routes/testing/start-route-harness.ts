@@ -77,6 +77,7 @@ export function mountStart(
     setAside: { forget: () => Promise.resolve() },
     runningImports,
     cutOffImports: { forget: () => {} },
+    deviceLinks: { forget: () => Promise.resolve() },
     onSaveAsFile: () => {},
     onDropPictures: () => {},
     ...overrides,

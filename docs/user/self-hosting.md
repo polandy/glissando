@@ -223,6 +223,16 @@ you turn it off in the same sheet. There "Change" can give it an end date (1 day
 end date brings the same link back. The sheet shows until when the link works. Turning it off
 and sharing again makes a new link.
 
+**A link to a slideshow on a device** works through a copy on your server, made only when the
+user chooses "Make the link": its pictures as JPEGs of at most 1920 × 1080, its songs and its
+document, on the data volume (`slideshows`, `pictures` and `music` as for any slideshow), but no
+video clips. The copy is not listed among the server's slideshows, and it shows the slideshow as
+it was sent until "Update the link" sends it again. It lives only as long as its link: turning
+the link off deletes the copy and its picture files; the daily clean-up deletes a copy that has
+had no link for a day since it was made, and one whose link expired more than 30 days ago. A
+copy's pictures may take up to 2 GiB; past that, the app says "Your Glissando server has no room
+for this copy".
+
 **Let the link past your sign-in.** Links live under two paths, `/s/` (the page) and
 `/api/share/` (what the page loads); everything else stays behind your sign-in. With Authelia,
 add one rule for your Glissando's domain above the rule that protects it:

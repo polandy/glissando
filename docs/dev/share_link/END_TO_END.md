@@ -19,6 +19,12 @@
   fake server (`e2e/support/fake-glissando-server.ts`) answers `/s/` with the built `share.html`
   and the public API from its own state, the pictures straight from the fake rather than through
   Caddy. All test pictures are generated.
+- E2E-203 makes a device slideshow's link beside the fake server: the row's copy note, the sheet
+  before a copy with nothing sent, "Make the link", the link with "Shows the slideshow as it was
+  on …" and a link copy of two pictures, then plays it in a second page. E2E-204 turns that link
+  off, which removes the copy, and checks the sheet before and after the copy for sideways
+  scrolling at 320 and 412 px, light and dark. The fake keeps a link copy's pictures by hash;
+  WebKit hands Playwright no uploaded Blob body, so there it serves its own photo.
 - E2E-089 opens the info panel's Share button on a server slideshow, opens each chooser row's
   own sheet and returns with Back, then saves the Glissando file and closes, with the focus back
   on the Share button.

@@ -38,6 +38,7 @@ async function setUp() {
     setAsideForgotten: [] as string[],
     importsEnded: [] as string[],
     cutOffForgotten: [] as string[],
+    linksForgotten: [] as string[],
     errors: [] as unknown[],
   };
   const chosenSongMarks = createStorageChosenSongMarks(createMemoryStorage(), () => {});
@@ -50,6 +51,7 @@ async function setUp() {
       forget: (id) => Promise.resolve(void log.importsEnded.push(id)),
     },
     cutOffImports: { forget: (id) => log.cutOffForgotten.push(id) },
+    deviceLinks: { forget: (id) => Promise.resolve(void log.linksForgotten.push(id)) },
     store,
     toaster,
     startRoute: START_ROUTE,
@@ -92,6 +94,19 @@ describe("LibraryCardActions, the import that was cut off", () => {
     await actions.settled();
 
     expect(log.cutOffForgotten).toEqual(["show"]);
+  });
+});
+
+describe("LibraryCardActions, the link of a slideshow on this device", () => {
+  it("turns it off with the deletion, not while that can be undone", async () => {
+    const { actions, toaster, log } = await setUp();
+
+    actions.remove("show", { hide: () => {}, restore: () => {} });
+    expect(log.linksForgotten).toEqual([]);
+    toaster.dismiss();
+    await actions.settled();
+
+    expect(log.linksForgotten).toEqual(["show"]);
   });
 });
 

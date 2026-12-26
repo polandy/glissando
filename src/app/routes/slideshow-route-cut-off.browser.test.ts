@@ -98,8 +98,8 @@ describe("the slideshow's screen after an import that was cut off", () => {
     expect(cutOffImports.missingFrom("show")).toBe(0);
   });
 
-  it("deleting the slideshow forgets it", async () => {
-    const { target, props, cutOffImports } = await mountCutOff(3);
+  it("deleting the slideshow forgets it and turns off its link", async () => {
+    const { target, props, cutOffImports, linksForgotten } = await mountCutOff(3);
     const deleted = Promise.withResolvers<undefined>();
     props.onDeleted = () => deleted.resolve(undefined);
 
@@ -112,6 +112,7 @@ describe("the slideshow's screen after an import that was cut off", () => {
     await deleted.promise;
 
     expect(cutOffImports.missingFrom("show")).toBe(0);
+    expect(linksForgotten).toEqual(["show"]);
   });
 
   for (const theme of THEMES) {

@@ -23,6 +23,7 @@ import { Toaster } from "../toast/toaster";
 import SlideshowRoute from "./SlideshowRoute.svelte";
 import { fakeHtmlExportDevice } from "../html-export/testing/fake-html-export-ports";
 import { FakeExportPorts } from "../video-export/testing/fake-export-ports";
+import { fakeDeviceCopySession } from "../share-link/testing/fake-device-copy-session";
 
 /** Two pictures, "a" and "b"; the stored pictures are empty blobs, never real photos. */
 const SHOW: StoredSlideshow = {
@@ -81,6 +82,8 @@ export function mountRoute(
   const randomDraws: number[] = [];
   /** The slideshows whose screen opened adding pictures. */
   const addingTo: string[] = [];
+  /** The slideshows whose link a deletion turned off. */
+  const linksForgotten: string[] = [];
   const toaster = new Toaster(new FakeScheduler());
   const musicOutput = new MusicOutput(() => null);
   const runningImports =
@@ -103,6 +106,10 @@ export function mountRoute(
     setAside,
     skippedFiles,
     cutOffImports,
+    // Never settles, as with a Glissando server that does not answer: no screen may wait on it.
+    deviceLinks: {
+      forget: (id: string) => (linksForgotten.push(id), new Promise<void>(() => {})),
+    },
     analysisPass: analysisPassFindingNone(store),
     toaster,
     newId: () => "claim-1",
@@ -152,10 +159,20 @@ export function mountRoute(
       newTvSession: (): never => {
         throw new Error("a device slideshow is not shown on a TV from its screen");
       },
+      newDeviceCopySession: () => fakeDeviceCopySession().session,
       tvRemotes: fakeTvRemotes().remotes,
     },
   });
   const mounted = mountWithTranslator(SlideshowRoute, props);
   mountSlot.hold(mounted.destroy);
-  return { target: mounted.target, props, errors, toaster, randomDraws, runningImports, addingTo };
+  return {
+    target: mounted.target,
+    props,
+    errors,
+    toaster,
+    randomDraws,
+    runningImports,
+    addingTo,
+    linksForgotten,
+  };
 }
