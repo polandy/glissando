@@ -64,21 +64,39 @@
 	header_up X-Glissando-Origin {client_ip}
 }
 
-# A shared picture: the library service names its Immich asset (forward_auth to the check at
-# args[0]), and Caddy fetches the preview with the server's key (ADR-0025). Used for share links
-# and for a TV's session (library-on.caddy).
-(immich_preview) {
+# A shared picture: the library service names where it is (forward_auth to the check at args[0]),
+# and Caddy sends the stored file from the data volume (ADR-0070), or Immich's preview, fetched
+# with the server's key (ADR-0025). Used for share links and for a TV's session (library-on.caddy).
+(shared_picture) {
 	log_name share
 	header Referrer-Policy no-referrer
 	# Deferred to the response, after Caddy's own.
 	header -Server
 	header -Via
-	# In this order: the check names the asset the rewrite fetches.
+	# In this order: the check names the file or the asset that is sent.
 	route {
+		# Only the check below may name a picture, never the client.
+		request_header -X-Glissando-Immich-Asset
+		request_header -X-Glissando-Stored-Picture
 		# A non-2xx answer (notShared, notShown, noSuchPicture) goes to the client as it is.
 		forward_auth 127.0.0.1:{$GLISSANDO_LIBRARY_PORT} {
 			uri {args[0]}
-			copy_headers X-Glissando-Immich-Asset
+			copy_headers X-Glissando-Immich-Asset X-Glissando-Stored-Picture
+		}
+		@storedPicture header X-Glissando-Stored-Picture *
+		handle @storedPicture {
+			root * "{$GLISSANDO_DATA_DIR}/pictures"
+			rewrite * /{http.request.header.X-Glissando-Stored-Picture}
+			# Deferred, so a file that cannot be read is not cached; the file's date stays here.
+			header {
+				>Content-Type image/jpeg
+				>Cache-Control "private, max-age=86400"
+				-Last-Modified
+				-Accept-Ranges
+				-Vary
+				defer
+			}
+			file_server
 		}
 		# The query is replaced whole, so no credential a client adds reaches Immich.
 		rewrite * /api/assets/{http.request.header.X-Glissando-Immich-Asset}/thumbnail?size=preview

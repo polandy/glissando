@@ -87,6 +87,7 @@ async function start(): Promise<void> {
     tv: createTvHandler({
       repository,
       musicFiles,
+      pictureFiles,
       hub: createTvHub({ now, randomBytes }),
       now,
       log,

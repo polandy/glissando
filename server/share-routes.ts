@@ -13,6 +13,7 @@ import {
 } from "./library-http";
 import type { MusicFileStore } from "./music-files";
 import { musicFileResponse, type MusicReadRequest } from "./music-read";
+import type { PictureFileStore } from "./picture-files";
 import { shareDocumentOf } from "./share-document";
 import { newShareToken } from "./share-token";
 import { musicLoudnessToJson } from "../src/loudness/music-loudness-json";
@@ -26,6 +27,8 @@ const MS_PER_SECOND = 1000;
 const MAX_EXPIRY_SECONDS = 10 * 365 * 24 * 60 * 60;
 /** The header Caddy copies from the picture check into its request to Immich. */
 const IMMICH_ASSET_HEADER = "x-glissando-immich-asset";
+/** The header naming a stored picture's file, below `pictures/` in the data volume, to Caddy. */
+const STORED_PICTURE_HEADER = "x-glissando-stored-picture" as const;
 /** An Immich asset id, as immich-proxy.caddy allows it; nothing else may land in Immich's path. */
 const IMMICH_ASSET_ID = /^[0-9a-fA-F-]{36}$/;
 /** A position: a whole number from 0, written without leading zeros. */
@@ -98,6 +101,7 @@ function at<Item>(items: readonly Item[], position: string): Item | undefined {
 export function shareRoutes({
   repository,
   musicFiles,
+  pictureFiles,
   now,
   randomBytes,
 }: LibraryHandlerDependencies) {
@@ -166,9 +170,8 @@ export function shareRoutes({
         shareSongAnswer(repository, musicFiles, record, position, request),
       ),
 
-    /** Caddy fetches the named asset's preview from Immich with the key (ADR-0025). */
-    pictureCheck: (token: string, position: string): LibraryResponse =>
-      sharedBy(token, (record) => sharePictureCheckAnswer(record, position)),
+    pictureCheck: (token: string, position: string): LibraryAnswer =>
+      sharedBy(token, (record) => sharePictureCheckAnswer(pictureFiles, record, position)),
   };
 }
 
@@ -213,13 +216,37 @@ export async function shareSongAnswer(
     : answer;
 }
 
-/** The Immich asset of the picture at `position`, as a header Caddy copies (ADR-0025). */
+const noSuchPicture = () =>
+  errorResponse(HTTP_STATUS.notFound, "noSuchPicture", "the slideshow has no such picture");
+
+const pictureNamed = (header: string, name: string): LibraryResponse => ({
+  status: HTTP_STATUS.ok,
+  headers: { [header]: name },
+  body: "",
+});
+
+/** Where Caddy gets the picture at `position`: Immich's preview (ADR-0025) or a stored file (ADR-0070). */
 export function sharePictureCheckAnswer(
-  { document }: SlideshowRecord,
+  pictureFiles: PictureFileStore,
+  { id, document }: SlideshowRecord,
   position: string,
-): LibraryResponse {
-  const assetId = at(document.slideshow.pictures, position)?.immichAssetId;
+): LibraryAnswer {
+  const picture = at(document.slideshow.pictures, position);
+  if (picture?.storedPicture !== undefined) {
+    return storedPictureAnswer(pictureFiles, id, picture.storedPicture.sha256);
+  }
+  const assetId = picture?.immichAssetId;
   return assetId === undefined || !IMMICH_ASSET_ID.test(assetId)
-    ? errorResponse(HTTP_STATUS.notFound, "noSuchPicture", "the slideshow has no such picture")
-    : { status: HTTP_STATUS.ok, headers: { [IMMICH_ASSET_HEADER]: assetId }, body: "" };
+    ? noSuchPicture()
+    : pictureNamed(IMMICH_ASSET_HEADER, assetId);
+}
+
+async function storedPictureAnswer(
+  pictureFiles: PictureFileStore,
+  slideshowId: string,
+  sha256: string,
+): Promise<LibraryResponse> {
+  return (await pictureFiles.size(slideshowId, sha256)) === undefined
+    ? noSuchPicture()
+    : pictureNamed(STORED_PICTURE_HEADER, `${slideshowId}/${sha256}`);
 }

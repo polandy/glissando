@@ -3,7 +3,7 @@
 # (ADR-0018); docker stop ends the container cleanly, a dead service stops it with its status.
 # Without a data volume, /api/library answers 404. A slideshow shared by link plays through
 # /api/share/ and its picture comes from Immich's preview through Caddy (ADR-0025); the TV remote's
-# checks are in deploy/test-image-tv.sh.
+# checks are in deploy/test-image-tv.sh, a link copy's pictures in deploy/test-image-link-copy.sh.
 
 readonly DISCOVERY='{"service":"glissando-library","apiVersion":1,"minClient":1}'
 readonly TITLE="Image test slideshow"
@@ -161,6 +161,7 @@ wait_for_log "$LIBRARY" '"status":502'
 docker logs "$LIBRARY" 2>&1 | grep '"level":"error"' | grep -F '/api/share/…/2/pictures/0' >/dev/null &&
 	pass "the failure to fetch a shared picture is in the error log, its token replaced" ||
 	fail "the failure to fetch a shared picture is in the error log, its token replaced"
+source deploy/test-image-link-copy.sh
 request "$LIBRARY" DELETE "/api/library/slideshows/$id/share"
 expect_equal "turning the link off answers 204" 204 "$STATUS"
 request "$LIBRARY" GET "/api/share/$token/2/pictures/0"

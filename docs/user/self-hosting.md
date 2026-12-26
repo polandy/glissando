@@ -146,7 +146,8 @@ slideshows themselves and their music: the slideshows in one SQLite database
 (`library.sqlite`), the music files in its `music/` folder. The volume also holds a `pictures/`
 folder for copies of a device slideshow's pictures that a link to it needs, at most 8 MiB a
 picture and 2 GiB a slideshow, so plan disk space for them; this Glissando does not make such
-copies yet. Add a volume and `GLISSANDO_DATA_DIR` to the service from step 2:
+copies yet. A link to such a copy plays its pictures from this folder, not from Immich, at the same
+addresses as any other link (step 4), so no rule of your proxy changes for it. Add a volume and `GLISSANDO_DATA_DIR` to the service from step 2:
 
 ```yaml
 services:
@@ -240,7 +241,7 @@ starts, Glissando prepares as many pictures as it needs to never stop on the way
 long that takes; "Start now" or "Play in 1440" skip the wait. Phones, tablets and laptops get 1440, which is sharp there. Nothing needs to change
 in Immich for this.
 
-Shared slideshows always show Immich's preview of each photo, which is 1440 pixels on its short
+Shared slideshows whose photos are in Immich always show Immich's preview of each photo, which is 1440 pixels on its short
 edge by default: sharp on phones and laptops, soft on a 4K TV. For 4K there, in Immich, go to
 Administration → Settings → Image Settings → Preview, set the resolution to 2160, and run
 "Generate thumbnails → All" once. The previews then take roughly twice the space; server
