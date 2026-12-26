@@ -38,7 +38,11 @@ describe("ServerSlideshowStore editing", () => {
     await store.updateSlideshow({ ...seeded, title: "Summer at the lake" });
 
     expect(await titleOnServer(seeded.id)).toBe("Summer at the lake");
-    expect(await store.getSlideshow(seeded.id)).toEqual({ ...seeded, title: "Summer at the lake" });
+    expect(await store.getSlideshow(seeded.id)).toEqual({
+      ...seeded,
+      title: "Summer at the lake",
+      revision: 2,
+    });
   });
 
   it("applies edits one after another, each naming the revision the one before left", async () => {
@@ -67,7 +71,7 @@ describe("ServerSlideshowStore editing", () => {
       title: `${current.title} at the lake`,
     }));
 
-    expect(edited).toEqual({ ...seeded, title: "Summer at the lake" });
+    expect(edited).toEqual({ ...seeded, title: "Summer at the lake", revision: 2 });
     expect(await titleOnServer(seeded.id)).toBe("Summer at the lake");
   });
 
@@ -81,8 +85,63 @@ describe("ServerSlideshowStore editing", () => {
     const error = await rejection(store.updateSlideshow({ ...seeded, title: "Edited here" }));
 
     expect(error).toBeInstanceOf(SlideshowChangedError);
-    expect((error as SlideshowChangedError).current).toEqual(elsewhere);
+    expect((error as SlideshowChangedError).current).toEqual({ ...elsewhere, revision: 2 });
     expect(await titleOnServer(seeded.id)).toBe("Edited elsewhere");
+  });
+
+  it("refuses an edit of an older version after a reread saw the newer one, and keeps the other device's change", async () => {
+    const { store, seed, editElsewhere, secondsPerPictureOnServer, titleOnServer } =
+      serverStoreHarness();
+    const seeded = await seed();
+    const shown = await store.getSlideshow(seeded.id);
+    await editElsewhere({ ...seeded, secondsPerPicture: 9 });
+    await store.getSlideshow(seeded.id);
+
+    const error = await rejection(store.updateSlideshow({ ...shown, title: "Mine" }));
+
+    expect(error).toBeInstanceOf(SlideshowChangedError);
+    expect(await titleOnServer(seeded.id)).toBe(seeded.title);
+    expect(await secondsPerPictureOnServer(seeded.id)).toBe(9);
+  });
+
+  it("refuses an edit of an older version after a list saw the newer one, and keeps the other device's change", async () => {
+    const { store, seed, editElsewhere, secondsPerPictureOnServer, titleOnServer } =
+      serverStoreHarness();
+    const seeded = await seed();
+    const shown = await store.getSlideshow(seeded.id);
+    await editElsewhere({ ...seeded, secondsPerPicture: 9 });
+    await store.listSlideshows();
+
+    const error = await rejection(store.updateSlideshow({ ...shown, title: "Mine" }));
+
+    expect(error).toBeInstanceOf(SlideshowChangedError);
+    expect(await titleOnServer(seeded.id)).toBe(seeded.title);
+    expect(await secondsPerPictureOnServer(seeded.id)).toBe(9);
+  });
+
+  it("takes an edit of the version before its own edit with a function as based on that edit", async () => {
+    const { store, seed, titleOnServer } = serverStoreHarness();
+    const seeded = await seed(serverSlideshow({ title: "Summer" }));
+    const shown = await store.getSlideshow(seeded.id);
+    await store.updateSlideshowWith(seeded.id, (current) => ({ ...current, title: "Song added" }));
+
+    await store.updateSlideshow({ ...shown, title: "Song added, then mine" });
+
+    expect(await titleOnServer(seeded.id)).toBe("Song added, then mine");
+  });
+
+  it("hands out each version with the revision it was read or saved as", async () => {
+    const { store, seed } = serverStoreHarness();
+    const seeded = await seed();
+
+    await store.updateSlideshow({ ...seeded, title: "Summer at the lake" });
+
+    expect(seeded.revision).toBe(1);
+    expect(await store.getSlideshow(seeded.id)).toEqual({
+      ...seeded,
+      title: "Summer at the lake",
+      revision: 2,
+    });
   });
 
   it("keeps the revision of its own edit when a list sent before it is answered after it", async () => {
@@ -101,7 +160,7 @@ describe("ServerSlideshowStore editing", () => {
       title: `${current.title}, then second`,
     }));
 
-    expect(listed).toEqual([{ ...seeded, title: "First" }]);
+    expect(listed).toEqual([{ ...seeded, title: "First", revision: 2 }]);
     expect(await titleOnServer(seeded.id)).toBe("First, then second");
   });
 
@@ -118,7 +177,7 @@ describe("ServerSlideshowStore editing", () => {
     const read = await reading;
     await store.updateSlideshow({ ...seeded, title: "Second" });
 
-    expect(read).toEqual({ ...seeded, title: "First" });
+    expect(read).toEqual({ ...seeded, title: "First", revision: 2 });
     expect(await titleOnServer(seeded.id)).toBe("Second");
   });
 
