@@ -2,6 +2,8 @@
   import Separated from "../components/Separated.svelte";
   import {
     NO_CONNECTION,
+    UPDATE_HELD,
+    UPDATE_READY,
     type StatusBarAction,
     type StatusBarView,
   } from "../../pwa/status-bar-view";
@@ -24,7 +26,8 @@
   const STATUS_TEXT: Readonly<
     Record<StatusBarView["status"], { readonly wide: MessageKey; readonly narrow: MessageKey }>
   > = {
-    updateReady: { wide: "pwa.status.updateReady", narrow: "pwa.status.updateReadyNarrow" },
+    [UPDATE_READY]: { wide: "pwa.status.updateReady", narrow: "pwa.status.updateReadyNarrow" },
+    [UPDATE_HELD]: { wide: "pwa.status.updateHeld", narrow: "pwa.status.updateHeldNarrow" },
     insecure: { wide: "pwa.status.insecure", narrow: "pwa.status.insecureNarrow" },
     storageRefused: {
       wide: "pwa.status.storageRefused",
@@ -40,11 +43,16 @@
     "storageRefused",
   ]);
 
+  const UPDATE_STATUSES: ReadonlySet<StatusBarView["status"]> = new Set([
+    UPDATE_READY,
+    UPDATE_HELD,
+  ]);
+
   const text = $derived(STATUS_TEXT[view.status]);
   const action = $derived(view.action);
 </script>
 
-<footer class="status" class:update={view.status === "updateReady"}>
+<footer class="status" class:update={UPDATE_STATUSES.has(view.status)}>
   <span class="text">
     <span class="dot" class:warning={WARNING_STATUSES.has(view.status)}></span>
     <span class="wide"><Separated text={t(text.wide)} /></span>

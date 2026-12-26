@@ -9,8 +9,15 @@
   let {
     build,
     updateWaiting,
+    workUnfinished,
     onUpdate,
-  }: { build: BuildInfo; updateWaiting: boolean; onUpdate: () => void } = $props();
+  }: {
+    build: BuildInfo;
+    updateWaiting: boolean;
+    /** A reload would lose work, so the update says what to finish first instead. */
+    workUnfinished: boolean;
+    onUpdate: () => void;
+  } = $props();
 
   const { t, formatDate } = getTranslator();
 </script>
@@ -26,7 +33,9 @@
         </span>
       </span>
     </div>
-    {#if updateWaiting}
+    {#if updateWaiting && workUnfinished}
+      <span class="held"><Separated text={t("pwa.status.updateHeld")} /></span>
+    {:else if updateWaiting}
       <button class="btn primary small" type="button" onclick={onUpdate}>
         <Icon name="refresh" />{t("settings.update")}
       </button>
@@ -57,6 +66,10 @@
     min-width: 150px;
     display: grid;
     gap: 2px;
+  }
+  .held {
+    flex-basis: 100%;
+    color: var(--gl-ink);
   }
   b {
     font-weight: var(--gl-weight-semibold);

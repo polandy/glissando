@@ -29,7 +29,13 @@ const BUILD: BuildInfo = {
 
 export function mountSheet(
   state: SettingsState = STATE,
-  { updateWaiting = false, serverOn = false, screenShortEdge = 1280, frameCardShown = true } = {},
+  {
+    updateWaiting = false,
+    workUnfinished = false,
+    serverOn = false,
+    screenShortEdge = 1280,
+    frameCardShown = true,
+  } = {},
 ) {
   const chosen = {
     themes: [] as ThemePreference[],
@@ -45,6 +51,7 @@ export function mountSheet(
     state,
     build: BUILD,
     updateWaiting,
+    workUnfinished,
     onUpdate: () => (updates += 1),
     immich: { kind: "notSetUp" },
     onCheckImmich: () => undefined,

@@ -22,6 +22,9 @@ function hintGroup(dialog: HTMLElement): HTMLElement {
   return found;
 }
 
+const HELD_UPDATE =
+  "Neue Version bereit · erst Import, Speichern oder Hinzufügen abschließen, dann neu laden";
+
 describe("SettingsSheet", () => {
   it("offers the theme and the language as radio groups with the current choice checked", () => {
     const { dialog } = mountSheet();
@@ -122,6 +125,19 @@ describe("SettingsSheet", () => {
     const { dialog, updates } = mountSheet(STATE, { updateWaiting: true });
     buttonNamed(dialog, "Neu laden zum Aktualisieren").click();
     expect(updates()).toBe(1);
+  });
+
+  it("says what to finish first instead of the update while work would be lost", () => {
+    const { dialog } = mountSheet(STATE, { updateWaiting: true, workUnfinished: true });
+    const version = dialog.querySelector<HTMLElement>('[aria-labelledby="settings-version"]');
+    expect(version?.innerText).toContain(HELD_UPDATE);
+    expect(version?.querySelector("button")).toBeNull();
+  });
+
+  it("says nothing about unfinished work while no new version waits", () => {
+    const { dialog } = mountSheet(STATE, { workUnfinished: true });
+    expect(dialog.textContent).toContain("Glissando 0.0.2");
+    expect(dialog.textContent).not.toContain(HELD_UPDATE);
   });
 
   it("ends with links to the documentation, the source code on GitHub, the licences and self-hosting, each in a new tab", () => {

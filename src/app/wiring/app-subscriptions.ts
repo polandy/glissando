@@ -11,14 +11,11 @@ import type { OpenFlowState } from "../glissando-file/open-flow";
 import type { Route } from "../navigation/route";
 import type { AppServices } from "./services";
 import type { SettingsState } from "../settings/app-settings";
-import type { ServerCopyFlows } from "../server-library/server-copy-flows";
 import type { ToastMessage } from "../toast/toaster";
+import { followUnfinishedWork } from "../unfinished-work/unfinished-work";
 
 /** The long-running flows this wiring reacts to, as `createAppFlows` returns them. */
-type AppFlows = Pick<
-  ReturnType<typeof createAppFlows>,
-  "importFlow" | "addFlow" | "exportJob" | "openFlow"
-> & { readonly serverCopies: Pick<ServerCopyFlows, "subscribe"> };
+type AppFlows = ReturnType<typeof createAppFlows>;
 
 export interface AppStateSetters {
   setRoute(route: Route): void;
@@ -32,6 +29,7 @@ export interface AppStateSetters {
   setOpenState(state: OpenFlowState): void;
   setAddState(session: AddPicturesSession | null, added: AddedPictures | null): void;
   setPwaState(state: PwaState): void;
+  setWorkUnfinished(unfinished: boolean): void;
   setImmichState(state: ImmichAvailabilityState): void;
   setServerState(state: ServerLibraryState): void;
   setFrameCardShown(shown: boolean): void;
@@ -82,6 +80,7 @@ export function subscribeAppState(
     }
   });
   const stopPwa = pwa.subscribe(setters.setPwaState);
+  const stopWork = followUnfinishedWork(flows, setters.setWorkUnfinished);
   const stopImmich = immich.availability.subscribe(setters.setImmichState);
   const stopFrameCard = services.frameCardPreference.subscribe(setters.setFrameCardShown);
   const stopServer = services.serverLibrary.availability.subscribe(setters.setServerState);
@@ -102,6 +101,7 @@ export function subscribeAppState(
     stopServerFocus();
     stopOpen();
     stopPwa();
+    stopWork();
     stopImmich();
     stopServer();
     stopFrameCard();

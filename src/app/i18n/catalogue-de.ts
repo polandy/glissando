@@ -296,6 +296,10 @@ export const de = {
   "pwa.status.updateReady":
     "Neue Version bereit · neu laden zum Wechseln, deine Diashows bleiben, wie sie sind",
   "pwa.status.updateReadyNarrow": "Neue Version bereit",
+  "pwa.status.updateHeld":
+    "Neue Version bereit · erst Import, Speichern oder Hinzufügen abschließen, dann neu laden",
+  "pwa.status.updateHeldNarrow":
+    "Neue Version bereit · erst Import, Speichern oder Hinzufügen abschließen",
   "pwa.status.offline": "Funktioniert offline · gespeichert auf diesem Gerät",
   "pwa.status.offlineNarrow": "Funktioniert offline · auf diesem Gerät",
   "pwa.status.insecure":
