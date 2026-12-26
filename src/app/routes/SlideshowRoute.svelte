@@ -85,16 +85,14 @@
   });
   const mousePointer = new MediaQuery(MOUSE_POINTER_QUERY);
   const reducedMotion = new MediaQuery(REDUCED_MOTION_QUERY);
-  // The store is fixed for the screen's lifetime.
+  // The store, the ports and the slideshow are fixed for the screen's lifetime.
   const thumbnails = new ScreenThumbnails(
     (id) => store.thumbnailBlob(id),
     (error) => screenSlideshow.setAside.thumbnailFailed(error),
   );
   const left = new AbortController();
-  // The pass, the store and the export ports are fixed for the screen's lifetime.
   const screenFocus = initialOf(() => new ScreenFocus(focusPass, store, onError, left.signal));
   const focus = $derived(screenFocus.current);
-  // The ports are fixed for the screen's lifetime.
   const screenSlideshow = initialOf(
     () =>
       new ScreenSlideshow({
@@ -144,7 +142,6 @@
     thumbnails.dispose();
     screenStorage.dispose();
   });
-  // The slideshow and where it lives are fixed for the screen's lifetime.
   const screenStorage = initialOf(
     () =>
       new ScreenStorage({
@@ -247,7 +244,6 @@
         runningImports,
         setAside,
         cutOffImports,
-        // In the background: a silent server keeps the copy for the start sweep, the screen goes.
         { forget: (id) => inBackground(deviceLinks.forget(id)) },
       ).then(onDeleted, onError)}
     exportState={exports.menuState(exportProgress, slideshowId)}
