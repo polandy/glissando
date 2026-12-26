@@ -29,6 +29,9 @@ manifest and icons in `public/`; the PNG icons come from `scripts/brand/icons.sh
     stay as they are" (narrow: "New version ready"). The gear in the header carries a peach dot
     and is named "Settings · new version ready"; the settings repeat the offer at the version
     ([SETTINGS.md](SETTINGS.md)).
+  - _a new version waits, but a reload would lose work_ ([UPDATES.md](UPDATES.md)): the same peach
+    bar without a button, "New version ready · finish importing, saving or adding first, then
+    reload" (narrow: "New version ready · finish importing, saving or adding first").
   - _insecure context_ (`http://<lan-ip>`, no service worker possible): lemon dot, "Online only ·
     no offline mode and no installing at this address" (narrow: "Online only · no offline
     mode"); action "Why?" opens a sheet: browsers allow offline use and installing only over a
@@ -45,7 +48,8 @@ manifest and icons in `public/`; the PNG icons come from `scripts/brand/icons.sh
     "Installed · ready offline · stored on this device" (narrow: "Installed · ready offline").
   - otherwise mint dot, "Works offline · stored on this device" (narrow: "Works offline · on this device",
     which wraps inside the bar where the room is short).
-- **Action** (first match): the filled accent button "Reload now" while a new version waits;
+- **Action** (first match): the filled accent button "Reload now" while a new version waits
+  and no work would be lost, no action while some would;
   while storage is refused and the app is not running installed, "How to keep it safe";
   otherwise the install hint while installing is possible, the app is not running installed and
   the hint is not dismissed.
@@ -68,11 +72,7 @@ manifest and icons in `public/`; the PNG icons come from `scripts/brand/icons.sh
   Once the app is installed after a refusal, storage is requested again.
 - **Running installed with a told refusal**: at startup storage is requested again, since
   browsers grant it to installed apps without asking.
-- **Updates**: "Reload now" (or "Reload to update" in the settings) asks the waiting version to take over, then this tab reloads into the
-  new version; other tabs keep running their version until their next start. E2E-139 runs the
-  cycle with two real builds: the e2e preview on port 4175 serves a second build of the same
-  sources, built as another commit, to a browser carrying a cookie
-  (`e2e/support/next-build-plugin.ts`).
+- **Updates**: [UPDATES.md](UPDATES.md).
 
 - **The demo slideshow** (approved mockup:
   https://polandy.github.io/glissando-assets/mockups/demo-card/, variant A): on the public

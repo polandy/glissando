@@ -69,7 +69,10 @@ export function pickProgress(picks: readonly ImportPick[]): readonly PickProgres
 }
 
 /** Whether leaving the screen would throw away something the user chose. */
-export function hasSelection(state: PictureImportState): boolean {
+export function hasSelection(state: {
+  readonly busy: boolean;
+  readonly pictures: readonly unknown[];
+}): boolean {
   return state.busy || state.pictures.length > 0;
 }
 
