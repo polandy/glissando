@@ -99,7 +99,7 @@ now, the large ring or, with a known length, a bar, optionally a note (the file 
 
 ## Bottom bars
 
-- **Action bar** (wizard): surface with a hairline above, Cancel/Back as ghost left, the main
+- **Action bar**: surface with a hairline above, Cancel/Back as ghost left, the main
   action large and right, full width up to 720 px.
 - **Selection bar**: the inverse surface, floating 8 px from the edges, radius 14 px. A count
   badge and "3 selected", "Done" as its primary button, then the actions as labelled icon

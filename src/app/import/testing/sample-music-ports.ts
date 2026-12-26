@@ -1,24 +1,5 @@
-import { sha256 } from "../../../sample-music/sha256";
-import type { SampleTrack, SampleTrackId } from "../../../sample-music/sample-tracks";
+import type { SampleTrackId } from "../../../sample-music/sample-tracks";
 import type { SampleSongPickPorts } from "../../sample-music/sample-song-pick";
-import type { ImportSession } from "../import-session";
-
-const SAMPLE_BYTES = new TextEncoder().encode("sample bytes");
-
-function toBase64(bytes: Uint8Array): string {
-  let binary = "";
-  for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary);
-}
-
-/** A catalogue track whose size and hash match the bytes `heldDownload` answers with. */
-export const track: SampleTrack = {
-  id: "hold-the-frame",
-  title: "Hold the Frame",
-  durationMs: 175_099,
-  bytes: SAMPLE_BYTES.length,
-  sha256: toBase64(sha256(SAMPLE_BYTES)),
-};
 
 export function sampleMusicPorts(
   overrides: Partial<SampleSongPickPorts> = {},
@@ -80,15 +61,3 @@ export function holding(...trackIds: readonly SampleTrackId[]): SampleSongPickPo
 }
 
 export const ONLINE = { isOnline: () => true };
-
-/** Resolves once `trackId` is a chosen song. */
-export function waitForChosen(session: ImportSession, trackId: SampleTrackId): Promise<void> {
-  return new Promise((resolve) => {
-    const unsubscribe = session.choices.subscribe((next) => {
-      if (next.songs.some((song) => song.kind === "chosen" && song.sample?.trackId === trackId)) {
-        resolve();
-        queueMicrotask(() => unsubscribe());
-      }
-    });
-  });
-}

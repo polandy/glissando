@@ -153,7 +153,7 @@
   },
   "src/app/App.svelte": {
     "glissando-strings/no-magic-string": {
-      "count": 30
+      "count": 19
     }
   },
   "src/app/add-pictures/AddPicturesRoute.svelte": {
@@ -173,13 +173,10 @@
   },
   "src/app/add-pictures/add-pictures-session.ts": {
     "glissando-strings/no-magic-string": {
-      "count": 3
+      "count": 2
     }
   },
   "src/app/add-pictures/after-adding.ts": {
-    "glissando-strings/no-magic-string": {
-      "count": 1
-    },
     "glissando/cast-needs-reason": {
       "count": 1
     }
@@ -561,7 +558,7 @@
   },
   "src/app/immich/immich-browser.ts": {
     "glissando-strings/no-magic-string": {
-      "count": 2
+      "count": 1
     },
     "glissando/cast-needs-reason": {
       "count": 1
@@ -587,26 +584,6 @@
       "count": 2
     }
   },
-  "src/app/import/ImportFrame.svelte": {
-    "glissando-strings/no-magic-string": {
-      "count": 1
-    }
-  },
-  "src/app/import/ImportRoute.svelte": {
-    "glissando-strings/no-magic-string": {
-      "count": 3
-    }
-  },
-  "src/app/import/MusicFit.svelte": {
-    "glissando-strings/no-magic-string": {
-      "count": 4
-    }
-  },
-  "src/app/import/MusicStep.svelte": {
-    "glissando-strings/no-magic-string": {
-      "count": 7
-    }
-  },
   "src/app/import/PictureIntakeBody.svelte": {
     "glissando-strings/no-magic-string": {
       "count": 7
@@ -617,19 +594,9 @@
       "count": 3
     }
   },
-  "src/app/import/PicturesStep.svelte": {
-    "glissando-strings/no-magic-string": {
-      "count": 1
-    }
-  },
   "src/app/import/SetAsidePictures.svelte": {
     "glissando-strings/no-magic-string": {
       "count": 2
-    }
-  },
-  "src/app/import/WhereItLives.svelte": {
-    "glissando-strings/no-magic-string": {
-      "count": 4
     }
   },
   "src/app/import/browser-intake-ports.ts": {
@@ -642,39 +609,14 @@
       "count": 1
     }
   },
-  "src/app/import/import-flow.ts": {
-    "glissando-strings/no-magic-string": {
-      "count": 2
-    }
-  },
-  "src/app/import/import-session-types.ts": {
-    "glissando-strings/no-magic-string": {
-      "count": 1
-    }
-  },
-  "src/app/import/import-session.ts": {
-    "glissando-strings/no-magic-string": {
-      "count": 4
-    }
-  },
   "src/app/import/import-view.ts": {
     "glissando-strings/no-magic-string": {
-      "count": 16
-    }
-  },
-  "src/app/import/music-fit.ts": {
-    "glissando-strings/no-magic-string": {
-      "count": 1
+      "count": 14
     }
   },
   "src/app/import/music-pick.ts": {
     "glissando-strings/no-magic-string": {
       "count": 10
-    }
-  },
-  "src/app/import/picked-song-intake.ts": {
-    "glissando-strings/no-magic-string": {
-      "count": 1
     }
   },
   "src/app/import/picture-culling.ts": {
@@ -700,11 +642,6 @@
   "src/app/import/picture-removals.ts": {
     "glissando-strings/no-magic-string": {
       "count": 1
-    }
-  },
-  "src/app/import/sample-track-intake.ts": {
-    "glissando-strings/no-magic-string": {
-      "count": 8
     }
   },
   "src/app/library-views/library-views.ts": {
@@ -852,7 +789,7 @@
   },
   "src/app/music-editor/song-intake.ts": {
     "glissando-strings/no-magic-string": {
-      "count": 9
+      "count": 4
     }
   },
   "src/app/music-editor/trim-edges.ts": {
@@ -872,7 +809,7 @@
   },
   "src/app/navigation/route.ts": {
     "glissando-strings/no-magic-string": {
-      "count": 48
+      "count": 41
     }
   },
   "src/app/navigation/start-playing.ts": {
@@ -1034,7 +971,7 @@
   },
   "src/app/routes/HomeRoutes.svelte": {
     "glissando-strings/no-magic-string": {
-      "count": 11
+      "count": 10
     }
   },
   "src/app/routes/IntakeRoutes.svelte": {
@@ -1157,7 +1094,7 @@
   },
   "src/app/sample-music/sample-song-pick.ts": {
     "glissando-strings/no-magic-string": {
-      "count": 7
+      "count": 4
     }
   },
   "src/app/screens/CardMenu.svelte": {
@@ -1667,17 +1604,12 @@
   },
   "src/app/wiring/app-actions.ts": {
     "glissando-strings/no-magic-string": {
-      "count": 8
-    }
-  },
-  "src/app/wiring/app-flows.ts": {
-    "glissando-strings/no-magic-string": {
-      "count": 1
+      "count": 7
     }
   },
   "src/app/wiring/app-subscriptions.ts": {
     "glissando-strings/no-magic-string": {
-      "count": 8
+      "count": 3
     }
   },
   "src/app/wiring/session-factories.ts": {
@@ -2315,7 +2247,7 @@
   },
   "src/import/music-format.ts": {
     "glissando-strings/no-magic-string": {
-      "count": 16
+      "count": 15
     }
   },
   "src/import/music-limits.ts": {
@@ -3057,9 +2989,6 @@
     }
   },
   "src/server-library/server-library-memory.ts": {
-    "glissando-strings/no-magic-string": {
-      "count": 4
-    },
     "glissando/cast-needs-reason": {
       "count": 2
     }

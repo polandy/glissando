@@ -2,7 +2,12 @@ import type { LibraryStore } from "../../library/library-store";
 import type { StoredMusic } from "../../library/stored-slideshow";
 import type { ServerLibrary } from "../../server-library/server-library";
 import type { SlideshowEditor } from "../editing/slideshow-editor";
-import { readPickedMusic, type MusicPickPorts, type PendingSong } from "../import/music-pick";
+import {
+  readPickedMusic,
+  type MusicPickPorts,
+  type PendingSong,
+  READING_SONG,
+} from "../import/music-pick";
 import {
   pickSampleTrack,
   sampleTrackIsAdded,
@@ -106,7 +111,7 @@ export class SongIntake {
     const keyed = files.map((file) => ({ file, key: (this.#nextKey += 1) }));
     this.#tell([
       ...this.#pending,
-      ...keyed.map(({ file, key }) => ({ key, kind: "reading" as const, pickedName: file.name })),
+      ...keyed.map(({ file, key }) => ({ key, kind: READING_SONG, pickedName: file.name })),
     ]);
     for (const { file, key } of keyed) {
       this.#queue = this.#queue.then(() => this.#take(file, key));

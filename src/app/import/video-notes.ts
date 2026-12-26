@@ -16,8 +16,6 @@ export interface VideoNotes {
   readonly maxVideoBytes: number;
 }
 
-export const NO_VIDEO_NOTES: VideoNotes = { refused: [], longCount: 0, maxVideoBytes: 0 };
-
 export const videoNotes = (
   skipped: readonly SkippedFile[],
   pictures: readonly StoredPicture[],

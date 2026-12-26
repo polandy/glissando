@@ -11,13 +11,13 @@
   "Export failed: not enough storage on the device." and "Try again"; any other failure is an
   unexpected error.
 - **Open a .glissando file** (`glissando-file/open-flow.ts`): from the library ("Open file",
-  the hero's button, a drop), import step 1 ([IMPORT_WIZARD.md](IMPORT_WIZARD.md)), or a double-click on the file on the desktop
+  the hero's button, a drop), or a double-click on the file on the desktop
   ([INSTALLING_AND_OFFLINE.md](INSTALLING_AND_OFFLINE.md)). It blocks under the overlay "Opening
   slideshow …" with a bar, the line "Checking file …", then "Picture 12 of 48", then "Music",
   the file name and "Cancel". Then the new slideshow's screen opens with the toast "“title”
   opened", or, when the title was taken, "Opened as “title (2)”, “title” stays unchanged."
   Cancel ends with the toast "Opening cancelled, nothing saved." A refused file is a coral
-  notice with a ✕ at the top of the screen it was opened from, gone when that screen is left:
+  notice with a ✕ at the top of the library, gone when the library is left:
   - foreign: "“name” is not a Glissando slideshow." — "Choose another file" and, in the
     library, "New slideshow";
   - damaged or incomplete: "“name” is damaged." — "Choose another file";

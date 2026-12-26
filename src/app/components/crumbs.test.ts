@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Route } from "../navigation/route";
 import { crumbTarget, type Crumb } from "./crumbs";
 
-const WIZARD: Crumb = { label: "New slideshow", isScreen: false };
+const LABEL: Crumb = { label: "New slideshow", isScreen: false };
 const START: Route = { screen: "start" };
 
 describe("crumbTarget", () => {
@@ -12,7 +12,7 @@ describe("crumbTarget", () => {
       opened: { kind: "album", id: "a1" },
       slideshowId: null,
     };
-    const crumbs = ["Library", WIZARD, "Immich", "Album"];
+    const crumbs = ["Library", LABEL, "Immich", "Album"];
 
     expect(crumbTarget(crumbs, 0, immich)).toEqual(START);
     expect(crumbTarget(crumbs, 2, immich)).toEqual({
@@ -23,9 +23,9 @@ describe("crumbTarget", () => {
   });
 
   it("takes the first crumb to the root of a path that has no crumb per screen", () => {
-    const music: Route = { screen: "import", step: "music" };
+    const add: Route = { screen: "add", slideshowId: "s1" };
 
-    expect(crumbTarget(["Library", WIZARD, "Music"], 0, music)).toEqual(START);
+    expect(crumbTarget(["Library", LABEL, "Add"], 0, add)).toEqual(START);
   });
 
   it("reaches the slideshow from the add screen's Immich browser", () => {

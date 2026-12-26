@@ -55,23 +55,22 @@
     pulses "Measuring…" until the loudness is known; a levelled song shows none. The badge's
     place is always as wide and tall as "Measuring…" and no taller than the length's line, so a
     row never re-wraps or changes height when the measured volume arrives (on a phone so narrow
-    that the two do not fit side by side, the place takes a second line in every state); the
-    import step's rows have no badge. A suggested song still marked reads
-    "Chosen for you" instead of "Sample" (import-wizard/MUSIC.md, "The suggested song"). "Sample" is a neutral badge, "Chosen for you"
+    that the two do not fit side by side, the place takes a second line in every state). A suggested song still marked reads
+    "Chosen for you" instead of "Sample" (IMPORT_WIZARD.md, "The suggested song"). "Sample" is a neutral badge, "Chosen for you"
     an accent one, both in ink text (design-concept/COMPONENTS.md, "Badge and pill"). A song starting
     after the slideshow's end is dimmed and reads "Not
     reached"; it stays and plays once the slideshow grows. Tapping a row selects the song; the
     first is selected on opening and when the selected one goes. The grip
     (`song-drag.ts`, ADR-0019's pattern) drags the song onto another row, which a dashed accent
     outline marks, or moves it up and down with the arrow keys while focused. The last row of the list is "+ Add a song", a dashed
-    button — the screen's only one while there are songs; with sample music it opens a sheet with the import's two blocks, the music block unfolded (library/SAMPLE_MUSIC.md).
-    Picking one file or several (`song-intake.ts`): each is read as in
-    the import's music step (converted to FLAC where a target browser cannot play it,
+    button — the screen's only one while there are songs; with sample music it opens a sheet with the two blocks, the music block unfolded (library/SAMPLE_MUSIC.md).
+    Picking one file or several (`song-intake.ts`): each is read as
+    [library/MUSIC.md](../library/MUSIC.md), "Reading a picked song", says (converted to FLAC where a target browser cannot play it,
     ADR-0020), its audio stored where the slideshow lives (on this device claimed until the
     playlist with it is stored; on the server uploaded), and appended in the order picked.
     Until then it is a dashed row with its name ("Converting to FLAC · 42 %" while converting);
     a file that cannot be used stays as a coral row "This file can't be used" until its ×; one over
-    the limits of import-wizard/MUSIC.md reads "This file is larger than 200 MB" or "This file is
+    its limits reads "This file is larger than 200 MB" or "This file is
     longer than 20 minutes". A file of no known format whose first 64 KiB hold only text is such a
     file at once, without being opened in the browser's audio element
     ([library/MUSIC.md](../library/MUSIC.md)).

@@ -3,7 +3,7 @@ import { SlideshowNotFoundError, type LibraryStore } from "../../library/library
 import { addSongs, setRepeatMusic } from "../../library/slideshow-edits-songs";
 import type { StoredMusic } from "../../library/stored-slideshow";
 import { sampleMediaId } from "../../sample-music/sample-tracks";
-import { DEVICE_HOME } from "../import/import-session-types";
+import { DEVICE_HOME } from "../import/slideshow-homes";
 import type { SlideshowEdit } from "../import/running-import";
 import type { SlideshowHome } from "../routes/slideshow-storage";
 import type { SongStorage } from "../music-editor/song-intake";

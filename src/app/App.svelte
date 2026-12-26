@@ -12,10 +12,8 @@
   import type { ExportProgress } from "./glissando-file/export-job";
   import { runningInHeader, setExportStatus } from "./glissando-file/export-status";
   import { setFocusSearchStatus } from "./focus/focus-search-status";
-  import type { OpenFlowState, OpenOrigin } from "./glissando-file/open-flow";
+  import type { OpenFlowState } from "./glissando-file/open-flow";
   import { getTranslator } from "./i18n/context";
-  import ImportRoute from "./import/ImportRoute.svelte";
-  import type { ImportSession } from "./import/import-session";
   import { TV_SCREEN, type Route } from "./navigation/route";
   import { startPlaying } from "./navigation/start-playing";
   import type { PwaSheetContent } from "./pwa/pwa-sheet-content";
@@ -24,11 +22,9 @@
   import IntakeRoutes from "./routes/IntakeRoutes.svelte";
   import SlideshowRoute from "./routes/SlideshowRoute.svelte";
   import { leaveWithToast } from "./routes/slideshow-exits";
-  import { existingSlideshowsOf } from "./import/existing-slideshows";
   import { openedSlideshowOf } from "./routes/opened-slideshow";
   import RouteSkeleton from "./routes/RouteSkeleton.svelte";
-  import { serverRouteStore, type RouteStore } from "./routes/slideshow-home";
-  import type { SlideshowHome } from "./routes/slideshow-storage";
+  import { serverRouteStore } from "./routes/slideshow-home";
   import type { AppServices } from "./wiring/services";
   import type { SettingsState } from "./settings/app-settings";
   import { effectivePlaybackQuality } from "./settings/playback-quality";
@@ -77,7 +73,6 @@
   });
   let toast = $state.raw<ToastMessage | null>(toaster.current);
   let settingsState = $state.raw<SettingsState>(settings.state);
-  let importSession = $state.raw<ImportSession | null>(null);
   let addSession = $state.raw<AddPicturesSession | null>(null);
   let added = $state.raw<AddedPictures | null>(null);
   let immichState = $state.raw<ImmichAvailabilityState>(immich.availability.state);
@@ -99,7 +94,6 @@
         setServerCopies: (next) => (serverCopyProgress = next),
         setFocusSearch: (next) => (focusSearch = next),
         setOpenState: (next) => (openState = next),
-        setImportSession: (session) => (importSession = session),
         setAddState: (session, pictures) => {
           addSession = session;
           added = pictures;
@@ -117,27 +111,7 @@
     ),
   );
 
-  const noticeFor = (origin: OpenOrigin) =>
-    openState.notice?.origin === origin ? openState.notice : null;
-
   const actions = initialOf(() => createAppActions(services, t, (sheet) => (pwaSheet = sheet)));
-  const serverMemory = initialOf(() => services.serverLibrary.memory);
-  let rememberedHome = $state<SlideshowHome>(serverMemory.newSlideshowHome());
-
-  function homeChosen(home: SlideshowHome): void {
-    rememberedHome = home;
-    serverMemory.rememberNewSlideshowHome(home);
-  }
-
-  /** A server slideshow's pictures in the making are linked: their media is Immich's. */
-  const importStore = (): RouteStore =>
-    importSession?.choices.current().home === "server" ? serverRoute : store;
-
-  const existingSlideshows = () =>
-    existingSlideshowsOf(
-      { device: store, server: serverRoute },
-      importSession?.choices.current().home === "server",
-    );
 </script>
 
 {#snippet statusBar()}
@@ -164,38 +138,11 @@
     {frameCardShown}
     {settingsState}
     {immichState}
-    notice={noticeFor("library")}
+    notice={openState.notice}
     onDismissNotice={() => openFlow.dismissNotice()}
     demoSlideshow={demoSlideshowFlow}
     onSaveAsFile={(slideshowId) => inBackground(exportJob.start(slideshowId))}
     onSaveAll={() => inBackground(exportJob.startAll())}
-  />
-{:else if route.screen === "import" && importSession !== null}
-  <ImportRoute
-    step={route.step}
-    session={importSession}
-    loadExistingSlideshows={existingSlideshows}
-    loadThumbnail={(id) => importStore().thumbnailBlob(id)}
-    loadPicture={(id) => importStore().playbackPictureBlob(id)}
-    onError={reportError}
-    serverOn={serverState.kind === "on"}
-    {rememberedHome}
-    onHomeChosen={homeChosen}
-    onCreateFailed={actions.createFailed}
-    onToMusic={() => navigator.open({ screen: "import", step: "music" })}
-    onBack={() => navigator.back()}
-    guardLeave={(guard) => navigator.guardLeave(guard)}
-    onDiscard={(leave) => inBackground(importFlow.discard(leave))}
-    onCreated={(slideshow) => inBackground(importFlow.created(slideshow))}
-    onOpenFile={(file) => inBackground(openFlow.open(file, "pictures"))}
-    notice={noticeFor("pictures")}
-    onDismissNotice={() => openFlow.dismissNotice()}
-    onReload={services.reload}
-    immich={immichState}
-    onOpenImmich={() => navigator.open({ screen: "immich", opened: null, slideshowId: null })}
-    onImmichSettings={() => navigator.open({ screen: "settings" })}
-    samplePreview={services.samplePreview}
-    {toaster}
   />
 {:else if route.screen === "add" || route.screen === "immich"}
   <IntakeRoutes

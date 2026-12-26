@@ -2,11 +2,11 @@
 
 Mockup (variant C, approved): https://polandy.github.io/glissando-assets/mockups/picture-fullscreen/
 
-A tile's thumbnail is too small to judge a picture, so the pictures step ([IMPORT_WIZARD.md](IMPORT_WIZARD.md); the
-same body serves "Add media") and the slideshow editor show one full screen on request
+A tile's thumbnail is too small to judge a picture, so "Add media"
+([ADDING_PICTURES.md](slideshow-editing/ADDING_PICTURES.md)) and the slideshow editor show one full screen on request
 (`components/PictureViewer.svelte`).
 
-- **Open**: in the pictures step, View in the selection bar, F on a focused strip tile, a double-click with a
+- **Open**: in "Add media", View in the selection bar, F on a focused strip tile, a double-click with a
   mouse ([IMPORT_ARRANGING.md](IMPORT_ARRANGING.md)); the whole tile of a set-aside picture (also the kept one of a
   similar group) is a button, "View picture from <date> at <time>" (`ViewPictureButton.svelte`, cursor zoom-in),
   its + keeping its own target above it. In the editor, View full screen in the selection bar beside Edit picture, or F on a focused

@@ -68,7 +68,7 @@ describe("OpenFlow", () => {
   it("opens a file as a new slideshow, shows it and says so", async () => {
     const { store, flow, opened, toasts, created } = await setUp();
 
-    await flow.open(await glissando(), "library");
+    await flow.open(await glissando());
 
     const [show] = await store.listSlideshows();
     expect(opened).toEqual([{ screen: "slideshow", slideshowId: show?.id }]);
@@ -80,7 +80,7 @@ describe("OpenFlow", () => {
   it("shows checking, then each picture of the count, then the music, under the file's name", async () => {
     const { flow, states } = await setUp();
 
-    await flow.open(await glissando(), "library");
+    await flow.open(await glissando());
 
     const lines = states.flatMap((state) => (state.opening ? [state.opening.line] : []));
     expect(lines[0]).toEqual({ kind: "checking" });
@@ -100,7 +100,7 @@ describe("OpenFlow", () => {
     const { store, flow, toasts } = await setUp();
     await store.saveSlideshow(existing);
 
-    await flow.open(await glissando(), "library");
+    await flow.open(await glissando());
 
     expect(toasts).toEqual([
       { text: "opened as Herbst in Wien (2), Herbst in Wien unchanged", tone: "info" },
@@ -127,10 +127,9 @@ describe("OpenFlow", () => {
     const { store, flow, opened } = await setUp();
     const chosen = await file();
 
-    await flow.open(chosen, "pictures");
+    await flow.open(chosen);
 
     expect(flow.state.notice).toEqual({
-      origin: "pictures",
       fileName: chosen.name,
       problem: { kind },
     });
@@ -141,14 +140,14 @@ describe("OpenFlow", () => {
 
   it("logs why a damaged file was refused", async () => {
     const { flow, logged } = await setUp();
-    await flow.open(new File([(await exportedFile()).slice(0, -30)], "x.glissando"), "library");
+    await flow.open(new File([(await exportedFile()).slice(0, -30)], "x.glissando"));
     expect(logged).toHaveLength(1);
   });
 
   it("refuses a file larger than the free space with both sizes", async () => {
     const { flow } = await setUp({ freeBytes: () => Promise.resolve(10) });
 
-    await flow.open(await glissando(), "library");
+    await flow.open(await glissando());
 
     expect(flow.state.notice?.problem).toEqual({
       kind: "tooLarge",
@@ -160,7 +159,7 @@ describe("OpenFlow", () => {
   it("refuses a file with a medium over the device's limit, naming both sizes, and writes nothing", async () => {
     const { flow, store, opened } = await setUp({ maxMediaBytes: 1 });
 
-    await flow.open(await glissando(), "library");
+    await flow.open(await glissando());
 
     expect(flow.state.notice?.problem).toMatchObject({ kind: "deviceLimit", limitBytes: 1 });
     expect(await store.listSlideshows()).toEqual([]);
@@ -175,7 +174,7 @@ describe("OpenFlow", () => {
       freeBytes: () => Promise.resolve(1e9),
     });
 
-    await flow.open(await glissando(), "library");
+    await flow.open(await glissando());
 
     expect(flow.state.notice?.problem).toEqual({
       kind: "tooLarge",
@@ -196,7 +195,7 @@ describe("OpenFlow", () => {
       }
     });
 
-    await flow.open(await glissando(), "library");
+    await flow.open(await glissando());
 
     expect(toasts).toEqual([{ text: "cancelled", tone: "info" }]);
     expect(logged).toEqual([]);
@@ -214,7 +213,7 @@ describe("OpenFlow", () => {
       },
     });
 
-    await flow.open(await glissando(), "library");
+    await flow.open(await glissando());
 
     expect(toasts).toEqual([{ text: "cancelled", tone: "info" }]);
     expect(logged).toEqual([broken]);
@@ -228,7 +227,7 @@ describe("OpenFlow", () => {
       store: Object.assign(store, { saveSlideshow: () => Promise.reject(broken) }),
     });
 
-    await flow.open(await glissando(), "library");
+    await flow.open(await glissando());
 
     expect(errors).toEqual([broken]);
     expect(flow.state).toEqual({ opening: null, notice: null });
@@ -236,13 +235,13 @@ describe("OpenFlow", () => {
 
   it("clears its notice when dismissed and when another file is opened", async () => {
     const { flow } = await setUp();
-    await flow.open(new File(["no zip"], "a.txt"), "library");
+    await flow.open(new File(["no zip"], "a.txt"));
     expect(flow.state.notice).not.toBeNull();
     flow.dismissNotice();
     expect(flow.state.notice).toBeNull();
 
-    await flow.open(new File(["no zip"], "a.txt"), "library");
-    const opening = flow.open(await glissando(), "library");
+    await flow.open(new File(["no zip"], "a.txt"));
+    const opening = flow.open(await glissando());
     expect(flow.state.notice).toBeNull();
     await opening;
   });
@@ -250,8 +249,8 @@ describe("OpenFlow", () => {
   it("opens one file at a time: another while one opens is ignored", async () => {
     const { flow, store } = await setUp();
 
-    const first = flow.open(await glissando(), "library");
-    const second = flow.open(new File(["no zip"], "a.txt"), "library");
+    const first = flow.open(await glissando());
+    const second = flow.open(new File(["no zip"], "a.txt"));
     await Promise.all([first, second]);
 
     expect(await store.listSlideshows()).toHaveLength(1);

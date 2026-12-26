@@ -4,8 +4,7 @@ A server slideshow only links pictures from Immich, so files from this device go
 it on this device; the server slideshow stays as it is (ADR-0055).
 
 - **Entry**: on a server slideshow's add screen, below the Immich box, a drop zone "Pictures from
-  this device" — "Adding these makes a copy on this device." with "Choose files". The wizard's
-  server mode keeps its disabled box ([NEW_SLIDESHOW_HOME.md](NEW_SLIDESHOW_HOME.md)).
+  this device" — "Adding these makes a copy on this device." with "Choose files".
 - **Sheet**: choosing or dropping files downloads nothing yet. "Make a copy on this device?" —
   "Pictures from this device can't be linked on the server. Glissando downloads the n pictures
   from Immich and the music, adds your m files, and opens the copy under “On this device”." /

@@ -27,7 +27,6 @@ async function mountWithPictures(...names: string[]) {
     onDiscard: () => undefined,
     immich: { kind: "notSetUp" },
     onOpenImmich: () => undefined,
-    arrangement: null,
     sources: NO_SOURCES,
   });
   unmounts.push(body.destroy);
@@ -106,7 +105,7 @@ describe("PictureIntakeBody, removing a chosen picture", () => {
     expect(document.activeElement?.textContent?.trim()).toBe("Bilder auswählen");
   });
 
-  it("makes the removals final on leaving the step", async () => {
+  it("makes the removals final on leaving the screen", async () => {
     const { intake, toaster, target, destroy } = await mountWithPictures("beach.jpg", "hill.jpg");
     deleteFirstTile(target);
     await tick();

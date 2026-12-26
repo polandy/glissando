@@ -46,7 +46,7 @@ describe("PictureIntake, removing chosen pictures", () => {
     expect(toaster.current).toBeNull();
   });
 
-  it("ends the undo on endRemovals, such as on leaving the step", async () => {
+  it("ends the undo on endRemovals, such as on leaving the screen", async () => {
     const { intake, idOf, toaster } = await intakeWithTwo();
     intake.removePicture(idOf("beach.jpg"));
 

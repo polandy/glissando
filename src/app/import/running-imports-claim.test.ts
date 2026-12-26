@@ -36,7 +36,7 @@ describe("the claim of a running import", () => {
   it("expects no file that was skipped or is no picture", async () => {
     const setup = await createdFromTheFirst();
     const [first] = setup.created.pictures;
-    setup.session.addPictures([
+    setup.intake.addPictures([
       new File(["notes"], "notes.txt", { type: "text/plain" }),
       Object.assign(new File(["middle.jpg"], first?.fileName ?? "", { type: "image/jpeg" }), {
         capturedAt: first?.capturedAt,

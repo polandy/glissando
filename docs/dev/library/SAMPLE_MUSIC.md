@@ -47,24 +47,16 @@ both as build arguments (`deploy/Dockerfile`).
 
 ## Where it shows
 
-- **Import, music step** (app/IMPORT_WIZARD.md): no tabs — both ways in show on the first phone
-  screen (412 × 780 CSS px), one above the other: the block "Glissando music" ("9 tracks · come
-  with Glissando"), the divider "or", then the compact row "Your own music" (a music icon, the
-  file-format hint "MP3, M4A, FLAC, WAV, Ogg …" on one line, "Choose files"). The row is the drop
-  zone; it shows a dashed accent outline only while something is dragged over it. Below them the
-  one song list "Soundtrack" holds every song
-  chosen, wherever it came from ("No music yet — add a track or your own songs above." while
-  empty), then the picture-length panel and the buttons. An added track joins
-  `ImportChoices.songs` like a picked file and is stored with them on "Create slideshow".
 - **Music editor** (app/MUSIC_EDITOR.md): "Add a song" and "+ Add a song" open the sheet "Add a
-  song" with the same two blocks, the music block unfolded; "Done" or Esc closes it, and the songs
+  song" with the two blocks "Glissando music" ("9 tracks · come with
+  Glissando") and "Your own music" (a music icon, the file-format hint, "Choose files"; the row is
+  also the drop zone), split by "or", the music block unfolded; "Done" or Esc closes it, and the songs
   added stay. Without sample music both open the file picker directly.
 - **The block** (an accordion): it shows the first three cards, then, below them and above the
   toggle, the part "Show all 9" (`aria-expanded`, `aria-controls`) unfolds in place — the rest of
   the nine and the credit footer, animated in height (none under `prefers-reduced-motion`); the
   toggle itself sits at the block's bottom and reads "Show fewer" once open, which folds the block
-  again. Nothing scrolls sideways. Unfolded or not, the block keeps its state while the step is
-  open.
+  again. Nothing scrolls sideways.
 - **The grid**: six columns from a 700 px grid width (a laptop or desktop), so the cards fill
   whole rows; narrower — a phone, the Add a song sheet — 3 columns that share the width. A card is a square cover with its caption below it.
   Only the play button (bottom left) and "+" (top right, `aria-label` "Add <title>"; "✓" once
@@ -92,9 +84,8 @@ this song — try again".
 shows "✓" (`aria-pressed`, `aria-label` "Remove <title>") while the playlist holds it; tapping "✓"
 takes it out again, as × on its row does.
 
-A new slideshow gets one song unasked, by the same path (ADR-0067): in the wizard's music step
-(app/import-wizard/MUSIC.md, "The suggested song") or after "New slideshow" (app/NAVIGATION.md,
-"A new slideshow"). It is marked "Chosen for you" until the music is touched.
+A new slideshow gets one song unasked, by the same path (ADR-0067; app/IMPORT_WIZARD.md, "The
+suggested song"). It is marked "Chosen for you" until the music is touched.
 
 - **Downloaded once**: a track not on this device is fetched (`fetch`, CORS; the server's
   `Content-Length` drives the progress) and checked against the catalogue's size and SHA-256
