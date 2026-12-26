@@ -121,7 +121,10 @@ Every response carries `X-Content-Type-Options: nosniff` and a Content-Security-
 forbids framing the page and loads scripts, media and connections from the page's own origin
 only (plus the sample music's host, `polandy.github.io`). Your proxy must be on a private
 network (as Docker's is) and send `X-Forwarded-For`, so that the limits on TV sessions and
-wrong TV codes apply per client, not to everyone behind the proxy. Pin a version (`ghcr.io/polandy/glissando:0.1.0`) instead of `latest` if you update
+wrong TV codes apply per client, not to everyone behind the proxy. The proxy may replace the header
+(as Traefik and Caddy do by default) or append to it (as nginx does with
+`$proxy_add_x_forwarded_for`): Glissando takes the last address in it that is not a private one, so
+a client cannot name its own. Pin a version (`ghcr.io/polandy/glissando:0.1.0`) instead of `latest` if you update
 deliberately.
 
 ### Settings

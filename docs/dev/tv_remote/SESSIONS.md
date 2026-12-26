@@ -32,7 +32,9 @@ database never sees them, and a restart of the service ends them all.
   one ends.
 - **Per origin**: a session records its origin, the client address Caddy sends as
   `X-Glissando-Origin` (the owner's proxy must be on a private network, else every client shares
-  the proxy's address). An origin holds at most `MAX_SESSIONS_PER_ORIGIN` (10); one more, or any
+  the proxy's address). Caddy takes the right-most address in `X-Forwarded-For` that is not
+  private (`trusted_proxies_strict`), so behind a proxy that appends to the header, an address the
+  client wrote itself never counts. An origin holds at most `MAX_SESSIONS_PER_ORIGIN` (10); one more, or any
   more while the hub is full, replaces only that origin's own best candidate (the rule above, among
   its sessions) and never another origin's; with none to replace, 503 `tvFull`.
 - **Wrong codes**: an origin that claims `MAX_WRONG_CLAIMS` (5) codes no TV shows within

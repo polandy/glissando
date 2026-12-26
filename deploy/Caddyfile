@@ -139,9 +139,11 @@
 {
 	admin off
 	# The owner's reverse proxy is on a private network: its X-Forwarded-For names the client,
-	# which library-on.caddy hands the service as the origin of a TV request.
+	# which library-on.caddy hands the service as the origin of a TV request. Strict reads the header
+	# from the right, so an address the client wrote itself never counts.
 	servers {
 		trusted_proxies static private_ranges
+		trusted_proxies_strict
 	}
 	persist_config off
 	auto_https off
