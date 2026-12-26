@@ -7,7 +7,7 @@
   /** Above the strip: its order, the picture count, "Select" and "Add media". */
   let {
     count,
-    ownOrder,
+    ownOrder = false,
     selecting,
     onToggleSelect,
     onShuffle = () => undefined,
@@ -18,7 +18,7 @@
     add,
   }: {
     count: number;
-    ownOrder: boolean;
+    ownOrder?: boolean;
     /** Selecting several is on (docs/dev/app/slideshow-editing/SELECTING_SEVERAL.md, Selecting several). */
     selecting: boolean;
     onToggleSelect: () => void;

@@ -1133,8 +1133,6 @@ export const de = {
   "server.chip": "Server",
   "server.needsServer": "Braucht deinen Glissando-Server",
   "server.devicePictures": "Bilder von diesem Gerät",
-  "server.deviceDisabled":
-    "Eine Server-Diashow verknüpft nur Bilder aus Immich. Lade diese zuerst in Immich hoch oder speichere die Diashow auf diesem Gerät.",
   "server.copyToAdd": "Fügst du sie hinzu, entsteht eine Kopie auf diesem Gerät.",
   "server.copyToAddTitle": "Kopie auf diesem Gerät anlegen?",
   "server.copyToAddText": {

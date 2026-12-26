@@ -1114,8 +1114,6 @@ export const en: Catalogue = {
   "server.chip": "Server",
   "server.needsServer": "Needs your Glissando server",
   "server.devicePictures": "Pictures from this device",
-  "server.deviceDisabled":
-    "A server slideshow only links pictures from Immich. Upload these to Immich first, or save this slideshow on this device.",
   "server.copyToAdd": "Adding these makes a copy on this device.",
   "server.copyToAddTitle": "Make a copy on this device?",
   "server.copyToAddText": {

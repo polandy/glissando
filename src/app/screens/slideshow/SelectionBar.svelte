@@ -32,7 +32,7 @@
     /** The slideshow's current play order, for the group moves and the contiguous range. */
     order: readonly string[];
     /** Earlier/Later: moves the selection by `offset` steps (ADR-0019). Unused while `!arranging`. */
-    onShiftGroup: (pictureIds: readonly string[], offset: number) => void;
+    onShiftGroup?: (pictureIds: readonly string[], offset: number) => void;
     onRemoveGroup: (pictureIds: readonly string[]) => void;
     /** Opens the picture editor, or the viewer while `viewMode`; one picture selected, only. */
     onEdit: (pictureId: string) => void;
@@ -73,13 +73,13 @@
 
   function earlier(): void {
     if (!earlierDisabled) {
-      onShiftGroup(selectedIds, -1);
+      onShiftGroup?.(selectedIds, -1);
     }
   }
 
   function later(): void {
     if (!laterDisabled) {
-      onShiftGroup(selectedIds, 1);
+      onShiftGroup?.(selectedIds, 1);
     }
   }
 

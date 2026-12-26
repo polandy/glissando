@@ -44,6 +44,9 @@
   and takes the slideshow as stored now (its title, order and pictures, the known ones for
   Duplicates), on another slideshow discards it.
 
+The screen fits every width from a 320 px phone up without scrolling sideways, light and dark
+(E2E-200).
+
 ## Pictures set aside
 
 An import for a new slideshow on this device may set pictures aside (Culling, [IMPORT_WIZARD.md](../IMPORT_WIZARD.md)).

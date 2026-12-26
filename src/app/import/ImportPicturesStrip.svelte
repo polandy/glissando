@@ -77,9 +77,6 @@
     for (const pictureId of pictureIds) onRemove(pictureId);
   }
 
-  /** "Add media" moves no pictures; the strip and its bar ask for a handler nonetheless. */
-  const noMove = (): void => undefined;
-
   /** The focus follows a picture taken in from the set-aside ones, or back by an undo. */
   export function focusPicture(pictureId: string): void {
     root?.querySelector<HTMLElement>(`[data-picture-id="${pictureId}"]`)?.focus();
@@ -98,7 +95,6 @@
 <div bind:this={root} class="import-strip">
   <StripHead
     count={pictures.length}
-    ownOrder={false}
     selecting={selection.several}
     onToggleSelect={() =>
       (selection = selection.several ? endSelecting() : startSelecting(selection))}
@@ -116,8 +112,6 @@
     onOpen={onView}
     {onView}
     onRemoveGroup={removeGroup}
-    onShiftGroup={noMove}
-    onMoveGroup={noMove}
     arranging={false}
     suppressCards
     {placeholderCount}
@@ -128,7 +122,6 @@
     <SelectionBar
       {selection}
       {order}
-      onShiftGroup={noMove}
       onRemoveGroup={removeGroup}
       onEdit={onView}
       onDone={() => (selection = endSelecting())}

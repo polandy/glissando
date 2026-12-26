@@ -36,7 +36,6 @@
     onOpenImmich,
     sources,
     linking = false,
-    copyToAdd = false,
   }: {
     intake: PictureIntake;
     loadThumbnail: (pictureId: string) => Promise<Blob>;
@@ -51,10 +50,8 @@
     onOpenImmich: () => void;
     /** The boxes below the drop zone. */
     sources: Snippet;
-    /** Server slideshows link Immich photos only, none from the device. */
+    /** Server slideshows link Immich photos; files from this device go into a device copy. */
     linking?: boolean;
-    /** While linking, files from this device are taken for a device copy (`PictureIntakeEmpty`). */
-    copyToAdd?: boolean;
   } = $props();
 
   const DUPLICATE_REASONS: readonly DuplicateReason[] = ["alreadyIn", "chosenTwice"];
@@ -125,7 +122,6 @@
   <PictureIntakeEmpty
     bind:this={emptyStep}
     {linking}
-    {copyToAdd}
     {sources}
     {onFiles}
     {onError}

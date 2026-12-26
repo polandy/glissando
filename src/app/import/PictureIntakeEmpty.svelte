@@ -4,10 +4,9 @@
   import { getTranslator } from "../i18n/context";
   import DropZone from "./DropZone.svelte";
 
-  /** A server slideshow takes no device pictures unless `copyToAdd` makes a device copy. */
+  /** While `linking` a server slideshow, files from this device go into a device copy. */
   let {
     linking,
-    copyToAdd = false,
     sources,
     onFiles,
     onError,
@@ -15,8 +14,6 @@
     onPickFolder,
   }: {
     linking: boolean;
-    /** Files from this device are taken for a device copy of the slideshow. */
-    copyToAdd?: boolean;
     /** The boxes below the drop zone. */
     sources: Snippet;
     onFiles: (files: readonly File[]) => void;
@@ -36,20 +33,13 @@
 
 {#if linking}
   <div class="sources immich-first">{@render sources()}</div>
-  {#if copyToAdd}
-    <DropZone icon="image" {onFiles} {onError}>
-      <b>{t("server.devicePictures")}</b>
-      <small class="hint">{t("server.copyToAdd")}</small>
-      <button bind:this={choosePictures} class="btn" type="button" onclick={onPickFiles}>
-        {t("import.chooseFiles")}
-      </button>
-    </DropZone>
-  {:else}
-    <div class="device-off" aria-disabled="true">
-      <b>{t("server.devicePictures")}</b>
-      <small>{t("server.deviceDisabled")}</small>
-    </div>
-  {/if}
+  <DropZone icon="image" {onFiles} {onError}>
+    <b>{t("server.devicePictures")}</b>
+    <small class="hint">{t("server.copyToAdd")}</small>
+    <button bind:this={choosePictures} class="btn" type="button" onclick={onPickFiles}>
+      {t("import.chooseFiles")}
+    </button>
+  </DropZone>
 {:else}
   <DropZone icon="image" {onFiles} {onError}>
     <button bind:this={choosePictures} class="btn primary" type="button" onclick={onPickFiles}>
@@ -67,18 +57,6 @@
 {/if}
 
 <style>
-  .device-off {
-    display: grid;
-    justify-items: center;
-    gap: 6px;
-    padding: 28px 16px;
-    border: 1.5px dashed var(--gl-line);
-    border-radius: var(--gl-radius-large);
-    background: var(--gl-surface);
-    text-align: center;
-    opacity: 0.55;
-  }
-  .device-off small,
   .hint {
     max-width: 44ch;
     color: var(--gl-muted);

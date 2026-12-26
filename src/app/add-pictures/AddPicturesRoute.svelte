@@ -140,7 +140,6 @@
     {onError}
     onFiles={add}
     {linking}
-    copyToAdd={linking}
     onDiscard={() => onDiscard(false)}
     {immich}
     {onOpenImmich}

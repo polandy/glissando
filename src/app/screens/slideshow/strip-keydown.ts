@@ -16,7 +16,7 @@ export interface StripKeydownPorts {
   readonly selection: () => StripSelection;
   readonly order: () => readonly string[];
   readonly onSelectionChange: (next: StripSelection) => void;
-  readonly onShiftGroup: (pictureIds: readonly string[], offset: number) => void;
+  readonly onShiftGroup: ((pictureIds: readonly string[], offset: number) => void) | undefined;
   readonly onRemoveGroup: (pictureIds: readonly string[]) => void;
   readonly onView: (pictureId: string) => void;
   /** False while the strip only shows what is in, with no moving (IMPORT_ARRANGING.md, Add media). */
@@ -80,7 +80,7 @@ export class StripKeydown {
         if (!selected) {
           onSelectionChange(soleSelection(pictureId));
         }
-        onShiftGroup(ids, action.offset);
+        onShiftGroup?.(ids, action.offset);
         inBackground(this.focusTile(pictureId));
         break;
       }
