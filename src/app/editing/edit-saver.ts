@@ -21,8 +21,9 @@ export class EditSaver {
   #gone = false;
   /** Raised by a refusal: the edits queued before it were made on the version refused. */
   #generation = 0;
-  /** The save under way; the next one starts once it has settled. */
+  /** The save or tracked work last in line; the next one starts once it has settled. */
   #queue: Promise<void> = Promise.resolve();
+  #inLine = 0;
   /** The version the store has, as far as this saver knows. */
   #saved: StoredSlideshow;
 
@@ -58,47 +59,56 @@ export class EditSaver {
       this.#notifySaving(true);
     }
     const generation = this.#generation;
-    const saved = this.#queue
-      .then(async () => {
+    this.#inTurn(async () => {
+      try {
         if (generation !== this.#generation) return;
         await this.#ports.store.updateSlideshow(slideshow);
         this.#saved = slideshow;
-      })
-      .catch((error: unknown) => {
-        const refused = refusedEditOf(error);
-        if (error instanceof SlideshowNotFoundError) {
-          this.#goneMeanwhile();
-        } else if (refused?.reason === "changed") {
-          this.#generation += 1;
-          this.#saved = refused.current;
-          this.#ports.onRefused(refused.current, "changed");
-        } else if (refused?.reason === "unavailable") {
-          this.#generation += 1;
-          this.#ports.onRefused(this.#saved, "unavailable");
-        } else {
-          this.#ports.onError(error);
-        }
-      })
-      .then(() => {
+      } catch (error) {
+        this.#failed(error);
+      } finally {
         this.#unsaved -= 1;
         if (this.#unsaved === 0) {
           this.#notifySaving(false);
         }
-      });
-    this.#queue = saved;
-    this.#saving = Promise.all([this.#saving, saved]).then(() => undefined);
+      }
+    });
   }
 
   /** Other store work, e.g. a claim or release, runs in turn with the saves; its failure is reported. */
   track(work: () => Promise<void>): void {
-    const done = this.#queue.then(work).catch(this.#ports.onError);
-    this.#queue = done;
-    this.#saving = Promise.all([this.#saving, done]).then(() => undefined);
+    this.#inTurn(() => work().catch(this.#ports.onError));
   }
 
   /** Resolves once every edit made so far is stored (or reported as failed). */
   settled(): Promise<void> {
     return this.#saving;
+  }
+
+  /** Starts `work` at once when nothing is in line, so the store gets it in call order. */
+  #inTurn(work: () => Promise<void>): void {
+    this.#inLine += 1;
+    const turn = (this.#inLine === 1 ? work() : this.#queue.then(work)).then(() => {
+      this.#inLine -= 1;
+    });
+    this.#queue = turn;
+    this.#saving = Promise.all([this.#saving, turn]).then(() => undefined);
+  }
+
+  #failed(error: unknown): void {
+    const refused = refusedEditOf(error);
+    if (error instanceof SlideshowNotFoundError) {
+      this.#goneMeanwhile();
+    } else if (refused?.reason === "changed") {
+      this.#generation += 1;
+      this.#saved = refused.current;
+      this.#ports.onRefused(refused.current, "changed");
+    } else if (refused?.reason === "unavailable") {
+      this.#generation += 1;
+      this.#ports.onRefused(this.#saved, "unavailable");
+    } else {
+      this.#ports.onError(error);
+    }
   }
 
   #goneMeanwhile(): void {

@@ -50,13 +50,12 @@ By its source, Immich on the server: [NEW_SLIDESHOW_HOME.md](NEW_SLIDESHOW_HOME.
   "All 24 from Immich · plays offline" or "20 from Immich, 4 from this device · plays offline"
   (only when the server library is on).
 - **Edits** go through the same editors; each is a `PUT` naming the revision of the version it
-  was made on: the one the screen opened or a refusal showed, moved on only by this app's own
-  saves. A reread or list (after playing, "Show on TV", a focus scan) never moves it, so an edit
-  of a version another device has replaced is refused, not stored over it. 412: the
-  edit is not applied, the edits queued behind it (made on the same version) are dropped, the screen shows the returned current version and the toast "Changed in
-  another window or on another device. Showing the latest version." 404: back to start with "This slideshow no longer
-  exists." A network failure: the edit and those queued behind it are not applied, the coral toast "Couldn't save. Your
-  Glissando server isn't answering." and the screen keeps the last saved version.
+  was made on, never one a reread or list saw (ADR-0018). 412: the edit and those
+  queued behind it are not applied, the screen shows the returned current version and the toast
+  "Changed in another window or on another device. Showing the latest version." 404: back to
+  start with "This slideshow no longer exists." A network failure: the edit and those queued
+  behind it are not applied, the coral toast "Couldn't save. Your Glissando server isn't
+  answering." and the screen keeps the last saved version.
 - **Adding pictures**: Immich only, linked, as a new server slideshow's (the lead leaves out
   downscaling); "Add" stores them with one edit at the revision last seen. Refused as an edit
   is, with its toasts: 412 adds nothing and the add screen takes the current version (its
@@ -116,12 +115,7 @@ By its source, Immich on the server: [NEW_SLIDESHOW_HOME.md](NEW_SLIDESHOW_HOME.
   device; an edit at a stale revision `SlideshowChangedError` carrying the current slideshow; a
   server out of reach or failing (network, 5xx) `ServerLibraryUnavailableError`; a picture Immich
   answers 404 for `PictureMissingFromImmichError`; Immich itself unavailable
-  `ImmichUnavailableError` (also reported to `ImmichAvailability`). Every slideshow the store
-  hands out carries its `revision`; `updateSlideshow` names the slideshow's own `revision`,
-  followed through the store's own later saves (`OwnRevisions`: an edit with a function, e.g. a
-  song taken over by the open screen, moves it too), never through a read or list; one without a `revision` fails loud and sends nothing. Edits are
-  applied one at a time (`EditSaver` sends the next once the one before settled); a refusal
-  drops the edits queued behind it. `updateSlideshowWith` edits the version last seen. A list or
+  `ImmichUnavailableError` (also reported to `ImmichAvailability`). `updateSlideshow` names the edited version's `revision` (ADR-0018). `updateSlideshowWith` edits the version last seen. A list or
   read answered with an older revision than the one last seen (sent before an edit, answered
   after it) keeps the newer one.
 - Before playing, the player measures and prepares the pictures in this device's quality
