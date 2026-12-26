@@ -12,6 +12,22 @@ export interface SongReader {
   read(start: number, length: number): Promise<Uint8Array>;
 }
 
+/** A tag behind a song, the last thing before the position it was looked for at. */
+export interface TrailingTag {
+  readonly start: number;
+  readonly edits: readonly SongEdit[];
+}
+
+/** The `length` bytes before `end`, or none when the file holds fewer. */
+export const before = (song: SongReader, end: number, length: number): Promise<Uint8Array> =>
+  end < length ? Promise.resolve(new Uint8Array(0)) : song.read(end - length, length);
+
+/** The song as if its file ended at `size`. */
+export const upTo = (song: SongReader, size: number): SongReader => ({
+  size,
+  read: (start, length) => song.read(start, Math.max(0, Math.min(length, size - start))),
+});
+
 /** Formats are walked in small steps forward, so one read of the file serves many of them. */
 const READ_AHEAD_BYTES = 256 * 1024;
 

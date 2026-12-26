@@ -1,6 +1,14 @@
-import { latin1, viewOf, type SongEdit, type SongReader } from "./song-edits";
+import { lyrics3EndingAt } from "./lyrics3-tags";
+import {
+  before,
+  latin1,
+  viewOf,
+  type SongEdit,
+  type SongReader,
+  type TrailingTag,
+} from "./song-edits";
 
-/** ID3v2 in front of or behind a song, ID3v1 and APE behind it (MP3, AAC, sometimes FLAC). */
+/** ID3v2 in front of or behind a song, ID3v1, APE and Lyrics3 behind it, in any format. */
 
 const ID3V2_MARKER = "ID3";
 /** An ID3v2 footer: the header again, under another name, behind the tag. */
@@ -12,6 +20,9 @@ const ID3V2_HAS_FOOTER = 0x10;
 
 const ID3V1_MARKER = "TAG";
 const ID3V1_BYTES = 128;
+/** Longer names in front of an ID3v1 tag, as some writers add them. */
+const ENHANCED_ID3V1_MARKER = "TAG+";
+const ENHANCED_ID3V1_BYTES = 227;
 
 const APE_MARKER = "APETAGEX";
 /** An APE tag's header and its footer. */
@@ -50,21 +61,16 @@ export async function leadingId3Tags(song: SongReader) {
   }
 }
 
-/** The tags behind the song that begins at `songStart`, whatever their order. */
-export async function trailingTags(song: SongReader, songStart: number): Promise<SongEdit[]> {
+/** The tags behind the song that begins at `songStart`, whatever their order, and where it ends. */
+export async function trailingTags(song: SongReader, songStart: number) {
   const edits: SongEdit[] = [];
   let end = song.size;
   for (;;) {
     const tag = await tagEndingAt(song, end, songStart);
-    if (tag === undefined) return edits;
+    if (tag === undefined) return { edits, start: end };
     edits.push(...tag.edits);
     end = tag.start;
   }
-}
-
-interface TrailingTag {
-  readonly start: number;
-  readonly edits: readonly SongEdit[];
 }
 
 async function tagEndingAt(
@@ -73,21 +79,24 @@ async function tagEndingAt(
   songStart: number,
 ): Promise<TrailingTag | undefined> {
   const tag =
-    (await id3v1EndingAt(song, end)) ??
+    (await id3v1EndingAt(song, end, ID3V1_MARKER, ID3V1_BYTES)) ??
+    (await id3v1EndingAt(song, end, ENHANCED_ID3V1_MARKER, ENHANCED_ID3V1_BYTES)) ??
+    (await lyrics3EndingAt(song, end)) ??
     (await apeEndingAt(song, end)) ??
     (await id3v2EndingAt(song, end));
   return tag === undefined || tag.start < songStart ? undefined : tag;
 }
 
-/** The `length` bytes before `end`, or none when the file holds fewer. */
-const before = (song: SongReader, end: number, length: number) =>
-  end < length ? Promise.resolve(new Uint8Array(0)) : song.read(end - length, length);
-
-async function id3v1EndingAt(song: SongReader, end: number): Promise<TrailingTag | undefined> {
-  const tag = await before(song, end, ID3V1_BYTES);
-  if (latin1(tag.subarray(0, ID3V1_MARKER.length)) !== ID3V1_MARKER) return undefined;
-  const start = end - ID3V1_BYTES;
-  return { start, edits: [{ start: start + ID3V1_MARKER.length, end }] };
+async function id3v1EndingAt(
+  song: SongReader,
+  end: number,
+  marker: string,
+  length: number,
+): Promise<TrailingTag | undefined> {
+  const tag = await before(song, end, length);
+  if (latin1(tag.subarray(0, marker.length)) !== marker) return undefined;
+  const start = end - length;
+  return { start, edits: [{ start: start + marker.length, end }] };
 }
 
 async function id3v2EndingAt(song: SongReader, end: number): Promise<TrailingTag | undefined> {

@@ -105,6 +105,7 @@ function at<Item>(items: readonly Item[], position: string): Item | undefined {
 export function shareRoutes(dependencies: LibraryHandlerDependencies) {
   const { repository, musicFiles, pictureFiles, now, randomBytes } = dependencies;
   const removal = slideshowRemoval(dependencies);
+  const untaggedSongs = withoutSongTags(musicFiles);
   const sharedBy = <Answer extends LibraryAnswer>(
     token: string,
     answer: (record: SlideshowRecord) => Answer,
@@ -168,7 +169,7 @@ export function shareRoutes(dependencies: LibraryHandlerDependencies) {
 
     song: (token: string, position: string, request: MusicReadRequest): LibraryAnswer =>
       sharedBy(token, (record) =>
-        shareSongAnswer(repository, musicFiles, record, position, request),
+        shareSongAnswer(repository, untaggedSongs, record, position, request),
       ),
 
     pictureCheck: (token: string, position: string): LibraryAnswer =>
@@ -199,10 +200,10 @@ export function shareDocumentAnswer(
 /** Differs from the stored file's, whose tags a cache may still hold. */
 const untaggedEtag = (hash: string): string => `"${hash}-untagged"`;
 
-/** The song at `position` of a shown slideshow without its tags, whole or a range of it. */
+/** The song at `position` of a shown slideshow, whole or a range of it, from `untaggedSongs`. */
 export async function shareSongAnswer(
   repository: LibraryRepository,
-  musicFiles: MusicFileStore,
+  untaggedSongs: MusicFileStore,
   { document }: SlideshowRecord,
   position: string,
   request: MusicReadRequest,
@@ -213,7 +214,7 @@ export async function shareSongAnswer(
     return errorResponse(HTTP_STATUS.notFound, "noSuchSong", "the slideshow has no such song");
   }
   const answer = await musicFileResponse(
-    withoutSongTags(musicFiles),
+    untaggedSongs,
     music,
     request,
     { [CACHE_CONTROL]: MEDIA_CACHE_CONTROL },

@@ -24,20 +24,24 @@ stored file and the household's own playback keep them.
 
 - **Blanked while it is sent, in place**: the bytes of a tag are overwritten with what every player
   skips, so the file keeps its length, the audio its position, and a `Range` means the same bytes. No
-  second copy is stored, so songs uploaded at any time are covered. A copy stripped at upload would
-  need its own row, backup and clean-up, and would miss the songs already stored.
+  second copy is stored, so songs uploaded at any time are covered (ADR-0071).
+- **Searched once**: the service remembers what to blank for the songs read last (`rememberedEdits`,
+  at most 16 MiB for the links and as much for the TVs), so a further range of a song reads only that
+  range. A song whose Ogg comments alone are larger is searched at each request.
 - **By format**, recognised from the first bytes, never from the `Content-Type`:
 
   | Format   | What is blanked                                                                                                               |
   | -------- | ----------------------------------------------------------------------------------------------------------------------------- |
-  | MP3, AAC | ID3v2 in front and behind, ID3v1, APE                                                                                         |
+  | MP3, AAC | nothing but the tags around the file                                                                                          |
   | MP4, M4A | every box that playing does not need (an allow-list, `KEPT_BOXES`): `udta`, `meta`, `uuid`, free space, the purchase's `pinf` |
-  | FLAC     | every metadata block but the stream's description and seek table, and ID3 around the file                                     |
+  | FLAC     | every metadata block but the stream's description and seek table                                                              |
   | Ogg      | the comments of Vorbis, Opus and FLAC streams, pictures included; the page checksums are made anew                            |
   | WAV      | every chunk but `fmt `, `fact` and `data`                                                                                     |
   | WebM     | `Tags`, `Attachments`, `Chapters`, the title, file names, date and track names                                                |
 
+- **Around a file of any format**: ID3v2 in front and behind, and behind it ID3v1 with its extended
+  block (`TAG+`), APE and Lyrics3.
 - **Its `ETag` differs** from the stored file's (`"<hash>-untagged"`), so a browser that kept the file
   with its tags fetches it again once its copy is a day old.
 - **Not covered**: what is part of the media itself, such as an M4A's chapter or picture track, and a
-  file in none of these formats, which goes out as it is.
+  file in none of these formats, which loses only the tags around it.
