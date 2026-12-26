@@ -6,6 +6,7 @@ describeLibraryStoreContract("MemoryLibraryStore", () => {
   return Promise.resolve({
     store,
     reopen: () => Promise.resolve(store),
+    otherWindow: () => Promise.resolve(store.otherWindow()),
     close: () => Promise.resolve(),
   });
 });
