@@ -2,17 +2,22 @@ import "../../styles/tokens.css";
 import "../../styles/base.css";
 import { flushSync } from "svelte";
 import { afterEach, describe, expect, it } from "vitest";
-import { userEvent } from "vitest/browser";
+import { server, userEvent } from "vitest/browser";
 import { STORAGE_FULL } from "../start/new-slideshow-state";
 import { buttonNamed, findButtonNamed } from "../testing/by-role";
 import { whenRendered } from "../testing/when-rendered";
+import { emulateReducedMotion } from "./testing/reduced-motion";
 import { startWithNews, text } from "./testing/start-with-news";
 
 // Spec: docs/dev/app/WHATSNEW_SCREEN.md
+/** Firefox and WebKit cannot turn reduced motion on per test; Chromium can. */
+const canEmulate = server.browser === "chromium";
+
 let destroy = () => {};
-afterEach(() => {
+afterEach(async () => {
   destroy();
   destroy = () => {};
+  if (canEmulate) await emulateReducedMotion(false);
 });
 
 function start(...args: Parameters<typeof startWithNews>) {
@@ -90,6 +95,19 @@ describe("What's new on the start screen", () => {
       .map((animation) => (animation as CSSTransition).transitionProperty);
     expect(gliding).toContain("grid-template-rows");
     expect(notice()?.closest("[inert]")).not.toBeNull();
+  });
+
+  it.skipIf(!canEmulate)("goes at once under reduced motion", async () => {
+    await emulateReducedMotion(true);
+    const { notice } = start("0.1.26", "0.1.25");
+    const glide = notice()?.closest(".glide") as HTMLElement;
+
+    buttonNamed(glide, "Got it").click();
+    flushSync();
+
+    expect(glide.matches("[inert]")).toBe(true);
+    expect(glide.getAnimations({ subtree: true })).toEqual([]);
+    await expect.poll(notice).toBeNull();
   });
 
   it("closes with Escape, and a focus elsewhere on the screen stays where it is", async () => {
@@ -173,6 +191,15 @@ describe("What's new on the start screen", () => {
     expect(findButtonNamed(target, "New slideshow")).toBeDefined();
     expect(notice()).toBeNull();
     expect(seen()).toBe("0.1.25");
+  });
+
+  it("shows above an empty library while the server library is on, which has no hero", () => {
+    const { notice } = start("0.1.26", "0.1.25", {
+      slideshows: [],
+      server: { offline: false, slideshows: [] },
+    });
+
+    expect(notice()).not.toBeNull();
   });
 
   it("sits below what the screen has to say about an import", () => {
