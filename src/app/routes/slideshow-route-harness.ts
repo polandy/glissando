@@ -82,6 +82,8 @@ export function mountRoute(
   const randomDraws: number[] = [];
   /** The slideshows whose screen opened adding pictures. */
   const addingTo: string[] = [];
+  /** The slideshows whose link a deletion turned off. */
+  const linksForgotten: string[] = [];
   const toaster = new Toaster(new FakeScheduler());
   const musicOutput = new MusicOutput(() => null);
   const runningImports =
@@ -104,6 +106,7 @@ export function mountRoute(
     setAside,
     skippedFiles,
     cutOffImports,
+    deviceLinks: { forget: (id: string) => Promise.resolve(void linksForgotten.push(id)) },
     analysisPass: analysisPassFindingNone(store),
     toaster,
     newId: () => "claim-1",
@@ -159,5 +162,5 @@ export function mountRoute(
   });
   const mounted = mountWithTranslator(SlideshowRoute, props);
   mountSlot.hold(mounted.destroy);
-  return { target: mounted.target, props, errors, toaster, randomDraws, runningImports, addingTo };
+  return { target: mounted.target, props, errors, toaster, randomDraws, runningImports, addingTo, linksForgotten };
 }
