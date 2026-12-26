@@ -48,8 +48,9 @@
     stops a playing song and opens the Mood sheet over the editor at its picture length
     ([MOOD](slideshow-editing/MOOD.md), "Picture length row"); it is the slideshow screen's sheet
     with the same edits and Undo (`SlideshowMoodSheet.svelte`). "Done", Esc or a tap on the scrim
-    closes it and returns the focus to the row (E2E-040, E2E-085). The sheet stays open when a
-    song on its way arrives meanwhile.
+    closes it and returns the focus to the row (E2E-040, E2E-085; the scrim in
+    `music-editor-essentials.browser.test.ts`). The sheet stays open when a song on its way
+    arrives meanwhile.
   - **Songs** (`SongList.svelte`): a row per stored song, once each even while the music repeats
     (ADR-0047; the playlist lane below shows the repeats) — a grip, its number on the
     song's colour (`--gl-song-1` … `-6` in turn), the file name over "3:24" (trimmed "3:24 ·
