@@ -171,6 +171,11 @@
         },
   );
   const storage = $derived(stored === null ? null : screenStorage.of(stored, { serverOn, saving }));
+  const moodPreviewPorts = $derived(
+    stored === null
+      ? null
+      : { store, stored, objectUrls: browserObjectUrls, musicOutput, decodeClipSound, log },
+  );
   screenMoodBeats.loadWithSongs(() => stored);
   const moodBeats = $derived(stored === null ? NO_SONG_BEATS : screenMoodBeats.beatsOf(stored));
   // Beats found and saved edits restamp the stored length; the card and button read it. A new
@@ -188,6 +193,12 @@
       store,
       stored,
       details,
+      moodSheet: {
+        slideshow: details,
+        previewPorts: must(moodPreviewPorts, "the slideshow"),
+        beats: moodBeats,
+        commands: editorActions,
+      },
       showingTv,
       tvRemotes: serverSessions.tvRemotes,
       editor,
@@ -223,14 +234,7 @@
     {onError}
     {onEditMusic}
     {moodBeats}
-    moodPreviewPorts={{
-      store,
-      stored: must(stored, "the slideshow"),
-      objectUrls: browserObjectUrls,
-      musicOutput,
-      decodeClipSound,
-      log,
-    }}
+    moodPreviewPorts={must(moodPreviewPorts, "the slideshow")}
     chapterEditor={editor?.chapters ?? null}
     previewPorts={{ clock: performanceClock, frames: animationFrames }}
     reducedMotion={reducedMotion.current}

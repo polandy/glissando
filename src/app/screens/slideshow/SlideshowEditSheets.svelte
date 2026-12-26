@@ -9,7 +9,7 @@
   import CardSheet from "./card-sheet/CardSheet.svelte";
   import LookSheet from "./LookSheet.svelte";
   import ChapterSheet from "./chapter-sheet/ChapterSheet.svelte";
-  import MoodSheet from "./MoodSheet.svelte";
+  import SlideshowMoodSheet from "./SlideshowMoodSheet.svelte";
   import PortraitPicturesSheet from "./PortraitPicturesSheet.svelte";
 
   /** The screen's setting sheets: the one `sheets` names opens; picks go to its edit commands. */
@@ -44,20 +44,9 @@
 {#if open?.kind === "look"}
   <LookSheet {slideshow} onLook={commands.onLook} onReset={commands.onResetLook} onClose={close} />
 {:else if open?.kind === "mood"}
-  <MoodSheet
-    {slideshow}
+  <SlideshowMoodSheet
+    ports={{ slideshow, previewPorts: moodPreviewPorts, beats: moodBeats, commands }}
     atPictureLength={open.atPictureLength === true}
-    previewPorts={moodPreviewPorts}
-    {moodBeats}
-    onMood={commands.onMood}
-    onResetMood={commands.onResetMood}
-    onEnergyPacing={commands.onEnergyPacing}
-    onTransition={commands.onMoodTransition}
-    onMotion={commands.onMoodMotion}
-    onResetStyle={commands.onResetMoodStyle}
-    onSeconds={commands.onMoodSeconds}
-    onPictureLength={commands.onMoodPictureLength}
-    onRepeatMusic={commands.onMoodRepeatMusic}
     onClose={close}
   />
 {:else if open?.kind === "portraitPictures"}

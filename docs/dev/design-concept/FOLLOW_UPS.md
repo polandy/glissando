@@ -38,7 +38,7 @@ with `src/` or `docs/`.
 - C11 Skeleton shimmer copied in five files; empty states are all local (`NoMusicCard`, `StartScreen`, `PictureIntakeEmpty`, `immich/BrowseState`) — build `Skeleton` and an empty-state pattern.
 - C12 Cards: `.card` used 15 times, about 30 files draw their own radius-large box.
 - C13 Disabled opacity is 0.3, 0.45, 0.5, 0.55 or 0.6 depending on the component (`Switch`, `ViewerRoundButton`, `SampleTrackCard`, `FocusSheetFooter`).
-- C14 Steppers disagree: `SecondsStepper` uses `disabled`, `music-editor/TrimSection` `aria-disabled`.
+- C14 The stepper in `music-editor/TrimSection` uses `aria-disabled` and 34 px buttons of its own; the concept says `disabled` and 38 px default buttons.
 - C15 Sheet headers differ: Share has a display title and ✕; Mood and Look have an eyebrow, a pill and no ✕, only "Done".
 - C16 `components/Dialog.svelte` hard-codes `id="dialog-title"`; `BlockingOverlay` and `PictureViewer` are custom dialogs, not native `<dialog>`.
 - C17 The slideshow panel shows Music/Mood/Look as value-left chips on phone and label-left, value-right rows on desktop, with "automatic" under Look only on desktop.

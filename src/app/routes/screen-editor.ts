@@ -60,7 +60,6 @@ export function createScreenEditor(
     chapterTitleResetText: () => t("chapters.titleResetDone"),
     chapterSubtitleResetText: () => t("chapters.subtitleResetDone"),
     clipResetText: () => t("clip.resetDone"),
-    moodNowCustomText: () => t("mood.nowCustom"),
     moodLeftKeepsRestText: (mood) => t("mood.leftKeepsRest", { mood: moodName(t, mood) }),
     moodStyleResetText: () => t("mood.ownResetDone"),
     moodRepeatOnText: () => t("mood.repeatOn"),

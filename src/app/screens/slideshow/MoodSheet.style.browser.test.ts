@@ -172,7 +172,7 @@ describe("MoodSheet, transitions and motion", () => {
     const { stored, toaster, undo, editor } = await edited(undefined);
     click(chip("Übergänge", "Schieben"));
     click(chip("Bewegung", "Kräftig"));
-    editor.setSecondsPerPicture(9);
+    editor.mood.setSeconds(9);
 
     click(reset());
 

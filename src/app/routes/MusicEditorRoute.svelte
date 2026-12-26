@@ -20,6 +20,7 @@
     type SongIntakeDevice,
   } from "../music-editor/song-intake";
   import type { MusicEditorDetailsStore } from "../music-editor/music-editor-details";
+  import type { MoodSheetPorts } from "../screens/slideshow/mood-sheet-ports";
   import type { SamplePreview } from "../sample-music/sample-preview";
   import type { Toaster } from "../toast/toaster";
   import { inBackground } from "../errors/background";
@@ -28,6 +29,7 @@
   let {
     store,
     stored,
+    moodSheet,
     editor,
     analysisPass,
     audio,
@@ -43,6 +45,8 @@
   }: {
     store: Pick<LibraryStore, "musicBlob" | "musicBeats" | "musicLoudness">;
     stored: StoredSlideshow;
+    /** The Mood sheet the picture length row opens, as on the slideshow's screen. */
+    moodSheet: MoodSheetPorts;
     editor: SlideshowEditor;
     /** Puts the automatic changes on the music's beats, levels each song (ADR-0040, 0051). */
     analysisPass: Pick<MusicAnalysisPass, "subscribe" | "listenFor">;
@@ -164,6 +168,7 @@
 
 <MusicEditorScreen
   slideshow={stored}
+  {moodSheet}
   songChosenForYou={isSampleSongAlone(stored) && chosenSongMarks.has(stored.id)}
   selectedSongId={song?.id ?? null}
   {beats}
@@ -200,9 +205,6 @@
   onVolumeReset={() => song !== undefined && editor.setMusicVolume(song.id, undefined)}
   onPictureChanges={(changes) =>
     song !== undefined && editor.setMusicPictureChanges(song.id, changes)}
-  onPictureLength={(length) => editor.setPictureLength(length)}
-  onSecondsPerPicture={(seconds) => editor.setSecondsPerPicture(seconds)}
-  onSetOwnPictureTimes={() => editor.mood.leave()}
   onListen={(kind) =>
     song !== undefined && preview?.toggle(kind, musicEditorView(stored, beats, song.id).timing)}
   onListenVolume={() =>

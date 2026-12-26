@@ -110,6 +110,15 @@ export function picturePace(
   return { perPictureMs: Math.max(MIN_SLIDE_DURATION_MS, shareMs), filled: true };
 }
 
+/** `picturePace` in seconds, as the picture length rows show it. */
+export function pictureSeconds(
+  stored: StoredSlideshow,
+  mood: SlideshowMood | undefined,
+  beats: SongBeats,
+): number {
+  return picturePace(stored, mood, beats).perPictureMs / MILLISECONDS_PER_SECOND;
+}
+
 function styleText(
   t: Translator["t"],
   stored: StoredSlideshow,

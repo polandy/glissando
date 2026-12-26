@@ -2,7 +2,7 @@ import { MOOD_PROFILES } from "../../compose/mood-settings";
 import { slideshowTransition } from "../../compose/picture-transition";
 import type { SlideshowTransition } from "../../library/own-timing";
 import { setSlideshowTransition } from "../../library/slideshow-edits";
-import { leaveMood, setSlideshowMood } from "../../library/slideshow-edits-mood";
+import { setSlideshowMood } from "../../library/slideshow-edits-mood";
 import { OWN_SECONDS_PICTURE_LENGTH, type PictureLength } from "../../library/picture-length";
 import {
   setOwnSecondsPerPicture,
@@ -19,8 +19,6 @@ import { MOOD_SETTING, TRANSITION_SETTING, type ResetUndo } from "./reset-undo";
 export interface MoodSettingsPorts {
   /** The undo toast's text after the slideshow's mood went back to Custom ("Back to Custom"). */
   readonly moodResetText: () => string;
-  /** The undo toast's text after `leave` left the mood ("Set them yourself", ADR-0045). */
-  readonly moodNowCustomText: () => string;
   /** The undo toast's text after a transition or motion choice switched `mood` off. */
   readonly moodLeftKeepsRestText: (mood: SlideshowMood) => string;
   /** The undo toast's text after transition and motion went back to automatic. */
@@ -127,22 +125,5 @@ export class MoodSettingsEditor {
         this.#apply,
       );
     }
-  }
-
-  /** Writes the mood's values into the single settings, then drops it (ADR-0045); toast undoes. */
-  leave(): void {
-    const before = this.#current();
-    if (before.mood === undefined) {
-      return;
-    }
-    const after = leaveMood(before);
-    this.#apply(after);
-    offerMoodLeftUndo(
-      this.#reset,
-      before,
-      this.#current,
-      this.#ports.moodNowCustomText,
-      this.#apply,
-    );
   }
 }

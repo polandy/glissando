@@ -74,7 +74,7 @@ A pill-less track (`--gl-hover`, radius 10 px, padding 4 px) with chips of 30 px
 semibold. For 2–4 short options of one setting or view; arrows move like a radio group. It is
 the only segmented control: view switches, tabs inside a screen and key switches use it.
 
-## Stepper (`SecondsStepper`)
+## Stepper (`TrimSection`)
 
 Minus button, value (mono, min width 56 px, `aria-live="polite"`), plus button; the buttons
 are 38 px default buttons. At a limit the button is `disabled`; the limit is visible in the

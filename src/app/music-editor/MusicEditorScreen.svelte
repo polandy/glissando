@@ -1,14 +1,16 @@
 <script lang="ts">
   import "./music-editor-touch.css";
+  import { flushSync } from "svelte";
   import type { MusicTrim } from "../../library/own-music";
   import { setMusicTrim } from "../../library/slideshow-edits-music";
   import Header from "../components/Header.svelte";
   import Switch from "../components/Switch.svelte";
-  import PictureLengthSection from "../components/PictureLengthSection.svelte";
+  import PictureLengthRow from "../components/PictureLengthRow.svelte";
   import { getTranslator } from "../i18n/context";
+  import { pictureSeconds } from "../screens/slideshow/mood-text";
+  import SlideshowMoodSheet from "../screens/slideshow/SlideshowMoodSheet.svelte";
   import AddSongSheet from "./AddSongSheet.svelte";
   import AddSongsButton from "./AddSongsButton.svelte";
-  import MoodPictureTimesSection from "./MoodPictureTimesSection.svelte";
   import NoMusicCard from "./NoMusicCard.svelte";
   import MusicEditorPanel from "./MusicEditorPanel.svelte";
   import { musicEditorView } from "./music-editor-view";
@@ -18,9 +20,10 @@
   import SelectedSong from "./SelectedSong.svelte";
   import SongList from "./SongList.svelte";
 
-  /** Music editor; changes go to the callback; without songs it still sets the picture length. */
+  /** Music editor; changes go to the callback; the picture length is set in the Mood sheet. */
   let {
     slideshow,
+    moodSheet,
     selectedSongId,
     beats,
     loudness,
@@ -51,16 +54,13 @@
     onListenVolume,
     onToggleOriginal,
     onPictureChanges,
-    onPictureLength,
-    onSecondsPerPicture,
-    onSetOwnPictureTimes,
     onListen,
     onStopListening,
     saving,
     songChosenForYou = false,
   }: MusicEditorScreenProps = $props();
 
-  const { t } = getTranslator();
+  const { t, formatSeconds } = getTranslator();
 
   /** The excerpt while a handle is dragged; stored on release. */
   let draft = $state.raw<MusicTrim | null>(null);
@@ -89,11 +89,38 @@
   /** `SongList` edits the stored songs, each once; the playlist's repeats (ADR-0047) are `PlaylistLane`'s alone. */
   const ownedSongs = $derived(playlist.songs.filter((song) => song.repeated !== true));
 
+  const pictureLengthText = $derived(
+    t("music.pictureLengthInMood", {
+      seconds: formatSeconds(pictureSeconds(edited, edited.mood, moodSheet.beats)),
+    }),
+  );
+  let pictureLengthRow = $state<PictureLengthRow>();
+  let moodSheetOpen = $state(false);
+  /** The sheet's preview has a sound of its own, so the editor's song stops first. */
+  function openMoodSheet(): void {
+    onStopListening();
+    moodSheetOpen = true;
+  }
+  function closeMoodSheet(): void {
+    moodSheetOpen = false;
+    // The modal dialog must be gone first: until then the page behind it is inert.
+    flushSync();
+    pictureLengthRow?.focus();
+  }
+
   function trimmed(trim: MusicTrim | undefined): void {
     draft = null;
     onTrim(trim);
   }
 </script>
+
+{#snippet pictureLength()}
+  <PictureLengthRow
+    bind:this={pictureLengthRow}
+    value={pictureLengthText}
+    onclick={openMoodSheet}
+  />
+{/snippet}
 
 <div class="screen music-editor" data-testid="editing-screen" aria-busy={saving}>
   <Header crumbs={[t("start.library"), slideshow.title, t("music.crumb")]} {onBack}>
@@ -127,20 +154,7 @@
             {onRemoveSampleRow}
           />
         {/if}
-        {#if slideshow.mood === undefined}
-          <PictureLengthSection
-            withoutMusic
-            ownSeconds
-            secondsPerPicture={slideshow.secondsPerPicture}
-            {onPictureLength}
-            {onSecondsPerPicture}
-          />
-        {:else}
-          <MoodPictureTimesSection
-            moodPictureLength={{ mood: slideshow.mood, beatsPerMinute: undefined }}
-            {onSetOwnPictureTimes}
-          />
-        {/if}
+        {@render pictureLength()}
       </div>
     </main>
   {:else}
@@ -188,6 +202,7 @@
         {playlist}
         {details}
         {listening}
+        {pictureLength}
         onTrim={trimmed}
         {onFadeIn}
         {onFadeOut}
@@ -196,15 +211,15 @@
         {onListenVolume}
         {onToggleOriginal}
         {onPictureChanges}
-        {onPictureLength}
-        {onSecondsPerPicture}
-        {onSetOwnPictureTimes}
         {onBetweenSongs}
         {onRepeatMusic}
       />
     </main>
   {/if}
 </div>
+{#if moodSheetOpen}
+  <SlideshowMoodSheet ports={moodSheet} atPictureLength onClose={closeMoodSheet} />
+{/if}
 {#if sheetOpen && samplePreview !== undefined}
   <AddSongSheet
     songs={ownedSongs}
