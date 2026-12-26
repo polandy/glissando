@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tick } from "svelte";
   import type { ImmichAvailabilityState } from "../../immich/immich-availability";
   import ImmichSettingsGroup from "../immich/ImmichSettingsGroup.svelte";
   import Icon from "../components/Icon.svelte";
@@ -22,11 +23,16 @@
   import { DOCUMENTATION_URL, SELF_HOSTING_GUIDE_URL, SOURCE_CODE_URL } from "./project-links";
   import { THIRD_PARTY_LICENSES_FILE } from "./third-party-licenses";
   import VersionGroup from "./VersionGroup.svelte";
+  import { inBackground } from "../errors/background";
+  import type { WhatsNew } from "../whatsnew/whats-new.svelte";
+  import WhatsNewSheetHeader from "../whatsnew/WhatsNewSheetHeader.svelte";
+  import WhatsNewVersions from "../whatsnew/WhatsNewVersions.svelte";
 
   let {
-    state,
+    state: settings,
     immich,
     build,
+    whatsNew,
     updateWaiting,
     workUnfinished,
     onUpdate,
@@ -46,6 +52,8 @@
     state: SettingsState;
     immich: ImmichAvailabilityState;
     build: BuildInfo;
+    /** The release texts, listed behind the version (docs/dev/app/WHATSNEW_SCREEN.md). */
+    whatsNew: WhatsNew;
     /** A new version waits to take over (ADR-0005). */
     updateWaiting: boolean;
     /** An import, an export or a kept selection that a reload would lose. */
@@ -72,7 +80,24 @@
     onClose: () => void;
   } = $props();
 
-  const { t } = getTranslator();
+  const translator = getTranslator();
+  const { t } = translator;
+  const TITLE_ID = "settings-title";
+
+  const releases = $derived(whatsNew.published(translator.language));
+  let releasesOpen = $state(false);
+  let whatsNewRow = $state<HTMLButtonElement>();
+
+  function openReleases(): void {
+    releasesOpen = true;
+    whatsNew.markSeen();
+  }
+
+  async function backToSettings(): Promise<void> {
+    releasesOpen = false;
+    await tick();
+    whatsNewRow?.focus();
+  }
 
   const CURRENTLY: Readonly<Record<Language, MessageKey>> = {
     de: "settings.currentlyGerman",
@@ -93,7 +118,7 @@
     {
       value: "auto",
       label: t("settings.languageAuto"),
-      hint: t(CURRENTLY[state.browserLanguage]),
+      hint: t(CURRENTLY[settings.browserLanguage]),
     },
     { value: "de", label: t("settings.languageGerman") },
     { value: "en", label: t("settings.languageEnglish") },
@@ -126,70 +151,88 @@
   ]);
 </script>
 
-<Sheet labelId="settings-title" placement="corner" gap="roomy" {onClose}>
-  <header>
-    <h2 id="settings-title">{t("settings.title")}</h2>
-    <button
-      class="icon-btn"
-      type="button"
-      title={t("common.close")}
-      aria-label={t("common.close")}
-      onclick={onClose}
-    >
-      <Icon name="close" />
-    </button>
-  </header>
-  <section class="group">
-    <div class="eyebrow">{t("settings.appearance")}</div>
-    <RadioGroup
-      label={t("settings.appearance")}
-      options={themes}
-      value={state.theme}
-      onSelect={onTheme}
+<Sheet labelId={TITLE_ID} placement="corner" gap="roomy" {onClose}>
+  {#if releasesOpen}
+    <WhatsNewSheetHeader
+      labelId={TITLE_ID}
+      onBack={() => inBackground(backToSettings())}
+      {onClose}
     />
-  </section>
-  <section class="group">
-    <div class="eyebrow">{t("settings.language")}</div>
-    <RadioGroup
-      label={t("settings.language")}
-      options={languages}
-      value={state.language}
-      onSelect={onLanguage}
-    />
-  </section>
-  <SlideshowHintGroup />
-  {#if serverOn}
+    <WhatsNewVersions versions={releases} running={build.version} />
+  {:else}
+    <header>
+      <h2 id={TITLE_ID}>{t("settings.title")}</h2>
+      <button
+        class="icon-btn"
+        type="button"
+        title={t("common.close")}
+        aria-label={t("common.close")}
+        onclick={onClose}
+      >
+        <Icon name="close" />
+      </button>
+    </header>
     <section class="group">
-      <div class="eyebrow">{t("settings.playbackQuality")}</div>
+      <div class="eyebrow">{t("settings.appearance")}</div>
       <RadioGroup
-        label={t("settings.playbackQuality")}
-        options={playbackQualities}
-        value={state.playbackQuality}
-        onSelect={onPlaybackQuality}
+        label={t("settings.appearance")}
+        options={themes}
+        value={settings.theme}
+        onSelect={onTheme}
       />
     </section>
-    <FrameSettingsGroup
-      cardShown={frameCardShown}
-      onSetUp={onSetUpFrame}
-      onCardShown={onFrameCardShown}
+    <section class="group">
+      <div class="eyebrow">{t("settings.language")}</div>
+      <RadioGroup
+        label={t("settings.language")}
+        options={languages}
+        value={settings.language}
+        onSelect={onLanguage}
+      />
+    </section>
+    <SlideshowHintGroup />
+    {#if serverOn}
+      <section class="group">
+        <div class="eyebrow">{t("settings.playbackQuality")}</div>
+        <RadioGroup
+          label={t("settings.playbackQuality")}
+          options={playbackQualities}
+          value={settings.playbackQuality}
+          onSelect={onPlaybackQuality}
+        />
+      </section>
+      <FrameSettingsGroup
+        cardShown={frameCardShown}
+        onSetUp={onSetUpFrame}
+        onCardShown={onFrameCardShown}
+      />
+      <ImmichSettingsGroup state={immich} onCheck={onCheckImmich} {onReload} />
+    {/if}
+    <BackupGroup {onSaveAll} />
+    <VersionGroup
+      {build}
+      {updateWaiting}
+      {workUnfinished}
+      {onUpdate}
+      onWhatsNew={releases.length > 0 ? openReleases : undefined}
+      bind:whatsNewRow
     />
-    <ImmichSettingsGroup state={immich} onCheck={onCheckImmich} {onReload} />
+    <p class="footnote">{t("settings.footnote")}</p>
+    <div class="links">
+      <a href={DOCUMENTATION_URL} target="_blank" rel="noopener noreferrer">
+        {t("settings.documentation")}
+      </a>
+      <a href={SOURCE_CODE_URL} target="_blank" rel="noopener noreferrer">
+        {t("settings.sourceCode")}
+      </a>
+      <a href={THIRD_PARTY_LICENSES_FILE} target="_blank" rel="noopener">
+        {t("settings.licenses")}
+      </a>
+      <a href={SELF_HOSTING_GUIDE_URL} target="_blank" rel="noopener noreferrer">
+        {t("settings.selfHosting")}
+      </a>
+    </div>
   {/if}
-  <BackupGroup {onSaveAll} />
-  <VersionGroup {build} {updateWaiting} {workUnfinished} {onUpdate} />
-  <p class="footnote">{t("settings.footnote")}</p>
-  <div class="links">
-    <a href={DOCUMENTATION_URL} target="_blank" rel="noopener noreferrer">
-      {t("settings.documentation")}
-    </a>
-    <a href={SOURCE_CODE_URL} target="_blank" rel="noopener noreferrer">
-      {t("settings.sourceCode")}
-    </a>
-    <a href={THIRD_PARTY_LICENSES_FILE} target="_blank" rel="noopener">{t("settings.licenses")}</a>
-    <a href={SELF_HOSTING_GUIDE_URL} target="_blank" rel="noopener noreferrer">
-      {t("settings.selfHosting")}
-    </a>
-  </div>
 </Sheet>
 
 <style>

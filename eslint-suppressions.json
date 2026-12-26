@@ -951,7 +951,7 @@
   },
   "src/app/routes/HomeRoutes.svelte": {
     "glissando-strings/no-magic-string": {
-      "count": 10
+      "count": 9
     }
   },
   "src/app/routes/IntakeRoutes.svelte": {

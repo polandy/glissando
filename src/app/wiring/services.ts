@@ -32,6 +32,7 @@ import type { FrameCardPreference } from "../frame/frame-card-preference";
 import type { FramePreferences } from "../frame/frame-preferences";
 import type { DemoSlideshowServices } from "../start/demo-slideshow-services";
 import type { MusicEditorDetailsStore } from "../music-editor/music-editor-details";
+import type { WhatsNew } from "../whatsnew/whats-new.svelte";
 import type { FineSettingsFoldStore } from "../screens/slideshow/fine-settings-fold";
 
 /** What `main.ts` wires into the app; share link and "Show on TV" come from the sessions. */
@@ -70,6 +71,8 @@ export interface AppServices extends ServerSlideshowSessions {
   readonly appAddress: string;
   /** Which build is running, shown in the settings. */
   readonly build: BuildInfo;
+  /** What an update brought, and whether this device has seen it (docs/dev/app/WHATSNEW_SCREEN.md). */
+  readonly whatsNew: WhatsNew;
   newIntake(): PictureIntake;
   newAddPicturesSession(slideshow: StoredSlideshow, home: SlideshowHome): AddPicturesSession;
   /** Reads songs picked in the music editor and stores their audio where the slideshow lives. */

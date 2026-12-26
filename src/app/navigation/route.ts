@@ -30,6 +30,7 @@ const OPENED_KINDS: readonly OpenedSource["kind"][] = ["album", "person"];
 
 export const SLIDESHOW_SCREEN = "slideshow" satisfies Route["screen"];
 export const TV_SCREEN = "tv";
+export const FRAME_SCREEN = "frame" satisfies Route["screen"];
 export const IMMICH_SCREEN = "immich" satisfies Route["screen"];
 export const START_ROUTE: Route = { screen: "start" };
 

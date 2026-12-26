@@ -4,6 +4,7 @@ import type { ThemePreference } from "../theme";
 import type { SettingsState } from "../app-settings";
 import type { BuildInfo } from "../build-info";
 import { mountWithTranslator } from "../../testing/mount-with-translator";
+import { newsOnDevice } from "../../whatsnew/testing/start-with-news";
 import SettingsSheet from "../SettingsSheet.svelte";
 
 let destroy = () => {};
@@ -35,6 +36,7 @@ export function mountSheet(
     serverOn = false,
     screenShortEdge = 1280,
     frameCardShown = true,
+    whatsNew = newsOnDevice(BUILD.version, null, []).whatsNew,
   } = {},
 ) {
   const chosen = {
@@ -50,6 +52,7 @@ export function mountSheet(
   const mounted = mountWithTranslator(SettingsSheet, {
     state,
     build: BUILD,
+    whatsNew,
     updateWaiting,
     workUnfinished,
     onUpdate: () => (updates += 1),

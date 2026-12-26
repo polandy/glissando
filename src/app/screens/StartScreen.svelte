@@ -26,6 +26,8 @@
   import NewSlideshowNotice from "../start/NewSlideshowNotice.svelte";
   import type { DemoSlideshowState } from "../start/demo-slideshow-flow";
   import StartHero from "../start/StartHero.svelte";
+  import WhatsNewOnStart from "../whatsnew/WhatsNewOnStart.svelte";
+  import type { WhatsNew } from "../whatsnew/whats-new.svelte";
 
   let {
     slideshows,
@@ -52,6 +54,7 @@
     onHideFrameCard,
     frameCardShown = true,
     cardActions,
+    whatsNew = null,
     demo = { visible: false, state: { kind: "idle", online: true }, onLoad: () => {} },
   }: {
     /** Newest first. */
@@ -93,6 +96,8 @@
     frameCardShown?: boolean;
     /** What the device cards' ⋯ menu does; without it the cards have no menu. */
     cardActions?: StartCardActions | undefined;
+    /** What an update brought; null while something covers this screen. */
+    whatsNew?: WhatsNew | null | undefined;
     /** The "Load demo slideshow" button (docs/dev/app/INSTALLING_AND_OFFLINE.md). */
     demo?: { visible: boolean; state: DemoSlideshowState; onLoad: () => void };
   } = $props();
@@ -100,6 +105,7 @@
   const { t } = getTranslator();
   let picker: GlissandoFilePicker;
   let dragging = $state(false);
+  let heading = $state<HTMLElement>();
   let renaming = $state.raw<SlideshowSummary | null>(null);
   const { bringingIn, problem, onDismissProblem } = $derived(newSlideshow);
   const createBlocked = $derived(importing || bringingIn);
@@ -162,10 +168,13 @@
         onPickFile={() => picker.pick()}
       />
     {:else}
+      {#if whatsNew !== null}
+        <WhatsNewOnStart {whatsNew} {today} returnFocusTo={() => heading} />
+      {/if}
       <div class="head">
         <div>
           <div class="eyebrow">{t("start.library")}</div>
-          <h1 class="title" class:section={server !== null}>
+          <h1 class="title" class:section={server !== null} tabindex="-1" bind:this={heading}>
             {#if server === null}
               {t("start.yourSlideshows")}
             {:else}

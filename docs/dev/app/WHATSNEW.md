@@ -2,11 +2,11 @@
 
 A section of [APP.md](../APP.md). After an update each person sees once what is new in the release.
 The text is `whatsnew.md` at the repo root; it is written with the `whatsnew` skill
-(`.claude/skills/whatsnew/SKILL.md`) and checked by `scripts/whatsnew-check.sh`. The screen that shows
-it is not built yet; this section specifies the file, its reader, the check and the decision of what
-to show.
+(`.claude/skills/whatsnew/SKILL.md`) and checked by `scripts/whatsnew-check.sh`. This section
+specifies the file, its reader, the check and the decision of what to show; the notice and the full
+list are in [WHATSNEW_SCREEN.md](WHATSNEW_SCREEN.md).
 
-Code, all in `src/app/whatsnew/`: `whatsnew-file.ts` (the reader, used by the app and the check
+Code, in `src/app/whatsnew/`: `whatsnew-file.ts` (the reader, used by the app and the check
 alike), `whats-new-to-show.ts` (what to show), `whatsnew-rules.ts` (the check's rules) and
 `whatsnew-check-cli.ts` (its command line, which `scripts/whatsnew-check.sh` runs with plain Node;
 its imports name the `.ts` file for that reason). The app never imports the last two.

@@ -32,6 +32,7 @@ import { FakeHistory } from "../testing/fake-history";
 import { emulateCoarsePointer } from "../testing/coarse-pointer";
 import { mountWithTranslator } from "../testing/mount-with-translator";
 import { touchTargetViolations } from "../testing/touch-target";
+import { mountStartScreen, newsOnDevice } from "../whatsnew/testing/start-with-news";
 import type { Place } from "../../places/nearest-place";
 import type { PicturesFocus } from "../focus/pictures-focus";
 
@@ -118,6 +119,18 @@ describe.skipIf(!canEmulate).each(THEMES)("surface touch targets, %s theme", (th
     });
 
     expect(touchTargetViolations(target)).toEqual([]);
+  });
+
+  it("gives every control of the what's new notice a 44 px square", () => {
+    const { whatsNew } = newsOnDevice("0.1.26", "0.1.25", [["0.1.26", ["Alpha"]]]);
+    const mounted = mountStartScreen({ whatsNew });
+    destroy = mounted.destroy;
+    const notice = mounted.target.querySelector<HTMLElement>(
+      'section[aria-labelledby="whats-new"]',
+    );
+
+    expect(notice).not.toBeNull();
+    expect(touchTargetViolations(notice as HTMLElement)).toEqual([]);
   });
 
   it("gives every control of the app header a 44 px square", () => {
