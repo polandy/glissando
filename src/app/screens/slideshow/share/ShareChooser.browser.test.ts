@@ -67,7 +67,7 @@ describe("The Share chooser", () => {
 
   it.each([
     { storage: SERVER as SlideshowStorage | null, row: "Link schicken", other: "Video schicken" },
-    { storage: DEVICE as SlideshowStorage | null, row: "Video schicken", other: "Link schicken" },
+    { storage: DEVICE as SlideshowStorage | null, row: "Link schicken", other: "Video schicken" },
     { storage: null, row: "Video schicken", other: "Ganze Diashow speichern" },
   ])(
     "marks the link row Empfohlen, and the video row when there is no link row ($row)",
@@ -125,18 +125,40 @@ describe("The Share chooser", () => {
     expect(groups()[0]).toEqual(["Link ist abgelaufen", "Video schicken"]);
   });
 
-  it("has no link row without a server, and keeps the hint on a device beside one", async () => {
-    const none = await mountShare({ storage: null });
-    expect(none.groups()[0]).toEqual(["Video schicken"]);
-    destroyShare();
+  it("offers no link row without a Glissando server", async () => {
+    const { groups, option } = await mountShare({ storage: null });
 
+    expect(groups()[0]).toEqual(["Video schicken"]);
+    expect(option("Video schicken").textContent).toContain("Empfohlen");
+  });
+
+  it("offers Link schicken for a device slideshow beside a Glissando server, with the copy note", async () => {
     const { option, groups } = await mountShare({ storage: DEVICE });
+
     const row = option("Link schicken");
-    expect(row.tagName).toBe("DIV");
-    expect(row.textContent).toContain(
-      "Speichere sie auf deinem Glissando-Server, um einen Link zu schicken.",
+    expect(row.tagName).toBe("BUTTON");
+    expect(row.querySelector("small")?.textContent).toBe(
+      "Antippen und im Browser ansehen. Nichts zu installieren. Legt dazu erst eine Kopie auf deinem Glissando-Server ab.",
     );
-    expect(groups()[0]).toEqual(["Video schicken", "Link schicken"]);
+    expect(row.textContent).toContain("Empfohlen");
+    expect(groups()[0]).toEqual(["Link schicken", "Video schicken"]);
+  });
+
+  it("says Link ist an for a device slideshow whose copy has a link", async () => {
+    const { option, groups } = await mountShare({ storage: DEVICE, shared: LINK });
+    await tick();
+    await new Promise<void>((resolve) => queueMicrotask(resolve));
+    flushSync();
+
+    expect(option("Link ist an").querySelector(".pill")?.textContent).toBe("An");
+    expect(groups()[0]).toEqual(["Link ist an", "Video schicken"]);
+  });
+
+  it("offers no link row for a slideshow of video clips only", async () => {
+    const { groups, option } = await mountShare({ storage: DEVICE, clipsOnly: true });
+
+    expect(groups()[0]).toEqual(["Video schicken"]);
+    expect(option("Video schicken").textContent).toContain("Empfohlen");
   });
 
   it.each([
@@ -244,7 +266,7 @@ describe("The Share chooser", () => {
   const sheets = [
     { name: "a link that is on", storage: SERVER, shared: LINK },
     { name: "the Empfohlen link row", storage: SERVER, shared: null },
-    { name: "the device hint", storage: DEVICE, shared: null },
+    { name: "the device link row with its copy note", storage: DEVICE, shared: null },
     { name: "the TV row", storage: SERVER, shared: null, tv: true },
   ];
   const views = sheets.flatMap((sheet) =>

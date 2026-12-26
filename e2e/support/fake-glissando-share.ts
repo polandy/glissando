@@ -45,7 +45,31 @@ export function answerShare(
       return route.fulfill({ json: record.share });
     }
     record.share = null;
+    // A link copy lives only as long as its link (share_link/HTTP_API.md).
+    if (record.linkCopyPictures !== undefined) {
+      server.slideshows.splice(server.slideshows.indexOf(record), 1);
+    }
     return route.fulfill({ status: HTTP_NO_CONTENT });
+  }
+  return route.fulfill({ status: HTTP_NOT_FOUND, json: { error: "notFound", detail: path } });
+}
+
+/** A link copy's picture file (server_library/PICTURE_FILES.md): `HEAD` asks, `PUT` stores. */
+export function answerCopyPicture(
+  route: Route,
+  record: LibraryRecord,
+  sha256: string,
+  path: string,
+) {
+  const pictures = record.linkCopyPictures;
+  const method = route.request().method();
+  if (pictures !== undefined && method === "HEAD") {
+    return route.fulfill({ status: pictures.has(sha256) ? HTTP_OK : HTTP_NOT_FOUND });
+  }
+  if (pictures !== undefined && method === "PUT") {
+    // Null in WebKit, whose inspector hands no Blob body to Playwright; see `answerShareApi`.
+    pictures.set(sha256, route.request().postDataBuffer());
+    return route.fulfill({ status: HTTP_CREATED });
   }
   return route.fulfill({ status: HTTP_NOT_FOUND, json: { error: "notFound", detail: path } });
 }
@@ -92,6 +116,12 @@ export function answerShareApi(route: Route, server: FakeGlissandoServer, photo:
   }
   const picture = slideshow.pictures[Number(position)];
   if (picture === undefined) return notFound("noSuchPicture");
+  const stored = picture.storedPicture?.sha256;
+  if (stored !== undefined) {
+    const file = record.linkCopyPictures?.get(stored);
+    if (file === undefined) return notFound("noSuchPicture");
+    return route.fulfill({ contentType: "image/jpeg", body: file ?? photo() });
+  }
   if (server.goneFromImmich.has(picture.immichAssetId ?? "")) {
     return route.fulfill({ status: HTTP_NOT_FOUND });
   }
