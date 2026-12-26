@@ -49,10 +49,18 @@ export function serverStoreHarness() {
     reported,
     logged,
     store,
-    /** Creates `slideshow` on the server, as another device might; answers it with its id. */
+    /** Creates `slideshow` on the server, as another device might; answers it with its id and revision. */
     async seed(slideshow: StoredSlideshow = serverSlideshow()): Promise<StoredSlideshow> {
-      const { id } = await server.client.createSlideshow(serverDocumentFor(slideshow));
-      return { ...slideshow, id };
+      const { id, revision } = await server.client.createSlideshow(serverDocumentFor(slideshow));
+      return { ...slideshow, id, revision };
+    },
+    /** Another device saves `slideshow` over the server's revision 1 of it. */
+    async editElsewhere(slideshow: StoredSlideshow): Promise<void> {
+      await server.client.replaceSlideshow(slideshow.id, 1, serverDocumentFor(slideshow));
+    },
+    /** The slideshow's seconds per picture on the server right now. */
+    async secondsPerPictureOnServer(id: string): Promise<number> {
+      return (await server.client.getSlideshow(id)).document.slideshow.secondsPerPicture;
     },
     /** The slideshow's title on the server right now. */
     async titleOnServer(id: string): Promise<string> {

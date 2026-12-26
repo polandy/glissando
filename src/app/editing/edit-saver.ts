@@ -19,6 +19,10 @@ export class EditSaver {
   #unsaved = 0;
   #saving: Promise<void> = Promise.resolve();
   #gone = false;
+  /** Raised by a refusal: the edits queued before it were made on the version refused. */
+  #generation = 0;
+  /** The save under way; the next one starts once it has settled. */
+  #queue: Promise<void> = Promise.resolve();
   /** The version the store has, as far as this saver knows. */
   #saved: StoredSlideshow;
 
@@ -53,10 +57,11 @@ export class EditSaver {
     if (this.#unsaved === 1) {
       this.#notifySaving(true);
     }
-    // IndexedDB commits write transactions on one store in the order they were created.
-    const saved = this.#ports.store
-      .updateSlideshow(slideshow)
-      .then(() => {
+    const generation = this.#generation;
+    const saved = this.#queue
+      .then(async () => {
+        if (generation !== this.#generation) return;
+        await this.#ports.store.updateSlideshow(slideshow);
         this.#saved = slideshow;
       })
       .catch((error: unknown) => {
@@ -64,9 +69,11 @@ export class EditSaver {
         if (error instanceof SlideshowNotFoundError) {
           this.#goneMeanwhile();
         } else if (refused?.reason === "changed") {
+          this.#generation += 1;
           this.#saved = refused.current;
           this.#ports.onRefused(refused.current, "changed");
         } else if (refused?.reason === "unavailable") {
+          this.#generation += 1;
           this.#ports.onRefused(this.#saved, "unavailable");
         } else {
           this.#ports.onError(error);
@@ -78,12 +85,14 @@ export class EditSaver {
           this.#notifySaving(false);
         }
       });
+    this.#queue = saved;
     this.#saving = Promise.all([this.#saving, saved]).then(() => undefined);
   }
 
-  /** Other store work, e.g. a claim or release, counts towards `settled`; its failure is reported. */
-  track(work: Promise<void>): void {
-    const done = work.catch(this.#ports.onError);
+  /** Other store work, e.g. a claim or release, runs in turn with the saves; its failure is reported. */
+  track(work: () => Promise<void>): void {
+    const done = this.#queue.then(work).catch(this.#ports.onError);
+    this.#queue = done;
     this.#saving = Promise.all([this.#saving, done]).then(() => undefined);
   }
 

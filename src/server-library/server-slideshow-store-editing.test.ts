@@ -130,6 +130,19 @@ describe("ServerSlideshowStore editing", () => {
     expect(await titleOnServer(seeded.id)).toBe("Song added, then mine");
   });
 
+  it("fails loud for an edit that names no revision, and leaves the slideshow as it was", async () => {
+    const { store, seed, titleOnServer } = serverStoreHarness();
+    const seeded = await seed();
+
+    const error = await rejection(
+      store.updateSlideshow({ ...seeded, revision: undefined, title: "Unbased" }),
+    );
+
+    expect(error).toBeInstanceOf(Error);
+    expect(error).not.toBeInstanceOf(SlideshowChangedError);
+    expect(await titleOnServer(seeded.id)).toBe(seeded.title);
+  });
+
   it("hands out each version with the revision it was read or saved as", async () => {
     const { store, seed } = serverStoreHarness();
     const seeded = await seed();

@@ -22,6 +22,7 @@ describe("SlideshowEditor removal batches and slideshows deleted meanwhile", () 
     editor.remove("b");
     editor.remove("d");
     toaster.act();
+    await editor.settled();
 
     expect(store.calls).toEqual([
       "claim b",

@@ -11,6 +11,7 @@ import { decodeImmichPhoto } from "../import/immich-picture-source";
 import type { StoredFocus } from "../library/picture-focus";
 import type { SlideshowStore } from "../library/library-store";
 import { MediaNotFoundError, SlideshowNotFoundError } from "../library/library-store";
+import { OwnRevisions } from "../library/own-revisions";
 import type { StoredSlideshow } from "../library/stored-slideshow";
 import { serverDocumentFor, storedSlideshowFrom } from "./server-document";
 import {
@@ -43,10 +44,11 @@ interface SeenSlideshow {
   readonly slideshow: StoredSlideshow;
 }
 
-/** Immich assets, nothing kept; edits name the last seen revision, one at a time (ADR-0018). */
+/** Immich assets, nothing kept; an edit names the revision it is based on, one at a time (ADR-0018). */
 export class ServerSlideshowStore implements SlideshowStore {
   readonly #options: ServerSlideshowStoreOptions;
   readonly #seen = new Map<string, SeenSlideshow>();
+  readonly #own = new OwnRevisions();
   readonly #pictureFocus: ServerPictureFocus;
   /** The edit under way; the next one starts once it has settled. */
   #edits: Promise<unknown> = Promise.resolve();
@@ -67,8 +69,9 @@ export class ServerSlideshowStore implements SlideshowStore {
 
   updateSlideshow(slideshow: StoredSlideshow): Promise<void> {
     return this.#serialized(async () => {
-      const { revision } = await this.#lastSeen(slideshow.id);
-      await this.#replace(slideshow, revision);
+      const { id, revision } = slideshow;
+      if (revision === undefined) throw new Error(`an edit of slideshow "${id}" names no revision`);
+      await this.#replace(slideshow, this.#own.latestFrom(id, revision));
     });
   }
 
@@ -78,9 +81,7 @@ export class ServerSlideshowStore implements SlideshowStore {
   ): Promise<StoredSlideshow> {
     return this.#serialized(async () => {
       const seen = await this.#lastSeen(id);
-      const edited = edit(seen.slideshow);
-      await this.#replace(edited, seen.revision);
-      return edited;
+      return this.#replace(edit(seen.slideshow), seen.revision);
     });
   }
 
@@ -183,17 +184,20 @@ export class ServerSlideshowStore implements SlideshowStore {
     return this.#remember(record);
   }
 
-  async #replace(slideshow: StoredSlideshow, revision: number): Promise<void> {
+  async #replace(slideshow: StoredSlideshow, revision: number): Promise<StoredSlideshow> {
     const { id } = slideshow;
     try {
       const next = await this.#notFoundAs(id, () =>
         this.#options.client.replaceSlideshow(id, revision, serverDocumentFor(slideshow)),
       );
-      this.#seen.set(id, { revision: next, slideshow });
+      const saved = { ...slideshow, revision: next };
+      this.#seen.set(id, { revision: next, slideshow: saved });
+      this.#own.wrote(id, revision, next);
       this.#pictureFocus.noteSlideshow(
         id,
         slideshow.pictures.map((picture) => picture.id),
       );
+      return saved;
     } catch (error) {
       if (error instanceof ServerRevisionChangedError) {
         throw new SlideshowChangedError(this.#remember(error.current).slideshow);
@@ -231,7 +235,7 @@ export class ServerSlideshowStore implements SlideshowStore {
   #seenOf(record: ServerSlideshowRecord): SeenSlideshow {
     return {
       revision: record.revision,
-      slideshow: storedSlideshowFrom(record.id, record.document),
+      slideshow: { ...storedSlideshowFrom(record.id, record.document), revision: record.revision },
     };
   }
 
