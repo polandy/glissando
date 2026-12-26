@@ -19,6 +19,8 @@
 - **`PUT` changes when the link ends**: `expiresInSeconds` from now, or never with `null` (or
   without it, as in `POST`). The token stays, so the address does too, and an expired link works
   again.
+- **`DELETE` on a link copy** deletes the copy itself with its pictures, so its id answers 404
+  afterwards; an ordinary slideshow only loses its link (STORAGE.md).
 - `POST` and `PUT` need `Content-Type: application/json`, like every other write, so another site can't
   turn a link on or prolong it through the owner's browser (server_library/HTTP_API.md).
 
@@ -27,15 +29,16 @@
 | Request                                          | Answer                                                                                                                                                                          |
 | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `GET /api/share/{token}`                         | 200 `{ "revision", "slideshow": <share document>, "beats": [ <MusicBeats> or null per song ], "loudness": [ <MusicLoudness> or null per song ] }`; 404 `notShared` or `expired` |
-| `GET /api/share/{token}/{revision}/pictures/{n}` | 200 the picture (JPEG, Immich's preview, through Caddy); 404 `notShared`, `expired` or `noSuchPicture`                                                                          |
+| `GET /api/share/{token}/{revision}/pictures/{n}` | 200 the picture (JPEG, through Caddy: Immich's preview, or a link copy's stored file); 404 `notShared`, `expired` or `noSuchPicture`                                            |
 | `GET /api/share/{token}/songs/{n}`               | 200 the song's bytes with their `Content-Type`; 404 `notShared`, `expired` or `noSuchSong`                                                                                      |
 
 - **The share document** is the server document's `slideshow` with the following changes, made
   by a pure function (`server/share-document.ts`). It keeps only the keys it names (an allow-list
   at each level), so a key added to the format stays on the server until it is named; a test
   fails for any key of the server document that is neither shared nor deliberately removed.
-  - Each picture's `immichAssetId` and any name are removed. Pictures are addressed by their
-    position `n` (0-based).
+  - Each picture's `immichAssetId` or `storedPicture` (the file's hash) and any name are removed.
+    Pictures are addressed by their position `n` (0-based), so a link copy's document has the same
+    shape as any other.
   - The slideshow's `createdAt` and each picture's `capturedAt` are cut down to the first day of
     their month (UTC). The title fallback (COMPOSITION.md, Title) still works, and no exact date
     leaks.
@@ -60,20 +63,31 @@
 
 ## How a picture is served
 
-Caddy owns the Immich key (ADR-0013), and the service never sees it. For
+The service decides which picture a request gets, and Caddy sends the bytes. Caddy owns the Immich
+key (ADR-0013), and the service never sees it. For
 `/api/share/{token}/{revision}/pictures/{n}`, Caddy asks the service first (`forward_auth`
 to `GET /internal/share-picture/{token}/{n}` on loopback; this path is never routed from
 outside):
 
-- The service answers 200 with `X-Glissando-Immich-Asset: <uuid>`, or 404 `notShared` /
-  `noSuchPicture` (also for an asset id that is no UUID, so nothing else lands in Immich's path).
+- The service answers 200 with one header, by the picture's source in the stored document:
+  `X-Glissando-Immich-Asset: <uuid>`, or `X-Glissando-Stored-Picture: <slideshowId>/<sha256>` for a
+  link copy (server_library/PICTURE_FILES.md, Link copies). Otherwise it answers 404 `notShared`,
+  `expired` or `noSuchPicture` (also for an asset id that is no UUID, so nothing else lands in
+  Immich's path, and for a stored picture whose file is gone).
+- The file's name comes from the document and the slideshow's own id, never from the request: the
+  request gives only the token and the number, and Caddy drops both headers when a client sends them.
   Caddy passes a non-2xx answer on to the client as it is. Caddy answers every other
   `/internal/` request 404.
-- On 200, Caddy fetches `GET /api/assets/<uuid>/thumbnail?size=preview` from Immich with the key.
+- **An Immich picture**: Caddy fetches `GET /api/assets/<uuid>/thumbnail?size=preview` from Immich with the key.
   Before the response goes to the recipient, Caddy drops every response header except
   `Content-Type`, `Content-Length` and `ETag` (the last two only when Immich sends both), and
   sets the cache header above. A non-2xx answer from Immich reaches the recipient as its status
   only, with no body and no header.
+- **A stored picture**: Caddy sends `<data dir>/pictures/<slideshowId>/<sha256>` itself, without
+  Immich, as `Content-Type: image/jpeg` with the cache header above and an `ETag` of the file's date
+  and size; `Last-Modified`, `Accept-Ranges` and `Vary` are dropped, so the answer carries the same
+  headers as Immich's preview. Caddy can read the file because it runs in the service's container as
+  the same user. Its file server answers a revalidation (304).
 - **Picture size**: Immich's preview has its short edge at Immich's "Preview resolution"
   setting (1440 by default). At 2160, it covers what a 3840×2160 frame shows. The self-hosting
   guide recommends 2160 for a TV. The preview carries no GPS, camera or capture date, and its

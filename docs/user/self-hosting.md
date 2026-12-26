@@ -146,7 +146,11 @@ slideshows themselves and their music: the slideshows in one SQLite database
 (`library.sqlite`), the music files in its `music/` folder. The volume also holds a `pictures/`
 folder for copies of a device slideshow's pictures that a link to it needs, at most 8 MiB a
 picture and 2 GiB a slideshow, so plan disk space for them; this Glissando does not make such
-copies yet. Add a volume and `GLISSANDO_DATA_DIR` to the service from step 2:
+copies yet. A copy goes when its link is turned off. Once a day, and when it starts, the server also
+deletes copies that are over a day old and have no link, copies whose link expired more than
+30 days ago (until then a new end date brings the link back), and picture files left by a broken
+upload. It never deletes your other slideshows this way. A link to such a copy plays its pictures from this folder, not from Immich, at the same
+addresses as any other link (step 4), so no rule of your proxy changes for it. Add a volume and `GLISSANDO_DATA_DIR` to the service from step 2:
 
 ```yaml
 services:
@@ -170,17 +174,31 @@ directory of the host instead (`./glissando-data:/data`), make it writable for u
 **Everyone who can open your Glissando can change and delete the slideshows on the server** — the
 app asks before deleting, but there is no sign-in of its own; protect it as described above.
 **Back up the volume** with your other backups, its `music/` and `pictures/` folders included: a
-deleted or changed slideshow cannot be restored from Glissando. Glissando can copy the database while it runs: with `docker exec`, replace
+deleted or changed slideshow cannot be restored from Glissando. Glissando can make a backup while it runs: with `docker exec`, replace
 `glissando` by your container's name and the file name by one that does not exist yet:
 
 ```sh
 docker exec glissando node /usr/local/lib/glissando/glissando-library.mjs backup /data/backup-2026-01-01.sqlite
 ```
 
-The copy is one consistent file (SQLite's `VACUUM INTO`), taken without stopping the container;
-it refuses to overwrite a file. Back it up with your other backups, and delete old copies
-yourself. To restore, stop the container and put the copy in the volume as `library.sqlite`
-(remove a leftover `library.sqlite-wal` and `library.sqlite-shm`). An update keeps the slideshows on the server; an older
+This writes two things without stopping the container: the file, a consistent copy of the database
+(SQLite's `VACUUM INTO`), and beside it the folder `/data/backup-2026-01-01.sqlite.files/` with copies of
+the `music/` and `pictures/` folders. Each backup takes as much space again as your music and
+pictures do. It refuses to overwrite a file or folder; if it stops with an error, delete what it
+wrote and run it again. Keep the file and its folder together, copy both to your other backups,
+and delete old ones yourself.
+
+To restore, stop the container, then before you start it again:
+
+1. Put the backup file in the volume as `library.sqlite`, and remove a leftover
+   `library.sqlite-wal` and `library.sqlite-shm`.
+2. Replace the volume's `music/` and `pictures/` folders with the two from the backup's `.files`
+   folder. The container's user (id 10001) must be able to write them.
+
+Restore all three together: a song or picture whose file is missing does not play, and the server
+deletes picture files that the database does not know.
+
+An update keeps the slideshows on the server; an older
 Glissando does not start on a database a newer one has changed, so restore the backup from
 before the update if you go back.
 
@@ -240,7 +258,7 @@ starts, Glissando prepares as many pictures as it needs to never stop on the way
 long that takes; "Start now" or "Play in 1440" skip the wait. Phones, tablets and laptops get 1440, which is sharp there. Nothing needs to change
 in Immich for this.
 
-Shared slideshows always show Immich's preview of each photo, which is 1440 pixels on its short
+Shared slideshows whose photos are in Immich always show Immich's preview of each photo, which is 1440 pixels on its short
 edge by default: sharp on phones and laptops, soft on a 4K TV. For 4K there, in Immich, go to
 Administration → Settings → Image Settings → Preview, set the resolution to 2160, and run
 "Generate thumbnails → All" once. The previews then take roughly twice the space; server

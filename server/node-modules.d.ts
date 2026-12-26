@@ -98,10 +98,19 @@ declare module "node:fs" {
     options: { readonly recursive?: boolean; readonly force?: boolean },
   ): void;
   export function existsSync(path: string): boolean;
-  export function mkdirSync(path: string, options: { readonly recursive: boolean }): void;
+  export function mkdirSync(path: string, options?: { readonly recursive: boolean }): void;
+  export function copyFileSync(from: string, to: string): void;
+  /** Times in seconds since the epoch. */
+  export function utimesSync(path: string, accessed: number, modified: number): void;
+  export function symlinkSync(target: string, path: string): void;
   export function renameSync(from: string, to: string): void;
   export function statSync(path: string): { readonly size: number };
+  export interface Dirent {
+    readonly name: string;
+    isDirectory(): boolean;
+  }
   export function readdirSync(path: string): string[];
+  export function readdirSync(path: string, options: { readonly withFileTypes: true }): Dirent[];
   export function readFileSync(path: string | URL): Uint8Array<ArrayBuffer>;
   export function readFileSync(path: string | URL, encoding: "utf8"): string;
   export interface WriteStream {
@@ -125,7 +134,9 @@ declare module "node:fs/promises" {
     path: string,
     options: { readonly recursive?: boolean; readonly force: boolean },
   ): Promise<void>;
-  export function stat(path: string): Promise<{ readonly size: number; isDirectory(): boolean }>;
+  export function stat(
+    path: string,
+  ): Promise<{ readonly size: number; readonly mtimeMs: number; isDirectory(): boolean }>;
 }
 
 declare module "node:os" {

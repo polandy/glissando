@@ -31,7 +31,7 @@ handle @library {
 	path_regexp sharePicture ^/api/share/([A-Za-z0-9_-]{22})/[0-9]+/pictures/([0-9]+)$
 }
 handle @sharePicture {
-	import immich_preview /internal/share-picture/{re.sharePicture.1}/{re.sharePicture.2}
+	import shared_picture /internal/share-picture/{re.sharePicture.1}/{re.sharePicture.2}
 }
 
 @shareApi {
@@ -67,7 +67,7 @@ handle @sharePage {
 	path_regexp tvPicture ^/api/tv/([A-Za-z0-9_-]{22})/show/[0-9]+/pictures/([0-9]+)$
 }
 handle @tvPicture {
-	import immich_preview /internal/tv-picture/{re.tvPicture.1}/{re.tvPicture.2}
+	import shared_picture /internal/tv-picture/{re.tvPicture.1}/{re.tvPicture.2}
 }
 
 # The two streams: every event is passed on as it comes, never buffered.

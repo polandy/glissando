@@ -16,6 +16,7 @@ export function tvHarness() {
   const handle = createTvHandler({
     repository: library.repository,
     musicFiles: library.musicFiles,
+    pictureFiles: library.pictureFiles,
     hub,
     now: library.now,
     log: (line) => logged.push(line),
@@ -35,7 +36,7 @@ export function tvHarness() {
       },
     });
 
-  const songAnswer = async (
+  const plainAnswer = async (
     ...request: Parameters<typeof answerLater>
   ): Promise<LibraryResponse> => {
     const response = await answerLater(...request);
@@ -43,9 +44,9 @@ export function tvHarness() {
     return response;
   };
 
-  /** For the one route that reads a file: the song. */
+  /** For the routes that look at a file: the song and a stored picture's check. */
   const sendLater = async (...request: Parameters<typeof answerLater>): Promise<TestResponse> =>
-    asTestResponse(await readWhole(await songAnswer(...request)), request[1]);
+    asTestResponse(await readWhole(await plainAnswer(...request)), request[1]);
 
   const answer = (...request: Parameters<typeof answerLater>): TvAnswer => {
     const response = answerLater(...request);
