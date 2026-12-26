@@ -15,8 +15,8 @@ const MAX_REMEMBERED_BYTES = 16 * 1024 * 1024;
 
 /**
  * The store, its songs read with their embedded tags blank (docs/dev/share_link/THE_LINK.md, Song
- * tags). A file keeps its length and its audio its place, so sizes and ranges stay true. A song read again is not
- * searched again, so one such store serves many requests.
+ * tags). A file keeps its length and its audio its place, so sizes and ranges stay true. A song
+ * read again is not searched again, so one such store serves many requests.
  */
 export function withoutSongTags(store: MusicFileStore): MusicFileStore {
   const editsOf = rememberedEdits(MAX_REMEMBERED_BYTES);
