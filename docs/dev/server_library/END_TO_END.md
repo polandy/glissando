@@ -8,10 +8,9 @@ its own first picture, and a photo deleted
 in Immich shown as missing. The library service and Immich are answered in the page, in memory
 (`e2e/support/fake-glissando-server.ts`), so every step waits on what the screen shows.
 
-E2E-118 holds the Immich thumbnails the link reads for its colours
-(`e2e/support/hold-immich-images.ts`). While the link is pending and no picture is in the
-slideshow yet, both options of "Where should it live?" are disabled and the lock note shows; once
-released, the photos are linked.
+E2E-199 refuses, then holds, the server's create: the Immich browser keeps its selection under
+the "isn't answering" notice (no sideways scrolling at 320 to 1194 px, light and dark), then
+"Add 3" stays busy until the slideshow's screen opens ([NEW_SLIDESHOW_HOME.md](NEW_SLIDESHOW_HOME.md)).
 
 E2E-155 answers a discovery whose `minClient` is newer than the app: the update toast shows and
 there is no server shelf.

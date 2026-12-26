@@ -3,7 +3,9 @@ import { afterEach, describe, expect, it } from "vitest";
 import { CAPTION_GLIDE_MS, isGroundSlide, MILLISECONDS_PER_SECOND } from "../../player";
 import { oneSlideShow } from "../../player/testing/browser-pictures";
 import { OPENED_PICTURE_SHOW, redPng } from "../../player/testing/opened-pictures";
+import { CONTROLS_HIDE_DELAY_MS, TOUCH_POINTER } from "../../ui-kit/controls-visibility";
 import { FakeScheduler } from "../../ui-kit/testing/fake-scheduler";
+import { tap } from "../../export-player/testing/touch-tap";
 import { mountWithTranslator } from "../testing/mount-with-translator";
 import { whenRendered } from "../testing/when-rendered";
 import PlayerOverlay from "./PlayerOverlay.svelte";
@@ -90,6 +92,51 @@ describe("PlayerOverlay", () => {
     stage?.click();
     flushSync();
     expect(player?.classList.contains("hidden")).toBe(false);
+  });
+
+  describe("a tap on the picture while it plays", () => {
+    async function hidden() {
+      const opened = await openPlayer();
+      opened.scheduler.advance(CONTROLS_HIDE_DELAY_MS);
+      flushSync();
+      const stage = opened.target.querySelector<HTMLElement>("button.stage");
+      const player = opened.target.querySelector(".player");
+      if (stage === null || player === null) throw new Error("no stage");
+      expect(player.classList.contains("hidden")).toBe(true);
+      const shown = () => {
+        flushSync();
+        return !player.classList.contains("hidden");
+      };
+      return { ...opened, stage, shown };
+    }
+
+    it.each([true, false])(
+      "by finger (with a move: %s) shows the controls until the idle delay, a second tap hides them",
+      async (withMove) => {
+        const { scheduler, stage, shown } = await hidden();
+
+        tap(stage, TOUCH_POINTER, withMove);
+        expect(shown()).toBe(true);
+        scheduler.advance(CONTROLS_HIDE_DELAY_MS - 1);
+        expect(shown()).toBe(true);
+        scheduler.advance(1);
+        expect(shown()).toBe(false);
+
+        tap(stage, TOUCH_POINTER, withMove);
+        expect(shown()).toBe(true);
+        tap(stage, TOUCH_POINTER, withMove);
+        expect(shown()).toBe(false);
+      },
+    );
+
+    it("by mouse still shows on the move and toggles on the click", async () => {
+      const { stage, shown } = await hidden();
+
+      tap(stage, "mouse", true);
+      expect(shown()).toBe(false);
+      tap(stage, "mouse", false);
+      expect(shown()).toBe(true);
+    });
   });
 
   it("closes with Esc and with ✕", async () => {

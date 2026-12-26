@@ -18,11 +18,14 @@ export const MUSIC_FILE_PICKER_ACCEPT = [
   ...[".aif", ".aiff", ".aifc", ".caf", ".ac3", ".eac3", ".wma", ".amr"],
 ].join(",");
 
+export const PLAIN_TEXT = "plainText";
+
 /** `convertible`: a target browser cannot decode it, so a FLAC copy is stored. */
 export type MusicFormat =
   | { readonly kind: "playable" }
   | { readonly kind: "convertible"; readonly source: ConvertibleSource }
   | { readonly kind: "protected" }
+  | { readonly kind: typeof PLAIN_TEXT }
   | { readonly kind: "unknown" };
 
 const PLAYABLE: MusicFormat = { kind: "playable" };
@@ -84,7 +87,15 @@ export async function recogniseMusicFormat(file: Blob): Promise<MusicFormat> {
   if (head[0] === 0x0b && head[1] === 0x77) return dolbyFormat(head);
   if (startsWith(head, [0x1a, 0x45, 0xdf, 0xa3])) return webmFormat(head);
   if (text(4, 4) === "ftyp") return mp4Format(file);
-  return UNKNOWN;
+  return isPlainText(head) ? { kind: PLAIN_TEXT } : UNKNOWN;
+}
+
+const FIRST_PRINTABLE_BYTE = 0x20;
+const TEXT_CONTROL_BYTES: readonly number[] = [0x09, 0x0a, 0x0c, 0x0d];
+
+/** Audio data holds control bytes that text never does; an empty file has none either. */
+function isPlainText(head: Uint8Array): boolean {
+  return head.every((byte) => byte >= FIRST_PRINTABLE_BYTE || TEXT_CONTROL_BYTES.includes(byte));
 }
 
 function startsWith(bytes: Uint8Array, prefix: readonly number[]): boolean {

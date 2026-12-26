@@ -63,8 +63,9 @@ helper line is the "switch row". It applies at once; it never needs Save.
 ## Radio group (`RadioGroup`)
 
 Full-width rows (padding 10 px 12 px, radius 10 px, min 44 px), optional icon and helper line.
-Checked: accent tint, accent edge, a check mark right. One tab stop; arrows move and select,
-Home/End jump. For 2–5 options that need a word of explanation each.
+Checked: accent tint, accent edge, a check mark right. One tab stop, the first option while none is
+checked; arrows move and select (only move where a choice changes shared data at once: a link's
+end date), Home/End jump. For 2–5 options that need a word of explanation each.
 
 ## Segmented control (`ChipRow`)
 
@@ -73,16 +74,16 @@ A pill-less track (`--gl-hover`, radius 10 px, padding 4 px) with chips of 30 px
 semibold. For 2–4 short options of one setting or view; arrows move like a radio group. It is
 the only segmented control: view switches, tabs inside a screen and key switches use it.
 
-## Stepper (`SecondsStepper`)
+## Stepper (`TrimSection`)
 
 Minus button, value (mono, min width 56 px, `aria-live="polite"`), plus button; the buttons
 are 38 px default buttons. At a limit the button is `disabled`; the limit is visible in the
 value.
 
-## Slider — new (`Slider`)
+## Slider (`Slider`)
 
 Track 6 px, pill, `--gl-hover`; filled part accent; thumb 18 px round, surface with a
-`--gl-field-line` edge, 44 px target. Its value is shown beside it in mono. Arrow keys step,
+`--gl-field-line` edge, 44 px target. Its value is shown beside it in mono. It tells its value once let go. Arrow keys step,
 Page Up/Down step ten, Home/End jump. Built on `<input type="range">`. The player's position
 bar and the excerpt handles are their own instruments and follow the same keys.
 
@@ -93,11 +94,13 @@ Caption size, semibold, padding 2 px 8 px, pill radius; one line.
 | Tone     | Fill               | Use                                                      |
 | -------- | ------------------ | -------------------------------------------------------- |
 | neutral  | `--gl-hover`       | A count, "Sample", "Automatic"                           |
-| accent   | `--gl-accent-tint` | "Chosen", the current value in a sheet title             |
+| accent   | `--gl-accent-tint` | "Chosen", "Best", the current value in a sheet title     |
 | mint     | `--gl-mint-tint`   | "On", "Done", "Saved"                                    |
 | lemon    | lemon tint         | A warning count                                          |
 | coral    | coral tint         | A failed count                                           |
 | on-photo | `--gl-photo-badge` | Number, clip length or mark over a picture (radius 6 px) |
+
+Text is `--gl-ink` on every tone but on-photo.
 
 A badge is not a button. A pill that can be pressed is a small button.
 

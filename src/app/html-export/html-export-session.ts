@@ -129,7 +129,7 @@ export class HtmlExportSession {
     }
   }
 
-  /** "Teilen …" or "Herunterladen" for a page built in memory. */
+  /** "Schicken …" or "Herunterladen" for a page built in memory. */
   async deliver(): Promise<void> {
     const state = this.#state;
     if (state.kind !== "done") {

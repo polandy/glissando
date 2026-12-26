@@ -5,8 +5,6 @@ import { Navigator, type Route } from "./navigator";
 const START: Route = { screen: "start" };
 const SHOW: Route = { screen: "slideshow", slideshowId: "s1" };
 const PLAYER: Route = { screen: "player", slideshowId: "s1" };
-const PICTURES: Route = { screen: "import", step: "pictures" };
-const MUSIC: Route = { screen: "import", step: "music" };
 const SETTINGS: Route = { screen: "settings" };
 
 function routes(history: FakeHistory): unknown[] {
@@ -62,7 +60,7 @@ describe("Navigator", () => {
   it.each([
     [{ screen: "slideshow", slideshowId: "" }],
     [{ screen: "slideshow" }],
-    [{ screen: "import", step: "export" }],
+    [{ screen: "immich", opened: null, slideshowId: 7 }],
     [{ screen: "player", slideshowId: 7 }],
     ["start"],
   ])("rejects the malformed state %j", (state) => {
@@ -83,33 +81,10 @@ describe("Navigator", () => {
     expect(navigator.route).toEqual(SHOW);
   });
 
-  it("returns to the start screen after a reload in the import, whose selection is gone", () => {
-    const history = new FakeHistory([START, PICTURES, MUSIC]);
-    const navigator = new Navigator(history);
-
-    expect(navigator.route).toEqual(START);
-    history.deliverPop();
-    expect(history.index).toBe(0);
-    expect(navigator.route).toEqual(START);
-  });
-
-  it("goes from the music step back to the pictures step", () => {
+  it("replaces the Immich browser with the created slideshow, so back leads to the start", () => {
     const history = new FakeHistory();
     const navigator = new Navigator(history);
-    navigator.open(PICTURES);
-    navigator.open(MUSIC);
-
-    navigator.back();
-    history.deliverPop();
-
-    expect(navigator.route).toEqual(PICTURES);
-  });
-
-  it("replaces the import steps with the created slideshow, so back leads to the start", () => {
-    const history = new FakeHistory();
-    const navigator = new Navigator(history);
-    navigator.open(PICTURES);
-    navigator.open(MUSIC);
+    navigator.open({ screen: "immich", opened: null, slideshowId: null });
 
     navigator.open(SHOW);
     expect(navigator.route).toEqual(SHOW);
@@ -118,20 +93,6 @@ describe("Navigator", () => {
 
     navigator.back();
     history.deliverPop();
-    expect(navigator.route).toEqual(START);
-  });
-
-  it("does not let browser forward re-enter a finished import", () => {
-    const history = new FakeHistory();
-    const navigator = new Navigator(history);
-    navigator.open(PICTURES);
-    navigator.back();
-    history.deliverPop();
-
-    history.deliverPop(+1);
-    expect(navigator.route).toEqual(START);
-    history.deliverPop();
-    expect(history.index).toBe(0);
     expect(navigator.route).toEqual(START);
   });
 

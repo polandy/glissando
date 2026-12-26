@@ -25,6 +25,7 @@ export const BASE_MANIFEST: ManifestDocument = {
     portraitPictures: "fill-screen",
     look: "warm",
     mood: "calm",
+    motion: "none",
     energyPacing: true,
     pictures: [
       {

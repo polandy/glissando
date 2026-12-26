@@ -1,11 +1,19 @@
 <script lang="ts">
-  import { tick } from "svelte";
+  import { flushSync, tick } from "svelte";
   import type { FrameScheduler } from "../../../player";
   import type { Scheduler } from "../../../ui-kit/scheduler";
   import type { SlideshowDetails, SlideshowStorage, StorageAction } from "../view-models";
+  import CutOffImportNotice from "./CutOffImportNotice.svelte";
+  import type { CutOffOffer } from "./cut-off-offer";
+  import ImportBanner from "./ImportBanner.svelte";
+  import type { ImportOffer } from "./import-offer";
   import MissingPicturesNotice from "./MissingPicturesNotice.svelte";
   import PictureStrip from "./PictureStrip.svelte";
   import PlayPreview from "./PlayPreview.svelte";
+  import SetAsideNotice from "./SetAsideNotice.svelte";
+  import type { SetAsideOffer } from "./set-aside-offer";
+  import SkippedFilesNotice from "./SkippedFilesNotice.svelte";
+  import type { SkippedOffer } from "./skipped-offer";
   import StripHead from "./StripHead.svelte";
   import { endSelecting, startSelecting, type StripSelection } from "./strip-selection";
 
@@ -14,6 +22,7 @@
     slideshow,
     onPlay,
     pulsePlay,
+    onTv,
     onAddPictures,
     newPictureIds,
     selection = $bindable(),
@@ -31,12 +40,18 @@
     onOpenChapter,
     storage,
     onStorageAction,
+    setAside,
+    skipped,
+    importing,
+    cutOff,
+    onLookAtSetAside,
     holdScheduler,
     frameScheduler,
   }: {
     slideshow: SlideshowDetails;
     onPlay: () => void;
     pulsePlay: boolean;
+    onTv: (() => void) | undefined;
     onAddPictures: () => void;
     newPictureIds: ReadonlySet<string>;
     selection: StripSelection;
@@ -61,11 +76,37 @@
     onOpenChapter: (anchorPictureId: string) => void;
     storage: SlideshowStorage | null;
     onStorageAction: (action: StorageAction) => void;
+    setAside: SetAsideOffer | undefined;
+    skipped: SkippedOffer | undefined;
+    importing: ImportOffer | undefined;
+    cutOff: CutOffOffer | undefined;
+    /** Opens the sheet with the pictures set aside. */
+    onLookAtSetAside: () => void;
     holdScheduler: Scheduler;
     frameScheduler: FrameScheduler;
   } = $props();
 
   let strip = $state<PictureStrip>();
+  let preview = $state<PlayPreview>();
+  let stripHead = $state<StripHead>();
+  let setAsideNotice = $state<SetAsideNotice>();
+
+  export function focusTv(): void {
+    preview?.focusTv();
+  }
+
+  /** The notice, or the next control below its place once it is gone. */
+  export function focusSetAside(): void {
+    if (setAsideNotice) setAsideNotice.focus();
+    else stripHead?.focusAdd();
+  }
+
+  /** A notice goes with its pressed button, so focus moves on. */
+  function leaveNotice(leave: () => void): void {
+    leave();
+    flushSync();
+    focusSetAside();
+  }
 
   export function focusOpeningCard(): void {
     strip?.focusOpeningCard();
@@ -90,14 +131,54 @@
 
 <div class="pictures">
   <PlayPreview
+    bind:this={preview}
     coverUrl={slideshow.coverUrl}
     durationSeconds={slideshow.durationSeconds}
-    durationApproximate={slideshow.durationApproximate}
+    durationApproximate={slideshow.durationApproximate || (importing?.progress ?? null) !== null}
     {onPlay}
     pulse={pulsePlay}
+    {onTv}
   />
 
+  {#if cutOff !== undefined}
+    <CutOffImportNotice
+      count={cutOff.count}
+      onChooseAgain={onAddPictures}
+      onLeave={() => leaveNotice(cutOff.onLeave)}
+    />
+  {/if}
+
+  {#if skipped !== undefined}
+    <SkippedFilesNotice
+      groups={skipped.groups}
+      videos={skipped.videos}
+      pictureCount={slideshow.pictures.length}
+      onAcknowledge={() => leaveNotice(skipped.onAcknowledge)}
+    />
+  {/if}
+
+  {#if setAside !== undefined && setAside.count > 0}
+    <SetAsideNotice
+      bind:this={setAsideNotice}
+      count={setAside.count}
+      onLook={onLookAtSetAside}
+      onTakeAllIn={() => leaveNotice(setAside.onTakeAllIn)}
+      onForget={() => leaveNotice(setAside.onForget)}
+    />
+  {/if}
+
+  {#if importing !== undefined}
+    <ImportBanner
+      offer={{
+        ...importing,
+        onStop: () => leaveNotice(importing.onStop),
+        onDismissStorageFull: () => leaveNotice(importing.onDismissStorageFull),
+      }}
+    />
+  {/if}
+
   <StripHead
+    bind:this={stripHead}
     count={slideshow.pictures.length}
     ownOrder={slideshow.ownOrder}
     selecting={selection.several}
@@ -151,7 +232,7 @@
     .pictures > :global(*) {
       order: 1;
     }
-    .pictures > :global(.preview) {
+    .pictures > :global(.cover) {
       order: -1;
     }
   }

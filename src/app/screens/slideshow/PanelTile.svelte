@@ -11,6 +11,7 @@
     summary,
     onclick,
     swatchColour,
+    keepsSummary = false,
   }: {
     /** Which tile, as a class: "music", "mood", "look". */
     name: string;
@@ -23,6 +24,8 @@
     onclick: () => void;
     /** The look tile's small colour swatch, before the value; omitted or null shows none. */
     swatchColour?: string | null;
+    /** The stacked layout's chip shows the summary instead of only reading it out. */
+    keepsSummary?: boolean;
   } = $props();
 
   let button: HTMLButtonElement;
@@ -32,7 +35,7 @@
   }
 </script>
 
-<button bind:this={button} type="button" class="tile {name}" {onclick}>
+<button bind:this={button} type="button" class={["tile", name, { kept: keepsSummary }]} {onclick}>
   <span class="head">
     <span class="label"><span class="icon"><Icon name={icon} /></span>{label}</span>
     <Icon name="chevronRight" />
@@ -163,7 +166,7 @@
       line-height: 1.25;
     }
     /* Out of sight but still in the button's name, so "Add music" is read out. */
-    .tile:not(.mood) .value small {
+    .tile:not(.kept) .value small {
       position: absolute;
       width: 1px;
       height: 1px;

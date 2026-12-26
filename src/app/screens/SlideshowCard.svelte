@@ -99,6 +99,7 @@
   }
   .show {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     padding: 0;
     overflow: hidden;
     border: 1px solid var(--gl-line);
@@ -164,8 +165,10 @@
   }
   .meta {
     display: grid;
+    align-content: start;
     gap: 4px;
     padding: 12px 14px 14px;
+    line-height: var(--gl-leading-tight);
   }
   .name {
     overflow: hidden;
@@ -191,6 +194,14 @@
   }
   .music {
     display: flex;
+  }
+  /* Two lines each for facts and date, as in the loading skeleton; 34px is padding plus gaps. */
+  @container (max-width: 360px) {
+    .meta {
+      min-height: calc(
+        34px + var(--gl-leading-tight) * (var(--gl-size-name) + 4 * var(--gl-size-meta))
+      );
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     .show {

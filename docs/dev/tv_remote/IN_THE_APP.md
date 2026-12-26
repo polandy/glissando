@@ -1,35 +1,68 @@
 # In the app
 
-- **Entry**: with the server library on, the info panel of a server slideshow gets a "Show on TV"
-  row under the share row (`TvRow.svelte`: a TV icon, "Show on TV", "Play it on a TV and use
-  your phone as the remote", chevron), and the start screen opens the same sheet when the page
-  was opened as `/?tv=<code>` (the TV's QR code); the query is removed from the address after it
-  is read, other parameters and the hash stay. A device slideshow shows no row.
+- **Entry**: with the server library on, the cover of a server slideshow carries a second button
+  beside Play: "On TV" (a TV icon; `PlayPreview.svelte`). It is a quiet pill on the surface
+  colour, so Play stays the one accent. Where the two don't fit in one line they wrap, and
+  neither covers the other. A tap anywhere else on the cover plays. The start screen opens the
+  same sheet when the page was opened as `/?tv=<code>` (the TV's QR code); the query is removed
+  from the address after it is read, other parameters and the hash stay. A device slideshow has
+  no button. Where the cover has the button, the Share sheet has a "Show on a TV" row under
+  "Watch together" (share_link/IN_THE_APP.md), which opens the same sheet. While
+  the app holds the remote of a TV showing this slideshow, both open that remote instead
+  ([app/TV_REMOTE_SCREEN.md](../app/TV_REMOTE_SCREEN.md)).
 - **Sheet** (`TvSheet.svelte`; a dialog on desktop, a bottom sheet on the phone; closing gives
-  focus back to the row):
+  focus back to the cover's button, or to the Share button when opened from the Share sheet):
   1. **Code**: "Show on TV", "Open <address>/tv in the TV's browser, then scan the code on the
      screen with your camera or type it here.", four single-letter boxes (upper-cased, only the
      code's letters; a pasted code fills them; Backspace in an empty box removes the letter
-     before), "n of 4 letters" and "Connect". A prefilled code connects at once; a `?tv=` that is
-     not four letters opens on empty boxes. The camera isn't read in the app: the QR code opens
-     the app itself.
-  2. **Pick** (after a claim): a mint pill "Connected to TV <code>", "Which slideshow should the
-     TV show?" and the server slideshows as cards (title, pictures · duration; no cover), the one
-     the sheet was opened from selected, from the start screen the first one. "Show on TV" posts
-     `show` and navigates to `/r/<remoteSecret>`; "Disconnect" closes the sheet like ✕.
-  3. **Errors** at their cause: "That code doesn't match a TV" (a lemon card) with "Type it
-     again" (404 `noSuchCode`); the server not answering shows the server sheet's usual error
-     with "Try again", which repeats the request; a 404 `noSuchTv` on `show` says the TV was
-     closed, back to the code step; a 404 `notFound` (the slideshow is gone) reads the list again.
+     before) and "It connects by itself after the fourth letter." The fourth letter, typed or
+     pasted, claims the code at once; while it asks, the boxes are read-only, further typing is
+     ignored and that line
+     reads "Connecting …" instead. Enter does nothing. A prefilled code connects the same way; a `?tv=`
+     that is not four letters opens on empty boxes. The camera isn't read in the app: the QR code
+     opens the app itself.
+  2. **Connected** (after a claim; `TvConnected.svelte`):
+     - Opened from a slideshow: a mint notice "Connected to TV <code>", "The TV is ready.
+       “<title>” starts as soon as you tap the button.", the accent button "Show “<title>” on the
+       TV" (a long title wraps and the button grows), "Pick another slideshow" and "Disconnect".
+       The button shows that slideshow by its id, so it works while the list is still being read.
+       "Pick another slideshow" reveals the list. If the list arrives without that slideshow, the
+       list takes the button's place. Where the list replaces the button, its question takes
+       the focus.
+     - Opened from the start screen (the list, also what "Pick another slideshow" reveals): a mint
+       pill "Connected to TV <code>", "Which slideshow should the TV show?" and the server
+       slideshows as cards (title, pictures · duration; no cover), the one the sheet was opened
+       from selected, else the first one; "Show on TV" and "Disconnect".
+
+     Showing posts `show`, closes the sheet and opens the remote, a screen of the app below the
+     shown slideshow's ([app/TV_REMOTE_SCREEN.md](../app/TV_REMOTE_SCREEN.md)); "Disconnect" closes the sheet
+     like ✕.
+
+  3. **Errors** at their cause:
+     - 404 `noSuchCode`: the boxes are emptied, focus returns to the first, and an error card
+       under them reads "That code doesn't match a TV. Check the letters on the TV and type them
+       again." until the next letter.
+     - 429 `tooManyAttempts`: the boxes are disabled, still showing the letters, the line under
+       them goes and an error card reads "Too many wrong codes. Wait a few minutes, then try
+       again."; closing and reopening the sheet gives
+       fresh boxes.
+     - The server not answering shows the server sheet's usual error with "Try again", which
+       repeats the request, and the TV stays connected; on the code step the boxes stay filled,
+       and entering the fourth letter again claims again too. The list is read beside `show`,
+       so neither's answer replaces the other's error; a list that could not be read is
+       reported only where the list is shown.
+     - A 404 `noSuchTv` on `show` says the TV was closed, back to the code step; a 404
+       `notFound` (the slideshow is gone) reads the list again, and the list takes the one button's
+       place.
 - **Disconnecting**: closing the sheet (✕, "Disconnect", or leaving the screen) before a
   slideshow was shown sends the public `disconnect` command, so the TV goes back to its code; a
   claim answered after the sheet closed is disconnected the same way, and any other answer that
-  lands after the close changes nothing: the sheet stays closed and no remote page opens. Once
-  shown, the TV belongs to the remote page and closing does nothing to it.
+  lands after the close changes nothing: the sheet stays closed and no remote opens. Once
+  shown, the session hands the secret and the code to the remote's screen, and closing does nothing to it.
 - **Code**: `src/app/tv-remote/`: `tv-session.ts` (the sheet's steps and calls through a
-  `TvApi` port, unit-tested with a fake), `TvControl.svelte` (row plus sheet), `TvRow.svelte`,
-  `TvSheet.svelte` with `TvCodeBoxes.svelte` and `TvSlideshowCards.svelte`, `tv-code.ts`
+  `TvApi` port, unit-tested with a fake), `TvControl.svelte` (the sheet while it is open),
+  `TvSheet.svelte` with `TvCodeBoxes.svelte`, `TvConnected.svelte` and `TvSlideshowCards.svelte`, `tv-code.ts`
   (normalising typed or pasted codes, reading `?tv=`). The HTTP calls are
   `src/server-library/http-tv-client.ts` (`TvRefusedError` for the server's refusals); the
   browser wiring and the `?tv=` read are `src/app/server-library/server-slideshow-sessions.ts`.
-  Words: `tvSheet.*` in `catalogue-{de,en}-tv-sheet.ts`.
+  Words: `tvSheet.*` in `src/app/i18n/catalogue-de.ts` and `catalogue-en.ts`.

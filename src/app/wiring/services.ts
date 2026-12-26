@@ -1,3 +1,4 @@
+import type { ChosenSongMarks } from "../sample-music/chosen-song-marks";
 import type { FocusPass } from "../../library/focus-pass";
 import type { MusicAnalysisPass } from "../../library/music-analysis-pass";
 import type { ImmichAvailability } from "../../immich/immich-availability";
@@ -13,7 +14,8 @@ import type { LaunchQueue } from "../glissando-file/launched-files";
 import type { AddPicturesSession } from "../add-pictures/add-pictures-session";
 import type { ReadClipPeaks } from "../clip-editor/clip-sound-wave";
 import type { SlideshowHome } from "../routes/slideshow-storage";
-import type { ImportSession } from "../import/import-session";
+import type { CutOffImports } from "../import/cut-off-imports";
+import type { PictureIntake } from "../import/picture-intake";
 import type { MusicEditorAudio } from "../music-editor/music-editor-audio";
 import type { SongIntakeDevice } from "../music-editor/song-intake";
 import type { SamplePreview } from "../sample-music/sample-preview";
@@ -68,7 +70,7 @@ export interface AppServices extends ServerSlideshowSessions {
   readonly appAddress: string;
   /** Which build is running, shown in the settings. */
   readonly build: BuildInfo;
-  newImportSession(): ImportSession;
+  newIntake(): PictureIntake;
   newAddPicturesSession(slideshow: StoredSlideshow, home: SlideshowHome): AddPicturesSession;
   /** Reads songs picked in the music editor and stores their audio where the slideshow lives. */
   songIntake(home: SlideshowHome): SongIntakeDevice;
@@ -114,4 +116,8 @@ export interface AppServices extends ServerSlideshowSessions {
   readonly fineSettingsFold: FineSettingsFoldStore;
   /** Whether the music editor shows its details, kept on this device (MUSIC_EDITOR.md). */
   readonly musicEditorDetails: MusicEditorDetailsStore;
+  /** Which slideshows still hold the song Glissando chose, on this device (ADR-0067). */
+  readonly chosenSongMarks: ChosenSongMarks;
+  /** The imports that ended with their tab, on this device (library/ABANDONED_IMPORTS.md). */
+  readonly cutOffImports: CutOffImports;
 }

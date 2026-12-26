@@ -12,7 +12,7 @@ describe("MOOD_PROFILES", () => {
       transition: DEFAULT_SLIDESHOW_TRANSITION,
       transitionShare: 0.45,
       maxTransitionMs: 1600,
-      kenBurnsStrength: 0.5,
+      motion: "gentle",
     });
     expect(MOOD_PROFILES.lively).toEqual({
       targetSeconds: 3,
@@ -20,7 +20,7 @@ describe("MOOD_PROFILES", () => {
       transition: ALTERNATE_TRANSITION,
       transitionShare: 0.15,
       maxTransitionMs: 500,
-      kenBurnsStrength: 1.4,
+      motion: "strong",
     });
   });
 });
@@ -44,18 +44,18 @@ describe("moodSettings", () => {
     expect(moodSettings("calm", 10).secondsPerPicture).toBe(MAX_SECONDS_PER_PICTURE);
   });
 
-  it("carries the mood's transition, transition length and Ken Burns strength", () => {
+  it("carries the mood's transition, transition length and motion", () => {
     expect(moodSettings("calm", undefined)).toMatchObject({
       transition: "crossfade",
       transitionShare: 0.45,
       maxTransitionMs: 1600,
-      kenBurnsStrength: 0.5,
+      motion: "gentle",
     });
     expect(moodSettings("lively", undefined)).toMatchObject({
       transition: "alternate",
       transitionShare: 0.15,
       maxTransitionMs: 500,
-      kenBurnsStrength: 1.4,
+      motion: "strong",
     });
   });
 });

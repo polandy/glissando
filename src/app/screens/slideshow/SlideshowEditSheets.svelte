@@ -9,9 +9,8 @@
   import CardSheet from "./card-sheet/CardSheet.svelte";
   import LookSheet from "./LookSheet.svelte";
   import ChapterSheet from "./chapter-sheet/ChapterSheet.svelte";
-  import MoodSheet from "./MoodSheet.svelte";
+  import SlideshowMoodSheet from "./SlideshowMoodSheet.svelte";
   import PortraitPicturesSheet from "./PortraitPicturesSheet.svelte";
-  import TransitionsSheet from "./TransitionsSheet.svelte";
 
   /** The screen's setting sheets: the one `sheets` names opens; picks go to its edit commands. */
   let {
@@ -20,20 +19,17 @@
     previewPorts,
     reducedMotion,
     moodPreviewPorts,
-    moodBpm,
     moodBeats,
     chapterEditor,
   }: {
     sheets: SlideshowSheets;
     slideshow: SlideshowDetails;
-    /** The transitions sheet's tiles loop on these. */
+    /** The card preview runs on these. */
     previewPorts: MotionPreviewPorts;
-    /** The transitions sheet's tiles and the card preview stand still. */
+    /** The card preview stands still. */
     reducedMotion: boolean;
     /** The Mood sheet's live preview data ports; left out while it has no pictures. */
     moodPreviewPorts: MoodPreviewPorts;
-    /** The slideshow's tempo under its mood (ADR-0045); undefined without one. */
-    moodBpm: number | undefined;
     /** The pass-aware beats the Mood sheet's live preview composes and paces to (MOOD.md). */
     moodBeats: SongBeats;
     /** The trip chapters editor (TRIP_CHAPTERS.md); null while importing. */
@@ -45,26 +41,12 @@
   const close = () => sheets.close();
 </script>
 
-{#if open?.kind === "transitions"}
-  <TransitionsSheet
-    {slideshow}
-    ports={previewPorts}
-    {reducedMotion}
-    onTransition={commands.onTransition}
-    onReset={commands.onResetTransition}
-    onClose={close}
-  />
-{:else if open?.kind === "look"}
+{#if open?.kind === "look"}
   <LookSheet {slideshow} onLook={commands.onLook} onReset={commands.onResetLook} onClose={close} />
 {:else if open?.kind === "mood"}
-  <MoodSheet
-    {slideshow}
-    previewPorts={moodPreviewPorts}
-    {moodBpm}
-    {moodBeats}
-    onMood={commands.onMood}
-    onResetMood={commands.onResetMood}
-    onEnergyPacing={commands.onEnergyPacing}
+  <SlideshowMoodSheet
+    ports={{ slideshow, previewPorts: moodPreviewPorts, beats: moodBeats, commands }}
+    atPictureLength={open.atPictureLength === true}
     onClose={close}
   />
 {:else if open?.kind === "portraitPictures"}

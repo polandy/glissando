@@ -10,6 +10,7 @@ import type { PortraitPictures } from "./portrait-pictures";
 import type { BetweenSongs, MusicTrim, PictureChanges } from "./own-music";
 import type { SlideshowTransition, TransitionChoice } from "./own-timing";
 import type { SlideshowMood } from "./slideshow-mood";
+import type { SlideshowMotion } from "./slideshow-motion";
 
 /** Also with music the pictures do not fill (`StoredSlideshow.pictureLength`). */
 export const DEFAULT_SECONDS_PER_PICTURE = 5;
@@ -138,6 +139,8 @@ export interface StoredSlideshow {
   readonly look?: GradedSlideshowLook;
   /** Resolved from the music's tempo when composing; absent: Custom (ADR-0045). */
   readonly mood?: SlideshowMood;
+  /** How strongly the automatic motion moves while no mood is on; absent: standard strength. */
+  readonly motion?: SlideshowMotion;
   /** Absent: off (ADR-0046). */
   readonly energyPacing?: true;
   /** Absent: automatic pairs and blurred fill (ADR-0028). */

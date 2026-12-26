@@ -18,8 +18,9 @@ One file per section in `app/`; open only the one a change touches.
 | [Library card menu](app/LIBRARY_CARD_MENU.md)           | The ⋯ menu on a start-screen card: rename, duplicate, save, delete    |
 | [Editing the slideshow](app/SLIDESHOW_EDITING.md)       | Remove, select and reorder, move, add pictures, rename, transitions   |
 | [Picture editor](app/PICTURE_EDITOR.md)                 | Ken Burns frames, focus, caption, duration and transition per picture |
+| [TV remote](app/TV_REMOTE_SCREEN.md)                    | The remote of a TV showing the slideshow, and its states              |
 | [Music editor](app/MUSIC_EDITOR.md)                     | Waveform, trim, fades                                                 |
-| [Import wizard](app/IMPORT_WIZARD.md)                   | The pictures and music steps to a new slideshow                       |
+| [Creating a slideshow](app/IMPORT_WIZARD.md)            | Taking pictures in, the suggested song; pictures that still come in   |
 | [Immich](app/IMMICH.md)                                 | Pictures from Immich on the self-hosted Glissando                     |
 | [Wiring](app/WIRING.md)                                 | `main.ts`, the composition root, and what it builds                   |
 | [Installing and offline](app/INSTALLING_AND_OFFLINE.md) | Service worker, install hint, status line                             |

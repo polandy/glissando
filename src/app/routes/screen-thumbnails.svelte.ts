@@ -10,6 +10,7 @@ export class ScreenThumbnails {
   /** Read reactively. */
   readonly missing = new SvelteSet<string>();
   readonly urls: ObjectUrls;
+  #loaded = $state.raw<ReadonlyMap<string, string> | null>(null);
 
   constructor(load: (pictureId: string) => Promise<Blob>, onError: (error: unknown) => void) {
     this.urls = new ObjectUrls({
@@ -20,11 +21,18 @@ export class ScreenThumbnails {
         else onError(error);
       },
     });
+    this.urls.subscribe((loaded) => (this.#loaded = loaded));
+  }
+
+  /** Read reactively: a picture that joins the open screen loads its thumbnail late. */
+  get(pictureId: string): string | undefined {
+    return this.#loaded?.get(pictureId);
   }
 
   /** The screen's view of `stored`, a missing picture's tile marked as such. */
-  details(stored: StoredSlideshow, locale: string): SlideshowDetails {
-    const shown = slideshowDetails(stored, (id) => this.urls.get(id) ?? "", locale);
+  details(stored: StoredSlideshow, locale: string, markedSong: boolean): SlideshowDetails {
+    const url = (id: string) => this.get(id) ?? "";
+    const shown = slideshowDetails(stored, url, locale, markedSong);
     const pictures = shown.pictures.map((tile) =>
       this.missing.has(tile.id) ? { ...tile, missing: true as const } : tile,
     );

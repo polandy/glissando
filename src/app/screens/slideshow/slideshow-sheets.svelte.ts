@@ -1,17 +1,19 @@
+export const SET_ASIDE_SHEET = "setAside";
+
 /** A sheet or dialog of the slideshow screen; the chapter sheet carries its chapter's anchor. */
 export type OpenSheet =
   | {
       readonly kind:
-        | "transitions"
         | "look"
-        | "mood"
         | "portraitPictures"
         | "openingCard"
         | "closingCard"
         | "share"
+        | typeof SET_ASIDE_SHEET
         | "focus"
         | "delete";
     }
+  | { readonly kind: "mood"; readonly atPictureLength?: boolean }
   | { readonly kind: "chapter"; readonly anchorPictureId: string };
 
 /** At most one sheet open; plain state, so an opener needs no handle on the sheet. */

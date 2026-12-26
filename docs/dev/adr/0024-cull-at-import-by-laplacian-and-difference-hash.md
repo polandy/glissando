@@ -36,8 +36,9 @@ bits, 1 % 6 bits, 2 % 12 – 13 bits, soft ×2 0 – 7 bits; different scenes 18
 on its 480 px thumbnail; "Next" (or "Add n") waits for the check as it waits for the downscale.
 Once all are checked, all but the sharpest of each similar group and the blurry ones leave the strip
 for a "Set aside" section below it, where + takes one in and "Take all in" undoes the cull. A
-set-aside picture is never part of the slideshow: its media is deleted with the import's
-leftovers, and neither the slideshow model nor the `.glissando` format changes.
+set-aside picture is never part of the slideshow unless it is taken in, there or on the new
+slideshow's screen (`docs/dev/app/slideshow-editing/ADDING_PICTURES.md`): the media of the others is
+deleted, and neither the slideshow model nor the `.glissando` format changes.
 
 **Detection.**
 

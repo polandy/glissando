@@ -5,6 +5,7 @@ import {
   type SlideshowTransition,
 } from "../library/own-timing";
 import type { SlideshowMood } from "../library/slideshow-mood";
+import type { SlideshowMotion } from "../library/slideshow-motion";
 import {
   MAX_SECONDS_PER_PICTURE,
   MIN_SECONDS_PER_PICTURE,
@@ -23,8 +24,8 @@ export interface MoodProfile {
   readonly transitionShare: number;
   /** In whole ms, in place of `MAX_TRANSITION_DURATION_MS`. */
   readonly maxTransitionMs: number;
-  /** Scales the automatic Ken Burns motion; 1 is today's unscaled strength. */
-  readonly kenBurnsStrength: number;
+  /** Its strength is in `KEN_BURNS_STRENGTHS`. */
+  readonly motion: SlideshowMotion;
 }
 
 export const MOOD_PROFILES: Readonly<Record<SlideshowMood, MoodProfile>> = {
@@ -34,7 +35,7 @@ export const MOOD_PROFILES: Readonly<Record<SlideshowMood, MoodProfile>> = {
     transition: DEFAULT_SLIDESHOW_TRANSITION,
     transitionShare: 0.45,
     maxTransitionMs: 1600,
-    kenBurnsStrength: 0.5,
+    motion: "gentle",
   },
   lively: {
     targetSeconds: 3,
@@ -42,7 +43,7 @@ export const MOOD_PROFILES: Readonly<Record<SlideshowMood, MoodProfile>> = {
     transition: ALTERNATE_TRANSITION,
     transitionShare: 0.15,
     maxTransitionMs: 500,
-    kenBurnsStrength: 1.4,
+    motion: "strong",
   },
 };
 

@@ -1,3 +1,4 @@
+import { moodName } from "../screens/slideshow/mood-text";
 import { titleForCaptureRange } from "../../compose";
 import type { StoredSlideshow } from "../../library/stored-slideshow";
 import { refusalToast, type EditRefusal } from "../editing/edit-refusal";
@@ -8,7 +9,15 @@ import type { Translator } from "../i18n/translator";
 /** What the slideshow route wires into its editor besides the copy. */
 export type ScreenEditorPorts = Pick<
   SlideshowEditorPorts,
-  "store" | "focusOf" | "toaster" | "newId" | "now" | "random" | "onError" | "onGone"
+  | "store"
+  | "focusOf"
+  | "toaster"
+  | "newId"
+  | "now"
+  | "random"
+  | "onError"
+  | "onGone"
+  | "chosenSongMarks"
 >;
 
 /** A server slideshow's refused edit is told in a toast. */
@@ -33,7 +42,6 @@ export function createScreenEditor(
     motionAutomaticText: () => t("editor.motionAutomatic"),
     timingAutomaticText: () => t("editor.timingAutomatic"),
     captionClearedText: () => t("editor.captionCleared"),
-    slideshowTransitionResetText: () => t("transitions.resetDone"),
     portraitPicturesResetText: () => t("portrait.resetDone"),
     pairSplitText: (first, second) => t("slideshow.pairSplit", { first, second }),
     pairRejoinedText: (first, second) => t("slideshow.pairRejoined", { first, second }),
@@ -52,7 +60,9 @@ export function createScreenEditor(
     chapterTitleResetText: () => t("chapters.titleResetDone"),
     chapterSubtitleResetText: () => t("chapters.subtitleResetDone"),
     clipResetText: () => t("clip.resetDone"),
-    moodNowCustomText: () => t("mood.nowCustom"),
+    moodLeftKeepsRestText: (mood) => t("mood.leftKeepsRest", { mood: moodName(t, mood) }),
+    moodStyleResetText: () => t("mood.ownResetDone"),
+    moodRepeatOnText: () => t("mood.repeatOn"),
     songRemovedText: () => t("music.songRemoved"),
     automaticTitle: (slideshow) =>
       titleForCaptureRange(

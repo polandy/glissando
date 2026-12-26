@@ -2,6 +2,8 @@
 
 **Status:** accepted
 
+**Superseded in part:** its pictures step is gone; creating a slideshow has no steps ([ADR-0069](0069-a-new-slideshow-opens-while-its-import-runs.md)).
+
 ## Context
 
 The import's pictures step showed its strip tiles as buttons: a tap opened the picture full

@@ -38,7 +38,7 @@ export class PictureRemovals {
     this.#ports.toaster.show(toast);
   }
 
-  /** The removals become final and their toast is dismissed, such as on leaving the step. */
+  /** The removals become final and their toast is dismissed, such as on leaving the screen. */
   end(): void {
     const batch = this.#batch;
     this.#batch = null;

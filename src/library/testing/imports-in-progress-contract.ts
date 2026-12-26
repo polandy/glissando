@@ -74,6 +74,40 @@ export function describeImportsInProgress(
       expect(await rejection(store.musicBlob("import-music"))).toBeInstanceOf(MediaNotFoundError);
     });
 
+    it("lists every claim, with the import's slideshow and counts once noted", async () => {
+      const store = currentStore();
+      await importWithMedia(store);
+      await store.claimMedia("removal-1", STARTED_AT, "removed-picture");
+      const note = { slideshowId: "show", expectedCount: 5, arrivedCount: 1 };
+
+      await store.noteImport("import-1", note);
+      await store.noteImport("import-1", { ...note, arrivedCount: 2 });
+      await store.claimMedia("import-1", STARTED_AT, "next-picture");
+
+      const startedAt = STARTED_AT.toISOString();
+      const claims = [...(await store.listClaims())].sort((a, b) => a.id.localeCompare(b.id));
+      expect(claims).toEqual([
+        {
+          id: "import-1",
+          startedAt,
+          mediaIds: ["import-picture", "import-music", "next-picture"],
+          ...note,
+          arrivedCount: 2,
+        },
+        { id: "removal-1", startedAt, mediaIds: ["removed-picture"] },
+      ]);
+    });
+
+    it("noting an import whose claim is released brings no claim back", async () => {
+      const store = currentStore();
+      await importWithMedia(store);
+      await store.releaseClaim("import-1");
+
+      await store.noteImport("import-1", { slideshowId: "s", expectedCount: 2, arrivedCount: 1 });
+
+      expect(await store.listClaims()).toEqual([]);
+    });
+
     it("ending an unknown import is a no-op", async () => {
       await expect(currentStore().releaseClaim("never-started")).resolves.toBeUndefined();
     });

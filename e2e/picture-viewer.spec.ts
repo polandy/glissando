@@ -1,5 +1,6 @@
+// Spec: docs/dev/app/PICTURE_VIEWER.md
 import { expect, test } from "@playwright/test";
-import { chooseFiles, GERMAN_BROWSER, openImport } from "./support/app";
+import { createSlideshowFromFiles, GERMAN_BROWSER, selectionBar } from "./support/app";
 import { openApp } from "./support/browser";
 import { boxOf } from "./support/pointer";
 import { pictureTakenOn } from "./support/media";
@@ -13,7 +14,7 @@ test.beforeEach(async ({ page }) => {
   await openApp(page);
 });
 
-test("E2E-060 a picture of the pictures step opens full screen, browses, removes and closes", async ({
+test("E2E-060 a picture opens full screen, browses, removes and closes", async ({
   page,
 }, testInfo) => {
   const files = [
@@ -21,12 +22,11 @@ test("E2E-060 a picture of the pictures step opens full screen, browses, removes
     await pictureTakenOn(page, "pier.jpg", "2025-07-13", "#1a237e"),
     await pictureTakenOn(page, "lake.jpg", "2025-07-14", "#ffd54f"),
   ];
-  await openImport(page);
-  await chooseFiles(page, page.getByRole("button", { name: "Bilder auswählen" }), files);
+  await createSlideshowFromFiles(page, files);
 
-  // Selects the tile, then opens it full screen from the selection bar (IMPORT_ARRANGING.md).
+  // Selects the tile, then opens it full screen from the selection bar.
   await page.getByRole("button", { name: "Bild 2, aufgenommen am 13.07.2025" }).click();
-  await page.getByRole("button", { name: "Ansehen" }).click();
+  await selectionBar(page).getByRole("button", { name: "Vollbild ansehen" }).click();
 
   const viewer = page.getByRole("dialog");
   await expect(viewer).toBeVisible();
@@ -64,10 +64,9 @@ test.describe("coarse pointer", () => {
       await pictureTakenOn(page, "pier.jpg", "2025-07-13", "#1a237e"),
       await pictureTakenOn(page, "lake.jpg", "2025-07-14", "#ffd54f"),
     ];
-    await openImport(page);
-    await chooseFiles(page, page.getByRole("button", { name: "Bilder auswählen" }), files);
+    await createSlideshowFromFiles(page, files);
     await page.getByRole("button", { name: "Bild 2, aufgenommen am 13.07.2025" }).click();
-    await page.getByRole("button", { name: "Ansehen" }).click();
+    await selectionBar(page).getByRole("button", { name: "Vollbild ansehen" }).click();
 
     const viewer = page.getByRole("dialog");
     await expect(viewer.getByText("2 von 3")).toBeVisible();

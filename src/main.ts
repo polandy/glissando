@@ -29,11 +29,13 @@ import { readClipPeaksWithMediabunny } from "./app/clip-editor/read-clip-peaks";
 import { createSessionFactories } from "./app/wiring/session-factories";
 import { browserSampleMusic } from "./app/sample-music/browser-sample-music";
 import { freeStorageBytes } from "./library/free-storage";
+import { browserClaimLocks } from "./app/import/claim-locks";
 import { browserIntakePorts } from "./app/import/browser-intake-ports";
 import { browserImmich } from "./immich/browser-immich";
 import { deviceMediaLimitBytes, navigatorDeviceMemory } from "./library/device-media-limit";
 import { createImmichReaders } from "./immich/immich-readers";
 import { FocusPass } from "./library/focus-pass";
+import { startCleanUp } from "./app/wiring/start-clean-up";
 import { startBlackPosterRebuild } from "./app/wiring/black-poster-rebuild";
 import { serializeFocusDetector } from "./library/serialized-focus-detector";
 import type { IndexedDbLibraryStore } from "./library/indexeddb-store";
@@ -127,11 +129,9 @@ const random = (): number => Math.random();
 // Reads __GLISSANDO_SAMPLE_MUSIC__ through browser-sample-music.ts, the constant's only reader.
 const sampleMusicDependencies = { store, target: window, onError: logError };
 const sampleMusic = browserSampleMusic(__GLISSANDO_SAMPLE_MUSIC__, sampleMusicDependencies);
-
-function deleteAbandonedMedia(): void {
-  store.deleteUnreferencedMedia(now()).catch(reportError);
-}
-deleteAbandonedMedia();
+const deviceStores = createDeviceSettingsStores(window.localStorage, logError);
+const claimLocks = browserClaimLocks(window.navigator);
+const deleteAbandonedMedia = startCleanUp({ ...deviceStores, store, claimLocks, now, reportError });
 const privateExportStorage: PrivateExportStorage = {
   root: () => window.navigator.storage.getDirectory(),
   locks: "locks" in window.navigator ? window.navigator.locks : null,
@@ -214,6 +214,7 @@ const intakePorts = browserIntakePorts({
   maxVideoBytes: maxMediaBytes,
   immichClient,
   immichReaders,
+  claimLocks,
   newId,
   now,
   onError: reportError,
@@ -257,7 +258,6 @@ const services = {
     sampleMusic,
     newId,
     now,
-    random,
     log: logError,
   }),
   newId,
@@ -284,7 +284,7 @@ const services = {
   ...createFrameServices(window, browserScheduler, logError),
   demoSlideshow,
   ...sampleMusic,
-  ...createDeviceSettingsStores(window.localStorage),
+  ...deviceStores,
 };
 
 const playStartAnimation = consumeFirstLaunch(createStorageFirstLaunchStore(window.localStorage));

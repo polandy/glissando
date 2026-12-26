@@ -1,18 +1,17 @@
+// Spec: docs/dev/app/MUSIC_EDITOR.md
 import { expect, test } from "@playwright/test";
 import { showMusicDetails } from "./support/switch";
 import {
   chooseCustomMood,
   chooseFiles,
-  choosePictures,
-  expectSlideshowScreen,
   createSlideshow,
+  createSlideshowWithSongs,
   editsStored,
   GERMAN_BROWSER,
-  openImport,
-  picturesTakenOn,
 } from "./support/app";
 import { openApp } from "./support/browser";
 import { silentTrack } from "./support/media";
+import { expectSongsMeasured } from "./support/music-measuring";
 
 test.use(GERMAN_BROWSER);
 
@@ -20,7 +19,7 @@ const MORNING = "Morgenlied.wav";
 const EVENING = "Abendlied.wav";
 const NIGHT = "Nachtlied.wav";
 
-test("E2E-041 several songs chosen in the import play as a playlist, reordered, handed over one after another, removed with undo and added to in the music editor", async ({
+test("E2E-041 several songs added in the music editor play as a playlist, reordered, handed over one after another, removed with undo and added to again", async ({
   page,
 }) => {
   const back = page.getByRole("button", { name: "Zurück", exact: true });
@@ -42,20 +41,7 @@ test("E2E-041 several songs chosen in the import play as a playlist, reordered, 
   await back.click();
   await back.click();
 
-  await openImport(page);
-  await choosePictures(
-    page,
-    await picturesTakenOn(page, ["2025-07-12", "2025-07-14", "2025-07-20"]),
-    3,
-  );
-  await page.getByRole("button", { name: "Weiter" }).click();
-  await chooseFiles(page, page.getByRole("button", { name: "Dateien wählen" }), [
-    silentTrack(MORNING, 8),
-    silentTrack(EVENING, 6),
-  ]);
-  await expect(songRows).toHaveText([new RegExp(MORNING), new RegExp(EVENING)]);
-  await page.getByRole("button", { name: "Diashow erstellen" }).click();
-  await expectSlideshowScreen(page);
+  await createSlideshowWithSongs(page, [silentTrack(MORNING, 8), silentTrack(EVENING, 6)]);
   // New slideshows open on Calm (ADR-0050); this case needs the pictures' own pace.
   await chooseCustomMood(page);
 
@@ -101,6 +87,8 @@ test("E2E-041 several songs chosen in the import play as a playlist, reordered, 
   // 6 s, 8 s and 5 s with two crossfades of 3 s: 0:13.
   await expect(page.getByText("Musik, 3 Songs · 0:13")).toBeVisible();
   await editsStored(page);
+  // The analysis loads each song in an audio element, which can hang WebKit's reload meanwhile.
+  await expectSongsMeasured(page, 3);
 
   await page.reload();
   await expect(songRows).toHaveText([new RegExp(EVENING), new RegExp(MORNING), new RegExp(NIGHT)]);

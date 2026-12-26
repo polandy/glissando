@@ -60,7 +60,7 @@ export function removePicture(
   };
 }
 
-/** Undoes removals given in the order they happened: the latest goes back first. */
+/** Undoes removals, the latest first; by date again where the order is not the user's own. */
 export function restorePictures(
   slideshow: StoredSlideshow,
   removals: readonly RemovedPicture[],
@@ -69,7 +69,7 @@ export function restorePictures(
   for (const { picture, index } of [...removals].reverse()) {
     pictures.splice(index, 0, picture);
   }
-  return { ...slideshow, pictures };
+  return { ...slideshow, pictures: slideshow.ownOrder ? pictures : orderByCaptureDate(pictures) };
 }
 
 /** Sorted in by date until the order is the user's own; a picture already present is skipped. */

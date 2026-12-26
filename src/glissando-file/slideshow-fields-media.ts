@@ -39,6 +39,10 @@ import { readOwnTiming, type MusicFields, type PictureFields } from "./slideshow
 
 /** A picture's and a track's own fields, split out of `slideshow-fields.ts` for its size. */
 
+/** The picture keys a `.glissando` file carries and a server document refuses. */
+export const PLACE_KEY = "place";
+export const FOCUS_KEY = "focus";
+
 export function pictureKeys(version: number): string[] {
   return [
     "capturedAt",
@@ -50,8 +54,8 @@ export function pictureKeys(version: number): string[] {
     ...(version >= CAPTION_FROM_VERSION ? ["caption"] : []),
     ...(version >= OWN_TIMING_FROM_VERSION ? ["durationMs", "transition"] : []),
     ...(version >= PORTRAIT_PICTURES_FROM_VERSION ? ["alone"] : []),
-    ...(version >= PLACE_FROM_VERSION ? ["place"] : []),
-    ...(version >= FOCUS_FROM_VERSION ? ["focus"] : []),
+    ...(version >= PLACE_FROM_VERSION ? [PLACE_KEY] : []),
+    ...(version >= FOCUS_FROM_VERSION ? [FOCUS_KEY] : []),
   ];
 }
 

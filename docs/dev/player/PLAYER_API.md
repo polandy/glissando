@@ -69,7 +69,9 @@ The player:
   `jumpCaptionInset(cssPixels)` sets it at once and redraws, e.g. under reduced motion. A
   `RangeError` refuses a negative or non-finite value. A video export leaves it at 0.
 - `redraw()` draws the current frame again; the renderers call it on resize.
-- `destroy()` frees pictures, textures, music and the drawing surface.
+- `destroy()` frees pictures, textures, music and the drawing surface. A song still loading keeps
+  its source until its metadata or an error arrives, and a seeking one until the seek ends or
+  [ADR-0068](../adr/0068-a-seek-that-never-ends.md) gives up on it (`releaseAudio`).
 
 Behaviour:
 
@@ -86,7 +88,8 @@ Behaviour:
   frame, so pause, resume and seek land on every envelope without a jump. The volume
   is set on a Web Audio gain node per element at the context's current time (`MusicOutput`, one
   `AudioContext` per page that every track routes through), since iOS ignores a media element's
-  `volume`; without Web Audio it falls back to the element's volume. iOS lets the context sound
+  `volume`; without Web Audio, and on WebKit for Linux (ADR-0009), it falls back to the element's
+  volume, capped at 1. iOS lets the context sound
   only when it is resumed synchronously in a user gesture, and lets a media element play outside
   a gesture (a track reaching its place on a frame) only once it has played inside one, hence the
   priming: the app unlocks the context in the Play tap that opens the player, in the player's

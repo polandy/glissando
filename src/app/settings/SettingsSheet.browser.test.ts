@@ -1,9 +1,26 @@
+import "../../styles/tokens.css";
+import "../../styles/base.css";
 import { flushSync } from "svelte";
 import { afterEach, describe, expect, it } from "vitest";
-import { STATE, mountSheet, radios, unmountSheet } from "./testing/settings-sheet-harness";
+import { page } from "vitest/browser";
+import {
+  STATE,
+  groupTitles,
+  mountSheet,
+  radios,
+  unmountSheet,
+} from "./testing/settings-sheet-harness";
 import { buttonNamed } from "../testing/by-role";
 
 afterEach(() => unmountSheet());
+
+function hintGroup(dialog: HTMLElement): HTMLElement {
+  const found = [...dialog.querySelectorAll("section")].find(
+    (section) => section.querySelector(".eyebrow")?.textContent?.trim() === "Diashows",
+  );
+  if (found === undefined) throw new Error("no slideshows group");
+  return found;
+}
 
 describe("SettingsSheet", () => {
   it("offers the theme and the language as radio groups with the current choice checked", () => {
@@ -121,5 +138,39 @@ describe("SettingsSheet", () => {
       "Open-Source-Lizenzen → third-party-licenses.md (_blank, noopener)",
       "Selbst hosten und Immich → https://github.com/polandy/glissando/blob/main/docs/user/self-hosting.md (_blank, noopener noreferrer)",
     ]);
+  });
+
+  const HINT =
+    "Bilddauer, Musik und Stimmung stellst du in jeder Diashow einzeln ein. Öffne sie dazu aus der Bibliothek.";
+
+  it("says that picture length, music and mood are set in each slideshow", () => {
+    const { dialog } = mountSheet();
+
+    const titles = groupTitles(dialog);
+    expect(titles.indexOf("Diashows")).toBe(titles.indexOf("Sprache") + 1);
+    expect(hintGroup(dialog).textContent).toContain(HINT);
+  });
+
+  it("the hint is text, not a control", () => {
+    const { dialog } = mountSheet();
+
+    const group = hintGroup(dialog);
+    expect(group.textContent).toContain(HINT);
+    expect(group.querySelectorAll("a, button, input, [tabindex], [role=button]")).toHaveLength(0);
+  });
+
+  it.each([320, 412])("does not scroll sideways at %i px, light and dark", async (width) => {
+    await page.viewport(width, 800);
+    const { dialog } = mountSheet();
+
+    for (const theme of ["light", "dark"]) {
+      document.documentElement.setAttribute("data-theme", theme);
+      expect(hintGroup(dialog).textContent).toContain(HINT);
+      const root = document.documentElement;
+      expect(root.scrollWidth, theme).toBeLessThanOrEqual(root.clientWidth);
+      expect(dialog.scrollWidth, theme).toBeLessThanOrEqual(dialog.clientWidth);
+    }
+    document.documentElement.removeAttribute("data-theme");
+    await page.viewport(414, 896);
   });
 });

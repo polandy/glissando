@@ -1,13 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
 import {
-  choosePictures,
   editPicture,
   editsStored,
-  expectSlideshowScreen,
   GERMAN_BROWSER,
   leaveEditor,
-  openImport,
   selectionBar,
+  createSlideshowFromFiles,
 } from "./support/app";
 import { openApp } from "./support/browser";
 import { LANDSCAPE_PICTURE, PORTRAIT_PICTURE, pictureTakenOn } from "./support/media";
@@ -55,11 +53,7 @@ test("E2E-134 a pair on the slideshow screen splits by its scissors or the bar's
       pictureTakenOn(page, `picture-${index + 1}.jpg`, day, colour, size),
     ),
   );
-  await openImport(page);
-  await choosePictures(page, files, PICTURES.length);
-  await page.getByRole("button", { name: "Weiter" }).click();
-  await page.getByRole("button", { name: "Ohne Musik erstellen" }).click();
-  await expectSlideshowScreen(page);
+  await createSlideshowFromFiles(page, files);
   await expectPaired(page);
 
   // The scissors between the two halves are offered once a picture of the pair is selected.
@@ -110,11 +104,7 @@ test("E2E-135 pairing a picture again names the later pair it takes apart, and t
       pictureTakenOn(page, `picture-${index + 1}.jpg`, day, colour, size),
     ),
   );
-  await openImport(page);
-  await choosePictures(page, files, FOUR_PORTRAITS.length);
-  await page.getByRole("button", { name: "Weiter" }).click();
-  await page.getByRole("button", { name: "Ohne Musik erstellen" }).click();
-  await expectSlideshowScreen(page);
+  await createSlideshowFromFiles(page, files);
 
   // Picture 2 always alone: 3 and 4 pair up instead.
   await editPicture(page, PAIRED_SECOND);

@@ -11,7 +11,10 @@ semibold and ellipsised). Right: background-work indicators, then the screen's o
 at most two visible, the rest in a "More" menu. The library's "New slideshow" reads "New" up to
 720 px and keeps its full accessible name. Background work shows as a ring with a label
 (the label hidden up to 720 px, the ring and its accessible name stay) and a 2 px hairline
-along the lower edge. The words are the same at every width.
+along the lower edge. Start's wordmark gives way to the rings: below 360 px while two show,
+up to 720 px while three or more show. It is hidden visually only (the logo mark stays), so
+rings and buttons never overlap. The words are the same at
+every width.
 
 ## Card (`.card`)
 
@@ -59,12 +62,14 @@ dialog, on the action otherwise. Esc is Cancel; the backdrop does not close it.
 
 A message that stays, inline at its cause, above the content it concerns.
 
-| Tone  | Look                              | Use                                                            | Role                  |
-| ----- | --------------------------------- | -------------------------------------------------------------- | --------------------- |
-| warn  | Lemon tint and edge, warning icon | Something will not be as expected                              | `status`              |
-| error | Coral tint and edge, alert icon   | Something failed and needs the user                            | `alert`               |
-| mint  | Mint tint and edge, check icon    | A lasting confirmation ("Saved to …")                          | `status`              |
-| mint  | Mint tint and edge, info icon     | Advice before a long step starts ("Keep Glissando in front …") | none (`live={false}`) |
+| Tone  | Look                              | Use                                                                    | Role                  |
+| ----- | --------------------------------- | ---------------------------------------------------------------------- | --------------------- |
+| warn  | Lemon tint and edge, warning icon | Something will not be as expected ("12 pictures did not make it in …") | `status`              |
+| error | Coral tint and edge, alert icon   | Something failed and needs the user                                    | `alert`               |
+| mint  | Mint tint and edge, check icon    | A lasting confirmation ("Saved to …")                                  | `status`              |
+| mint  | Mint tint and edge, info icon     | Advice before a long step starts ("Keep Glissando in front …")         | none (`live={false}`) |
+| mint  | Mint tint and edge, info icon     | Work that goes on, with its meter ("Bringing in your …")               | none (`live={false}`) |
+| mint  | Mint tint and edge, info icon     | An offer the user can leave ("2 pictures set aside …")                 | none (`live={false}`) |
 
 Padding 12 px, radius 10 px, text in ink. It says what happened and what to do, with the way
 out as buttons below the text (small, the first one default, others ghost) and a ✕ when it
@@ -94,7 +99,7 @@ now, the large ring or, with a known length, a bar, optionally a note (the file 
 
 ## Bottom bars
 
-- **Action bar** (wizard): surface with a hairline above, Cancel/Back as ghost left, the main
+- **Action bar**: surface with a hairline above, Cancel/Back as ghost left, the main
   action large and right, full width up to 720 px.
 - **Selection bar**: the inverse surface, floating 8 px from the edges, radius 14 px. A count
   badge and "3 selected", "Done" as its primary button, then the actions as labelled icon
@@ -135,7 +140,7 @@ selection survive an error.
 
 ## Drag and drop
 
-A drop target shows a dashed accent edge and a line ("Drop to open the slideshow") while a
+A drop target shows a dashed accent edge and a line ("Drop pictures for a new slideshow, or a Glissando file to open it") while a
 file is over it. A dragged tile leaves a `--gl-hover` gap and travels as a ghost with the
 shadow; the others glide aside in 300 ms. Every drag has a second way: a file button, "Move"
 in the selection bar, arrow keys ([Interaction](INTERACTION.md)).

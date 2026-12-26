@@ -5,16 +5,17 @@
   import { NO_SONG_BEATS } from "../../compose/playlist";
   import { getTranslator } from "../i18n/context";
   import { browserObjectUrls } from "../media/object-urls";
-  import { ScreenMoodBpm } from "./screen-mood-bpm.svelte";
+  import { ScreenMoodBeats } from "./screen-mood-beats.svelte";
   import { ScreenThumbnails } from "./screen-thumbnails.svelte";
   import SlideshowScreen from "../screens/SlideshowScreen.svelte";
   import { animationFrames, performanceClock } from "../../player";
   import { REDUCED_MOTION_QUERY } from "../../ui-kit/reduced-motion";
-  import ChunkLoadFailed from "./ChunkLoadFailed.svelte";
   import RouteSkeleton from "./RouteSkeleton.svelte";
   import PlayerLayer from "./PlayerLayer.svelte";
+  import SlideshowEditorRoutes from "./SlideshowEditorRoutes.svelte";
   import ServerCopyConfirm from "./ServerCopyConfirm.svelte";
   import { deleteShownSlideshow } from "./slideshow-exits";
+  import { inBackground } from "../errors/background";
   import { must } from "./must";
   import { MOUSE_POINTER_QUERY } from "../screens/slideshow/pointer";
   import {
@@ -51,14 +52,17 @@
     playbackQuality,
     editingPictureId,
     editingMusic,
-    musicAudio,
+    showingTv,
     musicOutput,
     decodeClipSound,
-    readClipPeaks,
-    songIntake,
-    samplePreview,
     fineSettingsFold,
-    musicEditorDetails,
+    chosenSongMarks,
+    setAside,
+    skippedFiles,
+    runningImports,
+    cutOffImports,
+    deviceLinks,
+    newSlideshowSongs,
     onBack,
     onPlay,
     onPlayFrom,
@@ -71,6 +75,7 @@
     onGone,
     onError,
     log,
+    ...editorOnly
   }: SlideshowRouteProps = $props();
   const translator = getTranslator();
   /** The selection survives the picture editor: back there, the edited picture is selected. */
@@ -80,16 +85,14 @@
   });
   const mousePointer = new MediaQuery(MOUSE_POINTER_QUERY);
   const reducedMotion = new MediaQuery(REDUCED_MOTION_QUERY);
-  // The store is fixed for the screen's lifetime.
+  // The store, the ports and the slideshow are fixed for the screen's lifetime.
   const thumbnails = new ScreenThumbnails(
     (id) => store.thumbnailBlob(id),
-    (error) => onError(error),
+    (error) => screenSlideshow.setAside.thumbnailFailed(error),
   );
   const left = new AbortController();
-  // The pass, the store and the export ports are fixed for the screen's lifetime.
   const screenFocus = initialOf(() => new ScreenFocus(focusPass, store, onError, left.signal));
   const focus = $derived(screenFocus.current);
-  // The ports are fixed for the screen's lifetime.
   const screenSlideshow = initialOf(
     () =>
       new ScreenSlideshow({
@@ -98,7 +101,13 @@
         translator,
         thumbnails,
         focus: screenFocus,
-        editorPorts: { toaster, newId, now, random, onError, onGone },
+        setAside,
+        skippedFiles,
+        runningImports,
+        cutOffImports,
+        newSlideshowSongs,
+        focusPass,
+        editorPorts: { chosenSongMarks, toaster, newId, now, random, onError, onGone },
         addedPictureIds,
         onBack,
         onError,
@@ -121,9 +130,9 @@
         left: left.signal,
       }),
   );
-  const screenMoodBpm = initialOf(() => new ScreenMoodBpm(analysisPass, store, log));
+  const screenMoodBeats = initialOf(() => new ScreenMoodBeats(analysisPass, store, log));
   onMount(() => {
-    const stops = [screenFocus.follow(), screenMoodBpm.follow()];
+    const stops = [screenFocus.follow(), screenMoodBeats.follow()];
     screenSlideshow.load();
     return () => stops.forEach((stop) => stop());
   });
@@ -133,7 +142,6 @@
     thumbnails.dispose();
     screenStorage.dispose();
   });
-  // The slideshow and where it lives are fixed for the screen's lifetime.
   const screenStorage = initialOf(
     () =>
       new ScreenStorage({
@@ -146,75 +154,66 @@
   );
   // The ids are handed over once, when the screen opens after adding.
   const newPictureIds: ReadonlySet<string> = initialOf(() => new Set(addedPictureIds));
-  const pictureActions = slideshowRoutePictureActions(() => editor);
+  const pictureActions = slideshowRoutePictureActions(
+    () => editor,
+    (pictureIds) => runningImports.touched(slideshowId, pictureIds),
+  );
   const editorActions = slideshowRouteEditorActions(() => editor);
   const details = $derived(
-    stored === null ? null : thumbnails.details(stored, translator.language),
+    stored === null
+      ? null
+      : {
+          ...thumbnails.details(stored, translator.language, chosenSongMarks.has(stored.id)),
+          songComing: screenSlideshow.songComing,
+        },
   );
   const storage = $derived(stored === null ? null : screenStorage.of(stored, { serverOn, saving }));
-  // Rereads only when the songs change: `stored` is read untracked, so only `songIds` reruns this.
-  const songIds = $derived(stored === null ? "" : stored.songs.map((song) => song.id).join(","));
-  $effect(() => {
-    void songIds;
-    const current = untrack(() => stored);
-    if (current !== null) screenMoodBpm.load(current);
-  });
-  const moodBpm = $derived(stored === null ? undefined : screenMoodBpm.of(stored));
-  const moodBeats = $derived(stored === null ? NO_SONG_BEATS : screenMoodBpm.beatsOf(stored));
-  // Beats found restamp the stored length; the card and button read it. A new record would
-  // recompose the player, so it waits until the player is closed.
+  const moodPreviewPorts = $derived(
+    stored === null
+      ? null
+      : { store, stored, objectUrls: browserObjectUrls, musicOutput, decodeClipSound, log },
+  );
+  screenMoodBeats.loadWithSongs(() => stored);
+  const moodBeats = $derived(stored === null ? NO_SONG_BEATS : screenMoodBeats.beatsOf(stored));
+  // Beats found and saved edits restamp the stored length; the card and button read it. A new
+  // record would recompose the player, so it waits until the player is closed.
   $effect(() => {
     void moodBeats;
-    if (playing === null) untrack(() => screenSlideshow.refreshDuration());
+    if (playing === null && !saving) untrack(() => screenSlideshow.refreshDuration());
   });
 </script>
 
-{#if editingPictureId !== null && stored !== null && editor !== null}
-  {#await import("./PictureEditorRoute.svelte")}
-    <RouteSkeleton variant="strip" />
-  {:then { default: PictureEditorRoute }}
-    <PictureEditorRoute
-      {store}
-      {stored}
-      {focus}
-      {focusPass}
-      passPaused={screenFocus.passPaused}
-      {analysisPass}
-      {editor}
-      pictureId={editingPictureId}
-      {saving}
-      {onBack}
-      onOpen={onEdit}
-      {onPlayFrom}
-      {onError}
-      {log}
-      {readClipPeaks}
-    />
-  {:catch error}
-    <ChunkLoadFailed {error} {onError} {onBack} />
-  {/await}
-{:else if editingMusic && stored !== null && editor !== null}
-  {#await import("./MusicEditorRoute.svelte")}
-    <RouteSkeleton variant="strip" />
-  {:then { default: MusicEditorRoute }}
-    <MusicEditorRoute
-      {store}
-      {stored}
-      {editor}
-      {analysisPass}
-      audio={musicAudio}
-      {songIntake}
-      {samplePreview}
-      detailsStore={musicEditorDetails}
-      {toaster}
-      {saving}
-      {onBack}
-      {onError}
-      {log}
-    />
-  {:catch error}
-    <ChunkLoadFailed {error} {onError} {onBack} />
-  {/await}
+{#if (editingPictureId !== null || editingMusic || showingTv) && stored !== null && details !== null && editor !== null}
+  <SlideshowEditorRoutes
+    ports={{
+      ...editorOnly,
+      store,
+      stored,
+      details,
+      moodSheet: {
+        slideshow: details,
+        previewPorts: must(moodPreviewPorts, "the slideshow"),
+        beats: moodBeats,
+        commands: editorActions,
+      },
+      showingTv,
+      tvRemotes: serverSessions.tvRemotes,
+      editor,
+      focus,
+      focusPass,
+      passPaused: screenFocus.passPaused,
+      analysisPass,
+      editingPictureId,
+      saving,
+      onBack,
+      onEdit,
+      onPlayFrom,
+      onError,
+      log,
+      chosenSongMarks,
+      toaster,
+    }}
+  />
 {:else if details !== null}
   <SlideshowScreen
     bind:selection
@@ -231,20 +230,22 @@
     loadPicture={(id) => store.playbackPictureBlob(id)}
     {onError}
     {onEditMusic}
-    {moodBpm}
     {moodBeats}
-    moodPreviewPorts={{
-      store,
-      stored: must(stored, "the slideshow"),
-      objectUrls: browserObjectUrls,
-      musicOutput,
-      decodeClipSound,
-      log,
-    }}
+    moodPreviewPorts={must(moodPreviewPorts, "the slideshow")}
     chapterEditor={editor?.chapters ?? null}
     previewPorts={{ clock: performanceClock, frames: animationFrames }}
     reducedMotion={reducedMotion.current}
-    onDelete={() => deleteShownSlideshow(store, slideshowId, editor).then(onDeleted, onError)}
+    onDelete={() =>
+      deleteShownSlideshow(
+        store,
+        slideshowId,
+        editor,
+        chosenSongMarks,
+        runningImports,
+        setAside,
+        cutOffImports,
+        { forget: (id) => inBackground(deviceLinks.forget(id)) },
+      ).then(onDeleted, onError)}
     exportState={exports.menuState(exportProgress, slideshowId)}
     {onExport}
     onShareOpened={exports.measure}
@@ -260,14 +261,20 @@
     focusSearch={screenFocus.search(slideshowId)}
     focusPaused={screenFocus.passPaused}
     onLookAgain={(pictureIds) => focusPass.lookAgain(pictureIds)}
+    setAside={screenSlideshow.setAside.offer(stored?.pictures ?? [])}
+    skipped={screenSlideshow.skipped}
+    importing={screenSlideshow.importing}
+    cutOff={screenSlideshow.cutOff}
   />
 {:else}
   <RouteSkeleton variant="strip" />
 {/if}
 {#if playing !== null && stored !== null}
+  <!-- An open player keeps the pictures it opened with while an import adds more. -->
+  {@const opened = untrack(() => stored)}
   <PlayerLayer
     {store}
-    {stored}
+    stored={opened}
     {musicOutput}
     {decodeClipSound}
     onClose={onBack}

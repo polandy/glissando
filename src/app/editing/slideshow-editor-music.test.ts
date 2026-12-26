@@ -74,18 +74,18 @@ describe("SlideshowEditor, the pictures' length with music", () => {
       return store.getSlideshow("show");
     };
 
-    editor.setPictureLength("seconds");
+    editor.mood.setPictureLength("seconds");
     expect(editor.slideshow.pictureLength).toBe("seconds");
     expect((await stored()).pictureLength).toBe("seconds");
 
-    editor.setPictureLength(undefined);
+    editor.mood.setPictureLength(undefined);
     expect(await stored()).not.toHaveProperty("pictureLength");
   });
 
   it("stores how long each picture stays", async () => {
     const { editor, store } = await setUp(["a"], MUSIC);
 
-    editor.setSecondsPerPicture(7.5);
+    editor.mood.setSeconds(7.5);
     await editor.settled();
 
     expect((await store.getSlideshow("show")).secondsPerPicture).toBe(7.5);

@@ -1,3 +1,7 @@
+import type { CutOffImports } from "../import/cut-off-imports";
+import type { RunningImports } from "../import/running-imports";
+import type { SetAsideHandover } from "../import/set-aside-handover";
+import type { ChosenSongMarks } from "../sample-music/chosen-song-marks";
 import type { LibraryStore } from "../../library/library-store";
 import { SlideshowNotFoundError } from "../../library/library-store";
 import { copyOfSlideshow } from "../../library/slideshow-copy";
@@ -13,6 +17,12 @@ export interface LibraryCardActionsPorts {
     "getSlideshow" | "saveSlideshow" | "updateSlideshowWith" | "deleteSlideshow"
   >;
   readonly toaster: Pick<Toaster, "show">;
+  readonly chosenSongMarks: Pick<ChosenSongMarks, "remove">;
+  readonly setAside: Pick<SetAsideHandover, "forget">;
+  readonly runningImports: Pick<RunningImports, "forget">;
+  readonly cutOffImports: Pick<CutOffImports, "forget">;
+  /** Turns off a deleted slideshow's link and deletes its copy on the server. */
+  readonly deviceLinks: { forget(slideshowId: string): Promise<void> };
   readonly newId: () => string;
   readonly now: () => Date;
   readonly automaticTitle: (slideshow: StoredSlideshow) => string;
@@ -85,8 +95,14 @@ export class LibraryCardActions {
     } catch (error) {
       if (!(error instanceof SlideshowNotFoundError)) {
         this.#ports.onError(error);
+        return;
       }
     }
+    this.#ports.chosenSongMarks.remove(slideshowId);
+    this.#ports.cutOffImports.forget(slideshowId);
+    await this.#ports.runningImports.forget(slideshowId);
+    await this.#ports.setAside.forget(slideshowId);
+    await this.#ports.deviceLinks.forget(slideshowId);
   }
 
   #track(work: Promise<void>): void {

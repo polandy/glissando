@@ -1,6 +1,7 @@
 # ADR-0018: Slideshows on the Glissando server link Immich photos; copies, not sync
 
-**Status:** accepted
+**Status:** accepted. Superseded in part by ADR-0070 (the server may keep picture copies for a
+link to a device slideshow; "Copies, not sync" stays).
 
 ## Context
 

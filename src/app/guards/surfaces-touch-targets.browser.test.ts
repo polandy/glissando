@@ -106,6 +106,8 @@ describe.skipIf(!canEmulate).each(THEMES)("surface touch targets, %s theme", (th
       onOpen: () => {},
       onSettings: () => {},
       onOpenFile: () => {},
+      onDrop: () => {},
+      onDropError: () => {},
       notice: null,
       onDismissNotice: () => {},
       onReload: () => {},

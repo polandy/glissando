@@ -1,5 +1,66 @@
 # Changelog
 
+## [0.1.24](https://github.com/polandy/glissando/compare/glissando-v0.1.23...glissando-v0.1.24) (2026-12-25)
+
+
+### Features
+
+* **tv:** the phone connects after the fourth letter ([#613](https://github.com/polandy/glissando/issues/613)) ([c6f24c6](https://github.com/polandy/glissando/commit/c6f24c695aa0faece84b7cb7baa7a8874b113ab9))
+
+## [0.1.23](https://github.com/polandy/glissando/compare/glissando-v0.1.22...glissando-v0.1.23) (2026-12-25)
+
+
+### Features
+
+* **import:** a slideshow is created while its pictures still come in ([#612](https://github.com/polandy/glissando/issues/612)) ([8f7cf1b](https://github.com/polandy/glissando/commit/8f7cf1b75b835b123cb0a6fd02b2dd1605b8aaf9))
+* **share:** "Show on a TV" stands in the Share sheet under "Watch together" ([#604](https://github.com/polandy/glissando/issues/604)) ([c224c68](https://github.com/polandy/glissando/commit/c224c68db02e86426c3554b55e127a72771663db))
+* **slideshow:** files the import could not read are named on the slideshow's screen ([#610](https://github.com/polandy/glissando/issues/610)) ([6cca1cf](https://github.com/polandy/glissando/commit/6cca1cf2218df32a0ca93693f84962d28ef983ae))
+* **slideshow:** pictures the import set aside are offered on the slideshow's screen ([#607](https://github.com/polandy/glissando/issues/607)) ([7f28619](https://github.com/polandy/glissando/commit/7f28619364fd8e656475abac62ebb97892bf5fe8))
+
+
+### Bug Fixes
+
+* **music:** the Sample badge is readable in the dark theme ([#609](https://github.com/polandy/glissando/issues/609)) ([0a83d10](https://github.com/polandy/glissando/commit/0a83d109d43bec1d2813893925279b0fd184f37d))
+* **player:** a song reloading is not torn down, which hung WebKit ([#608](https://github.com/polandy/glissando/issues/608)) ([24ae8d7](https://github.com/polandy/glissando/commit/24ae8d7a7a9ea4a41cce85bf44cda9cf95ac71e8))
+* **player:** music is not routed through Web Audio on WebKit for Linux, which could hang the page ([#611](https://github.com/polandy/glissando/issues/611)) ([aef3949](https://github.com/polandy/glissando/commit/aef3949b1cfbd6a3817af93c5204d0199a73eef2))
+
+## [0.1.22](https://github.com/polandy/glissando/compare/glissando-v0.1.21...glissando-v0.1.22) (2026-12-24)
+
+
+### Features
+
+* **compose:** a slideshow stores how strong its motion is ([#587](https://github.com/polandy/glissando/issues/587)) ([e399a76](https://github.com/polandy/glissando/commit/e399a7639747d38312f0345474476656951c4833))
+* **mood:** the Mood sheet says in one sentence what the viewer sees ([#602](https://github.com/polandy/glissando/issues/602)) ([157a85a](https://github.com/polandy/glissando/commit/157a85adc334ff04c8a1c9596ca97f950453c538))
+* **music:** the music step opens with a song already chosen ([#599](https://github.com/polandy/glissando/issues/599)) ([ed6cba5](https://github.com/polandy/glissando/commit/ed6cba5fcc1a07d487ae43c5016bd80ada9bf3ff))
+* **music:** the suggested song is marked "Chosen for you" ([#603](https://github.com/polandy/glissando/issues/603)) ([1ec5ce8](https://github.com/polandy/glissando/commit/1ec5ce8d8d0ffd842636bf0a5d6abefabefee5bd))
+* **share-link:** a link's end date can be changed without a new address ([#588](https://github.com/polandy/glissando/issues/588)) ([1e6301d](https://github.com/polandy/glissando/commit/1e6301d6eec8ad4772574d786a513f6372cf472d))
+* **share-link:** the link is made when its sheet opens ([#596](https://github.com/polandy/glissando/issues/596)) ([bb3f463](https://github.com/polandy/glissando/commit/bb3f46320452ce73c933d9bd38f84d76544f6239))
+* **tv:** an "On TV" button beside Play replaces the row in More settings ([#601](https://github.com/polandy/glissando/issues/601)) ([66ccf27](https://github.com/polandy/glissando/commit/66ccf271175c66f34d40b73793d7cc293d4a9c3e))
+
+
+### Bug Fixes
+
+* **ci:** an edit of a merged pull request no longer cancels main's run ([#594](https://github.com/polandy/glissando/issues/594)) ([4e80a90](https://github.com/polandy/glissando/commit/4e80a9078b62e0b0190f4cd31b190ae254ef4194))
+* **focus:** the object-kernels check works under rootless Docker ([#600](https://github.com/polandy/glissando/issues/600)) ([bb04b57](https://github.com/polandy/glissando/commit/bb04b578b2bc2f54ea8665f89720e345cbbeb25a))
+* **library:** the loading card matches the loaded card on a small phone ([#597](https://github.com/polandy/glissando/issues/597)) ([6d7c540](https://github.com/polandy/glissando/commit/6d7c540676317b95db389292fb5c043fd093d980))
+* **player:** the decode worker ends only once it has answered every decode ([#590](https://github.com/polandy/glissando/issues/590)) ([579f132](https://github.com/polandy/glissando/commit/579f1324deeccf63141ffad3d56cc0a090c45308))
+
+## [0.1.21](https://github.com/polandy/glissando/compare/glissando-v0.1.20...glissando-v0.1.21) (2026-12-23)
+
+
+### Features
+
+* **picture-editor:** the caption comes first in the panel ([#575](https://github.com/polandy/glissando/issues/575)) ([03a62b6](https://github.com/polandy/glissando/commit/03a62b681bcd4388d65c5be9e31b1f5ff2004b7f))
+* **share:** the Share sheet is sorted by what the user wants to do ([#585](https://github.com/polandy/glissando/issues/585)) ([165428b](https://github.com/polandy/glissando/commit/165428b88bf71955470e9e79977b4e83d5c2b518))
+
+
+### Bug Fixes
+
+* **export-player:** a card's title starts below the close button in a container of any shape ([#581](https://github.com/polandy/glissando/issues/581)) ([d4b9124](https://github.com/polandy/glissando/commit/d4b9124927151a7bff7f76f83b0a9de3b14a682a))
+* **header:** the library header fits at 320 px while two jobs run ([#573](https://github.com/polandy/glissando/issues/573)) ([a5dc5e3](https://github.com/polandy/glissando/commit/a5dc5e3ba38504ce4025121ff89d80dbc309e77f))
+* **player:** a loading song is no longer torn down, which hung WebKit ([#583](https://github.com/polandy/glissando/issues/583)) ([2bf618a](https://github.com/polandy/glissando/commit/2bf618a0c11de48757bdbc7f1139d67161ef4f3b))
+* **release:** the Pages deployment waits for its artifact and can be repeated ([#574](https://github.com/polandy/glissando/issues/574)) ([7bfc061](https://github.com/polandy/glissando/commit/7bfc0616a0389195827eac9d76c9be593d965477))
+
 ## [0.1.20](https://github.com/polandy/glissando/compare/glissando-v0.1.19...glissando-v0.1.20) (2026-12-23)
 
 

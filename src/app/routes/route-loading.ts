@@ -40,6 +40,8 @@ export async function loadSlideshowScreen(
   thumbnails: ThumbnailUrls,
   locale: string,
   left: AbortSignal,
+  /** Pictures the screen shows besides the slideshow's own. */
+  alsoShown: readonly string[] = [],
 ): Promise<{ readonly stored: StoredSlideshow; readonly details: SlideshowDetails } | null> {
   let stored: StoredSlideshow;
   try {
@@ -53,7 +55,7 @@ export async function loadSlideshowScreen(
   if (left.aborted) {
     return null;
   }
-  thumbnails.sync(stored.pictures.map((picture) => picture.id));
+  thumbnails.sync([...stored.pictures.map((picture) => picture.id), ...alsoShown]);
   await thumbnails.settled();
   if (left.aborted) {
     return null;

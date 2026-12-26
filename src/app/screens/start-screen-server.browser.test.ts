@@ -41,6 +41,8 @@ function mountStart(
       onOpen: (slideshowId: string) => opened.push(slideshowId),
       onSettings: () => {},
       onOpenFile: () => {},
+      onDrop: () => {},
+      onDropError: () => {},
       notice: null,
       onDismissNotice: () => {},
       onReload: () => {},

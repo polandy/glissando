@@ -1,7 +1,11 @@
 import type { ConvertMusic } from "../../import/music-conversion";
 import { UnconvertibleMusicError } from "../../import/music-conversion";
 import { MAX_MUSIC_BYTES, MAX_MUSIC_DURATION_MS } from "../../import/music-limits";
-import { recogniseMusicFormat, type ConvertibleSource } from "../../import/music-format";
+import {
+  PLAIN_TEXT,
+  recogniseMusicFormat,
+  type ConvertibleSource,
+} from "../../import/music-format";
 import { UnreadableMusicError, type MusicProbe } from "../../import/music-probe";
 import type { SampleOrigin } from "../sample-music/sample-song-pick";
 
@@ -30,9 +34,12 @@ export interface UnusableMusic {
   readonly reason: "unreadable" | "protected" | "tooLarge" | "tooLong";
 }
 
+const CONVERTING_SONG = "converting";
+export const READING_SONG = "reading" as const;
+
 /** Music being converted on this device. */
 export interface ConvertingMusic {
-  readonly kind: "converting";
+  readonly kind: typeof CONVERTING_SONG;
   readonly pickedName: string;
   readonly source: ConvertibleSource;
   /** From 0 to 1. */
@@ -41,7 +48,7 @@ export interface ConvertingMusic {
 
 /** A picked file whose format is not known yet. */
 export interface ReadingMusic {
-  readonly kind: "reading";
+  readonly kind: typeof READING_SONG;
   readonly pickedName: string;
 }
 
@@ -66,10 +73,12 @@ export async function readPickedMusic(
   try {
     const format = await recogniseMusicFormat(file);
     if (format.kind === "protected") return unusable("protected");
+    // WebKit is not relied on to answer for bytes that are no audio.
+    if (format.kind === PLAIN_TEXT) throw new UnreadableMusicError(file.name);
     let playable = file;
     if (format.kind === "convertible") {
       const converting = (progress: number): ConvertingMusic => ({
-        kind: "converting",
+        kind: CONVERTING_SONG,
         pickedName: file.name,
         source: format.source,
         progress,

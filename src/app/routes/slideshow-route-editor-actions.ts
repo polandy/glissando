@@ -7,12 +7,16 @@ export function slideshowRouteEditorActions(
   current: () => SlideshowEditor | null,
 ): SlideshowEditCommands {
   return {
-    onTransition: (transition) => current()?.setSlideshowTransition(transition),
-    onResetTransition: () => current()?.resetSlideshowTransition(),
     onLook: (look) => current()?.look.set(look),
     onResetLook: () => current()?.look.reset(),
     onMood: (mood) => current()?.mood.set(mood),
     onResetMood: () => current()?.mood.reset(),
+    onMoodTransition: (transition) => current()?.mood.setTransition(transition),
+    onMoodMotion: (motion) => current()?.mood.setMotion(motion),
+    onResetMoodStyle: () => current()?.mood.resetStyle(),
+    onMoodSeconds: (seconds) => current()?.mood.setSeconds(seconds),
+    onMoodPictureLength: (length) => current()?.mood.setPictureLength(length),
+    onMoodRepeatMusic: () => current()?.repeatMusicToTheEnd(),
     onEnergyPacing: (on) => current()?.setEnergyPacing(on),
     onPortraitPictures: (choice) => current()?.setPortraitPictures(choice),
     onResetPortraitPictures: () => current()?.resetPortraitPictures(),

@@ -1,129 +1,87 @@
-import { wav } from "./lib.mjs";
+import { TOUR_PICTURES } from "./kit.mjs";
 
-export async function tourStart({
-  page,
-  shot,
-  B,
-  wait,
-  step,
-  scrollDown,
-  toTop,
-  pickPictures,
-  dismiss,
-  fresh,
-}) {
-  await page.goto("http://127.0.0.1:4173/");
-  await wait(1500);
-  await shot("start-empty");
-  await step("start-settings-empty", async () => {
-    await B("Settings").click();
-    await wait(500);
-    await shot("settings");
-    await scrollDown();
-    await wait(300);
-    await shot("settings-scrolled");
-    await page.getByRole("radio", { name: "Dark" }).click();
-    await wait(300);
-    await shot("settings-dark-selected");
-    await page.getByRole("radio", { name: /^Light/ }).click();
-    await B("Close").click();
-    await wait(400);
-  });
-  await step("open-file-error", async () => {
-    const ch = page.waitForEvent("filechooser");
-    await B(/Open .*file|Open file/)
-      .first()
-      .click();
-    await (
-      await ch
-    ).setFiles([
-      { name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("not a glissando file") },
-    ]);
-    await wait(1000);
-    await shot("open-file-error");
-    await dismiss();
-  });
+const PHOTO = [3000, 2000];
+/** The throwaway import: the pictures after the first two are held. */
+const CUT_OFF = { count: 4, held: ["pic-3.jpg", "pic-4.jpg"] };
 
-  // import flow
+async function settings({ B, dialog, shot, scroll, closeDialog }) {
+  await B("Settings").click();
+  await dialog("Settings").waitFor();
+  await shot("settings");
+  await scroll();
+  await shot("settings-scrolled");
+  await closeDialog("Settings", "Close");
+}
+
+async function openFileError({ B, text, shot, chooseFiles }) {
+  const notes = { name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("no slideshow") };
+  await chooseFiles(B("Open .glissando file"), [notes]);
+  await text(/is not a Glissando slideshow/).waitFor();
+  await shot("open-file-error");
+  await B("Dismiss").click();
+}
+
+async function cutOffImport(kit) {
+  const { B, page, dialog, text, tile, shot, holdReads, startNew } = kit;
+  await holdReads(CUT_OFF.held);
   await B("New slideshow").first().click();
-  await wait(400);
-  await shot("new-pictures-empty");
-  await step("adding", async () => {
-    await pickPictures(30, [3000, 2000]);
-    await wait(300);
-    await shot("new-pictures-adding");
-    await page.getByText("30 pictures", { exact: true }).waitFor({ timeout: 90000 });
-  });
-  await shot("new-pictures-added");
-  await step("sel", async () => {
-    await B("Select").click();
-    await wait(300);
-    await shot("new-pictures-select-mode");
-    await B("Done").click();
-  });
-  await B("Next").click();
-  await wait(800);
-  await shot("new-music-step");
-  await scrollDown();
-  await wait(300);
-  await shot("new-music-step-scrolled");
-  await step("show-all", async () => {
-    await toTop();
-    await B(/^Show all/).click();
-    await wait(300);
-    await shot("new-music-show-all");
-  });
-  await step("sample-add", async () => {
-    await B(/^Add Hold the Frame/).click();
-    await wait(800);
-    await shot("new-music-sample-added");
-  });
-  await step("music-pick", async () => {
-    const c2 = page.waitForEvent("filechooser");
-    await B("Choose files").click();
-    await (
-      await c2
-    ).setFiles([{ name: "Summer Wind.wav", mimeType: "audio/wav", buffer: wav(40) }]);
-    await page.getByText("Summer Wind.wav", { exact: true }).waitFor();
-    await shot("new-music-own-file-added");
-  });
-  await step("back-pictures", async () => {
-    await B("Pictures", { exact: true }).click();
-    await wait(400);
-    await shot("new-back-to-pictures");
-    await B("Next").click();
-    await wait(500);
-  });
-  await B(/^Create slideshow|Create without music/)
-    .first()
+  await dialog("Where are the pictures?").waitFor();
+  await shot("new-source");
+  await B("Cancel").click();
+  await startNew(CUT_OFF.count);
+  await text(/^Bringing in your pictures · 2 of 4/).waitFor();
+  await shot("new-bringing-in");
+  await page.reload();
+  await text(/did not make it in/).waitFor();
+  await tile(2).waitFor();
+  await shot("new-cut-off-notice");
+  await B("Leave it").click();
+  await B("More", { exact: true }).click();
+  await page.getByRole("menuitem", { name: /^Delete slideshow/ }).click();
+  await dialog(/^Delete/)
+    .getByRole("button", { name: "Delete", exact: true })
     .click();
-  await B("Fine settings").waitFor();
-  await wait(600);
+  await text("Slideshow deleted").waitFor();
+}
+
+async function create(kit) {
+  const { text, shot, play, startNew, importDone, dismissToasts } = kit;
+  await startNew(TOUR_PICTURES, PHOTO);
+  await play().waitFor();
+  await text(/^Slideshow ready/).waitFor();
   await shot("slideshow-created-toast");
-  await dismiss();
+  await importDone(TOUR_PICTURES);
+  await dismissToasts();
   await shot("slideshow-top");
-  await step("slideshow-hover-strip", async () => {
-    await scrollDown(0.7);
-    await wait(300);
+}
+
+export async function tourStart(kit) {
+  const { B, step, shot, scroll, home, onSlideshow, addOwnSong } = kit;
+  await step("empty", async () => {
+    await home("Pictures in, slideshow out.");
+    await shot("empty");
+  });
+  await step("settings", () => settings(kit));
+  await step("open-file-error", () => openFileError(kit));
+  await step("cut-off-import", async () => {
+    await home("Pictures in, slideshow out.");
+    await cutOffImport(kit);
+  });
+  await step("create", async () => {
+    await home("Pictures in, slideshow out.");
+    await create(kit);
+  });
+  await onSlideshow("own-song", async () => {
+    await addOwnSong();
+    await shot("slideshow-own-song");
+  });
+  await onSlideshow("strip", async () => {
+    await scroll();
     await shot("slideshow-strip");
-    await toTop();
   });
-  await B("Fine settings").click();
-  await wait(300);
-  await shot("slideshow-fine-open");
-  await step("fine-sub", async () => {
-    for (const n of ["Transitions", "Portrait pictures", "Trip chapters"]) {
-      await step(n, async () => {
-        await page.getByRole("button", { name: new RegExp("^" + n) }).click();
-        await wait(600);
-        await shot("fine-" + n.toLowerCase().replace(" ", "-"));
-        await page.keyboard.press("Escape");
-        await wait(500);
-        if (await page.getByRole("heading", { name: /transition|portrait|chapter/i }).count())
-          await shot("sheet-still-open");
-      });
-    }
+  await onSlideshow("more-settings", async () => {
+    await B("More settings").click();
+    await B(/^Portrait pictures/).waitFor();
+    await shot("slideshow-more-settings");
   });
-  await toTop();
-  await fresh().catch(() => {});
 }

@@ -1,15 +1,15 @@
 // Player wiring shared by the exported and the share page; see docs/dev/html_export/CODE.md.
 import { captionInset, captionInsetMotion } from "../ui-kit/caption-inset";
-import { ControlsVisibility, KEYBOARD_FOCUS } from "../ui-kit/controls-visibility";
+import { ControlsVisibility, KEYBOARD_FOCUS, tapReveal } from "../ui-kit/controls-visibility";
 import { exitFullscreen, isFullscreen, toggleFullscreen } from "../ui-kit/fullscreen";
 import { REDUCED_MOTION_QUERY } from "../ui-kit/reduced-motion";
-import { browserScheduler } from "../ui-kit/scheduler";
+import { browserScheduler, type Scheduler } from "../ui-kit/scheduler";
 import { createBrowserPlayer, type BrowserPlayer } from "../player/browser-player";
 import type { DecodeClipSound } from "../player/browser/open-video";
 import type { OpenPicture } from "../player/browser/picture-loader";
 import type { PictureDecodeWorker } from "../player/browser/worker-picture-decoder";
 import type { Slideshow } from "../player/slideshow";
-import { slideIndexAt } from "../player/slide-boundaries";
+import { slideBoundaries, slideIndexAt } from "../player/slide-boundaries";
 import type { MutableMusicOutput } from "./mutable-music-output";
 import { onSizeChange } from "./on-size-change";
 import { attachPlayerEvents } from "./page-player-events";
@@ -20,7 +20,7 @@ import {
   timelineKeyAction,
   type PageAction,
 } from "./page-keys";
-import { startsOf, wireTimeline } from "./page-timeline";
+import { wireTimeline } from "./page-timeline";
 import type { PageView } from "./page-view";
 import { SEEK_STEP_SECONDS, seekBy } from "./seek";
 
@@ -83,6 +83,7 @@ export function createPagePlayer(
   startDecodeWorker: () => PictureDecodeWorker,
   hooks: PagePlayerHooks = {},
   decodeClipSound?: DecodeClipSound,
+  scheduler: Scheduler = browserScheduler,
 ): PagePlayer {
   let shown: { readonly player: BrowserPlayer; readonly detach: AbortController } | null = null;
   let pictureStarts: readonly number[] = [];
@@ -113,7 +114,7 @@ export function createPagePlayer(
     else player().captionInset = inset;
     insetPlaced = true;
   };
-  const controls = new ControlsVisibility(browserScheduler, (visible) => {
+  const controls = new ControlsVisibility(scheduler, (visible) => {
     view.showControls(visible);
     placeCaptions(visible);
   });
@@ -183,7 +184,8 @@ export function createPagePlayer(
     if (view.close?.matches(KEYBOARD_FOCUS) === true) controls.hold(true);
   });
   view.close?.addEventListener("blur", () => controls.hold(false));
-  view.stage.addEventListener("click", () => controls.toggle());
+  const tap = tapReveal(controls);
+  view.stage.addEventListener("click", tap.onclick);
   wireTimeline(view.track, player, seek);
   const keyContext = {
     get state() {
@@ -202,7 +204,8 @@ export function createPagePlayer(
     controls.reveal();
     perform(action);
   });
-  view.root.addEventListener("pointermove", () => controls.reveal(), listening);
+  view.root.addEventListener("pointerdown", tap.onpointerdown, listening);
+  view.root.addEventListener("pointermove", tap.onpointermove, listening);
   view.root.addEventListener(
     "keydown",
     (event) => {
@@ -227,7 +230,7 @@ export function createPagePlayer(
   return {
     show(page, from = { atSeconds: 0, play: false }) {
       takeDown();
-      pictureStarts = startsOf(page.slideshow);
+      pictureStarts = slideBoundaries(page.slideshow).starts;
       const created = createBrowserPlayer(view.stage, page.slideshow, {
         startDecodeWorker,
         mainThreadDecodeFallback: true,

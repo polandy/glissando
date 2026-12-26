@@ -1,7 +1,12 @@
 import type { StoredPicture, StoredSlideshow } from "../library/stored-slideshow";
 import { GLISSANDO_FORMAT_VERSION, ownMusicFields } from "../glissando-file/glissando-manifest";
 import { cardFromManifest, cardToManifest } from "../glissando-file/manifest-card";
-import { DocumentFormatError, readObject, readText } from "../glissando-file/document-values";
+import {
+  DocumentFormatError,
+  readObject,
+  readText,
+  type JsonObject,
+} from "../glissando-file/document-values";
 import {
   readPictures,
   readSlideshowFields,
@@ -18,6 +23,7 @@ import {
   migrateServerSlideshow,
   serverKeys,
 } from "./server-document-versions";
+import { SLIDESHOW_KIND, type SlideshowKind } from "./slideshow-kind";
 
 const SERVER_DOCUMENT_FORMAT_ID = "glissando-server";
 export { OLDEST_SERVER_DOCUMENT_FORMAT_VERSION, SERVER_DOCUMENT_FORMAT_VERSION };
@@ -27,10 +33,18 @@ export const SERVER_SLIDESHOW_KEYS: readonly string[] = CURRENT_KEYS.slideshow;
 export const SERVER_PICTURE_KEYS: readonly string[] = CURRENT_KEYS.picture;
 export const SERVER_MUSIC_KEYS: readonly string[] = CURRENT_KEYS.music;
 
-/** A server document's picture fields: no resolved `place` yet. */
-export interface ServerPicture extends Omit<PictureFields, "place"> {
-  readonly immichAssetId: string;
-}
+/** A server document's picture fields: no resolved `place` yet, the `focus` kept beside it. */
+export type ServerPicture = Omit<PictureFields, "place" | "focus"> & PictureSource;
+
+/** Where a picture's bytes are: an Immich asset, or a file the server stores itself (ADR-0070). */
+type PictureSource =
+  | { readonly immichAssetId: string; readonly storedPicture?: undefined }
+  | { readonly storedPicture: { readonly sha256: string }; readonly immichAssetId?: undefined };
+
+const SLIDESHOW_PATH = "slideshow";
+const SHA256_HEX = /^[0-9a-f]{64}$/;
+/** How the app names a stored picture: this, then its hash. */
+const STORED_PICTURE_ID_PREFIX = "stored-";
 
 export interface ServerMusic extends MusicFields {
   /** The server's id of the uploaded file. */
@@ -54,9 +68,12 @@ export interface ServerDocument {
   readonly slideshow: ServerSlideshow;
 }
 
-/** Untrusted JSON as a server document; throws `DocumentFormatError` naming path and value. */
-export function readServerDocument(json: unknown): ServerDocument {
-  const root = readObject(json, "", ["format", "formatVersion", "slideshow"]);
+/** Untrusted JSON, else a `DocumentFormatError`; only a link copy may have no picture. */
+export function readServerDocument(
+  json: unknown,
+  kind: SlideshowKind = SLIDESHOW_KIND.slideshow,
+): ServerDocument {
+  const root = readObject(json, "", ["format", "formatVersion", SLIDESHOW_PATH]);
   if (root["format"] !== SERVER_DOCUMENT_FORMAT_ID) {
     throw new DocumentFormatError("format", `"${SERVER_DOCUMENT_FORMAT_ID}"`, root["format"]);
   }
@@ -68,16 +85,20 @@ export function readServerDocument(json: unknown): ServerDocument {
       version,
     );
   }
-  const path = "slideshow";
+  const path = SLIDESHOW_PATH;
   const keys = serverKeys(version);
   const show = readObject(
     migrateServerSlideshow(root["slideshow"], version, path),
     path,
     keys.slideshow,
   );
-  const pictures = readPictures(show, path, (picture, picturePath) =>
-    readPicture(picture, picturePath, keys.picture),
-  );
+  const { pictures: listed } = show;
+  const pictures =
+    kind === SLIDESHOW_KIND.linkCopy && Array.isArray(listed) && listed.length === 0
+      ? []
+      : readPictures(show, path, (picture, picturePath) =>
+          readPicture(picture, picturePath, keys.picture),
+        );
   refuseRepeatedAssets(pictures, path);
   const songs = readSongs(show, path, (song, songPath) => readMusic(song, songPath, keys.music));
   refuseRepeatedMusicIds(songs, path);
@@ -110,13 +131,35 @@ function readPicture(value: unknown, path: string, keys: readonly string[]): Ser
   const picture = readObject(value, path, keys);
   return {
     ...readPictureFields(picture, path, GLISSANDO_FORMAT_VERSION),
-    immichAssetId: readText(picture["immichAssetId"], `${path}.immichAssetId`),
+    ...readPictureSource(picture, path),
   };
 }
 
+function readPictureSource(picture: JsonObject, path: string): PictureSource {
+  const { immichAssetId, storedPicture } = picture;
+  if (storedPicture === undefined) {
+    return { immichAssetId: readText(immichAssetId, `${path}.immichAssetId`) };
+  }
+  if (immichAssetId !== undefined) {
+    const both = { immichAssetId, storedPicture };
+    throw new DocumentFormatError(path, "immichAssetId or storedPicture, not both", both);
+  }
+  const { sha256 } = readObject(storedPicture, `${path}.storedPicture`, ["sha256"]);
+  if (typeof sha256 !== "string" || !SHA256_HEX.test(sha256)) {
+    throw new DocumentFormatError(
+      `${path}.storedPicture.sha256`,
+      "64 lower-case hex digits",
+      sha256,
+    );
+  }
+  return { storedPicture: { sha256 } };
+}
+
+/** A stored picture may repeat: two pictures of a device slideshow can be the same file. */
 function refuseRepeatedAssets(pictures: readonly ServerPicture[], path: string): void {
   const seen = new Set<string>();
   for (const [index, { immichAssetId }] of pictures.entries()) {
+    if (immichAssetId === undefined) continue;
     if (seen.has(immichAssetId)) {
       throw new DocumentFormatError(
         `${path}.pictures[${index}].immichAssetId`,
@@ -136,8 +179,12 @@ function readMusic(value: unknown, path: string, keys: readonly string[]): Serve
   };
 }
 
-/** Throws if a picture has no `immichAssetId`; each song is named by its `musicId`. */
-export function serverDocumentFor(slideshow: StoredSlideshow): ServerDocument {
+/** Throws if a picture is neither an Immich asset nor stored on the server; each song is named by its `musicId`. */
+export function serverDocumentFor(
+  slideshow: StoredSlideshow,
+  /** The hash of each picture that is a stored file whatever its origin, by the picture's id. */
+  sha256ByPicture: ReadonlyMap<string, string> = new Map(),
+): ServerDocument {
   const pictureIds = slideshow.pictures.map((picture) => picture.id);
   const openingCard = cardToManifest(slideshow.openingCard, pictureIds);
   const closingCard = cardToManifest(slideshow.closingCard, pictureIds);
@@ -156,9 +203,12 @@ export function serverDocumentFor(slideshow: StoredSlideshow): ServerDocument {
         : { portraitPictures: slideshow.portraitPictures }),
       ...(slideshow.look === undefined ? {} : { look: slideshow.look }),
       ...(slideshow.mood === undefined ? {} : { mood: slideshow.mood }),
+      ...(slideshow.motion === undefined ? {} : { motion: slideshow.motion }),
       ...(slideshow.energyPacing ? { energyPacing: true } : {}),
       ...(slideshow.repeatMusic ? { repeatMusic: true } : {}),
-      pictures: slideshow.pictures.map(serverPictureFor),
+      pictures: slideshow.pictures.map((picture) =>
+        serverPictureFor(picture, sha256ByPicture.get(picture.id)),
+      ),
       songs: slideshow.songs.map((song) => ({
         musicId: song.id,
         fileName: song.fileName,
@@ -173,13 +223,22 @@ export function serverDocumentFor(slideshow: StoredSlideshow): ServerDocument {
   };
 }
 
-function serverPictureFor(picture: StoredPicture): ServerPicture {
-  if (picture.immichAssetId === undefined) {
-    throw new Error(
-      `picture "${picture.fileName}" (${picture.id}) has no immichAssetId: a server slideshow only links pictures from Immich`,
-    );
+function serverPictureFor(picture: StoredPicture, sha256: string | undefined): ServerPicture {
+  const source = sha256 === undefined ? pictureSourceOf(picture) : { storedPicture: { sha256 } };
+  return { ...pictureFieldsOf(picture), ...source };
+}
+
+function pictureSourceOf({ id, immichAssetId, fileName }: StoredPicture): PictureSource {
+  if (immichAssetId !== undefined) {
+    return { immichAssetId };
   }
-  return { ...pictureFieldsOf(picture), immichAssetId: picture.immichAssetId };
+  const sha256 = id.slice(STORED_PICTURE_ID_PREFIX.length);
+  if (id.startsWith(STORED_PICTURE_ID_PREFIX) && SHA256_HEX.test(sha256)) {
+    return { storedPicture: { sha256 } };
+  }
+  throw new Error(
+    `picture "${fileName}" (${id}) has no immichAssetId and is not stored on the server: a server slideshow holds no other picture`,
+  );
 }
 
 function pictureFieldsOf(picture: PictureFields): PictureFields {
@@ -197,7 +256,7 @@ function pictureFieldsOf(picture: PictureFields): PictureFields {
   };
 }
 
-/** The server slideshow `id` as the app keeps it: each picture's id is its `immichAssetId`. */
+/** The server slideshow `id` as the app keeps it; a picture's id names its source. */
 export function storedSlideshowFrom(id: string, document: ServerDocument): StoredSlideshow {
   const {
     pictures,
@@ -207,9 +266,10 @@ export function storedSlideshowFrom(id: string, document: ServerDocument): Store
     ...settings
   } = document.slideshow;
   const storedPictures = pictures.map((picture) => ({
-    id: picture.immichAssetId,
     ...pictureFieldsOf(picture),
-    immichAssetId: picture.immichAssetId,
+    ...(picture.storedPicture === undefined
+      ? { id: picture.immichAssetId, immichAssetId: picture.immichAssetId }
+      : { id: `${STORED_PICTURE_ID_PREFIX}${picture.storedPicture.sha256}` }),
   }));
   const pictureIds = storedPictures.map((picture) => picture.id);
   const openingCard = cardFromManifest(manifestOpeningCard, pictureIds);

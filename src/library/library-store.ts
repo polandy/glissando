@@ -58,6 +58,9 @@ export interface LibraryStore {
   mediaBytes(slideshow: StoredSlideshow): Promise<number>;
   /** Spares unreferenced media from clean-up in any tab; the first claim sets `startedAt`. */
   claimMedia(claimId: string, startedAt: Date, mediaId: string): Promise<void>;
+  /** Says what a running import fills and how far it got; does nothing once its claim is released. */
+  noteImport(claimId: string, note: ImportNote): Promise<void>;
+  listClaims(): Promise<readonly MediaClaim[]>;
   /** The import was created or discarded, the removal undone or final: its media is spared no longer. */
   releaseClaim(claimId: string): Promise<void>;
   /** Claims older than `CLAIM_SPARED_FOR_MS` are taken for crashed and forgotten. */
@@ -83,8 +86,17 @@ export type SlideshowStore = Pick<
 /** How long a claim spares its media; a tab that crashed never releases its claims. */
 export const CLAIM_SPARED_FOR_MS = 24 * 60 * 60 * 1000;
 
+/** What a running import of a created slideshow notes in its claim. */
+export interface ImportNote {
+  readonly slideshowId: string;
+  /** The chosen pictures and videos, without those skipped so far. */
+  readonly expectedCount: number;
+  /** How many of them the slideshow holds. */
+  readonly arrivedCount: number;
+}
+
 /** The stored record of a claim: an import in progress or an undoable removal. */
-export interface MediaClaim {
+export interface MediaClaim extends Partial<ImportNote> {
   readonly id: string;
   /** ISO 8601. */
   readonly startedAt: string;

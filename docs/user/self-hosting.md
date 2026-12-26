@@ -141,9 +141,16 @@ a variable starting with `IMMICH_` or `GLISSANDO_` is not one of the above (a ty
 ## 3. Optional: slideshows on the server
 
 With a data volume, Glissando also keeps slideshows on the server: every device at home can play
-and edit them, and their photos stay in Immich, linked rather than copied. Only the slideshows
-themselves and their music are stored in the volume, in one SQLite database
-(`library.sqlite`). Add a volume and `GLISSANDO_DATA_DIR` to the service from step 2:
+and edit them, and their photos stay in Immich, linked rather than copied. The volume stores the
+slideshows themselves and their music: the slideshows in one SQLite database
+(`library.sqlite`), the music files in its `music/` folder. The volume also holds a `pictures/`
+folder for copies of a device slideshow's pictures that a link to it needs, at most 8 MiB a
+picture and 2 GiB a slideshow, so plan disk space for them; this Glissando does not make such
+copies yet. A copy goes when its link is turned off. Once a day, and when it starts, the server also
+deletes copies that are over a day old and have no link, copies whose link expired more than
+30 days ago (until then a new end date brings the link back), and picture files left by a broken
+upload. It never deletes your other slideshows this way. A link to such a copy plays its pictures from this folder, not from Immich, at the same
+addresses as any other link (step 4), so no rule of your proxy changes for it. Add a volume and `GLISSANDO_DATA_DIR` to the service from step 2:
 
 ```yaml
 services:
@@ -166,24 +173,39 @@ directory of the host instead (`./glissando-data:/data`), make it writable for u
 
 **Everyone who can open your Glissando can change and delete the slideshows on the server** — the
 app asks before deleting, but there is no sign-in of its own; protect it as described above.
-**Back up the volume** with your other backups: a deleted or changed slideshow cannot be restored
-from Glissando. Glissando can copy the database while it runs: with `docker exec`, replace
+**Back up the volume** with your other backups, its `music/` and `pictures/` folders included: a
+deleted or changed slideshow cannot be restored from Glissando. Glissando can make a backup while it runs: with `docker exec`, replace
 `glissando` by your container's name and the file name by one that does not exist yet:
 
 ```sh
 docker exec glissando node /usr/local/lib/glissando/glissando-library.mjs backup /data/backup-2026-01-01.sqlite
 ```
 
-The copy is one consistent file (SQLite's `VACUUM INTO`), taken without stopping the container;
-it refuses to overwrite a file. Back it up with your other backups, and delete old copies
-yourself. To restore, stop the container and put the copy in the volume as `library.sqlite`
-(remove a leftover `library.sqlite-wal` and `library.sqlite-shm`). An update keeps the slideshows on the server; an older
+This writes two things without stopping the container: the file, a consistent copy of the database
+(SQLite's `VACUUM INTO`), and beside it the folder `/data/backup-2026-01-01.sqlite.files/` with copies of
+the `music/` and `pictures/` folders. Each backup takes as much space again as your music and
+pictures do. It refuses to overwrite a file or folder; if it stops with an error, delete what it
+wrote and run it again. Keep the file and its folder together, copy both to your other backups,
+and delete old ones yourself.
+
+To restore, stop the container, then before you start it again:
+
+1. Put the backup file in the volume as `library.sqlite`, and remove a leftover
+   `library.sqlite-wal` and `library.sqlite-shm`.
+2. Replace the volume's `music/` and `pictures/` folders with the two from the backup's `.files`
+   folder. The container's user (id 10001) must be able to write them.
+
+Restore all three together: a song or picture whose file is missing does not play, and the server
+deletes picture files that the database does not know.
+
+An update keeps the slideshows on the server; an older
 Glissando does not start on a database a newer one has changed, so restore the backup from
 before the update if you go back.
 
 Once the volume is set, the app shows the library in two sections, "On this device" and "On your
-Glissando server". A new slideshow asks "Where should it live?" (the device remembers your last
-choice); one on the server takes its pictures from Immich only. On a server slideshow's screen,
+Glissando server". A new slideshow from Immich lives on the server: choose **New slideshow**, then "In Immich",
+pick the pictures and tap "Add". Its screen opens at once; the pictures stay in Immich and are linked. If your
+Glissando doesn't answer at that moment, the pictures stay selected and "Try again" makes it. Files and folders make a slideshow on this device. On a server slideshow's screen,
 ⋯ offers "Keep a copy on this device" for playing it offline; adding pictures from the device to
 it makes such a copy too, with those pictures added, and leaves the server slideshow as it is; and a slideshow on the device can be
 copied there with "Save on the server". Without a connection to your Glissando, its slideshows
@@ -193,13 +215,23 @@ skipped when playing.
 ## 4. Optional: share a slideshow by link
 
 A slideshow on the server can get a link that anyone can open in a browser to watch it, without
-signing in: "Share link" in the slideshow's info panel, then "Create link". Whoever has the link
+signing in: **Share** next to the slideshow's title, then "Send a link", which makes the link at once. Whoever has the link
 sees that slideshow with its music and captions, and nothing else: not your Immich, not your
 other slideshows, no file names or places. Your edits show up behind the link, and it works until
-you turn it off in the same sheet. When you create it you can also give it an end date (1 day,
-7 days or 30 days); by default it has none. Whoever opens it after that sees "This link has
-expired". The sheet shows since when the link is active and until when it works. Turning it off
+you turn it off in the same sheet. There "Change" can give it an end date (1 day, 7 days or
+30 days); by default it has none. Whoever opens it after that sees "This link has expired"; a new
+end date brings the same link back. The sheet shows until when the link works. Turning it off
 and sharing again makes a new link.
+
+**A link to a slideshow on a device** works through a copy on your server, made only when the
+user chooses "Make the link": its pictures as JPEGs of at most 1920 × 1080, its songs and its
+document, on the data volume (`slideshows`, `pictures` and `music` as for any slideshow), but no
+video clips. The copy is not listed among the server's slideshows, and it shows the slideshow as
+it was sent until "Update the link" sends it again. It lives only as long as its link: turning
+the link off deletes the copy and its picture files; the daily clean-up deletes a copy that has
+had no link for a day since it was made, and one whose link expired more than 30 days ago. A
+copy's pictures may take up to 2 GiB; past that, the app says "Your Glissando server has no room
+for this copy".
 
 **Let the link past your sign-in.** Links live under two paths, `/s/` (the page) and
 `/api/share/` (what the page loads); everything else stays behind your sign-in. With Authelia,
@@ -236,7 +268,7 @@ starts, Glissando prepares as many pictures as it needs to never stop on the way
 long that takes; "Start now" or "Play in 1440" skip the wait. Phones, tablets and laptops get 1440, which is sharp there. Nothing needs to change
 in Immich for this.
 
-Shared slideshows always show Immich's preview of each photo, which is 1440 pixels on its short
+Shared slideshows whose photos are in Immich always show Immich's preview of each photo, which is 1440 pixels on its short
 edge by default: sharp on phones and laptops, soft on a 4K TV. For 4K there, in Immich, go to
 Administration → Settings → Image Settings → Preview, set the resolution to 2160, and run
 "Generate thumbnails → All" once. The previews then take roughly twice the space; server
@@ -245,8 +277,8 @@ slideshows played in 1440 use the sharper preview too.
 ## 5. Optional: show on a TV, controlled from the phone
 
 Open `/tv` in the TV's browser: it shows a four-letter code and a QR code. On the phone, open a
-server slideshow, tap "Show on TV", scan or type the code, and choose the slideshow; the phone
-becomes the remote. A TV playing a share link offers the same remote behind "On a TV? Use your
+server slideshow, tap "On TV" on its cover, scan or type the code, and tap the button that shows this
+slideshow on the TV (or "Pick another slideshow"); the phone becomes the remote. A TV playing a share link offers the same remote behind "On a TV? Use your
 phone as the remote"; a phone shows no such button, and held upright it says to turn it sideways
 while the slideshow plays. The TV and the remote talk through your Glissando server, so both need to reach it.
 
@@ -270,8 +302,8 @@ a remote that is open is never pushed out by a new one.
 
 ## Troubleshooting
 
-Glissando shows the state of its Immich connection in one line, in the pictures step and in the
-settings. What each one means:
+Glissando shows the state of its Immich connection in one line: where you choose pictures
+and in the settings. What each one means:
 
 | Glissando says                                                | What to do                                                                                                                                                                         |
 | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

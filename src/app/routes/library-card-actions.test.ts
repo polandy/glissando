@@ -6,6 +6,8 @@ import { FakeScheduler } from "../../ui-kit/testing/fake-scheduler";
 import { Toaster } from "../toast/toaster";
 import { START_ROUTE } from "../navigation/route";
 import { LibraryCardActions } from "./library-card-actions";
+import { createStorageChosenSongMarks } from "../sample-music/chosen-song-marks";
+import { createMemoryStorage } from "../testing/memory-storage";
 
 const SHOW: StoredSlideshow = {
   id: "show",
@@ -33,9 +35,23 @@ async function setUp() {
     changes: 0,
     hidden: [] as string[],
     restored: [] as string[],
+    setAsideForgotten: [] as string[],
+    importsEnded: [] as string[],
+    cutOffForgotten: [] as string[],
+    linksForgotten: [] as string[],
     errors: [] as unknown[],
   };
+  const chosenSongMarks = createStorageChosenSongMarks(createMemoryStorage(), () => {});
   const actions = new LibraryCardActions({
+    chosenSongMarks,
+    setAside: {
+      forget: (id) => Promise.resolve(void log.setAsideForgotten.push(id)),
+    },
+    runningImports: {
+      forget: (id) => Promise.resolve(void log.importsEnded.push(id)),
+    },
+    cutOffImports: { forget: (id) => log.cutOffForgotten.push(id) },
+    deviceLinks: { forget: (id) => Promise.resolve(void log.linksForgotten.push(id)) },
     store,
     toaster,
     startRoute: START_ROUTE,
@@ -49,11 +65,76 @@ async function setUp() {
     onChanged: () => (log.changes += 1),
     onError: (error) => log.errors.push(error),
   });
-  return { actions, store, toaster, log };
+  return { actions, store, toaster, log, chosenSongMarks };
 }
 
 const titles = async (store: MemoryLibraryStore) =>
   (await store.listSlideshows()).map((show) => show.title);
+
+describe("LibraryCardActions, the mark on a suggested song", () => {
+  it("forgets the mark of a deleted slideshow", async () => {
+    const { actions, toaster, chosenSongMarks } = await setUp();
+    chosenSongMarks.add("show");
+
+    actions.remove("show", { hide: () => {}, restore: () => {} });
+    toaster.dismiss();
+    await actions.settled();
+
+    expect(chosenSongMarks.has("show")).toBe(false);
+  });
+});
+
+describe("LibraryCardActions, the import that was cut off", () => {
+  it("forgets that of a deleted slideshow, not before the undo has gone", async () => {
+    const { actions, toaster, log } = await setUp();
+
+    actions.remove("show", { hide: () => {}, restore: () => {} });
+    expect(log.cutOffForgotten).toEqual([]);
+    toaster.dismiss();
+    await actions.settled();
+
+    expect(log.cutOffForgotten).toEqual(["show"]);
+  });
+});
+
+describe("LibraryCardActions, the link of a slideshow on this device", () => {
+  it("turns it off with the deletion, not while that can be undone", async () => {
+    const { actions, toaster, log } = await setUp();
+
+    actions.remove("show", { hide: () => {}, restore: () => {} });
+    expect(log.linksForgotten).toEqual([]);
+    toaster.dismiss();
+    await actions.settled();
+
+    expect(log.linksForgotten).toEqual(["show"]);
+  });
+});
+
+describe("LibraryCardActions, the pictures an import set aside", () => {
+  it("forgets those of a deleted slideshow", async () => {
+    const { actions, toaster, log } = await setUp();
+
+    actions.remove("show", { hide: () => {}, restore: () => {} });
+    expect(log.setAsideForgotten).toEqual([]);
+    toaster.dismiss();
+    await actions.settled();
+
+    expect(log.setAsideForgotten).toEqual(["show"]);
+  });
+});
+
+describe("LibraryCardActions, the import still running", () => {
+  it("ends with the deletion of its slideshow, not while that can be undone", async () => {
+    const { actions, toaster, log } = await setUp();
+
+    actions.remove("show", { hide: () => {}, restore: () => {} });
+    expect(log.importsEnded).toEqual([]);
+    toaster.dismiss();
+    await actions.settled();
+
+    expect(log.importsEnded).toEqual(["show"]);
+  });
+});
 
 describe("LibraryCardActions", () => {
   it("renames a slideshow and tells the screen to reload", async () => {

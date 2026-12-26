@@ -5,12 +5,15 @@
   import type { ExportMenuState } from "../../glissando-file/export-menu";
   import type { HtmlExportSession } from "../../html-export/html-export-session";
   import type { ShareLinkSession } from "../../share-link/share-link-session";
+  import type { DeviceCopySession } from "../../share-link/device-copy-session";
   import type { ExportPreview } from "../../video-export/slideshow-video-export";
   import type { VideoExportSession } from "../../video-export/video-export-session";
   import type { SlideshowDetails, SlideshowStorage } from "../view-models";
-  import type { SlideshowSheets } from "./slideshow-sheets.svelte";
+  import { SET_ASIDE_SHEET, type SlideshowSheets } from "./slideshow-sheets.svelte";
   import ShareFlow from "./share/ShareFlow.svelte";
   import FocusSheet from "./FocusSheet.svelte";
+  import SetAsideSheet from "./SetAsideSheet.svelte";
+  import type { SetAsideOffer } from "./set-aside-offer";
   import DeleteDialog from "./DeleteDialog.svelte";
 
   /** Share, focus and delete overlays, split off to keep `SlideshowScreen` under its line limit. */
@@ -24,11 +27,14 @@
     onEdit,
     onLookAgain,
     linkSession,
+    deviceCopy,
     exportState,
     onExport,
     onShareOpened,
     newVideoExport,
     newHtmlExport,
+    onShowOnTv,
+    setAside,
     onDelete,
   }: {
     sheets: SlideshowSheets;
@@ -39,14 +45,18 @@
     focusPaused: boolean;
     onEdit: (pictureId: string) => void;
     onLookAgain: (pictureIds: readonly string[]) => void;
-    /** A server slideshow's link; null for a device slideshow. */
+    /** The slideshow's link; null without a Glissando server. */
     linkSession: ShareLinkSession | null;
+    /** A device slideshow's copy on the server, whose link `linkSession` is. */
+    deviceCopy: DeviceCopySession | null;
     exportState: ExportMenuState;
     onExport: () => Promise<ExportOutcome>;
     /** The Share sheet opened: the Glissando file's size is due. */
     onShareOpened: () => void;
     newVideoExport: () => VideoExportSession<ExportPreview>;
     newHtmlExport: () => HtmlExportSession;
+    onShowOnTv: (() => void) | undefined;
+    setAside: SetAsideOffer | undefined;
     onDelete: () => void;
   } = $props();
 
@@ -60,11 +70,13 @@
     {slideshow}
     {storage}
     {linkSession}
+    {deviceCopy}
     {exportState}
     {onExport}
     onOpened={onShareOpened}
     {newVideoExport}
     {newHtmlExport}
+    {onShowOnTv}
     onClose={close}
   />
 {:else if open === "focus"}
@@ -81,6 +93,8 @@
     {onLookAgain}
     onClose={close}
   />
+{:else if open === SET_ASIDE_SHEET && setAside !== undefined}
+  <SetAsideSheet {...setAside} onClose={close} />
 {:else if open === "delete"}
   <DeleteDialog
     title={slideshow.title}

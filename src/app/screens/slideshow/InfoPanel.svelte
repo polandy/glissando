@@ -1,25 +1,28 @@
 <script lang="ts">
+  import type { SongBeats } from "../../../compose/playlist";
+  import type { StoredSlideshow } from "../../../library/stored-slideshow";
   import Icon from "../../components/Icon.svelte";
+  import PictureLengthRow from "../../components/PictureLengthRow.svelte";
   import type { ChapterSettingsEditor } from "../../editing/chapter-settings-editor";
   import { getTranslator } from "../../i18n/context";
   import type { SlideshowDetails, SlideshowStorage } from "../view-models";
-  import type { ServerSlideshowRows } from "../../server-library/server-slideshow-sessions";
   import DetailsTiles from "./DetailsTiles.svelte";
   import type { FineSettingsFoldStore } from "./fine-settings-fold";
   import FineSettings from "./FineSettings.svelte";
+  import { pictureSeconds } from "./mood-text";
   import TitleEditor from "./TitleEditor.svelte";
 
-  /** Beside the pictures: title, Music/Mood/Look tiles and "Fine settings" (ADR-0048). */
+  /** Beside the pictures: title, tiles, picture length row and "Fine settings" (ADR-0048). */
   let {
     slideshow,
     storage = null,
-    serverRows = null,
     onRename,
     onShare,
     onEditMusic,
-    onEditTransitions,
     onEditLook,
     onEditMood,
+    moodStored,
+    moodBeats,
     onEditPortraitPictures,
     chapterEditor,
     fineSettingsFold,
@@ -27,18 +30,17 @@
     slideshow: SlideshowDetails;
     /** Where the slideshow lives; null while the server library is off. */
     storage?: SlideshowStorage | null;
-    /** A server slideshow's link and "Show on TV"; null for a device slideshow. */
-    serverRows?: ServerSlideshowRows | null;
     onRename: (typed: string) => void;
     /** Opens the Share sheet. */
     onShare: () => void;
     onEditMusic: () => void;
-    /** Opens the sheet of the slideshow's default transition. */
-    onEditTransitions: () => void;
     /** Opens the sheet of the slideshow's colour grade (ADR-0044). */
     onEditLook: () => void;
-    /** Opens the Mood sheet. */
-    onEditMood: () => void;
+    /** Opens the Mood sheet, at its top or at its picture length. */
+    onEditMood: (atPictureLength: boolean) => void;
+    /** The stored record and the beats the picture length row reads, as the Mood sheet does. */
+    moodStored: StoredSlideshow;
+    moodBeats: SongBeats;
     /** Opens the sheet of the slideshow's portrait pictures setting. */
     onEditPortraitPictures: () => void;
     /** Stores the automatic-chapters switch of the Fine settings; null while unavailable. */
@@ -50,6 +52,7 @@
   let shareButton = $state<HTMLButtonElement>();
   let tiles: DetailsTiles;
   let fineSettings: FineSettings;
+  let pictureLengthRow: PictureLengthRow;
 
   /** The Share sheet closed: focus goes back to the button it was opened from. */
   export function focusShare(): void {
@@ -66,9 +69,9 @@
     tiles.focusMood();
   }
 
-  /** The transitions sheet closed: focus goes back to the row it was opened from. */
-  export function focusTransitions(): void {
-    fineSettings.focusTransitions();
+  /** The Mood sheet opened by the picture length row closed: focus goes back to the row. */
+  export function focusPictureLength(): void {
+    pictureLengthRow.focus();
   }
 
   /** The portrait pictures sheet closed: focus goes back to the row it was opened from. */
@@ -76,7 +79,13 @@
     fineSettings.focusPortraitPictures();
   }
 
-  const { t, formatDate } = getTranslator();
+  const { t, formatDate, formatSeconds } = getTranslator();
+
+  const pictureLength = $derived(
+    t(slideshow.energyPacing ? "slideshow.pictureLengthAverage" : "slideshow.pictureLengthValue", {
+      seconds: formatSeconds(pictureSeconds(moodStored, slideshow.mood, moodBeats)),
+    }),
+  );
 
   const dateRange = $derived.by(() => {
     const from = formatDate(slideshow.capturedFrom);
@@ -101,14 +110,23 @@
       </div>
     </div>
   </div>
-  <DetailsTiles bind:this={tiles} {slideshow} {onEditMusic} {onEditMood} {onEditLook} />
+  <DetailsTiles
+    bind:this={tiles}
+    {slideshow}
+    {onEditMusic}
+    onEditMood={() => onEditMood(false)}
+    {onEditLook}
+  />
+  <PictureLengthRow
+    bind:this={pictureLengthRow}
+    value={pictureLength}
+    onclick={() => onEditMood(true)}
+  />
   <FineSettings
     bind:this={fineSettings}
     {slideshow}
     {fineSettingsFold}
     {storage}
-    {serverRows}
-    {onEditTransitions}
     {onEditPortraitPictures}
     {chapterEditor}
   />

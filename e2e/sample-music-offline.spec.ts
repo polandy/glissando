@@ -1,9 +1,15 @@
 // Spec: docs/dev/library/SAMPLE_MUSIC.md
 import { expect, test, type Page } from "@playwright/test";
-import { chooseFiles, picturesTakenOn } from "./support/app";
-import { openApp } from "./support/browser";
-import { silentTrack } from "./support/media";
 import { LIBRARY_DATABASE_NAME } from "../src/library/indexeddb-store";
+import { picturesTakenOn } from "./support/app";
+import {
+  closeAddSongDialog,
+  openAddSongDialog,
+  openMusicEditorAddSongDialog,
+} from "./support/add-songs";
+import { createFromFiles } from "./support/creation-steps";
+import { openApp } from "./support/browser";
+import { storeSampleTrackOnDevice } from "./support/sample-track";
 
 // English matches the sample-music catalogue strings this case asserts.
 test.use({ locale: "en-GB" });
@@ -12,30 +18,21 @@ const PHONE = { width: 412, height: 780 };
 const SAMPLE_MUSIC_BASE_URL = "https://polandy.github.io/glissando-assets/music/";
 const STORED_TRACK_TITLE = "Hold the Frame";
 const STORED_TRACK_MEDIA_ID = "sample-hold-the-frame";
-const MUSIC_STORE = "music";
 
-/** Puts a small track under the sample's media id, as a finished download would leave it. */
-async function storeSampleTrackOnDevice(page: Page): Promise<void> {
-  const bytes = Array.from(silentTrack("stored.wav", 2).buffer);
-  await page.evaluate(
-    ({ database, store, id, content }) =>
-      new Promise<void>((resolve, reject) => {
+/** Whether the device's library holds a track under `mediaId`. */
+function isTrackOnDevice(page: Page, mediaId: string): Promise<boolean> {
+  return page.evaluate(
+    ({ database, id }) =>
+      new Promise<boolean>((resolve, reject) => {
         const opening = indexedDB.open(database);
         opening.onerror = () => reject(opening.error ?? new Error(`cannot open ${database}`));
         opening.onsuccess = () => {
-          const transaction = opening.result.transaction(store, "readwrite");
-          const record = { bytes: new Uint8Array(content).buffer, type: "audio/wav" };
-          transaction.objectStore(store).put(record, id);
-          transaction.oncomplete = () => resolve();
-          transaction.onerror = () => reject(transaction.error ?? new Error("put failed"));
+          const keys = opening.result.transaction("music").objectStore("music").count(id);
+          keys.onsuccess = () => resolve(keys.result > 0);
+          keys.onerror = () => reject(keys.error ?? new Error("count failed"));
         };
       }),
-    {
-      database: LIBRARY_DATABASE_NAME,
-      store: MUSIC_STORE,
-      id: STORED_TRACK_MEDIA_ID,
-      content: bytes,
-    },
+    { database: LIBRARY_DATABASE_NAME, id: mediaId },
   );
 }
 
@@ -48,20 +45,21 @@ test("E2E-140 offline, the sample-music block dims the tracks that are not on th
     requestedUrls.push(route.request().url());
     return route.abort();
   });
-  await openApp(page);
+  await openApp(page, "/", { ownSampleMusicRoute: true });
   await page.setViewportSize(PHONE);
-  await storeSampleTrackOnDevice(page);
-  await page.getByRole("button", { name: "New slideshow" }).first().click();
-  await chooseFiles(
-    page,
-    page.getByRole("button", { name: "Choose pictures" }),
-    await picturesTakenOn(page, ["2025-07-12", "2025-07-14"]),
-  );
-  await expect(page.getByText("2 pictures", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Next" }).click();
-  await expect(page.getByRole("heading", { name: "Which music?" })).toBeVisible();
+  // Once the start screen shows, the app's own first clean-up is queued ahead of this track.
+  await expect(page.getByRole("button", { name: "New slideshow" }).first()).toBeVisible();
+  await storeSampleTrackOnDevice(page, STORED_TRACK_MEDIA_ID);
+  await createFromFiles(page, await picturesTakenOn(page, ["2025-07-12", "2025-07-14"]), "en");
+  // Creating starts a clean-up that deletes the unused track; its going tells that it is done.
+  await expect.poll(() => isTrackOnDevice(page, STORED_TRACK_MEDIA_ID)).toBe(false);
+  await storeSampleTrackOnDevice(page, STORED_TRACK_MEDIA_ID);
+  // The suggested song's download fails above; only what follows counts.
+  await expect(page.getByRole("button", { name: "Music None Add music" })).toBeVisible();
+  requestedUrls.length = 0;
 
-  const block = page.getByRole("region", { name: "Glissando music" });
+  const dialog = await openMusicEditorAddSongDialog(page, "en");
+  const block = dialog.getByRole("region", { name: "Glissando music" });
   const cards = block.getByRole("list").first().getByRole("listitem");
   const storedCard = cards.filter({ hasText: STORED_TRACK_TITLE });
   const otherCards = cards.filter({ hasNotText: STORED_TRACK_TITLE });
@@ -83,15 +81,18 @@ test("E2E-140 offline, the sample-music block dims the tracks that are not on th
   await expect(storedCard.getByText("On this device")).toBeVisible();
   await expect(storedCard.getByRole("button", { name: /^Play / })).toBeVisible();
 
-  // The stored track joins the Soundtrack list from the device.
+  // The stored track joins the song list from the device.
   await storedCard.getByRole("button", { name: `Add ${STORED_TRACK_TITLE}` }).click();
-  const soundtrack = page.getByRole("region", { name: "Music", exact: true });
-  await expect(soundtrack.getByText(`${STORED_TRACK_TITLE}.mp3`)).toBeVisible();
-  await expect(soundtrack.getByText("Sample", { exact: true })).toBeVisible();
-  await expect(soundtrack.getByText("Couldn't download this song")).toBeHidden();
+  await closeAddSongDialog(dialog, "en");
+  const songs = page.getByRole("list", { name: "Songs" });
+  await expect(songs.getByText(`${STORED_TRACK_TITLE}.mp3`)).toBeVisible();
+  await expect(songs.getByText("Sample", { exact: true })).toBeVisible();
+  await expect(songs.getByText("Couldn't download this song")).toBeHidden();
   expect(requestedUrls).toEqual([]);
 
   // Back online the notice goes and the other tracks are offered again.
+  await openAddSongDialog(page, "en");
+  await expect(offlineNotice).toBeVisible();
   await context.setOffline(false);
   await expect(offlineNotice).toBeHidden();
   await expect(otherCards.getByText("Needs a connection")).toHaveCount(0);

@@ -5,13 +5,18 @@ import {
 } from "../../server-library/server-library-client";
 import { isHomeNetworkOrigin } from "./home-network-origin";
 import { DOM_EXCEPTION, isDomException } from "../../dom-exception/dom-exception";
-import { inBackground } from "../errors/background";
+import { DEFAULT_SHARE_EXPIRY, secondsOfExpiry, type ShareExpiryId } from "./share-expiry";
+import { sharedLink, type SharedLink } from "./shared-link";
+import {
+  INITIAL_STATE,
+  SHARE_LINK_REQUEST,
+  SHARE_SHEET_VIEW,
+  type ShareLinkRequest,
+  type ShareLinkState,
+} from "./share-link-state";
 
 /** How long "Copy" reads "Copied" after copying the link. */
 export const COPIED_FEEDBACK_MS = 2000;
-
-/** Where a link opens: the recipient's page, under the origin the app is open at. */
-const SHARE_PATH = "/s/";
 
 /** Each rejects with `ServerLibraryUnavailableError` when the server does not answer. */
 export interface ShareLinkApi {
@@ -19,6 +24,8 @@ export interface ShareLinkApi {
   shareOf(slideshowId: string): Promise<ShareLink | null>;
   /** Makes the link, ending after `expiresInSeconds` if given, or answers the one there is. */
   share(slideshowId: string, expiresInSeconds: number | null): Promise<ShareLink>;
+  /** Ends the link `expiresInSeconds` from now, or never when that is null; its token stays. */
+  changeExpiry(slideshowId: string, expiresInSeconds: number | null): Promise<ShareLink>;
   /** Deletes the link; a link already off stays off. */
   unshare(slideshowId: string): Promise<void>;
 }
@@ -46,53 +53,18 @@ export interface ShareLinkSessionPorts extends ShareLinkDevice {
   log(error: unknown): void;
 }
 
-/** The link as the row and the sheet show it. */
-export interface SharedLink {
-  readonly url: string;
-  /** ISO 8601 date-time. */
-  readonly createdAt: string;
-  /** ISO 8601 date-time the link stops working at; null for a link that never does. */
-  readonly expiresAt: string | null;
-  /** Whether `expiresAt` has passed: the link answers recipients with "expired". */
-  readonly expired: boolean;
-}
-
-export type ShareLinkRequest = "load" | "create" | "turnOff";
-
-export type ShareSheetView = "closed" | "share" | "confirmTurnOff";
-
-export interface ShareLinkState {
-  /** Undefined until the server answered; null while the slideshow is not shared. */
-  readonly link: SharedLink | null | undefined;
-  readonly sheet: ShareSheetView;
-  /** The request on its way to the server. */
-  readonly pending: ShareLinkRequest | null;
-  /** The request the server did not answer; "Try again" repeats it. */
-  readonly unanswered: ShareLinkRequest | null;
-  /** "Copy" reads "Copied". */
-  readonly copied: boolean;
-  readonly qrCodeShown: boolean;
-}
-
-const INITIAL_STATE: ShareLinkState = {
-  link: undefined,
-  sheet: "closed",
-  pending: null,
-  unanswered: null,
-  copied: false,
-  qrCodeShown: false,
-};
-
 /** The share row's and sheet's state, with the private API calls behind them. */
 export class ShareLinkSession {
   readonly #slideshowId: string;
   readonly #ports: ShareLinkSessionPorts;
   readonly #listeners = new Set<(state: ShareLinkState) => void>();
   #state: ShareLinkState = INITIAL_STATE;
-  /** The expiry the last create asked for, repeated by "Try again". */
-  #askedExpiry: number | null = null;
+  /** The request `state.unanswered` names, with what it asked for: "Try again" calls it. */
+  #repeatUnanswered: (() => Promise<void>) | null = null;
   #cancelCopied: (() => void) | null = null;
-  /** Counts the sheet's closings, so a copy that lands after one says nothing. */
+  /** The latest reading of the link, which opening the sheet waits for. */
+  #reading: Promise<void> = Promise.resolve();
+  /** Counts the sheet's closings: a copy or a reading that lands after one does nothing more. */
   #closings = 0;
 
   constructor(slideshowId: string, ports: ShareLinkSessionPorts) {
@@ -114,7 +86,7 @@ export class ShareLinkSession {
     return this.#ports.clipboard !== null;
   }
 
-  /** "Share …" shows only where the browser has a share sheet. */
+  /** "Send …" shows only where the browser has a share sheet. */
   get canUseShareSheet(): boolean {
     return this.#ports.shareSheet !== null;
   }
@@ -125,29 +97,51 @@ export class ShareLinkSession {
     return () => this.#listeners.delete(listener);
   }
 
+  /** Reads the link; while a reading is on its way, answers with that one. */
   load(): Promise<void> {
-    return this.#request("load", async () => {
+    if (this.#state.pending === SHARE_LINK_REQUEST.load) return this.#reading;
+    return this.#request(SHARE_LINK_REQUEST.load, async () => {
       const link = await this.#ports.api.shareOf(this.#slideshowId);
       this.#set({ link: this.#shown(link) });
     });
   }
 
-  open(): void {
-    this.#set({ sheet: "share" });
-    if (this.#state.link === undefined && this.#state.pending === null) inBackground(this.load());
+  /**
+   * Enters the sheet; a slideshow read as not shared gets its link made, unless `make` is false.
+   * `readAgain` drops the link held and reads it anew, as for a device slideshow's renewed copy.
+   */
+  async open({ readAgain = false, make = true } = {}): Promise<void> {
+    this.#set({ sheet: SHARE_SHEET_VIEW.share, ...(readAgain && { link: undefined }) });
+    const closings = this.#closings;
+    if (this.#state.link === undefined) await this.load();
+    if (make && closings === this.#closings) await this.#makeIfAbsent();
   }
 
   close(): void {
     this.#closings += 1;
     this.#stopCopied();
-    this.#set({ sheet: "closed", qrCodeShown: false, unanswered: null });
+    this.#set({
+      sheet: SHARE_SHEET_VIEW.closed,
+      qrCodeShown: false,
+      unanswered: null,
+      makeFailed: false,
+    });
   }
 
-  /** Makes the link; it ends after `expiresInSeconds`, or never when that is null. */
-  create(expiresInSeconds: number | null): Promise<void> {
-    this.#askedExpiry = expiresInSeconds;
-    return this.#request("create", async () => {
-      const link = await this.#ports.api.share(this.#slideshowId, expiresInSeconds);
+  /** Makes the link, with the default end. */
+  makeLink(): Promise<void> {
+    return this.#request(SHARE_LINK_REQUEST.create, async () => {
+      const seconds = secondsOfExpiry(DEFAULT_SHARE_EXPIRY);
+      const link = await this.#ports.api.share(this.#slideshowId, seconds);
+      this.#set({ link: this.#shown(link) });
+    });
+  }
+
+  /** Gives the link a new end, counted from now; its address stays. */
+  changeExpiry(expiry: ShareExpiryId): Promise<void> {
+    return this.#request(SHARE_LINK_REQUEST.changeExpiry, async () => {
+      const seconds = secondsOfExpiry(expiry);
+      const link = await this.#ports.api.changeExpiry(this.#slideshowId, seconds);
       this.#set({ link: this.#shown(link) });
     });
   }
@@ -198,35 +192,35 @@ export class ShareLinkSession {
   }
 
   askTurnOff(): void {
-    this.#set({ sheet: "confirmTurnOff", unanswered: null });
+    this.#set({ sheet: SHARE_SHEET_VIEW.confirmTurnOff, unanswered: null });
   }
 
   cancelTurnOff(): void {
-    this.#set({ sheet: "share", unanswered: null });
+    this.#set({ sheet: SHARE_SHEET_VIEW.share, unanswered: null });
   }
 
   turnOff(): Promise<void> {
-    return this.#request("turnOff", async () => {
+    return this.#request(SHARE_LINK_REQUEST.turnOff, async () => {
       await this.#ports.api.unshare(this.#slideshowId);
       this.#closings += 1;
       this.#stopCopied();
-      this.#set({ link: null, sheet: "closed", qrCodeShown: false });
+      this.#set({ link: null, sheet: SHARE_SHEET_VIEW.closed, qrCodeShown: false });
       this.#ports.onTurnedOff();
     });
   }
 
   /** "Try again": repeats the request the server did not answer. */
   retry(): Promise<void> {
-    switch (this.#state.unanswered) {
-      case "load":
-        return this.load();
-      case "create":
-        return this.create(this.#askedExpiry);
-      case "turnOff":
-        return this.turnOff();
-      case null:
-        throw new Error("no request to try again: the server answered the last one");
+    if (this.#state.unanswered === null || this.#repeatUnanswered === null) {
+      throw new Error("no request to try again: the server answered the last one");
     }
+    if (this.#state.unanswered !== SHARE_LINK_REQUEST.load) return this.#repeatUnanswered();
+    const closings = this.#closings;
+    return this.#repeatUnanswered().then(() =>
+      closings === this.#closings && this.#state.sheet === SHARE_SHEET_VIEW.share
+        ? this.#makeIfAbsent()
+        : undefined,
+    );
   }
 
   /** The screen closed: nothing is scheduled any more. */
@@ -236,30 +230,36 @@ export class ShareLinkSession {
     this.#listeners.clear();
   }
 
-  async #request(request: ShareLinkRequest, call: () => Promise<void>): Promise<void> {
-    if (this.#state.pending !== null) return;
-    this.#set({ pending: request, unanswered: null });
+  #makeIfAbsent(): Promise<void> {
+    return this.#state.link === null ? this.makeLink() : Promise.resolve();
+  }
+
+  /** Drops the request while another is pending. */
+  #request(request: ShareLinkRequest, call: () => Promise<void>): Promise<void> {
+    if (this.#state.pending !== null) return Promise.resolve();
+    const running = this.#run(request, call);
+    if (request === SHARE_LINK_REQUEST.load) this.#reading = running;
+    return running;
+  }
+
+  async #run(request: ShareLinkRequest, call: () => Promise<void>): Promise<void> {
+    this.#set({ pending: request, unanswered: null, makeFailed: false });
     try {
       await call();
       this.#set({ pending: null });
     } catch (error) {
       if (error instanceof ServerLibraryUnavailableError) {
+        this.#repeatUnanswered = () => this.#request(request, call);
         this.#set({ pending: null, unanswered: request });
         return;
       }
-      this.#set({ pending: null });
+      this.#set({ pending: null, makeFailed: request === SHARE_LINK_REQUEST.create });
       this.#ports.onError(error);
     }
   }
 
   #shown(link: ShareLink | null): SharedLink | null {
-    if (link === null) return null;
-    return {
-      url: `${this.#ports.origin}${SHARE_PATH}${link.token}`,
-      createdAt: link.createdAt,
-      expiresAt: link.expiresAt,
-      expired: link.expiresAt !== null && Date.parse(link.expiresAt) <= this.#ports.now(),
-    };
+    return link === null ? null : sharedLink(link, this.#ports.origin, this.#ports.now());
   }
 
   #url(): string {

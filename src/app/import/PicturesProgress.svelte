@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Meter from "../components/Meter.svelte";
   import ProgressAnnouncer from "../components/ProgressAnnouncer.svelte";
   import Separator from "../components/Separator.svelte";
   import Separated from "../components/Separated.svelte";
@@ -110,9 +111,7 @@
     </div>
   {/if}
   {#if importing || checking !== null}
-    <div class="meter">
-      <i style:width="{share * 100}%"></i>
-    </div>
+    <Meter {share} />
   {/if}
 </div>
 
@@ -182,23 +181,5 @@
   .queue-row .stop:hover {
     background: var(--gl-hover);
     color: var(--gl-ink);
-  }
-  .meter {
-    height: 6px;
-    overflow: hidden;
-    border-radius: 3px;
-    background: var(--gl-hover);
-  }
-  .meter i {
-    display: block;
-    height: 100%;
-    border-radius: 3px;
-    background: var(--gl-mint);
-    transition: width var(--gl-motion-slow) var(--gl-ease);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .meter i {
-      transition: none;
-    }
   }
 </style>

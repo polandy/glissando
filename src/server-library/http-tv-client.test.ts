@@ -105,6 +105,7 @@ describe("HttpTvClient (tv_remote/HTTP_API.md, Private)", () => {
 
   it.each([
     { call: "claim", status: 404, error: "noSuchCode" },
+    { call: "claim", status: 429, error: "tooManyAttempts" },
     { call: "show", status: 404, error: "noSuchTv" },
     { call: "show", status: 404, error: "notFound" },
     { call: "show", status: 409, error: "boundToLink" },

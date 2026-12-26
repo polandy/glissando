@@ -5,9 +5,12 @@ import type { StoredPicture, StoredSlideshow } from "../../library/stored-slides
 import { exportPage } from "../export-page";
 import { PAGE_STATE_ATTRIBUTE, type PageCopy, type PageState } from "../page-contract";
 import {
+  audiosPastLoading,
   drawnJpeg,
   keptInView,
   loaded,
+  recordedAudios,
+  recordingAudios,
   stateReached,
   watchPage,
   type PageWatch,
@@ -108,14 +111,11 @@ function progressReport({ step, watch, seen }: PlayProgress): string {
 }
 
 describe("an exported web page", () => {
-  const cleanups: (() => void)[] = [];
+  const cleanups: (() => void | Promise<void>)[] = [];
   // Last in, first out: a watch keeps its report before its frame is removed.
-  afterEach(() =>
-    cleanups
-      .splice(0)
-      .reverse()
-      .forEach((cleanup) => cleanup()),
-  );
+  afterEach(async () => {
+    for (const cleanup of cleanups.splice(0).reverse()) await cleanup();
+  });
 
   it("names mediabunny, its MPL-2.0 licence and its source in the head (ADR-0015)", async () => {
     const text = await (await exportedPage()).text();
@@ -146,15 +146,20 @@ describe("an exported web page", () => {
   /** Opens the exported page from a `blob:` URL, clicks Play and waits for the end card. */
   async function playedToTheEndCard(
     whilePlaying: (pageDocument: Document) => void = () => {},
-  ): Promise<{ readonly pageDocument: Document; readonly seen: readonly PageState[] }> {
+  ): Promise<{
+    readonly frame: HTMLIFrameElement;
+    readonly pageDocument: Document;
+    readonly seen: readonly PageState[];
+  }> {
     const progress: PlayProgress = { step: "exporting", watch: null, seen: [] };
     // A timeout alone says nothing; the report names where the page stopped.
     onTestFailed(() => console.error(progressReport(progress)));
-    const url = URL.createObjectURL(await exportedPage());
+    const url = URL.createObjectURL(await recordingAudios(await exportedPage()));
     const frame = document.createElement("iframe");
     // Small enough to fit the test viewport wholly, as `keptInView` keeps it.
     Object.assign(frame.style, { width: "320px", height: "180px", border: "0" });
-    cleanups.push(() => {
+    cleanups.push(async () => {
+      await audiosPastLoading(frame);
       frame.remove();
       URL.revokeObjectURL(url);
     });
@@ -181,11 +186,14 @@ describe("an exported web page", () => {
       .click();
     progress.step = "playing to the end card";
     await Promise.all([played, ended]);
-    return { pageDocument, seen: progress.seen };
+    return { frame, pageDocument, seen: progress.seen };
   }
 
   it("opens from a blob: URL and plays both songs from the start card to the end card", async () => {
-    const { pageDocument, seen } = await playedToTheEndCard();
+    const { frame, pageDocument, seen } = await playedToTheEndCard();
+
+    // One per song; none noted would leave the cleanup nothing to wait for.
+    expect(recordedAudios(frame)).toHaveLength(2);
 
     expect(pageDocument.getElementById("s1")).not.toBeNull();
     // Whether "loading" is still seen depends on when the frame's load event lands.

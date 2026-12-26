@@ -1,7 +1,9 @@
+import type { NewSlideshowState } from "../start/new-slideshow-state";
 import type { SlideshowChapter } from "../../compose/chapters-of-slideshow";
 import type { SlideshowTransition, TransitionChoice } from "../../library/own-timing";
 import type { PictureColours } from "../../library/picture-colours";
 import type { ResolvedPortraitPictures } from "../../library/portrait-pictures";
+import type { SlideshowMotion } from "../../library/slideshow-motion";
 import type { SlideshowMood } from "../../library/slideshow-mood";
 import type { StoredCard } from "../../library/stored-slideshow";
 import type { SlideshowLook } from "../../player/looks/slideshow-look";
@@ -34,6 +36,11 @@ export interface CardActions {
 export type StartCardActions = Omit<CardActions, "onRename"> & {
   readonly onRename: (slideshowId: string, typed: string) => void;
 };
+
+/** How the start of a new slideshow stands: its first picture, and why none was made. */
+export interface NewSlideshowView extends NewSlideshowState {
+  readonly onDismissProblem: () => void;
+}
 
 /** The library's section of server slideshows (`docs/dev/server_library/IN_THE_APP.md`). */
 export interface ServerShelf {
@@ -88,6 +95,10 @@ export interface SlideshowDetails {
   readonly songCount: number;
   /** The first song's file name, or null without music. */
   readonly musicTitle: string | null;
+  /** The only song is the one Glissando chose, its music untouched (ADR-0067). */
+  readonly songChosenForYou?: boolean;
+  /** A song is being chosen and is not in yet (ADR-0067). */
+  readonly songComing?: boolean;
   /** How long the playlist plays, or null without music. */
   readonly musicSeconds: number | null;
   /** The user reordered the pictures; otherwise they are in capture-date order. */
@@ -104,6 +115,8 @@ export interface SlideshowDetails {
   readonly ownTransitionCount: number;
   /** The transition of every picture without its own. */
   readonly transition: SlideshowTransition;
+  /** The stored motion; null while automatic. A mood overrides it. */
+  readonly motion: SlideshowMotion | null;
   /** The slideshow's mood (ADR-0045); absent is Custom. */
   readonly mood?: SlideshowMood;
   /** The Mood sheet's "Follow the music's energy" switch (ADR-0046). */

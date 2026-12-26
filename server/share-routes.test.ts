@@ -90,10 +90,116 @@ describe("turning a share link off", () => {
     expect(library.send("DELETE", shareOf("no-such-slideshow")).json["error"]).toBe("notFound");
   });
 
-  it("happens when the slideshow is deleted", () => {
+  it("happens when the slideshow is deleted", async () => {
     const { library, id, token } = sharedLibrary();
-    library.send("DELETE", `${SLIDESHOWS}/${id}`);
+    await library.sendLater("DELETE", `${SLIDESHOWS}/${id}`);
     expect(library.send("GET", `/api/share/${token}`).json["error"]).toBe("notShared");
+  });
+});
+
+describe("changing when a share link ends", () => {
+  const HOUR_SECONDS = 3600;
+  const DAY_MS = 86_400_000;
+
+  it("answers 200 with the same token and the new end date", () => {
+    const library = libraryHarness();
+    const id = library.create();
+    const made = library.send("POST", shareOf(id), { body: {} }).json;
+    library.advanceClock(DAY_MS);
+
+    const changed = library.send("PUT", shareOf(id), { body: { expiresInSeconds: HOUR_SECONDS } });
+
+    expect(changed.status).toBe(200);
+    expect(changed.json).toEqual({
+      token: made["token"],
+      createdAt: "2026-10-01T00:00:00.000Z",
+      expiresAt: "2026-10-02T01:00:00.000Z",
+    });
+    expect(library.send("GET", `${SLIDESHOWS}/${id}`).json["share"]).toEqual(changed.json);
+  });
+
+  it("takes the end date away with null", () => {
+    const library = libraryHarness();
+    const id = library.create();
+    const made = library.send("POST", shareOf(id), { body: { expiresInSeconds: HOUR_SECONDS } });
+
+    const changed = library.send("PUT", shareOf(id), { body: { expiresInSeconds: null } });
+
+    expect(changed.status).toBe(200);
+    expect(changed.json).toEqual({ ...made.json, expiresAt: null });
+  });
+
+  it("revives an expired link", () => {
+    const library = libraryHarness();
+    const id = library.create();
+    const made = library.send("POST", shareOf(id), { body: { expiresInSeconds: HOUR_SECONDS } });
+    const publicPath = `/api/share/${String(made.json["token"])}`;
+    library.advanceClock(DAY_MS);
+    expect(library.send("GET", publicPath).json["error"]).toBe("expired");
+
+    library.send("PUT", shareOf(id), { body: { expiresInSeconds: HOUR_SECONDS } });
+
+    expect(library.send("GET", publicPath).status).toBe(200);
+  });
+
+  it("answers 404 notShared for a slideshow without a link", () => {
+    const library = libraryHarness();
+    const id = library.create();
+    const response = library.send("PUT", shareOf(id), { body: { expiresInSeconds: null } });
+    expect(response.status).toBe(404);
+    expect(response.json["error"]).toBe("notShared");
+    expect(library.send("GET", `${SLIDESHOWS}/${id}`).json["share"]).toBeNull();
+  });
+
+  it("answers 404 notFound for a slideshow that does not exist", () => {
+    const response = libraryHarness().send("PUT", shareOf("no-such-slideshow"), {
+      body: { expiresInSeconds: HOUR_SECONDS },
+    });
+    expect(response.status).toBe(404);
+    expect(response.json["error"]).toBe("notFound");
+  });
+
+  it("takes the end date away with an empty object, as with null", () => {
+    const library = libraryHarness();
+    const id = library.create();
+    const made = library.send("POST", shareOf(id), { body: { expiresInSeconds: HOUR_SECONDS } });
+
+    const changed = library.send("PUT", shareOf(id), { body: {} });
+
+    expect(changed.status).toBe(200);
+    expect(changed.json).toEqual({ ...made.json, expiresAt: null });
+  });
+
+  it("refuses a request that is not application/json with 415 notJson, changing nothing", () => {
+    const library = libraryHarness();
+    const id = library.create();
+    const made = library.send("POST", shareOf(id), { body: { expiresInSeconds: HOUR_SECONDS } });
+
+    const response = library.send("PUT", shareOf(id), {
+      body: { expiresInSeconds: null },
+      headers: { "content-type": "text/plain" },
+    });
+
+    expect(response.status).toBe(415);
+    expect(response.json["error"]).toBe("notJson");
+    expect(library.send("GET", `${SLIDESHOWS}/${id}`).json["share"]).toEqual(made.json);
+  });
+
+  it.each([
+    ["zero seconds", 0],
+    ["a fraction", 1.5],
+    ["a string", "tomorrow"],
+    ["more than ten years", 315_360_001],
+  ])("refuses an end date out of range with 400: %s", (_name, expiresInSeconds) => {
+    const library = libraryHarness();
+    const id = library.create();
+    const made = library.send("POST", shareOf(id), { body: { expiresInSeconds: HOUR_SECONDS } });
+
+    const response = library.send("PUT", shareOf(id), { body: { expiresInSeconds } });
+
+    expect(response.status).toBe(400);
+    expect(response.json["error"]).toBe("invalidExpiry");
+    expect(library.send("GET", `${SLIDESHOWS}/${id}`).json["share"]).toEqual(made.json);
   });
 });
 

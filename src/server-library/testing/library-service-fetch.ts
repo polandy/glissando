@@ -27,9 +27,11 @@ export function libraryServiceFetch() {
     const request = new Request(input, init);
     const headers: Record<string, string> = {};
     request.headers.forEach((value, name) => (headers[name] = value));
+    const { pathname, search } = new URL(request.url);
     const response = await service.handleStreamed({
       method: request.method,
-      path: new URL(request.url).pathname,
+      path: pathname,
+      query: search.slice(1),
       headers,
       body: { kind: "received", bytes: new Uint8Array(await request.arrayBuffer()) },
     });

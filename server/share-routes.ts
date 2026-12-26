@@ -4,6 +4,7 @@ import {
   errorResponse,
   HTTP_STATUS,
   jsonResponse,
+  noContent,
   readJsonBody,
   MAX_DOCUMENT_BYTES,
   notFound,
@@ -13,8 +14,11 @@ import {
 } from "./library-http";
 import type { MusicFileStore } from "./music-files";
 import { musicFileResponse, type MusicReadRequest } from "./music-read";
+import type { PictureFileStore } from "./picture-files";
 import { shareDocumentOf } from "./share-document";
 import { newShareToken } from "./share-token";
+import { slideshowRemoval } from "./slideshow-removal";
+import { SLIDESHOW_KIND } from "../src/server-library/slideshow-kind";
 import { musicLoudnessToJson } from "../src/loudness/music-loudness-json";
 
 /** What a recipient's browser may keep: a picture or a song, a day; the document never. */
@@ -26,6 +30,8 @@ const MS_PER_SECOND = 1000;
 const MAX_EXPIRY_SECONDS = 10 * 365 * 24 * 60 * 60;
 /** The header Caddy copies from the picture check into its request to Immich. */
 const IMMICH_ASSET_HEADER = "x-glissando-immich-asset";
+/** The header naming a stored picture's file, below `pictures/` in the data volume, to Caddy. */
+const STORED_PICTURE_HEADER = "x-glissando-stored-picture" as const;
 /** An Immich asset id, as immich-proxy.caddy allows it; nothing else may land in Immich's path. */
 const IMMICH_ASSET_ID = /^[0-9a-fA-F-]{36}$/;
 /** A position: a whole number from 0, written without leading zeros. */
@@ -44,6 +50,8 @@ export const shareLinkJson = (link: ShareLink | undefined) =>
 const notShared = () =>
   errorResponse(HTTP_STATUS.notFound, "notShared", "no slideshow is shared by this link");
 
+const noLink = () => errorResponse(HTTP_STATUS.notFound, "notShared", "the slideshow has no link");
+
 const expired = () => errorResponse(HTTP_STATUS.notFound, "expired", "this link has expired");
 
 /** The slideshow shared by `token`, or the 404 an unknown, turned-off or expired token answers. */
@@ -60,11 +68,18 @@ export function liveShare(
 
 /** The expiry a share request asks for: none, or seconds from now; else the response refusing it. */
 function requestedExpiry(
-  body: unknown,
+  request: LibraryRequest,
   nowMs: number,
 ): { readonly expiresAt?: number } | { readonly refusal: LibraryResponse } {
+  const body = readJsonBody(
+    request,
+    `a share request is at most ${MAX_DOCUMENT_BYTES} bytes`,
+    "invalidExpiry",
+  );
+  if (body.kind === "refused") return { refusal: body.response };
+  const { value } = body;
   const asked =
-    typeof body === "object" && body !== null ? Reflect.get(body, "expiresInSeconds") : null;
+    typeof value === "object" && value !== null ? Reflect.get(value, "expiresInSeconds") : null;
   if (asked === undefined || asked === null) return {};
   return typeof asked === "number" &&
     Number.isSafeInteger(asked) &&
@@ -86,12 +101,9 @@ function at<Item>(items: readonly Item[], position: string): Item | undefined {
 }
 
 /** The private routes under `/api/library/slideshows/{id}/share` and the public `/api/share/`. */
-export function shareRoutes({
-  repository,
-  musicFiles,
-  now,
-  randomBytes,
-}: LibraryHandlerDependencies) {
+export function shareRoutes(dependencies: LibraryHandlerDependencies) {
+  const { repository, musicFiles, pictureFiles, now, randomBytes } = dependencies;
+  const removal = slideshowRemoval(dependencies);
   const sharedBy = <Answer extends LibraryAnswer>(
     token: string,
     answer: (record: SlideshowRecord) => Answer,
@@ -102,13 +114,7 @@ export function shareRoutes({
 
   return {
     share(id: string, request: LibraryRequest): LibraryResponse {
-      const body = readJsonBody(
-        request,
-        `a share request is at most ${MAX_DOCUMENT_BYTES} bytes`,
-        "invalidExpiry",
-      );
-      if (body.kind === "refused") return body.response;
-      const expiry = requestedExpiry(body.value, now());
+      const expiry = requestedExpiry(request, now());
       if ("refusal" in expiry) return expiry.refusal;
       return repository.inTransaction(() => {
         if (repository.findSlideshow(id) === undefined) {
@@ -124,17 +130,36 @@ export function shareRoutes({
       });
     },
 
-    unshare(id: string): LibraryResponse {
+    /** Gives the link a new end, also when it has expired; its token and creation date stay. */
+    changeExpiry(id: string, request: LibraryRequest): LibraryResponse {
+      const expiry = requestedExpiry(request, now());
+      if ("refusal" in expiry) return expiry.refusal;
       return repository.inTransaction(() => {
         if (repository.findSlideshow(id) === undefined) {
           return notFound();
         }
-        if (repository.shareOf(id) === undefined) {
-          return errorResponse(HTTP_STATUS.notFound, "notShared", "the slideshow has no link");
+        const link = repository.shareOf(id);
+        if (link === undefined) {
+          return noLink();
         }
-        repository.unshare(id);
-        return { status: HTTP_STATUS.noContent, headers: {}, body: "" };
+        repository.changeShareExpiry(id, expiry.expiresAt);
+        const { token, createdAt } = link;
+        return jsonResponse(HTTP_STATUS.ok, shareLinkJson({ token, createdAt, ...expiry }));
       });
+    },
+
+    /** Turns the link off; a link copy exists only for its link, so it goes with it (ADR-0070). */
+    unshare(id: string): LibraryAnswer {
+      const { response, copyDeleted } = repository.inTransaction(() => {
+        const record = repository.findSlideshow(id);
+        if (record === undefined) return { response: notFound(), copyDeleted: false };
+        if (repository.shareOf(id) === undefined) return { response: noLink(), copyDeleted: false };
+        const isCopy = record.kind === SLIDESHOW_KIND.linkCopy;
+        if (isCopy) removal.deleteRows(record);
+        else repository.unshare(id);
+        return { response: noContent(), copyDeleted: isCopy };
+      });
+      return copyDeleted ? removal.deletePictureFiles(id).then(() => response) : response;
     },
 
     document: (token: string): LibraryResponse =>
@@ -145,9 +170,8 @@ export function shareRoutes({
         shareSongAnswer(repository, musicFiles, record, position, request),
       ),
 
-    /** Caddy fetches the named asset's preview from Immich with the key (ADR-0025). */
-    pictureCheck: (token: string, position: string): LibraryResponse =>
-      sharedBy(token, (record) => sharePictureCheckAnswer(record, position)),
+    pictureCheck: (token: string, position: string): LibraryAnswer =>
+      sharedBy(token, (record) => sharePictureCheckAnswer(pictureFiles, record, position)),
   };
 }
 
@@ -192,13 +216,37 @@ export async function shareSongAnswer(
     : answer;
 }
 
-/** The Immich asset of the picture at `position`, as a header Caddy copies (ADR-0025). */
+const noSuchPicture = () =>
+  errorResponse(HTTP_STATUS.notFound, "noSuchPicture", "the slideshow has no such picture");
+
+const pictureNamed = (header: string, name: string): LibraryResponse => ({
+  status: HTTP_STATUS.ok,
+  headers: { [header]: name },
+  body: "",
+});
+
+/** Where Caddy gets the picture at `position`: Immich's preview (ADR-0025) or a stored file (ADR-0070). */
 export function sharePictureCheckAnswer(
-  { document }: SlideshowRecord,
+  pictureFiles: PictureFileStore,
+  { id, document }: SlideshowRecord,
   position: string,
-): LibraryResponse {
-  const assetId = at(document.slideshow.pictures, position)?.immichAssetId;
+): LibraryAnswer {
+  const picture = at(document.slideshow.pictures, position);
+  if (picture?.storedPicture !== undefined) {
+    return storedPictureAnswer(pictureFiles, id, picture.storedPicture.sha256);
+  }
+  const assetId = picture?.immichAssetId;
   return assetId === undefined || !IMMICH_ASSET_ID.test(assetId)
-    ? errorResponse(HTTP_STATUS.notFound, "noSuchPicture", "the slideshow has no such picture")
-    : { status: HTTP_STATUS.ok, headers: { [IMMICH_ASSET_HEADER]: assetId }, body: "" };
+    ? noSuchPicture()
+    : pictureNamed(IMMICH_ASSET_HEADER, assetId);
+}
+
+async function storedPictureAnswer(
+  pictureFiles: PictureFileStore,
+  slideshowId: string,
+  sha256: string,
+): Promise<LibraryResponse> {
+  return (await pictureFiles.size(slideshowId, sha256)) === undefined
+    ? noSuchPicture()
+    : pictureNamed(STORED_PICTURE_HEADER, `${slideshowId}/${sha256}`);
 }

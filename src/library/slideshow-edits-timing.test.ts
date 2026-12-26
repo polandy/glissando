@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { InvalidPictureLengthError, OWN_SECONDS_PICTURE_LENGTH } from "./picture-length";
-import { setPictureLength, setSecondsPerPicture } from "./slideshow-edits-timing";
+import {
+  setOwnSecondsPerPicture,
+  setPictureLength,
+  setSecondsPerPicture,
+  setSlideshowMotion,
+} from "./slideshow-edits-timing";
 import type { StoredSlideshow } from "./stored-slideshow";
 
 const SLIDESHOW: StoredSlideshow = {
@@ -52,4 +57,41 @@ describe("setSecondsPerPicture", () => {
       expect(() => setSecondsPerPicture(SLIDESHOW, seconds)).toThrow(RangeError);
     },
   );
+});
+
+describe("setOwnSecondsPerPicture", () => {
+  it("stores seconds and the seconds mode together", () => {
+    expect(setOwnSecondsPerPicture(SLIDESHOW, 9.5)).toEqual({
+      ...SLIDESHOW,
+      secondsPerPicture: 9.5,
+      pictureLength: "seconds",
+    });
+  });
+
+  it("a length set under Calm leaves the mood and keeps its transition and motion", () => {
+    const set = setOwnSecondsPerPicture({ ...SLIDESHOW, mood: "calm", transition: "push-left" }, 4);
+
+    expect(set).not.toHaveProperty("mood");
+    expect(set).not.toHaveProperty("transition");
+    expect(set).toMatchObject({ motion: "gentle", pictureLength: "seconds", secondsPerPicture: 4 });
+  });
+
+  it("refuses a length off the half-second steps", () => {
+    expect(() => setOwnSecondsPerPicture(SLIDESHOW, 4.25)).toThrow(RangeError);
+  });
+});
+
+describe("setSlideshowMotion", () => {
+  it("sets and clears the slideshow's motion", () => {
+    const strong = setSlideshowMotion(SLIDESHOW, "strong");
+
+    expect(strong).toEqual({ ...SLIDESHOW, motion: "strong" });
+    const automatic = setSlideshowMotion(strong, undefined);
+    expect(automatic).toEqual(SLIDESHOW);
+    expect(automatic).not.toHaveProperty("motion");
+  });
+
+  it("refuses a value that is no motion, naming the slideshow", () => {
+    expect(() => setSlideshowMotion(SLIDESHOW, "wild" as never)).toThrow('slideshow "show" motion');
+  });
 });

@@ -1,9 +1,10 @@
 import { withDurationOf } from "../composed-duration/stamp-duration";
 import type { OwnKenBurns } from "../../library/own-ken-burns";
-import type { SlideshowTransition, TransitionChoice } from "../../library/own-timing";
+import type { TransitionChoice } from "../../library/own-timing";
 import type { PortraitPictures } from "../../library/portrait-pictures";
 import { setSlideshowEnergyPacing } from "../../library/slideshow-edits";
-import type { StoredSlideshow } from "../../library/stored-slideshow";
+import type { StoredPicture, StoredSlideshow } from "../../library/stored-slideshow";
+import type { AddUndoOutcome } from "./add-undo";
 import type { CardSettingsEditor } from "./card-settings-editor";
 import type { ChapterSettingsEditor } from "./chapter-settings-editor";
 import { EditSaver } from "./edit-saver";
@@ -107,6 +108,11 @@ export class SlideshowEditor extends MusicAndCardEdits {
     this.#pictureList.offerAddUndo(pictureIds);
   }
 
+  /** Adds pictures at their place by capture date; the toast's undo takes them out again. */
+  takeIn(pictures: readonly StoredPicture[], outcome: AddUndoOutcome): void {
+    this.#pictureList.takeIn(pictures, outcome);
+  }
+
   /** Moves the group contiguous to the slot before the picture at `insertion` (a drop). */
   moveGroup(pictureIds: readonly string[], insertion: number): void {
     this.#pictureList.moveGroup(pictureIds, insertion);
@@ -149,14 +155,6 @@ export class SlideshowEditor extends MusicAndCardEdits {
 
   resetTiming(pictureId: string): void {
     this.#pictureSettings.resetTiming(pictureId);
-  }
-
-  setSlideshowTransition(transition: SlideshowTransition): void {
-    this.#pictureSettings.setSlideshowTransition(transition);
-  }
-
-  resetSlideshowTransition(): void {
-    this.#pictureSettings.resetSlideshowTransition();
   }
 
   setPortraitPictures(portraitPictures: PortraitPictures): void {
@@ -214,6 +212,18 @@ export class SlideshowEditor extends MusicAndCardEdits {
       return;
     }
     this.#show(withDurationOf(shown, stamped));
+  }
+
+  /** Shows an edit made to the stored slideshow behind this editor, so the next save keeps it. */
+  takeOver(edit: (slideshow: StoredSlideshow) => StoredSlideshow): void {
+    const edited = edit(this.#slideshow);
+    // A save under way would store the version without the edit last.
+    if (this.#saver.pending) {
+      this.#apply(edited);
+      return;
+    }
+    this.#saver.adopt(edited);
+    this.#show(edited);
   }
 
   /** The screen closes: its undo toast would act on a slideshow no longer shown. */

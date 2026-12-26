@@ -1,5 +1,5 @@
-import { mediaOnlyIn, newestFirst, withClaimedMedia } from "./slideshow-queries";
-import type { LibraryStore, MediaClaim, PictureBlobs } from "./library-store";
+import { mediaOnlyIn, newestFirst, withClaimedMedia, withImportNote } from "./slideshow-queries";
+import type { ImportNote, LibraryStore, MediaClaim, PictureBlobs } from "./library-store";
 import { MediaNotFoundError, SlideshowNotFoundError } from "./library-store";
 import type { StoredSlideshow } from "./stored-slideshow";
 import {
@@ -219,6 +219,21 @@ export class IndexedDbLibraryStore implements LibraryStore {
         imports.put(withClaimedMedia(record, claimId, startedAt, mediaId));
       };
     });
+  }
+
+  noteImport(claimId: string, note: ImportNote): Promise<void> {
+    return this.#update([IMPORTS], (transaction) => {
+      const imports = transaction.objectStore(IMPORTS);
+      const existing = imports.get(claimId);
+      existing.onsuccess = () => {
+        const record = existing.result as MediaClaim | undefined; // cast: the store holds only claims
+        if (record !== undefined) imports.put(withImportNote(record, note));
+      };
+    });
+  }
+
+  async listClaims(): Promise<readonly MediaClaim[]> {
+    return (await this.#read(IMPORTS, (store) => store.getAll())) as MediaClaim[]; // cast: the store holds only claims
   }
 
   releaseClaim(claimId: string): Promise<void> {

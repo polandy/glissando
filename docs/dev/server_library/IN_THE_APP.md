@@ -22,8 +22,7 @@ fail-soft (a device whose storage refuses remembers nothing):
 - whether the server library was on at the last answer (`glissando.serverLibrary`), so a cold
   start without the network shows the server section **offline** rather than hiding it;
 - the last server list's cards (id, title, picture count, duration, music), which that offline
-  section shows greyed out;
-- where the last new slideshow went (`glissando.newSlideshowHome`), the wizard's first choice.
+  section shows greyed out.
 
 ## Library (start screen)
 
@@ -41,7 +40,7 @@ fail-soft (a device whose storage refuses remembers nothing):
 
 ## Where a new slideshow lives
 
-The wizard's choice and server mode: [Where a new slideshow lives](NEW_SLIDESHOW_HOME.md).
+By its source, Immich on the server: [NEW_SLIDESHOW_HOME.md](NEW_SLIDESHOW_HOME.md).
 
 ## A server slideshow's screen
 
@@ -55,7 +54,7 @@ The wizard's choice and server mode: [Where a new slideshow lives](NEW_SLIDESHOW
   another device. Showing the latest version." 404: back to start with "This slideshow no longer
   exists." A network failure: the edit is not applied, the coral toast "Couldn't save. Your
   Glissando server isn't answering." and the screen keeps the last saved version.
-- **Adding pictures**: Immich only, linked, as in the wizard's server mode (the lead leaves out
+- **Adding pictures**: Immich only, linked, as a new server slideshow's (the lead leaves out
   downscaling); "Add" stores them with one edit at the revision last seen. Refused as an edit
   is, with its toasts: 412 adds nothing and the add screen takes the current version (its
   pictures become the known ones), keeping the selection for another "Add"; a network failure

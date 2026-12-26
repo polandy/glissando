@@ -1,3 +1,5 @@
+import type { SlideshowMood } from "../../library/slideshow-mood";
+import type { ChosenSongMarks } from "../sample-music/chosen-song-marks";
 import type { PictureFocus } from "../../library/picture-focus";
 import type { LibraryStore } from "../../library/library-store";
 import type { StoredSlideshow } from "../../library/stored-slideshow";
@@ -19,6 +21,8 @@ export interface SlideshowEditorPorts extends PairPorts {
   readonly onGone: () => void;
   /** A server slideshow's edit was not applied; the editor shows the store's version. */
   readonly onRefused: (reason: EditRefusal) => void;
+  /** The first music edit drops the slideshow's mark on its suggested song (ADR-0067). */
+  readonly chosenSongMarks: Pick<ChosenSongMarks, "remove">;
   /** The undo toast's text for `count` pictures removed. */
   readonly removedText: (count: number) => string;
   /** The undo toast's text for `count` pictures added. */
@@ -36,8 +40,6 @@ export interface SlideshowEditorPorts extends PairPorts {
   readonly timingAutomaticText: () => string;
   /** The undo toast's text after a picture's caption was cleared. */
   readonly captionClearedText: () => string;
-  /** The undo toast's text after the slideshow's default transition went back to crossfade. */
-  readonly slideshowTransitionResetText: () => string;
   /** The undo toast's text after the portrait pictures setting went back to automatic. */
   readonly portraitPicturesResetText: () => string;
   /** The undo toast's text after the slideshow's look went back to None. */
@@ -45,7 +47,10 @@ export interface SlideshowEditorPorts extends PairPorts {
   /** The undo toast's text after the slideshow's mood went back to Custom by the "Back to Custom" button. */
   readonly moodResetText: () => string;
   /** The undo toast's text after a single setting's edit left an active mood (ADR-0045). */
-  readonly moodNowCustomText: () => string;
+  readonly moodLeftKeepsRestText: (mood: SlideshowMood) => string;
+  readonly moodStyleResetText: () => string;
+  /** The undo toast's text after the Mood sheet's "Repeat the music" (ADR-0047). */
+  readonly moodRepeatOnText: () => string;
   /** The undo toast's text after the title slide was removed. */
   readonly openingCardRemovedText: () => string;
   /** The undo toast's text after the closing slide was removed. */

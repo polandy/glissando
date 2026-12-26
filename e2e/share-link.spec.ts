@@ -20,6 +20,7 @@ const PHONE_SIZES = [
   { width: 390, height: 844 },
   { width: 412, height: 915 },
 ] as const;
+const TABLET_SIZE = { width: 1194, height: 834 };
 
 /** The start card is fixed, so its overflow never widens the document: the card is measured. */
 function startCardOverflow(page: Page): Promise<boolean> {
@@ -47,16 +48,13 @@ test("E2E-043 a server slideshow shared from its info panel plays from its link 
   jpeg = (await pictureTakenOn(page, "photo.jpg", "2019-07-02", "#4db6ac")).buffer;
   await createServerSlideshow(page);
 
-  await chooseShareRow(page, /^Link teilen/);
-  const sheet = page.getByRole("dialog", { name: "Per Link teilen" });
-  await sheet.getByRole("button", { name: "Link erstellen" }).click();
+  await chooseShareRow(page, "link");
+  const sheet = page.getByRole("dialog", { name: "Link schicken" });
   const link = sheet.getByRole("status", { name: "Link" });
   await expect(link).toHaveText(/\/s\/[\w-]{22}$/);
   const url = (await link.textContent()) ?? "";
   await sheet.getByRole("button", { name: "Fertig" }).click();
-  await expect(
-    (await openShare(page)).getByRole("button", { name: /^Per Link geteilt/ }),
-  ).toBeVisible();
+  await expect((await openShare(page)).getByRole("button", { name: /^Link ist an/ })).toBeVisible();
   await page.getByRole("button", { name: "Schließen" }).click();
 
   const recipient = await page.context().newPage();
@@ -66,7 +64,9 @@ test("E2E-043 a server slideshow shared from its info panel plays from its link 
   await recipient.getByRole("button", { name: "Abspielen" }).click();
   await expect(recipient.locator("html")).toHaveAttribute("data-state", "playing");
 
-  await chooseShareRow(page, /^Per Link geteilt/);
+  await expect((await openShare(page)).getByRole("button", { name: /^Link ist an/ })).toBeVisible();
+  await page.getByRole("button", { name: "Schließen" }).click();
+  await chooseShareRow(page, "link");
   await sheet.getByRole("button", { name: "Link ausschalten" }).click();
   await page
     .getByRole("dialog", { name: "Link ausschalten?" })
@@ -75,7 +75,7 @@ test("E2E-043 a server slideshow shared from its info panel plays from its link 
   await expect(page.getByRole("status").filter({ hasText: "Link ausgeschaltet" })).toBeVisible();
   await expect(
     page.getByRole("dialog", { name: "Teilen", exact: true }).getByRole("button", {
-      name: /^Link teilen/,
+      name: /^Link schicken/,
     }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Schließen" }).click();
@@ -85,15 +85,14 @@ test("E2E-043 a server slideshow shared from its info panel plays from its link 
   await expect(recipient.getByText("Dieser Link funktioniert nicht mehr")).toBeVisible();
   await expect(recipient.getByRole("button", { name: "Abspielen" })).toHaveCount(0);
 
-  await chooseShareRow(page, /^Link teilen/);
-  await sheet.getByRole("button", { name: "Link erstellen" }).click();
+  await chooseShareRow(page, "link");
   await expect(link).toHaveText(/\/s\/[\w-]{22}$/);
   await expect(link).not.toHaveText(url);
   await recipient.reload();
   await expect(recipient.locator("html")).toHaveAttribute("data-state", "gone");
 });
 
-test("E2E-160 a link made with an end date plays until then, and the recipient sees the expired card after it", async ({
+test("E2E-160 a link given an end date plays until then, and the recipient sees the expired card after it", async ({
   page,
 }) => {
   let jpeg: Uint8Array | null = null;
@@ -105,12 +104,22 @@ test("E2E-160 a link made with an end date plays until then, and the recipient s
   jpeg = (await pictureTakenOn(page, "photo.jpg", "2019-07-02", "#4db6ac")).buffer;
   await createServerSlideshow(page);
 
-  await chooseShareRow(page, /^Link teilen/);
-  const sheet = page.getByRole("dialog", { name: "Per Link teilen" });
-  await sheet.getByRole("radio", { name: /^7 Tage lang/ }).click();
-  await sheet.getByRole("button", { name: "Link erstellen" }).click();
+  await chooseShareRow(page, "link");
+  const sheet = page.getByRole("dialog", { name: "Link schicken" });
   const link = sheet.getByRole("status", { name: "Link" });
   await expect(link).toHaveText(/\/s\/[\w-]{22}$/);
+  await sheet.getByRole("button", { name: "Ändern" }).click();
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    for (const size of [...PHONE_SIZES, TABLET_SIZE]) {
+      await page.setViewportSize(size);
+      await expect(sheet.getByRole("radio", { name: "30 Tage lang" })).toBeVisible();
+      await expectNoSidewaysOverflow(page, `${size.width} ${colorScheme}`);
+    }
+  }
+  await sheet.getByRole("radio", { name: "7 Tage lang" }).click();
+  // The date of the fake share clock: whether it has passed depends on the machine's clock.
+  await expect(sheet.getByText(/18\.10\.2026/)).toBeVisible();
   const url = (await link.textContent()) ?? "";
 
   const recipient = await page.context().newPage();
@@ -123,6 +132,16 @@ test("E2E-160 a link made with an end date plays until then, and the recipient s
   await expect(recipient.locator("html")).toHaveAttribute("data-state", "expired");
   await expect(recipient.getByText("Dieser Link ist abgelaufen")).toBeVisible();
   await expect(recipient.getByRole("button", { name: "Abspielen" })).toHaveCount(0);
+
+  // Past any end date the link can have, so the owner's page needs no real clock.
+  await page.clock.setFixedTime(new Date("2100-01-01T00:00:00Z"));
+  await sheet.getByRole("button", { name: "Schließen" }).click();
+  const chooser = await openShare(page);
+  await expect(
+    chooser.getByRole("button", {
+      name: /^Link ist abgelaufen Schalte ihn aus, um einen neuen zu erstellen\.$/,
+    }),
+  ).toBeVisible();
 });
 
 test("E2E-170 the start card of a shared slideshow with music says that it plays with sound", async ({
@@ -137,9 +156,8 @@ test("E2E-170 the start card of a shared slideshow with music says that it plays
   jpeg = (await pictureTakenOn(page, "photo.jpg", "2019-07-02", "#4db6ac")).buffer;
   await createServerSlideshow(page);
 
-  await chooseShareRow(page, /^Link teilen/);
-  const sheet = page.getByRole("dialog", { name: "Per Link teilen" });
-  await sheet.getByRole("button", { name: "Link erstellen" }).click();
+  await chooseShareRow(page, "link");
+  const sheet = page.getByRole("dialog", { name: "Link schicken" });
   const link = sheet.getByRole("status", { name: "Link" });
   await expect(link).toHaveText(/\/s\/[\w-]{22}$/);
   const url = (await link.textContent()) ?? "";
@@ -188,9 +206,8 @@ test("E2E-172 on an upright phone the share page offers no remote and says to tu
   jpeg = (await pictureTakenOn(page, "photo.jpg", "2019-07-02", "#4db6ac")).buffer;
   await createServerSlideshow(page);
 
-  await chooseShareRow(page, /^Link teilen/);
-  const sheet = page.getByRole("dialog", { name: "Per Link teilen" });
-  await sheet.getByRole("button", { name: "Link erstellen" }).click();
+  await chooseShareRow(page, "link");
+  const sheet = page.getByRole("dialog", { name: "Link schicken" });
   const link = sheet.getByRole("status", { name: "Link" });
   await expect(link).toHaveText(/\/s\/[\w-]{22}$/);
   const url = (await link.textContent()) ?? "";

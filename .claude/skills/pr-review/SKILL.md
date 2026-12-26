@@ -96,7 +96,7 @@ disagrees, the concept wins.
 Secondary sources, for the detail the concept does not repeat: `docs/dev/BRAND.md` (Type, Colours,
 Icons, touch targets), `docs/dev/COPY.md` (the glossary), `docs/dev/app/SCREENS.md`,
 `NAVIGATION.md`, `WAITING_AND_ERRORS.md`, `THEMES.md` and the spec of the touched screen under
-`docs/dev/app/`, the approved mockup (`docs/dev/WORKFLOW.md` § UI), UI ADRs in `docs/dev/adr/`.
+`docs/dev/app/`, the approved mockup (`docs/dev/workflow/WORKING_AGREEMENT.md` § UI), UI ADRs in `docs/dev/adr/`.
 Grep the heading, read that range only, never the whole doc.
 
 Check the change against them, by the concept's checklist (`design-concept.md` § Checklist):

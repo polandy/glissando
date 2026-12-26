@@ -1,17 +1,15 @@
 import { pictureKenBurns } from "../../compose";
 import type { OwnKenBurns } from "../../library/own-ken-burns";
 import type { PictureFocus } from "../../library/picture-focus";
-import type { SlideshowTransition, TransitionChoice } from "../../library/own-timing";
+import type { TransitionChoice } from "../../library/own-timing";
 import type { PortraitPictures } from "../../library/portrait-pictures";
 import {
   setPictureDuration,
   setPictureKenBurns,
   setPictureTransition,
   setPortraitPictures as setPortraitPicturesEdit,
-  setSlideshowTransition,
 } from "../../library/slideshow-edits";
 import type { StoredSlideshow } from "../../library/stored-slideshow";
-import { offerMoodLeftUndo } from "./mood-left-undo";
 import type { ResetUndo } from "./reset-undo";
 
 /** What `PictureSettingsEditor` needs from the screen to word its undo toasts. */
@@ -21,14 +19,11 @@ export interface PictureSettingsPorts {
   readonly motionAutomaticText: () => string;
   /** The undo toast's text after a picture's chosen duration and transition were dropped together. */
   readonly timingAutomaticText: () => string;
-  readonly slideshowTransitionResetText: () => string;
   /** The undo toast's text after the portrait pictures setting went back to automatic. */
   readonly portraitPicturesResetText: () => string;
-  /** The undo toast's text after this edit silently left an active mood (ADR-0045 `leaveMood`). */
-  readonly moodNowCustomText: () => string;
 }
 
-/** A picture's motion, duration and transition, and the default transition; drops can undo. */
+/** A picture's motion, duration and transition, and the portrait pictures setting; drops can undo. */
 export class PictureSettingsEditor {
   readonly #ports: PictureSettingsPorts;
   readonly #reset: ResetUndo;
@@ -97,36 +92,6 @@ export class PictureSettingsEditor {
       );
       this.#apply(restored);
     });
-  }
-
-  /** Leaves an active mood first (ADR-0045); the toast's undo restores the mood too. */
-  setSlideshowTransition(transition: SlideshowTransition): void {
-    this.#reset.supersede(this.#current().id, "slideshowTransition");
-    const before = this.#current();
-    this.#apply(setSlideshowTransition(before, transition));
-    offerMoodLeftUndo(
-      this.#reset,
-      before,
-      this.#current(),
-      this.#ports.moodNowCustomText,
-      this.#apply,
-    );
-  }
-
-  /** Returns the default to crossfade without asking; the toast's undo brings it back. */
-  resetSlideshowTransition(): void {
-    const slideshow = this.#current();
-    const previous = slideshow.transition;
-    if (previous === undefined) {
-      return;
-    }
-    this.#apply(setSlideshowTransition(slideshow, undefined));
-    this.#reset.offer(
-      slideshow.id,
-      "slideshowTransition",
-      this.#ports.slideshowTransitionResetText(),
-      () => this.setSlideshowTransition(previous),
-    );
   }
 
   /** How portrait pictures lay out from now on (ADR-0028). */

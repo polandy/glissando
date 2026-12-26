@@ -9,9 +9,9 @@ on:
 permissions:
   contents: read
 
-# A new push to a pull request supersedes its running checks; main runs every push to the end.
+# By PR number: the ref of a merged PR is main's. A new push supersedes a PR's checks, never main's.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -170,6 +170,9 @@ jobs:
       - run: npm ci --no-fund --no-audit
       - if: matrix.suite == 'vitest'
         run: npx vitest run --project "browser (${{ matrix.engine }}*)"
+        env:
+          # Tells a crashed page from a closed one (docs/dev/workflow/TESTING.md).
+          DEBUG: ${{ matrix.engine != 'chromium' && 'pw:browser,vitest:browser:playwright' || '' }}
       - if: matrix.suite == 'playwright'
         run: npx playwright test --project ${{ matrix.engine }} ${{ matrix.shard && format('--shard={0}', matrix.shard) || '' }}
       - if: failure()

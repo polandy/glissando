@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { storedPicture } from "../testing/picture-fixtures";
 import { setUp } from "./editor-test-harness";
 
 describe("SlideshowEditor, the undo of an adding", () => {
@@ -43,5 +44,40 @@ describe("SlideshowEditor, the undo of an adding", () => {
     editor.dispose();
 
     expect(toaster.current).toBeNull();
+  });
+});
+
+describe("SlideshowEditor, taking in pictures set aside", () => {
+  const outcomeLog = () => {
+    const ended: string[] = [];
+    return {
+      ended,
+      outcome: { onUndone: () => ended.push("undone"), onKept: () => ended.push("kept") },
+    };
+  };
+
+  it("adds them as one edit, whose undo takes them out again and says so", async () => {
+    const { editor, toaster, order, storedOrder } = await setUp(["a", "b"]);
+    const { ended, outcome } = outcomeLog();
+
+    editor.takeIn([storedPicture("s1"), storedPicture("s2")], outcome);
+    expect(order()).toHaveLength(4);
+    expect(toaster.current?.text).toBe("2 Bilder hinzugefügt");
+    toaster.act();
+
+    expect(await storedOrder()).toEqual(["a", "b"]);
+    expect(ended).toEqual(["undone"]);
+  });
+
+  it("says that they stay once the undo is no longer offered", async () => {
+    const { editor, toaster, order } = await setUp(["a", "b"]);
+    const { ended, outcome } = outcomeLog();
+
+    editor.takeIn([storedPicture("s1")], outcome);
+    expect(ended).toEqual([]);
+    toaster.dismiss();
+
+    expect(order()).toHaveLength(3);
+    expect(ended).toEqual(["kept"]);
   });
 });

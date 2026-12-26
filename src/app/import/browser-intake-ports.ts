@@ -12,6 +12,7 @@ import { WorkerPictureChecker, startCheckWorker } from "../../culling/worker-pic
 import type { Scheduler } from "../../ui-kit/scheduler";
 import type { Toaster } from "../toast/toaster";
 import type { TranslatorState } from "../i18n/translator-state.svelte";
+import type { ClaimLocks } from "./claim-locks";
 import type { PictureIntakePorts } from "./picture-intake";
 import { pickName } from "./picture-queue";
 
@@ -21,6 +22,7 @@ const PLACE_DATA_URL = "./places/cities15000.tsv";
 export interface BrowserIntakePortsDependencies {
   readonly immichClient: HttpImmichClient;
   readonly immichReaders: ImmichPictureReaders;
+  readonly claimLocks: ClaimLocks | null;
   readonly newId: () => string;
   readonly now: () => Date;
   /** The largest video this device takes in (`deviceMediaLimitBytes`). */
@@ -66,6 +68,7 @@ export function browserIntakePorts(
         .thumbnail(photo.id, "thumbnail")
         .then(samplePictureColourPixels)
         .then(pictureColours),
+    claimLocks: deps.claimLocks,
     checker: new WorkerPictureChecker(startCheckWorker, deps.scheduler),
     newId,
     now,

@@ -4,7 +4,7 @@
 `PAIR_WEIGHT` (1.5) of a single slide's share; a pair is always automatic, since a picture with
 any own setting is never paired. A picture's chosen duration (`StoredPicture.durationMs`,
 ADR-0008) is kept exactly, unless the music's beats move it (below). Without music, and with
-music when `StoredSlideshow.pictureLength` is `"seconds"` (ADR-0022) or a mood is set
+music when `StoredSlideshow.pictureLength` is `"seconds"` (ADR-0022, set in the Mood sheet) or a mood is set
 ([MOOD](../app/slideshow-editing/MOOD.md), ADR-0045) and the music does not need fitting, every
 other slide gets its target seconds (`secondsPerPicture`, or the mood's) times its weight. When
 the pictures fill the music (`pictureLength` absent and no mood; `picturesFillMs`), the slides

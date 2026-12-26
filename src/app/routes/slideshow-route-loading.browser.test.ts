@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it } from "vitest";
+import { page } from "vitest/browser";
 import { FocusPass } from "../../library/focus-pass";
 import { FakeFocusDetector } from "../../library/testing/fake-focus-detector";
+import type { MemoryLibraryStore } from "../../library/testing/memory-store";
 import { whenRendered } from "../testing/when-rendered";
 import { mountRoute, storeWithShow, unmountRoute } from "./slideshow-route-harness";
 
@@ -22,6 +24,15 @@ async function delayedStore() {
   return { store, release };
 }
 
+function idleFocusPass(store: MemoryLibraryStore) {
+  return new FocusPass({
+    store,
+    detector: new FakeFocusDetector(() => ({ kind: "none" })),
+    log: () => {},
+    reportError: () => {},
+  });
+}
+
 /** The element, or a failing test instead of a null dereference. */
 function present<T extends Element>(element: T | null | undefined, what: string): T {
   if (element == null) {
@@ -31,15 +42,35 @@ function present<T extends Element>(element: T | null | undefined, what: string)
 }
 
 describe("the slideshow route while the slideshow loads", () => {
+  it("shows the song of a new slideshow that arrives before the slideshow has loaded", async () => {
+    const { store, release } = await delayedStore();
+    const song = { id: "m1", fileName: "Sommerwind.mp3", durationMs: 1, mimeType: "audio/mpeg" };
+    const { target } = mountRoute(
+      store,
+      idleFocusPass(store),
+      null,
+      undefined,
+      undefined,
+      undefined,
+      {
+        isComing: () => false,
+        subscribe: () => () => {},
+        follow: (_id, takeOver) => {
+          takeOver((slideshow) => ({ ...slideshow, songs: [song] }));
+          return () => {};
+        },
+      },
+    );
+
+    release();
+
+    await whenRendered(target, "ol.strip");
+    await expect.element(page.getByRole("button", { name: /Sommerwind\.mp3/ })).toBeVisible();
+  });
+
   it("shows a skeleton strip with a busy label, then the strip in the same place", async () => {
     const { store, release } = await delayedStore();
-    const focusPass = new FocusPass({
-      store,
-      detector: new FakeFocusDetector(() => ({ kind: "none" })),
-      log: () => {},
-      reportError: () => {},
-    });
-    const { target } = mountRoute(store, focusPass, null);
+    const { target } = mountRoute(store, idleFocusPass(store), null);
 
     expect(target.querySelector('[aria-busy="true"]')?.getAttribute("aria-label")).toBe("Lädt …");
     const skeleton = present(target.querySelector<HTMLElement>("ul.skeleton"), "skeleton");
@@ -61,5 +92,18 @@ describe("the slideshow route while the slideshow loads", () => {
     expect(strip.getBoundingClientRect().top - before.top).toBeLessThanOrEqual(
       target.getBoundingClientRect().height,
     );
+  });
+
+  it("stands three skeleton tiles in a row on a small phone", async () => {
+    await page.viewport(320, 800);
+    const { store } = await delayedStore();
+    const { target } = mountRoute(store, idleFocusPass(store), null);
+
+    const skeleton = present(target.querySelector<HTMLElement>("ul.skeleton"), "skeleton");
+    const tops = [...skeleton.children].map((tile) => tile.getBoundingClientRect().top);
+
+    expect(tops.filter((top) => top === tops[0])).toHaveLength(3);
+    const root = document.documentElement;
+    expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth);
   });
 });

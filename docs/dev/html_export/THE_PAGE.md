@@ -42,7 +42,7 @@
   `requestFullscreen` exists. The timeline is a focusable `role="slider"` (`aria-valuenow` and
   `aria-valuetext` in seconds and as "0:12 / 4:10"): click or drag to seek, and when focused it
   handles ←/→ (±5 s) itself. The controls hide 2.5 s after the last pointer move, tap or key while
-  playing, and show while paused. `captionInset` follows them as in the app. Keys: Space or K
+  playing; a tap by finger shows hidden controls and hides visible ones, judged by their state at pointerdown (`tapReveal` in `ui-kit/controls-visibility.ts`, shared with the app player), and show while paused. `captionInset` follows them as in the app. Keys: Space or K
   play/pause, ←/→ seek ±5 s, M mute (with music only), F full screen (where it exists). Keys are
   ignored while the start, end or error card shows (`pageKeyAction`).
 - **End card**: the title and "Nochmal abspielen".

@@ -38,6 +38,8 @@ export interface PlaylistSongView {
   readonly volumeBadge: SongVolumeBadge;
   /** A sample track's id (SAMPLE_MUSIC.md), checked where stored, never against the catalogue. */
   readonly sampleTrack?: string;
+  /** The song Glissando chose, its mark still held (ADR-0067). */
+  readonly chosenForYou?: true;
   /** Set from the second time through the playlist on (`repeatMusic`, ADR-0047), for its "↻". */
   readonly repeated?: true;
   /** With details its own span, else cut mid-overlap so neighbours meet where they crossfade. */
@@ -80,6 +82,7 @@ export function playlistView(
   beats: SongsBeatsStatus,
   loudness: SongsLoudnessStatus = new Map(),
   details = true,
+  chosenForYou = false,
 ): PlaylistView {
   const { durationsMs, slideshowMs, picturesFit } = slideshowTimes(stored, beats, loudness);
   const repeatMusic = stored.repeatMusic === true;
@@ -98,6 +101,7 @@ export function playlistView(
     reached: atMs < slideshowMs,
     volumeBadge: songVolumeBadge(loudness, song.id, song.volumeDb),
     ...(song.sampleTrack !== undefined ? { sampleTrack: song.sampleTrack } : {}),
+    ...(chosenForYou ? { chosenForYou } : {}),
     ...(index >= originalCount ? { repeated: true as const } : {}),
   }));
   const songs = placedSongs.map((song, index) => ({

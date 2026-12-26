@@ -1,9 +1,15 @@
+import { createStorageChosenSongMarks } from "../sample-music/chosen-song-marks";
 import { songIntakeStoringIn } from "../music-editor/testing/song-intake-device";
 import { createStorageMusicEditorDetailsStore } from "../music-editor/music-editor-details";
 import { createStorageFineSettingsFoldStore } from "../screens/slideshow/fine-settings-fold";
 import { createMemoryStorage } from "../testing/memory-storage";
 import { analysisPassFindingNone } from "../../library/testing/music-analysis-pass-finding-none";
 import type { FocusPass } from "../../library/focus-pass";
+import { createStorageCutOffImports } from "../import/cut-off-imports";
+import { RunningImports } from "../import/running-imports";
+import type { NewSlideshowSongs } from "../start/new-slideshow-song";
+import { SetAsideHandover } from "../import/set-aside-handover";
+import { SkippedFilesHandover } from "../import/skipped-files-handover";
 import type { StoredSlideshow } from "../../library/stored-slideshow";
 import { MemoryLibraryStore } from "../../library/testing/memory-store";
 import { MusicOutput } from "../../player";
@@ -12,10 +18,12 @@ import { FakeScheduler } from "../../ui-kit/testing/fake-scheduler";
 import { createMountSlot, storedPicture } from "../testing/picture-fixtures";
 import { mountWithTranslator } from "../testing/mount-with-translator";
 import { reactiveProps } from "../testing/reactive-props.svelte";
+import { fakeTvRemotes } from "../tv-remote/testing/fake-remote-api";
 import { Toaster } from "../toast/toaster";
 import SlideshowRoute from "./SlideshowRoute.svelte";
 import { fakeHtmlExportDevice } from "../html-export/testing/fake-html-export-ports";
 import { FakeExportPorts } from "../video-export/testing/fake-export-ports";
+import { fakeDeviceCopySession } from "../share-link/testing/fake-device-copy-session";
 
 /** Two pictures, "a" and "b"; the stored pictures are empty blobs, never real photos. */
 const SHOW: StoredSlideshow = {
@@ -26,6 +34,8 @@ const SHOW: StoredSlideshow = {
   secondsPerPicture: 5,
   songs: [],
 };
+
+const NOW = new Date("2026-10-08T12:00:00Z");
 
 const mountSlot = createMountSlot();
 
@@ -49,19 +59,61 @@ export function mountRoute(
   store: MemoryLibraryStore,
   focusPass: Pick<FocusPass, "state" | "subscribe" | "lookAgain">,
   editingPictureId: string | null,
+  setAside = new SetAsideHandover({
+    store,
+    newId: () => "claim-set-aside",
+    now: () => NOW,
+    reportError: (error) => {
+      throw error;
+    },
+  }),
+  skippedFiles = new SkippedFilesHandover(),
+  /** The imports of an app whose screen was left before. */
+  earlierImports?: RunningImports,
+  newSlideshowSongs: Pick<NewSlideshowSongs, "isComing" | "subscribe" | "follow"> = {
+    isComing: () => false,
+    subscribe: () => () => {},
+    follow: () => () => {},
+  },
+  cutOffImports = createStorageCutOffImports(createMemoryStorage(), () => {}),
 ) {
   const errors: unknown[] = [];
   /** What each draw of the route's `random` returned, in order. */
   const randomDraws: number[] = [];
+  /** The slideshows whose screen opened adding pictures. */
+  const addingTo: string[] = [];
+  /** The slideshows whose link a deletion turned off. */
+  const linksForgotten: string[] = [];
   const toaster = new Toaster(new FakeScheduler());
   const musicOutput = new MusicOutput(() => null);
+  const runningImports =
+    earlierImports ??
+    new RunningImports({
+      store,
+      setAside,
+      skippedFiles,
+      automaticTitle: ({ title }) => Promise.resolve(title),
+      toaster,
+      readyText: (count) => `ready ${String(count)}`,
+      focusPass: { start: () => {} },
+      deleteAbandonedMedia: () => {},
+      reportError: (error) => errors.push(error),
+    });
   const props = reactiveProps({
     store,
     focusPass,
+    runningImports,
+    setAside,
+    skippedFiles,
+    cutOffImports,
+    // Never settles, as with a Glissando server that does not answer: no screen may wait on it.
+    deviceLinks: {
+      forget: (id: string) => (linksForgotten.push(id), new Promise<void>(() => {})),
+    },
     analysisPass: analysisPassFindingNone(store),
     toaster,
     newId: () => "claim-1",
-    now: () => new Date("2026-10-08T12:00:00Z"),
+    now: () => NOW,
     random: () => {
       randomDraws.push(0);
       return 0;
@@ -75,6 +127,7 @@ export function mountRoute(
     playing: null,
     editingPictureId,
     editingMusic: false,
+    showingTv: false,
     musicAudio: browserMusicEditorAudio(musicOutput),
     musicOutput,
     decodeClipSound: () => Promise.resolve(null),
@@ -83,7 +136,7 @@ export function mountRoute(
     onBack: () => {},
     onPlay: () => {},
     onPlayFrom: () => {},
-    onAddPictures: () => {},
+    onAddPictures: ({ id }: StoredSlideshow) => void addingTo.push(id),
     addedPictureIds: [],
     onEdit: () => {},
     onEditMusic: () => {},
@@ -97,6 +150,8 @@ export function mountRoute(
     onSaveOnServer: () => {},
     fineSettingsFold: createStorageFineSettingsFoldStore(createMemoryStorage()),
     musicEditorDetails: createStorageMusicEditorDetailsStore(createMemoryStorage()),
+    newSlideshowSongs,
+    chosenSongMarks: createStorageChosenSongMarks(createMemoryStorage(), () => {}),
     serverSessions: {
       newShareLinkSession: (): never => {
         throw new Error("a device slideshow has no link to share");
@@ -104,9 +159,20 @@ export function mountRoute(
       newTvSession: (): never => {
         throw new Error("a device slideshow is not shown on a TV from its screen");
       },
+      newDeviceCopySession: () => fakeDeviceCopySession().session,
+      tvRemotes: fakeTvRemotes().remotes,
     },
   });
   const mounted = mountWithTranslator(SlideshowRoute, props);
   mountSlot.hold(mounted.destroy);
-  return { target: mounted.target, props, errors, toaster, randomDraws };
+  return {
+    target: mounted.target,
+    props,
+    errors,
+    toaster,
+    randomDraws,
+    runningImports,
+    addingTo,
+    linksForgotten,
+  };
 }

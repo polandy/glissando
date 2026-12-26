@@ -13,7 +13,7 @@ import { isAlbumKey } from "./browse-source";
 /** An Immich problem the UI names in one line; "not set up" is no problem, Immich is just absent. */
 export type ImmichProblem = Exclude<ImmichUnavailableKind, "notSetUp">;
 
-/** Each problem's one line, in the settings and the pictures step's box alike. */
+/** Each problem's one line, in the settings and the add screen's box alike. */
 export const PROBLEM_MESSAGES: Readonly<Record<ImmichProblem, MessageKey>> = {
   offline: "immich.problemOffline",
   unreachable: "immich.problemUnreachable",
@@ -49,9 +49,13 @@ export function browseFailureMessages(failure: BrowseFailure): BrowseFailureMess
   }
 }
 
-/** The pictures step's Immich box. */
+export const HIDDEN_BOX = "hidden";
+export const OFFLINE_BOX = "offline";
+export const PROBLEM_BOX = "problem";
+
+/** Immich as a source of pictures. */
 export type ImmichBox =
-  | { readonly kind: "hidden" }
+  | { readonly kind: typeof HIDDEN_BOX }
   | { readonly kind: "open" }
   | { readonly kind: "offline" }
   | { readonly kind: "problem"; readonly problem: Exclude<ImmichProblem, "offline"> };
@@ -60,7 +64,7 @@ export function immichBox(state: ImmichAvailabilityState): ImmichBox {
   switch (state.kind) {
     case "checking":
     case "notSetUp":
-      return { kind: "hidden" };
+      return { kind: HIDDEN_BOX };
     case "available":
       return { kind: "open" };
     case "offline":

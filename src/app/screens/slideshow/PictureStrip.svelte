@@ -119,7 +119,7 @@
     order: () => order,
     onChange: () => (dragState = drag.state),
     onScrollBy: (px) => window.scrollBy(0, px),
-    onDrop: (groupIds, insertion) => onMoveGroup(groupIds, insertion),
+    onDrop: (groupIds, insertion) => onMoveGroup?.(groupIds, insertion),
     onSuppressClick: () => (suppressNextClick = true),
   });
 

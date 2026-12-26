@@ -15,6 +15,10 @@ import type { FrameScheduler } from "../../player";
 import type { SlideshowSearch } from "../../library/focus-pass";
 import type { PicturesFocus } from "../focus/pictures-focus";
 import type { ChapterSettingsEditor } from "../editing/chapter-settings-editor";
+import type { SetAsideOffer } from "./slideshow/set-aside-offer";
+import type { CutOffOffer } from "./slideshow/cut-off-offer";
+import type { ImportOffer } from "./slideshow/import-offer";
+import type { SkippedOffer } from "./slideshow/skipped-offer";
 import type { FineSettingsFoldStore } from "./slideshow/fine-settings-fold";
 
 /** The slideshow screen, its strip, the card sheets, and the export and delete flows. */
@@ -26,6 +30,14 @@ export interface SlideshowScreenProps {
   onPlayFrom: (pictureId: string) => void;
   /** The slideshow was just created: its Play button pulses once on arrival. */
   pulsePlay?: boolean;
+  /** The pictures the import set aside; left out where none can be. */
+  setAside?: SetAsideOffer | undefined;
+  /** The files the import left out; absent once acknowledged. */
+  skipped?: SkippedOffer | undefined;
+  /** The import still bringing in pictures; absent when none does. */
+  importing?: ImportOffer | undefined;
+  /** The import that ended with its tab; absent when none did. */
+  cutOff?: CutOffOffer | undefined;
   /** "Add media" in the strip header. */
   onAddPictures: () => void;
   /** The pictures just added, marked as new while the screen is shown. */
@@ -54,8 +66,6 @@ export interface SlideshowScreenProps {
   onError: (error: unknown) => void;
   /** Opens the music editor; only offered with music. */
   onEditMusic: () => void;
-  /** The tempo under the mood (ADR-0045); undefined without a mood or a clear beat. */
-  moodBpm: number | undefined;
   /** A new map once the pass finds a song's beats restarts the preview on them (MOOD.md). */
   moodBeats: SongBeats;
   /** The Mood sheet's live preview data ports; left out while it has no pictures. */
@@ -64,9 +74,9 @@ export interface SlideshowScreenProps {
   editCommands: SlideshowEditCommands;
   /** The trip chapters editor (TRIP_CHAPTERS.md); null while importing. */
   chapterEditor: ChapterSettingsEditor | null;
-  /** The transitions sheet's tiles loop on these. */
+  /** The card preview runs on these. */
   previewPorts: MotionPreviewPorts;
-  /** The transitions sheet's tiles stand still. */
+  /** The card preview stands still. */
   reducedMotion: boolean;
   /** The user confirmed deleting the whole slideshow. */
   onDelete: () => void;

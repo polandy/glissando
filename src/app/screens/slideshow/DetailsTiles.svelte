@@ -55,6 +55,7 @@
     label={t("slideshow.music")}
     value={musicValue}
     summary={music.summary}
+    keepsSummary={slideshow.songChosenForYou === true || slideshow.songComing === true}
     onclick={onEditMusic}
   />
   <PanelTile
@@ -64,6 +65,7 @@
     label={t("slideshow.mood")}
     value={moodName(t, slideshow.mood)}
     summary={moodSubtitle(t, slideshow.mood)}
+    keepsSummary
     onclick={onEditMood}
   />
   <PanelTile

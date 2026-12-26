@@ -9,6 +9,7 @@ import {
   picturesTakenOn,
 } from "./support/app";
 import { openApp } from "./support/browser";
+import { expectNoSidewaysOverflow } from "./support/overflow";
 import { tile } from "./support/strip";
 import { pictureTakenOn } from "./support/media";
 import { stripHead, pictureList } from "./support/strip-head";
@@ -125,4 +126,32 @@ test("E2E-069 the strip has no add tile; the header's Add media opens the add sh
   await header.click();
 
   await expect(page.getByRole("heading", { name: "Bilder hinzufügen" })).toBeVisible();
+});
+
+test("E2E-200 the add screen fits a phone and a tablet without sideways scrolling, light and dark", async ({
+  page,
+}) => {
+  await createSlideshow(page, ["2025-07-12"]);
+  await page.getByRole("button", { name: "Bilder hinzufügen" }).click();
+  const heading = page.getByRole("heading", { name: "Bilder hinzufügen" });
+  const added = await pictureTakenOn(page, "picture-added.jpg", "2025-07-13", "#4db6ac");
+  await choosePictures(page, [added], 1);
+  await expect(page.getByRole("button", { name: "1 hinzufügen", exact: true })).toBeEnabled();
+  await expect(stripHead(page).getByRole("button", { name: "Auswählen" })).toBeVisible();
+  await expect(stripHead(page).getByRole("button", { name: "Mischen" })).toHaveCount(0);
+
+  for (const [width, height] of [
+    [320, 640],
+    [360, 800],
+    [390, 844],
+    [412, 915],
+    [1194, 834],
+  ] as const) {
+    for (const colorScheme of ["light", "dark"] as const) {
+      await page.setViewportSize({ width, height });
+      await page.emulateMedia({ colorScheme });
+      await expect(heading).toBeVisible();
+      await expectNoSidewaysOverflow(page, `${width}x${height} ${colorScheme}`);
+    }
+  }
 });

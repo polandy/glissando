@@ -1,6 +1,5 @@
 /** Shared set-up of the `SlideshowScreen` browser tests. */
 import { NO_SONG_BEATS, type SongBeats } from "../../compose/playlist";
-import type { SlideshowTransition } from "../../library/own-timing";
 import type { SlideshowLook } from "../../player";
 import type { SlideshowMood } from "../../library/slideshow-mood";
 import type { ResolvedPortraitPictures } from "../../library/portrait-pictures";
@@ -77,6 +76,7 @@ export function details(ids: readonly string[], overrides: Partial<SlideshowDeta
     ownDurationCount: 0,
     ownTransitionCount: 0,
     transition: "crossfade",
+    motion: null,
     energyPacing: false,
     look: "none",
     portraitPictures: "automatic",
@@ -104,7 +104,6 @@ export function mountScreen(
     focusPaused = false,
     english = false,
     chapterEditor = null as ChapterSettingsEditor | null,
-    moodBpm = undefined as number | undefined,
     moodBeats = NO_SONG_BEATS as SongBeats,
     moodPreviewPorts = moodPreviewPortsFixture(),
     fineSettingsFold = createStorageFineSettingsFoldStore(createMemoryStorage()),
@@ -126,8 +125,6 @@ export function mountScreen(
     renamed: [] as string[],
     edited: [] as string[],
     musicEdits: 0,
-    transitions: [] as SlideshowTransition[],
-    transitionResets: 0,
     looks: [] as SlideshowLook[],
     lookResets: 0,
     moods: [] as (SlideshowMood | undefined)[],
@@ -151,7 +148,7 @@ export function mountScreen(
     errors: [] as unknown[],
     lookAgain: [] as string[][],
   };
-  // The transitions sheet's picks and resets come back as the parent would show them.
+  // A sheet's picks and resets come back as the parent would show them.
   const props = reactiveProps({
     slideshow,
     onBack: () => {},
@@ -179,18 +176,9 @@ export function mountScreen(
     },
     onError: (error: unknown) => calls.errors.push(error),
     onEditMusic: () => (calls.musicEdits += 1),
-    moodBpm,
     moodBeats,
     moodPreviewPorts,
     editCommands: {
-      onTransition: (transition: SlideshowTransition) => {
-        calls.transitions.push(transition);
-        props.slideshow = { ...props.slideshow, transition };
-      },
-      onResetTransition: () => {
-        calls.transitionResets += 1;
-        props.slideshow = { ...props.slideshow, transition: "crossfade" };
-      },
       onLook: (look: SlideshowLook) => {
         calls.looks.push(look);
         props.slideshow = { ...props.slideshow, look };
@@ -207,6 +195,12 @@ export function mountScreen(
         calls.moodResets += 1;
         props.slideshow = withMood(props.slideshow, undefined);
       },
+      onMoodTransition: () => {},
+      onMoodMotion: () => {},
+      onResetMoodStyle: () => {},
+      onMoodSeconds: () => {},
+      onMoodPictureLength: () => {},
+      onMoodRepeatMusic: () => {},
       onEnergyPacing: (on: boolean) => {
         calls.energyPacingChoices.push(on);
         props.slideshow = { ...props.slideshow, energyPacing: on };

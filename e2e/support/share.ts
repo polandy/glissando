@@ -6,10 +6,20 @@ export async function openShare(page: Page): Promise<Locator> {
   return page.getByRole("dialog", { name: "Teilen", exact: true });
 }
 
-/** Opens the Share sheet and chooses one of its rows by the start of its name. */
-export async function chooseShareRow(page: Page, name: RegExp): Promise<void> {
+export type ShareRow = "link" | "video" | "page" | "file" | "tv";
+
+const SHARE_ROW_NAMES: Record<ShareRow, RegExp> = {
+  link: /^(Link schicken|Link ist an|Link ist abgelaufen)/,
+  video: /^Video schicken/,
+  page: /^Als Webseite speichern/,
+  file: /^Ganze Diashow speichern/,
+  tv: /^Auf einem Fernseher zeigen/,
+};
+
+/** Opens the Share sheet and chooses the row of one kind. */
+export async function chooseShareRow(page: Page, row: ShareRow): Promise<void> {
   const chooser = await openShare(page);
-  await chooser.getByRole("button", { name }).click();
+  await chooser.getByRole("button", { name: SHARE_ROW_NAMES[row] }).click();
 }
 
 /** Forces a download in every engine (no save picker/share sheet): done offers "Herunterladen". */

@@ -7,16 +7,16 @@ adds a step, never a wipe; step 8 → 9 rewrites bytes records as Blobs (ADR-006
 once whether a throwaway database stores a Blob; where not (WebKit private mode) writes stay bytes. A slideshow record holds `songs` (ADR-0023); one holding a single
 `music` is not read:
 
-| Object store | Key      | Value                                                                                                                                                                                         |
-| ------------ | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `slideshows` | `id`     | the slideshow record (`StoredSlideshow`)                                                                                                                                                      |
-| `pictures`   | media id | display and thumbnail rendition, `{blob, type}` (bytes + type where the engine refuses Blobs)                                                                                                 |
-| `music`      | media id | the music file, `{blob, type}` (or bytes + type, as above)                                                                                                                                    |
-| `imports`    | `id`     | a claim (import in progress or undoable removal): `startedAt`, media ids                                                                                                                      |
-| `focus`      | media id | a picture's `StoredFocus`: its `PictureFocus` (subject box, scenery, or none, ADR-0012; its sharpness on screen where measured, ADR-0061) and the `detector` version that found it (ADR-0041) |
-| `beats`      | media id | a track's `MusicBeats`: its beat times and tempo, or none (ADR-0021)                                                                                                                          |
-| `videos`     | media id | a video's original file as chosen, `{blob, type}` (or bytes + type, as above; ADR-0034)                                                                                                       |
-| `loudness`   | media id | a track's `MusicLoudness`: its measured integrated loudness (docs/dev/library/MUSIC.md)                                                                                                       |
+| Object store | Key      | Value                                                                                                                                                                                                                                                                        |
+| ------------ | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `slideshows` | `id`     | the slideshow record (`StoredSlideshow`)                                                                                                                                                                                                                                     |
+| `pictures`   | media id | display and thumbnail rendition, `{blob, type}` (bytes + type where the engine refuses Blobs)                                                                                                                                                                                |
+| `music`      | media id | the music file, `{blob, type}` (or bytes + type, as above)                                                                                                                                                                                                                   |
+| `imports`    | `id`     | a claim (import in progress or undoable removal): `startedAt`, media ids; a running import of a created slideshow also `slideshowId`, `expectedCount`, `arrivedCount` ([ABANDONED_IMPORTS.md](ABANDONED_IMPORTS.md)); all three optional, so older records need no migration |
+| `focus`      | media id | a picture's `StoredFocus`: its `PictureFocus` (subject box, scenery, or none, ADR-0012; its sharpness on screen where measured, ADR-0061) and the `detector` version that found it (ADR-0041)                                                                                |
+| `beats`      | media id | a track's `MusicBeats`: its beat times and tempo, or none (ADR-0021)                                                                                                                                                                                                         |
+| `videos`     | media id | a video's original file as chosen, `{blob, type}` (or bytes + type, as above; ADR-0034)                                                                                                                                                                                      |
+| `loudness`   | media id | a track's `MusicLoudness`: its measured integrated loudness (docs/dev/library/MUSIC.md)                                                                                                                                                                                      |
 
 Media is written while importing, the slideshow record last. Edits on the slideshow screen
 replace the record through `updateSlideshow`, which reads it in the same transaction and throws
@@ -47,7 +47,10 @@ it (`checkSlideshowLook`) and deletes the field for `undefined` or `"none"`; rec
 need no migration. The slideshow's optional `mood` is its pacing rule (one of `"calm"` or
 `"lively"`, ADR-0045); absent, it is Custom. `setSlideshowMood` validates it
 (`checkSlideshowMood`) and deletes the field for `undefined`; records without it need no
-migration. The slideshow's optional `energyPacing` (only ever `true`, ADR-0046) has the
+migration. The slideshow's optional `motion` (`"gentle"`, `"strong"` or `"none"`) is how strongly
+the automatic motion moves while no mood is on; absent, it is the standard strength.
+`setSlideshowMotion` validates it (`checkSlideshowMotion`), leaves a mood first and deletes the
+field for `undefined`; records without it need no migration. The slideshow's optional `energyPacing` (only ever `true`, ADR-0046) has the
 pictures follow the music's energy; `setSlideshowEnergyPacing` deletes it for `false`. The
 slideshow's optional `repeatMusic` (only ever `true`, ADR-0047) has the playlist repeat from its
 first song for as long as the slideshow lasts, instead of its pictures fitting a shorter one;

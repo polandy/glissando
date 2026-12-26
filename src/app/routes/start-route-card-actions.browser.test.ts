@@ -1,3 +1,5 @@
+import { createMemoryStorage } from "../testing/memory-storage";
+import { createStorageChosenSongMarks } from "../sample-music/chosen-song-marks";
 import { createRawSnippet } from "svelte";
 import { afterEach, describe, expect, it } from "vitest";
 import { FocusPass } from "../../library/focus-pass";
@@ -32,6 +34,7 @@ function mountStart(store: MemoryLibraryStore) {
         store: {},
         memory: {},
       } as never,
+      serverMade: () => () => {},
       focusPass: pass,
       serverFocusPass: pass,
       playStartAnimation: false,
@@ -44,6 +47,7 @@ function mountStart(store: MemoryLibraryStore) {
       updateWaiting: false,
       onSettings: () => {},
       onOpenFile: () => {},
+      onDropPictures: () => {},
       notice: null,
       onDismissNotice: () => {},
       onReload: () => {},
@@ -60,6 +64,11 @@ function mountStart(store: MemoryLibraryStore) {
       publicInstall: false,
       toaster,
       newId: () => "copy-id",
+      chosenSongMarks: createStorageChosenSongMarks(createMemoryStorage(), () => {}),
+      setAside: { forget: () => Promise.resolve() },
+      cutOffImports: { forget: () => {} },
+      deviceLinks: { forget: () => Promise.resolve() },
+      runningImports: { busy: false, subscribe: () => () => {}, forget: async () => {} },
       onSaveAsFile: (id: string) => saved.push(id),
     },
     { current: createTranslator("en") },

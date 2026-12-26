@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { TvSession, TvSessionState } from "./tv-session";
 import { CODE, SECRET, SLIDESHOWS, harness } from "./tv-session-fixtures";
 
 async function connected(options: Parameters<typeof harness>[0] = {}) {
@@ -6,6 +7,15 @@ async function connected(options: Parameters<typeof harness>[0] = {}) {
   parts.session.open(CODE);
   await parts.api.settled();
   return parts;
+}
+
+/** Settles once a later change of the session fits. */
+function when(session: TvSession, fits: (state: TvSessionState) => boolean): Promise<void> {
+  return new Promise((resolve) => {
+    session.subscribe((state) => {
+      if (fits(state)) resolve();
+    });
+  });
 }
 
 describe("the TV sheet's pick step (tv_remote/IN_THE_APP.md)", () => {
@@ -21,17 +31,47 @@ describe("the TV sheet's pick step (tv_remote/IN_THE_APP.md)", () => {
     expect(session.state.selected).toBe("july");
   });
 
-  it("shows the chosen slideshow and opens the remote page", async () => {
-    const { session, api, opened } = await connected();
+  it("hands the secret to the holder and opens the remote screen instead of leaving the app", async () => {
+    const { session, api, holder, opened } = await connected();
     session.select("july");
 
     await session.show();
 
     expect(api.shown).toEqual([{ remoteSecret: SECRET, slideshowId: "july" }]);
-    expect(opened).toEqual([`/r/${SECRET}`]);
+    expect(holder.heldFor("july")).toEqual({ secret: SECRET, tvCode: CODE, slideshowId: "july" });
+    expect(holder.heldFor("hike")).toBeNull();
+    expect(opened).toEqual(["july"]);
   });
 
-  it("does not disconnect the TV it handed over to the remote page", async () => {
+  it("opens the remote again, not the sheet, for the slideshow a held TV is showing", async () => {
+    const { session, opened } = await connected({ openedFrom: "hike" });
+    await session.show();
+
+    session.open();
+
+    expect(opened).toEqual(["hike", "hike"]);
+    expect(session.state.step).toBe("closed");
+  });
+
+  it("asks for a code on a slideshow other than the one the held TV is showing", () => {
+    const { session, holder, opened } = harness({ openedFrom: "hike" });
+    holder.hold({ secret: SECRET, tvCode: CODE, slideshowId: "july" });
+
+    session.open();
+
+    expect(session.state.step).toBe("code");
+    expect(opened).toEqual([]);
+  });
+
+  it("has its sheet closed when the remote screen opens, so Back does not find it open", async () => {
+    const { session } = await connected();
+
+    await session.show();
+
+    expect(session.state.step).toBe("closed");
+  });
+
+  it("does not disconnect the TV it handed over to the remote screen", async () => {
     const { session, api, opened } = await connected();
     await session.show();
 
@@ -50,7 +90,7 @@ describe("the TV sheet's pick step (tv_remote/IN_THE_APP.md)", () => {
 
     expect(session.state).toMatchObject({ step: "code", code: "", tvClosed: true });
     expect(opened).toEqual([]);
-    session.type("K");
+    await session.type("K");
     expect(session.state.tvClosed).toBe(false);
   });
 
@@ -75,7 +115,7 @@ describe("the TV sheet's pick step (tv_remote/IN_THE_APP.md)", () => {
     api.down = false;
     await session.retry();
 
-    expect(opened).toEqual([`/r/${SECRET}`]);
+    expect(opened).toEqual(["hike"]);
   });
 
   it("offers Try again when the list does not come, which reads it", async () => {
@@ -85,14 +125,62 @@ describe("the TV sheet's pick step (tv_remote/IN_THE_APP.md)", () => {
     await api.settled();
     expect(session.state).toMatchObject({
       step: "pick",
-      unanswered: "list",
+      listUnanswered: true,
       slideshows: undefined,
     });
     api.listDown = false;
 
-    await session.retry();
+    await session.retryList();
 
     expect(session.state.slideshows).toEqual(SLIDESHOWS);
+  });
+
+  it("is listing until the list lands", async () => {
+    const { session, api } = harness();
+    const landList = api.hold("list");
+
+    session.open(CODE);
+    await api.settled();
+
+    expect(session.state).toMatchObject({ step: "pick", listing: true });
+    landList();
+  });
+
+  it("keeps a show pending when the list lands during it", async () => {
+    const { session, api, opened } = harness();
+    const landList = api.hold("list");
+    session.open(CODE);
+    await api.settled();
+    session.select("hike");
+    const answerShow = api.hold("show");
+    const showing = session.show();
+    const landed = when(session, (state) => state.slideshows !== undefined);
+
+    landList();
+    await landed;
+    await api.settled();
+
+    expect(session.state.pending).toBe("show");
+    answerShow();
+    await showing;
+    expect(opened).toEqual(["hike"]);
+  });
+
+  it("keeps a failed show offered when the list fails after it", async () => {
+    const { session, api } = harness();
+    api.listDown = true;
+    const failList = api.hold("list");
+    session.open(CODE);
+    await api.settled();
+    session.select("hike");
+    api.down = true;
+    await session.show();
+    const failed = when(session, (state) => state.listUnanswered);
+
+    failList();
+    await failed;
+
+    expect(session.state).toMatchObject({ unanswered: "show", pending: null });
   });
 
   it("disconnects when the sheet closes before a slideshow was shown", async () => {
@@ -129,7 +217,7 @@ describe("the TV sheet's pick step (tv_remote/IN_THE_APP.md)", () => {
     expect(errors).toEqual([]);
   });
 
-  it("does not open the remote page when a show lands after the sheet closed", async () => {
+  it("does not open the remote screen when a show lands after the sheet closed", async () => {
     const { session, api, opened } = await connected();
 
     const showing = session.show();

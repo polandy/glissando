@@ -21,13 +21,14 @@ the server.
 | `GET /api/library/slideshows/{id}/focus`                                 | 200 `{ "focus": { "<assetId>": <StoredFocus> } }`, one entry per picture that has one; 404                                                                                                                                                                                         |
 | `PUT /api/library/slideshows/{id}/focus/{assetId}` body: a `StoredFocus` | 204; 400 `invalidFocus`; 404; 409 `newerFocus`; 413 `tooLarge`; 415 `notJson`                                                                                                                                                                                                      |
 
-- **Share links** add `…/slideshows/{id}/share` and the public `/api/share/` (`docs/dev/SHARE_LINK.md`).
+- **Picture files** (`…/slideshows/{id}/pictures/{sha256}`) and **link copies** (unlisted; more refusals): `PICTURE_FILES.md`.
+- **Share links** add `…/slideshows/{id}/share` (`POST`, `PUT`, `DELETE`) and the public `/api/share/` (`docs/dev/SHARE_LINK.md`).
 - **TV remote** adds `/api/library/tv/`, the public `/api/tv/` and `/api/share/{token}/tv`, served by `server/tv/` beside the library (`docs/dev/TV_REMOTE.md`).
 - **Too large**: a body over its path's limit answers 413 `tooLarge` with `Connection: close`.
   Up to `DRAIN_BUDGET_BYTES` (1 MiB) past the limit is read and dropped first so the answer
   reaches the client; a longer body is left unread and its connection closed after the 413
   (`server/collect-body.ts`).
-- **Streamed bodies** (`server/serve.ts`): `POST /api/library/music` is handed to its route as
+- **Streamed bodies** (`server/serve.ts`): `POST /api/library/music` and a picture `PUT` are handed to their route as
   unread chunks with its limit, the route answers after reading them, and what it left unread is
   dropped within the same budget (past it the connection closes). A response body may be
   a `Readable` with its length; it is piped with backpressure, so a download does not block the

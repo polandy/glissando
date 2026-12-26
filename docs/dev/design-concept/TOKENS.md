@@ -99,7 +99,7 @@ the wordmark alone.
   large as the screen allows so it reads from the sofa ([TV page](../tv_remote/TV_PAGE.md)).
 - Weights: regular 400 for text, medium 500 for values and labels, semibold 600 for buttons
   and titles in the UI font, 700 only in the display font. Always by `--gl-weight-*`.
-- Line height — **new**: `--gl-leading-tight` 1.2 (titles), `--gl-leading-ui` 1.35 (labels,
+- Line height — **new**: `--gl-leading-tight` 1.2 (titles, a library card's text block), `--gl-leading-ui` 1.35 (labels,
   rows, buttons with two lines), `--gl-leading-text` 1.5 (helper text, leads, notices).
 - Text never goes below 11 px and a sentence never below 12 px; the app follows the browser's
   text zoom to 200 % without clipping ([Accessibility](ACCESSIBILITY.md)).

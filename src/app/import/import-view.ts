@@ -1,6 +1,4 @@
 import type { VideoRefusal } from "../../import/video-refusal";
-import type { ConvertibleSource } from "../../import/music-format";
-import { musicExcerptMs, placeSongs, playlistMs } from "../../compose";
 import type {
   ImportPick,
   PictureImportState,
@@ -9,10 +7,9 @@ import type {
 } from "../../import/picture-import";
 import { MAX_VIDEO_EXCERPT_MS } from "../../library/own-video";
 import type { StoredPicture } from "../../library/stored-slideshow";
-import type { PlaylistSongView } from "../music-editor/playlist-view";
 import type { Translator } from "../i18n/translator";
-import type { ChosenSong } from "./import-session";
 import type { CullingState } from "./picture-culling";
+import type { RefusedVideo } from "./refused-video";
 
 /** A failed import takes no more files until it is started over. */
 export type PicturesPhase = "empty" | "importing" | "done" | "failed";
@@ -27,7 +24,7 @@ export function picturesPhase(state: PictureImportState): PicturesPhase {
   return state.pictures.length > 0 ? "done" : "empty";
 }
 
-/** Files accepted but not yet processed: step 1 shows a placeholder tile for each. */
+/** Files accepted but not yet processed: the strip shows a placeholder tile for each. */
 export function pendingPictureCount(state: PictureImportState): number {
   return state.busy ? state.total - state.done : 0;
 }
@@ -71,12 +68,12 @@ export function pickProgress(picks: readonly ImportPick[]): readonly PickProgres
   return picks.map((pick) => ({ pick, inFlight: pick.id === inFlightId }));
 }
 
-/** Whether leaving step 1 would throw away something the user chose. */
+/** Whether leaving the screen would throw away something the user chose. */
 export function hasSelection(state: PictureImportState): boolean {
   return state.busy || state.pictures.length > 0;
 }
 
-/** The names of the skipped files by what step 1 tells about them. */
+/** The names of the skipped files by what is told about them. */
 export interface SkippedNotices {
   /** Not a picture, or one the browser cannot read. */
   readonly unreadable: readonly string[];
@@ -92,11 +89,6 @@ export interface SkippedNotices {
   readonly chosenTwice: readonly string[];
   /** Videos refused, each with why: one notice each. */
   readonly videosRefused: readonly RefusedVideo[];
-}
-
-export interface RefusedVideo {
-  readonly fileName: string;
-  readonly reason: VideoRefusal;
 }
 
 const VIDEO_REFUSALS: ReadonlySet<SkipReason> = new Set<VideoRefusal>([
@@ -137,68 +129,4 @@ export function captureRange(
   return first === undefined || last === undefined
     ? null
     : { from: first.capturedAt, to: last.capturedAt };
-}
-
-/** Step 2's songs as the slideshow will play them; a song's id is its key. */
-export interface ImportPlaylist {
-  readonly songs: readonly PlaylistSongView[];
-  /** What "Fill the music" fills; 0 without songs. */
-  readonly playlistMs: number;
-}
-
-/** Placed as the composer places them, crossfading (ADR-0023). */
-export function importPlaylist(songs: readonly ChosenSong[], slideshowMs: number): ImportPlaylist {
-  const playlist = {
-    songs: songs.map((song) => ({
-      id: String(song.key),
-      fileName: song.pickedName,
-      durationMs: song.durationMs,
-      mimeType: song.file.type,
-    })),
-  };
-  return {
-    // `placeSongs` keeps the input order, one placed song per song: `index` is also `songs`'s.
-    songs: placeSongs(playlist).map(({ song, atMs }, index) => {
-      const trackId = songs[index]?.sample?.trackId;
-      return {
-        id: song.id,
-        number: index + 1,
-        fileName: song.fileName,
-        durationMs: song.durationMs,
-        excerptMs: musicExcerptMs(song),
-        trimmed: false,
-        atMs,
-        laneAtMs: atMs,
-        laneMs: musicExcerptMs(song),
-        reached: atMs < slideshowMs,
-        volumeBadge: { kind: "none" },
-        ...(trackId !== undefined ? { sampleTrack: trackId } : {}),
-      };
-    }),
-    playlistMs: playlistMs(playlist) ?? 0,
-  };
-}
-
-/** A short format name for the track card: the file extension, else the type's subtype. */
-export function musicFormatLabel(fileName: string, mimeType: string): string {
-  const dot = fileName.lastIndexOf(".");
-  const extension = dot < 0 ? "" : fileName.slice(dot + 1);
-  const subtype = mimeType.split("/")[1] ?? "";
-  return (extension || subtype).toUpperCase();
-}
-
-/** Format names, the same in every language. */
-const CONVERTIBLE_SOURCE_LABELS: Readonly<Record<ConvertibleSource, string>> = {
-  alac: "Apple Lossless",
-  aiff: "AIFF",
-  caf: "CAF",
-  ac3: "AC-3",
-  eac3: "E-AC-3",
-  wma: "WMA",
-  amr: "AMR",
-  vorbis: "Ogg Vorbis",
-};
-
-export function convertibleSourceLabel(source: ConvertibleSource): string {
-  return CONVERTIBLE_SOURCE_LABELS[source];
 }

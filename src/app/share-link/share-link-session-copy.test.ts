@@ -6,7 +6,7 @@ describe("ShareLinkSession, copying the link and its QR code (share_link/IN_THE_
   it("copies the link, says Copied for 2 s and then Copy again", async () => {
     const { session, copied, scheduler } = harness({ shared: LINK });
     await session.load();
-    session.open();
+    await session.open();
 
     await session.copy();
     expect(copied).toEqual([URL_OF_LINK]);
@@ -34,7 +34,7 @@ describe("ShareLinkSession, copying the link and its QR code (share_link/IN_THE_
   it("forgets Copied and the QR code when the sheet closes", async () => {
     const { session, scheduler } = harness({ shared: LINK });
     await session.load();
-    session.open();
+    await session.open();
     await session.copy();
     session.toggleQrCode();
 
@@ -51,7 +51,7 @@ describe("ShareLinkSession, copying the link and its QR code (share_link/IN_THE_
       writeText: () => Promise.reject(refused),
     });
     await session.load();
-    session.open();
+    await session.open();
 
     await session.copy();
 
@@ -70,7 +70,7 @@ describe("ShareLinkSession, copying the link and its QR code (share_link/IN_THE_
       writeText: () => write.promise,
     });
     await session.load();
-    session.open();
+    await session.open();
     const copying = session.copy();
     expect(copied).toEqual([URL_OF_LINK]);
 

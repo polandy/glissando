@@ -17,6 +17,8 @@ function gear(updateWaiting: boolean): HTMLButtonElement {
     onOpen: () => {},
     onSettings: () => {},
     onOpenFile: () => {},
+    onDrop: () => {},
+    onDropError: () => {},
     notice: null,
     onDismissNotice: () => {},
     onReload: () => {},

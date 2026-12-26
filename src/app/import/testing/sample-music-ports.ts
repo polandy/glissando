@@ -1,0 +1,63 @@
+import type { SampleTrackId } from "../../../sample-music/sample-tracks";
+import type { SampleSongPickPorts } from "../../sample-music/sample-song-pick";
+
+export function sampleMusicPorts(
+  overrides: Partial<SampleSongPickPorts> = {},
+): SampleSongPickPorts {
+  return {
+    baseUrl: "https://assets.example/music/",
+    fetch: () => Promise.reject(new Error("no download expected in this test")),
+    hasMusic: () => Promise.resolve(false),
+    musicBlob: () => Promise.reject(new Error("not stored")),
+    ...overrides,
+  };
+}
+
+/** A download the test drives by hand: starts, then is told to succeed, fail or stay open. */
+export function heldDownload() {
+  let resolve: (result: {
+    ok: boolean;
+    status: number;
+    body: ReadableStream<Uint8Array> | null;
+  }) => void = () => undefined;
+  let reject: (error: unknown) => void = () => undefined;
+  let signal: AbortSignal | undefined;
+  let markStarted: () => void = () => undefined;
+  const started = new Promise<void>((markResolve) => (markStarted = markResolve));
+  const urls: string[] = [];
+  const body = (): ReadableStream<Uint8Array> =>
+    new ReadableStream({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode("sample bytes"));
+        controller.close();
+      },
+    });
+  return {
+    started,
+    urls,
+    fetch: ((url: string, init: { readonly signal?: AbortSignal }) => {
+      urls.push(url);
+      signal = init.signal;
+      markStarted();
+      return new Promise((res, rej) => {
+        resolve = res;
+        reject = rej;
+      });
+    }) as SampleSongPickPorts["fetch"],
+    respond: () => resolve({ ok: true, status: 200, body: body() }),
+    failHttp: () => resolve({ ok: false, status: 500, body: null }),
+    failNetwork: () => reject(new Error("network down")),
+    aborted: () => signal?.aborted === true,
+  };
+}
+
+/** Sample-music ports of a device that already holds exactly `trackIds`. */
+export function holding(...trackIds: readonly SampleTrackId[]): SampleSongPickPorts {
+  const ids = trackIds.map((id) => `sample-${id}`);
+  return sampleMusicPorts({
+    hasMusic: (id) => Promise.resolve(ids.includes(id)),
+    musicBlob: () => Promise.resolve(new Blob(["device copy"], { type: "audio/mpeg" })),
+  });
+}
+
+export const ONLINE = { isOnline: () => true };

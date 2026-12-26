@@ -21,6 +21,8 @@ add_step source-sizes scripts/source-sizes.sh
 add_step fix-classes scripts/fix-classes.test.sh
 add_step docs-duty-test scripts/docs-duty.test.sh
 add_step ci-tree-reuse-test scripts/ci-tree-reuse.test.sh
+add_step ci-browser-debug scripts/ci-browser-debug.test.sh
+add_step ci-concurrency scripts/ci-concurrency.test.sh
 add_step fail-messages scripts/fail-messages.test.sh
 add_step test-first-test scripts/test-first.test.sh
 add_step code-map scripts/code-map.sh
@@ -29,6 +31,7 @@ add_step raw-error-text scripts/no-raw-error-text.sh
 add_step svelte-ignore-cap scripts/svelte-ignore-cap.sh
 add_step unused-exports scripts/unused-exports.sh
 add_step pins scripts/pins.sh
+add_step object-kernels-test scripts/build-object-kernels.test.sh
 add_step release-pages scripts/release-pages.test.sh
 add_step wait-for-artifact scripts/wait-for-artifact.test.sh
 add_step e2e-ids scripts/e2e-ids.sh

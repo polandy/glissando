@@ -1,13 +1,6 @@
 import { flushSync } from "svelte";
 import { describe, expect, it } from "vitest";
-import {
-  arrangementWith,
-  mountStrip,
-  nameOf,
-  press,
-  text,
-  tiles,
-} from "../testing/import-pictures-strip-fixtures";
+import { mountStrip, press, text, tiles } from "../testing/import-pictures-strip-fixtures";
 
 describe("ImportPicturesStrip, placeholders", () => {
   it("shimmers a placeholder for a picture without a thumbnail yet and for each pending file, only the first running", () => {
@@ -53,8 +46,8 @@ describe("ImportPicturesStrip, viewing and removing", () => {
 });
 
 describe("ImportPicturesStrip, the selection bar", () => {
-  it("while adding, without arranging, offers only View and Remove, no Earlier or Later", () => {
-    const { target } = mountStrip({ ids: ["a", "b"], arrangement: null });
+  it("offers only View and Remove, no Earlier or Later", () => {
+    const { target } = mountStrip({ ids: ["a", "b"] });
 
     tiles(target)[0]?.click();
     flushSync();
@@ -64,33 +57,15 @@ describe("ImportPicturesStrip, the selection bar", () => {
     const labels = [...(bar?.querySelectorAll("button") ?? [])].map((button) => text(button));
     expect(labels).toEqual(["Ansehen", "Entfernen", "Fertig"]);
   });
+});
 
-  it("while arranging a new slideshow, also offers Earlier and Later", () => {
-    const arrangement = arrangementWith(["a", "b", "c"]);
-    const { target } = mountStrip({ ids: ["a", "b", "c"], arrangement });
+describe("ImportPicturesStrip, the strip head", () => {
+  it("offers Select but no Shuffle, as there is no arranging", () => {
+    const { target } = mountStrip({ ids: ["a", "b"] });
 
-    tiles(target)[1]?.click();
-    flushSync();
-
-    const bar = target.querySelector('[role="toolbar"]');
-    const labels = [...(bar?.querySelectorAll("button") ?? [])].map(nameOf);
-    expect(labels).toEqual(["Früher", "Später", "Ansehen", "Entfernen", "Fertig"]);
-  });
-
-  it("shows Earlier and Later as icons named by their words, which are also their tooltips", () => {
-    const arrangement = arrangementWith(["a", "b", "c"]);
-    const { target } = mountStrip({ ids: ["a", "b", "c"], arrangement });
-
-    tiles(target)[1]?.click();
-    flushSync();
-
-    const bar = target.querySelector('[role="toolbar"]');
-    for (const name of ["Früher", "Später"]) {
-      const move = bar?.querySelector(`button[aria-label="${name}"]`);
-      expect(move?.querySelector("svg")).not.toBeNull();
-      expect(move?.getAttribute("title")).toBe(name);
-      expect(text(move)).toBe("");
-    }
+    const head = target.querySelector(".strip-head");
+    expect(head?.querySelector('button[aria-label="Auswählen"]')).not.toBeNull();
+    expect(head?.querySelector('button[aria-label="Mischen"]')).toBeNull();
   });
 });
 

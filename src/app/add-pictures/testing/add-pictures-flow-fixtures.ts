@@ -74,6 +74,8 @@ class FakeSession {
 
 export function setUp() {
   const log: string[] = [];
+  /** The slideshows that got their chosen pictures. */
+  const addedTo: string[] = [];
   const opened: Route[] = [];
   const toasts: ToastMessage[] = [];
   const errors: unknown[] = [];
@@ -91,13 +93,14 @@ export function setUp() {
     },
     toaster: { show: (toast) => toasts.push(toast) },
     focusPass: { start: () => log.push("look for focus") },
+    committed: (slideshowId) => addedTo.push(slideshowId),
     reportError: (error) => errors.push(error),
     goneText: () => GONE_TEXT,
     refusalToast: (reason) => refusalToast(reason, createTranslator("en")),
   });
   const states: AddPicturesFlowState<FakeSession>[] = [];
   flow.subscribe((state) => states.push(state));
-  return { flow, log, opened, toasts, errors, sessions, states };
+  return { flow, log, addedTo, opened, toasts, errors, sessions, states };
 }
 
 export async function committing(ids: readonly string[]) {

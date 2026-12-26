@@ -28,7 +28,7 @@ with `src/` or `docs/`.
 
 - C2 Menu exists four times with different sizes and keys: `MoreMenu`, `AddPicturesMenu` (no arrow keys), `start/CardMenu`, `music-editor/InfoButton` — build `Menu`.
 - C3 Text field exists seven times (38 px with and without the coarse 44 px, 1.5 px accent borders, focus by border colour): `FilterField`, `CaptionField`, `ChapterSheet`, `CardTitleFields`, `TitleEditor`, `RenameDialog` — build `TextField`.
-- C4 Slider exists six times (`ClipScrub`, `PictureLengthSlider`, `ClipSoundPanel`, `VolumeSection`, `CardFadeSlider` unstyled) — build `Slider`.
+- C4 Seven local sliders beside the shared one (`ClipScrub`, `PictureLengthSlider`, `SecondsSlider` (from 2 s, live while dragged), `ClipSoundPanel`, `VolumeSection`, `CardFadeSlider` unstyled) — move them to `components/Slider.svelte`.
 - C5 Progress bar exists about ten times at 8, 6, 3 and 2 px with pill and 3 px ends (`ExportRunning`, `PageRunning`, `GlissandoFileSheet`, `BlockingOverlay`, `PicturesProgress`, `ExportIndicator`) — build `ProgressBar`; the header's save line is 3 px, the search's 2 px.
 - C6 Segmented control exists five times: `ChipRow`, `picture-editor/ViewSwitch`, `MotionPanel` `.keys`, `immich/BrowserTabs`, `frame/FrameSetupScreen` `.opt`.
 - C7 Switch re-implemented in `picture-editor/LayoutSection.svelte`.
@@ -38,7 +38,7 @@ with `src/` or `docs/`.
 - C11 Skeleton shimmer copied in five files; empty states are all local (`NoMusicCard`, `StartScreen`, `PictureIntakeEmpty`, `immich/BrowseState`) — build `Skeleton` and an empty-state pattern.
 - C12 Cards: `.card` used 15 times, about 30 files draw their own radius-large box.
 - C13 Disabled opacity is 0.3, 0.45, 0.5, 0.55 or 0.6 depending on the component (`Switch`, `ViewerRoundButton`, `SampleTrackCard`, `FocusSheetFooter`).
-- C14 Steppers disagree: `SecondsStepper` uses `disabled`, `music-editor/TrimSection` `aria-disabled`.
+- C14 The stepper in `music-editor/TrimSection` uses `aria-disabled` and 34 px buttons of its own; the concept says `disabled` and 38 px default buttons.
 - C15 Sheet headers differ: Share has a display title and ✕; Mood and Look have an eyebrow, a pill and no ✕, only "Done".
 - C16 `components/Dialog.svelte` hard-codes `id="dialog-title"`; `BlockingOverlay` and `PictureViewer` are custom dialogs, not native `<dialog>`.
 - C17 The slideshow panel shows Music/Mood/Look as value-left chips on phone and label-left, value-right rows on desktop, with "automatic" under Look only on desktop.
@@ -54,16 +54,17 @@ with `src/` or `docs/`.
 - I7 Four animating components have no reduced-motion form: `Switch`, `ViewerTopBar`, `ViewerBottomBar`, `frame/FrameControls`.
 - I8 Hover styles are not behind `hover: hover` (five uses only).
 - I9 The player's keys are implemented twice (`player/player-keys.ts`, `src/export-player/page-keys.ts`).
+- I10 At 320 px the "+" button of a sample song tile covers the middle of its play button (`sample-music/SampleMusicGrid.svelte`).
 
 ## Copy
 
 - W2 "downscales" (`import` lead, `add.leadDownscale`) and "originals" are banned by the glossary.
-- W3 Glossary breaks in the catalogue: "Reset" (`clip.reset`), "Delete chapter" / "Chapter deleted", "Caption cleared", "Back to None", "Transitions back to crossfade", "trimmed to", "Video" for a clip (`clip.badge`), "Cut on the beat", "Saved on the server", "about 8 MB".
+- W3 Glossary breaks in the catalogue: "Reset" (`clip.reset`), "Delete chapter" / "Chapter deleted", "Caption cleared", "Back to None", "trimmed to", "Video" for a clip (`clip.badge`), "Cut on the beat", "Saved on the server", "about 8 MB".
 - W4 Ellipsis in three forms: no-break space (14), plain space (23), none (11: "Loading demo…", "Measuring…").
 - W5 Percent as "34 %" and "34%"; straight apostrophes in about 70 strings beside curly quotes.
 - W6 Toasts end with and without a full stop ("Saved to Downloads." / "Slideshow deleted" / "Couldn't copy the slideshow.").
 - W7 `docs/dev/app/SCREENS.md` still says "Fine settings" and "Add media"; `docs/dev/app/GLISSANDO_FILE_SCREENS.md` still says "Exporting … 34 %"; the app says "More settings", "Add pictures", "Saving … 34 %". The catalogue key `slideshow.fineSettings` and `FineSettings.svelte` keep the old name.
-- W8 The separator in "or choose a folder · on a desktop, drop them here too" (import step 1) has uneven room around the dot at 390 px.
+- W8 The separator in "or choose a folder · on a desktop, drop them here too" (the add screen) has uneven room around the dot at 390 px.
 - W9 Dates in the strip are numeric ("01/07/2025"), on the card "2 Nov".
 
 ## Accessibility
@@ -73,5 +74,4 @@ with `src/` or `docs/`.
 
 ## Process
 
-- P1 `scripts/ux-tour` is stale ("Choose media", "Fine settings") and captures light only — refresh it and add dark and 820 px, so the checklist's screenshots come from one command.
 - P2 No cheap check for raw values — a lint for raw px spacing, z-index and durations in `*.svelte` once T1, T7 and T8 are in.

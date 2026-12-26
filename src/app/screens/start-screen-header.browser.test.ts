@@ -27,6 +27,8 @@ async function mountStart(width: number, height: number, theme: string): Promise
     onOpen: () => {},
     onSettings: () => {},
     onOpenFile: () => {},
+    onDrop: () => {},
+    onDropError: () => {},
     notice: null,
     onDismissNotice: () => {},
     onReload: () => {},

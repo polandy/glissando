@@ -1,5 +1,9 @@
 import { flushSync } from "svelte";
-import { KEYBOARD_FOCUS, type ControlsVisibility } from "../../ui-kit/controls-visibility";
+import {
+  KEYBOARD_FOCUS,
+  tapReveal,
+  type ControlsVisibility,
+} from "../../ui-kit/controls-visibility";
 
 const FOCUSABLE = "button:not(:disabled), input:not(:disabled)";
 
@@ -22,8 +26,10 @@ export function playerRevealHandlers(controls: ControlsVisibility, root: () => H
       target.focus();
     }
   };
+  const tap = tapReveal(controls);
   const handlers = {
-    onpointermove: () => controls.reveal(),
+    onpointerdown: tap.onpointerdown,
+    onpointermove: tap.onpointermove,
     onfocusin: (event: FocusEvent) => {
       controls.hold(event.target instanceof Element && event.target.matches(KEYBOARD_FOCUS));
     },
@@ -33,5 +39,5 @@ export function playerRevealHandlers(controls: ControlsVisibility, root: () => H
       }
     },
   };
-  return { handlers, onTab };
+  return { handlers, onTab, onStageClick: tap.onclick };
 }

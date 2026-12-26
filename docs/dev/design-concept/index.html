@@ -1068,6 +1068,10 @@
         gap: var(--gl-space-2);
         min-width: 0;
       }
+      .row > span.badge {
+        flex: none;
+        display: inline-flex;
+      }
       .row b {
         font-weight: var(--gl-weight-medium);
       }
@@ -1552,35 +1556,52 @@
         display: grid;
         gap: var(--gl-space-16);
       }
-      .cover-play {
+      .play-cover {
         position: relative;
-        display: block;
-        width: 100%;
+        display: flex;
+        flex-wrap: wrap;
+        align-content: flex-end;
+        gap: var(--gl-space-8);
         aspect-ratio: 16 / 9;
-        padding: 0;
-        border: 0;
+        padding: var(--gl-space-12);
         border-radius: var(--gl-radius-large);
-        cursor: pointer;
       }
-      .cover-play .pic {
+      .play-cover > .pic {
         position: absolute;
         inset: 0;
         border-radius: inherit;
       }
-      .cover-play .pill {
+      .play-cover button {
+        display: flex;
+        padding: 0;
+        border: 0;
+        background: none;
+        cursor: pointer;
+      }
+      .cover-play::after {
+        content: "";
         position: absolute;
-        left: var(--gl-space-12);
-        bottom: var(--gl-space-12);
+        inset: 0;
+      }
+      .cover-tv {
+        z-index: 1;
+      }
+      .play-cover .pill {
+        position: relative;
         display: flex;
         align-items: center;
         gap: var(--gl-space-8);
         height: 30px;
         padding: 0 var(--gl-space-12);
         border-radius: var(--gl-radius);
-        background: var(--gl-accent);
-        color: var(--gl-accent-ink);
+        background: var(--gl-surface);
+        color: var(--gl-ink);
         font-size: var(--gl-size-label);
         font-weight: var(--gl-weight-semibold);
+      }
+      .play-cover .cover-play .pill {
+        background: var(--gl-accent);
+        color: var(--gl-accent-ink);
       }
       .panel {
         display: grid;
@@ -1819,6 +1840,10 @@
         <circle cx="12" cy="12" r="1.2" />
         <circle cx="19" cy="12" r="1.2" />
       </symbol>
+      <symbol id="i-tv" viewBox="0 0 24 24">
+        <rect x="3" y="7" width="18" height="13" rx="2" />
+        <path d="M8 3l4 4 4-4" />
+      </symbol>
       <symbol id="i-image" viewBox="0 0 24 24">
         <rect x="3" y="4.5" width="18" height="15" rx="2.5" />
         <circle cx="9" cy="10" r="1.8" />
@@ -1881,6 +1906,10 @@
       <symbol id="i-files" viewBox="0 0 24 24">
         <rect x="7" y="3" width="13" height="16" rx="1.5" />
         <path d="M4 7v12.5A1.5 1.5 0 005.5 21H16" />
+      </symbol>
+      <symbol id="i-link" viewBox="0 0 24 24">
+        <path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1" />
+        <path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1" />
       </symbol>
       <symbol id="i-reset" viewBox="0 0 24 24">
         <path d="M4.5 12a7.5 7.5 0 102.2-5.3L4.5 9M4.5 4.5V9H9" />
@@ -2192,14 +2221,11 @@
             <div class="dc-spec">
               <h3>Rows</h3>
               <div class="rows">
-                <button class="row">
-                  <span><small>Transitions</small><b>Crossfade, long</b></span
-                  ><svg class="ic"><use href="#i-right" /></svg></button
-                ><button class="row is-hover">
+                <button class="row is-hover">
                   <span><small>Portrait pictures</small><b>Automatic</b></span
                   ><svg class="ic"><use href="#i-right" /></svg></button
                 ><button class="row is-disabled" aria-disabled="true">
-                  <span><b>Show on TV</b><small>Needs your Glissando server</small></span
+                  <span><b>Picture frame</b><small>Needs your Glissando server</small></span
                   ><svg class="ic"><use href="#i-right" /></svg>
                 </button>
               </div>
@@ -2275,6 +2301,55 @@
                   until it is done.
                 </div>
               </div>
+              <div class="notice warn" role="status">
+                <svg class="ic"><use href="#i-info" /></svg>
+                <div>
+                  <b>1 file could not be read as a picture and was skipped:</b> notes.txt. The other
+                  12 pictures are in.
+                  <div>
+                    <button class="btn small">OK</button>
+                  </div>
+                </div>
+              </div>
+              <div class="notice warn">
+                <svg class="ic"><use href="#i-info" /></svg>
+                <div>
+                  <b>12 pictures did not make it in.</b> The tab was closed while they were coming
+                  in. What is already here is safe.
+                  <div>
+                    <button class="btn small">Choose them again</button>
+                    <button class="btn ghost small">Leave it</button>
+                  </div>
+                  <small class="muted">Pictures already in the slideshow are skipped.</small>
+                </div>
+              </div>
+              <div class="notice mint">
+                <svg class="ic"><use href="#i-info" /></svg>
+                <div>
+                  <b>Bringing in your pictures · 12 of 80</b>
+                  <div class="bar" style="margin-block: var(--gl-space-8)">
+                    <i style="width: 15%"></i>
+                  </div>
+                  You can already play, sort and remove. Keep this tab open until all are in.
+                  <div>
+                    <button class="btn small">Stop</button>
+                  </div>
+                </div>
+              </div>
+              <div class="notice mint">
+                <svg class="ic"><use href="#i-info" /></svg>
+                <div>
+                  <b>2 pictures set aside</b> because they are blurry or nearly the same as a
+                  sharper one. They are not in the slideshow.
+                  <div>
+                    <button class="btn small">Look at them</button>
+                    <button class="btn ghost small">Take all in</button>
+                  </div>
+                </div>
+                <button class="icon-btn small" aria-label="Dismiss">
+                  <svg class="ic small"><use href="#i-close" /></svg>
+                </button>
+              </div>
             </div>
             <div class="dc-spec">
               <h3>Toast: plain 6 s, with action stays, error stays</h3>
@@ -2317,8 +2392,7 @@
               <div class="sheet">
                 <div class="sheet-head">
                   <div>
-                    <h3>Mood <span class="badge accent">Calm</span></h3>
-                    <p class="helper">Sets picture length, transitions and motion.</p>
+                    <h3>Mood</h3>
                   </div>
                   <button class="icon-btn" aria-label="Close">
                     <svg class="ic"><use href="#i-close" /></svg>
@@ -2642,7 +2716,7 @@
           <div class="lib-grid">${cards}<button class="card lib-card new" data-new>${ic("plus", "large")}New slideshow</button></div>`;
         const empty = `<div class="hero">${logo.replace('width="28" height="24"', 'width="112" height="96"')}
           <h1 class="title">Pictures in, slideshow out.</h1>
-          <p>Choose pictures and a piece of music — Glissando takes care of order, zoom and transitions. Everything stays on this device.</p>
+          <p>Choose pictures and a piece of music — Glissando takes care of order, zoom and transitions. Everything stays on this device unless you send it.</p>
           <button class="btn primary large" data-new>${ic("plus")}New slideshow</button>
           <button class="btn ghost" data-toast="Nothing to open in the mockup">Open .glissando file</button></div>`;
         device.innerHTML = `<div class="screen">${header(
@@ -2720,7 +2794,7 @@
            <button class="icon-btn" aria-label="More" data-toast="The More menu: Faces and subjects …, Delete slideshow">${ic("more")}</button>`,
         )}<main class="content"><div class="show">
           <div class="main">
-            <button class="cover-play" data-play aria-label="Play, ${show.length}">${pic(0)}<span class="pill">${ic("play", "small fill")}Play${SEP}<span class="mono">${show.length}</span></span></button>
+            <div class="play-cover">${pic(0)}<button class="cover-play" data-play aria-label="Play, ${show.length}"><span class="pill">${ic("play", "small fill")}Play${SEP}<span class="mono">${show.length}</span></span></button><button class="cover-tv" data-toast="Opens the Show on TV sheet"><span class="pill">${ic("tv", "small")}On TV</span></button></div>
             <div class="strip-head"><div><span class="eyebrow">Pictures${SEP}<span class="mono">${state.pictures.length}</span></span><span class="muted">Sorted by capture date</span></div>
               <button class="btn" data-toast="Pictures shuffled" data-undo>${ic("shuffle")}Shuffle</button>
               <button class="btn" data-select aria-pressed="${state.selecting}">${ic("select")}Select</button>
@@ -2737,7 +2811,6 @@
             </div>
             <button class="fold" aria-expanded="${state.more}" data-fold>More settings${ic("down")}</button>
             <div class="rows" ${state.more ? "" : "hidden"}>
-              <button class="row" data-toast="Opens the Transitions sheet"><span><small>Transitions</small><b>Crossfade, long</b></span>${ic("right")}</button>
               <button class="row" data-toast="Opens the Portrait pictures sheet"><span><small>Portrait pictures</small><b>Automatic</b></span>${ic("right")}</button>
               <div class="switch-row" style="padding:0 var(--gl-space-12)"><div><b>Trip chapters</b><p class="helper">A short slide wherever the trip moves on to a new place.</p></div><button class="switch" role="switch" aria-checked="true" aria-label="Trip chapters"></button></div>
             </div>
@@ -2755,6 +2828,12 @@
         "No mood": "Your settings",
       };
 
+      const MOOD_SAYS = {
+        Calm: "Each picture stays about 7 s. Soft crossfades, gentle motion.",
+        Lively: "Each picture stays about 3 s. Mixed transitions, strong motion.",
+        "No mood": "Each picture stays about 5 s. Between pictures: Crossfade. Motion: Automatic.",
+      };
+
       function openMoodSheet() {
         const tiles = Object.entries(MOODS)
           .map(
@@ -2764,16 +2843,18 @@
           .join("");
         const sheet =
           layer(`<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mood-title">
-          <div class="sheet-head"><div><h3 id="mood-title">Mood <span class="badge accent" id="mood-badge">${state.mood}</span></h3><p class="helper">Sets picture length, transitions and motion. Pictures with a chosen value keep it.</p></div>
+          <div class="sheet-head"><div><h3 id="mood-title">Mood</h3></div>
             <button class="icon-btn" aria-label="Close" data-close>${ic("close")}</button></div>
           <div class="sheet-body"><div class="tiles" role="radiogroup" aria-label="Mood">${tiles}</div>
-            <div class="switch-row"><div><b>Follow the music’s energy</b><p class="helper">Slower when it’s quiet, quicker when it’s loud.</p></div><button class="switch" role="switch" aria-checked="false" aria-label="Follow the music’s energy"></button></div></div>
+            <div class="switch-row"><div><b>Follow the music’s energy</b><p class="helper">Slower when it’s quiet, quicker when it’s loud.</p></div><button class="switch" role="switch" aria-checked="false" aria-label="Follow the music’s energy"></button></div>
+            <p role="status">${MOOD_SAYS[state.mood]}</p>
+            <p class="helper">Pictures with a chosen picture length, transition or motion keep them.</p></div>
           <div class="actions"><button class="btn ghost small left" data-mood="Calm">${ic("reset", "small")}Back to automatic</button><button class="btn primary" data-close>Done</button></div></div>`);
         sheet.el.addEventListener("click", (event) => {
           const mood = event.target.closest("[data-mood]")?.dataset.mood;
           if (mood) {
             state.mood = mood;
-            $("#mood-badge", sheet.el).textContent = mood;
+            $('[role="status"]', sheet.el).textContent = MOOD_SAYS[mood];
             $$('[role="radio"]', sheet.el).forEach((tile) =>
               tile.setAttribute("aria-checked", String(tile.dataset.mood === mood)),
             );
@@ -2786,20 +2867,33 @@
       }
 
       const SHARE_ROWS = [
-        ["video", "film", "Video", "An MP4 for any player or a messenger", "Save video"],
         [
-          "page",
-          "page",
-          "Web page",
-          "One file that plays in any browser, offline",
-          "Save web page",
+          "link",
+          "link",
+          "Send a link",
+          "They tap it and watch in the browser. Nothing to install. Puts a copy on your Glissando server first.",
+          "Make the link",
+        ],
+        [
+          "video",
+          "film",
+          "Send a video",
+          `A file for a messenger${SEP}takes about as long as the slideshow`,
+          "Save video",
         ],
         [
           "file",
           "files",
-          "Glissando file",
-          `To open in Glissando and edit on, ca.${NBSP}184${NBSP}MB`,
+          "Save the whole slideshow",
+          `To carry on at another device, or as a backup${SEP}about${NBSP}184${NBSP}MB`,
           "Save file",
+        ],
+        [
+          "page",
+          "page",
+          "Save as a web page",
+          "One file that plays in a browser without Glissando",
+          "Save web page",
         ],
       ];
       let saveTimer;
@@ -2809,10 +2903,11 @@
           `<div class="sheet-head">${back ? `<button class="icon-btn" aria-label="Back" data-step="choose">${ic("back")}</button>` : ""}<div><h3 id="share-title">${title}</h3><p class="helper">Summer in the hills${SEP}<span class="mono">30</span>&nbsp;pictures${SEP}<span class="mono">3:25</span>${SEP}with music</p></div><button class="icon-btn" aria-label="Close" data-close>${ic("close")}</button></div>`;
         let body;
         if (step === "choose") {
-          body = `${head("Share")}<div class="sheet-body"><span class="eyebrow">Save a copy${SEP}as it is now</span><div class="dc-group" style="gap:var(--gl-space-8)">${SHARE_ROWS.map(
-            ([id, icon, title, text]) =>
-              `<button class="row boxed" data-step="${id}" ${state.saving !== null && id !== "video" ? 'aria-disabled="true" style="opacity:.45"' : ""}><span class="well">${ic(icon)}</span><span><b>${title}</b><small>${state.saving !== null ? (id === "video" ? `Saving${NBSP}…${NBSP}${state.saving}${NBSP}%` : "Once the running save is done") : text}</small></span>${ic("right")}</button>`,
-          ).join("")}</div></div>`;
+          const row = ([id, icon, title, text]) =>
+            `<button class="row boxed" ${id === "tv" ? "data-close" : `data-step="${id}"`} ${state.saving !== null && state.savingStep !== "file" && id === "file" ? 'aria-disabled="true" style="opacity:.45"' : ""}><span class="well">${ic(icon)}</span><span><b>${title}</b><small>${state.saving !== null && id === "file" ? (state.savingStep === "file" ? `Saving${NBSP}…${NBSP}${state.saving}${NBSP}%` : "Once the running save is done") : text}</small></span>${id === "link" ? '<span class="badge accent">Best</span>' : ""}${ic("right")}</button>`;
+          const group = (title, rows) =>
+            `<span class="eyebrow">${title}</span><div class="dc-group" style="gap:var(--gl-space-8)">${rows.map(row).join("")}</div>`;
+          body = `${head("Share")}<div class="sheet-body">${group("Send to someone", SHARE_ROWS.slice(0, 2))}${group("Watch together", [["tv", "tv", "Show on a TV", "Your phone becomes the remote"]])}${group("Keep or move", SHARE_ROWS.slice(2))}</div>`;
         } else {
           const [, , title, , action] = SHARE_ROWS.find(([id]) => id === step);
           const running = state.saving !== null;
@@ -2823,9 +2918,11 @@
                 ? `<div class="notice mint" role="status">${ic("check")}<div>Saved to Downloads.</div></div>`
                 : running
                   ? `<div><div class="dc-row" style="justify-content:space-between"><span>Saving${NBSP}…</span><span class="mono" id="save-pct">${state.saving}${NBSP}%</span></div><div class="bar" style="margin-top:var(--gl-space-6)"><i id="save-bar" style="width:${state.saving}%"></i></div><p class="helper" style="margin-top:var(--gl-space-8)">You can close this and keep working. The progress stays in the header.</p></div>`
-                  : `<div class="radios" role="radiogroup" aria-label="Size"><button class="radio" role="radio" aria-checked="true"><span><b>Full HD</b><small class="helper">Plays everywhere, ca.${NBSP}120${NBSP}MB</small></span>${ic("check")}</button><button class="radio" role="radio" aria-checked="false"><span><b>4K</b><small class="helper">For a large TV, ca.${NBSP}410${NBSP}MB</small></span>${ic("check")}</button></div>`
+                  : step === "link"
+                    ? `<p class="helper">Anyone with the link can watch in a browser, with its music. They see nothing else of yours.</p><p class="helper">This slideshow is on this device. To make the link work, Glissando puts a copy of it on your own Glissando server (about${NBSP}<span class="mono">38</span>${NBSP}MB). Nothing goes anywhere else.</p>`
+                    : `<div class="radios" role="radiogroup" aria-label="Size"><button class="radio" role="radio" aria-checked="true"><span><b>Full HD</b><small class="helper">Plays everywhere, ca.${NBSP}120${NBSP}MB</small></span>${ic("check")}</button><button class="radio" role="radio" aria-checked="false"><span><b>4K</b><small class="helper">For a large TV, ca.${NBSP}410${NBSP}MB</small></span>${ic("check")}</button></div>`
             }</div>
-            <div class="actions">${done ? `<button class="btn primary" data-close>Done</button>` : running ? `<button class="btn ghost" data-cancel>Cancel</button>` : `<button class="btn ghost" data-step="choose">Back</button><button class="btn primary" data-save="${step}">${action}</button>`}</div>`;
+            <div class="actions">${done ? `<button class="btn primary" data-close>Done</button>` : running ? `<button class="btn ghost" data-cancel>Cancel</button>` : `<button class="btn ghost" data-step="choose">Back</button><button class="btn primary" ${step === "link" ? "data-close" : `data-save="${step}"`}>${action}</button>`}</div>`;
         }
         const sheet = layer(
           `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="share-title">${body}</div>`,
@@ -2853,6 +2950,7 @@
       }
       function startSave(step) {
         state.saving = 0;
+        state.savingStep = step;
         state.saved = null;
         renderSlideshow();
         openShare(step);

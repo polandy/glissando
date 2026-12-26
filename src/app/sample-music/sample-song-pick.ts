@@ -20,12 +20,16 @@ export interface SampleSongPickPorts extends SampleDownloadPorts {
 export type SampleSongPickResult =
   | { readonly kind: "onDevice"; readonly file: File }
   | { readonly kind: "downloaded"; readonly file: File }
-  | { readonly kind: "aborted" }
-  | { readonly kind: "failed"; readonly cause: SampleDownloadResult };
+  | { readonly kind: typeof PICK_ABORTED }
+  | { readonly kind: typeof PICK_FAILED; readonly cause: SampleDownloadResult };
+
+export const DOWNLOADING_SAMPLE = "downloadingSample";
+export const PICK_ABORTED = "aborted";
+export const PICK_FAILED = "failed";
 
 /** A sample track's row while it downloads, keyed and titled for the song list (SAMPLE_MUSIC.md). */
 export interface DownloadingSampleSong {
-  readonly kind: "downloadingSample";
+  readonly kind: typeof DOWNLOADING_SAMPLE;
   readonly trackId: SampleTrackId;
   readonly title: string;
   /** From 0 to 1. */
@@ -65,19 +69,6 @@ export function sampleTrackIsAdded<Song extends SampleRowLike>(
   );
 }
 
-/** The row (chosen, downloading or failed) holding `trackId` among `songs`, if any. */
-export function sampleTrackRow<Song extends SampleRowLike>(
-  songs: readonly Song[],
-  trackId: SampleTrackId,
-): Song | undefined {
-  return songs.find(
-    (song) =>
-      ((song.kind === "downloadingSample" || song.kind === "failedSampleDownload") &&
-        song.trackId === trackId) ||
-      (song.kind === "chosen" && song.sample?.trackId === trackId),
-  );
-}
-
 /** A `File` like a picked MP3, taking the same path (ADR-0042); on-device skips `onProgress`. */
 export async function pickSampleTrack(
   track: SampleTrack,
@@ -97,8 +88,8 @@ export async function pickSampleTrack(
     (receivedBytes, totalBytes) => onProgress(totalBytes === 0 ? 1 : receivedBytes / totalBytes),
     signal,
   );
-  if (result.kind === "aborted") return { kind: "aborted" };
-  if (result.kind !== "success") return { kind: "failed", cause: result };
+  if (result.kind === PICK_ABORTED) return { kind: PICK_ABORTED };
+  if (result.kind !== "success") return { kind: PICK_FAILED, cause: result };
   return { kind: "downloaded", file: toSampleFile(track, new Blob([result.bytes])) };
 }
 

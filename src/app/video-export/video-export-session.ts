@@ -145,7 +145,7 @@ export class VideoExportSession<Preview> {
     this.#choose(this.#preset ?? this.#capabilities.defaultPreset);
   }
 
-  /** "Teilen …" or "Herunterladen" for a finished private file. */
+  /** "Schicken …" or "Herunterladen" for a finished private file. */
   async deliver(): Promise<void> {
     const state = this.#state;
     if (state.kind !== "done") {

@@ -1,4 +1,4 @@
-# Docs duty (WORKFLOW.md): a change to a non-test file under the left prefix needs a change under
+# Docs duty (workflow/WORKING_AGREEMENT.md): a change to a non-test file under the left prefix needs a change under
 # one of the right-hand paths in the same PR. One rule per line: <code prefix> -> <doc path>...
 # The longest matching prefix owns a file. A doc path ending in "/" matches the whole folder. Exception: an `Docs-Exempt: <code prefix>:
 # <reason>` line in the PR body or a commit message.

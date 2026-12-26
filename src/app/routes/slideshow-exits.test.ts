@@ -6,6 +6,8 @@ import { SlideshowEditor } from "../editing/slideshow-editor";
 import { FakeScheduler } from "../../ui-kit/testing/fake-scheduler";
 import { Toaster, type ToastMessage } from "../toast/toaster";
 import { deleteShownSlideshow, leaveWithToast } from "./slideshow-exits";
+import { createStorageChosenSongMarks } from "../sample-music/chosen-song-marks";
+import { createMemoryStorage } from "../testing/memory-storage";
 
 const SHOW: StoredSlideshow = {
   id: "show",
@@ -58,7 +60,6 @@ function editorOver(store: MemoryLibraryStore, toaster: Toaster): SlideshowEdito
     motionAutomaticText: () => "Bewegung wieder automatisch",
     timingAutomaticText: () => "Zeitablauf wieder automatisch",
     captionClearedText: () => "Bildtitel entfernt",
-    slideshowTransitionResetText: () => "Übergänge wieder auf Überblenden",
     openingCardRemovedText: () => "Titelbild entfernt",
     closingCardRemovedText: () => "Schlussbild entfernt",
     chapterDeletedText: () => "Kapitel gelöscht",
@@ -68,7 +69,9 @@ function editorOver(store: MemoryLibraryStore, toaster: Toaster): SlideshowEdito
     portraitPicturesResetText: () => "Hochformatbilder wieder automatisch",
     lookResetText: () => "Look entfernt",
     moodResetText: () => "Stimmung ausgeschaltet",
-    moodNowCustomText: () => "Keine Stimmung ist an",
+    moodLeftKeepsRestText: () => "",
+    moodStyleResetText: () => "",
+    moodRepeatOnText: () => "",
     songRemovedText: () => "Song entfernt",
     shuffledText: () => "",
     sortedByDateText: () => "",
@@ -76,11 +79,16 @@ function editorOver(store: MemoryLibraryStore, toaster: Toaster): SlideshowEdito
     pairRejoinedText: () => "",
     pairRejoinedSplitText: () => "",
     random: () => 0,
+    chosenSongMarks: { remove: () => {} },
     automaticTitle: () => "Juli 2025",
     locale: () => "de-DE",
     focusOf: () => undefined,
   });
 }
+
+const noMarks = () => createStorageChosenSongMarks(createMemoryStorage(), () => {});
+
+const noneSetAside = { forget: () => Promise.resolve() };
 
 describe("deleteShownSlideshow", () => {
   it("closes the editor's undo toast before deleting, so no undo can bring the slideshow back", async () => {
@@ -91,16 +99,49 @@ describe("deleteShownSlideshow", () => {
     editor.remove("b");
     expect(toaster.current?.text).toBe("Bild entfernt");
 
-    await deleteShownSlideshow(store, "show", editor);
+    await deleteShownSlideshow(store, "show", editor, noMarks(), noneSetAside);
 
     expect(store.toastAtDeletion).toBeNull();
     expect(await store.listSlideshows()).toEqual([]);
   });
 
+  it("forgets the slideshow's mark on its suggested song", async () => {
+    const store = new MemoryLibraryStore();
+    await store.saveSlideshow(SHOW);
+    const marks = createStorageChosenSongMarks(createMemoryStorage(), () => {});
+    marks.add("show");
+
+    await deleteShownSlideshow(store, "show", null, marks, noneSetAside);
+
+    expect(marks.has("show")).toBe(false);
+  });
+
+  it("forgets all that is kept for it: its running import and the pictures set aside", async () => {
+    const store = new MemoryLibraryStore();
+    await store.saveSlideshow(SHOW);
+    const forgotten: string[] = [];
+    const keeper = (name: string) => ({
+      forget: (id: string) => Promise.resolve(void forgotten.push(`${name} ${id}`)),
+    });
+
+    await deleteShownSlideshow(
+      store,
+      "show",
+      null,
+      noMarks(),
+      keeper("import"),
+      keeper("set aside"),
+    );
+
+    expect(forgotten).toEqual(["import show", "set aside show"]);
+  });
+
   it("counts a slideshow deleted meanwhile, e.g. in another tab, as deleted", async () => {
     const store = new MemoryLibraryStore();
 
-    await expect(deleteShownSlideshow(store, "show", null)).resolves.toBeUndefined();
+    await expect(
+      deleteShownSlideshow(store, "show", null, noMarks(), noneSetAside),
+    ).resolves.toBeUndefined();
   });
 
   it("passes on any other failure", async () => {
@@ -108,7 +149,9 @@ describe("deleteShownSlideshow", () => {
     const failure = new Error("disk gone");
     store.deleteSlideshow = () => Promise.reject(failure);
 
-    await expect(deleteShownSlideshow(store, "show", null)).rejects.toBe(failure);
+    await expect(deleteShownSlideshow(store, "show", null, noMarks(), noneSetAside)).rejects.toBe(
+      failure,
+    );
     expect(failure).not.toBeInstanceOf(SlideshowNotFoundError);
   });
 });

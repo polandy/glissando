@@ -10,11 +10,17 @@
   import MoreMenu from "./slideshow/MoreMenu.svelte";
   import { pairAction } from "./slideshow/pair-action";
   import PicturesColumn from "./slideshow/PicturesColumn.svelte";
+  import TvControl from "../tv-remote/TvControl.svelte";
   import SelectionBar from "./slideshow/SelectionBar.svelte";
   import SlideshowEditSheets from "./slideshow/SlideshowEditSheets.svelte";
   import SlideshowScreenOverlays from "./slideshow/SlideshowScreenOverlays.svelte";
   import { provideSlideshowEditCommands } from "./slideshow/slideshow-edit-commands";
-  import { SlideshowSheets, type OpenSheet } from "./slideshow/slideshow-sheets.svelte";
+  import { focusSheetOpener } from "./slideshow/sheet-openers";
+  import {
+    SET_ASIDE_SHEET,
+    SlideshowSheets,
+    type OpenSheet,
+  } from "./slideshow/slideshow-sheets.svelte";
   import {
     endSelecting,
     NO_SELECTION,
@@ -45,7 +51,6 @@
     loadPicture,
     onError,
     onEditMusic,
-    moodBpm,
     moodBeats,
     moodPreviewPorts,
     editCommands,
@@ -71,6 +76,10 @@
     focusSearch,
     focusPaused,
     onLookAgain,
+    setAside,
+    skipped,
+    cutOff,
+    importing,
   }: SlideshowScreenProps = $props();
 
   const { t } = getTranslator();
@@ -87,6 +96,14 @@
   // A removed picture leaves no selection, whatever removed it.
   const selection = $derived(withoutRemoved(storedSelection, order));
   const showBar = $derived(selection.ids.size > 0 || selection.several);
+  const tv = $derived(serverRows?.tv ?? null);
+  let tvFromShare = false;
+
+  function openTv(fromShare: boolean): void {
+    tvFromShare = fromShare;
+    if (fromShare) sheets.handOff();
+    tv?.open();
+  }
 
   /** Refuses removing every picture (toast); else ids leave the selection before the prop does. */
   function removeGroup(pictureIds: readonly string[]): void {
@@ -109,31 +126,10 @@
   let picturesColumn = $state<PicturesColumn>();
   const sheets = new SlideshowSheets(focusOpener);
 
-  /** Hands focus back to the button, row or tile a closed sheet was opened from. */
   function focusOpener(closed: OpenSheet): void {
     // The modal dialog must be gone first: until then the page behind it is inert.
     flushSync();
-    switch (closed.kind) {
-      case "transitions":
-        return infoPanel?.focusTransitions();
-      case "look":
-        return infoPanel?.focusLook();
-      case "mood":
-        return infoPanel?.focusMood();
-      case "portraitPictures":
-        return infoPanel?.focusPortraitPictures();
-      case "share":
-        return infoPanel?.focusShare();
-      case "openingCard":
-        return picturesColumn?.focusOpeningCard();
-      case "closingCard":
-        return picturesColumn?.focusClosingCard();
-      case "chapter":
-        return picturesColumn?.focusChapter(closed.anchorPictureId);
-      case "focus":
-      case "delete":
-        return moreMenu?.focus();
-    }
+    focusSheetOpener(closed, { moreMenu, infoPanel, picturesColumn });
   }
 </script>
 
@@ -163,6 +159,7 @@
         {slideshow}
         {onPlay}
         {pulsePlay}
+        onTv={tv === null ? undefined : () => openTv(false)}
         {onAddPictures}
         {newPictureIds}
         bind:selection={() => selection, (next) => (storedSelection = next)}
@@ -180,6 +177,11 @@
         onOpenChapter={(anchorPictureId) => sheets.open({ kind: "chapter", anchorPictureId })}
         {storage}
         {onStorageAction}
+        {setAside}
+        {skipped}
+        {cutOff}
+        {importing}
+        onLookAtSetAside={() => sheets.open({ kind: SET_ASIDE_SHEET })}
         {holdScheduler}
         {frameScheduler}
       />
@@ -187,13 +189,13 @@
         bind:this={infoPanel}
         {slideshow}
         {storage}
-        {serverRows}
         {onRename}
         onShare={() => sheets.open({ kind: "share" })}
         {onEditMusic}
-        onEditTransitions={() => sheets.open({ kind: "transitions" })}
         onEditLook={() => sheets.open({ kind: "look" })}
-        onEditMood={() => sheets.open({ kind: "mood" })}
+        onEditMood={(atPictureLength) => sheets.open({ kind: "mood", atPictureLength })}
+        moodStored={moodPreviewPorts.stored}
+        {moodBeats}
         onEditPortraitPictures={() => sheets.open({ kind: "portraitPictures" })}
         {chapterEditor}
         {fineSettingsFold}
@@ -243,7 +245,6 @@
   {previewPorts}
   {reducedMotion}
   {moodPreviewPorts}
-  {moodBpm}
   {moodBeats}
   {chapterEditor}
 />
@@ -257,14 +258,25 @@
   {focusPaused}
   {onEdit}
   {onLookAgain}
+  {setAside}
   linkSession={serverRows?.shareLink ?? null}
+  deviceCopy={serverRows?.deviceCopy ?? null}
   {exportState}
   {onExport}
   {onShareOpened}
   {newVideoExport}
   {newHtmlExport}
+  onShowOnTv={tv === null ? undefined : () => openTv(true)}
   {onDelete}
 />
+
+{#if tv !== null}
+  <TvControl
+    session={tv}
+    title={slideshow.title}
+    onClosed={() => (tvFromShare ? infoPanel?.focusShare() : picturesColumn?.focusTv())}
+  />
+{/if}
 
 <style>
   .detail {

@@ -15,7 +15,8 @@ carries `detector`, the `FOCUS_DETECTOR_VERSION` that found it (1 faces, ADR-001
 ADR-0036; 3 scenery, ADR-0037; 4 sharpness, ADR-0061); a record from an older version is outdated and is looked at again, the old result used
 until the new one is stored (ADR-0041). It starts when the app opens and again whenever a
 slideshow is created (an import, an opened file, whose carried focus is stored on opening and
-needs no search while current, ADR-0053); a start while it runs only takes up the
+needs no search while current, ADR-0053), for one made straight from the library once all its
+pictures are in; a start while it runs only takes up the
 slideshows created since, so two never run at once. `lookAgain(pictureIds)` asks for specific
 pictures regardless of their record — a slideshow-wide look-again is the caller passing all its
 picture ids — ahead of the background scan; a picture already queued moves to the front instead
@@ -77,7 +78,8 @@ host's base URL. It answers `unavailable` until it was told its files.
   The worker draws it down to the 480 px thumbnail bound to detect on, and measures sharpness on
   screen on the full picture. `measure` and `runner` are the app worker's.
 - **Models.** The cascade is fetched on the first `detect`; the kernels and the object network for
-  the first picture without a face (or a `runner` request).
+  the first picture without a face (or a `runner` request). A cascade that does not load is not
+  fetched again: every later `detect` of this worker answers `unavailable`.
 - **Without the object step.** The network runs on the Rust kernels only. If they do not compile,
   or they or the network do not load, faces and scenery remain: a `found` reply for a picture that
   needed the network says why in `objectsSkipped`, and `runner` answers `unavailable`. The kernels

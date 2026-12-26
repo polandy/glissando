@@ -3,7 +3,9 @@
 A slideshow plays a playlist (ADR-0023): `StoredSlideshow.songs`, in play order, empty without
 music. Each song is one file the browser plays natively. Its duration is read from the file's metadata; a file the
 browser cannot load, or one without a finite duration (a live stream), is rejected as
-unreadable.
+unreadable. A picked file of no known format whose first 64 KiB hold only text (no control byte
+but tab, line feed, form feed and carriage return; an empty file too) is rejected as unreadable
+without being opened in the browser's audio element, which is not relied on to answer for it.
 
 The music editor sets an excerpt and fades on a song (ADR-0009); the file itself is never
 changed. The music editor edits the playlist's first song. `StoredMusic.trim` (`{ startMs, endMs }`, whole ms, `0 ≤ startMs`,
@@ -15,7 +17,8 @@ beat when one was found (ADR-0021). `StoredSlideshow.pictureLength` `"seconds"` 
 pictures without a chosen duration last `secondsPerPicture` each with music too; absent, they
 fill the music (ADR-0022). A new slideshow is created with `"seconds"` unless the user picks
 "Fill the music". `setPictureLength` (deleting the field for `undefined`, validated by
-`checkPictureLength`) and `setSecondsPerPicture` (half seconds, 2 to 15) are in
+`checkPictureLength`), `setSecondsPerPicture` (half seconds, 2 to 15) and
+`setOwnSecondsPerPicture` (both fields in one edit, the Mood sheet's slider) are in
 `src/library/slideshow-edits-timing.ts`.
 `setMusicTrim` deletes the field for `undefined` or the whole track, `setMusicFadeIn`,
 `setMusicFadeOut` and `setMusicPictureChanges` for `undefined`; each addresses its song by id
@@ -29,6 +32,34 @@ crossfade) and `setRepeatMusic` (`StoredSlideshow.repeatMusic` `true` repeats th
 its first song for as long as the slideshow lasts instead of the pictures fitting a shorter one;
 `undefined` deletes the field, so it plays once, ADR-0047). A removed song's media goes with the
 clean-up of unreferenced media.
+
+## Reading a song's length
+
+`probeMusic` opens the file in an `<audio>` element for its metadata. An aborted read rejects at
+once; the element drops the file only once it is past loading (`releaseAudio`, ADR-0009,
+[ADR-0068](../adr/0068-a-seek-that-never-ends.md)).
+
+## Reading a picked song
+
+The music editor takes picked or dropped files ("Choose files": `audio/*` plus every recognised
+extension, `MUSIC_FILE_PICKER_ACCEPT` — iPadOS greys out files it cannot type by location
+otherwise), read one at a time in the order picked by `import/music-pick.ts` (`readPickedMusic`).
+The format is recognised from the file's first bytes (`src/import/music-format.ts`): MP3, AAC,
+FLAC, Opus and PCM WAV are kept as they are; ALAC, AIFF, CAF, AC-3/E-AC-3, WMA, AMR and Ogg
+Vorbis, which a target browser cannot decode, are converted on the device to a FLAC copy, and only
+the copy is stored (ADR-0020).
+
+**Limits** (`src/import/music-limits.ts`): a song may weigh at most `MAX_MUSIC_BYTES` (200 MiB),
+what the server accepts as an upload, and play at most `MAX_MUSIC_DURATION_MS` (20 minutes). The
+duration bounds the memory of the music analysis, which decodes at the device's full rate with every
+channel kept (ADR-0040): about 23 MB of Float32 per stereo minute at 48 kHz, so 460 MB at worst.
+20 minutes covers any normal song and a long track and refuses an hour-long mix. Exactly at a cap
+is allowed. The bytes are checked on the picked file before it is recognised, converted or probed,
+and again on the FLAC copy; the duration is the probed length. A sample track (SAMPLE_MUSIC.md) is
+ours and is not checked. Music that did not come through this intake, from an opened .glissando
+file or a server slideshow, meets the same limits before every decode (peaks, beats, loudness and
+the file check, ADR-0038): a song over them is undecodable, so its beats and loudness stay
+unmeasured and an opened file holding one is refused.
 
 ## Loudness levelling and song volume
 
@@ -52,6 +83,8 @@ loud song sound equally loud without any setting. A song's own volume moves it f
 - **One number for player and export.** The composer resolves `gainDb` into the slideshow
   JSON's `MusicTrack.gain` (linear). The player sets each element's gain to
   `gain × fade/crossfade envelope × video duck × remote volume`; mute stays the master gain.
+  On WebKit for Linux the element's own volume takes it, capped at 1: neither levelling nor a song's
+  own volume turns it up above its recorded volume there (ADR-0009).
   The video export's per-track gain node carries `gain ×` the same envelope ramps, the duck stays
   on the music bus. The HTML export plays through the player. Clip sound is not levelled; it
   keeps its own clip volume.

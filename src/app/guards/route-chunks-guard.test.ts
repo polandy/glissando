@@ -10,6 +10,7 @@ const SOURCES = import.meta.glob<string>("../../**/*.{ts,svelte}", {
 const LAZY_COMPONENTS = [
   "PictureEditorRoute.svelte",
   "MusicEditorRoute.svelte",
+  "TvRemoteRoute.svelte",
   "ImmichIntakeRoute.svelte",
   "VideoExportSheet.svelte",
 ];
@@ -24,4 +25,13 @@ describe("route chunks", () => {
 
     expect(importers).toEqual([]);
   });
+
+  it.each(["PictureEditorRoute", "MusicEditorRoute", "TvRemoteRoute"])(
+    "%s is loaded by the slideshow's editor routes",
+    (route) => {
+      const loader = SOURCES["../routes/SlideshowEditorRoutes.svelte"];
+
+      expect(loader).toContain(`import("./${route}.svelte")`);
+    },
+  );
 });

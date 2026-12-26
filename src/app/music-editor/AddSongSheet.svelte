@@ -80,14 +80,7 @@
   actions={[{ label: t("music.done"), tone: "primary", onSelect: onClose }]}
 >
   <div class="panel">
-    <SampleMusicGrid
-      preview={samplePreview}
-      {isAdded}
-      {onToggle}
-      {toaster}
-      {sampleRows}
-      initiallyExpanded={true}
-    />
+    <SampleMusicGrid preview={samplePreview} {isAdded} {onToggle} {toaster} {sampleRows} />
     <p class="or">{t("sampleMusicPicker.or")}</p>
     <OwnMusicRow onFiles={onAdd} {onError} onChoose={() => input.click()} />
   </div>

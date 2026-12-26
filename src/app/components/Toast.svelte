@@ -2,6 +2,7 @@
   import { getTranslator } from "../i18n/context";
   import type { ToastMessage } from "../toast/toaster";
   import Icon from "./Icon.svelte";
+  import { hostedToast } from "./toast-host";
 
   /** Renders the `Toaster`'s current toast; the toaster owns its timing. */
   let {
@@ -13,7 +14,7 @@
   const { t } = getTranslator();
 </script>
 
-<div class="toast {toast.tone}" role={toast.tone === "error" ? "alert" : "status"}>
+<div class="toast {toast.tone}" role={toast.tone === "error" ? "alert" : "status"} use:hostedToast>
   {#if toast.tone === "error"}
     <span class="icon"><Icon name="alert" /></span>
   {/if}

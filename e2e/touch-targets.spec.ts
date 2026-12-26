@@ -2,12 +2,8 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { touchTargetViolations } from "../src/app/testing/touch-target";
 import {
-  chooseFiles,
-  choosePictures,
   createSlideshowFromFiles,
-  expectSlideshowScreen,
   GERMAN_BROWSER,
-  openImport,
   picturesTakenAt,
   selectionBar,
 } from "./support/app";
@@ -26,25 +22,16 @@ const HIT_MIN_PX = 44;
 test.use({ ...GERMAN_BROWSER, hasTouch: true, isMobile: true, viewport: PHONE });
 
 async function heightOf(locator: Locator): Promise<number> {
-  const box = await locator.boundingBox();
-  if (box === null) throw new Error("the control has no box");
-  return box.height;
+  // The page's own rect: a driver's box loses a fraction of a pixel at a fractional position.
+  return locator.evaluate((element) => element.getBoundingClientRect().height);
 }
 
 async function openSlideshow(page: Page): Promise<void> {
   await openApp(page);
-  await openImport(page);
-  await choosePictures(
-    page,
-    [
-      portraitTakenOn("portrait.jpg", "2025-07-12"),
-      await stripedPictureTakenOn(page, "stripes.jpg", "2025-07-14", "#4db6ac"),
-    ],
-    2,
-  );
-  await page.getByRole("button", { name: "Weiter" }).click();
-  await page.getByRole("button", { name: "Ohne Musik erstellen" }).click();
-  await expectSlideshowScreen(page);
+  await createSlideshowFromFiles(page, [
+    portraitTakenOn("portrait.jpg", "2025-07-12"),
+    await stripedPictureTakenOn(page, "stripes.jpg", "2025-07-14", "#4db6ac"),
+  ]);
   expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(true);
 }
 
@@ -108,15 +95,15 @@ test("E2E-120 on a touch phone every control of the web page and video export sh
 }) => {
   await openSlideshow(page);
 
-  await chooseShareRow(page, /^Webseite/);
-  const webPage = page.getByRole("dialog", { name: "Webseite" });
+  await chooseShareRow(page, "page");
+  const webPage = page.getByRole("dialog", { name: "Als Webseite speichern" });
   await expect(webPage.getByRole("button", { name: "Webseite erstellen" })).toBeVisible();
   expect(await violationsIn(webPage)).toEqual([]);
   // Closing a format's sheet goes back to the Share sheet's list of formats.
   await page.keyboard.press("Escape");
   const share = page.getByRole("dialog", { name: "Teilen", exact: true });
-  await share.getByRole("button", { name: /^Video/ }).click();
-  const video = page.getByRole("dialog", { name: "Video" });
+  await share.getByRole("button", { name: /^Video schicken/ }).click();
+  const video = page.getByRole("dialog", { name: "Video schicken" });
   // Settled either way: the sizes to choose from, or the note that this browser cannot make videos.
   await expect(video.getByRole("radio").first().or(video.getByRole("status"))).toBeVisible();
   expect(await violationsIn(video)).toEqual([]);
@@ -155,11 +142,7 @@ test("E2E-123 on a touch phone every control of the clip editor owns a 44 px squ
   test.skip(browserName !== "chromium", "only Chromium's test build encodes the H.264 clip");
   await openApp(page);
   const clip = await generatedClip(page, "clip.mp4", "#4db6ac", 3);
-  await openImport(page);
-  await chooseFiles(page, page.getByRole("button", { name: "Bilder auswählen" }), [clip]);
-  await page.getByRole("button", { name: "Weiter" }).click();
-  await page.getByRole("button", { name: "Ohne Musik erstellen" }).click();
-  await expectSlideshowScreen(page);
+  await createSlideshowFromFiles(page, [clip]);
 
   await page.getByRole("button", { name: /^Bild 1, aufgenommen am/ }).click();
   await selectionBar(page).getByRole("button", { name: "Bearbeiten" }).click();

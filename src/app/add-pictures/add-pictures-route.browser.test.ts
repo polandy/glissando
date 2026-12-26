@@ -40,7 +40,6 @@ describe("AddPicturesRoute, adding to a server slideshow", () => {
 
     expect(target.textContent).toContain(de.t("server.copyToAdd"));
     expect(buttonNamed(target, de.t("import.chooseFiles"))).toBeDefined();
-    expect(target.textContent).not.toContain(de.t("server.deviceDisabled"));
   });
 
   it.each([

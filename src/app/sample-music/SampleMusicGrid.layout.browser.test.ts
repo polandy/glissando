@@ -11,8 +11,6 @@ import { settleMicrotasks } from "../../testing/settle-microtasks";
 
 /** The grid's width in the Add song sheet on a 390 px phone: three cards of about 85 px. */
 const ADD_SONG_SHEET_WIDTH_PX = 280;
-/** The grid's width in the import music step on the 412 px reference phone. */
-const IMPORT_STEP_WIDTH_PX = 350;
 /** The phone layout: three columns of cards. */
 const PHONE_COLUMNS = 3;
 
@@ -31,7 +29,6 @@ async function mountGerman(widthPx: number): Promise<HTMLElement> {
       isAdded: () => false,
       onToggle: () => undefined,
       toaster: new Toaster(new FakeScheduler()),
-      initiallyExpanded: true,
     },
     { current: createTranslator("de") },
   );
@@ -82,40 +79,40 @@ describe("SampleMusicGrid at the desktop content width", () => {
   });
 });
 
-describe.each([
-  ["the Add song sheet", ADD_SONG_SHEET_WIDTH_PX],
-  ["the import music step", IMPORT_STEP_WIDTH_PX],
-])("SampleMusicGrid in German, at the width of %s", (_where, widthPx) => {
-  it("lays the cards out in three columns", async () => {
-    const target = await mountGerman(widthPx);
+describe.each([["the Add song sheet", ADD_SONG_SHEET_WIDTH_PX]])(
+  "SampleMusicGrid in German, at the width of %s",
+  (_where, widthPx) => {
+    it("lays the cards out in three columns", async () => {
+      const target = await mountGerman(widthPx);
 
-    expect(cards(target)).toHaveLength(SAMPLE_TRACKS.length);
-    expect(columnCount(target)).toBe(PHONE_COLUMNS);
-  });
-
-  it("shows every card's title and mood in full", async () => {
-    const target = await mountGerman(widthPx);
-
-    expect(cards(target)).toHaveLength(SAMPLE_TRACKS.length);
-    const cut = cards(target).flatMap((card) =>
-      [part(card, ".title"), part(card, ".mood")]
-        .filter((text) => text.textContent.trim() !== "" && !showsInFull(text))
-        .map((text) => text.textContent.trim()),
-    );
-    expect(cut).toEqual([]);
-  });
-
-  it("keeps play and + off every card's title and mood", async () => {
-    const target = await mountGerman(widthPx);
-
-    expect(cards(target)).toHaveLength(SAMPLE_TRACKS.length);
-    const crowded = cards(target).flatMap((card) => {
-      const controls = [part(card, ".play"), part(card, ".plus")];
-      const texts = [part(card, ".title"), part(card, ".mood")];
-      return controls.some((control) => texts.some((text) => overlaps(control, text)))
-        ? [part(card, ".title").textContent.trim()]
-        : [];
+      expect(cards(target)).toHaveLength(SAMPLE_TRACKS.length);
+      expect(columnCount(target)).toBe(PHONE_COLUMNS);
     });
-    expect(crowded).toEqual([]);
-  });
-});
+
+    it("shows every card's title and mood in full", async () => {
+      const target = await mountGerman(widthPx);
+
+      expect(cards(target)).toHaveLength(SAMPLE_TRACKS.length);
+      const cut = cards(target).flatMap((card) =>
+        [part(card, ".title"), part(card, ".mood")]
+          .filter((text) => text.textContent.trim() !== "" && !showsInFull(text))
+          .map((text) => text.textContent.trim()),
+      );
+      expect(cut).toEqual([]);
+    });
+
+    it("keeps play and + off every card's title and mood", async () => {
+      const target = await mountGerman(widthPx);
+
+      expect(cards(target)).toHaveLength(SAMPLE_TRACKS.length);
+      const crowded = cards(target).flatMap((card) => {
+        const controls = [part(card, ".play"), part(card, ".plus")];
+        const texts = [part(card, ".title"), part(card, ".mood")];
+        return controls.some((control) => texts.some((text) => overlaps(control, text)))
+          ? [part(card, ".title").textContent.trim()]
+          : [];
+      });
+      expect(crowded).toEqual([]);
+    });
+  },
+);

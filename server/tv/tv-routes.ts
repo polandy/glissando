@@ -4,6 +4,7 @@ import {
   readText,
 } from "../../src/glissando-file/document-values";
 import type { MusicFileStore } from "../music-files";
+import type { PictureFileStore } from "../picture-files";
 import { readCommand, readPlaybackState } from "../../src/tv-remote/tv-protocol";
 import type { LibraryRepository, SlideshowRecord } from "../library-repository";
 import {
@@ -55,12 +56,13 @@ const CODE_PATTERN = /^[A-Za-z]{4}$/;
 const SECRET_HEADERS = { "cache-control": "no-store" } as const;
 
 export type TvAnswer = LibraryResponse | StreamAnswer;
-/** The song route answers after reading its file, so an answer may come later. */
+/** A route that looks at a file answers after it, so an answer may come later. */
 export type TvHandler = (request: LibraryRequest) => TvAnswer | Promise<TvAnswer>;
 
 export interface TvHandlerDependencies {
   readonly repository: LibraryRepository;
   readonly musicFiles: MusicFileStore;
+  readonly pictureFiles: PictureFileStore;
   readonly hub: TvHub;
   readonly now: () => number;
   /** One line per request, never with a key, secret, code or share token. */
@@ -137,6 +139,7 @@ const originOf = (request: LibraryRequest): string =>
 export function createTvHandler({
   repository,
   musicFiles,
+  pictureFiles,
   hub,
   now,
   log,
@@ -270,7 +273,8 @@ export function createTvHandler({
     const [checkedKey, position, ...checkBeyond] = segmentsUnder(TV_PICTURE_CHECK_PATH, path);
     if (checkedKey !== undefined && position !== undefined && checkBeyond.length === 0) {
       return {
-        GET: () => shownTo(checkedKey, (record) => sharePictureCheckAnswer(record, position)),
+        GET: () =>
+          shownTo(checkedKey, (record) => sharePictureCheckAnswer(pictureFiles, record, position)),
       };
     }
     return {};

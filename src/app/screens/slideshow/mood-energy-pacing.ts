@@ -2,14 +2,14 @@ import { playlistEnergy } from "../../../compose/energy/playlist-energy";
 import { picturesFillMs, targetSecondsPerPicture } from "../../../compose/filled-length";
 import { moodSettings, moodTempo } from "../../../compose/mood-settings";
 import { playlistBeatsMs, playlistMs, type SongBeats } from "../../../compose/playlist";
-import { slideDurationsMs } from "../../../compose/slide-durations-ms";
+import { slideDurationsMs, type TimedPicture } from "../../../compose/slide-durations-ms";
 import { slideUnits, timedUnit } from "../../../compose/slide-units";
 import type { SongLoudness } from "../../../compose/song-loudness";
 import type { SlideshowMood } from "../../../library/slideshow-mood";
 import type { StoredSlideshow } from "../../../library/stored-slideshow";
 import { PREVIEW_PICTURE_COUNT, previewWindowStartIndex } from "./preview-window";
 
-/** The Mood sheet's "What it sets" row and energy strip, once "Follow the music's energy" is on. */
+/** The Mood sheet's range of picture times and the preview's lift, under energy pacing. */
 export interface MoodEnergyPacing {
   /** The shortest automatic slide duration, paced by the music's energy. */
   readonly minMs: number;
@@ -36,6 +36,8 @@ export interface MoodEnergyStripData {
 
 interface Pacing {
   readonly durationsMs: readonly number[];
+  /** The durations the range names: automatic single slides, else automatic pairs. */
+  readonly rangeMs: readonly number[];
   readonly energyAt: (ms: number) => number;
   readonly liftsMs: readonly number[];
 }
@@ -66,7 +68,23 @@ function composePacing(
     beatsMs,
     energy,
   );
-  return { durationsMs, energyAt: (ms: number) => energy.energyAt(ms), liftsMs: energy.liftsMs };
+  return {
+    durationsMs,
+    rangeMs: automaticRangeMs(timedPictures, durationsMs),
+    energyAt: (ms: number) => energy.energyAt(ms),
+    liftsMs: energy.liftsMs,
+  };
+}
+
+function automaticRangeMs(
+  units: readonly TimedPicture[],
+  durationsMs: readonly number[],
+): readonly number[] {
+  const automatic = durationsMs.filter((_ms, index) => units[index]?.durationMs === undefined);
+  const singles = durationsMs.filter(
+    (_ms, index) => units[index]?.durationMs === undefined && units[index]?.weight === undefined,
+  );
+  return singles.length > 0 ? singles : automatic;
 }
 
 /** The range the automatic durations span, and where the first lift falls, under the energy pacing. */
@@ -76,11 +94,13 @@ export function moodEnergyPacing(
   beats: SongBeats,
   loudness: SongLoudness,
 ): MoodEnergyPacing {
-  const { durationsMs, liftsMs } = composePacing(stored, shownMood, beats, loudness);
+  const { durationsMs, rangeMs, liftsMs } = composePacing(stored, shownMood, beats, loudness);
+  // An empty range, both ends 0, while no slide is automatic.
+  const ends = rangeMs.length > 0 ? rangeMs : [0];
   const firstLiftMs = liftsMs[0];
   return {
-    minMs: Math.min(...durationsMs),
-    maxMs: Math.max(...durationsMs),
+    minMs: Math.min(...ends),
+    maxMs: Math.max(...ends),
     firstLiftUnitIndex:
       firstLiftMs === undefined ? undefined : unitIndexAfter(durationsMs, firstLiftMs),
   };

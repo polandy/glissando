@@ -7,7 +7,6 @@ import { openSqliteRepository } from "./sqlite-repository";
 import {
   backupBeforeSteps,
   migrateSqliteSchema,
-  SQLITE_SCHEMA_VERSION,
   sqliteSteps,
   vacuumAfterDropBytes,
 } from "./sqlite-schema";
@@ -60,15 +59,11 @@ describe("SQLite step 5: drop the bytes column and vacuum", () => {
     return { database, path: join(musicDirectory(), hash) };
   };
 
-  it("is the newest schema version", () => {
-    expect(SQLITE_SCHEMA_VERSION).toBe(DROP_STEP_VERSION);
-  });
-
   it("drops bytes, keeps every other column and stamps version 5", () => {
     const database = versionFourDatabase();
     const before = database.prepare("SELECT id, file_hash, size, uploaded_at FROM music").all();
 
-    openSqliteRepository(database, ignoreLog, options());
+    migrateSqliteSchema(database, sqliteSteps(options()).slice(0, DROP_STEP_VERSION));
 
     expect(musicColumns(database)).not.toContain("bytes");
     expect(database.prepare("SELECT id, file_hash, size, uploaded_at FROM music").all()).toEqual(

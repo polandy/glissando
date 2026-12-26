@@ -3,6 +3,7 @@ import { SLIDESHOW_TRANSITIONS } from "../library/own-timing";
 import { OWN_SECONDS_PICTURE_LENGTH } from "../library/picture-length";
 import { PORTRAIT_PICTURES_CHOICES } from "../library/portrait-pictures";
 import { SLIDESHOW_MOODS } from "../library/slideshow-mood";
+import { SLIDESHOW_MOTIONS } from "../library/slideshow-motion";
 import { MAX_SECONDS_PER_PICTURE, MIN_SECONDS_PER_PICTURE } from "../library/stored-slideshow";
 import { GRADED_SLIDESHOW_LOOKS } from "../player/looks/slideshow-look";
 import { CARD_SCHEMA } from "./manifest-schema-card";
@@ -35,6 +36,7 @@ const SLIDESHOW_SCHEMA: JsonSchema = {
     portraitPictures: { enum: PORTRAIT_PICTURES_CHOICES },
     look: { enum: GRADED_SLIDESHOW_LOOKS },
     mood: { enum: SLIDESHOW_MOODS },
+    motion: { enum: SLIDESHOW_MOTIONS },
     energyPacing: { const: true },
     openingCard: CARD_SCHEMA,
     closingCard: CARD_SCHEMA,

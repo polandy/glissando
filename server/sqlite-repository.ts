@@ -6,7 +6,10 @@ import { musicLoudnessToJson, parseMusicLoudness } from "../src/loudness/music-l
 import type { StoredFocus } from "../src/library/picture-focus";
 import { readStoredFocus } from "../src/library/read-stored-focus";
 import { readServerDocument } from "../src/server-library/server-document";
+import { readSlideshowKind, SLIDESHOW_KIND } from "../src/server-library/slideshow-kind";
 import type { LibraryRepository, MusicRecord, SlideshowRecord } from "./library-repository";
+import { sqliteLinkCopyMethods } from "./sqlite-link-copies";
+import { sqlitePictureMethods } from "./sqlite-pictures";
 import {
   backupBeforeSteps,
   migrateSqliteSchema,
@@ -16,7 +19,7 @@ import {
   vacuumAfterDropBytes,
 } from "./sqlite-schema";
 
-const SLIDESHOW_COLUMNS = "id, revision, created_at, document";
+const SLIDESHOW_COLUMNS = "id, revision, created_at, kind, document";
 
 type Row = Record<string, SQLOutputValue>;
 
@@ -36,10 +39,10 @@ export function openSqliteRepository(
   const statement = (sql: string) => database.prepare(sql);
   const findSlideshow = statement(`SELECT ${SLIDESHOW_COLUMNS} FROM slideshows WHERE id = ?`);
   const listSlideshows = statement(
-    `SELECT ${SLIDESHOW_COLUMNS} FROM slideshows ORDER BY created_at DESC, rowid DESC`,
+    `SELECT ${SLIDESHOW_COLUMNS} FROM slideshows WHERE kind = ? ORDER BY created_at DESC, rowid DESC`,
   );
   const insertSlideshow = statement(
-    `INSERT INTO slideshows (${SLIDESHOW_COLUMNS}) VALUES (?, ?, ?, ?)`,
+    `INSERT INTO slideshows (${SLIDESHOW_COLUMNS}) VALUES (?, ?, ?, ?, ?)`,
   );
   const updateSlideshow = statement(
     "UPDATE slideshows SET revision = ?, document = ? WHERE id = ?",
@@ -47,6 +50,9 @@ export function openSqliteRepository(
   const deleteSlideshow = statement("DELETE FROM slideshows WHERE id = ?");
   const insertShareLink = statement(
     "INSERT INTO share_links (slideshow_id, token, created_at, expires_at) VALUES (?, ?, ?, ?)",
+  );
+  const updateShareExpiry = statement(
+    "UPDATE share_links SET expires_at = ? WHERE slideshow_id = ?",
   );
   const deleteShareLink = statement("DELETE FROM share_links WHERE slideshow_id = ?");
   const findShareLink = statement(
@@ -95,6 +101,8 @@ export function openSqliteRepository(
   const pictureReference = statement("SELECT 1 FROM document_picture_asset_ids WHERE asset_id = ?");
 
   return {
+    ...sqlitePictureMethods(database),
+    ...sqliteLinkCopyMethods(database),
     inTransaction(work) {
       database.exec("BEGIN IMMEDIATE");
       try {
@@ -112,7 +120,7 @@ export function openSqliteRepository(
     },
     // One unreadable document (e.g. a newer formatVersion) must not hide every other slideshow.
     listSlideshows: () =>
-      listSlideshows.all().flatMap((row) => {
+      listSlideshows.all(SLIDESHOW_KIND.slideshow).flatMap((row) => {
         try {
           return [slideshowOf(row)];
         } catch (error) {
@@ -124,8 +132,8 @@ export function openSqliteRepository(
       const row = findSlideshow.get(id);
       return row === undefined ? undefined : slideshowOf(row);
     },
-    insertSlideshow({ id, revision, createdAt, document }) {
-      insertSlideshow.run(id, revision, createdAt, JSON.stringify(document));
+    insertSlideshow({ id, revision, createdAt, kind, document }) {
+      insertSlideshow.run(id, revision, createdAt, kind, JSON.stringify(document));
     },
     updateSlideshow(id, revision, document) {
       updateSlideshow.run(revision, JSON.stringify(document), id);
@@ -135,6 +143,9 @@ export function openSqliteRepository(
     },
     share(id, { token, createdAt, expiresAt }) {
       insertShareLink.run(id, token, createdAt, expiresAt ?? null);
+    },
+    changeShareExpiry(id, expiresAt) {
+      updateShareExpiry.run(expiresAt ?? null, id);
     },
     unshare(id) {
       deleteShareLink.run(id);
@@ -209,12 +220,14 @@ export function openSqliteRepository(
 }
 
 function slideshowOf(row: Row): SlideshowRecord {
+  const kind = readSlideshowKind(row["kind"]);
   return {
     id: text(row, "id"),
     revision: integer(row, "revision"),
     createdAt: integer(row, "created_at"),
+    kind,
     // What the database holds was validated on the way in; reading it again fails loud on damage.
-    document: readServerDocument(JSON.parse(text(row, "document"))),
+    document: readServerDocument(JSON.parse(text(row, "document")), kind),
   };
 }
 

@@ -20,6 +20,9 @@ so these numbers are the only ones allowed.
 - A component may reflow on its **own** container width when its content needs it (a grid that
   drops a column). It then is its own query container and the number sits next to the rule with
   a comment saying which content forces it. It never uses a viewport query for that.
+- One exception: the header (`components/Header.svelte`), not its own container, queries the
+  screen's with `(max-width: 359px)`. Below 360 px two progress rings and the library's buttons
+  leave the wordmark no room ([Patterns § Header](PATTERNS.md#header)).
 - The TV page and the running picture frame are ten-foot surfaces with their own scale
   (`share-page/tv-page.css`); they are outside this table.
 - Reference devices: Pixel 9 Pro (412 × 915 CSS px) and 390 × 844 for the phone, 820 × 1180
@@ -35,7 +38,7 @@ Top to bottom, on every screen:
 2. **Content**, the only scrolling region. Padding 16 px narrow, 24 px from medium; the gap
    between its sections is the same value (16 / 24). Content takes the full width; text blocks
    cap at 60 ch.
-3. **Bottom bar**, optional and sticky: the wizard's actions, the selection bar or the status
+3. **Bottom bar**, optional and sticky: a screen's actions, the selection bar or the status
    bar. At most one at a time; a toast rises above it.
 
 A screen is `min-height: 100dvh`; nothing depends on `100vh`.
@@ -53,8 +56,13 @@ A screen is `min-height: 100dvh`; nothing depends on `100vh`.
 - Grid gaps: 8 px between picture tiles, 16 px between cards (12 px narrow), 24 px between a
   main column and its side panel.
 - A library card has one frame: its cover reaches the card's edges, the menu button on its corner.
+  Its content never grows past the card, however narrow the cell.
 - On a narrow library card the name stays on one line with an ellipsis, the facts wrap to a
   second line, and the server chip on the cover shows its whole word.
+- Up to 360 px wide, a library card reserves two lines each for its facts and its date, so it is
+  as tall as its loading skeleton whether or not they wrap. Both set the text block in
+  `--gl-leading-tight`; the skeleton also keeps the screen's padding, so its cards are as wide as
+  the loaded ones.
 - A picture tile is 4:3, a cover and a preview 16:9; pictures are cropped to the tile
   (`object-fit: cover`), never stretched.
 - Numbers that change (times, counts, dates) are set in the mono font with tabular figures and
@@ -80,6 +88,9 @@ A screen is `min-height: 100dvh`; nothing depends on `100vh`.
 | Menu             | bottom sheet when it has over 4 items   | popover at its button, min 220 px      |
 | Toast            | bottom, 12 px from the edges            | bottom right, max 440 px               |
 | Blocking overlay | centred box, max 380 px                 | the same                               |
+
+A modal sheet makes the page behind it inert, so a sheet whose edits offer Undo takes the toast
+into itself ([Mood](../app/slideshow-editing/MOOD.md)).
 
 The stacking order is in [Depth and motion](DEPTH_AND_MOTION.md) § Layers.
 

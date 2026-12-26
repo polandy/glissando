@@ -5,6 +5,7 @@
   import Sheet from "../components/Sheet.svelte";
   import BackupGroup from "./BackupGroup.svelte";
   import FrameSettingsGroup from "./FrameSettingsGroup.svelte";
+  import SlideshowHintGroup from "./SlideshowHintGroup.svelte";
   import RadioGroup, { type RadioOption } from "../components/RadioGroup.svelte";
   import { getTranslator } from "../i18n/context";
   import type { MessageKey } from "../i18n/messages";
@@ -153,6 +154,7 @@
       onSelect={onLanguage}
     />
   </section>
+  <SlideshowHintGroup />
   {#if serverOn}
     <section class="group">
       <div class="eyebrow">{t("settings.playbackQuality")}</div>

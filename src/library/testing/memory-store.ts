@@ -4,8 +4,9 @@ import {
   newestFirst,
   referencedMediaIds,
   withClaimedMedia,
+  withImportNote,
 } from "../slideshow-queries";
-import type { LibraryStore, MediaClaim, PictureBlobs } from "../library-store";
+import type { ImportNote, LibraryStore, MediaClaim, PictureBlobs } from "../library-store";
 import { MediaNotFoundError, SlideshowNotFoundError } from "../library-store";
 import type { StoredSlideshow } from "../stored-slideshow";
 import type { MusicBeats } from "../../beats";
@@ -176,6 +177,16 @@ export class MemoryLibraryStore implements LibraryStore {
     const existing = this.#imports.get(claimId);
     this.#imports.set(claimId, withClaimedMedia(existing, claimId, startedAt, mediaId));
     return Promise.resolve();
+  }
+
+  noteImport(claimId: string, note: ImportNote): Promise<void> {
+    const existing = this.#imports.get(claimId);
+    if (existing !== undefined) this.#imports.set(claimId, withImportNote(existing, note));
+    return Promise.resolve();
+  }
+
+  listClaims(): Promise<readonly MediaClaim[]> {
+    return Promise.resolve([...this.#imports.values()]);
   }
 
   releaseClaim(claimId: string): Promise<void> {

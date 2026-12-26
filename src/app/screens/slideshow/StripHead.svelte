@@ -7,36 +7,41 @@
   /** Above the strip: its order, the picture count, "Select" and "Add media". */
   let {
     count,
-    ownOrder,
+    ownOrder = false,
     selecting,
     onToggleSelect,
     onShuffle,
-    onSortByDate,
+    onSortByDate = () => undefined,
     onAdd = () => undefined,
     variant = "editor",
     busy = false,
     add,
   }: {
     count: number;
-    ownOrder: boolean;
+    ownOrder?: boolean;
     /** Selecting several is on (docs/dev/app/slideshow-editing/SELECTING_SEVERAL.md, Selecting several). */
     selecting: boolean;
     onToggleSelect: () => void;
-    /** Puts the pictures in a new random order. */
-    onShuffle: () => void;
+    /** Puts the pictures in a new random order; without it there is no Shuffle button. */
+    onShuffle?: () => void;
     /** Puts every picture back in capture-date order; offered while the order is the user's own. */
-    onSortByDate: () => void;
+    onSortByDate?: () => void;
     /** Unused while `add` is given. */
     onAdd?: () => void;
     /** "import" reads the order as capture order, not sorted by date (IMPORT_ARRANGING.md). */
     variant?: "editor" | "import";
     /** An import is still running: says where a newly-ready picture joins the order. */
     busy?: boolean;
-    /** Replaces the default "Add media" button, e.g. the pictures step's own add menu. */
+    /** Replaces the default "Add media" button, e.g. the add screen's own add menu. */
     add?: Snippet | undefined;
   } = $props();
 
   const { t } = getTranslator();
+  let addButton = $state<HTMLButtonElement>();
+
+  export function focusAdd(): void {
+    addButton?.focus();
+  }
 </script>
 
 <div class="strip-head" role="group" aria-label={t("slideshow.pictures")}>
@@ -48,8 +53,6 @@
         <Separator /><span class="wide">{t("slideshow.reorderHintWide")}</span><span class="narrow">
           {t("slideshow.reorderHintNarrow")}
         </span>
-      {:else if busy}
-        <Separator />{t("import.sortedInAtEnd")}
       {/if}
     {:else if variant === "import"}
       {t("import.captureOrder")}
@@ -62,15 +65,17 @@
   </p>
   <span class="mono muted count">{count}</span>
   <div class="head-buttons">
-    <button
-      class="btn small shuffle"
-      type="button"
-      onclick={onShuffle}
-      disabled={count < 2}
-      aria-label={t("slideshow.shuffle")}
-    >
-      <Icon name="shuffle" /><span>{t("slideshow.shuffle")}</span>
-    </button>
+    {#if onShuffle}
+      <button
+        class="btn small shuffle"
+        type="button"
+        onclick={onShuffle}
+        disabled={count < 2}
+        aria-label={t("slideshow.shuffle")}
+      >
+        <Icon name="shuffle" /><span>{t("slideshow.shuffle")}</span>
+      </button>
+    {/if}
     {#if ownOrder}
       <button
         class="btn small sort-by-date"
@@ -94,7 +99,13 @@
       {#if add}
         {@render add()}
       {:else}
-        <button class="btn small" type="button" onclick={onAdd} aria-label={t("add.title")}>
+        <button
+          class="btn small"
+          type="button"
+          bind:this={addButton}
+          onclick={onAdd}
+          aria-label={t("add.title")}
+        >
           <Icon name="plus" /><span class="wide">{t("add.title")}</span><span class="narrow">
             {t("add.titleShort")}
           </span>

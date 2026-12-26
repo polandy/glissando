@@ -5,7 +5,6 @@
   import type { AppActions } from "../wiring/app-actions";
   import type { OpenFlow, OpenNotice } from "../glissando-file/open-flow";
   import type { ImportFlow } from "../import/import-flow";
-  import type { ImportSession } from "../import/import-session";
   import type { Route } from "../navigation/route";
   import type { PwaState } from "../../pwa/status-bar-view";
   import FrameRoutes from "../frame/FrameRoutes.svelte";
@@ -13,6 +12,13 @@
   import type { SettingsState } from "../settings/app-settings";
   import type { DemoSlideshowFlow } from "../start/demo-slideshow-flow";
   import SettingsSheet from "../settings/SettingsSheet.svelte";
+  import { immichBox } from "../immich/immich-view";
+  import type { NewSlideshowFlow } from "../start/new-slideshow-flow";
+  import type { NewSlideshowState } from "../start/new-slideshow-state";
+  import { DEVICE_HOME, SERVER_HOME } from "../import/slideshow-homes";
+  import type { ImmichSlideshowFlow } from "../start/immich-slideshow-flow";
+  import NewSlideshowEntry from "../start/NewSlideshowEntry.svelte";
+  import { initialOf } from "../components/initial-of";
   import StartRoute from "./StartRoute.svelte";
   import { inBackground } from "../errors/background";
 
@@ -21,6 +27,8 @@
     route,
     services,
     importFlow,
+    newSlideshowFlow,
+    immichSlideshows,
     openFlow,
     actions,
     statusBar,
@@ -38,7 +46,9 @@
   }: {
     route: Extract<Route, { screen: "start" | "settings" | "frame" | "frameSetup" }>;
     services: AppServices;
-    importFlow: ImportFlow<ImportSession>;
+    importFlow: ImportFlow;
+    newSlideshowFlow: NewSlideshowFlow;
+    immichSlideshows: ImmichSlideshowFlow;
     openFlow: OpenFlow;
     actions: AppActions;
     statusBar: Snippet;
@@ -58,27 +68,43 @@
 
   // svelte-ignore state_referenced_locally
   const { store, serverLibrary, navigator, reportError, settings, pwa, immich } = services;
+  const serverOn = $derived(serverState.kind === "on");
+  let entry: ReturnType<typeof NewSlideshowEntry> | undefined = $state();
+  let newSlideshow = $state.raw<NewSlideshowState>(initialOf(() => newSlideshowFlow.state));
+  $effect(() => newSlideshowFlow.subscribe((next) => (newSlideshow = next)));
+
+  function openImmich(): void {
+    immichSlideshows.open(serverOn ? SERVER_HOME : DEVICE_HOME);
+  }
 </script>
 
 {#if route.screen === "start" || route.screen === "settings" || route.screen === "frame"}
   <StartRoute
     {store}
     {serverLibrary}
+    serverMade={(listener) => immichSlideshows.onServerMade(listener)}
+    chosenSongMarks={services.chosenSongMarks}
+    setAside={importFlow.setAside}
+    runningImports={importFlow.running}
+    cutOffImports={services.cutOffImports}
+    deviceLinks={{ forget: (id) => services.forgetDeviceLink(id) }}
     focusPass={services.focusPass}
     serverFocusPass={services.serverFocusPass}
     playStartAnimation={logoPlays}
     onError={reportError}
-    onCreate={() => importFlow.open()}
+    onCreate={() => entry?.begin()}
+    newSlideshow={{ ...newSlideshow, onDismissProblem: () => newSlideshowFlow.dismissProblem() }}
     now={() => services.now()}
     onOpen={(slideshowId) => navigator.open({ screen: "slideshow", slideshowId })}
     updateWaiting={pwaState.updateWaiting}
     onSettings={() => navigator.open({ screen: "settings" })}
-    onOpenFile={(file) => inBackground(openFlow.open(file, "library"))}
+    onOpenFile={(file) => inBackground(openFlow.open(file))}
+    onDropPictures={(files) => inBackground(newSlideshowFlow.take(files))}
     {notice}
     {onDismissNotice}
     onReload={services.reload}
     {statusBar}
-    serverOn={serverState.kind === "on"}
+    {serverOn}
     onSetUpFrame={() => navigator.open({ screen: "frameSetup" })}
     onHideFrameCard={actions.hideFrameCard}
     {frameCardShown}
@@ -87,6 +113,12 @@
     toaster={services.toaster}
     newId={services.newId}
     {onSaveAsFile}
+  />
+  <NewSlideshowEntry
+    bind:this={entry}
+    flow={newSlideshowFlow}
+    immich={immichBox(immichState)}
+    onImmich={openImmich}
   />
   <FrameRoutes {route} {services} {navigator} />
   {#if route.screen === "settings"}
@@ -101,7 +133,7 @@
       onReload={services.reload}
       onTheme={(theme) => settings.setTheme(theme)}
       onLanguage={(language) => settings.setLanguage(language)}
-      serverOn={serverState.kind === "on"}
+      {serverOn}
       screenShortEdge={services.screenShortEdge()}
       onPlaybackQuality={(quality) => settings.setPlaybackQuality(quality)}
       {frameCardShown}

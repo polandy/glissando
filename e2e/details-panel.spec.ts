@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import { createSlideshowWithMusic, editsStored, GERMAN_BROWSER } from "./support/app";
 import { openApp } from "./support/browser";
 import { clickTrackWav } from "./support/media";
+import { expectNoSidewaysOverflow } from "./support/overflow";
 import { clickSwitch } from "./support/switch";
 
 test.use(GERMAN_BROWSER);
@@ -33,7 +34,7 @@ test("E2E-083 the slideshow's details show music, mood and look up front; fine s
 
   // Fine settings starts folded.
   await expect(fineSettings).toHaveAttribute("aria-expanded", "false");
-  await expect(transitionsRow).toBeHidden();
+  await expect(portraitRow).toBeHidden();
 
   // The energy switch lives only in the Mood sheet.
   await moodTile.click();
@@ -52,19 +53,32 @@ test("E2E-083 the slideshow's details show music, mood and look up front; fine s
   // Opened, Fine settings shows its rows.
   await fineSettings.click();
   await expect(fineSettings).toHaveAttribute("aria-expanded", "true");
-  await expect(transitionsRow).toBeVisible();
   await expect(portraitRow).toBeVisible();
   await expect(chaptersSwitch).toBeVisible();
+  await expect(transitionsRow).toHaveCount(0);
+  for (const [width, height] of [
+    [320, 640],
+    [360, 800],
+    [390, 844],
+    [412, 915],
+    [1194, 834],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    for (const colorScheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme });
+      await expectNoSidewaysOverflow(page, `${width}×${height} ${colorScheme}`);
+    }
+  }
 
   // The fold is remembered per device: open survives a reload.
   await page.reload();
   await expect(fineSettings).toHaveAttribute("aria-expanded", "true");
-  await expect(transitionsRow).toBeVisible();
+  await expect(portraitRow).toBeVisible();
 
   // Closed survives a reload too.
   await fineSettings.click();
   await expect(fineSettings).toHaveAttribute("aria-expanded", "false");
   await page.reload();
   await expect(fineSettings).toHaveAttribute("aria-expanded", "false");
-  await expect(transitionsRow).toBeHidden();
+  await expect(portraitRow).toBeHidden();
 });

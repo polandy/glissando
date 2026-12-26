@@ -21,6 +21,7 @@ import {
   type StoredSlideshow,
 } from "../library/stored-slideshow";
 import { SLIDESHOW_MOODS } from "../library/slideshow-mood";
+import { SLIDESHOW_MOTIONS } from "../library/slideshow-motion";
 import { FOCUS_DETECTOR_VERSION } from "../focus/focus-detector-version";
 import { CARD_SWATCHES, type CardSwatchId } from "../player/card-palette";
 import { GRADED_SLIDESHOW_LOOKS } from "../player/looks/slideshow-look";
@@ -60,6 +61,7 @@ const CASES: readonly (readonly [string, StoredSlideshow])[] = [
   ),
   ...GRADED_SLIDESHOW_LOOKS.map((look) => [`look ${look}`, { ...SHOW, look }] as const),
   ...SLIDESHOW_MOODS.map((mood) => [`mood ${mood}`, { ...SHOW, mood }] as const),
+  ...SLIDESHOW_MOTIONS.map((motion) => [`motion ${motion}`, { ...SHOW, motion }] as const),
   ...PORTRAIT_PICTURES_CHOICES.map(
     (portraitPictures) =>
       [`portrait pictures ${portraitPictures}`, { ...SHOW, portraitPictures }] as const,

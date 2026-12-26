@@ -1,6 +1,9 @@
 import { flushSync } from "svelte";
 import { afterEach, describe, expect, it } from "vitest";
+import { heldDownload, sampleMusicPorts } from "../import/testing/sample-music-ports";
 import { PICKED_SONG_MS } from "../music-editor/testing/song-intake-device";
+import { previewWith } from "../sample-music/testing/sample-preview-fixtures";
+import { buttonNamed } from "../testing/by-role";
 import { TWO_SONGS, WITHOUT_MUSIC, mountRoute, unmountRoute } from "./music-editor-route-harness";
 
 /** Picks `file` in the editor's file input, as the browser reports a pick. */
@@ -11,6 +14,14 @@ function pick(target: HTMLElement, file: File): void {
   picked.items.add(file);
   input.files = picked.files;
   input.dispatchEvent(new Event("change", { bubbles: true }));
+}
+
+function lengthRow(target: HTMLElement): HTMLButtonElement {
+  const found = [...target.querySelectorAll("button")].find((button) =>
+    button.textContent.trim().startsWith("Bilddauer"),
+  );
+  if (found === undefined) throw new Error("no picture length row");
+  return found;
 }
 
 afterEach(() => unmountRoute());
@@ -30,6 +41,37 @@ describe("the music editor route", () => {
 
     expect(urls.created).toEqual(["blob:music"]);
     expect(music.calls).toEqual(["play@12"]);
+  });
+
+  it("stops the playing song when the picture length row opens the Mood sheet", async () => {
+    const { target, music, loaded } = await mountRoute();
+    await loaded(0);
+    target.querySelector<HTMLButtonElement>(".listen-btn")?.click();
+    expect(music.calls).toEqual(["play@12"]);
+
+    lengthRow(target).click();
+    flushSync();
+
+    expect(document.querySelector("dialog[open]")).not.toBeNull();
+    expect(music.calls).toEqual(["play@12", "pause"]);
+  });
+
+  it("stores the length set in the Mood sheet the picture length row opened", async () => {
+    const { target, store, editor } = await mountRoute();
+    lengthRow(target).click();
+    flushSync();
+    const slider = document.querySelector<HTMLInputElement>('dialog input[type="range"]');
+    if (slider === null) throw new Error("no slider");
+
+    slider.value = "10";
+    slider.dispatchEvent(new Event("input", { bubbles: true }));
+    slider.dispatchEvent(new Event("change", { bubbles: true }));
+    await editor.settled();
+
+    expect(await store.getSlideshow("show")).toMatchObject({
+      secondsPerPicture: 10,
+      pictureLength: "seconds",
+    });
   });
 
   it("stores a fade picked", async () => {
@@ -57,6 +99,36 @@ describe("the music editor route", () => {
 
     expect(target.querySelector(".empty")?.textContent).toContain("Noch keine Musik");
     expect(backs()).toBe(0);
+  });
+
+  it("says the user chose music as soon as a file is picked for a silent slideshow", async () => {
+    const { target, editor, removedMarks } = await mountRoute(WITHOUT_MUSIC);
+
+    pick(target, new File(["ID3 tune"], "Low Tide.mp3", { type: "audio/mpeg" }));
+
+    // Before the file is read: a song Glissando is still fetching has to give way.
+    expect(removedMarks).toEqual(["show"]);
+    await editor.songsAdded;
+    await editor.settled();
+  });
+
+  it("says the user chose music as soon as a sample song is picked for a silent slideshow", async () => {
+    const download = heldDownload();
+    const { target, removedMarks } = await mountRoute(WITHOUT_MUSIC, undefined, {
+      preview: previewWith().preview,
+      music: sampleMusicPorts({ fetch: download.fetch }),
+    });
+
+    buttonNamed(target.ownerDocument, "Song hinzufügen").click();
+    flushSync();
+    const card = [...target.ownerDocument.querySelectorAll(".card")].find(
+      (candidate) => candidate.querySelector(".name")?.textContent?.trim() === "Hold the Frame",
+    );
+    card?.querySelector<HTMLButtonElement>(".plus")?.click();
+
+    // While the download is held: a song Glissando is still fetching has to give way.
+    expect(removedMarks).toEqual(["show"]);
+    await download.started;
   });
 
   it("stores a picked song in the playlist and shows it", async () => {

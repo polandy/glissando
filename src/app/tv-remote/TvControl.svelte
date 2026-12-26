@@ -1,30 +1,40 @@
 <script lang="ts">
   import { onMount, tick } from "svelte";
-  import TvRow from "./TvRow.svelte";
   import TvSheet from "./TvSheet.svelte";
   import type { TvSessionState, TvSession } from "./tv-session";
   import { inBackground } from "../errors/background";
 
-  /** "Show on TV" (tv_remote/IN_THE_APP.md): row and sheet, or sheet alone; creator ends it. */
-  let { session, withRow = true }: { session: TvSession; withRow?: boolean } = $props();
+  /** "Show on TV" (tv_remote/IN_THE_APP.md): the sheet while open; the session's creator ends it. */
+  let {
+    session,
+    title,
+    onClosed,
+  }: {
+    session: TvSession;
+    /** The title of the slideshow whose screen this is. */
+    title?: string;
+    onClosed?: () => void;
+  } = $props();
+
+  const slideshow = $derived(
+    title === undefined || session.openedFrom === null
+      ? undefined
+      : { id: session.openedFrom, title },
+  );
 
   // svelte-ignore state_referenced_locally
   let view = $state.raw<TvSessionState>(session.state);
-  let row = $state<TvRow>();
 
   onMount(() =>
     session.subscribe((next) => {
       const closed = view.step !== "closed" && next.step === "closed";
       view = next;
-      // Closing gives focus back to the row the sheet was opened from.
-      if (closed) inBackground(tick().then(() => row?.focus()));
+      // After the tick the modal dialog is gone and the page behind it takes focus again.
+      if (closed && onClosed !== undefined) inBackground(tick().then(onClosed));
     }),
   );
 </script>
 
-{#if withRow}
-  <TvRow bind:this={row} onOpen={() => session.open()} />
-{/if}
 {#if view.step !== "closed"}
-  <TvSheet {session} />
+  <TvSheet {session} {slideshow} />
 {/if}

@@ -2,7 +2,7 @@
 
 Only the self-hosted Glissando offers Immich (ADR-0013, `docs/user/self-hosting.md`); the key lives in
 its container, the app has no key field. `immich/immich-availability.ts` asks
-`./immich/api/server/version` when the app opens, when the pictures step opens and on "Check
+`./immich/api/server/version` when the app opens, when the add screen opens and on "Check
 again", and publishes an `ImmichStatus` (`src/immich/immich-client.ts`): available, not set up
 (the Immich box stays hidden), offline, Immich unreachable from the server, key rejected,
 permission missing, sign-in expired (the owner's proxy redirected). If the version answer does
@@ -10,12 +10,13 @@ not match Immich's API, the error is reported and the status stays "checking". A
 meets while browsing or importing is published at once (`report(kind)`); the next check may clear
 it.
 
-`immich/ImmichRoute.svelte`, under the crumbs "New slideshow / Pictures / Immich" (adding
-pictures: "title / Add media / Immich"; an album adds its name), opened from the pictures step
-(route `{ screen: "immich", albumId, slideshowId }`, `slideshowId` null for a new slideshow); ← goes back a level (album → albums → pictures step),
-keeping the selection. `immich/immich-browser.ts` holds the selection, the tab, the albums and the
-feeds read so far for as long as the intake it feeds lives (`immich-browsers.ts` keeps one per
-intake, the import's or the adding's):
+`immich/ImmichRoute.svelte`, under the crumbs "Library / New slideshow / Immich" (adding
+pictures: "title / Add media / Immich"; an album adds its name), opened from "In Immich"
+([NAVIGATION.md](NAVIGATION.md), "A new slideshow") or "Add media"
+(route `{ screen: "immich", albumId, slideshowId }`, `slideshowId` null for a new slideshow); ← goes back a level (album → albums → library or "Add media"),
+keeping the selection; a new visit from the library starts with none. `immich/immich-browser.ts` holds the selection, the tab, the albums and the
+feeds read so far for as long as what it feeds lives (`immich-browsers.ts` keeps one per
+adding's intake, and one per visit for a new slideshow):
 
 - **JPEG only**: one predicate in `immich/photo-page-reader.ts` lists a picture when its
   `originalMimeType` is `image/jpeg` (or `image/jpg`, `image/pjpeg`), else, without a MIME type,
@@ -55,8 +56,9 @@ intake, the import's or the adding's):
   photo inset on a peach tint). A shift-click gives every photo shown from the last tapped one to
   this one the last tapped one's state (selected or not), across days; the next shift-click
   re-aims from the same photo. The footer reads "n selected (from k albums, when k ≥ 2)" or "Tap photos or
-  pick a whole album", with "Clear selection" and "Add n", which returns to the pictures step and
-  adds them to the import (a server slideshow's are linked, not downloaded).
+  pick a whole album", with "Clear selection" and "Add n". Adding to a slideshow returns to "Add media" with
+  them (a server slideshow's are linked, not downloaded); for a new slideshow "Add n" makes it
+  ([NEW_SLIDESHOW_HOME.md](../server_library/NEW_SLIDESHOW_HOME.md)).
 - A failing request names its problem with "Try again" ("Reload" for an expired sign-in, which
   only a reload brings back); the selection stays. Immich unreachable
   (or an unexpected error) reads "Immich isn't answering"; a problem the user can act on reads

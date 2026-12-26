@@ -46,6 +46,29 @@ describe("StartHeaderActions", () => {
   });
 });
 
+function mountStart(server: { slideshows: never[]; offline: boolean } | null) {
+  return mountWithTranslator(StartScreen, {
+    slideshows: [],
+    server,
+    focusSearches: new Map(),
+    serverFocusSearches: new Map(),
+    updateWaiting: true,
+    onCreate: () => {},
+    today: "2025-12-01T10:00:00Z",
+    onOpen: () => {},
+    onSettings: () => {},
+    onOpenFile: () => {},
+    onDrop: () => {},
+    onDropError: () => {},
+    notice: null,
+    onDismissNotice: () => {},
+    onReload: () => {},
+    onSetUpFrame: () => {},
+    onHideFrameCard: () => {},
+    statusBar: createRawSnippet(() => ({ render: () => "<footer></footer>" })),
+  });
+}
+
 const VIEWPORTS = [
   [320, 640],
   [360, 800],
@@ -58,24 +81,7 @@ describe.each(["light", "dark"])("the library header, %s theme", (theme) => {
   it.each(VIEWPORTS)("does not scroll sideways at %i × %i", async (width, height) => {
     await page.viewport(width, height);
     document.documentElement.setAttribute("data-theme", theme);
-    const mounted = mountWithTranslator(StartScreen, {
-      slideshows: [],
-      server: { slideshows: [], offline: false },
-      focusSearches: new Map(),
-      serverFocusSearches: new Map(),
-      updateWaiting: true,
-      onCreate: () => {},
-      today: "2025-12-01T10:00:00Z",
-      onOpen: () => {},
-      onSettings: () => {},
-      onOpenFile: () => {},
-      notice: null,
-      onDismissNotice: () => {},
-      onReload: () => {},
-      onSetUpFrame: () => {},
-      onHideFrameCard: () => {},
-      statusBar: createRawSnippet(() => ({ render: () => "<footer></footer>" })),
-    });
+    const mounted = mountStart({ slideshows: [], offline: false });
     destroy = mounted.destroy;
     await expect.element(create().first()).toBeInTheDocument();
 
@@ -86,4 +92,30 @@ describe.each(["light", "dark"])("the library header, %s theme", (theme) => {
     );
     expect(past).toEqual([]);
   });
+});
+
+describe("the library header while the library loads", () => {
+  it.each(VIEWPORTS)(
+    "keeps the gear in place when New slideshow appears at %i × %i",
+    async (width, height) => {
+      await page.viewport(width, height);
+      const gearRight = (target: HTMLElement): number => {
+        const button = target.querySelector<HTMLElement>("button.gear");
+        if (button === null) throw new Error("the gear is missing");
+        return button.getBoundingClientRect().right;
+      };
+      const hasCreate = (target: HTMLElement) =>
+        target.querySelector(".actions .btn.primary") !== null;
+
+      const loading = mountStart(null);
+      expect(hasCreate(loading.target)).toBe(false);
+      const before = gearRight(loading.target);
+      loading.destroy();
+
+      const loaded = mountStart({ slideshows: [], offline: false });
+      destroy = loaded.destroy;
+      expect(hasCreate(loaded.target)).toBe(true);
+      expect(gearRight(loaded.target)).toBe(before);
+    },
+  );
 });

@@ -21,7 +21,7 @@ function withPictureOrder(
 }
 
 /** A Fisher–Yates shuffle; an outcome equal to the start is rotated by one so something moves. */
-export function shuffledIds(order: readonly string[], random: () => number): readonly string[] {
+function shuffledIds(order: readonly string[], random: () => number): readonly string[] {
   const shuffled = [...order];
   for (let last = shuffled.length - 1; last > 0; last -= 1) {
     const other = Math.floor(random() * (last + 1));
@@ -53,12 +53,13 @@ export function sortSlideshowByCaptureDate(slideshow: StoredSlideshow): StoredSl
   return withPictureOrder(slideshow, order, undefined);
 }
 
-/** Removed pictures are skipped; ones added since follow in their current order. */
+/** Removed pictures are skipped; ones added since follow, or sort in by date without `ownOrder`. */
 export function restoreOrder(
   slideshow: StoredSlideshow,
   wantedIds: readonly string[],
   ownOrder: true | undefined,
 ): StoredSlideshow {
+  if (!ownOrder) return sortSlideshowByCaptureDate(slideshow);
   const present = new Set(slideshow.pictures.map((picture) => picture.id));
   const restored = wantedIds.filter((id) => present.has(id));
   const wanted = new Set(restored);

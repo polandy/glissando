@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { isSampleSongAlone, type ChosenSongMarks } from "../sample-music/chosen-song-marks";
   import { onDestroy } from "svelte";
   import type { MusicAnalysisPass } from "../../library/music-analysis-pass";
   import type { LibraryStore } from "../../library/library-store";
@@ -19,6 +20,7 @@
     type SongIntakeDevice,
   } from "../music-editor/song-intake";
   import type { MusicEditorDetailsStore } from "../music-editor/music-editor-details";
+  import type { MoodSheetPorts } from "../screens/slideshow/mood-sheet-ports";
   import type { SamplePreview } from "../sample-music/sample-preview";
   import type { Toaster } from "../toast/toaster";
   import { inBackground } from "../errors/background";
@@ -27,12 +29,14 @@
   let {
     store,
     stored,
+    moodSheet,
     editor,
     analysisPass,
     audio,
     songIntake,
     samplePreview,
     detailsStore,
+    chosenSongMarks,
     toaster,
     saving,
     onBack,
@@ -41,6 +45,8 @@
   }: {
     store: Pick<LibraryStore, "musicBlob" | "musicBeats" | "musicLoudness">;
     stored: StoredSlideshow;
+    /** The Mood sheet the picture length row opens, as on the slideshow's screen. */
+    moodSheet: MoodSheetPorts;
     editor: SlideshowEditor;
     /** Puts the automatic changes on the music's beats, levels each song (ADR-0040, 0051). */
     analysisPass: Pick<MusicAnalysisPass, "subscribe" | "listenFor">;
@@ -51,6 +57,7 @@
     samplePreview?: SamplePreview | undefined;
     /** Whether the editor shows its details, kept on this device. */
     detailsStore: MusicEditorDetailsStore;
+    chosenSongMarks: Pick<ChosenSongMarks, "has" | "remove">;
     toaster: Toaster;
     saving: boolean;
     onBack: () => void;
@@ -147,6 +154,11 @@
     };
   });
 
+  /** A first song on its way here gives way at once to one the user picks. */
+  function musicPicked(): void {
+    if (stored.songs.length === 0) chosenSongMarks.remove(stored.id);
+  }
+
   onDestroy(() => {
     playlistBeats.dispose();
     playlistLoudness.dispose();
@@ -156,6 +168,8 @@
 
 <MusicEditorScreen
   slideshow={stored}
+  {moodSheet}
+  songChosenForYou={isSampleSongAlone(stored) && chosenSongMarks.has(stored.id)}
   selectedSongId={song?.id ?? null}
   {beats}
   {loudness}
@@ -169,13 +183,19 @@
   {onBack}
   {onError}
   onSelectSong={(songId) => (selectedSongId = songId)}
-  onAddSongs={(files) => inBackground(intake.add(files))}
+  onAddSongs={(files) => {
+    musicPicked();
+    inBackground(intake.add(files));
+  }}
   onRemoveSong={(songId) => editor.removeSong(songId)}
   onMoveSong={(songId, toIndex) => editor.moveSong(songId, toIndex)}
   onDismissPending={(key) => intake.dismiss(key)}
   onRemoveSampleRow={(trackId) => intake.removeSampleTrack(trackId)}
   isSampleTrackAdded={(trackId) => intake.isSampleTrackAdded(trackId)}
-  onAddSampleTrack={(track) => intake.addSampleTrack(track)}
+  onAddSampleTrack={(track) => {
+    musicPicked();
+    return intake.addSampleTrack(track);
+  }}
   onBetweenSongs={(between) => editor.setBetweenSongs(between)}
   onRepeatMusic={(repeatMusic) => editor.setRepeatMusic(repeatMusic)}
   onTrim={(trim) => song !== undefined && editor.setMusicTrim(song.id, trim)}
@@ -185,9 +205,6 @@
   onVolumeReset={() => song !== undefined && editor.setMusicVolume(song.id, undefined)}
   onPictureChanges={(changes) =>
     song !== undefined && editor.setMusicPictureChanges(song.id, changes)}
-  onPictureLength={(length) => editor.setPictureLength(length)}
-  onSecondsPerPicture={(seconds) => editor.setSecondsPerPicture(seconds)}
-  onSetOwnPictureTimes={() => editor.mood.leave()}
   onListen={(kind) =>
     song !== undefined && preview?.toggle(kind, musicEditorView(stored, beats, song.id).timing)}
   onListenVolume={() =>

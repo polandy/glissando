@@ -1,5 +1,5 @@
 import { expect, test, type Locator } from "@playwright/test";
-import { chooseFiles, expectSlideshowScreen, GERMAN_BROWSER, openImport } from "./support/app";
+import { GERMAN_BROWSER, createSlideshowFromFiles } from "./support/app";
 import { openApp } from "./support/browser";
 import { centreOf, drag, DRAG_STEPS } from "./support/pointer";
 import { framePixels, keepDrawnFrames, meanColour } from "./support/drawn-frame";
@@ -35,12 +35,7 @@ test("E2E-059 a clip imported as a slide shows its length, opens in the clip edi
   await openApp(page);
   const clip = await generatedClip(page, "clip.mp4", CLIP_COLOUR, CLIP_SECONDS);
 
-  await openImport(page);
-  await chooseFiles(page, page.getByRole("button", { name: "Bilder auswählen" }), [clip]);
-  await expect(page.getByText("1 Bilder", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Weiter" }).click();
-  await page.getByRole("button", { name: "Ohne Musik erstellen" }).click();
-  await expectSlideshowScreen(page);
+  await createSlideshowFromFiles(page, [clip]);
 
   const tile = page.getByRole("button", { name: /^Bild 1, aufgenommen am .*, Clip von 0:03$/ });
   await expect(tile).toBeVisible();
@@ -102,12 +97,7 @@ test("E2E-063 the clip editor's strip shows the player's place as a draggable ma
   await openApp(page);
   const clip = await generatedClip(page, "clip.mp4", CLIP_COLOUR, PLAYHEAD_CLIP_SECONDS);
 
-  await openImport(page);
-  await chooseFiles(page, page.getByRole("button", { name: "Bilder auswählen" }), [clip]);
-  await expect(page.getByText("1 Bilder", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Weiter" }).click();
-  await page.getByRole("button", { name: "Ohne Musik erstellen" }).click();
-  await expectSlideshowScreen(page);
+  await createSlideshowFromFiles(page, [clip]);
 
   const tile = page.getByRole("button", { name: /^Bild 1, aufgenommen am .*, Clip von / });
   await tile.click();

@@ -1,6 +1,8 @@
 import type { MusicAnalysisPass, MusicAnalysisPassState } from "../../library/music-analysis-pass";
 import { analysisPassFindingNone } from "../../library/testing/music-analysis-pass-finding-none";
 import type { StoredSlideshow } from "../../library/stored-slideshow";
+import type { SamplePreview } from "../sample-music/sample-preview";
+import type { SampleSongPickPorts } from "../sample-music/sample-song-pick";
 import { MemoryLibraryStore } from "../../library/testing/memory-store";
 import { FakeClock, FakeFrameScheduler, FakeMusic } from "../../player/testing/fakes";
 import { SlideshowEditor } from "../editing/slideshow-editor";
@@ -11,6 +13,8 @@ import { Toaster } from "../toast/toaster";
 import MusicEditorRoute from "./MusicEditorRoute.svelte";
 import { songIntakeStoringIn } from "../music-editor/testing/song-intake-device";
 import { shownDetailsStore } from "../music-editor/music-editor-harness";
+import { moodSheetPortsOf } from "../screens/slideshow/mood-sheet-ports-fixture";
+import { slideshowRouteEditorActions } from "./slideshow-route-editor-actions";
 import { inBackground } from "../errors/background";
 
 const SHOW: StoredSlideshow = {
@@ -122,6 +126,8 @@ export async function mountRoute(
   makePass: (store: MemoryLibraryStore) => Pick<MusicAnalysisPass, "subscribe" | "listenFor"> = (
     store,
   ) => analysisPassFindingNone(store),
+  /** Sample music on: what the editor previews from and downloads with. */
+  sample?: { readonly preview: SamplePreview; readonly music: SampleSongPickPorts },
 ) {
   const store = new MemoryLibraryStore();
   await store.putPicture("a", { display: new Blob([]), thumbnail: new Blob([]) });
@@ -144,7 +150,6 @@ export async function mountRoute(
     motionAutomaticText: () => "Bewegung wieder automatisch",
     timingAutomaticText: () => "Zeitablauf wieder automatisch",
     captionClearedText: () => "Bildtitel entfernt",
-    slideshowTransitionResetText: () => "Übergänge wieder auf Überblenden",
     openingCardRemovedText: () => "Titelbild entfernt",
     closingCardRemovedText: () => "Schlussbild entfernt",
     chapterDeletedText: () => "Kapitel gelöscht",
@@ -154,7 +159,9 @@ export async function mountRoute(
     portraitPicturesResetText: () => "Hochformatbilder wieder automatisch",
     lookResetText: () => "Look entfernt",
     moodResetText: () => "Stimmung ausgeschaltet",
-    moodNowCustomText: () => "Keine Stimmung ist an",
+    moodLeftKeepsRestText: () => "",
+    moodStyleResetText: () => "",
+    moodRepeatOnText: () => "",
     songRemovedText: () => "Song entfernt",
     shuffledText: () => "",
     sortedByDateText: () => "",
@@ -162,6 +169,7 @@ export async function mountRoute(
     pairRejoinedText: () => "",
     pairRejoinedSplitText: () => "",
     random: () => 0,
+    chosenSongMarks: { remove: () => {} },
     automaticTitle: () => "Juli 2025",
     locale: () => "de-DE",
     focusOf: () => undefined,
@@ -169,20 +177,38 @@ export async function mountRoute(
   const pass = makePass(store);
   const fake = fakeAudio();
   let backs = 0;
+  const removedMarks: string[] = [];
   const mounted = mountWithTranslator(MusicEditorRoute, {
     store,
     stored,
+    moodSheet: {
+      ...moodSheetPortsOf(stored),
+      commands: slideshowRouteEditorActions(() => editor),
+    },
     editor,
     analysisPass: pass,
     audio: fake.audio,
-    songIntake: songIntakeStoringIn(store, (error) => errors.push(error)),
+    songIntake: {
+      ...songIntakeStoringIn(store, (error) => errors.push(error)),
+      ...(sample && { sampleMusic: sample.music }),
+    },
+    samplePreview: sample?.preview,
     saving: false,
     onBack: () => (backs += 1),
     onError: (error: unknown) => errors.push(error),
     log: (error: unknown) => errors.push(error),
     toaster: new Toaster(new FakeScheduler()),
     detailsStore: shownDetailsStore(),
+    chosenSongMarks: { has: () => false, remove: (id: string) => void removedMarks.push(id) },
   });
   destroy = mounted.destroy;
-  return { ...fake, target: mounted.target, backs: () => backs, store, editor, errors };
+  return {
+    ...fake,
+    target: mounted.target,
+    backs: () => backs,
+    store,
+    editor,
+    errors,
+    removedMarks,
+  };
 }

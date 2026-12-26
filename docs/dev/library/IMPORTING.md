@@ -22,7 +22,7 @@
   time the same way. Ordering and titles follow the clock the user saw, not a true UTC instant.
   The GPS coordinate comes from the same single read (`picture-exif.ts`), which the file keeps
   from identification to decoding, so a file that turns unreadable in between keeps its GPS.
-- **Order**: by capture date ascending, equal dates by file name. The pictures step names the range "first to last date", or a single date when both fall on one day.
+- **Order**: by capture date ascending, equal dates by file name. The add screen names the range "first to last date", or a single date when both fall on one day.
 - **From Immich** (ADR-0013): the original is downloaded and goes through the same decode; one
   the browser cannot decode falls back to Immich's preview (JPEG, ≤ 1440 px). The capture date is
   Immich's `localDateTime` cut to whole seconds (wall time with `Z`, as above), so a photo met
@@ -54,11 +54,12 @@
   picture always stays. The constants are calibrated on generated scenes in every engine
   (`check-worker.browser.test.ts`). A set-aside picture leaves the import's pictures
   (`remove`) and is kept by `PictureCulling`; taking it in `restore`s it and exempts it from
-  every later cull, as are duplicates taken in by `addDuplicates` and pictures the user moved in
-  the pictures step (`exempt`, IMPORT_ARRANGING.md). A later cull, after more
+  every later cull, as are duplicates taken in by `addDuplicates` and pictures the user touched in the slideshow while
+  its import ran (`exempt`, app/IMPORT_WIZARD.md). A later cull, after more
   pictures, runs over the set-aside ones again. A picture the worker cannot measure stays in and
   its error is logged. Nothing about the check is stored: the slideshow holds what was kept, and
-  the set-aside media, claimed like the rest, is deleted by the clean-up once the claim ends.
+  the set-aside media stays claimed while the new slideshow's screen offers it
+  ([ABANDONED_IMPORTS.md](ABANDONED_IMPORTS.md)), then the clean-up deletes it.
 - **Adding to a slideshow**: the same import, given the slideshow's pictures as the known ones;
   `addPictures` puts the stored ones into the record (by capture date; with `ownOrder` as the
   user chose, sorted in by capture date or at the end; an id already in it is skipped) in one `updateSlideshowWith`, which reads and

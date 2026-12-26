@@ -102,12 +102,12 @@ describe("MoreMenu", () => {
 });
 
 describe("OpenNotice", () => {
-  function mountNotice(notice: OpenNotice, { canCreate = true } = {}) {
+  function mountNotice(notice: OpenNotice) {
     const calls: string[] = [];
     const mounted = mountWithTranslator(OpenNoticeView, {
       notice,
       onPick: () => calls.push("pick"),
-      onCreate: canCreate ? () => calls.push("create") : undefined,
+      onCreate: () => calls.push("create"),
       onReload: () => calls.push("reload"),
       onDismiss: () => calls.push("dismiss"),
     });
@@ -117,7 +117,6 @@ describe("OpenNotice", () => {
 
   it("calls a foreign file no slideshow and offers another file or a new slideshow", () => {
     const { target, calls } = mountNotice({
-      origin: "library",
       fileName: "urlaub.zip",
       problem: { kind: "foreign" },
     });
@@ -132,24 +131,8 @@ describe("OpenNotice", () => {
     expect(calls).toEqual(["pick", "create", "dismiss"]);
   });
 
-  it("offers no new slideshow for a foreign file on the picture step, already in one", () => {
-    const { target } = mountNotice(
-      {
-        origin: "pictures",
-        fileName: "a.zip",
-        problem: { kind: "foreign" },
-      },
-      { canCreate: false },
-    );
-
-    expect(byText(target, "Andere Datei wählen")).toBeDefined();
-    const buttons = [...target.querySelectorAll("button")].map((b) => b.textContent.trim());
-    expect(buttons).not.toContain("Neue Diashow");
-  });
-
   it("offers a reload for a file from a newer version", () => {
     const { target, calls } = mountNotice({
-      origin: "library",
       fileName: "h.glissando",
       problem: { kind: "newer" },
     });
@@ -164,7 +147,6 @@ describe("OpenNotice", () => {
 
   it("names both sizes when the file does not fit", () => {
     const { target } = mountNotice({
-      origin: "library",
       fileName: "f.glissando",
       problem: { kind: "tooLarge", neededBytes: 2_100_000_000, freeBytes: 640_000_000 },
     });
@@ -176,7 +158,6 @@ describe("OpenNotice", () => {
 
   it("calls a damaged file damaged", () => {
     const { target } = mountNotice({
-      origin: "library",
       fileName: "g.glissando",
       problem: { kind: "damaged" },
     });

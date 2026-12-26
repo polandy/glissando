@@ -1,4 +1,8 @@
 /** Shared set-up of the `SlideshowEditor` tests. */
+import { createTranslator } from "../i18n/translator";
+import { moodName } from "../screens/slideshow/mood-text";
+import { createMemoryStorage } from "../testing/memory-storage";
+import { createStorageChosenSongMarks } from "../sample-music/chosen-song-marks";
 import { MediaNotFoundError } from "../../library/library-store";
 import type { StoredMusic, StoredSlideshow } from "../../library/stored-slideshow";
 import type { PictureFocus } from "../../library/picture-focus";
@@ -57,6 +61,8 @@ class RecordingStore extends MemoryLibraryStore {
   }
 }
 
+const { t } = createTranslator("de");
+
 /** An editor over a stored slideshow whose pictures' media is stored too. */
 export async function setUp(
   ids: readonly string[] = ["a", "b", "c", "d"],
@@ -81,6 +87,7 @@ export async function setUp(
   let claims = 0;
   /** The pictures' focus as known to the screen; a test sets what the pass found. */
   const focus = new Map<string, PictureFocus>();
+  const chosenSongMarks = createStorageChosenSongMarks(createMemoryStorage(), () => {});
   const editor = new SlideshowEditor(initial, {
     store,
     focusOf: (pictureId) => focus.get(pictureId),
@@ -98,7 +105,6 @@ export async function setUp(
     motionAutomaticText: () => "Bewegung wieder automatisch",
     timingAutomaticText: () => "Zeitablauf wieder automatisch",
     captionClearedText: () => "Bildtitel entfernt",
-    slideshowTransitionResetText: () => "Übergänge wieder auf Überblenden",
     openingCardRemovedText: () => "Titelbild entfernt",
     closingCardRemovedText: () => "Schlussbild entfernt",
     chapterDeletedText: () => "Kapitel gelöscht",
@@ -108,7 +114,9 @@ export async function setUp(
     portraitPicturesResetText: () => "Hochformatbilder wieder automatisch",
     lookResetText: () => "Look entfernt",
     moodResetText: () => "Stimmung ausgeschaltet",
-    moodNowCustomText: () => "Keine Stimmung ist an",
+    moodLeftKeepsRestText: (mood) => t("mood.leftKeepsRest", { mood: moodName(t, mood) }),
+    moodStyleResetText: () => t("mood.ownResetDone"),
+    moodRepeatOnText: () => t("mood.repeatOn"),
     songRemovedText: () => "Song entfernt",
     shuffledText: (count) => `${count} Bilder gemischt`,
     sortedByDateText: (count) => `${count} Bilder nach Datum sortiert`,
@@ -117,6 +125,7 @@ export async function setUp(
     pairRejoinedSplitText: ([first, second], [splitFirst, splitSecond], chain) =>
       `Bilder ${first} und ${second} wieder als Paar, ${splitFirst} und ${splitSecond} getrennt${chain ? " …" : ""}`,
     random: () => 0,
+    chosenSongMarks,
     automaticTitle: () => "Juli 2025",
     locale: () => "de-DE",
   });
@@ -172,6 +181,7 @@ export async function setUp(
     toaster,
     store,
     editor,
+    chosenSongMarks,
     errors,
     order,
     storedOrder,

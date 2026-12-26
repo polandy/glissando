@@ -83,15 +83,12 @@ The composed player JSON carries no new field.
   it's quiet, quicker when it's loud, a strong change at a drop" underneath. It is a
   `role="switch"` that stores at once, like a mood tile. It is shown under every
   mood, Custom included.
-- **What it sets**, with the switch on:
-  - "Picture times" shows the range of the automatic slide durations, as "5 s – 10 s · by
-    energy" (to 0.1 s, a trailing ".0" dropped), or as usual when they are all equal;
-  - an extra row, "At a drop or chorus", shows "Cut on the beat" when a lift was found.
-- **Hint** with the switch on: under a mood, "The mood sets the average pace; the energy makes it
-  slower in quiet passages and quicker in loud ones. Pictures with a chosen picture length, transition
-  or motion keep them."; under Custom, "Your picture times stay the average. With “Fill the
-  music” the slideshow still ends with the song. Pictures with a chosen picture length keep it."
-- **Energy strip** (`EnergyStrip.svelte`), under the preview while the switch is on:
+- **Sentence**, with the switch on: its pace part names the shortest and longest duration of the
+  automatic single slides (to 0.1 s, a trailing ".0" dropped), or one length when they are all
+  equal ([MOOD](MOOD.md)). Chosen picture lengths and video excerpts never count; portrait pairs
+  count only while no single slide is automatic.
+- **Energy strip** (`EnergyStrip.svelte`), over the preview's lower edge while the switch is on, so showing it moves
+  nothing:
   - the energy curve of the whole slideshow as an area;
   - a tick at every picture change;
   - a dashed line at every lift;
@@ -99,12 +96,12 @@ The composed player JSON carries no new field.
   - a playhead inside that stretch;
   - "quiet → longer" and "loud → quicker" underneath.
 
-  It is decorative (`aria-hidden`); the "What it sets" rows say the same in words.
+  It is decorative (`aria-hidden`); the sheet's sentence says it in words.
 
 - **Preview**: with the switch on and a lift found, the preview plays the four slide units around
   the first lift (two before, two after) instead of the first four.
 - **Info panel**: the switch is in the Mood sheet only (ADR-0048). The Mood tile
-  shows its short phrase only; the range of picture times is in the Mood sheet
+  shows its short phrase only; the range of picture times is in the Mood sheet's sentence
   ([SCREENS](../SCREENS.md)).
 
 ## Stored

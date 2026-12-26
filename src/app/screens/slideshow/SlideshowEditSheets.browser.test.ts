@@ -21,12 +21,16 @@ const unused = () => {
 };
 
 const UNUSED_COMMANDS: SlideshowEditCommands = {
-  onTransition: unused,
-  onResetTransition: unused,
   onLook: unused,
   onResetLook: unused,
   onMood: unused,
   onResetMood: unused,
+  onMoodTransition: unused,
+  onMoodMotion: unused,
+  onResetMoodStyle: unused,
+  onMoodSeconds: unused,
+  onMoodPictureLength: unused,
+  onMoodRepeatMusic: unused,
   onEnergyPacing: unused,
   onPortraitPictures: unused,
   onResetPortraitPictures: unused,
@@ -60,7 +64,6 @@ function mountSheets(commands: SlideshowEditCommands | null = UNUSED_COMMANDS) {
       previewPorts: { clock: new FakeClock(), frames: new FakeFrameScheduler() },
       reducedMotion: true,
       moodPreviewPorts: moodPreviewPortsFixture(),
-      moodBpm: undefined,
       moodBeats: NO_SONG_BEATS,
       chapterEditor: null,
     },

@@ -1,5 +1,8 @@
+// Spec: docs/dev/library/SAMPLE_MUSIC.md
 import { expect, test, type Locator, type Page, type Route } from "@playwright/test";
-import { chooseFiles, GERMAN_BROWSER, picturesTakenOn } from "./support/app";
+import { GERMAN_BROWSER, picturesTakenOn } from "./support/app";
+import { openMusicEditorAddSongDialog } from "./support/add-songs";
+import { createFromFiles } from "./support/creation-steps";
 import { separatorRoom } from "../src/app/testing/separator-room";
 import { openApp } from "./support/browser";
 
@@ -8,10 +11,8 @@ test.use(GERMAN_BROWSER);
 
 // The reference phone (docs/dev/library/SAMPLE_MUSIC.md, "The grid").
 const PHONE = { width: 412, height: 915 };
-// The owner's laptop (MacBook Air), where a third of the panel made each cover far too large.
-const LAPTOP = { width: 1470, height: 956 };
+const PICTURE_DAYS = ["2025-07-12", "2025-07-14"] as const;
 const SAMPLE_TRACK_COUNT = 9;
-const DESKTOP_COLUMNS = 6;
 // The sample-music base URL every build defaults to; no byte of it leaves the machine.
 const SAMPLE_MUSIC_BASE_URL = "https://polandy.github.io/glissando-assets/music/";
 
@@ -41,18 +42,15 @@ async function overlaps(a: Locator, b: Locator): Promise<boolean> {
 
 test.beforeEach(async ({ page }) => {
   await page.route(`${SAMPLE_MUSIC_BASE_URL}**`, (route: Route) => route.abort());
-  await openApp(page);
+  await openApp(page, "/", { ownSampleMusicRoute: true });
   await page.setViewportSize(PHONE);
-  await page.getByRole("button", { name: "Neue Diashow" }).first().click();
-  await chooseFiles(
-    page,
-    page.getByRole("button", { name: "Bilder auswählen" }),
-    await picturesTakenOn(page, ["2025-07-12", "2025-07-14"]),
-  );
-  await expect(page.getByText("2 Bilder", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Weiter" }).click();
-  await expect(page.getByRole("heading", { name: "Welche Musik?" })).toBeVisible();
 });
+
+/** Opens the music editor's "Add a song" dialog, which shows all tracks unfolded. */
+async function openAllSampleCards(page: Page): Promise<void> {
+  await createFromFiles(page, await picturesTakenOn(page, PICTURE_DAYS));
+  await openMusicEditorAddSongDialog(page);
+}
 
 /** Every sample track card of the Glissando-music block. */
 function sampleCards(page: Page): Locator {
@@ -62,7 +60,7 @@ function sampleCards(page: Page): Locator {
 test("E2E-093 on a phone in German, every sample track's title and mood show in full below its cover, clear of play and +", async ({
   page,
 }) => {
-  await page.getByRole("button", { name: `Alle ${SAMPLE_TRACK_COUNT} zeigen` }).click();
+  await openAllSampleCards(page);
   await expect(page.getByTestId("sample-more")).toBeVisible();
   const cards = sampleCards(page);
   await expect(cards).toHaveCount(SAMPLE_TRACK_COUNT);
@@ -90,7 +88,7 @@ test("E2E-093 on a phone in German, every sample track's title and mood show in 
 test("E2E-125 on a phone in German, every dot in a sample track's mood gets room around it and stays within the mood's width", async ({
   page,
 }) => {
-  await page.getByRole("button", { name: `Alle ${SAMPLE_TRACK_COUNT} zeigen` }).click();
+  await openAllSampleCards(page);
   const cards = sampleCards(page);
   await expect(cards).toHaveCount(SAMPLE_TRACK_COUNT);
 
@@ -111,16 +109,4 @@ test("E2E-125 on a phone in German, every dot in a sample track's mood gets room
       );
     }
   }
-});
-
-test("E2E-127 on a laptop, the sample track covers stand in six columns", async ({ page }) => {
-  await page.setViewportSize(LAPTOP);
-  await page.getByRole("button", { name: `Alle ${SAMPLE_TRACK_COUNT} zeigen` }).click();
-  await expect(page.getByTestId("sample-more")).toBeVisible();
-  const covers = sampleCards(page).getByTestId("sample-card-cover");
-  await expect(covers).toHaveCount(SAMPLE_TRACK_COUNT);
-
-  const boxes = await Promise.all((await covers.all()).map((cover) => cover.boundingBox()));
-  const lefts = new Set(boxes.map((box) => box?.x));
-  expect(lefts.size).toBe(DESKTOP_COLUMNS);
 });

@@ -1,12 +1,18 @@
 <script lang="ts">
+  import type { ChosenSongMarks } from "../sample-music/chosen-song-marks";
   import { onDestroy, onMount, type Snippet } from "svelte";
   import type { FocusPass, FocusPassState } from "../../library/focus-pass";
   import type { LibraryStore } from "../../library/library-store";
   import { browserObjectUrls, ObjectUrls } from "../media/object-urls";
+  import type { CutOffImports } from "../import/cut-off-imports";
+  import type { RunningImports } from "../import/running-imports";
+  import type { SetAsideHandover } from "../import/set-aside-handover";
+  import type { NewSlideshowView } from "../screens/view-models";
   import type { OpenNotice } from "../glissando-file/open-flow";
   import StartScreen from "../screens/StartScreen.svelte";
   import type { ServerShelf, SlideshowSummary, StartCardActions } from "../screens/view-models";
   import type { ServerLibrary } from "../../server-library/server-library";
+  import type { ServerLibraryState } from "../../server-library/server-library-availability";
   import { PictureMissingFromImmichError } from "../../server-library/server-slideshow-store";
   import { loadServerShelf } from "./server-shelf-loading";
   import StartLogo from "../start/StartLogo.svelte";
@@ -14,7 +20,7 @@
   import { initialOf } from "../components/initial-of";
   import { getTranslator } from "../i18n/context";
   import type { Toaster } from "../toast/toaster";
-  import { LibraryCardActions } from "./library-card-actions";
+  import { LibraryCardActions, type LibraryCardActionsPorts } from "./library-card-actions";
   import { START_ROUTE } from "../navigation/route";
   import { loadStartSlideshows } from "./route-loading";
   import RouteSkeleton from "./RouteSkeleton.svelte";
@@ -24,20 +30,25 @@
     type DemoSlideshowState,
   } from "../start/demo-slideshow-flow";
   import { inBackground } from "../errors/background";
+  import { classifyLibraryDrop } from "../start/library-drop";
+  import { INFO_TONE } from "../toast/toaster";
 
   let {
     store,
     serverLibrary,
+    serverMade,
     focusPass,
     serverFocusPass,
     playStartAnimation,
     onError,
     onCreate,
+    newSlideshow,
     now,
     onOpen,
     updateWaiting,
     onSettings,
     onOpenFile,
+    onDropPictures,
     notice,
     onDismissNotice,
     onReload,
@@ -49,12 +60,19 @@
     demoSlideshow,
     publicInstall,
     toaster,
+    chosenSongMarks,
+    setAside,
+    runningImports,
+    cutOffImports,
+    deviceLinks,
     newId,
     onSaveAsFile,
   }: {
     store: LibraryStore;
     /** Its slideshows show in their own section while it is on or offline. */
     serverLibrary: Pick<ServerLibrary, "availability" | "store" | "memory">;
+    /** Reloads the server shelf once a slideshow is made there from elsewhere. */
+    serverMade: (listener: () => void) => () => void;
     /** Its progress per slideshow shows on the device cards. */
     focusPass: Pick<FocusPass, "state" | "subscribe">;
     /** Its progress per slideshow shows on the server cards (ADR-0041). */
@@ -62,12 +80,15 @@
     playStartAnimation: boolean;
     onError: (error: unknown) => void;
     onCreate: () => void;
+    newSlideshow?: NewSlideshowView | undefined;
     now: () => Date;
     onOpen: (slideshowId: string) => void;
     /** A new version waits to take over: the gear carries a dot. */
     updateWaiting: boolean;
     onSettings: () => void;
     onOpenFile: (file: File) => void;
+    /** Files dropped onto the library that make a new slideshow. */
+    onDropPictures: (files: File[]) => void;
     notice: OpenNotice | null;
     onDismissNotice: () => void;
     onReload: () => void;
@@ -81,6 +102,14 @@
     demoSlideshow: Pick<DemoSlideshowFlow, "state" | "subscribe" | "start">;
     publicInstall: boolean;
     toaster: Toaster;
+    chosenSongMarks: ChosenSongMarks;
+    /** A deleted slideshow's pictures set aside are forgotten with it. */
+    setAside: Pick<SetAsideHandover, "forget">;
+    /** A new slideshow waits for a running import; deleting a slideshow ends its own. */
+    runningImports: Pick<RunningImports, "busy" | "subscribe" | "forget">;
+    /** Goes with a deleted slideshow. */
+    cutOffImports: Pick<CutOffImports, "forget">;
+    deviceLinks: LibraryCardActionsPorts["deviceLinks"];
     newId: () => string;
     /** Starts the save of a device slideshow as a `.glissando` file. */
     onSaveAsFile: (slideshowId: string) => void;
@@ -89,11 +118,8 @@
   const translator = getTranslator();
 
   let slideshows = $state.raw<readonly SlideshowSummary[] | null>(null);
-  // The pass is fixed for the screen's lifetime.
-  // svelte-ignore state_referenced_locally
-  let passState = $state.raw<FocusPassState>(focusPass.state);
-  // svelte-ignore state_referenced_locally
-  let serverPassState = $state.raw<FocusPassState>(serverFocusPass.state);
+  let passState = $state.raw<FocusPassState>(initialOf(() => focusPass.state));
+  let serverPassState = $state.raw<FocusPassState>(initialOf(() => serverFocusPass.state));
   // The store is fixed for the screen's lifetime.
   // svelte-ignore state_referenced_locally
   const covers = new ObjectUrls({
@@ -102,15 +128,26 @@
     onError,
   });
 
+  let importing = $state(false);
+
+  function dropped(files: File[]): void {
+    const drop = classifyLibraryDrop(files);
+    if (drop.open !== null) {
+      onOpenFile(drop.open);
+      return;
+    }
+    if (drop.leftOutGlissando) {
+      toaster.show({ text: translator.t("start.dropMixed"), tone: INFO_TONE });
+    }
+    if (drop.pictures.length > 0 && !importing) onDropPictures([...drop.pictures]);
+  }
   let server = $state.raw<ServerShelf | null>(null);
 
   /** Cards deleted while their undo toast shows; they stay stored until it leaves. */
   let hidden = $state.raw<ReadonlySet<string>>(new Set());
   const shown = $derived(slideshows?.filter((show) => !hidden.has(show.id)) ?? null);
 
-  // The flow is fixed for the screen's lifetime.
-  // svelte-ignore state_referenced_locally
-  let demoState = $state.raw<DemoSlideshowState>(demoSlideshow.state);
+  let demoState = $state.raw<DemoSlideshowState>(initialOf(() => demoSlideshow.state));
   const demoVisible = $derived(
     isDemoSlideshowVisible({
       publicInstall,
@@ -141,7 +178,18 @@
   }
 
   const cards = new LibraryCardActions({
-    ...initialOf(() => ({ store, toaster, newId, now, onError })),
+    ...initialOf(() => ({
+      store,
+      toaster,
+      chosenSongMarks,
+      setAside,
+      runningImports,
+      cutOffImports,
+      deviceLinks,
+      newId,
+      now,
+      onError,
+    })),
     automaticTitle: (slideshow) =>
       titleForCaptureRange(
         slideshow.pictures.map((picture) => picture.capturedAt),
@@ -167,24 +215,37 @@
 
   onMount(() => {
     const stopFocus = focusPass.subscribe((next) => (passState = next));
+    const stopImports = runningImports.subscribe(() => {
+      const changed = importing !== runningImports.busy;
+      importing = runningImports.busy;
+      if (changed) reload();
+    });
     const stopDemo = demoSlideshow.subscribe((next) => (demoState = next));
     const stopServerFocus = serverFocusPass.subscribe((next) => (serverPassState = next));
     reload();
-    const stopServer = serverLibrary.availability.subscribe(({ kind }) => {
+    let shelfKind: ServerLibraryState["kind"] | null = null;
+    const loadShelf = () => {
       const load = ++shelfLoads;
-      if (kind !== "on" && kind !== "offline") {
+      if (shelfKind !== "on" && shelfKind !== "offline") {
         server = null;
         return;
       }
-      loadServerShelf(kind, serverLibrary, serverCovers, left.signal).then((loaded) => {
+      loadServerShelf(shelfKind, serverLibrary, serverCovers, left.signal).then((loaded) => {
         if (loaded !== null && load === shelfLoads) server = loaded;
       }, onError);
+    };
+    const stopServer = serverLibrary.availability.subscribe(({ kind }) => {
+      shelfKind = kind;
+      loadShelf();
     });
+    const stopServerMade = serverMade(loadShelf);
     return () => {
       stopFocus();
+      stopImports();
       stopDemo();
       stopServerFocus();
       stopServer();
+      stopServerMade();
     };
   });
   onDestroy(() => {
@@ -210,11 +271,15 @@
     focusSearches={passState.slideshows}
     serverFocusSearches={serverPassState.slideshows}
     {onCreate}
+    {newSlideshow}
+    createBlocked={importing}
     today={now().toISOString()}
     {onOpen}
     {updateWaiting}
     {onSettings}
     {onOpenFile}
+    onDrop={dropped}
+    onDropError={onError}
     {notice}
     {onDismissNotice}
     {onReload}

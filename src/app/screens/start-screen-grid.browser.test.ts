@@ -3,6 +3,7 @@ import "../../styles/base.css";
 import { createRawSnippet } from "svelte";
 import { afterEach, describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
+import type { SlideshowSearch } from "../../library/focus-pass";
 import { mountWithTranslator } from "../testing/mount-with-translator";
 import StartScreen from "./StartScreen.svelte";
 import type { ServerShelf, SlideshowSummary } from "./view-models";
@@ -36,6 +37,7 @@ async function mountStart(
   height: number,
   theme: string,
   server: ServerShelf | null = null,
+  focusSearches: ReadonlyMap<string, SlideshowSearch> = new Map(),
 ): Promise<void> {
   await page.viewport(width, height);
   document.documentElement.setAttribute("data-theme", theme);
@@ -46,7 +48,7 @@ async function mountStart(
       summary("rain", "Regen"),
     ],
     server,
-    focusSearches: new Map(),
+    focusSearches,
     serverFocusSearches: new Map(),
     updateWaiting: false,
     onCreate: () => {},
@@ -54,6 +56,8 @@ async function mountStart(
     onOpen: () => {},
     onSettings: () => {},
     onOpenFile: () => {},
+    onDrop: () => {},
+    onDropError: () => {},
     notice: null,
     onDismissNotice: () => {},
     onReload: () => {},
@@ -91,6 +95,20 @@ describe.each(THEMES)("the library's cards on a phone, %s theme", (theme) => {
     const card = show(/^Sommerferien/).element();
     const cell = card.closest("li")?.getBoundingClientRect().width;
     expect(card.getBoundingClientRect().width).toBe(cell);
+  });
+
+  it("keeps the cover inside its card while only the card beside it is still searched at 320 px", async () => {
+    const searching = { done: 1, total: 2, failed: 0, again: false };
+    await mountStart(320, 640, theme, null, new Map([["lake", searching]]));
+    await expect.element(page.getByText(/Motive werden gesucht/).first()).toBeVisible();
+
+    const card = show(/^Wanderung/).element();
+    expect(card.querySelector(".search")).toBeNull();
+    for (const part of card.querySelectorAll(".cover, .meta")) {
+      expect(part.getBoundingClientRect().right, part.className).toBeLessThanOrEqual(
+        card.getBoundingClientRect().right,
+      );
+    }
   });
 
   it("keeps the name on one line and wraps the facts inside the card at 320 px", async () => {

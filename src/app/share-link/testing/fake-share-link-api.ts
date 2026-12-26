@@ -1,8 +1,12 @@
 import {
+  ServerLibraryNotFoundError,
   ServerLibraryUnavailableError,
   type ShareLink,
 } from "../../../server-library/server-library-client";
 import type { ShareLinkApi } from "../share-link-session";
+
+/** The fake server's clock, which stands still. */
+const SERVER_TIME = "2026-10-11T12:00:00.000Z";
 
 /** `down` fails every call as a silent server does; `failWith` rejects every call with it. */
 export class FakeShareLinkApi implements ShareLinkApi {
@@ -12,6 +16,7 @@ export class FakeShareLinkApi implements ShareLinkApi {
   readonly #slideshowId: string;
   #tokens = 0;
   #last: Promise<unknown> = Promise.resolve();
+  #gate: Promise<void> = Promise.resolve();
 
   constructor(slideshowId: string, shared: ShareLink | null) {
     this.#slideshowId = slideshowId;
@@ -31,14 +36,21 @@ export class FakeShareLinkApi implements ShareLinkApi {
       this.#tokens += 1;
       this.shared ??= {
         token: `token-${String(this.#tokens)}`,
-        createdAt: "2026-10-11T12:00:00.000Z",
-        expiresAt:
-          expiresInSeconds === null
-            ? null
-            : new Date(
-                Date.parse("2026-10-11T12:00:00.000Z") + expiresInSeconds * 1000,
-              ).toISOString(),
+        createdAt: SERVER_TIME,
+        expiresAt: endAfter(expiresInSeconds),
       };
+      return this.shared;
+    });
+  }
+
+  /** The `expiresInSeconds` of each change of the end date, in order. */
+  readonly expiryChanges: (number | null)[] = [];
+
+  changeExpiry(slideshowId: string, expiresInSeconds: number | null): Promise<ShareLink> {
+    return this.#answer("PUT", slideshowId, () => {
+      if (this.shared === null) throw new ServerLibraryNotFoundError(slideshowId);
+      this.expiryChanges.push(expiresInSeconds);
+      this.shared = { ...this.shared, expiresAt: endAfter(expiresInSeconds) };
       return this.shared;
     });
   }
@@ -49,6 +61,13 @@ export class FakeShareLinkApi implements ShareLinkApi {
     });
   }
 
+  /** Holds back every answer from now until the returned function is called. */
+  hold(): () => void {
+    const gate = Promise.withResolvers<undefined>();
+    this.#gate = gate.promise;
+    return () => gate.resolve(undefined);
+  }
+
   /** Settles once the last call made has. */
   async settled(): Promise<void> {
     await this.#last.catch(() => undefined);
@@ -56,7 +75,7 @@ export class FakeShareLinkApi implements ShareLinkApi {
 
   #answer<Answer>(method: string, slideshowId: string, answer: () => Answer): Promise<Answer> {
     const request = `${method} /api/library/slideshows/${slideshowId}/share`;
-    const result = Promise.resolve().then(() => {
+    const result = this.#gate.then(() => {
       if (slideshowId !== this.#slideshowId) throw new Error(`no slideshow "${slideshowId}"`);
       if (this.failWith !== null) throw this.failWith;
       if (this.down) throw new ServerLibraryUnavailableError(request);
@@ -65,4 +84,8 @@ export class FakeShareLinkApi implements ShareLinkApi {
     this.#last = result;
     return result;
   }
+}
+
+function endAfter(seconds: number | null): string | null {
+  return seconds === null ? null : new Date(Date.parse(SERVER_TIME) + seconds * 1000).toISOString();
 }
