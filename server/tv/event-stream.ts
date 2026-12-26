@@ -6,6 +6,8 @@ import type { CloseStream, EventSink } from "./tv-hub";
 /** Below the idle timeouts of common proxies, so they keep a quiet stream open. */
 export const KEEP_ALIVE_MS = 25_000;
 const KEEP_ALIVE_COMMENT = ": keep-alive\n\n";
+/** Bytes a client may leave unread before its stream is dropped, so it cannot fill the memory. */
+export const MAX_UNREAD_BYTES = 64 * 1024;
 
 const STREAM_HEADERS = {
   "content-type": "text/event-stream",
@@ -39,6 +41,10 @@ export interface StreamResponse {
   once(event: "close", listener: () => void): unknown;
   /** True once the client has gone; its `close` has then already fired. */
   readonly destroyed: boolean;
+  /** Bytes written that the client has not taken yet. */
+  readonly writableLength: number;
+  /** Drops the connection; `close` follows. */
+  destroy(): unknown;
 }
 
 /** Calls `action` every `everyMs` until the answer is called. */
@@ -54,7 +60,13 @@ export function pipeEventStream(
   let ended = false;
   response.writeHead(answer.status, answer.headers);
   const write = (chunk: string) => {
-    if (!ended) response.write(chunk);
+    if (ended) return;
+    response.write(chunk);
+    if (response.writableLength > MAX_UNREAD_BYTES) {
+      ended = true;
+      stopKeepAlive();
+      response.destroy();
+    }
   };
   const stopKeepAlive = repeat(KEEP_ALIVE_MS, () => write(KEEP_ALIVE_COMMENT));
   const end = () => {

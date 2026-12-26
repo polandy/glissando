@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import { createReadStream, createWriteStream, type WriteStream } from "node:fs";
-import { mkdir, readdir, rename, rm, stat } from "node:fs/promises";
+import { mkdir, open, readdir, rename, rm, stat } from "node:fs/promises";
 import { join } from "node:path";
 
 /** Music bytes in files named by the hex SHA-256 of their content (ADR-0065). */
@@ -128,9 +128,20 @@ const NOT_FOUND = "ENOENT";
 
 export interface FsMusicFileOperations {
   readonly rename: (from: string, to: string) => Promise<void>;
+  /** Flushes a file's bytes, or a folder's entries, to the disk. */
+  readonly sync: (path: string) => Promise<void>;
 }
 
-const realOperations: FsMusicFileOperations = { rename };
+async function syncPath(path: string): Promise<void> {
+  const handle = await open(path, "r");
+  try {
+    await handle.sync();
+  } finally {
+    await handle.close();
+  }
+}
+
+export const realFileOperations: FsMusicFileOperations = { rename, sync: syncPath };
 
 export function isMissing(error: unknown): boolean {
   return error instanceof Error && (error as { code?: string }).code === NOT_FOUND;
@@ -170,8 +181,9 @@ export async function streamToFile(chunks: AsyncIterable<Uint8Array>, path: stri
 /** Creates the directory and removes temporary files a crash left behind. */
 export async function openFsMusicFileStore(
   directory: string,
-  operations: FsMusicFileOperations = realOperations,
+  replaced: Partial<FsMusicFileOperations> = {},
 ): Promise<MusicFileStore> {
+  const operations = { ...realFileOperations, ...replaced };
   await mkdir(directory, { recursive: true });
   for (const name of await readdir(directory)) {
     if (isUploadUnderWay(name)) {
@@ -195,7 +207,9 @@ export async function openFsMusicFileStore(
       const temporary = join(directory, `${TEMP_PREFIX}${randomUUID()}${TEMP_SUFFIX}`);
       try {
         const stored = await streamToFile(chunks, temporary);
+        await operations.sync(temporary);
         await operations.rename(temporary, pathOf(stored.hash));
+        await operations.sync(directory);
         return stored;
       } catch (error) {
         await rm(temporary, { force: true });

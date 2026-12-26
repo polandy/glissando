@@ -1,7 +1,14 @@
 import { createHash } from "node:crypto";
-import { describe, expect, it } from "vitest";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
 import { maxBodyBytes } from "./library-http";
-import { createMemoryPictureFileStore, type PictureFileStore } from "./picture-files";
+import {
+  createMemoryPictureFileStore,
+  openFsPictureFileStore,
+  type PictureFileStore,
+} from "./picture-files";
 import { libraryHarness } from "./testing/library-harness";
 
 const MIB = 1024 * 1024;
@@ -22,6 +29,16 @@ const picturePath = (slideshowId: string, hash: string) =>
 async function* chunksOf(bytes: Uint8Array): AsyncGenerator<Uint8Array> {
   yield bytes;
 }
+
+const directories: string[] = [];
+const temporaryDirectory = () => {
+  const directory = mkdtempSync(join(tmpdir(), "picture-routes-"));
+  directories.push(directory);
+  return directory;
+};
+afterEach(() => {
+  for (const directory of directories.splice(0)) rmSync(directory, { recursive: true });
+});
 
 function setUp(pictureFiles?: PictureFileStore) {
   const library = libraryHarness(pictureFiles);
@@ -162,6 +179,30 @@ describe("a picture row and its file out of step", () => {
     expect((await put(bytes)).status).toBe(201);
 
     expect((await library.sendLater("HEAD", picturePath(slideshowId, hash))).status).toBe(200);
+    expect(library.repository.listPictures(slideshowId)).toEqual([
+      { slideshowId, sha256: hash, bytes: 16, createdAt },
+    ]);
+  });
+
+  it("answers 404 for a file shorter than its row, and a PUT of the bytes restores it", async () => {
+    const directory = temporaryDirectory();
+    const { library, slideshowId, put } = setUp(await openFsPictureFileStore(directory));
+    const bytes = jpeg(1);
+    const hash = sha256(bytes);
+    const createdAt = library.now() - 1;
+    library.repository.insertPicture({ slideshowId, sha256: hash, bytes: 16, createdAt });
+    mkdirSync(join(directory, slideshowId), { recursive: true });
+    writeFileSync(join(directory, slideshowId, hash), bytes.subarray(0, 4));
+    expect((await library.sendLater("HEAD", picturePath(slideshowId, hash))).status).toBe(404);
+    expect((await library.sendLater("GET", picturePath(slideshowId, hash))).status).toBe(404);
+
+    expect((await put(bytes)).status).toBe(201);
+
+    const head = await library.sendLater("HEAD", picturePath(slideshowId, hash));
+    expect(head.status).toBe(200);
+    expect(head.headers["content-length"]).toBe("16");
+    const read = await library.sendLater("GET", picturePath(slideshowId, hash));
+    expect(read.body).toEqual(bytes);
     expect(library.repository.listPictures(slideshowId)).toEqual([
       { slideshowId, sha256: hash, bytes: 16, createdAt },
     ]);

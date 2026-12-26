@@ -1,7 +1,8 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
+import { rename } from "node:fs/promises";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   createMemoryPictureFileStore,
@@ -114,6 +115,39 @@ describe("picture files on disk", () => {
     const store = await openFsPictureFileStore(directory);
     await (await store.receive(SHOW, chunked(PICTURE))).keep();
     expect(readdirSync(join(directory, SHOW))).toEqual([sha256(PICTURE)]);
+  });
+
+  it("syncs a new slideshow folder's parent, the file before the rename and the folder after it", async () => {
+    const directory = temporaryDirectory();
+    const steps: string[][] = [];
+    const store = await openFsPictureFileStore(directory, {
+      sync: async (path) => {
+        steps.push(["sync", basename(path)]);
+      },
+      rename: async (from, to) => {
+        steps.push(["rename", basename(from), basename(to)]);
+        await rename(from, to);
+      },
+    });
+    const received = await store.receive(SHOW, chunked(PICTURE));
+    await received.keep();
+    const temporary = steps[1]?.[1] ?? "";
+    expect(temporary).toMatch(/^upload-.*\.tmp$/);
+    expect(steps).toEqual([
+      ["sync", basename(directory)],
+      ["sync", temporary],
+      ["rename", temporary, sha256(PICTURE)],
+      ["sync", SHOW],
+    ]);
+
+    steps.length = 0;
+    const again = new Uint8Array([0xff, 0xd8, 0xff, 3]);
+    await (await store.receive(SHOW, chunked(again))).keep();
+    expect(steps.map(([step, name]) => [step, name === basename(directory)])).toEqual([
+      ["sync", false],
+      ["rename", false],
+      ["sync", false],
+    ]);
   });
 
   it("removes what an upload cut off by a crash left behind, and keeps the pictures", async () => {

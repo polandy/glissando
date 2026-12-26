@@ -47,8 +47,11 @@ changes. A link copy uses the slideshow routes of `HTTP_API.md`, with these diff
   `upload-<uuid>.tmp` in the slideshow's own folder while it is hashed and checked, then the row is
   written and the file renamed to its hash. A refused body leaves no file; a temporary file a crash
   left behind is removed when the service starts, or by the daily clean-up (`SERVICE.md`). A rename that fails removes the new row again.
-- **A row without its file** (a crash between row and rename, or a restored database copy) answers
-  404 to `HEAD` and `GET`; the next `PUT` of those bytes stores the file again and answers 201.
+  The temporary file is fsynced before the row is written, the slideshow's folder after the rename
+  (and the pictures folder after a slideshow's folder is made), so a 201 has survived a power loss.
+- **A row without its whole file** (a crash between row and rename, a restored database copy, or a
+  file shorter or longer than the row's `bytes`) answers 404 to `HEAD` and `GET`; the next `PUT` of
+  those bytes stores the file again and answers 201.
 - **Folder**: `<data dir>/pictures/<slideshowId>/<sha256>`; the row is `pictures (slideshow_id,
 sha256, bytes, created_at)`, primary key `(slideshow_id, sha256)` (`SERVICE.md`, Storage).
 - **Deleting a slideshow** deletes its rows (`ON DELETE CASCADE`) and then its folder; a folder
