@@ -158,7 +158,7 @@ test("E2E-193 Back from the remote leaves the TV playing, On TV and the Share sh
   await expect(page.getByRole("dialog", { name: "Auf dem Fernseher zeigen" })).toBeVisible();
 });
 
-test("E2E-198 after a reload the slideshow's On TV button leads back to the running remote", async ({
+test("E2E-200 after a reload the slideshow's On TV button leads back to the running remote", async ({
   page,
 }) => {
   const server = await openServerSlideshow(page);
