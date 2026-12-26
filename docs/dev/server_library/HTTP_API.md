@@ -28,7 +28,7 @@ the server.
   Up to `DRAIN_BUDGET_BYTES` (1 MiB) past the limit is read and dropped first so the answer
   reaches the client; a longer body is left unread and its connection closed after the 413
   (`server/collect-body.ts`).
-- **Streamed bodies** (`server/serve.ts`): `POST /api/library/music` is handed to its route as
+- **Streamed bodies** (`server/serve.ts`): `POST /api/library/music` and a picture `PUT` are handed to their route as
   unread chunks with its limit, the route answers after reading them, and what it left unread is
   dropped within the same budget (past it the connection closes). A response body may be
   a `Readable` with its length; it is piped with backpressure, so a download does not block the

@@ -18,7 +18,9 @@ public route serves them yet, and nothing in the app uploads them yet. The route
 - **Streamed** like the music upload (`HTTP_API.md`, Streamed bodies): the body goes to a temporary
   `upload-<uuid>.tmp` in the slideshow's own folder while it is hashed and checked, then the row is
   written and the file renamed to its hash. A refused body leaves no file; a temporary file a crash
-  left behind is removed when the service starts.
+  left behind is removed when the service starts. A rename that fails removes the new row again.
+- **A row without its file** (a crash between row and rename, or a restored database copy) answers
+  404 to `HEAD` and `GET`; the next `PUT` of those bytes stores the file again and answers 201.
 - **Folder**: `<data dir>/pictures/<slideshowId>/<sha256>`; the row is `pictures (slideshow_id,
 sha256, bytes, created_at)`, primary key `(slideshow_id, sha256)` (`SERVICE.md`, Storage).
 - **Deleting a slideshow** deletes its rows (`ON DELETE CASCADE`) and then its folder; a folder

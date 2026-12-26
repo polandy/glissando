@@ -53,6 +53,7 @@ async function* oneChunk(bytes: Uint8Array): AsyncGenerator<Uint8Array> {
 const OUTCOME = {
   stored: "stored",
   alreadyThere: "alreadyThere",
+  fileRestored: "fileRestored",
   slideshowGone: "slideshowGone",
   quotaExceeded: "quotaExceeded",
 } as const;
@@ -67,11 +68,12 @@ interface PictureRouteDependencies {
 
 /** The routes under `/api/library/slideshows/{id}/pictures/{sha256}` (ADR-0070). */
 export function pictureRoutes({ repository, pictureFiles, now }: PictureRouteDependencies) {
-  const record = (slideshowId: string, received: ReceivedPicture): Outcome =>
+  const record = (slideshowId: string, received: ReceivedPicture, fileThere: boolean): Outcome =>
     repository.inTransaction(() => {
       if (repository.findSlideshow(slideshowId) === undefined) return OUTCOME.slideshowGone;
       if (repository.findPicture(slideshowId, received.hash) !== undefined) {
-        return OUTCOME.alreadyThere;
+        // A row whose file a crash or a restore lost gets the file again.
+        return fileThere ? OUTCOME.alreadyThere : OUTCOME.fileRestored;
       }
       const total = repository.pictureBytesOf(slideshowId) + received.size;
       if (total > SLIDESHOW_PICTURES_QUOTA_BYTES) return OUTCOME.quotaExceeded;
@@ -104,19 +106,20 @@ export function pictureRoutes({ repository, pictureFiles, now }: PictureRouteDep
     }
     let outcome;
     try {
-      outcome = record(slideshowId, received);
+      const fileThere = (await pictureFiles.size(slideshowId, hash)) !== undefined;
+      outcome = record(slideshowId, received, fileThere);
     } catch (error) {
       await received.discard();
       throw error;
     }
-    if (outcome !== OUTCOME.stored) {
+    if (outcome !== OUTCOME.stored && outcome !== OUTCOME.fileRestored) {
       await received.discard();
       return refusal(outcome);
     }
     try {
       await received.keep();
     } catch (error) {
-      repository.deletePicture(slideshowId, hash);
+      if (outcome === OUTCOME.stored) repository.deletePicture(slideshowId, hash);
       throw error;
     }
     return { status: HTTP_STATUS.created, headers: {}, body: "" };
@@ -151,7 +154,9 @@ export function pictureRoutes({ repository, pictureFiles, now }: PictureRouteDep
   };
 }
 
-function refusal(outcome: Exclude<Outcome, typeof OUTCOME.stored>): LibraryResponse {
+function refusal(
+  outcome: Exclude<Outcome, typeof OUTCOME.stored | typeof OUTCOME.fileRestored>,
+): LibraryResponse {
   switch (outcome) {
     case OUTCOME.alreadyThere:
       return { status: HTTP_STATUS.ok, headers: {}, body: "" };

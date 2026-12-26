@@ -25,6 +25,8 @@ is a lot of work for "send this to grandma", and impossible for pictures that ar
 
 - **The server may keep copies of a device slideshow's pictures**, made when the user asks for a
   link and removed when the link is turned off. They stay on the user's own Glissando server.
+  The server part comes first: it keeps the copies and removes them with their slideshow; making
+  them for a link and removing them when the link is turned off follow with the link itself.
 - **One folder per slideshow**: `<data dir>/pictures/<slideshowId>/<sha256>`, each file named by
   the SHA-256 of its JPEG bytes, recorded in the table `pictures (slideshow_id, sha256, bytes,
 created_at)` (schema version 6). Deleting the slideshow deletes its rows and its folder.
