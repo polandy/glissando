@@ -21,7 +21,7 @@ the server.
 | `GET /api/library/slideshows/{id}/focus`                                 | 200 `{ "focus": { "<assetId>": <StoredFocus> } }`, one entry per picture that has one; 404                                                                                                                                                                                         |
 | `PUT /api/library/slideshows/{id}/focus/{assetId}` body: a `StoredFocus` | 204; 400 `invalidFocus`; 404; 409 `newerFocus`; 413 `tooLarge`; 415 `notJson`                                                                                                                                                                                                      |
 
-- **Picture files** (`…/slideshows/{id}/pictures/{sha256}`) and **link copies** (listed only by `?kind=linkCopy`; more refusals): `PICTURE_FILES.md`.
+- **Picture files** (`…/slideshows/{id}/pictures/{sha256}`) and **link copies** (listed by `?kind=linkCopy`): `PICTURE_FILES.md`.
 - **Share links** add `…/slideshows/{id}/share` (`POST`, `PUT`, `DELETE`) and the public `/api/share/` (`docs/dev/SHARE_LINK.md`).
 - **TV remote** adds `/api/library/tv/`, the public `/api/tv/` and `/api/share/{token}/tv`, served by `server/tv/` beside the library (`docs/dev/TV_REMOTE.md`).
 - **Too large**: a body over its path's limit answers 413 `tooLarge` with `Connection: close`.
@@ -40,7 +40,7 @@ the server.
   current `"<revision>"` (also `*` or a weak tag) is a stale one: 412.
 - **Music storage** (ADR-0065): an upload is streamed to a hash-named file in `<data dir>/music/`
   and read from it; the row holds the hash and size and there is no `bytes` column (schema step 5). Deleting
-  a row deletes its file only when no other row has the same hash. A row whose file is missing answers 404. A shared song (`/api/share/{token}/songs/{n}`, the TV's `show/songs/{n}`) answers `Range` the same way, its tags blank and with an `ETag` of its own (share_link/THE_LINK.md, Song tags).
+  a row deletes its file only when no other row has the same hash. A row without its file answers 404. A shared song (`/api/share/{token}/songs/{n}`, the TV's `show/songs/{n}`) answers `Range` alike, untagged (share_link/THE_LINK.md).
 - **Music**: a document naming, in any song, a `musicId` the server does not have is refused
   (409). Music no document references is deleted, its beats and loudness with it, on the first
   upload after `UNREFERENCED_MUSIC_GRACE_MS` (1 h, the service's injected clock) passed without an

@@ -53,10 +53,10 @@ export function apeTag(): Uint8Array {
 
 // FLAC
 
-export const flacBlock = (type: number, body: Uint8Array, last = false) =>
+const flacBlock = (type: number, body: Uint8Array, last = false) =>
   join([type | (last ? 0x80 : 0)], uint(body.length, 3), body);
 
-export const vorbisComment = () =>
+const vorbisComment = () =>
   join(u32le(MARKER.length), MARKER, u32le(1), u32le(MARKER.length), MARKER);
 
 export const flacFile = () =>
@@ -76,16 +76,19 @@ export const flacFile = () =>
 const chunk = (id: string, body: Uint8Array) =>
   join(id, u32le(body.length), body, body.length % 2 === 1 ? [0] : []);
 
-export function wavFile(): Uint8Array {
-  const body = join(
-    "WAVE",
+/** A WAV of these chunks. */
+export const riff = (...chunks: readonly Uint8Array[]) => {
+  const body = join("WAVE", ...chunks);
+  return join("RIFF", u32le(body.length), body);
+};
+
+export const wavFile = () =>
+  riff(
     chunk("fmt ", zeros(16)),
     chunk("LIST", join("INFO", chunk("IART", latin1(`${MARKER}!`)))),
     chunk("data", AUDIO),
     chunk("id3 ", id3v2()),
   );
-  return join("RIFF", u32le(body.length), body);
-}
 
 // MP4
 
@@ -158,7 +161,7 @@ const lacing = (length: number) => [
 const FIRST_PAGE = 2;
 
 /** A stream whose comment packet starts on one page and ends on the next, before `rest`. */
-export function oggStream(
+function oggStream(
   serial: number,
   identification: Uint8Array,
   comments: Uint8Array,
@@ -211,7 +214,7 @@ export const element = (id: readonly number[], body: Uint8Array) =>
   join(id, [0x80 | body.length], body);
 
 /** An element with an eight-byte size, as ffmpeg writes the long ones. */
-export const longElement = (id: readonly number[], body: Uint8Array) =>
+const longElement = (id: readonly number[], body: Uint8Array) =>
   join(id, [0x01], uint(body.length, 7), body);
 
 const SEGMENT = [0x18, 0x53, 0x80, 0x67];

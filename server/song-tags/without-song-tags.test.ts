@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createMemoryMusicFileStore, type ByteRange } from "../music-files";
+import { createMemoryMusicFileStore } from "../music-files";
 import {
   apeTag,
   asText,
@@ -22,21 +22,8 @@ import {
   webmFile,
   webmFileWithLongSizes,
 } from "./testing/song-bytes";
+import { collected, untagged } from "./testing/untagged";
 import { withoutSongTags } from "./without-song-tags";
-
-async function collected(chunks: AsyncIterable<Uint8Array> | undefined): Promise<Uint8Array> {
-  if (chunks === undefined) throw new Error("the store has no such file");
-  const parts: Uint8Array[] = [];
-  for await (const chunk of chunks) parts.push(chunk);
-  return join(...parts);
-}
-
-/** `file` as a store without song tags answers it. */
-async function untagged(file: Uint8Array, range?: ByteRange): Promise<Uint8Array> {
-  const store = createMemoryMusicFileStore();
-  const { hash } = store.putSync(file);
-  return collected(await withoutSongTags(store).read(hash, range));
-}
 
 /** Every Ogg page of `file` whose checksum does not fit it. */
 function brokenPages(file: Uint8Array): number[] {
