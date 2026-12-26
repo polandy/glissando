@@ -156,6 +156,16 @@ export function createMemoryRepository(): LibraryRepository {
     deletePictureFocus(id) {
       pictureFocus.delete(id);
     },
+    outdatedLinkCopies: ({ createdBefore, expiredBefore }) =>
+      [...slideshows.values()]
+        .filter(({ id, kind, createdAt }) => {
+          if (kind !== SLIDESHOW_KIND.linkCopy) return false;
+          const link = shareLinks.get(id);
+          return link === undefined
+            ? createdAt < createdBefore
+            : link.expiresAt !== undefined && link.expiresAt < expiredBefore;
+        })
+        .map(({ id }) => id),
     listPictures: picturesOf,
     findPicture: (slideshowId, sha256) => pictures.find(isPicture(slideshowId, sha256)),
     insertPicture(record) {

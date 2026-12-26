@@ -30,6 +30,8 @@ changes. A link copy uses the slideshow routes of `HTTP_API.md`, with these diff
   the file. A row whose file was lost is found with `HEAD` (above).
 - **Replacing** the document deletes no picture file; one no longer named stays until the slideshow
   is deleted.
+- **It goes with its link**: turning the link off deletes the copy, and a daily clean-up deletes
+  copies without a link or with one long expired (`SERVICE.md`, Clean-up).
 
 ## The files
 
@@ -41,12 +43,13 @@ changes. A link copy uses the slideshow routes of `HTTP_API.md`, with these diff
 - **Streamed** like the music upload (`HTTP_API.md`, Streamed bodies): the body goes to a temporary
   `upload-<uuid>.tmp` in the slideshow's own folder while it is hashed and checked, then the row is
   written and the file renamed to its hash. A refused body leaves no file; a temporary file a crash
-  left behind is removed when the service starts. A rename that fails removes the new row again.
+  left behind is removed when the service starts, or by the daily clean-up (`SERVICE.md`). A rename that fails removes the new row again.
 - **A row without its file** (a crash between row and rename, or a restored database copy) answers
   404 to `HEAD` and `GET`; the next `PUT` of those bytes stores the file again and answers 201.
 - **Folder**: `<data dir>/pictures/<slideshowId>/<sha256>`; the row is `pictures (slideshow_id,
 sha256, bytes, created_at)`, primary key `(slideshow_id, sha256)` (`SERVICE.md`, Storage).
 - **Deleting a slideshow** deletes its rows (`ON DELETE CASCADE`) and then its folder; a folder
-  that cannot be deleted is logged, the deletion still answers 204.
+  that cannot be deleted is logged, the deletion still answers 204, and the daily clean-up deletes
+  its files later (`SERVICE.md`).
 - **Code**: `server/picture-files.ts` (the injected `PictureFileStore`, on disk and in memory),
   `server/picture-routes.ts`, `server/sqlite-pictures.ts`.

@@ -4,10 +4,12 @@ import { SLIDESHOW_KIND, type SlideshowKind } from "../src/server-library/slides
 import type { LibraryHandlerDependencies } from "./library-handler";
 import type { SlideshowRecord } from "./library-repository";
 import { shareLinkJson } from "./share-routes";
+import { slideshowRemoval } from "./slideshow-removal";
 import {
   errorResponse,
   HTTP_STATUS,
   jsonResponse,
+  noContent,
   MAX_DOCUMENT_BYTES,
   notFound,
   readJsonBody,
@@ -31,22 +33,9 @@ const entityTag = (revision: number): string => `"${revision}"`;
 const asVersion = ({ id, revision, document }: SlideshowRecord) => ({ id, revision, document });
 
 /** The routes under `/api/library/slideshows`. */
-export function slideshowRoutes({
-  repository,
-  pictureFiles,
-  now,
-  newId,
-  log,
-}: LibraryHandlerDependencies) {
-  /** The rows are gone already; a file left behind is logged, never the deletion's failure. */
-  const deletePictureFiles = async (id: string): Promise<LibraryResponse> => {
-    try {
-      await pictureFiles.deleteSlideshow(id);
-    } catch (error) {
-      log(`picture files of slideshow ${id} not deleted: ${String(error)}`);
-    }
-    return { status: HTTP_STATUS.noContent, headers: {}, body: "" };
-  };
+export function slideshowRoutes(dependencies: LibraryHandlerDependencies) {
+  const { repository, now, newId } = dependencies;
+  const removal = slideshowRemoval(dependencies);
 
   const musicMissing = (document: ServerDocument): LibraryResponse | undefined => {
     const missing = document.slideshow.songs.find(
@@ -75,32 +64,6 @@ export function slideshowRoutes({
           `${missing.length} pictures are not stored for this slideshow; upload them first`,
           { missing },
         );
-  };
-
-  /** Restarts grace of music no slideshow names; the sweep deletes it later, so undo finds it. */
-  const releaseUnreferencedMusic = (before: ServerDocument, after?: ServerDocument): void => {
-    const afterIds = new Set(after?.slideshow.songs.map((song) => song.musicId) ?? []);
-    for (const { musicId } of before.slideshow.songs) {
-      if (!afterIds.has(musicId) && !repository.isMusicReferenced(musicId)) {
-        repository.restartMusicGrace(musicId, now());
-      }
-    }
-  };
-
-  /** Deletes the focus of pictures no slideshow names any more (ADR-0041); no grace period. */
-  const releaseUnreferencedPictureFocus = (
-    before: ServerDocument,
-    after?: ServerDocument,
-  ): void => {
-    const afterIds = new Set(
-      after?.slideshow.pictures.map((picture) => picture.immichAssetId) ?? [],
-    );
-    for (const { immichAssetId } of before.slideshow.pictures) {
-      if (immichAssetId === undefined) continue;
-      if (!afterIds.has(immichAssetId) && !repository.isPictureReferenced(immichAssetId)) {
-        repository.deletePictureFocus(immichAssetId);
-      }
-    }
   };
 
   /** A slideshow as its GETs answer it: the version and its share link (SHARE_LINK.md). */
@@ -179,8 +142,7 @@ export function slideshowRoutes({
         }
         const revision = current.revision + 1;
         repository.updateSlideshow(id, revision, document);
-        releaseUnreferencedMusic(current.document, document);
-        releaseUnreferencedPictureFocus(current.document, document);
+        removal.releaseUnreferenced(current.document, document);
         return jsonResponse(HTTP_STATUS.ok, { revision });
       });
     },
@@ -191,12 +153,10 @@ export function slideshowRoutes({
         if (current === undefined) {
           return false;
         }
-        repository.deleteSlideshow(id);
-        releaseUnreferencedMusic(current.document);
-        releaseUnreferencedPictureFocus(current.document);
+        removal.deleteRows(current);
         return true;
       });
-      return deleted ? deletePictureFiles(id) : notFound();
+      return deleted ? removal.deletePictureFiles(id).then(noContent) : notFound();
     },
   };
 }

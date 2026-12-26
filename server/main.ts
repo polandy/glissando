@@ -3,9 +3,16 @@ import { createServer } from "node:http";
 import { join } from "node:path";
 import process from "node:process";
 import { DatabaseSync } from "node:sqlite";
-import { backupDatabase } from "./backup";
-import { InvalidLibraryConfigError, parseDataDir, parseLibraryConfig } from "./config";
+import { backupLibrary } from "./backup";
+import {
+  InvalidLibraryConfigError,
+  MUSIC_DIRECTORY,
+  parseDataDir,
+  parseLibraryConfig,
+  PICTURES_DIRECTORY,
+} from "./config";
 import { createLibraryHandler } from "./library-handler";
+import { startLinkCopyCleanup } from "./link-copy-cleanup";
 import { openFsMusicFileStore } from "./music-files";
 import { openFsPictureFileStore } from "./picture-files";
 import { openSqliteRepository } from "./sqlite-repository";
@@ -19,8 +26,6 @@ import { createTvHandler } from "./tv/tv-routes";
 
 const LOOPBACK = "127.0.0.1";
 const DATABASE_FILE = "library.sqlite";
-const MUSIC_DIRECTORY = "music";
-const PICTURES_DIRECTORY = "pictures" as const;
 const BACKUP_SUFFIX = ".pre-v4";
 const LOG_PREFIX = "glissando-library:";
 const SHUTDOWN_SIGNALS = ["SIGTERM", "SIGINT"] as const;
@@ -45,9 +50,10 @@ function backup(target: string | undefined): void {
     logError(`usage: ${BACKUP_COMMAND} <new file>`);
     process.exit(BAD_USAGE);
   }
-  const database = new DatabaseSync(join(parseDataDir(process.env), DATABASE_FILE));
+  const dataDir = parseDataDir(process.env);
+  const database = new DatabaseSync(join(dataDir, DATABASE_FILE));
   try {
-    backupDatabase(database, target);
+    backupLibrary(database, dataDir, target);
   } finally {
     database.close();
   }
@@ -63,7 +69,8 @@ async function start(): Promise<void> {
     backupPath: join(config.dataDir, `${DATABASE_FILE}${BACKUP_SUFFIX}`),
   });
   const musicFiles = await openFsMusicFileStore(musicDirectory);
-  const pictureFiles = await openFsPictureFileStore(join(config.dataDir, PICTURES_DIRECTORY));
+  const picturesDirectory = join(config.dataDir, PICTURES_DIRECTORY);
+  const pictureFiles = await openFsPictureFileStore(picturesDirectory);
   const now = () => Date.now();
   const isHealthy = () => {
     try {
@@ -99,7 +106,18 @@ async function start(): Promise<void> {
   const server = createServer(
     (request, response) => void serve(handlers, dependencies, request, response),
   );
-  server.listen(config.port, LOOPBACK, () => log(`listening on ${LOOPBACK}:${config.port}`));
+  server.listen(config.port, LOOPBACK, () => {
+    log(`listening on ${LOOPBACK}:${config.port}`);
+    startLinkCopyCleanup({
+      repository,
+      pictureFiles,
+      picturesDirectory,
+      now,
+      repeatEvery,
+      log,
+      logError,
+    });
+  });
   const shutdown = createShutdown({
     closeServer: (done) => server.close(done),
     openStreams: handlers.openStreams,

@@ -168,6 +168,8 @@ request "$LIBRARY" GET "/api/share/$token/2/pictures/0"
 expect_equal "the picture answers 404 once the link is off" 404 "$STATUS"
 request "$LIBRARY" GET "/api/share/$token"
 expect_equal "the document answers 404 once the link is off" 404 "$STATUS"
+wait_for_log "$LIBRARY" "glissando-library: clean-up deleted: link copies "
+pass "the library service cleans up link copies when it starts"
 docker logs "$LIBRARY" >"$WORK/log-library" 2>&1
 grep -q -F "glissando-library: GET /api/share/…/songs/0 404" "$WORK/log-library" &&
 	pass "the library service logs share requests with the token replaced" ||
@@ -185,6 +187,9 @@ grep -q -F "Stale" "$WORK/log-library" && fail "the library log has a body" ||
 docker exec "$LIBRARY" node /usr/local/lib/glissando/glissando-library.mjs backup /data/backup.sqlite >/dev/null 2>&1
 expect_equal "docker exec backup copies the running library into a SQLite file" "SQLite format 3" \
 	"$(docker exec "$LIBRARY" head -c 15 /data/backup.sqlite)"
+docker exec "$LIBRARY" diff -r /data/music /data/backup.sqlite.files/music >/dev/null &&
+	docker exec "$LIBRARY" diff -r /data/pictures /data/backup.sqlite.files/pictures >/dev/null &&
+	pass "the backup holds the music and picture files" || fail "the backup holds the music and picture files"
 docker exec "$LIBRARY" node /usr/local/lib/glissando/glissando-library.mjs backup /data/backup.sqlite >/dev/null 2>&1 &&
 	fail "a backup overwrites an existing file" || pass "a backup refuses to overwrite an existing file"
 docker stop "$LIBRARY" >/dev/null

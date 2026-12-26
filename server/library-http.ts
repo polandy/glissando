@@ -196,6 +196,10 @@ export function notFound(): LibraryResponse {
   return errorResponse(HTTP_STATUS.notFound, "notFound", "no such slideshow, music or route");
 }
 
+export function noContent(): LibraryResponse {
+  return { status: HTTP_STATUS.noContent, headers: {}, body: "" };
+}
+
 const CONTENT_TYPE = "content-type";
 
 /** The path segments after `base`, or none when `path` is not under it or has an empty one. */

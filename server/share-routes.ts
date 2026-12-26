@@ -4,6 +4,7 @@ import {
   errorResponse,
   HTTP_STATUS,
   jsonResponse,
+  noContent,
   readJsonBody,
   MAX_DOCUMENT_BYTES,
   notFound,
@@ -16,6 +17,8 @@ import { musicFileResponse, type MusicReadRequest } from "./music-read";
 import type { PictureFileStore } from "./picture-files";
 import { shareDocumentOf } from "./share-document";
 import { newShareToken } from "./share-token";
+import { slideshowRemoval } from "./slideshow-removal";
+import { SLIDESHOW_KIND } from "../src/server-library/slideshow-kind";
 import { musicLoudnessToJson } from "../src/loudness/music-loudness-json";
 
 /** What a recipient's browser may keep: a picture or a song, a day; the document never. */
@@ -98,13 +101,9 @@ function at<Item>(items: readonly Item[], position: string): Item | undefined {
 }
 
 /** The private routes under `/api/library/slideshows/{id}/share` and the public `/api/share/`. */
-export function shareRoutes({
-  repository,
-  musicFiles,
-  pictureFiles,
-  now,
-  randomBytes,
-}: LibraryHandlerDependencies) {
+export function shareRoutes(dependencies: LibraryHandlerDependencies) {
+  const { repository, musicFiles, pictureFiles, now, randomBytes } = dependencies;
+  const removal = slideshowRemoval(dependencies);
   const sharedBy = <Answer extends LibraryAnswer>(
     token: string,
     answer: (record: SlideshowRecord) => Answer,
@@ -149,17 +148,18 @@ export function shareRoutes({
       });
     },
 
-    unshare(id: string): LibraryResponse {
-      return repository.inTransaction(() => {
-        if (repository.findSlideshow(id) === undefined) {
-          return notFound();
-        }
-        if (repository.shareOf(id) === undefined) {
-          return noLink();
-        }
-        repository.unshare(id);
-        return { status: HTTP_STATUS.noContent, headers: {}, body: "" };
+    /** Turns the link off; a link copy exists only for its link, so it goes with it (ADR-0070). */
+    unshare(id: string): LibraryAnswer {
+      const { response, copyDeleted } = repository.inTransaction(() => {
+        const record = repository.findSlideshow(id);
+        if (record === undefined) return { response: notFound(), copyDeleted: false };
+        if (repository.shareOf(id) === undefined) return { response: noLink(), copyDeleted: false };
+        const isCopy = record.kind === SLIDESHOW_KIND.linkCopy;
+        if (isCopy) removal.deleteRows(record);
+        else repository.unshare(id);
+        return { response: noContent(), copyDeleted: isCopy };
       });
+      return copyDeleted ? removal.deletePictureFiles(id).then(() => response) : response;
     },
 
     document: (token: string): LibraryResponse =>
