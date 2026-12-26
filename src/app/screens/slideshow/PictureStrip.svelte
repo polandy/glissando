@@ -1,7 +1,6 @@
 <script lang="ts">
   import { animationFrames } from "../../../player";
   import { browserScheduler } from "../../../ui-kit/scheduler";
-  import { TOUCH_POINTER } from "../../../ui-kit/controls-visibility";
   import { getTranslator } from "../../i18n/context";
   import CardTile from "./card-sheet/CardTile.svelte";
   import ChapterTile from "./ChapterTile.svelte";
@@ -186,7 +185,7 @@
       return;
     }
     drag.pointerDown({
-      pointerType: lastPointerWasTouch ? TOUCH_POINTER : "mouse",
+      pointerType: lastPointerWasTouch ? "touch" : "mouse",
       pointerId: event.pointerId,
       button: event.button,
       x: event.clientX,
