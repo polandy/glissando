@@ -99,6 +99,24 @@ const SQLITE_SCHEMA_V7 = `
   ALTER TABLE slideshows ADD COLUMN kind TEXT NOT NULL DEFAULT 'slideshow';
 `;
 
+/** The UTC day each link was last opened, empty until one is noted, and since when they are noted. */
+const SQLITE_SCHEMA_V8 = `
+  ALTER TABLE share_links ADD COLUMN last_opened_at INTEGER;
+  CREATE TABLE share_link_opens (recorded_since INTEGER NOT NULL);
+`;
+
+export interface LastOpenedOptions {
+  /** Milliseconds since the epoch; the real clock unless given. */
+  readonly now?: () => number;
+}
+
+function lastOpenedStep({ now = Date.now }: LastOpenedOptions): SchemaStep {
+  return (database) => {
+    database.exec(SQLITE_SCHEMA_V8);
+    database.prepare("INSERT INTO share_link_opens (recorded_since) VALUES (?)").run(now());
+  };
+}
+
 /** The version stamp the bytes-dropping step sets. */
 const DROP_BYTES_STEP_VERSION = 5;
 
@@ -140,8 +158,9 @@ function dropBytesStep({ musicDirectory }: DropBytesOptions): (database: Databas
   };
 }
 
-/** What the steps need from outside the database: where music files go, where the backup goes. */
-export interface SqliteMigrationOptions extends MusicFilesOptions, DropBytesOptions {
+/** What the steps need from outside: where music files and the backup go, and the time. */
+export interface SqliteMigrationOptions
+  extends MusicFilesOptions, DropBytesOptions, LastOpenedOptions {
   /** The `<db>.pre-v4` copy made before the music step; the `.pre-v5` one before the drop sits beside it. */
   readonly backupPath?: string;
 }
@@ -156,6 +175,7 @@ export function sqliteSteps(options: SqliteMigrationOptions = {}): readonly Sche
     dropBytesStep(options),
     (database) => database.exec(SQLITE_SCHEMA_V6),
     (database) => database.exec(SQLITE_SCHEMA_V7),
+    lastOpenedStep(options),
   ];
 }
 

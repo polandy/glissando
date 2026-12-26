@@ -60,6 +60,8 @@ function tvRepositoryOf(server: FakeGlissandoServer): LibraryRepository {
       const share = server.slideshows.find((slideshow) => slideshow.id === id)?.share;
       return share ? { token: share.token, createdAt: Date.parse(share.createdAt) } : undefined;
     },
+    noteShareOpened: unsupported("noteShareOpened"),
+    opensRecordedSince: unsupported("opensRecordedSince"),
     slideshowByShareToken: (token) => {
       const found = server.slideshows.find((slideshow) => slideshow.share?.token === token);
       return found === undefined ? undefined : toRecord(found.id, found.revision, found.document);
@@ -80,6 +82,7 @@ function tvRepositoryOf(server: FakeGlissandoServer): LibraryRepository {
     isPictureReferenced: unsupported("isPictureReferenced"),
     deletePictureFocus: unsupported("deletePictureFocus"),
     outdatedLinkCopies: unsupported("outdatedLinkCopies"),
+    linkCopiesWithLink: unsupported("linkCopiesWithLink"),
     listPictures: unsupported("listPictures"),
     findPicture: unsupported("findPicture"),
     insertPicture: unsupported("insertPicture"),

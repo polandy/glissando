@@ -8,6 +8,8 @@
 | `PUT /api/library/slideshows/{id}/share`, a JSON body `{ "expiresInSeconds" }`              | 200 `{ "token", "createdAt", "expiresAt" }`, the first and second as they were; 400 `invalidExpiry`; 404 `notFound` (no such slideshow) or `notShared`; 415 `notJson` |
 | `DELETE /api/library/slideshows/{id}/share`                                                 | 204; 404 `notFound` (no such slideshow) or `notShared`                                                                                                                |
 
+| `GET /api/library/link-copies` | 200, every link to a device slideshow ([LINK_LIST.md](LINK_LIST.md)), `Cache-Control: no-store` |
+
 - `GET /api/library/slideshows` (each entry) and `GET /api/library/slideshows/{id}` also carry
   `"share": { "token", "createdAt", "expiresAt" }` or `"share": null`. `createdAt` and
   `expiresAt` are ISO 8601 date-times in UTC; `expiresAt` is `null` for a link that never
@@ -50,6 +52,10 @@
   document answers with `no-store`.
 - **Unknown token** and a turned-off link answer the same 404 `notShared`, so the API never
   says whether a token ever existed.
+- **The day a link was last opened** is noted when `GET /api/share/{token}` answers 200, for every
+  link: the UTC day only, written once per day, with no counter, address or user agent. Pictures,
+  songs, a TV's pairing and a 404 note nothing. A day that cannot be written (a full disk) is logged,
+  and the recipient still gets the slideshow.
 - **An expired link** (the server's clock is at or past `expiresAt`) answers 404 `expired` on
   every public route, the picture check and `POST /api/share/{token}/tv` included. It says the
   link once worked, which only someone who holds the token learns.

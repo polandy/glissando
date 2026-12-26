@@ -63,15 +63,16 @@ function backup(target: string | undefined): void {
 async function start(): Promise<void> {
   const config = parseLibraryConfig(process.env);
   const database = new DatabaseSync(join(config.dataDir, DATABASE_FILE));
+  const now = () => Date.now();
   const musicDirectory = join(config.dataDir, MUSIC_DIRECTORY);
   const repository = openSqliteRepository(database, log, {
     musicDirectory,
+    now,
     backupPath: join(config.dataDir, `${DATABASE_FILE}${BACKUP_SUFFIX}`),
   });
   const musicFiles = await openFsMusicFileStore(musicDirectory);
   const picturesDirectory = join(config.dataDir, PICTURES_DIRECTORY);
   const pictureFiles = await openFsPictureFileStore(picturesDirectory);
-  const now = () => Date.now();
   const isHealthy = () => {
     try {
       database.prepare(HEALTH_QUERY).get();
