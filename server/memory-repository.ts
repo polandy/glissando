@@ -1,6 +1,7 @@
 import type { MusicBeats } from "../src/beats/music-beats";
 import type { MusicLoudness } from "../src/loudness/measure-loudness";
 import type { StoredFocus } from "../src/library/picture-focus";
+import { SLIDESHOW_KIND } from "../src/server-library/slideshow-kind";
 import type {
   LibraryRepository,
   MusicRecord,
@@ -66,7 +67,10 @@ export function createMemoryRepository(): LibraryRepository {
       }
     },
     listSlideshows: () =>
-      [...slideshows.values()].reverse().sort((a, b) => b.createdAt - a.createdAt),
+      [...slideshows.values()]
+        .filter(({ kind }) => kind === SLIDESHOW_KIND.slideshow)
+        .reverse()
+        .sort((a, b) => b.createdAt - a.createdAt),
     findSlideshow: (id) => slideshows.get(id),
     insertSlideshow(record) {
       slideshows.set(record.id, record);

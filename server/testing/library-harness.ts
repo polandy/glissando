@@ -34,9 +34,10 @@ export function libraryHarness(pictureFiles: PictureFileStore = createMemoryPict
   });
   const send = (
     method: string,
-    path: string,
+    target: string,
     options: { body?: unknown; headers?: Record<string, string> } = {},
   ): TestResponse => {
+    const [path = "", query = ""] = target.split("?");
     const bytes =
       options.body instanceof Uint8Array
         ? options.body
@@ -46,6 +47,7 @@ export function libraryHarness(pictureFiles: PictureFileStore = createMemoryPict
         handle({
           method,
           path,
+          query,
           headers: { "content-type": "application/json", ...options.headers },
           body: { kind: "received", bytes },
         }),

@@ -12,7 +12,9 @@ import { shareDocumentOf } from "./share-document";
 const ASSET_ID = "0b5a7c3e-1f2d-4e6a-9b8c-7d6e5f4a3b2c";
 const MUSIC_ID = "00000000-0000-4000-8000-00000000abcd";
 
-const picture = (overrides: Partial<ServerPicture> = {}): ServerPicture => ({
+type ImmichPicture = Extract<ServerPicture, { readonly immichAssetId: string }>;
+
+const picture = (overrides: Partial<ImmichPicture> = {}): ServerPicture => ({
   capturedAt: "2025-09-30T10:00:00Z",
   width: 1920,
   height: 1080,
@@ -124,7 +126,7 @@ describe("the share document", () => {
     const MARKER = "marker";
     const removed = {
       slideshow: new Set<string>(),
-      picture: new Set(["immichAssetId", "fileName"]),
+      picture: new Set(["immichAssetId", "storedPicture", "fileName"]),
       song: new Set(["musicId", "fileName"]),
     };
     /** `value` with every one of `keys` set: its own value, or a marker. */

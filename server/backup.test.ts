@@ -28,6 +28,7 @@ describe("backupDatabase", () => {
       id: "show-a",
       revision: 1,
       createdAt: 1000,
+      kind: "slideshow",
       document: sampleDocument(),
     });
     const target = join(directory, "backup.sqlite");

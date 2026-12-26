@@ -1,16 +1,11 @@
 import { expect, it } from "vitest";
 import type { LibraryRepository, PictureRecord } from "./library-repository";
-import { documentTitled } from "./repository-contract-fixtures";
+import { slideshow } from "./repository-contract-fixtures";
 
 const CREATED_AT = 1000;
 
 function slideshowWithId(repository: LibraryRepository, id: string): void {
-  repository.insertSlideshow({
-    id,
-    revision: 1,
-    createdAt: CREATED_AT,
-    document: documentTitled(id),
-  });
+  repository.insertSlideshow(slideshow(id, CREATED_AT));
 }
 
 const picture = (slideshowId: string, hashDigit: string, bytes: number): PictureRecord => ({

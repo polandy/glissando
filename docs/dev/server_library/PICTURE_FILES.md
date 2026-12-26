@@ -1,14 +1,36 @@
 # Picture files on the server
 
 The server keeps copies of a slideshow's pictures for a link to a device slideshow (ADR-0070). No
-public route serves them yet, and nothing in the app uploads them yet. The routes sit under
-`/api/library/`, behind the same proxy rules as the music routes (ADR-0063).
+public route serves them yet, and nothing in the app uploads them or creates a link
+copy yet. The routes sit under `/api/library/`, behind the same proxy rules as the music routes (ADR-0063).
 
 | Request                                                               | Answer                                                                                                                 |
 | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | `PUT /api/library/slideshows/{id}/pictures/{sha256}` body: JPEG bytes | 201 stored; 200 already there; 400 `notAJpeg`; 404 `notFound`; 413 `tooLarge`; 422 `hashMismatch`; 507 `quotaExceeded` |
 | `HEAD /api/library/slideshows/{id}/pictures/{sha256}`                 | 200 with `Content-Length`, so a client skips what is there; 404                                                        |
 | `GET /api/library/slideshows/{id}/pictures/{sha256}`                  | 200 the bytes, `Content-Type: image/jpeg`, `Cache-Control: private, max-age=31536000, immutable`; 404                  |
+
+## Link copies
+
+A stored slideshow has a `kind` (`src/server-library/slideshow-kind.ts`): `slideshow`, or
+`linkCopy` for the copy of a device slideshow made for a link. It is set on creation and never
+changes. A link copy uses the slideshow routes of `HTTP_API.md`, with these differences:
+
+| Request                                        | Answer                                                                                                                                   |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /api/library/slideshows?kind=linkCopy`   | creates a link copy; without `kind`, an ordinary slideshow; 400 `invalidKind` for any other value (`slideshow` too) or a repeated `kind` |
+| `POST`, `PUT` with a picture of the wrong kind | 400 `mixedPictures`, naming the first: a link copy holds only `storedPicture` entries, an ordinary slideshow none                        |
+| `POST`, `PUT` naming a picture not stored      | 409 `missingPictures` with `{ "missing": [ "<sha256>" ] }`, each hash once                                                               |
+| `GET /api/library/slideshows`                  | lists no link copy; `GET`, `PUT` and `DELETE` by id reach it, 404 once it is deleted                                                     |
+
+- **Order for a client**: create the link copy with an empty `pictures` list, upload the pictures,
+  then replace the document. The files belong to the slideshow, so a new copy has none stored.
+- **Stored** means that the slideshow has the picture's row; the document's save does not look at
+  the file. A row whose file was lost is found with `HEAD` (above).
+- **Replacing** the document deletes no picture file; one no longer named stays until the slideshow
+  is deleted.
+
+## The files
 
 - **Accepted** only when the body starts like a JPEG (`FF D8 FF`), is at most `MAX_PICTURE_BYTES`
   (8 MiB), its SHA-256 equals `{sha256}` and the slideshow exists. A `{sha256}` that is not 64

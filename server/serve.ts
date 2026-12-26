@@ -45,7 +45,8 @@ export async function serve(
   response: ServerResponse,
 ): Promise<void> {
   const method = request.method ?? "";
-  const path = (request.url ?? "").split("?")[0] ?? "";
+  const [path = "", ...queryParts] = (request.url ?? "").split("?");
+  const query = queryParts.join("?");
   const fail = (error: unknown) =>
     logError(`${method} ${redactTvSecrets(redactShareTokens(path))} failed: ${describe(error)}`);
   if (path === HEALTH_PATH) {
@@ -69,6 +70,7 @@ export async function serve(
       answer = await handle({
         method,
         path,
+        query,
         headers,
         body: { kind: "stream", chunks: upload.chunks, limit },
       });
@@ -81,7 +83,7 @@ export async function serve(
       const body: RequestBody =
         collected.kind === "tooLargeUnread" ? { kind: "tooLarge" } : collected;
       closeAfter = body.kind === "tooLarge";
-      answer = await handle({ method, path, headers, body });
+      answer = await handle({ method, path, query, headers, body });
     }
   } catch (error) {
     fail(error);

@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { SLIDESHOW_KIND } from "../src/server-library/slideshow-kind";
 import type { LibraryRepository } from "./library-repository";
 import { TOKEN_A, TOKEN_B, documentTitled, slideshow } from "./repository-contract-fixtures";
 
@@ -31,6 +32,19 @@ export function describeSlideshowsContract(createRepository: () => LibraryReposi
     ]);
   });
 
+  it("finds a link copy without pictures by its id, also once replaced, and lists only the slideshows", () => {
+    const repository = createRepository();
+    const { document, ...row } = slideshow("copy", 2000);
+    const empty = { ...document, slideshow: { ...document.slideshow, pictures: [] } };
+    const copy = { ...row, kind: SLIDESHOW_KIND.linkCopy, document: empty };
+    repository.insertSlideshow(slideshow("show-a", 1000));
+    repository.insertSlideshow(copy);
+    expect(repository.findSlideshow("copy")).toEqual(copy);
+    repository.updateSlideshow("copy", 2, copy.document);
+    expect(repository.findSlideshow("copy")).toEqual({ ...copy, revision: 2 });
+    expect(repository.listSlideshows().map(({ id }) => id)).toEqual(["show-a"]);
+  });
+
   it("replaces a slideshow's revision and document, keeping its creation time", () => {
     const repository = createRepository();
     repository.insertSlideshow(slideshow("show-a", 1000));
@@ -40,6 +54,7 @@ export function describeSlideshowsContract(createRepository: () => LibraryReposi
       id: "show-a",
       revision: 2,
       createdAt: 1000,
+      kind: "slideshow",
       document: edited,
     });
   });

@@ -9,7 +9,7 @@
   (loopback port, set by the entrypoint). Unknown `GLISSANDO_*`/`IMMICH_*` settings stop the
   start (the entrypoint already does this; `GLISSANDO_DATA_DIR` joins its known settings). The
   entrypoint hands the service these two settings only, never the Immich key.
-- **Storage** (`node:sqlite`): tables `slideshows(id, revision, created_at, document, owner)`,
+- **Storage** (`node:sqlite`): tables `slideshows(id, revision, created_at, document, owner, kind)`,
   `music(id, content_type, uploaded_at, owner, file_hash, size)`, `music_beats(music_id, beats)`,
   `picture_focus(asset_id, detector, focus, found_at)` (ADR-0041),
   `pictures(slideshow_id, sha256, bytes, created_at)` (step 6, ADR-0070) and
@@ -33,7 +33,8 @@
   songs uploaded after the step exist only as files and are lost to that copy's rows.
 - **Picture files** (ADR-0070, `PICTURE_FILES.md`): `pictures/<slideshowId>/<sha256>` next to the
   database, one JPEG at most 8 MiB (`MAX_PICTURE_BYTES`), one slideshow's at most 2 GiB together
-  (`SLIDESHOW_PICTURES_QUOTA_BYTES`). Step 6 only adds the empty `pictures` table.
+  (`SLIDESHOW_PICTURES_QUOTA_BYTES`). Step 6 only adds the empty `pictures` table;
+  step 7 adds `slideshows.kind`, `slideshow` on every existing row (`PICTURE_FILES.md`, Link copies).
 - **Ports**: a `LibraryRepository` (the SQLite adapter and an in-memory fake run the same contract
   suite), a clock, an id source and a random source (for share tokens), all injected into the request handler, which is a pure
   function of request → response tested in-process without sockets.

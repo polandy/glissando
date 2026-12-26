@@ -21,7 +21,9 @@ export function focusRoutes({ repository, now }: LibraryHandlerDependencies) {
       if (record === undefined) {
         return notFound();
       }
-      const assetIds = record.document.slideshow.pictures.map((picture) => picture.immichAssetId);
+      const assetIds = record.document.slideshow.pictures.flatMap(({ immichAssetId }) =>
+        immichAssetId === undefined ? [] : [immichAssetId],
+      );
       const stored = repository.findPictureFocus(assetIds);
       const focus: Record<string, StoredFocus> = {};
       for (const [assetId, value] of stored) {

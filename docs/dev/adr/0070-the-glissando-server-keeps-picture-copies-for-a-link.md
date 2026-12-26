@@ -35,6 +35,20 @@ created_at)` (schema version 6). Deleting the slideshow deletes its rows and its
   a later edit on the device reaches the copy only when it is uploaded again.
 - The routes and their answers: `docs/dev/server_library/PICTURE_FILES.md`.
 
+## The document and the kind
+
+- **A copy is a server slideshow of its own kind**: the `slideshows` row has a `kind`, `slideshow` or
+  `linkCopy` (schema version 7), so a copy shares the routes, revisions and deletion of every server
+  slideshow. A table of its own would have doubled all of these. The library's list leaves copies
+  out, since the user's slideshow is the one on the device.
+- **The kind is not in the document**: it is fixed at creation (`?kind=linkCopy`), so no save can
+  turn a copy into a library slideshow or back.
+- **A picture names its file by hash**: from server document version 9 on a picture has either an
+  `immichAssetId` or a `storedPicture: { sha256 }`. A link copy holds only stored pictures, an
+  ordinary slideshow none, so one slideshow never needs two ways to hand out its pictures.
+- **A document never names a picture that was not uploaded**: such a save is refused with the list
+  of missing hashes, so a copy is created empty and filled once its pictures are uploaded.
+
 ## Consequences
 
 - The server's disk use grows with every linked device slideshow, bounded per slideshow by the

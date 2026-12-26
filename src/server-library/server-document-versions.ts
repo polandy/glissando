@@ -28,13 +28,16 @@ const MANIFEST_FIELDS_BY_VERSION = [
   ENERGY_PACING_FROM_VERSION,
   REPEAT_MUSIC_FROM_VERSION,
   MOTION_FROM_VERSION,
+  MOTION_FROM_VERSION,
 ] as const;
 
 export const OLDEST_SERVER_DOCUMENT_FORMAT_VERSION = 1;
-export const SERVER_DOCUMENT_FORMAT_VERSION = 8;
+export const SERVER_DOCUMENT_FORMAT_VERSION = 9;
 
 /** The first server document version with a playlist only, no single `music` (ADR-0023). */
 const SONGS_ONLY_FROM_VERSION = 2;
+/** The first version whose pictures may be files the server stores itself (ADR-0070). */
+const STORED_PICTURES_FROM_VERSION = 9;
 /** Trip chapters (`docs/dev/player/TRIP_CHAPTERS.md`) are not part of a server document yet. */
 const TRIP_CHAPTER_KEYS = ["automaticChaptersOff", "chapterEdits", "addedChapters"];
 /** A picture's `place` is not part of a server document yet; its `focus` is kept beside it. */
@@ -70,6 +73,7 @@ export function serverKeys(version: number): {
     picture: [
       ...pictureKeys(fields).filter((key) => !WITHHELD_PICTURE_KEYS.includes(key)),
       "immichAssetId",
+      ...(version >= STORED_PICTURES_FROM_VERSION ? ["storedPicture"] : []),
     ],
     music: [...musicKeys(fields), "musicId"],
   };
