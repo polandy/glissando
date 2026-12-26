@@ -6,7 +6,7 @@
   https://polandy.github.io/glissando-assets/mockups/beat-durations/ and
   https://polandy.github.io/glissando-assets/mockups/playlist/ and
   https://polandy.github.io/glissando-assets/mockups/music-fits/, ADR-0009, ADR-0021, ADR-0022,
-  ADR-0023, ADR-0047): the playlist's songs, how long the pictures last and how one song hands
+  ADR-0023, ADR-0047): the playlist's songs, the row that leads to the picture length and how one song hands
   over to the next; for the selected song its excerpt, whether the pictures change on its beats,
   and its fades. Bar: back and "Library / title / Music". Desktop: two columns, the songs, the lane (and with Details
   the selected song's waveform) on the left, the settings on the right; a container up to
@@ -20,8 +20,7 @@
     `services.musicEditorDetails`); shown only while there is music. Off (the Essentials), the
     editor shows only the song list (add, remove, reorder), the playlist lane right under it
     (mockup: https://polandy.github.io/glissando-assets/mockups/ux-p7-music-editor/, variant A2),
-    the Picture length section (or the
-    mood's), "Repeat the music" and the one-line notice; with Essentials on a 390 × 844 phone and
+    the Picture length row and the one-line notice below it, and "Repeat the music"; with Essentials on a 390 × 844 phone and
     two songs it fits in two screens. On adds the lane's crossfade hatching, the selected song (heading,
     waveform with its handles, volume line, beat ticks, slideshow lane, listen buttons), "Between
     songs" (with two songs or more) and the "Song N" group: Excerpt, Volume, Picture changes,
@@ -41,12 +40,16 @@
     "Glissando's songs need a connection the first time they are used. Add your own file, or
     come back when you are online." and follows the connection without a reload; if the
     device's songs cannot be read, the usual text stays and the error is reported. Under
-    it, in the main column, the slideshow's **Picture length** — the only place a slideshow
-    without music sets it: under a mood, "Picture times are set by the mood Calm — ~7 s"
-    (`MoodPictureTimesSection.svelte`, no beats) and "Set them yourself"; under Custom, "About
-    5 s each" and the stepper alone (`PictureLengthSection.svelte` `withoutMusic`), as there is
-    no music to fill. Mockup:
-    https://polandy.github.io/glissando-assets/mockups/music-editor-no-music-pace/
+    it, in the main column, the **Picture length** row, without a notice.
+  - **Picture length** (`components/PictureLengthRow.svelte`, the row of the slideshow's screen):
+    "About {seconds} per picture · set in Mood", also under energy pacing, where the seconds are
+    the average. The seconds are those the Mood sheet names
+    (`pictureSeconds` in `mood-text.ts`); while a handle is dragged they follow the excerpt. A tap
+    stops a playing song and opens the Mood sheet over the editor at its picture length
+    ([MOOD](slideshow-editing/MOOD.md), "Picture length row"); it is the slideshow screen's sheet
+    with the same edits and Undo (`SlideshowMoodSheet.svelte`). "Done", Esc or a tap on the scrim
+    closes it and returns the focus to the row (E2E-040, E2E-085). The sheet stays open when a
+    song on its way arrives meanwhile.
   - **Songs** (`SongList.svelte`): a row per stored song, once each even while the music repeats
     (ADR-0047; the playlist lane below shows the repeats) — a grip, its number on the
     song's colour (`--gl-song-1` … `-6` in turn), the file name over "3:24" (trimmed "3:24 ·
@@ -83,7 +86,7 @@
     hatching also covers a repeat's loop boundary, between the playlist's last block and its
     first repeated one. Below on the same scale "Slideshow, 24 pictures · 2:00": a mint bar with a
     tick per picture change; and a scale "0:00 … 2:54". The lane carries no note and no button;
-    how the pictures meet the music is the Picture length section's one line (see
+    how the pictures meet the music is the one line below the Picture length row (see
     `music-editor/SELECTED_SONG.md`).
 
 | Section                                            | What it covers                                                    |

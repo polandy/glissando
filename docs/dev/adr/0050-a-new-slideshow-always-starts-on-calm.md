@@ -9,7 +9,7 @@
 ADR-0049 started a new slideshow on Calm unless the import's music step set the pace: "Time per
 picture" other than 5 s, or "Fill the music", kept Custom with those settings. The step thus
 offered a choice that was ignored unless touched, named a 5 s the slideshow no longer played, and
-held a slideshow setting that the music editor and the Mood sheet already own. Moving the seconds
+held a slideshow setting that the Mood sheet already owns. Moving the seconds
 out of the import leaves two questions: whether "Fill the music" stays there, and what a new
 slideshow starts on.
 
@@ -37,8 +37,8 @@ slideshow starts on.
 ## Consequences
 
 - Every new slideshow plays Calm until the user changes the mood or a single setting in the
-  slideshow; a pace for an import is set afterwards, in the music editor or the Mood sheet.
-- The music editor's empty state shows the picture length too, so a slideshow without music still
-  has a place to set its seconds (MUSIC_EDITOR.md).
+  slideshow; a pace for an import is set afterwards, in the Mood sheet.
+- The music editor's empty state shows the picture length too and opens the Mood sheet to set it
+  (MUSIC_EDITOR.md).
 - An e2e case that needs Custom pacing creates the slideshow, then chooses Custom in the Mood
-  sheet or leaves the mood in the music editor ("Set them yourself"), and steps the seconds there.
+  sheet and moves its picture length slider.
