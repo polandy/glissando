@@ -150,9 +150,9 @@
         sessions: serverSessions,
         thumbnails,
         editor: () => editor,
+        notices: { toaster, translator },
       }),
   );
-  // The ids are handed over once, when the screen opens after adding.
   const newPictureIds: ReadonlySet<string> = initialOf(() => new Set(addedPictureIds));
   const pictureActions = slideshowRoutePictureActions(
     () => editor,

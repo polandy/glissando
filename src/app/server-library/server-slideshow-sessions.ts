@@ -54,6 +54,8 @@ export interface ServerSlideshowRows {
   readonly tv: TvSession | null;
   /** The link and the TV need the server. */
   readonly reachability: Reachability;
+  /** Says so, for a press on a control that waits for it. */
+  sayNeedsServer(): void;
 }
 
 /** The sheets a slideshow's info panel opens with a server: sharing by link, showing on a TV. */

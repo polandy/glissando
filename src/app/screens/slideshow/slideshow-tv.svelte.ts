@@ -27,6 +27,10 @@ export class SlideshowTv {
   }
 
   open(fromShare: boolean): void {
+    if (!this.serverReachable) {
+      this.#rows?.sayNeedsServer();
+      return;
+    }
     this.openedFromShare = fromShare;
     this.session?.open();
   }

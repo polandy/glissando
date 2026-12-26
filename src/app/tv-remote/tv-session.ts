@@ -159,7 +159,13 @@ export class TvSession {
         inBackground(this.#list());
         return;
       }
-      if (closedSince()) return;
+      if (closedSince()) {
+        // A held TV outlives the sheet, so the holder must still learn what it shows now.
+        if (this.#ports.holder.held?.secret === secret) {
+          this.#ports.holder.hold({ secret, tvCode, slideshowId });
+        }
+        return;
+      }
       this.#remoteSecret = null;
       this.#ports.holder.hold({ secret, tvCode, slideshowId });
       this.close();
@@ -169,7 +175,8 @@ export class TvSession {
 
   /** "Disconnect": ends the TV's session, also a held one, and closes. */
   disconnect(): void {
-    if (this.#remoteSecret !== null) this.#ports.holder.forget(this.#remoteSecret);
+    const secret = this.#remoteSecret;
+    if (secret !== null && secret === this.#ports.holder.held?.secret) this.#endHeld(secret);
     this.close();
   }
 
@@ -235,6 +242,14 @@ export class TvSession {
   #closingCheck(): () => boolean {
     const closings = this.#closings;
     return () => closings !== this.#closings;
+  }
+
+  /** Forgotten only once the server has answered, so a lost request leaves the remote. */
+  #endHeld(secret: string): void {
+    this.#ports.api.disconnect(secret).then(
+      () => this.#ports.holder.forget(secret),
+      (error: unknown) => this.#ports.log(error),
+    );
   }
 
   #disconnect(secret: string): void {

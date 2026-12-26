@@ -16,12 +16,14 @@
     Share sheet's row "Showing on TV <code>" with the same dot. Both open the remote
     ([app/TV_REMOTE_SCREEN.md](../app/TV_REMOTE_SCREEN.md)).
   - On another slideshow's screen both open the sheet at its connected step for that TV.
-  - It is forgotten on "Disconnect", when the remote screen learns that the session ended, and when
+  - It is forgotten on "Disconnect" (from the sheet once the server has answered; a lost request
+    keeps it), when the remote screen learns that the session ended, and when
     `show` answers `noSuchTv`. Until the app learns of an ended session, the buttons still read
     as running.
 - **Without the server**: while the Glissando server cannot be reached
   (`server-library/server-reachability.ts`), the cover's button, running or not, is dimmed and
-  `aria-disabled`, with "Needs a connection to your Glissando server." as its description, and the
+  `aria-disabled`, with "Needs a connection to your Glissando server." as its description and, on a
+  press, as a toast; the
   Share sheet's TV row likewise shows that sentence (share_link/IN_THE_APP.md). Unreachable means
   the device is offline, or `GET /api/library` got no answer. The app asks it while a
   slideshow's screen is open with a Glissando server: at once, 15 s after each answer, and when the device is back online.

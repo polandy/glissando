@@ -26,7 +26,7 @@ screens below their slideshow
 - History state is validated on every read; anything unknown is the start screen.
 - History never restores what is gone: after a reload, or on browser forward, the Immich browser
   returns to start (its selection lived in memory), the player to its slideshow (music needs
-  a user gesture), after a reload the TV's remote to its slideshow (its secret lived in memory) and the settings sheet to start (a closed overlay stays closed). A history entry of a removed
+  a user gesture), after a reload the TV's remote to its slideshow, whose button leads back (tv_remote/IN_THE_APP.md) and the settings sheet to start (a closed overlay stays closed). A history entry of a removed
   `import` route opens the library.
 - **`#frame=<albumId>`** (`docs/dev/app/FRAME.md`) is the one route with a real URL, not just
   history state: opening the app on that hash goes straight to `frame(albumId)`, skipping start

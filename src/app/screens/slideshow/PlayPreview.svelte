@@ -21,7 +21,7 @@
     onTv?: (() => void) | undefined;
     /** This slideshow plays on a TV. */
     tvRunning?: boolean;
-    /** False: "On TV" needs the server and waits for it. */
+    /** False: "On TV" is dimmed, and `onTv` only says why. */
     serverReachable?: boolean;
   } = $props();
 
@@ -50,9 +50,7 @@
       type="button"
       aria-disabled={!serverReachable}
       aria-describedby={serverReachable ? undefined : reasonId}
-      onclick={() => {
-        if (serverReachable) onTv();
-      }}
+      onclick={onTv}
     >
       <span class="pill">
         <Icon name="tv" />

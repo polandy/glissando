@@ -86,6 +86,9 @@ test("E2E-205 offline, the Share sheet marks the link and the TV as needing the 
 
   await expect(onTv).toBeDisabled();
   await expect(onTv).toHaveAccessibleDescription(NEEDS_SERVER);
+  // Forced: Playwright waits out `aria-disabled`, and a person can still press it.
+  await onTv.click({ force: true });
+  await expect(page.getByRole("status").filter({ hasText: NEEDS_SERVER })).toBeVisible();
   const chooser = await openShare(page);
   const link = chooser.getByRole("button", { name: /^Link schicken/ });
   const tv = chooser.getByRole("button", { name: /^Auf einem Fernseher zeigen/ });

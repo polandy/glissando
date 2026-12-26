@@ -58,6 +58,7 @@
   type Step = "chooser" | "link" | "video" | "page" | "file";
 
   let step = $state<Step>("chooser");
+  const onLinkStep = () => step === "link";
   let videoExport = $state.raw<VideoExportSession<ExportPreview> | null>(null);
   let htmlExport = $state.raw<HtmlExportSession | null>(null);
   let videoNoApple = $state(false);
@@ -98,7 +99,7 @@
     const unsubscribe = linkSession.subscribe((next) => {
       linkView = next;
       // The link sheet closing on its own, Back or a turned-off link, lands on the chooser.
-      if (step === "link" && next.sheet === "closed") step = "chooser";
+      if (onLinkStep() && next.sheet === "closed") step = "chooser";
     });
     return () => {
       unsubscribe();
@@ -106,10 +107,13 @@
     };
   });
 
-  // A link that could not be read while the server was away is read once it is back.
+  // Read at open and on a reconnect; an open link sheet keeps its own state and notices.
   $effect(() => {
     if (!serverReachable || linkSession === null) return;
-    untrack(() => inBackground(deviceCopy !== null ? deviceCopy.load() : linkSession.load()));
+    untrack(() => {
+      if (onLinkStep()) return;
+      inBackground(deviceCopy !== null ? deviceCopy.load() : linkSession.load());
+    });
   });
 
   function backToChooser(): void {

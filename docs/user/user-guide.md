@@ -192,8 +192,8 @@ groups; choose a row and its sheet opens, with **Back** (or Esc) to the list and
   one on the same TV. To connect another TV, disconnect first. **Disconnect** brings the TV back to
   its code.
 - Without a connection to your Glissando server (your device is offline, or the server doesn't
-  answer), **On TV** and the **Send a link** and **Show on a TV** rows are dimmed and say so, for a
-  slideshow on this device too; they come back by themselves. Video, web page and file work as usual.
+  answer), **On TV** and the **Send a link** and **Show on a TV** rows are dimmed, for a slideshow
+  on this device too. The rows say why, and pressing **On TV** does; they come back by themselves. Video, web page and file work as usual.
 
 **Keep or move**
 
