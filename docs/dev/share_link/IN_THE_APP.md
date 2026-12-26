@@ -8,8 +8,9 @@
   in that sheet's head returns to it, Close closes the whole flow and gives the focus back to the
   Share button. The sheets are `ShareSheet` (link), `VideoExportSheet`, `HtmlExportSheet` and
   `GlissandoFileSheet`, each headed by its row's title (the link sheet: "Send a link"). Group
-  "Send to someone" holds the link row (server slideshows only), then Send a video, then, for a
-  device slideshow with a Glissando server, the link hint. Group "Watch together" (only where the
+  "Send to someone" holds the link row (with a Glissando server; for a device slideshow only when it
+  has a picture that is not a video clip, since a copy holds no clips, or while its link is on, so
+  it can be turned off), then Send a video. Group "Watch together" (only where the
   cover has "On TV", tv_remote/IN_THE_APP.md) holds Show on a TV. Group "Keep or move" holds Save the
   whole slideshow, then Save as a web page. The video row carries the Apple note ("won't play on
   iPhone, iPad or Apple TV from this browser") under its text whenever the browser has no AAC
@@ -21,8 +22,8 @@
   - Link, shared: "Link is on", "Anyone with the link can watch. Copy it, or turn it off.", a mint
     "On" pill, chevron.
   - Link, expired: "Link expired", "Turn it off to make a new one.", no pill, chevron.
-  - Device slideshow with a Glissando server: dimmed, not a button, "Save it on your Glissando
-    server to send a link."
+  - Link of a device slideshow, not shared: as above, the text followed by " Puts a copy on your
+    Glissando server first."; shared or expired, as above.
   - Video: "A file for a messenger · takes about as long as the slideshow"; it carries the "Best"
     pill when no usable link row stands above it.
   - Save the whole slideshow: "To carry on at another device, or as a backup · about <size>"
@@ -31,12 +32,11 @@
   - Show on a TV: TV icon, "Your phone becomes the remote". It closes the Share sheet and opens
     the TV sheet. While this slideshow plays on a TV it reads "Showing on TV <code>" with a mint
     dot and opens the remote (tv_remote/IN_THE_APP.md).
-  - **Without the server** (tv_remote/IN_THE_APP.md says when): the link row, in all three states,
-    and the TV row are `aria-disabled`, dimmed, do nothing, and read "Needs a connection to your
-    Glissando server."; titles and the "On" pill stay, the "Best" pill moves to the video row and
-    the TV row loses its dot. A link that is on keeps working for its receivers. The rows return by
-    themselves, and the link is read again then. Video, web page and file are never affected. A
-    link that was never read shows as "Send a link" meanwhile.
+  - **Without the server** (tv_remote/IN_THE_APP.md): the link row (server or device slideshow,
+    any state) and the TV row are `aria-disabled`, dimmed, inert, and read "Needs a connection to
+    your Glissando server."; titles and "On" pill stay, "Best" moves to the video row, the TV row
+    loses its dot. A link that is on still works. The rows return by themselves and
+    the link is read again; unread, it shows as "Send a link".
 - **Share sheet** (`ShareSheet.svelte`; a dialog on desktop, a bottom sheet on the phone; closing
   its Back control and turning the link off return to the Share sheet):
   - **Making the link**: entering the sheet of a slideshow that is not shared makes the link at
@@ -66,6 +66,38 @@
       stays, so an expired link works again. "Change" does nothing while a request is on its way.
     - Footer: "Turn off link" (destructive text button) and "Done" (a plain button, the accent
       being "Send …" or "Copy").
+  - **A device slideshow** (`DeviceCopySession`, `DeviceCopyBody.svelte`) gets its link through a
+    copy (DEVICE_COPY.md); its `ShareLinkSession` asks for the remembered copy's link
+    (`copyShareLinkApi`). Nothing is sent before "Make the link":
+    - **Before a copy** (also for an unfinished one remembered from an earlier try): the promise,
+      "This slideshow is on this device. To make the link work, Glissando puts a copy of it on your
+      own Glissando server (about <size>). Nothing goes anywhere else." (`estimateLinkCopy`, worked
+      out as the sheet opens), "<n> video clip(s) are left out of the link." where it has clips,
+      then "Cancel" (back to the Share sheet) and the accent "Make the link".
+    - **Copying**: a meter with "Putting a copy on your Glissando server · <done> of <count>
+      pictures", "The link is ready in a moment. Your pictures on this device stay as they are."
+      and "Cancel", which stops it and returns to the step before; Back and Close stop it too.
+      What was sent is reused by the next upload.
+    - **Failed**: an error notice, "Your Glissando server isn't answering. No link was made. It may
+      be restarting." or, for a full server or quota, "Your Glissando server has no room for this
+      copy. No link was made.", with "Try again" and "Send a video instead". After "Update the
+      link" they read "Your Glissando server isn't answering. The link wasn't updated, but it still
+      works as before." and "Your Glissando server has no room for the new version. The link
+      wasn't updated, but it still works as before.". Another failure goes to the app's error
+      report and returns to the step before; one while reading the slideshow or its size as the
+      sheet opens also shows "Something went wrong." with "Try again".
+    - **Done**: the link is made for the copy and the sheet shows it as above, except that "Your
+      edits show up in the link." gives way to a line of its own: "Shows the slideshow as it was
+      on <date>." with "Update the link", which sends the slideshow again into the same copy
+      (the address stays; the meter shows meanwhile), offered only while the slideshow has a
+      picture that is not a video clip. A copy the server lost meanwhile is made
+      anew and gets a new link, which the sheet shows. Turning the link off deletes the copy on the
+      server and forgets it.
+    - **Later**: a remembered copy's link shows at once; a copy the server no longer has (404) is
+      forgotten and the sheet starts before a copy. A server that does not answer that reading
+      gets the notice "Couldn't read the link. …" with "Try again" and "Send a video instead".
+    - **Deleted**: deleting the slideshow (its card or its screen) deletes the copy on the server,
+      and its link with it (DEVICE_COPY.md, Removal).
   - **Turn off?**: "Turn off the link?", "Anyone who has it can no longer watch “<title>”. If you
     share it again, it gets a new link and this one stays off.", then "Cancel" and "Turn off
     link" (coral). Afterwards the sheet closes and a toast says "Link turned off".

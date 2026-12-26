@@ -114,7 +114,6 @@ export async function setUp(
     portraitPicturesResetText: () => "Hochformatbilder wieder automatisch",
     lookResetText: () => "Look entfernt",
     moodResetText: () => "Stimmung ausgeschaltet",
-    moodNowCustomText: () => "Keine Stimmung ist an",
     moodLeftKeepsRestText: (mood) => t("mood.leftKeepsRest", { mood: moodName(t, mood) }),
     moodStyleResetText: () => t("mood.ownResetDone"),
     moodRepeatOnText: () => t("mood.repeatOn"),

@@ -1,10 +1,10 @@
 import type { BetweenSongs, MusicTrim, PictureChanges } from "../../library/own-music";
-import type { PictureLength } from "../../library/picture-length";
 import type { StoredSlideshow } from "../../library/stored-slideshow";
 import type { SampleTrack, SampleTrackId } from "../../sample-music/sample-tracks";
 import type { MusicEditorDetailsStore } from "./music-editor-details";
 import type { ListenState } from "./listen-preview";
 import type { SongsBeatsStatus, SongsLoudnessStatus } from "./slideshow-times";
+import type { MoodSheetPorts } from "../screens/slideshow/mood-sheet-ports";
 import type { SamplePreview } from "../sample-music/sample-preview";
 import type { Toaster } from "../toast/toaster";
 import type { PendingSong, SampleSongRow } from "./song-intake";
@@ -12,6 +12,8 @@ import type { PendingSong, SampleSongRow } from "./song-intake";
 /** `MusicEditorScreen.svelte`'s props, split out to keep that file under the line limit. */
 export interface MusicEditorScreenProps {
   slideshow: StoredSlideshow;
+  /** The Mood sheet the picture length row opens. */
+  moodSheet: MoodSheetPorts;
   /** The song edited; the first while none is chosen or the chosen one is gone. */
   selectedSongId: string | null;
   /** What is known of the songs' beats, updated as the background pass listens. */
@@ -56,11 +58,6 @@ export interface MusicEditorScreenProps {
   onToggleOriginal: () => void;
   /** `undefined`: on the beat. */
   onPictureChanges: (changes: PictureChanges | undefined) => void;
-  /** `undefined`: the pictures fill the music. */
-  onPictureLength: (length: PictureLength | undefined) => void;
-  onSecondsPerPicture: (seconds: number) => void;
-  /** Leaves the slideshow's mood for its own picture times (MOOD.md). */
-  onSetOwnPictureTimes: () => void;
   onListen: (kind: "start" | "end") => void;
   onStopListening: () => void;
   /** An edit is being stored. */

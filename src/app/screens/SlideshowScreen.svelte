@@ -98,7 +98,6 @@
   // A removed picture leaves no selection, whatever removed it.
   const selection = $derived(withoutRemoved(storedSelection, order));
   const showBar = $derived(selection.ids.size > 0 || selection.several);
-  // The route builds the rows once, for the screen's lifetime.
   const tv = initialOf(() => new SlideshowTv(serverRows));
   onMount(() => tv.watch());
 
@@ -264,6 +263,7 @@
   {onLookAgain}
   {setAside}
   linkSession={serverRows?.shareLink ?? null}
+  deviceCopy={serverRows?.deviceCopy ?? null}
   {exportState}
   {onExport}
   {onShareOpened}

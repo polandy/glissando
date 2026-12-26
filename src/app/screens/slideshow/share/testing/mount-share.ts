@@ -3,6 +3,10 @@ import type { ShareLink } from "../../../../../server-library/server-library-cli
 import { fakeHtmlExportSession } from "../../../../html-export/testing/fake-html-export-session";
 import { fakeShareLinkSession } from "../../../../share-link/testing/fake-share-link-session";
 import { FakeShareLinkApi } from "../../../../share-link/testing/fake-share-link-api";
+import {
+  deviceSlideshow,
+  fakeDeviceCopySession,
+} from "../../../../share-link/testing/fake-device-copy-session";
 import { mountWithTranslator } from "../../../../testing/mount-with-translator";
 import { fakeVideoExportSession } from "../../../../video-export/testing/fake-video-export-session";
 import { vi } from "vitest";
@@ -41,15 +45,23 @@ export async function mountShare({
   tv = false,
   runningTvCode = null as string | null,
   reachable = true,
+  clipsOnly = false,
+  /** Video clips beside the three pictures of the device slideshow's copy. */
+  deviceClips = 0,
 } = {}) {
   const reachability = new FakeReachability(reachable);
   const api = new FakeShareLinkApi("show", shared);
   const session = fakeShareLinkSession(api);
+  const copy = fakeDeviceCopySession({ shared, slideshow: deviceSlideshow(3, deviceClips) });
+  const onDevice = storage?.kind === "device";
   const calls = { opened: 0, closed: 0, saved: 0 };
+  const slideshow = details(["a", "b", "c"], { title: "Sommer am See", songCount: 1 });
+  const clips = slideshow.pictures.map((tile) => ({ ...tile, clipMs: 5000 }));
   const mounted = mountWithTranslator(ShareFlowHost, {
-    slideshow: details(["a", "b", "c"], { title: "Sommer am See", songCount: 1 }),
+    slideshow: clipsOnly ? { ...slideshow, pictures: clips } : slideshow,
     storage,
-    linkSession: storage?.kind === "server" ? session : null,
+    linkSession: storage?.kind === "server" ? session : onDevice ? copy.link : null,
+    deviceCopy: onDevice ? copy.session : null,
     exportState,
     onExport: () => {
       calls.saved += 1;
@@ -94,16 +106,7 @@ export async function mountShare({
   const shareButton = () => target.querySelector<HTMLButtonElement>(".share-button");
   await press(shareButton() ?? undefined);
   return {
-    target,
-    reachability,
-    calls,
-    dialog,
-    heading,
-    labelled,
-    option,
-    eyebrows,
-    groups,
-    press,
-    shareButton,
+    ...{ target, calls, dialog, heading, labelled, option, eyebrows, groups, press, shareButton },
+    ...{ reachability, copy },
   };
 }

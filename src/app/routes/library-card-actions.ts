@@ -21,6 +21,8 @@ export interface LibraryCardActionsPorts {
   readonly setAside: Pick<SetAsideHandover, "forget">;
   readonly runningImports: Pick<RunningImports, "forget">;
   readonly cutOffImports: Pick<CutOffImports, "forget">;
+  /** Turns off a deleted slideshow's link and deletes its copy on the server. */
+  readonly deviceLinks: { forget(slideshowId: string): Promise<void> };
   readonly newId: () => string;
   readonly now: () => Date;
   readonly automaticTitle: (slideshow: StoredSlideshow) => string;
@@ -100,6 +102,7 @@ export class LibraryCardActions {
     this.#ports.cutOffImports.forget(slideshowId);
     await this.#ports.runningImports.forget(slideshowId);
     await this.#ports.setAside.forget(slideshowId);
+    await this.#ports.deviceLinks.forget(slideshowId);
   }
 
   #track(work: Promise<void>): void {

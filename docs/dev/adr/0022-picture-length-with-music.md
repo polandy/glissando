@@ -17,8 +17,7 @@ Three questions need an answer: where the choice is stored, what existing slides
 
 - **A choice of the slideshow**: `StoredSlideshow.pictureLength` `"seconds"` has the pictures
   without a chosen duration last `secondsPerPicture` each with music too; absent, they fill the
-  music as before. It sits beside `secondsPerPicture`, which the music editor can now change
-  too (half seconds, 2 to 15 s).
+  music as before. It sits beside `secondsPerPicture`, which the Mood sheet changes (half seconds, 2 to 15 s).
 - **New slideshows last their seconds**: the import writes `"seconds"` unless the user picks
   "Fill the music" in the music step. Records and files without the field — every slideshow made
   before — fill the music, so nothing changes under them and nothing is migrated.

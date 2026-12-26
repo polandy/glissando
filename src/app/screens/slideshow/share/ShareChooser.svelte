@@ -2,9 +2,9 @@
   /** The link row's state: absent without a server library, or the slideshow's link. */
   export type ShareChooserLink =
     | { readonly kind: "absent" }
-    | { readonly kind: "device" }
     | {
-        readonly kind: "server";
+        /** A device slideshow's link needs a copy on the Glissando server first. */
+        readonly kind: "server" | "device";
         /** Null while the slideshow is not shared (or not yet known). */
         readonly shared: { readonly expired: boolean } | null;
       };
@@ -57,9 +57,11 @@
   const PERCENT = 100;
   const translator = getTranslator();
   const { t, formatBytes } = translator;
-  const server = $derived(link.kind === "server" ? link : null);
-  const onDevice = $derived(link.kind === "device");
+  const linked = $derived(link.kind === "absent" ? null : link);
   const needsServer = $derived(serverReachable ? null : t("share.needsServer"));
+  const rowText = $derived(
+    link.kind === "device" ? t("share.rowText") + t("share.rowCopyNote") : t("share.rowText"),
+  );
 
   const tvText = $derived(
     runningTvCode === null ? t("share.tvText") : t("share.tvRunning", { code: runningTvCode }),
@@ -97,16 +99,16 @@
 >
   <section class="group" aria-labelledby="share-group-send">
     <h3 class="eyebrow" id="share-group-send">{t("share.groupSend")}</h3>
-    {#if server !== null && server.shared === null}
+    {#if linked !== null && linked.shared === null}
       <ShareOption
         icon="link"
         title={t("share.rowTitle")}
-        text={needsServer ?? t("share.rowText")}
+        text={needsServer ?? rowText}
         badge={serverReachable ? best : undefined}
         waiting={!serverReachable}
         onChoose={onChooseLink}
       />
-    {:else if server?.shared?.expired}
+    {:else if linked?.shared?.expired}
       <ShareOption
         icon="link"
         title={t("share.rowExpiredTitle")}
@@ -114,7 +116,7 @@
         waiting={!serverReachable}
         onChoose={onChooseLink}
       />
-    {:else if server !== null}
+    {:else if linked !== null}
       <ShareOption
         icon="link"
         title={t("share.rowSharedTitle")}
@@ -132,12 +134,9 @@
       title={t("share.videoTitle")}
       text={t("share.videoText")}
       note={videoNoApple ? t("videoExport.appleNote") : undefined}
-      badge={server === null || !serverReachable ? best : undefined}
+      badge={linked === null || !serverReachable ? best : undefined}
       onChoose={onChooseVideo}
     />
-    {#if onDevice}
-      <ShareOption icon="link" title={t("share.rowTitle")} text={t("share.deviceHint")} />
-    {/if}
   </section>
   {#if onChooseTv !== undefined}
     <section class="group" aria-labelledby="share-group-watch">

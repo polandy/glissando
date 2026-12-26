@@ -18,6 +18,8 @@ async function serverShowOnTheServer(page: Page) {
 }
 
 async function chooseQuality(page: Page, name: string): Promise<void> {
+  // The loaded library adds a header button that shifts the gear, which would lose the click.
+  await expect(page.getByRole("region", { name: SERVER_SECTION })).toBeVisible();
   await page.getByRole("button", { name: "Einstellungen", exact: true }).click();
   const group = page.getByRole("dialog", { name: "Einstellungen" }).getByRole("radiogroup", {
     name: QUALITY_GROUP,
@@ -49,7 +51,6 @@ test("E2E-046 a server slideshow plays Immich's previews at Standard (1440) and 
 
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Zurück", exact: true }).click();
-  await expect(page.getByRole("region", { name: SERVER_SECTION })).toBeVisible();
   await chooseQuality(page, "Groß");
   await playTheServerShow(page);
   await expect(page.getByRole("dialog", { name: TITLE })).toBeVisible();

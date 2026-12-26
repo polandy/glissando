@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { MusicBeats } from "../../beats";
 import { OWN_SECONDS_PICTURE_LENGTH } from "../../library/picture-length";
-import { setPictureLength } from "../../library/slideshow-edits-timing";
 import type { StoredPicture, StoredSlideshow } from "../../library/stored-slideshow";
 import type { BeatsStatus } from "../beats/music-beats-known";
 import { pictureLengthNotice } from "./picture-length-notice";
@@ -17,7 +16,7 @@ const STEADY: MusicBeats = {
 const FOUND: BeatsStatus = { kind: "known", beats: STEADY };
 const LISTENING: BeatsStatus = { kind: "listening" };
 
-/** The picture-length section's notice for the slideshow's first song, whose beats are `status`. */
+/** The notice below the picture length row for the slideshow's first song, whose beats are `status`. */
 function noticeOf(stored: StoredSlideshow, status: BeatsStatus) {
   const [first] = stored.songs;
   return pictureLengthNotice(playlistView(stored, new Map([[first?.id ?? "", status]])));
@@ -45,18 +44,6 @@ function slideshow(trackMs: number, own: Partial<StoredSlideshow> = {}): StoredS
 }
 
 describe("musicEditorView, pictures lasting their own seconds with music", () => {
-  it("offers the picture length with its seconds, and filling the music as the other choice", () => {
-    expect(firstSongView(slideshow(60_000), FOUND).pictureLength).toEqual({
-      ownSeconds: true,
-      secondsPerPicture: 5,
-    });
-    const filling = setPictureLength(slideshow(60_000), undefined);
-    expect(firstSongView(filling, FOUND).pictureLength).toEqual({
-      ownSeconds: false,
-      secondsPerPicture: 5,
-    });
-  });
-
   it("ends the slideshow on the beat nearest its pictures' length, fading a longer song out there", () => {
     // Nearest beats 4900, 10 100, 14 900, 20 100; a phrase start at 9700 wins the second by half.
     const view = firstSongView(slideshow(60_000), FOUND);

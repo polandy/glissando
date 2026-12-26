@@ -13,6 +13,8 @@ import { Toaster } from "../toast/toaster";
 import MusicEditorRoute from "./MusicEditorRoute.svelte";
 import { songIntakeStoringIn } from "../music-editor/testing/song-intake-device";
 import { shownDetailsStore } from "../music-editor/music-editor-harness";
+import { moodSheetPortsOf } from "../screens/slideshow/mood-sheet-ports-fixture";
+import { slideshowRouteEditorActions } from "./slideshow-route-editor-actions";
 import { inBackground } from "../errors/background";
 
 const SHOW: StoredSlideshow = {
@@ -157,7 +159,6 @@ export async function mountRoute(
     portraitPicturesResetText: () => "Hochformatbilder wieder automatisch",
     lookResetText: () => "Look entfernt",
     moodResetText: () => "Stimmung ausgeschaltet",
-    moodNowCustomText: () => "Keine Stimmung ist an",
     moodLeftKeepsRestText: () => "",
     moodStyleResetText: () => "",
     moodRepeatOnText: () => "",
@@ -180,6 +181,10 @@ export async function mountRoute(
   const mounted = mountWithTranslator(MusicEditorRoute, {
     store,
     stored,
+    moodSheet: {
+      ...moodSheetPortsOf(stored),
+      commands: slideshowRouteEditorActions(() => editor),
+    },
     editor,
     analysisPass: pass,
     audio: fake.audio,

@@ -48,6 +48,13 @@ export class HttpLinkCopyClient {
     });
   }
 
+  /** Deletes the copy with its pictures and its link; one already gone counts as deleted. */
+  async remove(copyId: string): Promise<void> {
+    const path = slideshowPath(copyId);
+    const response = await this.#requests.send(HTTP_METHOD.delete, path);
+    if (response.status !== HTTP_NOT_FOUND) await check(HTTP_METHOD.delete, path, response);
+  }
+
   async hasPicture(copyId: string, sha256: string): Promise<boolean> {
     const path = picturePath(copyId, sha256);
     const response = await this.#requests.send(HTTP_METHOD.head, path);

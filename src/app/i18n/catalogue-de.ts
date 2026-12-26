@@ -27,7 +27,7 @@ export const de = {
 
   "start.heroTitle": "Bilder rein, Diashow raus.",
   "start.heroText":
-    "Wähle Bilder und ein Musikstück — Reihenfolge, Zoom und Übergänge macht Glissando. Alles bleibt auf diesem Gerät.",
+    "Wähle Bilder und ein Musikstück — Reihenfolge, Zoom und Übergänge macht Glissando. Alles bleibt auf diesem Gerät, außer du verschickst es.",
   "start.newSlideshow": "Neue Diashow",
   "start.dropHere": "Bilder ablegen für eine neue Diashow oder eine Glissando-Datei zum Öffnen",
   "start.dropMixed":
@@ -288,8 +288,6 @@ export const de = {
   "import.musicFormats": "Eine oder mehrere Dateien · MP3, M4A, FLAC, WAV, Ogg, AIFF, WMA\u00a0…",
   "import.ownMusicTitle": "Eigene Musik",
   "import.chooseFiles": "Dateien wählen",
-  "import.secondsShorter": "Kürzer",
-  "import.secondsLonger": "Länger",
   "import.discardTitle": "Auswahl entfernen?",
   "import.discardText": "Die gewählten Bilder werden nicht gespeichert.",
   "import.keepChoosing": "Weiter auswählen",
@@ -622,7 +620,6 @@ export const de = {
   "slideshow.moveNumberHigher": "Größere Bildnummer",
   // German copy of the slideshow's mood (ADR-0045); part of the German catalogue.
   "mood.resetDone": "Stimmung ausgeschaltet",
-  "mood.nowCustom": "Keine Stimmung ist an",
   "mood.leftKeepsRest": "Keine Stimmung ist an. Alles andere bleibt wie bei „{mood}“.",
   "mood.styleFold": "Übergänge und Bewegung",
   "mood.ownReset": "Zurück auf Automatisch",
@@ -633,8 +630,6 @@ export const de = {
   "mood.calm": "Ruhig",
   "mood.lively": "Lebhaft",
   "mood.custom": "Keine Stimmung",
-  "mood.pictureTimesWithBeats": "~{seconds} · {beats} Beats",
-  "mood.pictureTimesNoBeat": "~{seconds}",
   "mood.kenBurnsGentle": "Sanft",
   "mood.kenBurnsStrong": "Kräftig",
   "mood.calmSubtitle": "Langsam, sanft",
@@ -841,12 +836,9 @@ export const de = {
   "music.reason-slideshow-ends": "lang, weil die Diashow bei {time} endet",
   "music.reason-excerpt-ends-early": "lang, weil der Ausschnitt vor dem Songende aufhört",
   "music.reason-track-ends": "aus, weil der Song von selbst endet",
-  "music.pictureTimes": "Bilddauer",
-  "music.pictureLength": "Bilddauer",
+  "music.pictureLengthInMood": "Etwa {seconds} je Bild · unter „Stimmung“ einstellen",
   "music.aboutSecondsEach": "Je etwa {seconds}",
   "music.fillTheMusic": "Musik füllen",
-  "music.pictureTimesByMood": "Die Bilddauer wird durch die Stimmung {name} festgelegt — {value}",
-  "music.setOwnPictureTimes": "Selbst festlegen",
   "music.pictureChanges": "Bildwechsel",
   "music.beatsPerMinute": "{bpm} Schläge pro Minute",
   "music.onTheBeat": "Im Takt",
@@ -897,10 +889,6 @@ export const de = {
   "music.volumeListenCompare":
     "Während des Anhörens auf einen anderen Song tippen, um zu vergleichen.",
   "music.waveformReading": "Song wird gelesen …",
-  "music.infoPictureLength": "Über die Bilddauer",
-  "music.infoPictureLengthAbout":
-    "Je etwa {seconds}: Jedes Bild bleibt etwa so lange und wird kürzer, wenn die Musik früher endet, damit es mit ihr endet.",
-  "music.infoPictureLengthFill": "Musik füllen: Die Bilder teilen sich die Musik gleichmäßig.",
   "music.infoRepeatMusic": "Über Musik wiederholen",
   "music.infoRepeatMusicText":
     "Enden die Songs vor den Bildern, spielen sie wieder von vorn. Die Musik blendet mit dem letzten Bild aus.",
@@ -1266,7 +1254,27 @@ export const de = {
   "share.rowExpiredText": "Schalte ihn aus, um einen neuen zu erstellen.",
   "share.on": "An",
   "share.best": "Empfohlen",
-  "share.deviceHint": "Speichere sie auf deinem Glissando-Server, um einen Link zu schicken.",
+  "share.rowCopyNote": " Legt dazu erst eine Kopie auf deinem Glissando-Server ab.",
+  "share.copyExplain":
+    "Diese Diashow liegt auf diesem Gerät. Damit der Link funktioniert, legt Glissando eine Kopie davon auf deinem eigenen Glissando-Server ab (ca. {size}). Nichts geht woanders hin.",
+  "share.copyNoClips": {
+    one: "{count} Videoclip fehlt im Link.",
+    other: "{count} Videoclips fehlen im Link.",
+  },
+  "share.makeLink": "Link erstellen",
+  "share.copying": "Kopie wird auf deinem Glissando-Server abgelegt · {done} von {count} Bildern",
+  "share.copyingText":
+    "Der Link ist gleich fertig. Deine Bilder auf diesem Gerät bleiben, wie sie sind.",
+  "share.copyFailed":
+    "Dein Glissando-Server antwortet nicht. Es wurde kein Link erstellt. Vielleicht startet er gerade neu.",
+  "share.copyNoRoom":
+    "Dein Glissando-Server hat keinen Platz für diese Kopie. Es wurde kein Link erstellt.",
+  "share.copyAsOf": "Zeigt die Diashow, wie sie am {date} war.",
+  "share.updateCopy": "Link aktualisieren",
+  "share.updateFailed":
+    "Dein Glissando-Server antwortet nicht. Der Link wurde nicht aktualisiert, er funktioniert aber weiter wie bisher.",
+  "share.updateNoRoom":
+    "Dein Glissando-Server hat keinen Platz für die neue Fassung. Der Link wurde nicht aktualisiert, er funktioniert aber weiter wie bisher.",
   "share.button": "Teilen",
   "share.sheetTitle": "Teilen",
   "share.groupSend": "Jemandem schicken",

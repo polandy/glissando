@@ -106,12 +106,15 @@ export class ShareLinkSession {
     });
   }
 
-  /** Enters the sheet; a slideshow read as not shared gets its link made. */
-  async open(): Promise<void> {
-    this.#set({ sheet: SHARE_SHEET_VIEW.share });
+  /**
+   * Enters the sheet; a slideshow read as not shared gets its link made, unless `make` is false.
+   * `readAgain` drops the link held and reads it anew, as for a device slideshow's renewed copy.
+   */
+  async open({ readAgain = false, make = true } = {}): Promise<void> {
+    this.#set({ sheet: SHARE_SHEET_VIEW.share, ...(readAgain && { link: undefined }) });
     const closings = this.#closings;
     if (this.#state.link === undefined) await this.load();
-    if (closings === this.#closings) await this.#makeIfAbsent();
+    if (make && closings === this.#closings) await this.#makeIfAbsent();
   }
 
   close(): void {

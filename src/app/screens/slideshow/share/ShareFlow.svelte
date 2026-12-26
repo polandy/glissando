@@ -5,6 +5,7 @@
   import type { HtmlExportSession } from "../../../html-export/html-export-session";
   import type { ShareLinkSession } from "../../../share-link/share-link-session";
   import type { ShareLinkState } from "../../../share-link/share-link-state";
+  import type { DeviceCopySession } from "../../../share-link/device-copy-session";
   import ShareSheet from "../../../share-link/ShareSheet.svelte";
   import type { ExportPreview } from "../../../video-export/slideshow-video-export";
   import type { VideoExportSession } from "../../../video-export/video-export-session";
@@ -21,6 +22,7 @@
     slideshow,
     storage,
     linkSession,
+    deviceCopy = null,
     exportState,
     onExport,
     onOpened,
@@ -34,8 +36,10 @@
     slideshow: SlideshowDetails;
     /** Where the slideshow lives; null while the server library is off. */
     storage: SlideshowStorage | null;
-    /** A server slideshow's link; null for a device slideshow. The screen owns and ends it. */
+    /** The slideshow's link, a device slideshow's through its copy. The screen owns and ends it. */
     linkSession: ShareLinkSession | null;
+    /** A device slideshow's copy on the Glissando server, whose link `linkSession` is. */
+    deviceCopy?: DeviceCopySession | null;
     exportState: ExportMenuState;
     onExport: () => Promise<ExportOutcome>;
     /** The chooser opened: the Glissando file's size is due. */
@@ -68,10 +72,14 @@
     hasMusic: slideshow.songCount > 0,
   });
 
+  const clipsOnly = $derived(slideshow.pictures.every(({ clipMs }) => clipMs !== undefined));
   const link = $derived.by((): ShareChooserLink => {
-    if (storage === null) return { kind: "absent" };
-    if (linkSession !== null) return { kind: "server", shared: linkView?.link ?? null };
-    return storage.kind === "device" ? { kind: "device" } : { kind: "absent" };
+    if (storage === null || linkSession === null) return { kind: "absent" };
+    const shared = linkView?.link ?? null;
+    if (deviceCopy === null) return { kind: "server", shared };
+    // A copy holds no video clips (ADR-0034), so a slideshow of clips only gets no new link;
+    // one it still has keeps its row, so it can be turned off.
+    return clipsOnly && shared === null ? { kind: "absent" } : { kind: "device", shared };
   });
 
   onMount(() => {
@@ -100,7 +108,8 @@
 
   // A link that could not be read while the server was away is read once it is back.
   $effect(() => {
-    if (serverReachable && linkSession !== null) untrack(() => inBackground(linkSession.load()));
+    if (!serverReachable || linkSession === null) return;
+    untrack(() => inBackground(deviceCopy !== null ? deviceCopy.load() : linkSession.load()));
   });
 
   function backToChooser(): void {
@@ -111,7 +120,8 @@
 
   function chooseLink(): void {
     step = "link";
-    if (linkSession !== null) inBackground(linkSession.open());
+    if (deviceCopy !== null) inBackground(deviceCopy.open());
+    else if (linkSession !== null) inBackground(linkSession.open());
   }
 
   function chooseVideo(): void {
@@ -120,6 +130,7 @@
   }
 
   function videoInsteadOfLink(): void {
+    deviceCopy?.close();
     linkSession?.close();
     chooseVideo();
   }
@@ -147,7 +158,14 @@
     {onClose}
   />
 {:else if step === "link" && linkSession !== null}
-  <ShareSheet session={linkSession} {subject} onVideoInstead={videoInsteadOfLink} {onClose} />
+  <ShareSheet
+    session={linkSession}
+    copy={deviceCopy}
+    copyUpdatable={!clipsOnly}
+    {subject}
+    onVideoInstead={videoInsteadOfLink}
+    {onClose}
+  />
 {:else if step === "video" && videoExport !== null}
   {#await import("../VideoExportSheet.svelte")}
     <RouteSkeleton variant="strip" />

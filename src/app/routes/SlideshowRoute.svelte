@@ -15,6 +15,7 @@
   import SlideshowEditorRoutes from "./SlideshowEditorRoutes.svelte";
   import ServerCopyConfirm from "./ServerCopyConfirm.svelte";
   import { deleteShownSlideshow } from "./slideshow-exits";
+  import { inBackground } from "../errors/background";
   import { must } from "./must";
   import { MOUSE_POINTER_QUERY } from "../screens/slideshow/pointer";
   import {
@@ -60,6 +61,7 @@
     skippedFiles,
     runningImports,
     cutOffImports,
+    deviceLinks,
     newSlideshowSongs,
     onBack,
     onPlay,
@@ -83,16 +85,14 @@
   });
   const mousePointer = new MediaQuery(MOUSE_POINTER_QUERY);
   const reducedMotion = new MediaQuery(REDUCED_MOTION_QUERY);
-  // The store is fixed for the screen's lifetime.
+  // The store, the ports and the slideshow are fixed for the screen's lifetime.
   const thumbnails = new ScreenThumbnails(
     (id) => store.thumbnailBlob(id),
     (error) => screenSlideshow.setAside.thumbnailFailed(error),
   );
   const left = new AbortController();
-  // The pass, the store and the export ports are fixed for the screen's lifetime.
   const screenFocus = initialOf(() => new ScreenFocus(focusPass, store, onError, left.signal));
   const focus = $derived(screenFocus.current);
-  // The ports are fixed for the screen's lifetime.
   const screenSlideshow = initialOf(
     () =>
       new ScreenSlideshow({
@@ -142,7 +142,6 @@
     thumbnails.dispose();
     screenStorage.dispose();
   });
-  // The slideshow and where it lives are fixed for the screen's lifetime.
   const screenStorage = initialOf(
     () =>
       new ScreenStorage({
@@ -169,6 +168,11 @@
         },
   );
   const storage = $derived(stored === null ? null : screenStorage.of(stored, { serverOn, saving }));
+  const moodPreviewPorts = $derived(
+    stored === null
+      ? null
+      : { store, stored, objectUrls: browserObjectUrls, musicOutput, decodeClipSound, log },
+  );
   screenMoodBeats.loadWithSongs(() => stored);
   const moodBeats = $derived(stored === null ? NO_SONG_BEATS : screenMoodBeats.beatsOf(stored));
   // Beats found and saved edits restamp the stored length; the card and button read it. A new
@@ -186,6 +190,12 @@
       store,
       stored,
       details,
+      moodSheet: {
+        slideshow: details,
+        previewPorts: must(moodPreviewPorts, "the slideshow"),
+        beats: moodBeats,
+        commands: editorActions,
+      },
       showingTv,
       tvRemotes: serverSessions.tvRemotes,
       editor,
@@ -221,14 +231,7 @@
     {onError}
     {onEditMusic}
     {moodBeats}
-    moodPreviewPorts={{
-      store,
-      stored: must(stored, "the slideshow"),
-      objectUrls: browserObjectUrls,
-      musicOutput,
-      decodeClipSound,
-      log,
-    }}
+    moodPreviewPorts={must(moodPreviewPorts, "the slideshow")}
     chapterEditor={editor?.chapters ?? null}
     previewPorts={{ clock: performanceClock, frames: animationFrames }}
     reducedMotion={reducedMotion.current}
@@ -241,6 +244,7 @@
         runningImports,
         setAside,
         cutOffImports,
+        { forget: (id) => inBackground(deviceLinks.forget(id)) },
       ).then(onDeleted, onError)}
     exportState={exports.menuState(exportProgress, slideshowId)}
     {onExport}

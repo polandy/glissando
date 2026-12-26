@@ -2,7 +2,12 @@ import { FakeReachability } from "../server-library/testing/fake-reachability";
 import { describe, expect, it } from "vitest";
 import { FakeScheduler } from "../../ui-kit/testing/fake-scheduler";
 import { ShareLinkSession } from "../share-link/share-link-session";
+import type { DeviceCopySession } from "../share-link/device-copy-session";
 import type { ShareLinkState } from "../share-link/share-link-state";
+import {
+  deviceSlideshow,
+  fakeDeviceCopySession,
+} from "../share-link/testing/fake-device-copy-session";
 import { FakeShareLinkApi } from "../share-link/testing/fake-share-link-api";
 import type { TvSession } from "../tv-remote/tv-session";
 import { harness } from "../tv-remote/tv-session-fixtures";
@@ -14,6 +19,7 @@ const REACHABILITY = new FakeReachability();
 function screenStorage(home: SlideshowHome) {
   const sessions: ShareLinkSession[] = [];
   const tvSessions: TvSession[] = [];
+  const copySessions: DeviceCopySession[] = [];
   const storage = new ScreenStorage({
     home,
     slideshowId: "show",
@@ -42,24 +48,44 @@ function screenStorage(home: SlideshowHome) {
         tvSessions.push(session);
         return session;
       },
+      newDeviceCopySession: (slideshowId) => {
+        const { session } = fakeDeviceCopySession({
+          slideshow: { ...deviceSlideshow(1), id: slideshowId },
+        });
+        copySessions.push(session);
+        return session;
+      },
     },
     thumbnails: { missing: new Set(), missingCount: () => 0 },
     editor: () => null,
   });
-  return { storage, sessions, tvSessions };
+  return { storage, sessions, tvSessions, copySessions };
 }
 
 describe("the slideshow screen's storage, share link and TV (share_link/, tv_remote/)", () => {
-  it("gives a server slideshow its share link and TV sessions, a device slideshow none", () => {
+  it("gives a server slideshow its share link and TV sessions", () => {
     const server = screenStorage("server");
-    const device = screenStorage("device");
 
     expect(server.storage.serverRows).toEqual({
       shareLink: server.sessions[0],
+      deviceCopy: null,
       tv: server.tvSessions[0],
       reachability: REACHABILITY,
     });
-    expect(device.storage.serverRows).toBeNull();
+    expect(server.copySessions).toEqual([]);
+  });
+
+  it("gives a device slideshow the link row, which needs the server, but no TV", () => {
+    const device = screenStorage("device");
+    const copy = device.copySessions[0];
+
+    expect(copy).toBeDefined();
+    expect(device.storage.serverRows).toEqual({
+      shareLink: copy?.link,
+      deviceCopy: copy,
+      tv: null,
+      reachability: REACHABILITY,
+    });
     expect(device.sessions).toEqual([]);
     expect(device.tvSessions).toEqual([]);
   });

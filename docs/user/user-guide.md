@@ -44,8 +44,8 @@ other slideshow. A self-hosted Glissando has no demo.
    automatically matched in loudness so none plays louder than the rest; the music editor lets you
    listen and adjust that (in WebKit browsers on Linux, such as GNOME Web, songs are not turned up
    above their recorded volume, neither by this matching nor by a song's volume control). It shows the essentials first: your songs (with **Add a song** as the last
-   row), a bar showing how long the music and the pictures run, the picture length,
-   **Repeat the music** and one line saying how pictures and music fit. Turn on **Details** in its top
+   row), a bar showing how long the music and the pictures run, the picture length (tap it to
+   set it in the Mood sheet) with one line saying how pictures and music fit, and **Repeat the music**. Turn on **Details** in its top
    bar for the crossfades in that bar, the waveform, volume, beat and fades. The small **i** buttons
    explain a setting when you tap them.
 3. **Name it.** The slideshow is named for you with the month the pictures were taken in
@@ -77,9 +77,9 @@ For a different feel, tap Mood beside Music and Look on the slideshow's screen (
 picture longer, with soft crossfades and gentle motion; **Lively** changes pictures quickly with
 mixed transitions and stronger motion. Both fit the picture changes to the song's beat,
 so a slow and a fast song pace the same mood differently. A new slideshow starts on Calm; choose
-**No mood**, or set the picture length or "Fill the music" in the Mood sheet or the music editor,
-to use your own settings. A slideshow without music sets its picture length there too (in the
-music editor below "No music yet"). Offline, with none of the sample songs on this device, that card says that
+**No mood**, or set the picture length or "Fill the music" in the Mood sheet,
+to use your own settings. The music editor shows the picture length too; tapping it opens the Mood sheet
+there, with or without music. Offline, with none of the sample songs on this device, the music editor says that
 Glissando's songs need a connection the first time they are used. A picture with a chosen picture length, transition or motion keeps it under any mood, and
 changing a single setting while a mood is on turns the mood off, keeping its values as a start.
 
@@ -166,6 +166,16 @@ groups; choose a row and its sheet opens, with **Back** (or Esc) to the list and
   **See what they see** opens it as they will, **QR code** shows it to scan. It has no end date;
   **Change** gives it one (1, 7 or 30 days). After that it shows "This link has expired" and your
   row reads **Link expired**: choose a new end date under **Change**, or turn the link off.
+- **A link to a slideshow on this device** puts a copy of it on your own Glissando server first;
+  the sheet says so, with the copy's size, and sends nothing until you choose **Make the link**.
+  The copy holds the pictures at up to 1920 × 1080 and the music, never the video clips (the
+  sheet says how many it leaves out), and no trip chapters; its pictures change at even times, not
+  on the beat. A slideshow of video clips only gets no link. A meter shows
+  the upload, and **Cancel** stops it; the next try reuses what was already sent. Your pictures
+  on this device stay as they are. The link then shows the slideshow as it was when you made it
+  (the sheet gives the date): your later edits reach it only with **Update the link**, which
+  keeps the address; if that fails, the link stays as it was. Turning the link off, or deleting
+  the slideshow, deletes the copy from the server.
 - **Send a video**: an MP4 you can send with a messenger or put on a TV stick. Making it takes about as long as the slideshow, and Glissando has to stay in front meanwhile; if making the video paused because Glissando was in the background, the sheet says so when you come back, nothing is lost, and it carries on. Where the browser cannot make AAC sound (some Chromium builds), the row says the video won't play on iPhone, iPad or Apple TV; create it in Safari for those.
 
 **Watch together** (server slideshows on a self-hosted Glissando)
@@ -182,8 +192,8 @@ groups; choose a row and its sheet opens, with **Back** (or Esc) to the list and
   one on the same TV. To connect another TV, disconnect first. **Disconnect** brings the TV back to
   its code.
 - Without a connection to your Glissando server (your device is offline, or the server doesn't
-  answer), **On TV** and the **Send a link** and **Show on a TV** rows are dimmed and say so; they
-  come back by themselves. Video, web page and file work as usual.
+  answer), **On TV** and the **Send a link** and **Show on a TV** rows are dimmed and say so, for a
+  slideshow on this device too; they come back by themselves. Video, web page and file work as usual.
 
 **Keep or move**
 

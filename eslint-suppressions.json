@@ -236,11 +236,6 @@
       "count": 6
     }
   },
-  "src/app/components/PictureLengthSection.svelte": {
-    "glissando-strings/no-magic-string": {
-      "count": 1
-    }
-  },
   "src/app/components/PictureViewer.svelte": {
     "glissando-strings/no-magic-string": {
       "count": 7
@@ -264,11 +259,6 @@
   "src/app/components/radio-keys.ts": {
     "glissando-strings/no-magic-string": {
       "count": 2
-    }
-  },
-  "src/app/components/seconds-step.ts": {
-    "glissando-strings/no-magic-string": {
-      "count": 1
     }
   },
   "src/app/composed-duration/duration-stamping-store.ts": {
@@ -303,7 +293,7 @@
   },
   "src/app/editing/editor-test-harness.ts": {
     "glissando-strings/no-magic-string": {
-      "count": 31
+      "count": 30
     }
   },
   "src/app/editing/music-settings-editor.ts": {
@@ -675,11 +665,6 @@
       "count": 1
     }
   },
-  "src/app/music-editor/MoodPictureTimesSection.svelte": {
-    "glissando-strings/no-magic-string": {
-      "count": 1
-    }
-  },
   "src/app/music-editor/MusicEditorScreen.svelte": {
     "glissando-strings/no-magic-string": {
       "count": 3
@@ -733,11 +718,6 @@
       "count": 8
     }
   },
-  "src/app/music-editor/mood-picture-times-text.ts": {
-    "glissando-strings/no-magic-string": {
-      "count": 1
-    }
-  },
   "src/app/music-editor/music-editor-details.ts": {
     "glissando-strings/no-magic-string": {
       "count": 1
@@ -748,7 +728,7 @@
       "count": 12
     },
     "glissando/cast-needs-reason": {
-      "count": 25
+      "count": 23
     }
   },
   "src/app/music-editor/music-editor-view.ts": {
@@ -1016,7 +996,7 @@
   },
   "src/app/routes/music-editor-route-harness.ts": {
     "glissando-strings/no-magic-string": {
-      "count": 33
+      "count": 32
     },
     "glissando/cast-needs-reason": {
       "count": 2
@@ -1029,7 +1009,7 @@
   },
   "src/app/routes/picture-editor-route-harness.ts": {
     "glissando-strings/no-magic-string": {
-      "count": 27
+      "count": 26
     }
   },
   "src/app/routes/screen-exports.svelte.ts": {
@@ -1400,7 +1380,7 @@
   },
   "src/app/screens/slideshow/share/ShareFlow.svelte": {
     "glissando-strings/no-magic-string": {
-      "count": 19
+      "count": 18
     }
   },
   "src/app/screens/slideshow/strip-hit-test.ts": {

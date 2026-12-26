@@ -1,7 +1,6 @@
 <script lang="ts">
   import type { SongBeats } from "../../../compose/playlist";
   import type { StoredSlideshow } from "../../../library/stored-slideshow";
-  import { MILLISECONDS_PER_SECOND } from "../../../player";
   import Icon from "../../components/Icon.svelte";
   import PictureLengthRow from "../../components/PictureLengthRow.svelte";
   import type { ChapterSettingsEditor } from "../../editing/chapter-settings-editor";
@@ -10,7 +9,7 @@
   import DetailsTiles from "./DetailsTiles.svelte";
   import type { FineSettingsFoldStore } from "./fine-settings-fold";
   import FineSettings from "./FineSettings.svelte";
-  import { picturePace } from "./mood-text";
+  import { pictureSeconds } from "./mood-text";
   import TitleEditor from "./TitleEditor.svelte";
 
   /** Beside the pictures: title, tiles, picture length row and "Fine settings" (ADR-0048). */
@@ -84,9 +83,7 @@
 
   const pictureLength = $derived(
     t(slideshow.energyPacing ? "slideshow.pictureLengthAverage" : "slideshow.pictureLengthValue", {
-      seconds: formatSeconds(
-        picturePace(moodStored, slideshow.mood, moodBeats).perPictureMs / MILLISECONDS_PER_SECOND,
-      ),
+      seconds: formatSeconds(pictureSeconds(moodStored, slideshow.mood, moodBeats)),
     }),
   );
 

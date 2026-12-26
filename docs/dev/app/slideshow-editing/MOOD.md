@@ -53,7 +53,7 @@ its pace otherwise. Chosen duration, chosen transition and chosen motion of a pi
   length or the seconds per picture while a mood is set first writes `transition` = the mood's,
   `motion` = its own (Calm `"gentle"`, Lively `"strong"`), `pictureLength` = `"seconds"`,
   `secondsPerPicture` = its target seconds, deletes `mood`, then applies the change. The toast
-  "Mood is now Custom" offers "Undo", which restores the slideshow as it was before the change.
+  "No mood is on. Everything else stays as with “{mood}”." offers "Undo", which restores the slideshow as it was before the change.
 - Own values of a picture never leave the mood.
 
 ## UI
@@ -64,9 +64,8 @@ its pace otherwise. Chosen duration, chosen transition and chosen motion of a pi
   {seconds} per picture" ("… on average" under energy pacing). It opens the sheet at the picture
   length, slider focused, section tinted briefly (no fade under reduced motion); closing
   refocuses the row.
-- **What it sets elsewhere**: under a mood, the music sheet shows, instead of the picture-length
-  choice, "Picture times are set by the mood Calm — ~6.3 s, 8 beats" and a "Set them yourself"
-  button that leaves the mood.
+- **In the music editor** the same row opens the same sheet ([MUSIC_EDITOR](../MUSIC_EDITOR.md));
+  picture length is set nowhere else. `SlideshowMoodSheet.svelte` wires it for both screens.
 - **Sheet** (`slideshow/MoodSheet.svelte`): modal like the Look sheet, title "Mood".
   - **Preview** (`MoodPreview.svelte`): the real player (`createPlayer`) on the slideshow's
     first four slide units composed with the shown mood, looping, silent until its "Sound"

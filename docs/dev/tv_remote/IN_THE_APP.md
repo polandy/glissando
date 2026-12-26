@@ -23,8 +23,8 @@
   (`server-library/server-reachability.ts`), the cover's button, running or not, is dimmed and
   `aria-disabled`, with "Needs a connection to your Glissando server." as its description, and the
   Share sheet's TV row likewise shows that sentence (share_link/IN_THE_APP.md). Unreachable means
-  the device is offline, or `GET /api/library` got no answer. The app asks it while a server
-  slideshow's screen is open: at once, 15 s after each answer, and when the device is back online.
+  the device is offline, or `GET /api/library` got no answer. The app asks it while a
+  slideshow's screen is open with a Glissando server: at once, 15 s after each answer, and when the device is back online.
 - **Sheet** (`TvSheet.svelte`; a dialog on desktop, a bottom sheet on the phone; closing gives
   focus back to the cover's button, or to the Share button when opened from the Share sheet):
   1. **Code**: "Show on TV", "Open <address>/tv in the TV's browser, then scan the code on the

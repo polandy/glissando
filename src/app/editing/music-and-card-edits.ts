@@ -1,5 +1,4 @@
 import type { BetweenSongs, MusicTrim, PictureChanges } from "../../library/own-music";
-import type { PictureLength } from "../../library/picture-length";
 import type { CardInput } from "../../library/stored-card";
 import type { StoredCard, StoredMusic } from "../../library/stored-slideshow";
 import type { CardSettingsEditor } from "./card-settings-editor";
@@ -52,14 +51,6 @@ export abstract class MusicAndCardEdits {
 
   setMusicVolume(songId: string, volumeDb: number | undefined): void {
     this.musicSettings.setMusicVolume(songId, volumeDb);
-  }
-
-  setPictureLength(pictureLength: PictureLength | undefined): void {
-    this.musicSettings.setPictureLength(pictureLength);
-  }
-
-  setSecondsPerPicture(seconds: number): void {
-    this.musicSettings.setSecondsPerPicture(seconds);
   }
 
   draftOpeningCard(): StoredCard {

@@ -27,7 +27,7 @@ export const en: Catalogue = {
 
   "start.heroTitle": "Pictures in, slideshow out.",
   "start.heroText":
-    "Choose pictures and a piece of music — Glissando takes care of order, zoom and transitions. Everything stays on this device.",
+    "Choose pictures and a piece of music — Glissando takes care of order, zoom and transitions. Everything stays on this device unless you send it.",
   "start.newSlideshow": "New slideshow",
   "start.dropHere": "Drop pictures for a new slideshow, or a Glissando file to open it",
   "start.dropMixed": "The Glissando file was left out. Drop it alone to open it.",
@@ -288,8 +288,6 @@ export const en: Catalogue = {
   "import.musicFormats": "One or more files · MP3, M4A, FLAC, WAV, Ogg, AIFF, WMA\u00a0…",
   "import.ownMusicTitle": "Your own music",
   "import.chooseFiles": "Choose files",
-  "import.secondsShorter": "Shorter",
-  "import.secondsLonger": "Longer",
   "import.discardTitle": "Remove selection?",
   "import.discardText": "The chosen pictures will not be saved.",
   "import.keepChoosing": "Keep choosing",
@@ -618,7 +616,6 @@ export const en: Catalogue = {
   "slideshow.moveNumberHigher": "Higher picture number",
   // English copy of the slideshow's mood; typed to the German keys.
   "mood.resetDone": "Mood turned off",
-  "mood.nowCustom": "No mood is on",
   "mood.leftKeepsRest": "No mood is on. Everything else stays as with “{mood}”.",
   "mood.styleFold": "Transitions and motion",
   "mood.ownReset": "Back to automatic",
@@ -629,8 +626,6 @@ export const en: Catalogue = {
   "mood.calm": "Calm",
   "mood.lively": "Lively",
   "mood.custom": "No mood",
-  "mood.pictureTimesWithBeats": "~{seconds} · {beats} beats",
-  "mood.pictureTimesNoBeat": "~{seconds}",
   "mood.kenBurnsGentle": "Gentle",
   "mood.kenBurnsStrong": "Strong",
   "mood.calmSubtitle": "Slow, soft",
@@ -831,12 +826,9 @@ export const en: Catalogue = {
   "music.reason-slideshow-ends": "long, as the slideshow ends at {time}",
   "music.reason-excerpt-ends-early": "long, as the excerpt stops before the song ends",
   "music.reason-track-ends": "off, as the song ends by itself",
-  "music.pictureTimes": "Picture length",
-  "music.pictureLength": "Picture length",
+  "music.pictureLengthInMood": "About {seconds} per picture · set in Mood",
   "music.aboutSecondsEach": "About {seconds} each",
   "music.fillTheMusic": "Fill the music",
-  "music.pictureTimesByMood": "Picture length is set by the mood {name} — {value}",
-  "music.setOwnPictureTimes": "Set it yourself",
   "music.pictureChanges": "Picture changes",
   "music.beatsPerMinute": "{bpm} beats a minute",
   "music.onTheBeat": "On the beat",
@@ -884,10 +876,6 @@ export const en: Catalogue = {
   "music.volumeOriginalFile": "Original file",
   "music.volumeListenCompare": "While listening, tap another song to compare.",
   "music.waveformReading": "Reading the song…",
-  "music.infoPictureLength": "About picture length",
-  "music.infoPictureLengthAbout":
-    "About {seconds} each: every picture stays about that long, and shrinks to end with the music when the music is shorter.",
-  "music.infoPictureLengthFill": "Fill the music: the pictures share the music evenly.",
   "music.infoRepeatMusic": "About repeating the music",
   "music.infoRepeatMusicText":
     "When the songs end before the pictures, they play again from the first song. The music fades out with the last picture.",
@@ -1247,7 +1235,26 @@ export const en: Catalogue = {
   "share.rowExpiredText": "Turn it off to make a new one.",
   "share.on": "On",
   "share.best": "Best",
-  "share.deviceHint": "Save it on your Glissando server to send a link.",
+  "share.rowCopyNote": " Puts a copy on your Glissando server first.",
+  "share.copyExplain":
+    "This slideshow is on this device. To make the link work, Glissando puts a copy of it on your own Glissando server (about {size}). Nothing goes anywhere else.",
+  "share.copyNoClips": {
+    one: "{count} video clip is left out of the link.",
+    other: "{count} video clips are left out of the link.",
+  },
+  "share.makeLink": "Make the link",
+  "share.copying": "Putting a copy on your Glissando server · {done} of {count} pictures",
+  "share.copyingText":
+    "The link is ready in a moment. Your pictures on this device stay as they are.",
+  "share.copyFailed":
+    "Your Glissando server isn't answering. No link was made. It may be restarting.",
+  "share.copyNoRoom": "Your Glissando server has no room for this copy. No link was made.",
+  "share.copyAsOf": "Shows the slideshow as it was on {date}.",
+  "share.updateCopy": "Update the link",
+  "share.updateFailed":
+    "Your Glissando server isn't answering. The link wasn't updated, but it still works as before.",
+  "share.updateNoRoom":
+    "Your Glissando server has no room for the new version. The link wasn't updated, but it still works as before.",
   "share.button": "Share",
   "share.sheetTitle": "Share",
   "share.groupSend": "Send to someone",

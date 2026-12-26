@@ -3,7 +3,7 @@
 - **Header** ([HEADER.md](HEADER.md)): the 56 px bar on every screen, with the export's and the
   faces-and-subjects search's progress.
 - **Start** (`screens/StartScreen.svelte`): in the header a gear ("Settings", opens the
-  settings sheet, [SETTINGS.md](SETTINGS.md)) and, with slideshows, "New slideshow"; the large logo while the library is empty, with the
+  settings sheet, [SETTINGS.md](SETTINGS.md)) and, with slideshows, "New slideshow" left of it (the gear never moves as the library loads); the large logo while the library is empty, with the
   hero line and "New slideshow"; it also shows on a first launch over a filled library, so the
   start animation always plays; under the hero's "New slideshow" a ghost button "Open .glissando
   file". With slideshows: "Library / Your slideshows" with an "Open file" button beside it and a
@@ -51,7 +51,8 @@
   pictures and its own ⋯ menu, and its edits are saved on the server
   (server_library/IN_THE_APP.md).
 - **Share** (`screens/slideshow/share/`, share_link/IN_THE_APP.md): the info panel's Share button
-  opens a chooser: "Send to someone" (link, video), "Watch together" (TV) and "Keep or move"
+  opens a chooser: "Send to someone" (link, a device slideshow's through a copy on the Glissando
+  server; video), "Watch together" (TV) and "Keep or move"
   (whole slideshow, web page); a row opens its sheet in place of the chooser, whose Back control returns
   to it (the TV sheet has none), and Close gives the focus back to the Share button. The file row's subtitle names the
   size (a server slideshow: its Immich hint), measured when the sheet opens, again only after its
