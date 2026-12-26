@@ -28,6 +28,7 @@
     immich,
     build,
     updateWaiting,
+    workUnfinished,
     onUpdate,
     onTheme,
     onLanguage,
@@ -47,6 +48,8 @@
     build: BuildInfo;
     /** A new version waits to take over (ADR-0005). */
     updateWaiting: boolean;
+    /** An import, an export or a kept selection that a reload would lose. */
+    workUnfinished: boolean;
     /** Lets the waiting version take over and reloads. */
     onUpdate: () => void;
     onCheckImmich: () => void;
@@ -173,7 +176,7 @@
     <ImmichSettingsGroup state={immich} onCheck={onCheckImmich} {onReload} />
   {/if}
   <BackupGroup {onSaveAll} />
-  <VersionGroup {build} {updateWaiting} {onUpdate} />
+  <VersionGroup {build} {updateWaiting} {workUnfinished} {onUpdate} />
   <p class="footnote">{t("settings.footnote")}</p>
   <div class="links">
     <a href={DOCUMENTATION_URL} target="_blank" rel="noopener noreferrer">

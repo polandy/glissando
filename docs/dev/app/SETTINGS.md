@@ -42,8 +42,10 @@ comes in):
   link stands in for it.
 - **Version** (`settings/VersionGroup.svelte`): "Glissando 0.0.2" and below it, in mono, the
   abbreviated commit and its date ("416d018 · 12/10/2026"). While a new version waits the box
-  turns peach and offers "Reload to update", the same as the status bar's "Reload now"
-  ([INSTALLING_AND_OFFLINE.md](INSTALLING_AND_OFFLINE.md)). The build puts the version from
+  turns peach and offers "Reload to update", the same as the status bar's "Reload now";
+  while a reload would lose an import, an export or a kept selection, it says "New version ready ·
+  finish importing, saving or adding first, then reload" instead of the button
+  ([UPDATES.md](UPDATES.md)). The build puts the version from
   `package.json` and the commit into the app (`build/build-info.ts`): from
   `GLISSANDO_COMMIT` and `GLISSANDO_COMMIT_DATE` where both are set, otherwise from git; a build
   that can name neither fails. The image's build context leaves `.git` out, so

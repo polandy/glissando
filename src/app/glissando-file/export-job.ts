@@ -11,6 +11,7 @@ import type { Toaster } from "../toast/toaster";
 import { StoredZipWriter } from "../../glissando-file/stored-zip";
 import { isStorageShortage } from "./storage-shortage";
 import { inBackground } from "../errors/background";
+import { TrackedWork } from "../unfinished-work/tracked-work";
 
 /** The export running in the background: which slideshow and how far it got. */
 export interface ExportProgress {
@@ -53,9 +54,9 @@ export type ExportOutcome = "saved" | "failed";
 export class ExportJob {
   readonly #ports: ExportJobPorts;
   readonly #listeners = new Set<(progress: ExportProgress | null) => void>();
+  /** Busy from the start, before the slideshow is read and its progress published. */
+  readonly work = new TrackedWork();
   #running: ExportProgress | null = null;
-  /** Set from the start, before the slideshow is read and its progress published. */
-  #busy = false;
   #settled: Promise<ExportOutcome> | null = null;
 
   constructor(ports: ExportJobPorts) {
@@ -92,11 +93,10 @@ export class ExportJob {
 
   /** One export at a time: a start while one runs resolves with the running one's outcome. */
   #once(work: () => Promise<ExportOutcome>): Promise<ExportOutcome> {
-    if (this.#busy && this.#settled !== null) {
+    if (this.work.busy && this.#settled !== null) {
       return this.#settled;
     }
-    this.#busy = true;
-    const run = work().finally(() => (this.#busy = false));
+    const run = this.work.during(work);
     this.#settled = run;
     return run;
   }

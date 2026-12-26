@@ -113,6 +113,24 @@ describe("openingCard and closingCard in the .glissando file (ADR-0032)", () => 
     expect(readManifest(JSON.stringify(manifest()))).toEqual({ kind: "ok", manifest: manifest() });
   });
 
+  it("refuses a card colour that only names what every object inherits", () => {
+    const written = manifest();
+    const text = JSON.stringify({
+      ...written,
+      slideshow: {
+        ...written.slideshow,
+        openingCard: {
+          ...written.slideshow.openingCard,
+          background: { kind: "colour", colour: "constructor" },
+        },
+      },
+    });
+    expect(readManifest(text)).toEqual({
+      kind: "damaged",
+      reason: expect.stringMatching(/openingCard.*"constructor"/) as string,
+    });
+  });
+
   it("refuses a pictureIndex out of range, naming the path and value", () => {
     const written = manifest();
     const text = JSON.stringify({

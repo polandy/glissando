@@ -85,6 +85,13 @@ describe("checkCardColour", () => {
   it("rejects a colour outside the swatches", () => {
     expect(() => checkCardColour("magenta", "card")).toThrow(InvalidCardError);
   });
+
+  it.each(["constructor", "toString", "__proto__"])(
+    "rejects %s, a name every object inherits, as no swatch",
+    (value) => {
+      expect(() => checkCardColour(value, "card")).toThrow(InvalidCardError);
+    },
+  );
 });
 
 describe("checkStoredCard", () => {
