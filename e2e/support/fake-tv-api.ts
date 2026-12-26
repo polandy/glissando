@@ -23,6 +23,8 @@ const TV_PICTURE_ROUTE = /\/api\/tv\/([^/]+)\/show\/\d+\/pictures\/(\d+)$/;
 const SHARE_PAGE_FILE = "/share.html";
 const REMOTE_PAGE_FILE = "/remote.html";
 const HTTP_NOT_FOUND = 404;
+/** How Playwright words the rejection of a request its finished test cut off. */
+const TEST_ENDED = "Test ended";
 
 /** A slideshow this fake's repository never reads or writes, named so a stub throws loudly. */
 function unsupported(name: string): () => never {
@@ -114,13 +116,23 @@ function sseLine(event: { readonly name: string; readonly data: unknown }): stri
   return `event: ${event.name}\ndata: ${JSON.stringify(event.data)}\n\n`;
 }
 
+/** A line still on its way when the test ends has no reader left, so it is not a failure. */
+function ignoreAfterTestEnd(error: unknown): undefined {
+  if (error instanceof Error && error.message.includes(TEST_ENDED)) return undefined;
+  throw error;
+}
+
 /** Pushes each line to `tv-stream-plugin.ts` in order, so the browser sees the hub's order. */
 function streamPusher(request: APIRequestContext): Push {
   let pushed = Promise.resolve();
   const push = (path: string, line: string) => {
     pushed = pushed.then(async () => {
-      const answer = await request.post(TV_STREAM_PUSH_PATH, { params: { path, line } });
-      if (!answer.ok()) throw new Error(`pushing a TV stream line failed: ${answer.status()}`);
+      const answer = await request
+        .post(TV_STREAM_PUSH_PATH, { params: { path, line } })
+        .catch(ignoreAfterTestEnd);
+      if (answer !== undefined && !answer.ok()) {
+        throw new Error(`pushing a TV stream line failed: ${String(answer.status())}`);
+      }
     });
     return pushed;
   };
