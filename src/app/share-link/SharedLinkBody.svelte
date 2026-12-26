@@ -19,7 +19,7 @@
     title,
     hasMusic,
     copyMadeAt = null,
-    onUpdate = () => {},
+    onUpdate = null,
   }: {
     session: ShareLinkSession;
     link: SharedLink;
@@ -32,8 +32,8 @@
     hasMusic: boolean;
     /** A device slideshow's link shows its copy, sent at this ISO 8601 time; null otherwise. */
     copyMadeAt?: string | null;
-    /** "Update the link": sends the slideshow again into the same copy. */
-    onUpdate?: () => void;
+    /** "Update the link": sends the slideshow again into the same copy; null offers none. */
+    onUpdate?: (() => void) | null;
   } = $props();
 
   const translator = getTranslator();
@@ -103,7 +103,9 @@
 {#if copyMadeAt !== null}
   <div class="end">
     <p>{t("share.copyAsOf", { date: formatDate(copyMadeAt) })}</p>
-    <button class="btn" type="button" onclick={onUpdate}>{t("share.updateCopy")}</button>
+    {#if onUpdate !== null}
+      <button class="btn" type="button" onclick={onUpdate}>{t("share.updateCopy")}</button>
+    {/if}
   </div>
 {/if}
 <div class="end">

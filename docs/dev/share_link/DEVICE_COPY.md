@@ -35,7 +35,8 @@ its server client, scaler, hash, device store, memory and clock injected (`src/w
   off, and when reading the copy's link answers 404 (`copyShareLinkApi`); the link calls go to
   `copyId` only while `finished`, so an unfinished copy reads as not shared.
 - **Removal** (`link-copy-removal.ts`): once a device slideshow is finally deleted (its undo gone),
-  `removeLinkCopy` sends `DELETE` for its copy, which takes the link along; a 404 counts as deleted,
+  `removeLinkCopy` sends `DELETE` for its copy, which takes the link along, in the background (the
+  slideshow screen leaves without waiting for it); a 404 counts as deleted,
   and the entry is then removed. A server that does not answer keeps the entry (the failure is
   logged), and `removeLeftLinkCopies` deletes every copy whose slideshow this device no longer
   stores as the app starts (`serverSlideshowSessions`).

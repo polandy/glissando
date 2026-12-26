@@ -26,6 +26,7 @@
   let {
     session,
     copy = null,
+    copyUpdatable = true,
     subject,
     onVideoInstead,
     onClose,
@@ -33,6 +34,8 @@
     session: ShareLinkSession;
     /** A device slideshow's copy, put on the server before `session` has a link to show. */
     copy?: DeviceCopySession | null;
+    /** False for a slideshow without a picture to copy (video clips only): no "Update the link". */
+    copyUpdatable?: boolean;
     subject: ShareSubject;
     /** Leaves for the video sheet, offered where no link could be made. */
     onVideoInstead: () => void;
@@ -126,7 +129,9 @@
       title={subject.title}
       hasMusic={subject.hasMusic}
       {copyMadeAt}
-      onUpdate={() => background.run(() => copy?.update() ?? Promise.resolve())}
+      onUpdate={copyUpdatable
+        ? () => background.run(() => copy?.update() ?? Promise.resolve())
+        : null}
     />
   {/if}
   {#if !confirming && session.atHomeNetworkAddress}

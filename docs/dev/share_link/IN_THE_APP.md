@@ -83,7 +83,8 @@
     - **Done**: the link is made for the copy and the sheet shows it as above, except that "Your
       edits show up in the link." gives way to a line of its own: "Shows the slideshow as it was
       on <date>." with "Update the link", which sends the slideshow again into the same copy
-      (the address stays; the meter shows meanwhile). A copy the server lost meanwhile is made
+      (the address stays; the meter shows meanwhile), offered only while the slideshow has a
+      picture that is not a video clip. A copy the server lost meanwhile is made
       anew and gets a new link, which the sheet shows. Turning the link off deletes the copy on the
       server and forgets it.
     - **Later**: a remembered copy's link shows at once; a copy the server no longer has (404) is

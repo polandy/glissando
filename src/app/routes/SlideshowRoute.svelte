@@ -15,6 +15,7 @@
   import SlideshowEditorRoutes from "./SlideshowEditorRoutes.svelte";
   import ServerCopyConfirm from "./ServerCopyConfirm.svelte";
   import { deleteShownSlideshow } from "./slideshow-exits";
+  import { inBackground } from "../errors/background";
   import { must } from "./must";
   import { MOUSE_POINTER_QUERY } from "../screens/slideshow/pointer";
   import {
@@ -242,7 +243,8 @@
         runningImports,
         setAside,
         cutOffImports,
-        deviceLinks,
+        // In the background: a silent server keeps the copy for the start sweep, the screen goes.
+        { forget: (id) => inBackground(deviceLinks.forget(id)) },
       ).then(onDeleted, onError)}
     exportState={exports.menuState(exportProgress, slideshowId)}
     {onExport}
