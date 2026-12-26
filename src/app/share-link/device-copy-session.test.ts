@@ -39,7 +39,9 @@ describe("A device slideshow's link through a copy (share_link/IN_THE_APP.md)", 
       { kind: "copying", done: 2, count: 2 },
     ]);
     expect(session.state).toEqual({ kind: "link", madeAt });
-    expect(link.state.link?.url).toMatch(new RegExp(`^${ORIGIN}/s/\\w+$`));
+    const url = new URL(link.state.link?.url ?? "");
+    expect(url.origin).toBe(ORIGIN);
+    expect(url.pathname).toMatch(/^\/s\/\w+$/);
     expect(ports.copies.get("show")).toMatchObject({ madeAt, finished: true });
     expect(errors).toEqual([]);
   });
