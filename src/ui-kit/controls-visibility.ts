@@ -86,3 +86,29 @@ export class ControlsVisibility {
     }
   }
 }
+
+const TOUCH = "touch";
+
+/**
+ * Pointer input on the picture area, shared by the app player and the exported page.
+ * A finger tap sends a small `pointermove` before its `click`; the move would show the
+ * controls and the click would hide them again. So a tap by finger acts on the state it
+ * found at pointerdown: hidden controls show and stay, visible ones hide.
+ */
+export function tapReveal(controls: ControlsVisibility) {
+  let hiddenAtTouchDown = false;
+  return {
+    onpointerdown: (event: PointerEvent): void => {
+      hiddenAtTouchDown = event.pointerType === TOUCH && !controls.visible;
+    },
+    onpointermove: (): void => controls.reveal(),
+    onclick: (): void => {
+      if (hiddenAtTouchDown) {
+        hiddenAtTouchDown = false;
+        controls.reveal();
+      } else {
+        controls.toggle();
+      }
+    },
+  };
+}
