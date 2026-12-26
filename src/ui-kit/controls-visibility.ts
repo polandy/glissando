@@ -87,7 +87,7 @@ export class ControlsVisibility {
   }
 }
 
-const TOUCH = "touch";
+export const TOUCH_POINTER = "touch";
 
 /**
  * Pointer input on the picture area, shared by the app player and the exported page.
@@ -99,7 +99,7 @@ export function tapReveal(controls: ControlsVisibility) {
   let hiddenAtTouchDown = false;
   return {
     onpointerdown: (event: PointerEvent): void => {
-      hiddenAtTouchDown = event.pointerType === TOUCH && !controls.visible;
+      hiddenAtTouchDown = event.pointerType === TOUCH_POINTER && !controls.visible;
     },
     onpointermove: (): void => controls.reveal(),
     onclick: (): void => {
