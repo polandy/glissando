@@ -27,7 +27,9 @@ test("E2E-079 picking Calm says its picture times, transitions and motion in one
 
   await calmRow.click();
   await expect(sheet).toBeVisible();
-  await expect(sheet.getByRole("radio")).toHaveCount(3);
+  await expect(sheet.getByRole("radiogroup", { name: "Stimmung" }).getByRole("radio")).toHaveCount(
+    3,
+  );
   await expect(calmTile).toHaveAttribute("aria-checked", "true");
   // The live preview plays at once; the beat sentence comes once the tempo is found.
   await expect(sheet.getByTestId("mood-preview-stage")).toBeVisible();

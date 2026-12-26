@@ -17,7 +17,8 @@ beat when one was found (ADR-0021). `StoredSlideshow.pictureLength` `"seconds"` 
 pictures without a chosen duration last `secondsPerPicture` each with music too; absent, they
 fill the music (ADR-0022). A new slideshow is created with `"seconds"` unless the user picks
 "Fill the music". `setPictureLength` (deleting the field for `undefined`, validated by
-`checkPictureLength`) and `setSecondsPerPicture` (half seconds, 2 to 15) are in
+`checkPictureLength`), `setSecondsPerPicture` (half seconds, 2 to 15) and
+`setOwnSecondsPerPicture` (both fields in one edit, the Mood sheet's slider) are in
 `src/library/slideshow-edits-timing.ts`.
 `setMusicTrim` deletes the field for `undefined` or the whole track, `setMusicFadeIn`,
 `setMusicFadeOut` and `setMusicPictureChanges` for `undefined`; each addresses its song by id

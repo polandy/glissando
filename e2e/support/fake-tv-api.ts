@@ -74,6 +74,11 @@ function tvRepositoryOf(server: FakeGlissandoServer): LibraryRepository {
     putPictureFocus: unsupported("putPictureFocus"),
     isPictureReferenced: unsupported("isPictureReferenced"),
     deletePictureFocus: unsupported("deletePictureFocus"),
+    listPictures: unsupported("listPictures"),
+    findPicture: unsupported("findPicture"),
+    insertPicture: unsupported("insertPicture"),
+    deletePicture: unsupported("deletePicture"),
+    pictureBytesOf: unsupported("pictureBytesOf"),
   };
 }
 

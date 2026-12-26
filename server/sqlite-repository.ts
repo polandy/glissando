@@ -7,6 +7,7 @@ import type { StoredFocus } from "../src/library/picture-focus";
 import { readStoredFocus } from "../src/library/read-stored-focus";
 import { readServerDocument } from "../src/server-library/server-document";
 import type { LibraryRepository, MusicRecord, SlideshowRecord } from "./library-repository";
+import { sqlitePictureMethods } from "./sqlite-pictures";
 import {
   backupBeforeSteps,
   migrateSqliteSchema,
@@ -98,6 +99,7 @@ export function openSqliteRepository(
   const pictureReference = statement("SELECT 1 FROM document_picture_asset_ids WHERE asset_id = ?");
 
   return {
+    ...sqlitePictureMethods(database),
     inTransaction(work) {
       database.exec("BEGIN IMMEDIATE");
       try {

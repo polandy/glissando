@@ -54,6 +54,9 @@
     onTransition={commands.onMoodTransition}
     onMotion={commands.onMoodMotion}
     onResetStyle={commands.onResetMoodStyle}
+    onSeconds={commands.onMoodSeconds}
+    onPictureLength={commands.onMoodPictureLength}
+    onRepeatMusic={commands.onMoodRepeatMusic}
     onClose={close}
   />
 {:else if open?.kind === "portraitPictures"}

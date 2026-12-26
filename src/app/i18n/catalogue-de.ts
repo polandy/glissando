@@ -126,6 +126,7 @@ export const de = {
   "slideshow.removeNoPictures": "Bilder entfernen",
   "slideshow.removePictures": { one: "Bild entfernen", other: "{count} Bilder entfernen" },
   "slideshow.done": "Fertig",
+  "slideshow.pictureTimes": "Bilddauer",
   "slideshow.lastPictureStays": "Das letzte Bild bleibt. Zum Wegwerfen die ganze Diashow löschen.",
   "slideshow.everyPictureStays":
     "Mindestens ein Bild bleibt. Um alle loszuwerden, die ganze Diashow löschen.",
@@ -694,6 +695,14 @@ export const de = {
     "Bilder mit gewählter Bilddauer, gewähltem Übergang oder gewählter Bewegung behalten sie.",
   "mood.energyStripQuiet": "leise → länger",
   "mood.energyStripLoud": "laut → schneller",
+  "mood.lengthAbout": "etwa {seconds}",
+  "mood.lengthAverage": "im Schnitt {seconds}",
+  "mood.wholeSlideshow": "Ganze Diashow",
+  "mood.noticeEnds": "Endet mit der Musik.",
+  "mood.noticeFades": "Die Musik blendet am Ende aus.",
+  "mood.noticeRepeats": "Die Musik wiederholt sich und blendet am Ende aus.",
+  "mood.noticeFitted": "Auf je {seconds} gekürzt, damit die Bilder mit der Musik enden.",
+  "mood.repeatOn": "Die Musik wiederholt sich bis zum Ende der Diashow.",
   // German copy of the slideshow's portrait pictures setting and its picture editor toggle.
   "slideshow.portraitPictures": "Hochformatbilder",
   "portrait.choice-automatic": "Automatisch",

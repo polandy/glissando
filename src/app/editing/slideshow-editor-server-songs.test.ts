@@ -55,6 +55,7 @@ describe("SlideshowEditor on a server slideshow, the playlist (ADR-0023)", () =>
       moodNowCustomText: () => "Keine Stimmung ist an",
       moodLeftKeepsRestText: () => "",
       moodStyleResetText: () => "",
+      moodRepeatOnText: () => "",
       songRemovedText: () => "Song entfernt",
       shuffledText: () => "",
       sortedByDateText: () => "",

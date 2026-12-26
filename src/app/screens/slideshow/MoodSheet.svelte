@@ -2,6 +2,7 @@
   import type { SongBeats } from "../../../compose/playlist";
   import type { SongLoudness } from "../../../compose/song-loudness";
   import type { SlideshowTransition } from "../../../library/own-timing";
+  import type { PictureLength } from "../../../library/picture-length";
   import { SLIDESHOW_MOODS, type SlideshowMood } from "../../../library/slideshow-mood";
   import type { SlideshowMotion } from "../../../library/slideshow-motion";
   import ResetButton from "../../components/ResetButton.svelte";
@@ -17,12 +18,16 @@
   import { moodEnergyPacing, moodEnergyStripData } from "./mood-energy-pacing";
   import { moodSentence } from "./mood-text";
   import type { MoodPreviewPorts } from "./mood-preview-ports";
+  import MoodPictureLength from "./MoodPictureLength.svelte";
+  import { shownLength } from "./mood-picture-length";
   import MoodPreview from "./MoodPreview.svelte";
   import MoodStyleFold from "./MoodStyleFold.svelte";
   import MoodTile from "./MoodTile.svelte";
 
   /** The sheet's three tiles, in the mockup's order: Calm, Lively, then Custom (`undefined`). */
   const MOOD_CHOICES: readonly (SlideshowMood | undefined)[] = [...SLIDESHOW_MOODS, undefined];
+  /** A moving thumb's widest number, "12.5 s", for the sentence's reserved height. */
+  const LONGEST_DRAFT_SECONDS = 12.5;
 
   /** The slideshow's mood (ADR-0045); a tap stores at once, "Back to Custom" offers undo. */
   let {
@@ -35,6 +40,9 @@
     onTransition,
     onMotion,
     onResetStyle,
+    onSeconds,
+    onPictureLength,
+    onRepeatMusic,
     onClose,
   }: {
     slideshow: SlideshowDetails;
@@ -53,6 +61,12 @@
     onMotion: (motion: SlideshowMotion | undefined) => void;
     /** "Back to automatic" for transition and motion. */
     onResetStyle: () => void;
+    /** The picture-length slider's release on another step: own seconds, leaving a mood. */
+    onSeconds: (seconds: number) => void;
+    /** `undefined` fills the music; leaves a mood. */
+    onPictureLength: (length: PictureLength | undefined) => void;
+    /** "Repeat the music" beside the picture-length notice. */
+    onRepeatMusic: () => void;
     /** "Done", the scrim, Esc. */
     onClose: () => void;
   } = $props();
@@ -81,8 +95,15 @@
       : null,
   );
 
-  function sentenceFor(mood: SlideshowMood | undefined, energy: boolean): string {
-    const { stored } = previewPorts;
+  /** The step under the moving picture-length thumb; `null` while nothing moves it. */
+  let draft = $state<number | null>(null);
+
+  function sentenceFor(
+    shownMood: SlideshowMood | undefined,
+    energy: boolean,
+    draftSeconds: number | null = null,
+  ): string {
+    const { stored, mood } = shownLength(previewPorts.stored, shownMood, draftSeconds);
     const energyRange =
       energy && moodAnalysis !== null
         ? moodEnergyPacing(stored, mood, moodAnalysis.beats, moodAnalysis.loudness)
@@ -90,11 +111,13 @@
     return moodSentence(translator, { stored, mood, beats: moodBeats, energyRange });
   }
 
-  const sentence = $derived(sentenceFor(slideshow.mood, energyOn));
+  const sentence = $derived(sentenceFor(slideshow.mood, energyOn, draft));
   // Every wording this slideshow can get, laid unseen under the sentence to reserve its height.
-  const wordings = $derived(
-    MOOD_CHOICES.flatMap((mood) => [sentenceFor(mood, false), sentenceFor(mood, true)]),
-  );
+  const wordings = $derived([
+    ...MOOD_CHOICES.flatMap((mood) => [sentenceFor(mood, false), sentenceFor(mood, true)]),
+    sentenceFor(undefined, false, LONGEST_DRAFT_SECONDS),
+    sentenceFor(undefined, true, LONGEST_DRAFT_SECONDS),
+  ]);
 
   const radios: HTMLButtonElement[] = $state([]);
 
@@ -134,6 +157,18 @@
       />
     {/each}
   </div>
+  <MoodPictureLength
+    stored={previewPorts.stored}
+    mood={slideshow.mood}
+    beats={moodBeats}
+    {energyOn}
+    durationSeconds={slideshow.durationSeconds}
+    durationApproximate={slideshow.durationApproximate === true}
+    bind:draft
+    {onSeconds}
+    {onPictureLength}
+    {onRepeatMusic}
+  />
   <div class="row switch-row">
     <div>
       <b>{t("mood.energySwitch")}</b>

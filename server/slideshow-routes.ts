@@ -10,6 +10,7 @@ import {
   MAX_DOCUMENT_BYTES,
   notFound,
   readJsonBody,
+  type LibraryAnswer,
   type LibraryRequest,
   type LibraryResponse,
 } from "./library-http";
@@ -23,7 +24,23 @@ const entityTag = (revision: number): string => `"${revision}"`;
 const asVersion = ({ id, revision, document }: SlideshowRecord) => ({ id, revision, document });
 
 /** The routes under `/api/library/slideshows`. */
-export function slideshowRoutes({ repository, now, newId }: LibraryHandlerDependencies) {
+export function slideshowRoutes({
+  repository,
+  pictureFiles,
+  now,
+  newId,
+  log,
+}: LibraryHandlerDependencies) {
+  /** The rows are gone already; a file left behind is logged, never the deletion's failure. */
+  const deletePictureFiles = async (id: string): Promise<LibraryResponse> => {
+    try {
+      await pictureFiles.deleteSlideshow(id);
+    } catch (error) {
+      log(`picture files of slideshow ${id} not deleted: ${String(error)}`);
+    }
+    return { status: HTTP_STATUS.noContent, headers: {}, body: "" };
+  };
+
   const musicMissing = (document: ServerDocument): LibraryResponse | undefined => {
     const missing = document.slideshow.songs.find(
       (song) => repository.findMusic(song.musicId) === undefined,
@@ -135,17 +152,18 @@ export function slideshowRoutes({ repository, now, newId }: LibraryHandlerDepend
       });
     },
 
-    remove(id: string): LibraryResponse {
-      return repository.inTransaction(() => {
+    remove(id: string): LibraryAnswer {
+      const deleted = repository.inTransaction(() => {
         const current = repository.findSlideshow(id);
         if (current === undefined) {
-          return notFound();
+          return false;
         }
         repository.deleteSlideshow(id);
         releaseUnreferencedMusic(current.document);
         releaseUnreferencedPictureFocus(current.document);
-        return { status: HTTP_STATUS.noContent, headers: {}, body: "" };
+        return true;
       });
+      return deleted ? deletePictureFiles(id) : notFound();
     },
   };
 }

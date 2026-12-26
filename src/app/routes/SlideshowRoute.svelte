@@ -171,11 +171,11 @@
   const storage = $derived(stored === null ? null : screenStorage.of(stored, { serverOn, saving }));
   screenMoodBeats.loadWithSongs(() => stored);
   const moodBeats = $derived(stored === null ? NO_SONG_BEATS : screenMoodBeats.beatsOf(stored));
-  // Beats found restamp the stored length; the card and button read it. A new record would
-  // recompose the player, so it waits until the player is closed.
+  // Beats found and saved edits restamp the stored length; the card and button read it. A new
+  // record would recompose the player, so it waits until the player is closed.
   $effect(() => {
     void moodBeats;
-    if (playing === null) untrack(() => screenSlideshow.refreshDuration());
+    if (playing === null && !saving) untrack(() => screenSlideshow.refreshDuration());
   });
 </script>
 

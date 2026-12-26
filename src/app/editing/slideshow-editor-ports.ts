@@ -50,6 +50,8 @@ export interface SlideshowEditorPorts extends PairPorts {
   readonly moodNowCustomText: () => string;
   readonly moodLeftKeepsRestText: (mood: SlideshowMood) => string;
   readonly moodStyleResetText: () => string;
+  /** The undo toast's text after the Mood sheet's "Repeat the music" (ADR-0047). */
+  readonly moodRepeatOnText: () => string;
   /** The undo toast's text after the title slide was removed. */
   readonly openingCardRemovedText: () => string;
   /** The undo toast's text after the closing slide was removed. */

@@ -9,6 +9,7 @@ import {
 } from "./support/app";
 import { openApp } from "./support/browser";
 import { clickTrackWav } from "./support/media";
+import { expectNoSidewaysOverflow } from "./support/overflow";
 
 test.use(GERMAN_BROWSER);
 
@@ -76,4 +77,51 @@ test("E2E-085 without music the music editor sets the picture length below its e
 
   await page.reload();
   await expect(lengthSection).toContainText("Je etwa 7,5 s");
+});
+
+const SIZES = [
+  { width: 320, height: 640 },
+  { width: 360, height: 800 },
+  { width: 390, height: 844 },
+  { width: 412, height: 915 },
+  { width: 1194, height: 834 },
+] as const;
+
+test("E2E-198 the Mood sheet's slider sets the picture length, and the slideshow's length follows", async ({
+  page,
+}) => {
+  const play = page.getByRole("button", { name: "Abspielen" }).first();
+  const sheet = page.getByRole("dialog", { name: "Stimmung" });
+  const length = sheet.getByRole("region", { name: "Bilddauer" });
+  await openApp(page);
+  await createSlideshow(page, ["2025-07-12", "2025-07-14", "2025-07-20"]);
+  // Read back from the store: three pictures under Calm, 7 s each (ADR-0050).
+  await page.reload();
+  await expect(play).toContainText("0:21");
+  await page.getByRole("button", { name: /^Stimmung/ }).click();
+  await expect(length).toContainText("Bilddauer etwa 7 s");
+  await expect(length).toContainText(/Ganze Diashow\s*0:21/);
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    for (const size of SIZES) {
+      await page.setViewportSize(size);
+      await expect(length.getByRole("slider", { name: "Bilddauer" })).toBeVisible();
+      await expectNoSidewaysOverflow(page, `${colorScheme} ${size.width}x${size.height}`);
+    }
+  }
+
+  await length.getByRole("slider", { name: "Bilddauer" }).fill("10");
+  await expect(length).toContainText("Bilddauer etwa 10 s");
+  await expect(length).toContainText(/Ganze Diashow\s*0:30/);
+  await expect(sheet.getByRole("radio", { name: /^Keine Stimmung/ })).toHaveAttribute(
+    "aria-checked",
+    "true",
+  );
+  await expect(page.getByRole("status").filter({ hasText: "Keine Stimmung ist an" })).toBeVisible();
+  await editsStored(page);
+  await sheet.getByRole("button", { name: "Fertig" }).click();
+  await expect(play).toContainText("0:30");
+
+  await page.reload();
+  await expect(play).toContainText("0:30");
 });

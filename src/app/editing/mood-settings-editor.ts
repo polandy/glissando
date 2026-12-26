@@ -3,7 +3,12 @@ import { slideshowTransition } from "../../compose/picture-transition";
 import type { SlideshowTransition } from "../../library/own-timing";
 import { setSlideshowTransition } from "../../library/slideshow-edits";
 import { leaveMood, setSlideshowMood } from "../../library/slideshow-edits-mood";
-import { setSlideshowMotion } from "../../library/slideshow-edits-timing";
+import { OWN_SECONDS_PICTURE_LENGTH, type PictureLength } from "../../library/picture-length";
+import {
+  setOwnSecondsPerPicture,
+  setPictureLength,
+  setSlideshowMotion,
+} from "../../library/slideshow-edits-timing";
 import type { SlideshowMotion } from "../../library/slideshow-motion";
 import type { SlideshowMood } from "../../library/slideshow-mood";
 import type { StoredSlideshow } from "../../library/stored-slideshow";
@@ -77,6 +82,20 @@ export class MoodSettingsEditor {
     const inForce = mood === undefined ? stored : MOOD_PROFILES[mood].motion;
     if (motion !== inForce) {
       this.#choose((slideshow) => setSlideshowMotion(slideshow, motion));
+    }
+  }
+
+  /** The slider's release: own seconds, also with music; a mood is left, with an undo. */
+  setSeconds(seconds: number): void {
+    this.#choose((slideshow) => setOwnSecondsPerPicture(slideshow, seconds));
+  }
+
+  /** `undefined` fills the music; a mood plays its own seconds, so only that leaves it. */
+  setPictureLength(length: PictureLength | undefined): void {
+    const { mood, pictureLength } = this.#current();
+    const inForce = mood === undefined ? pictureLength : OWN_SECONDS_PICTURE_LENGTH;
+    if (length !== inForce) {
+      this.#choose((slideshow) => setPictureLength(slideshow, length));
     }
   }
 

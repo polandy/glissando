@@ -83,6 +83,17 @@ const SQLITE_SCHEMA_V3 = `
   ALTER TABLE share_links ADD COLUMN expires_at INTEGER;
 `;
 
+/** The picture files a slideshow keeps for a link, under `<data>/pictures/` (ADR-0070). */
+const SQLITE_SCHEMA_V6 = `
+  CREATE TABLE pictures (
+    slideshow_id TEXT NOT NULL REFERENCES slideshows (id) ON DELETE CASCADE,
+    sha256 TEXT NOT NULL,
+    bytes INTEGER NOT NULL,
+    created_at INTEGER NOT NULL,
+    PRIMARY KEY (slideshow_id, sha256)
+  );
+`;
+
 /** The version stamp the bytes-dropping step sets. */
 const DROP_BYTES_STEP_VERSION = 5;
 
@@ -138,6 +149,7 @@ export function sqliteSteps(options: SqliteMigrationOptions = {}): readonly Sche
     (database) => database.exec(SQLITE_SCHEMA_V3),
     musicFilesStep(options),
     dropBytesStep(options),
+    (database) => database.exec(SQLITE_SCHEMA_V6),
   ];
 }
 
