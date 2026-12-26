@@ -154,11 +154,17 @@ describe("The Share chooser", () => {
     expect(groups()[0]).toEqual(["Link ist an", "Video schicken"]);
   });
 
-  it("offers no link row for a slideshow of video clips only", async () => {
+  it("offers no link row for a slideshow of video clips only, unless its link is on", async () => {
     const { groups, option } = await mountShare({ storage: DEVICE, clipsOnly: true });
-
     expect(groups()[0]).toEqual(["Video schicken"]);
     expect(option("Video schicken").textContent).toContain("Empfohlen");
+    destroyShare();
+
+    const shared = await mountShare({ storage: DEVICE, clipsOnly: true, shared: LINK });
+    await tick();
+    await new Promise<void>((resolve) => queueMicrotask(resolve));
+    flushSync();
+    expect(shared.groups()[0]).toEqual(["Link ist an", "Video schicken"]);
   });
 
   it.each([

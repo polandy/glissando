@@ -111,6 +111,44 @@ describe("The link sheet of a slideshow on this device (share_link/IN_THE_APP.md
     expect(sheet.copy.server.published).toBe(0);
   });
 
+  it.each(["Zurück", "Schließen"])("stops the upload when %s leaves the sheet", async (name) => {
+    const sheet = await openSheet();
+    const release = sheet.copy.hold();
+    await sheet.click("Link erstellen");
+    await reached(sheet.copy.session, "copying");
+    const run = sheet.copy.server.running;
+
+    await sheet.click(name);
+    release();
+    await run?.catch(() => undefined);
+
+    expect(run).not.toBeNull();
+    expect(sheet.copy.server.published).toBe(0);
+    expect(sheet.copy.copies.get("show")).toBeUndefined();
+  });
+
+  it.each([
+    {
+      failure: "serverUnavailable" as const,
+      text: "Dein Glissando-Server antwortet nicht. Der Link wurde nicht aktualisiert, er funktioniert aber weiter wie bisher.",
+    },
+    {
+      failure: "serverStorageFull" as const,
+      text: "Dein Glissando-Server hat keinen Platz für die neue Fassung. Der Link wurde nicht aktualisiert, er funktioniert aber weiter wie bisher.",
+    },
+  ])("says that a failed update left the link working: $failure", async ({ failure, text }) => {
+    const sheet = await openSheet();
+    await makeLink(sheet);
+    sheet.copy.server.failWith = failure;
+
+    await sheet.click("Link aktualisieren");
+    await reached(sheet.copy.session, "failed");
+    flushSync();
+
+    expect(sheet.alert()).toContain(text);
+    expect(sheet.alert()).not.toContain("kein Link erstellt");
+  });
+
   it.each([
     {
       failure: "serverUnavailable" as const,

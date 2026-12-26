@@ -163,6 +163,42 @@ describe("A device slideshow's link through a copy (share_link/IN_THE_APP.md)", 
     expect(ports.copies.get("show")).toBeUndefined();
   });
 
+  it("says that a failed update left the link on, and updates on Try again", async () => {
+    const { session, link, control, ports } = await deviceCopyHarness(TWO);
+    await session.open();
+    await session.makeLink();
+    const address = link.state.link?.url;
+
+    control.down = true;
+    await session.update();
+    expect(session.state).toEqual({ kind: "failed", failure: "updateUnanswered" });
+    expect(ports.copies.get("show")?.finished).toBe(true);
+
+    control.down = false;
+    await session.retry();
+    expect(session.state.kind).toBe("link");
+    expect(link.state.link?.url).toBe(address);
+  });
+
+  it("shows the working link of a new copy once an update finds the copy gone", async () => {
+    const { session, link, ports, service } = await deviceCopyHarness(TWO);
+    await session.open();
+    await session.makeLink();
+    const gone = ports.copies.get("show")?.copyId ?? "";
+    // Deleted on the server meanwhile, as its clean-up or another device may do.
+    service.send("DELETE", `/api/library/slideshows/${gone}`);
+
+    await session.update();
+
+    const copyId = ports.copies.get("show")?.copyId ?? "";
+    expect(copyId).not.toBe(gone);
+    expect(session.state.kind).toBe("link");
+    const { json } = service.send("GET", `/api/library/slideshows/${copyId}`);
+    const token = (json["share"] as { token: string } | null)?.token;
+    expect(token).toBeDefined();
+    expect(link.state.link?.url).toBe(`${ORIGIN}/s/${token ?? ""}`);
+  });
+
   it("turning off forgets the copy", async () => {
     const { session, link, ports, service, turnedOff } = await deviceCopyHarness(TWO);
     await session.open();
