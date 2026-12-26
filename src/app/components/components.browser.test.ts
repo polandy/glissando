@@ -3,8 +3,6 @@ import { afterEach, describe, expect, it } from "vitest";
 import { MAX_SECONDS_PER_PICTURE, MIN_SECONDS_PER_PICTURE } from "../../library/stored-slideshow";
 import { mountWithTranslator } from "../testing/mount-with-translator";
 import Header from "./Header.svelte";
-import PictureLengthSection from "./PictureLengthSection.svelte";
-import SecondsStepper from "./SecondsStepper.svelte";
 import Toast from "./Toast.svelte";
 import { buttonNamed } from "../testing/by-role";
 
@@ -34,62 +32,6 @@ describe("Header", () => {
 
     expect(mounted.target.querySelector("nav")).not.toBeNull();
     expect(mounted.target.querySelector("button")).toBeNull();
-  });
-});
-
-describe("SecondsStepper", () => {
-  function mountStepper(seconds: number) {
-    const changes: number[] = [];
-    const mounted = mountWithTranslator(SecondsStepper, {
-      seconds,
-      onChange: (value: number) => changes.push(value),
-    });
-    destroy = mounted.destroy;
-    return { ...mounted, changes };
-  }
-
-  it("shows the seconds in the locale and steps by half a second", () => {
-    const { target, changes } = mountStepper(4.5);
-
-    buttonNamed(target, "Länger").click();
-    buttonNamed(target, "Kürzer").click();
-
-    expect(target.textContent).toContain("4,5 s");
-    expect(changes).toEqual([5, 4]);
-  });
-
-  it("disables shorter at the minimum", () => {
-    const { target } = mountStepper(MIN_SECONDS_PER_PICTURE);
-
-    expect(buttonNamed(target, "Länger").disabled).toBe(false);
-    expect(buttonNamed(target, "Kürzer").disabled).toBe(true);
-  });
-
-  it("disables longer at the maximum", () => {
-    const { target } = mountStepper(MAX_SECONDS_PER_PICTURE);
-
-    expect(buttonNamed(target, "Kürzer").disabled).toBe(false);
-    expect(buttonNamed(target, "Länger").disabled).toBe(true);
-  });
-});
-
-describe("PictureLengthSection", () => {
-  function mountSection() {
-    const mounted = mountWithTranslator(PictureLengthSection, {
-      ownSeconds: true,
-      secondsPerPicture: 5,
-      onPictureLength: () => {},
-      onSecondsPerPicture: () => {},
-    });
-    destroy = mounted.destroy;
-    return mounted.target;
-  }
-
-  it("offers an info button instead of a paragraph of mechanics", () => {
-    const target = mountSection();
-
-    expect(target.querySelector("button.info")).not.toBeNull();
-    expect(target.textContent).not.toContain("verkürzt");
   });
 });
 

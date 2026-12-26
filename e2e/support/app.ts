@@ -61,55 +61,26 @@ export function definitionOf(scope: Page | Locator, term: string): Locator {
   return scope.locator(`dt:text-is(${JSON.stringify(term)}) + dd`);
 }
 
-/** A new slideshow's stored own seconds (ADR-0050), what the Mood sheet's "Eigene" brings back. */
-const CUSTOM_SECONDS_PER_PICTURE = 5;
-const SECONDS_PER_PICTURE_STEP = 0.5;
-
-/** Opens the slideshow's music editor via its "Musik …" tile, with or without music. */
-async function openMusicEditor(page: Page): Promise<void> {
-  await page.getByRole("button", { name: /^Musik/ }).click();
+/** Opens the Mood sheet by the slideshow screen's "Stimmung" tile. */
+async function openMoodSheet(page: Page): Promise<Locator> {
+  await page.getByRole("button", { name: /^Stimmung/ }).click();
+  return page.getByRole("dialog", { name: "Stimmung" });
 }
 
-/** The music editor's picture-length section, with or without music. */
-function pictureLengthSection(page: Page): Locator {
-  return page.locator('section[aria-labelledby="music-picture-length"]');
+async function closeMoodSheet(sheet: Locator): Promise<void> {
+  await sheet.getByRole("button", { name: "Fertig" }).click();
+  await expect(sheet).toBeHidden();
 }
 
-/** Leaves the mood via "Selbst festlegen"; the section turns into own radios (ADR-0045). */
-async function leaveMoodForOwnPictureTimes(page: Page): Promise<Locator> {
-  const lengthSection = pictureLengthSection(page);
-  await lengthSection.getByRole("button", { name: "Selbst festlegen" }).click();
-  await expect(page.getByRole("status").filter({ hasText: "Keine Stimmung ist an" })).toBeVisible();
-  return lengthSection;
-}
-
-/** Steps `lengthSection`'s stepper from `fromSeconds` to `secondsPerPicture`, half a second at a time. */
-async function stepOwnPictureSeconds(
-  lengthSection: Locator,
-  fromSeconds: number,
-  secondsPerPicture: number,
-): Promise<void> {
-  const stepper = lengthSection.getByRole("button", {
-    name: secondsPerPicture < fromSeconds ? "Kürzer" : "Länger",
-  });
-  const steps = Math.abs(secondsPerPicture - fromSeconds) / SECONDS_PER_PICTURE_STEP;
-  for (let done = 0; done < steps; done += 1) {
-    await stepper.click();
-  }
-}
-
-/** Sets `secondsPerPicture` via "Eigene" in the Mood sheet, then the music editor's stepper. */
+/** Sets `secondsPerPicture` with the Mood sheet's slider, off any mood so its own motion plays. */
 async function setPictureLengthWithoutMusic(page: Page, secondsPerPicture: number): Promise<void> {
-  await chooseCustomMood(page);
-  await openMusicEditor(page);
-  await stepOwnPictureSeconds(
-    pictureLengthSection(page),
-    CUSTOM_SECONDS_PER_PICTURE,
-    secondsPerPicture,
-  );
+  const sheet = await openMoodSheet(page);
+  await sheet.getByRole("radio", { name: "Keine Stimmung" }).click();
+  const slider = sheet.getByRole("slider", { name: "Bilddauer" });
+  await slider.fill(String(secondsPerPicture));
+  await expect(slider).toHaveValue(String(secondsPerPicture));
+  await closeMoodSheet(sheet);
   await editsStored(page);
-  await page.getByRole("button", { name: "Zurück", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Musik Keine Musik hinzufügen" })).toBeVisible();
 }
 
 /** Imports `files` without music, left on Calm (ADR-0050); sets `secondsPerPicture` after. */
@@ -171,11 +142,9 @@ export async function captionPicture(page: Page, tile: string, caption: string):
 
 /** Switches to Custom so the slideshow's own pacing applies, not a mood's (ADR-0045). */
 export async function chooseCustomMood(page: Page): Promise<void> {
-  await page.getByRole("button", { name: /^Stimmung/ }).click();
-  const sheet = page.getByRole("dialog", { name: "Stimmung" });
+  const sheet = await openMoodSheet(page);
   await sheet.getByRole("radio", { name: "Keine Stimmung" }).click();
-  await sheet.getByRole("button", { name: "Fertig" }).click();
-  await expect(sheet).toBeHidden();
+  await closeMoodSheet(sheet);
 }
 
 /** The capture days a slideshow with music imports unless told otherwise. */
@@ -208,13 +177,11 @@ export async function createSlideshowWithMusic(
 ): Promise<void> {
   await createSlideshowWithSongs(page, [track], days);
   if (fill) {
-    await openMusicEditor(page);
-    const lengthSection = await leaveMoodForOwnPictureTimes(page);
-    const fillRadio = lengthSection.getByRole("radio", { name: "Musik füllen" });
+    const sheet = await openMoodSheet(page);
+    const fillRadio = sheet.getByRole("radio", { name: "Musik füllen" });
     await fillRadio.click();
     await expect(fillRadio).toHaveAttribute("aria-checked", "true");
+    await closeMoodSheet(sheet);
     await editsStored(page);
-    await page.getByRole("button", { name: "Zurück", exact: true }).click();
-    await expect(page.getByRole("button", { name: /^Musik/ })).toBeVisible();
   }
 }
