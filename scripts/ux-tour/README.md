@@ -42,5 +42,5 @@ scripts/ux-tour/server-tour.sh
   `--project tour`; `scripts/e2e.sh` and CI never run it. Further arguments go to
   `playwright test`.
 - **Matrix, names, output and the sideways-scroll check** are those of the tour above; the
-  widths are set on one page per case, so the 820 px shots are not touch.
-- **Failures**: a screen that cannot be reached fails its case with the step's name.
+  widths are set on one page per case, so no shot is touch and all have a scale factor of 1.
+- **Failures**: a screen that cannot be reached fails its case, naming the control it waited for.

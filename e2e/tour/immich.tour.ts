@@ -26,5 +26,6 @@ test("tour: the Immich browser by day, by album and with a selection", async ({ 
 
   await page.getByRole("tab", { name: "Alben" }).click();
   await expect(page.getByRole("tab", { name: "Alben" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("button", { name: "Ganzes Album wählen" }).first()).toBeVisible();
   await tourShot(page, "immich", "albums");
 });

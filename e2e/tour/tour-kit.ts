@@ -14,7 +14,7 @@ const SIZES = [
   { width: 1280, height: 800, shoot: true, checkScroll: false },
 ];
 
-/** Waits until fonts and pictures are in, so a shot never shows a half-loaded screen. */
+/** Waits until fonts and the pictures that load at once are in. */
 async function settled(page: Page): Promise<void> {
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   await page.waitForFunction(() =>
