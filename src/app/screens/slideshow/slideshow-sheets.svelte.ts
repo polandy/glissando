@@ -5,7 +5,6 @@ export type OpenSheet =
   | {
       readonly kind:
         | "look"
-        | "mood"
         | "portraitPictures"
         | "openingCard"
         | "closingCard"
@@ -14,6 +13,7 @@ export type OpenSheet =
         | "focus"
         | "delete";
     }
+  | { readonly kind: "mood"; readonly atPictureLength?: boolean }
   | { readonly kind: "chapter"; readonly anchorPictureId: string };
 
 /** At most one sheet open; plain state, so an opener needs no handle on the sheet. */

@@ -151,7 +151,7 @@ test("E2E-201 the row Bilddauer leads to the slider and shows the new length aft
   await expect(slider).toBeFocused();
   await expect(slider).toBeInViewport();
   // Reduced motion: the tint stands and goes without fading.
-  await expect(length).toHaveCSS("animation-timing-function", "step-end");
+  await expect(length).toHaveCSS("animation-timing-function", /^(step-end|steps\(1\))$/);
 
   await slider.fill("10");
   await editsStored(page);

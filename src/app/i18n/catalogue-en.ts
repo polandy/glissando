@@ -125,6 +125,8 @@ export const en: Catalogue = {
   "slideshow.removePictures": { one: "Remove picture", other: "Remove {count} pictures" },
   "slideshow.done": "Done",
   "slideshow.pictureTimes": "Picture length",
+  "slideshow.pictureLengthValue": "About {seconds} per picture",
+  "slideshow.pictureLengthAverage": "{seconds} per picture on average",
   "slideshow.lastPictureStays":
     "The last picture stays. To get rid of it, delete the whole slideshow.",
   "slideshow.everyPictureStays":

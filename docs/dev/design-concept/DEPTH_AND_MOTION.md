@@ -44,6 +44,8 @@ z-index. A component with local marks sets `isolation: isolate`.
 
 - Motion explains a change (where a layer came from, where a tile went); it never decorates.
   The start animation and the player's own transitions are content and keep their own timing.
+- A tint that marks the part a tap led to fades over five times `--gl-motion-slow`; under
+  reduced motion it stands for that time and goes at once.
 - Keyframes that more than one component uses (`gl-spin`, `gl-shimmer`, `gl-pulse`, `gl-fade`, `gl-sweep`)
   are defined once in `base.css`.
 - Under `prefers-reduced-motion: reduce`: movement becomes a fade of the same duration or

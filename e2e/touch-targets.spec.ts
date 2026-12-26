@@ -22,9 +22,8 @@ const HIT_MIN_PX = 44;
 test.use({ ...GERMAN_BROWSER, hasTouch: true, isMobile: true, viewport: PHONE });
 
 async function heightOf(locator: Locator): Promise<number> {
-  const box = await locator.boundingBox();
-  if (box === null) throw new Error("the control has no box");
-  return box.height;
+  // The page's own rect: a driver's box loses a fraction of a pixel at a fractional position.
+  return locator.evaluate((element) => element.getBoundingClientRect().height);
 }
 
 async function openSlideshow(page: Page): Promise<void> {

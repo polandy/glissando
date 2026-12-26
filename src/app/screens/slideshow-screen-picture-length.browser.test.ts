@@ -27,6 +27,12 @@ const slider = () => page.getByRole("slider", { name: "Bilddauer" }).element();
 const lengthSection = () => page.getByRole("region", { name: "Bilddauer" }).element();
 const sheet = () => document.querySelector<HTMLDialogElement>("dialog[open]");
 
+function openedSheet(): HTMLDialogElement {
+  const found = sheet();
+  if (found === null) throw new Error("no sheet is open");
+  return found;
+}
+
 function press(button: HTMLElement): void {
   button.click();
   flushSync();
@@ -60,7 +66,7 @@ describe("SlideshowScreen, the picture length row", () => {
     expect(sheet()?.open).toBe(true);
     expect(document.activeElement).toBe(slider());
     const box = lengthSection().getBoundingClientRect();
-    const view = sheet()!.getBoundingClientRect();
+    const view = openedSheet().getBoundingClientRect();
     expect(box.top).toBeGreaterThanOrEqual(view.top);
     expect(box.bottom).toBeLessThanOrEqual(view.bottom);
     expect(getComputedStyle(lengthSection()).animationName).not.toBe("none");

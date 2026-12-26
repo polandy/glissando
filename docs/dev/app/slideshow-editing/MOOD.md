@@ -60,6 +60,10 @@ its pace otherwise. Chosen duration, chosen transition and chosen motion of a pi
 
 - **Tile**: the info panel's "Mood" tile sits between "Music" and "Look" and opens the sheet. It
   shows the mood's name and one short phrase ([SCREENS](../SCREENS.md)).
+- **Picture length row** (`PictureLengthRow.svelte`): below the tiles, never folded; "About
+  {seconds} per picture" ("… on average" under energy pacing). It opens the sheet at the picture
+  length, slider focused, section tinted briefly (no fade under reduced motion); closing
+  refocuses the row.
 - **What it sets elsewhere**: under a mood, the music sheet shows, instead of the picture-length
   choice, "Picture times are set by the mood Calm — ~6.3 s, 8 beats" and a "Set them yourself"
   button that leaves the mood.
@@ -109,7 +113,7 @@ its pace otherwise. Chosen duration, chosen transition and chosen motion of a pi
     motion keep them."
   - **Footer**: "Back to Custom" (disabled-looking under Custom; toast "Mood back to Custom"
     with "Undo") and "Done". Done, Esc or a tap on the scrim closes it; focus starts on the
-    checked tile and goes back to the row.
+    checked tile and goes back to the opener.
   - **Transitions and motion** (`MoodStyleFold.svelte`): one fold below the energy switch, under
     every mood, closed when the sheet opens; it animates (not under reduced motion) and scrolls into
     view once open. Its head names the values in force, "{transition} · {motion}" (the mood's under
@@ -118,8 +122,7 @@ its pace otherwise. Chosen duration, chosen transition and chosen motion of a pi
     Strong, None; outlined, radius `--gl-radius`, the checked one with an accent edge and hover
     fill), moved by arrow keys, at least 44 px high under a coarse pointer; under the first,
     the sentence naming pictures that keep a transition of their own; then "Back to automatic".
-  - **Toasts**: while the sheet is open the app's toast moves into it (`components/toast-host.ts`),
-    since a modal sheet makes everything outside inert. It lies over the preview's lower part, clear
+  - **Toasts**: while the sheet is open the app's toast moves into it (`components/toast-host.ts`). It lies over the preview's lower part, clear
     of the "Sound" button, and scrolls with it, so it covers no control; with its "Undo" it does not
     time out. Without a preview it lies over the sheet's head.
 
