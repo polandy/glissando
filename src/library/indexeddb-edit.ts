@@ -1,10 +1,39 @@
 import { completed } from "./indexeddb-records";
 import { SLIDESHOWS } from "./indexeddb-schema";
-import { SlideshowNotFoundError } from "./library-store";
+import { SlideshowChangedError, SlideshowNotFoundError } from "./library-store";
+import { OwnRevisions, revisionOf } from "./own-revisions";
 import type { StoredSlideshow } from "./stored-slideshow";
 
-/** Read and written in one transaction so a write in another tab cannot interleave. */
-export async function editSlideshowRecord(
+/** One store's edits of slideshow records; its own writes, not another tab's, move an edit's base on. */
+export class SlideshowRecordEdits {
+  readonly #own = new OwnRevisions();
+
+  /** Refused unless `slideshow.revision`, followed through this store's own writes, is the stored one. */
+  async update(database: IDBDatabase, slideshow: StoredSlideshow): Promise<void> {
+    const { id } = slideshow;
+    await this.edit(database, id, (current) => {
+      if (revisionOf(current) !== this.#own.latestFrom(id, revisionOf(slideshow))) {
+        throw new SlideshowChangedError(current);
+      }
+      return slideshow;
+    });
+  }
+
+  /** Raises the revision. */
+  async edit(
+    database: IDBDatabase,
+    id: string,
+    edit: (current: StoredSlideshow) => StoredSlideshow,
+  ): Promise<StoredSlideshow> {
+    const edited = await editSlideshowRecord(database, id, edit);
+    const written = revisionOf(edited);
+    this.#own.wrote(id, written - 1, written);
+    return edited;
+  }
+}
+
+/** Read and written in one transaction so a write in another tab cannot interleave; raises the revision. */
+async function editSlideshowRecord(
   database: IDBDatabase,
   id: string,
   edit: (current: StoredSlideshow) => StoredSlideshow,
@@ -19,7 +48,8 @@ export async function editSlideshowRecord(
       return;
     }
     try {
-      outcome.edited = edit(existing.result as StoredSlideshow);
+      const current = existing.result as StoredSlideshow;
+      outcome.edited = { ...edit(current), revision: revisionOf(current) + 1 };
     } catch (error) {
       outcome.editError = { cause: error };
       transaction.abort();

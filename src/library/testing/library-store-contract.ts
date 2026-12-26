@@ -15,6 +15,8 @@ const CLEAN_UP_AT = new Date("2026-10-08T12:00:00Z");
 export interface StoreHarness {
   readonly store: LibraryStore;
   reopen(): Promise<LibraryStore>;
+  /** A second store over the same data, as another tab or window of the app opens it. */
+  otherWindow(): Promise<LibraryStore>;
   close(): Promise<void>;
 }
 
@@ -284,6 +286,9 @@ export function describeLibraryStoreContract(
       () => store,
       () => harness,
     );
-    describeEditing(() => store);
+    describeEditing(
+      () => store,
+      () => harness,
+    );
   });
 }

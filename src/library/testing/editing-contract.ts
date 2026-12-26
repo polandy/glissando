@@ -1,20 +1,92 @@
 import { describe, expect, it } from "vitest";
 import type { LibraryStore } from "../library-store";
-import { MediaNotFoundError, SlideshowNotFoundError } from "../library-store";
-import { picture, pictureBlobs, rejection, slideshow } from "./library-store-contract";
+import {
+  MediaNotFoundError,
+  SlideshowChangedError,
+  SlideshowNotFoundError,
+} from "../library-store";
+import {
+  picture,
+  pictureBlobs,
+  rejection,
+  slideshow,
+  type StoreHarness,
+} from "./library-store-contract";
 
 const EDITED_AT = new Date("2026-10-08T12:00:00Z");
 
 /** The part of the `LibraryStore` contract the slideshow editor relies on. */
-export function describeEditing(currentStore: () => LibraryStore): void {
+export function describeEditing(
+  currentStore: () => LibraryStore,
+  currentHarness: () => StoreHarness,
+): void {
   describe("editing", () => {
-    it("updates a stored slideshow in place", async () => {
+    it("updates a stored slideshow in place, raising its revision", async () => {
       const store = currentStore();
       await store.saveSlideshow(slideshow({ title: "July 2025" }));
 
       await store.updateSlideshow(slideshow({ title: "Summer at the lake" }));
 
-      expect(await store.listSlideshows()).toEqual([slideshow({ title: "Summer at the lake" })]);
+      expect(await store.listSlideshows()).toEqual([
+        slideshow({ title: "Summer at the lake", revision: 1 }),
+      ]);
+    });
+
+    it("refuses an update based on an older version of the record, and keeps the other window's change", async () => {
+      const store = currentStore();
+      await store.saveSlideshow(slideshow({ title: "July 2025" }));
+      const otherWindow = await currentHarness().otherWindow();
+      const shownHere = await store.getSlideshow("show-1");
+      const shownThere = await otherWindow.getSlideshow("show-1");
+      await otherWindow.updateSlideshow({ ...shownThere, title: "Summer at the lake" });
+
+      const error = await rejection(store.updateSlideshow({ ...shownHere, secondsPerPicture: 9 }));
+
+      expect(error).toBeInstanceOf(SlideshowChangedError);
+      expect((error as SlideshowChangedError).current).toEqual(
+        slideshow({ title: "Summer at the lake", revision: 1 }),
+      );
+      expect(await store.getSlideshow("show-1")).toEqual(
+        slideshow({ title: "Summer at the lake", revision: 1 }),
+      );
+    });
+
+    it("refuses an update based on a version older than another window's edit with a function", async () => {
+      const store = currentStore();
+      await store.saveSlideshow(slideshow({ title: "July 2025" }));
+      const otherWindow = await currentHarness().otherWindow();
+      const shownHere = await store.getSlideshow("show-1");
+      await otherWindow.updateSlideshowWith("show-1", (current) => ({
+        ...current,
+        title: "Joined",
+      }));
+
+      const error = await rejection(store.updateSlideshow({ ...shownHere, secondsPerPicture: 9 }));
+
+      expect(error).toBeInstanceOf(SlideshowChangedError);
+      expect((await store.getSlideshow("show-1")).title).toBe("Joined");
+    });
+
+    it("stores an update based on the version before its own writes, as the screen it took them over in", async () => {
+      const store = currentStore();
+      await store.saveSlideshow(slideshow({ title: "July 2025" }));
+      const shown = await store.getSlideshow("show-1");
+      await store.updateSlideshow({ ...shown, title: "Summer" });
+      await store.updateSlideshowWith("show-1", (current) => ({
+        ...current,
+        secondsPerPicture: 7,
+      }));
+
+      await store.updateSlideshow({
+        ...shown,
+        title: "Summer",
+        secondsPerPicture: 7,
+        ownOrder: true,
+      });
+
+      expect(await store.getSlideshow("show-1")).toEqual(
+        slideshow({ title: "Summer", secondsPerPicture: 7, ownOrder: true, revision: 3 }),
+      );
     });
 
     it("throws SlideshowNotFoundError when updating a deleted slideshow, and does not bring it back", async () => {
@@ -39,8 +111,10 @@ export function describeEditing(currentStore: () => LibraryStore): void {
         title: `${current.title} at the lake`,
       }));
 
-      expect(edited.title).toBe("Summer at the lake");
-      expect(await store.listSlideshows()).toEqual([slideshow({ title: "Summer at the lake" })]);
+      expect(edited).toEqual(slideshow({ title: "Summer at the lake", revision: 2 }));
+      expect(await store.listSlideshows()).toEqual([
+        slideshow({ title: "Summer at the lake", revision: 2 }),
+      ]);
     });
 
     it("throws SlideshowNotFoundError when editing a deleted slideshow with a function, and does not bring it back", async () => {

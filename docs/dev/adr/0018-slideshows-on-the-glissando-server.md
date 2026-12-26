@@ -31,8 +31,13 @@ accounts, ADR-0013); the app reaches the server over plain HTTP on the LAN as we
   path and value).
 - **Every write names the revision it edits.** A slideshow carries a revision; `PUT` with
   `If-Match` replaces it only if that is still the current one, else 412 with the current
-  document. The app applies its edits one at a time (as on the device), so a conflict loses at
-  most one edit: the app reloads the newest version and says "Changed on another device".
+  document. An edit names the revision of the version it was made on (`StoredSlideshow.revision`),
+  moved on only by the app's own saves, never by a reread: every slideshow the store hands out
+  carries its revision, and `updateSlideshow` follows it through the store's own later saves
+  (`OwnRevisions`, so an edit the open screen took over moves it too) and fails loud without one. The app applies its edits one at a
+  time (as on the device) and drops the ones queued behind a refused edit, so a conflict loses
+  only the edits made on the version another device replaced: the app reloads the newest version
+  and says so.
 - **Playback shows Immich's preview, three pictures ahead** (by default; ADR-0027 adds 4K from the
   original and prepares before playing). The player asks a picture source
   for bytes: for a server picture it fetches Immich's preview (≤ 1440 px, already upright)

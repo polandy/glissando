@@ -113,6 +113,8 @@ export interface StoredMusic {
 
 export interface StoredSlideshow {
   readonly id: string;
+  /** The stored version this one was read as or edited from; an update names it (ADR-0018). */
+  readonly revision?: number;
   readonly title: string;
   /** ISO 8601 date-time. */
   readonly createdAt: string;

@@ -9,7 +9,7 @@ export interface RemovalUndoPorts {
   readonly newId: () => string;
   readonly now: () => Date;
   /** Hands the store's work to the editor's saver, which reports its failure. */
-  readonly track: (work: Promise<void>) => void;
+  readonly track: (work: () => Promise<void>) => void;
   /** The undo toast's text for `count` pictures removed. */
   readonly removedText: (count: number) => string;
   readonly undoLabel: () => string;
@@ -37,9 +37,9 @@ export class RemovalUndo {
     const ongoing = this.#batch;
     const claimId = ongoing?.claimId ?? this.#ports.newId();
     const { store, now } = this.#ports;
-    this.#ports.track(store.claimMedia(claimId, now(), removed.picture.id));
+    this.#ports.track(() => store.claimMedia(claimId, now(), removed.picture.id));
     const clip = removed.picture.video?.mediaId;
-    if (clip !== undefined) this.#ports.track(store.claimMedia(claimId, now(), clip));
+    if (clip !== undefined) this.#ports.track(() => store.claimMedia(claimId, now(), clip));
     const removals = [...(ongoing?.removals ?? []), removed];
     const toast: ToastMessage = {
       text: this.#ports.removedText(removals.length),
@@ -82,6 +82,6 @@ export class RemovalUndo {
   }
 
   #release(claimId: string): void {
-    this.#ports.track(this.#ports.store.releaseClaim(claimId));
+    this.#ports.track(() => this.#ports.store.releaseClaim(claimId));
   }
 }

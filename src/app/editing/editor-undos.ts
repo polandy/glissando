@@ -15,7 +15,7 @@ interface EditedSlideshow {
   current(): StoredSlideshow;
   apply(slideshow: StoredSlideshow): void;
   /** Keeps the editor unsettled until `work` is done. */
-  track(work: Promise<void>): void;
+  track(work: () => Promise<void>): void;
 }
 
 /** The editor's undo toasts; taking added pictures out ends a pending batch of removals. */
