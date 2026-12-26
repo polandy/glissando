@@ -20,12 +20,17 @@ describe("AudioElementMusic", () => {
     }
   }
 
-  /** Resolves once the song really plays: its position readable, after the start's own seek. */
+  /**
+   * Resolves once the position is readable. Firefox fires a first `playing` while the start's own
+   * seek still runs, so what settles last is `seeked`, or `canplay` where the data came later.
+   */
   async function reallyPlaying(music: AudioElementMusic, output: ElementKeepingOutput) {
-    if (music.playingSeconds() !== null) return;
-    await new Promise((resolve) =>
-      output.element?.addEventListener("playing", resolve, { once: true }),
-    );
+    const { element } = output;
+    if (element === null) throw new Error("the music routed no element");
+    while (music.playingSeconds() === null) {
+      const settles = element.seeking ? "seeked" : "canplay";
+      await new Promise((resolve) => element.addEventListener(settles, resolve, { once: true }));
+    }
   }
 
   async function musicWithUserActivation(output?: MusicOutput): Promise<AudioElementMusic> {
