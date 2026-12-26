@@ -6,6 +6,7 @@ import {
   SERVER_DOCUMENT_FORMAT_VERSION,
   type ServerDocument,
 } from "../src/server-library/server-document";
+import { SLIDESHOW_KIND } from "../src/server-library/slideshow-kind";
 import type { MusicRecord, SlideshowRecord } from "./library-repository";
 
 export const TOKEN_A = "AAAAAAAAAAAAAAAAAAAAAA";
@@ -43,7 +44,13 @@ export function withMusic(musicId: string): ServerDocument {
 }
 
 export function slideshow(id: string, createdAt: number): SlideshowRecord {
-  return { id, revision: 1, createdAt, document: documentTitled(`Slideshow ${id}`) };
+  return {
+    id,
+    revision: 1,
+    createdAt,
+    kind: SLIDESHOW_KIND.slideshow,
+    document: documentTitled(`Slideshow ${id}`),
+  };
 }
 
 const MUSIC_BYTES = new Uint8Array([1, 2, 3]);
