@@ -54,11 +54,11 @@ describe("the TV sheet's pick step (tv_remote/IN_THE_APP.md)", () => {
     expect(session.state.step).toBe("closed");
   });
 
-  it("asks for the code scanned while a held TV shows another slideshow", () => {
-    const { session, holder, opened } = harness({ openedFrom: "hike" });
+  it("asks for a code from the start screen while a TV is held", () => {
+    const { session, holder, opened } = harness({ openedFrom: null });
     holder.hold({ secret: SECRET, tvCode: CODE, slideshowId: "july" });
 
-    session.open("AB");
+    session.open();
 
     expect(session.state.step).toBe("code");
     expect(opened).toEqual([]);

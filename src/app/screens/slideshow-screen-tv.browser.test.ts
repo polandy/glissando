@@ -114,6 +114,17 @@ describe("SlideshowScreen while its slideshow runs on a TV", () => {
     expect(rows.remote.holder.heldFor("july")?.secret).toBe(SECRET);
   });
 
+  it("Trennen in the sheet ends the held TV's session", async () => {
+    const rows = await openConnected();
+
+    press(named("Trennen"));
+    await rows.remote.api.settled();
+
+    expect(dialog()).toBeNull();
+    expect(rows.remote.api.disconnected).toEqual([SECRET]);
+    expect(rows.remote.holder.held).toBeNull();
+  });
+
   it("falls back to the code step when the held TV is gone", async () => {
     const rows = await openConnected();
     rows.remote.api.ended.add(SECRET);
