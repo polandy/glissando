@@ -125,3 +125,37 @@ test("E2E-198 the Mood sheet's slider sets the picture length, and the slideshow
   await page.reload();
   await expect(play).toContainText("0:30");
 });
+
+test("E2E-201 the row Bilddauer leads to the slider and shows the new length after Fertig", async ({
+  page,
+}) => {
+  const row = page.getByRole("button", { name: /^Bilddauer/ });
+  const sheet = page.getByRole("dialog", { name: "Stimmung" });
+  const length = sheet.getByRole("region", { name: "Bilddauer" });
+  const slider = length.getByRole("slider", { name: "Bilddauer" });
+  await openApp(page);
+  await createSlideshow(page, ["2025-07-12", "2025-07-14", "2025-07-20"]);
+  await expect(row).toContainText("Etwa 7 s je Bild");
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    for (const size of SIZES) {
+      await page.setViewportSize(size);
+      await expect(row).toBeVisible();
+      await expectNoSidewaysOverflow(page, `${colorScheme} ${size.width}x${size.height}`);
+    }
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+
+  await row.click();
+  await expect(slider).toBeFocused();
+  await expect(slider).toBeInViewport();
+  // Reduced motion: the tint stands and goes without fading.
+  await expect(length).toHaveCSS("animation-timing-function", "step-end");
+
+  await slider.fill("10");
+  await editsStored(page);
+  await sheet.getByRole("button", { name: "Fertig" }).click();
+  await expect(row).toBeFocused();
+  await expect(row).toContainText("Etwa 10 s je Bild");
+});

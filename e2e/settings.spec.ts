@@ -78,3 +78,13 @@ test("E2E-102 without a server the settings leave out Immich, and the self-hosti
     "https://github.com/polandy/glissando/blob/main/docs/user/self-hosting.md",
   );
 });
+
+test("E2E-202 the settings say where the picture length is set", async ({ page }) => {
+  const group = settingsDialog(page).getByRole("region", { name: "Diashows" });
+
+  await expect(
+    group.getByText(
+      "Bilddauer, Musik und Stimmung stellst du in jeder Diashow einzeln ein. Öffne sie dazu aus der Bibliothek.",
+    ),
+  ).toBeVisible();
+});
