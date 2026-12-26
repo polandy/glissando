@@ -84,7 +84,7 @@ export class TvSession {
       return;
     }
     // A held TV is still connected, so another slideshow's screen starts at the choice.
-    if (held !== null && code === "") {
+    if (held !== null) {
       this.#remoteSecret = held.secret;
       this.#set({ ...CLOSED, step: "pick", connectedCode: held.tvCode });
       inBackground(this.#list());
@@ -165,6 +165,12 @@ export class TvSession {
       this.close();
       this.#ports.openRemote(slideshowId);
     });
+  }
+
+  /** "Disconnect": ends the TV's session, also a held one, and closes. */
+  disconnect(): void {
+    if (this.#remoteSecret !== null) this.#ports.holder.forget(this.#remoteSecret);
+    this.close();
   }
 
   /** A TV nothing could control after closing is disconnected; a held one stays. */

@@ -89,7 +89,7 @@
 {/if}
 {@render failures()}
 <footer class="split">
-  <button class="btn danger" type="button" onclick={() => session.close()}>
+  <button class="btn danger" type="button" onclick={() => session.disconnect()}>
     {t("tvSheet.disconnect")}
   </button>
   {#if offered === undefined}
