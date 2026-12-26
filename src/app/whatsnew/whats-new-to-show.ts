@@ -36,26 +36,33 @@ export interface WhatsNewInput {
   readonly language: string;
 }
 
+/** Every version up to the running one that has points, newest first, with all of them. */
+export function publishedVersions({
+  file,
+  running,
+  language,
+}: Omit<WhatsNewInput, "seen">): readonly ShownVersion[] {
+  if (file === null || !isVersion(running)) return [];
+  const shownLanguage = file.languages.includes(language)
+    ? language
+    : (file.languages[0] ?? language);
+  const published: ShownVersion[] = [];
+  for (const section of file.sections) {
+    if (section.kind !== POINTS_SECTION || compareVersions(section.version, running) > 0) continue;
+    published.push({ version: section.version, points: section.points[shownLanguage] ?? [] });
+  }
+  return published.sort((a, b) => compareVersions(b.version, a.version));
+}
+
 /** What the app shows after a start, per docs/dev/app/WHATSNEW.md. */
 export function whatsNewToShow({ file, running, seen, language }: WhatsNewInput): WhatsNewDecision {
   if (file === null || !isVersion(running)) return { show: false, storeNow: null };
   if (seen === null || !isVersion(seen)) return { show: false, storeNow: running };
   if (compareVersions(seen, running) >= 0) return { show: false, storeNow: null };
 
-  const shownLanguage = file.languages.includes(language)
-    ? language
-    : (file.languages[0] ?? language);
-  const missed: ShownVersion[] = [];
-  for (const section of file.sections) {
-    if (section.kind !== POINTS_SECTION) continue;
-    if (
-      compareVersions(section.version, seen) <= 0 ||
-      compareVersions(section.version, running) > 0
-    )
-      continue;
-    missed.push({ version: section.version, points: section.points[shownLanguage] ?? [] });
-  }
-  missed.sort((a, b) => compareVersions(b.version, a.version));
+  const missed = publishedVersions({ file, running, language }).filter(
+    ({ version }) => compareVersions(version, seen) > 0,
+  );
   if (missed.length === 0) return { show: false, storeNow: running };
   return {
     show: true,

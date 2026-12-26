@@ -76,6 +76,13 @@ out as buttons below the text (small, the first one default, others ghost) and a
 may be dismissed. It reserves no room before it appears, but appears above the fold of what
 the user just did, never above a control under the finger.
 
+## News card (`WhatsNewCard`)
+
+What an update brought, once, above the library: surface, radius 14 px, `--gl-shadow`, an accent-tint
+icon well, a title with one muted meta line, up to three points in columns (one column up to
+720 px). "Got it" is a default button, "See all" a ghost; never an accent button. It covers nothing,
+never takes the focus, and glides shut ([WHATSNEW_SCREEN.md](../app/WHATSNEW_SCREEN.md)).
+
 ## Toast (`Toast`)
 
 The answer to an action, on the inverse surface, radius 14 px, bottom (bottom right from

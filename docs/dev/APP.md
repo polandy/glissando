@@ -33,3 +33,4 @@ One file per section in `app/`; open only the one a change touches.
 | [Themes](app/THEMES.md)                                 | Light, dark, system                                                   |
 | [Languages](app/LANGUAGES.md)                           | German, English, the browser's pick                                   |
 | [What's new](app/WHATSNEW.md)                           | The release text after an update: file, check, what the app shows     |
+| [What's new: the screen](app/WHATSNEW_SCREEN.md)        | The notice on the library, the full list, when it counts as seen      |
