@@ -80,7 +80,7 @@
     () => new ObjectUrls({ ...browserObjectUrls, load: loadThumbnail, onError }),
   );
   onDestroy(() => thumbnails.dispose());
-  // Leaving the step makes the removals final.
+  // Leaving the screen makes the removals final.
   onDestroy(() => intake.endRemovals());
 
   $effect(() => intake.pictures.subscribe((next) => (importState = next)));

@@ -5,7 +5,7 @@
   import ImmichGlyph from "./ImmichGlyph.svelte";
   import { immichBox, PROBLEM_MESSAGES } from "./immich-view";
 
-  /** Step 1's way into Immich; hidden while unknown or where this Glissando has no Immich. */
+  /** The add screen's way into Immich; hidden while unknown or where this Glissando has no Immich. */
   let {
     state,
     onOpen,

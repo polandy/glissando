@@ -1,13 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { storedFocus } from "../../library/focus-pass-fixtures";
 import { MediaNotFoundError } from "../../library/library-store";
-import {
-  CREATED_AT,
-  FACE,
-  intakeWith,
-  LoggingStore,
-  pictureFile,
-} from "./testing/intake-fixtures";
+import { CREATED_AT, FACE, intakeWith, LoggingStore, pictureFile } from "./testing/intake-fixtures";
 
 async function withTwoPictures() {
   const setup = intakeWith();

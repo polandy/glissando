@@ -18,7 +18,7 @@ export interface PictureCullingPorts {
 
 export const BLURRY = "blurry";
 
-/** Set-aside pictures as step 1 shows them, each in capture order. */
+/** Set-aside pictures as the add screen shows them, each in capture order. */
 export type SetAsideGroup =
   | {
       readonly kind: "similar";
@@ -172,7 +172,7 @@ export class PictureCulling {
     } catch (error) {
       this.#ports.onError(error);
     } finally {
-      // The check ends either way, so the step's Next is never held by a failed cull.
+      // The check ends either way, so "Add n" is never held by a failed cull.
       this.#publish();
       idle.resolve(undefined);
     }

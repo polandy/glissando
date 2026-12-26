@@ -22,7 +22,7 @@
   import PlacementPreview from "./PlacementPreview.svelte";
   import { inBackground } from "../errors/background";
 
-  /** Adding pictures to a slideshow: the import's pictures step without its steps and music. */
+  /** "Add media": the picture intake of an existing slideshow (ADDING_PICTURES.md). */
   let {
     session,
     loadThumbnail,

@@ -1,11 +1,6 @@
 import { flushSync } from "svelte";
 import { describe, expect, it } from "vitest";
-import {
-  mountStrip,
-  press,
-  text,
-  tiles,
-} from "../testing/import-pictures-strip-fixtures";
+import { mountStrip, press, text, tiles } from "../testing/import-pictures-strip-fixtures";
 
 describe("ImportPicturesStrip, placeholders", () => {
   it("shimmers a placeholder for a picture without a thumbnail yet and for each pending file, only the first running", () => {
@@ -52,7 +47,7 @@ describe("ImportPicturesStrip, viewing and removing", () => {
 
 describe("ImportPicturesStrip, the selection bar", () => {
   it("offers only View and Remove, no Earlier or Later", () => {
-    const { target } = mountStrip({ ids: ["a", "b"], });
+    const { target } = mountStrip({ ids: ["a", "b"] });
 
     tiles(target)[0]?.click();
     flushSync();

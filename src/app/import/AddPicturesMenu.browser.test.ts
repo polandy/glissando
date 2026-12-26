@@ -169,7 +169,7 @@ describe("AddPicturesMenu, placement", () => {
     expect(menu.top).toBeGreaterThanOrEqual(trigger.bottom);
   });
 
-  it("opens above a trigger in the lower half, clear of the step's bottom bar", () => {
+  it("opens above a trigger in the lower half, clear of the screen's bottom bar", () => {
     const { trigger, menu } = openAt("bottom");
 
     expect(menu.bottom).toBeLessThanOrEqual(trigger.top);

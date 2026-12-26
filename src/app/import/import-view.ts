@@ -24,7 +24,7 @@ export function picturesPhase(state: PictureImportState): PicturesPhase {
   return state.pictures.length > 0 ? "done" : "empty";
 }
 
-/** Files accepted but not yet processed: step 1 shows a placeholder tile for each. */
+/** Files accepted but not yet processed: the strip shows a placeholder tile for each. */
 export function pendingPictureCount(state: PictureImportState): number {
   return state.busy ? state.total - state.done : 0;
 }
@@ -68,12 +68,12 @@ export function pickProgress(picks: readonly ImportPick[]): readonly PickProgres
   return picks.map((pick) => ({ pick, inFlight: pick.id === inFlightId }));
 }
 
-/** Whether leaving step 1 would throw away something the user chose. */
+/** Whether leaving the screen would throw away something the user chose. */
 export function hasSelection(state: PictureImportState): boolean {
   return state.busy || state.pictures.length > 0;
 }
 
-/** The names of the skipped files by what step 1 tells about them. */
+/** The names of the skipped files by what is told about them. */
 export interface SkippedNotices {
   /** Not a picture, or one the browser cannot read. */
   readonly unreadable: readonly string[];

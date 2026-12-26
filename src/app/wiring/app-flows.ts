@@ -68,7 +68,7 @@ export function createAppFlows(
       distinctTitleForCaptureRange(
         pictures.map(({ capturedAt }) => capturedAt),
         translator.language,
-        await existingSlideshowsOf({ device: services.store, server: serverLibrary.store }, true),
+        await existingSlideshowsOf({ device: services.store, server: serverLibrary.store }),
       ),
     createOnServer: (slideshow) => serverLibrary.createSlideshow(slideshow, []),
     chooseSong: (slideshowId) => inBackground(newSlideshowSongs.choose(slideshowId, SERVER_HOME)),

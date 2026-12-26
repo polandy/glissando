@@ -45,7 +45,7 @@ export interface PictureIntakePorts
   now(): Date;
   /** An unexpected error of the picture import, which runs on without a caller to throw to. */
   onError(error: unknown): void;
-  /** Records an error the user already sees, such as a failed import shown by the pictures step. */
+  /** Records an error the user already sees, such as a failed import shown by the add screen. */
   log(error: unknown): void;
   /** The toast's text for a stopped pick, naming what it was and how much of it stayed. */
   stoppedPickText(pick: ImportPick): string;
@@ -184,7 +184,7 @@ export class PictureIntake {
     this.#removals.remove(pictureId);
   }
 
-  /** The removals become final and their toast goes, such as on leaving the pictures step. */
+  /** The removals become final and their toast goes, such as on leaving the screen. */
   endRemovals(): void {
     this.#removals.end();
   }

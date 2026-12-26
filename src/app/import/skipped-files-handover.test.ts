@@ -5,16 +5,20 @@ describe("SkippedFilesHandover", () => {
   it("hands the skipped files to their slideshow, grouped by reason", () => {
     const handover = new SkippedFilesHandover();
 
-    handover.keep("show-1", [
-      { fileName: "notizen.txt", reason: "unsupported" },
-      { fileName: "kaputt.jpg", reason: "undecodable" },
-      { fileName: "riesig.jpg", reason: "tooLarge" },
-      { fileName: "fern.jpg", reason: "notDownloaded" },
-      { fileName: "leer.jpg", reason: "unreadable" },
-      { fileName: "doppelt.jpg", reason: "chosenTwice" },
-      { fileName: "drin.jpg", reason: "alreadyIn" },
-      { fileName: "kurz.mp4", reason: "videoTooShort" },
-    ]);
+    handover.keep(
+      "show-1",
+      [
+        { fileName: "notizen.txt", reason: "unsupported" },
+        { fileName: "kaputt.jpg", reason: "undecodable" },
+        { fileName: "riesig.jpg", reason: "tooLarge" },
+        { fileName: "fern.jpg", reason: "notDownloaded" },
+        { fileName: "leer.jpg", reason: "unreadable" },
+        { fileName: "doppelt.jpg", reason: "chosenTwice" },
+        { fileName: "drin.jpg", reason: "alreadyIn" },
+        { fileName: "kurz.mp4", reason: "videoTooShort" },
+      ],
+      { refused: [], longCount: 0, maxVideoBytes: 0 },
+    );
 
     expect(handover.groupsOf("show-1")).toEqual([
       { lead: "import.skipped", fileNames: ["notizen.txt", "leer.jpg"] },

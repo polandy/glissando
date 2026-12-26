@@ -1430,7 +1430,7 @@ export const de = {
     "Die Diashow endet, bevor dieser Song beginnt; er läuft, sobald sie länger wird.",
   "music.songRemoved": "Song entfernt",
   "slideshow.songCount": { one: "1 Song", other: "{count} Songs" },
-  // German copy of culling: similar shots and blurry pictures set aside in the pictures step.
+  // German copy of culling: similar shots and blurry pictures set aside.
   "cull.checkingLabel": "auf ähnliche Aufnahmen und Unschärfe geprüft …",
   "cull.setAside": "Beiseitegelegt · {count}",
   "cull.takeAllIn": "Alle übernehmen",
@@ -1451,7 +1451,7 @@ export const de = {
       ", weil sie unscharf sind oder fast gleich wie ein schärferes. Sie sind nicht in der Diashow.",
   },
   "cull.lookAtThem": "Ansehen",
-  // German copy of the full-screen picture viewer in the pictures step.
+  // German copy of the full-screen picture viewer of an intake.
   "view.open": "Bild vom {date} um {time} ansehen",
   "view.label": "Bild vom {date}",
   "view.position": "{position} von {count}",

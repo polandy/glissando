@@ -32,7 +32,7 @@
     variant?: "editor" | "import";
     /** An import is still running: says where a newly-ready picture joins the order. */
     busy?: boolean;
-    /** Replaces the default "Add media" button, e.g. the pictures step's own add menu. */
+    /** Replaces the default "Add media" button, e.g. the add screen's own add menu. */
     add?: Snippet | undefined;
   } = $props();
 

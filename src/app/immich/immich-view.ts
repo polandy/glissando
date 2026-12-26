@@ -13,7 +13,7 @@ import { isAlbumKey } from "./browse-source";
 /** An Immich problem the UI names in one line; "not set up" is no problem, Immich is just absent. */
 export type ImmichProblem = Exclude<ImmichUnavailableKind, "notSetUp">;
 
-/** Each problem's one line, in the settings and the pictures step's box alike. */
+/** Each problem's one line, in the settings and the add screen's box alike. */
 export const PROBLEM_MESSAGES: Readonly<Record<ImmichProblem, MessageKey>> = {
   offline: "immich.problemOffline",
   unreachable: "immich.problemUnreachable",
