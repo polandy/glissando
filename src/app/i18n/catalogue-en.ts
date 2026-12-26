@@ -296,6 +296,9 @@ export const en: Catalogue = {
   "pwa.status.updateReady":
     "New version ready · reload to switch, your slideshows stay as they are",
   "pwa.status.updateReadyNarrow": "New version ready",
+  "pwa.status.updateHeld":
+    "New version ready · finish importing, saving or adding first, then reload",
+  "pwa.status.updateHeldNarrow": "New version ready · finish importing, saving or adding first",
   "pwa.status.offline": "Works offline · stored on this device",
   "pwa.status.offlineNarrow": "Works offline · on this device",
   "pwa.status.insecure": "Online only · no offline mode and no installing at this address",

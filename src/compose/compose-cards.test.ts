@@ -101,6 +101,13 @@ describe("composeCards, opening card", () => {
     expect(first.transitionToNext).toMatchObject({ effect: "crossfade" });
   });
 
+  it("takes a colour named like an inherited property as it is stored, never as a swatch", () => {
+    const stored = storedSlideshow({
+      openingCard: { ...COLOUR_CARD, background: { kind: "colour", colour: "constructor" } },
+    });
+    expect(ground(compose(stored).slides[0]).ground).toBe("constructor");
+  });
+
   it("without reveal, inserts a dedicated slide of CARD_SLIDE_MS over the picture", () => {
     const stored = storedSlideshow({ openingCard: pictureCard("p2", false) });
     const result = compose(stored);

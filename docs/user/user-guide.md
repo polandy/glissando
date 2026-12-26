@@ -223,6 +223,9 @@ groups; choose a row and its sheet opens, with **Back** (or Esc) to the list and
   lets you pick the files once more and skips the ones already there, **Leave it** keeps the slideshow
   as it is. Opened over plain `http://` from another device, Glissando cannot tell and shows no such
   message.
+- When a new version of Glissando is ready, the line at the bottom of the start screen and the settings
+  offer to reload. While an import, saving or copying a slideshow, or a selection in **Add media**
+  is unfinished, they ask you to finish it first; the button comes back once it is done.
 - The same slideshow open in two windows, tabs or devices: when one saves a change, an edit in the
   other, still showing the older version, is not saved. That one shows the latest version and says
   "Changed in another window or on another device. Showing the latest version."; make the edit again

@@ -34,6 +34,7 @@
     statusBar,
     logoPlays,
     pwaState,
+    workUnfinished,
     serverState,
     frameCardShown,
     settingsState,
@@ -54,6 +55,8 @@
     statusBar: Snippet;
     logoPlays: boolean;
     pwaState: PwaState;
+    /** An import, an export or a kept selection that a reload would lose. */
+    workUnfinished: boolean;
     serverState: ServerLibraryState;
     frameCardShown: boolean;
     settingsState: SettingsState;
@@ -127,6 +130,7 @@
       immich={immichState}
       build={services.build}
       updateWaiting={pwaState.updateWaiting}
+      {workUnfinished}
       onUpdate={() => pwa.reload()}
       {onSaveAll}
       onCheckImmich={() => immich.availability.check().catch(reportError)}

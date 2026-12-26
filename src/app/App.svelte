@@ -77,6 +77,7 @@
   let added = $state.raw<AddedPictures | null>(null);
   let immichState = $state.raw<ImmichAvailabilityState>(immich.availability.state);
   let pwaState = $state.raw<PwaState>(pwa.state);
+  let workUnfinished = $state(false);
   let pwaSheet = $state.raw<PwaSheetContent | null>(null);
   // The logo animates on the first launch only, not on every return to the start screen.
   let logoPlays = $state(initialOf(() => playStartAnimation));
@@ -84,7 +85,7 @@
   onMount(() =>
     subscribeAppState(
       services,
-      { importFlow, addFlow, exportJob, openFlow, serverCopies },
+      flows,
       {
         setRoute: (next) => (route = next),
         stopLogoPlaying: () => (logoPlays = false),
@@ -99,6 +100,7 @@
           added = pictures;
         },
         setPwaState: (next) => (pwaState = next),
+        setWorkUnfinished: (next) => (workUnfinished = next),
         setImmichState: (next) => (immichState = next),
         setServerState: (next) => {
           serverState = next;
@@ -116,7 +118,7 @@
 
 {#snippet statusBar()}
   <StatusBar
-    view={statusBarView(pwaState)}
+    view={statusBarView({ ...pwaState, workUnfinished })}
     onAction={actions.statusBarAction}
     onDismissHint={() => pwa.dismissHint()}
   />
@@ -134,6 +136,7 @@
     {statusBar}
     {logoPlays}
     {pwaState}
+    {workUnfinished}
     {serverState}
     {frameCardShown}
     {settingsState}

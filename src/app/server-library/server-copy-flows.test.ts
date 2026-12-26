@@ -219,6 +219,28 @@ describe("adding files from this device to a server slideshow", () => {
   });
 });
 
+describe("what runs between this device and the server", () => {
+  it.each([
+    { flow: "a copy", start: (flows: ServerCopyFlows) => flows.keepCopy(SHOW) },
+    {
+      flow: "a copy with files",
+      start: (flows: ServerCopyFlows) => flows.keepCopyAndAdd(SHOW, []),
+    },
+    { flow: "saving on the server", start: (flows: ServerCopyFlows) => flows.saveOnServer(SHOW) },
+  ])("counts $flow as running until it ends", async ({ start }) => {
+    const { flows, copyAnswers, saveAnswers, errors } = setUp();
+    copyAnswers.push({ ...SHOW, id: "copy-1" });
+    saveAnswers.push({ ...SHOW, id: "server-2" });
+
+    const run = start(flows);
+    expect(flows.work.busy).toBe(true);
+    await run;
+
+    expect(flows.work.busy).toBe(false);
+    expect(errors).toEqual([]);
+  });
+});
+
 describe("saving a device slideshow on the server", () => {
   it("shows a toast whose Open opens the server's copy", async () => {
     const { flows, toasts, opened, saveAnswers } = setUp();

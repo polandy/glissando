@@ -32,7 +32,7 @@ function brokenWords(text: Element): string[] {
 // The guide hint has the longer label, so it leaves the status text the least room.
 const HINT: StatusBarAction = { kind: "installGuide", guide: "mac-safari", dismissible: true };
 
-const STATUSES = ["offline", "noConnection", "insecure", "updateReady"] as const;
+const STATUSES = ["offline", "noConnection", "insecure", "updateReady", "updateHeld"] as const;
 const LARGE_TEXT = "20px";
 
 async function mountAt(

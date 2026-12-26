@@ -68,6 +68,15 @@ describe("previewFace", () => {
     expect(card.veil).toBeUndefined();
   });
 
+  it("takes a colour named like an inherited property as it is stored, never as a swatch", () => {
+    const { ground } = previewFace(
+      { ...PICTURE_CARD, background: { kind: "colour", colour: "constructor" } },
+      [],
+    );
+
+    expect(ground).toBe("constructor");
+  });
+
   it("drops an absent subtitle rather than storing it as undefined", () => {
     const { card } = previewFace({ ...PICTURE_CARD, subtitle: undefined }, PICTURES);
 

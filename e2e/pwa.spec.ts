@@ -3,6 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { createSlideshow, GERMAN_BROWSER } from "./support/app";
 import { BELOW_PATH, BELOW_PATH_URL } from "./support/below-path";
 import { openApp } from "./support/browser";
+import { holdBlobReads } from "./support/hold-blob-reads";
 import { expectNoSidewaysOverflow } from "./support/overflow";
 import { NEXT_BUILD_URL } from "./support/next-build";
 import { NEXT_BUILD_COMMIT, NEXT_BUILD_COOKIE } from "./support/next-build-plugin";
@@ -109,9 +110,58 @@ test.describe("with a newer build to update to", () => {
     await expect(statusBar(page)).not.toContainText(UPDATE_STATUS);
     await expectRunningNextBuild(page, true);
   });
+
+  test("E2E-208 a new version offers no reload while all slideshows are being saved", async ({
+    page,
+    context,
+  }) => {
+    await openApp(page, NEXT_BUILD_URL);
+    await installServiceWorker(page);
+    await createSlideshow(page, ["2025-07-12", "2025-07-14"], 2);
+    await page.getByRole("button", { name: "Zurück" }).click();
+    await expect(page.getByRole("button", { name: /^Juli 2025/ })).toBeVisible();
+    await context.addCookies([{ ...NEXT_BUILD_COOKIE, url: NEXT_BUILD_URL }]);
+    await page.reload();
+    const reload = statusBar(page).getByRole("button", { name: "Jetzt neu laden" });
+    await expect(reload).toBeVisible();
+
+    const releaseExport = await holdBlobReads(page);
+    await page.getByRole("button", { name: "Einstellungen · neue Version bereit" }).click();
+    const settings = page.getByRole("dialog", { name: "Einstellungen" });
+    const version = settings.getByRole("region", { name: "Version" });
+    const update = version.getByRole("button", { name: "Neu laden zum Aktualisieren" });
+    await expect(update).toBeVisible();
+    await settings.getByRole("button", { name: /^Alle Diashows speichern/ }).click();
+    for (const size of SCREEN_SIZES) {
+      await page.setViewportSize(size);
+      await expect(version).toContainText(HELD_STATUS);
+      await expect(update).toBeHidden();
+      await expectNoSidewaysOverflow(page, `settings ${size.width}x${size.height}`);
+    }
+    await page.keyboard.press("Escape");
+    await expect(settings).toBeHidden();
+
+    for (const size of SCREEN_SIZES) {
+      await page.setViewportSize(size);
+      await expect(statusBar(page).getByText(HELD_STATUS).filter({ visible: true })).toBeVisible();
+      await expect(reload).toBeHidden();
+      await expectNoSidewaysOverflow(page, `library ${size.width}x${size.height}`);
+    }
+
+    const download = page.waitForEvent("download");
+    await releaseExport();
+    expect((await download).suggestedFilename()).toMatch(/\.zip$/);
+    await expect(reload).toBeVisible();
+  });
 });
 
 const UPDATE_STATUS = "Neue Version bereit";
+const HELD_STATUS = "erst Import, Speichern oder Hinzufügen abschließen";
+const SCREEN_SIZES = [
+  { width: 360, height: 800 },
+  { width: 390, height: 844 },
+  { width: 1194, height: 834 },
+] as const;
 
 /** Opens the settings, checks which build their version names, and closes them again. */
 async function expectRunningNextBuild(
