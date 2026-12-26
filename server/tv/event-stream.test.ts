@@ -28,9 +28,9 @@ function edge({ destroyed = false } = {}) {
     get writableLength() {
       return written.reduce((total, chunk) => total + chunk.length, 0);
     },
+    // Node emits `close` after `destroy` returns; the test fires it with `clientLeaves`.
     destroy: () => {
       destroyCalls++;
-      closeListeners.forEach((listener) => listener());
     },
   };
   const repeats: { everyMs: number; action: () => void; cancelled: boolean }[] = [];
@@ -131,7 +131,7 @@ describe("an event stream on the HTTP response", () => {
   });
 
   it("drops a client that reads nothing once MAX_UNREAD_BYTES, 64 KiB, wait for it", () => {
-    const { response, repeat, written, repeats, destroyCalls } = edge();
+    const { response, repeat, written, repeats, destroyCalls, clientLeaves } = edge();
     const { answer, opened, closedByClient } = drivenAnswer();
     pipeEventStream(answer, response, repeat);
     const title = "x".repeat(4000);
@@ -144,11 +144,13 @@ describe("an event stream on the HTTP response", () => {
     expect(response.writableLength - (written.at(-1)?.length ?? 0)).toBeLessThanOrEqual(
       MAX_UNREAD_BYTES,
     );
-    expect([destroyCalls(), closedByClient(), repeats[0]?.cancelled]).toEqual([1, 1, true]);
+    expect([destroyCalls(), repeats[0]?.cancelled]).toEqual([1, true]);
 
     opened[0]?.send({ name: "state", data: { title } });
     repeats[0]?.action();
-    expect(written.length).toBe(sent);
+    expect([written.length, destroyCalls()]).toEqual([sent, 1]);
+    clientLeaves();
+    expect(closedByClient()).toBe(1);
   });
 
   it("ends the response when the edge ends it, as at shutdown", () => {
