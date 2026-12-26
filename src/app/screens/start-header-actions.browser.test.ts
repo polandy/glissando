@@ -102,8 +102,9 @@ describe("the library header while the library loads", () => {
       const gearRight = (target: HTMLElement) =>
         target.querySelector<HTMLElement>("button.gear")?.getBoundingClientRect().right;
 
+      const waitingGear = page.getByRole("button", { name: "Einstellungen · neue Version bereit" });
       const loading = mountStart(null);
-      await expect.element(gear()).toBeInTheDocument();
+      await expect.element(waitingGear).toBeInTheDocument();
       expect(create().query()).toBeNull();
       const before = gearRight(loading.target);
       loading.destroy();
