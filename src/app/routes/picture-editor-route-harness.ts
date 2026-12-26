@@ -137,7 +137,6 @@ export async function mountRoute(
     portraitPicturesResetText: () => "Hochformatbilder wieder automatisch",
     lookResetText: () => "Look entfernt",
     moodResetText: () => "Stimmung ausgeschaltet",
-    moodNowCustomText: () => "Keine Stimmung ist an",
     moodLeftKeepsRestText: () => "",
     moodStyleResetText: () => "",
     moodRepeatOnText: () => "",

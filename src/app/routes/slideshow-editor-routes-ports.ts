@@ -1,5 +1,6 @@
 import type { StoredSlideshow } from "../../library/stored-slideshow";
 import type { SlideshowDetails } from "../screens/view-models";
+import type { MoodSheetPorts } from "../screens/slideshow/mood-sheet-ports";
 import type { TvRemotes } from "../tv-remote/tv-remote-holder";
 import type { SlideshowEditor } from "../editing/slideshow-editor";
 import type { PicturesFocus } from "../focus/pictures-focus";
@@ -28,6 +29,7 @@ export interface SlideshowEditorRoutesPorts extends Pick<
 > {
   stored: StoredSlideshow;
   details: SlideshowDetails;
+  moodSheet: MoodSheetPorts;
   tvRemotes: TvRemotes;
   editor: SlideshowEditor;
   focus: PicturesFocus;

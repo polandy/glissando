@@ -99,6 +99,7 @@
   }
   .show {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     padding: 0;
     overflow: hidden;
     border: 1px solid var(--gl-line);

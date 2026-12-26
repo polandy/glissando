@@ -11,6 +11,7 @@
     store,
     stored,
     details,
+    moodSheet,
     showingTv,
     tvRemotes,
     editor,
@@ -83,6 +84,7 @@
     <MusicEditorRoute
       {store}
       {stored}
+      {moodSheet}
       {editor}
       {analysisPass}
       audio={musicAudio}

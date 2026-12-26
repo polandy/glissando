@@ -36,13 +36,10 @@ The panel for the song selected in the [music editor](../MUSIC_EDITOR.md).
   swaps it for the file's own gain in place; while listening, a hint invites tapping another song
   to compare, which then plays. The song's audio opens only at its first listen (`DeferredMusic`): showing a song loads
   none, as WebKit can hang the page when a routed audio element starts loading while it is busy.
-- **Picture length** (`components/PictureLengthSection.svelte`): a clock icon, "About 5 s each" and "Fill the music" as a radiogroup (arrows move
-  the choice), stored at once; with the first, the seconds stepper (− and + for half seconds, 2
-  to 15 s) below it. Once own seconds or a mood (`MoodPictureTimesSection.svelte`) would outlast
-  a shorter music and the pictures shrink to end with it instead (ADR-0047), the section's one line
-  (below) names the shrunk share. Its ⓘ explains both choices.
-- **The Picture length line** (`PictureLengthNotice.svelte`, the pure `picture-length-notice.ts`;
-  the mood's section gets the same line): exactly one outcome, ADR-0047 — "Shortened to 3.3 s each,
+- **Picture length**: the row that opens the Mood sheet, where it is set
+  ([MUSIC_EDITOR](../MUSIC_EDITOR.md)).
+- **The Picture length line** (`PictureLengthNotice.svelte`, the pure `picture-length-notice.ts`), directly
+  below the row: exactly one outcome, ADR-0047 — "Shortened to 3.3 s each,
   to end with the music"; "Slideshow 2:00 · ends with the music"; "Slideshow 2:00 · the music fades
   out at the end"; "Slideshow 2:00 · the music repeats and fades out at the end"; or, while the
   pictures outlast a music that does not repeat, "The music ends 0:12 before the pictures." plus
@@ -83,7 +80,7 @@ The panel for the song selected in the [music editor](../MUSIC_EDITOR.md).
   stored at once, always enabled; the ⓘ says the songs play again from the first one when they
   end before the pictures.
   The panel (`MusicEditorPanel.svelte`) is in two groups: "Slideshow" with Picture length,
-  Between songs and Repeat the music, then "Song 2" — for a song not reached first the lemon
+  Repeat the music and Between songs, then "Song 2" — for a song not reached first the lemon
   note "The slideshow ends before this song starts; it plays once the slideshow grows." — with
   Excerpt, Volume, Picture changes, Fade in, Fade out (the "Song N" group is Details only). The rules:
   `docs/dev/COMPOSITION.md`.

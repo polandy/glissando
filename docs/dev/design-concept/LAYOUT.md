@@ -56,6 +56,7 @@ A screen is `min-height: 100dvh`; nothing depends on `100vh`.
 - Grid gaps: 8 px between picture tiles, 16 px between cards (12 px narrow), 24 px between a
   main column and its side panel.
 - A library card has one frame: its cover reaches the card's edges, the menu button on its corner.
+  Its content never grows past the card, however narrow the cell.
 - On a narrow library card the name stays on one line with an ellipsis, the facts wrap to a
   second line, and the server chip on the cover shows its whole word.
 - Up to 360 px wide, a library card reserves two lines each for its facts and its date, so it is

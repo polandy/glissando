@@ -1,5 +1,4 @@
 import type { BetweenSongs, MusicTrim, PictureChanges } from "../../library/own-music";
-import type { PictureLength } from "../../library/picture-length";
 import {
   addSongs,
   moveSong,
@@ -15,22 +14,18 @@ import {
   setMusicTrim,
   setMusicVolume,
 } from "../../library/slideshow-edits-music";
-import { setPictureLength, setSecondsPerPicture } from "../../library/slideshow-edits-timing";
 import type { StoredMusic, StoredSlideshow } from "../../library/stored-slideshow";
 import type { ChosenSongMarks } from "../sample-music/chosen-song-marks";
-import { offerMoodLeftUndo } from "./mood-left-undo";
 import { REPEAT_MUSIC_SETTING, type ResetUndo } from "./reset-undo";
 import type { SongRemovalUndo } from "./song-removal-undo";
 
 /** What `MusicSettingsEditor` needs from the screen to word its undo toast. */
 export interface MusicSettingsPorts {
-  /** The undo toast's text after this edit silently left an active mood (ADR-0045 `leaveMood`). */
-  readonly moodNowCustomText: () => string;
   readonly chosenSongMarks: Pick<ChosenSongMarks, "remove">;
   readonly moodRepeatOnText: () => string;
 }
 
-/** Playlist and timing edits; only a song's removal and leaving a mood offer an undo. */
+/** Playlist edits; only a song's removal and the Mood sheet's repeat offer an undo. */
 export class MusicSettingsEditor {
   readonly #songRemoval: SongRemovalUndo;
   readonly #ports: MusicSettingsPorts;
@@ -126,31 +121,5 @@ export class MusicSettingsEditor {
   /** The song's own volume in whole dB off the levelled default; `undefined` or `0` levels it. */
   setMusicVolume(songId: string, volumeDb: number | undefined): void {
     this.#applyMusic(setMusicVolume(this.#current(), songId, volumeDb));
-  }
-
-  /** `"seconds"` keeps the seconds with music, `undefined` fills it; leaves a mood (ADR-0045). */
-  setPictureLength(pictureLength: PictureLength | undefined): void {
-    const before = this.#current();
-    this.#apply(setPictureLength(before, pictureLength));
-    offerMoodLeftUndo(
-      this.#reset,
-      before,
-      this.#current,
-      this.#ports.moodNowCustomText,
-      this.#apply,
-    );
-  }
-
-  /** In half-second steps; leaves an active mood first, which the toast undoes (ADR-0045). */
-  setSecondsPerPicture(seconds: number): void {
-    const before = this.#current();
-    this.#apply(setSecondsPerPicture(before, seconds));
-    offerMoodLeftUndo(
-      this.#reset,
-      before,
-      this.#current,
-      this.#ports.moodNowCustomText,
-      this.#apply,
-    );
   }
 }

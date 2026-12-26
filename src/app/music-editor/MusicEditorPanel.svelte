@@ -1,12 +1,10 @@
 <script lang="ts">
   import type { BetweenSongs, MusicTrim, PictureChanges } from "../../library/own-music";
-  import type { PictureLength } from "../../library/picture-length";
-  import PictureLengthSection from "../components/PictureLengthSection.svelte";
+  import type { Snippet } from "svelte";
   import { getTranslator } from "../i18n/context";
   import BetweenSongsSection from "./BetweenSongsSection.svelte";
   import FadeSection from "./FadeSection.svelte";
   import type { ListenState } from "./listen-preview";
-  import MoodPictureTimesSection from "./MoodPictureTimesSection.svelte";
   import type { MusicEditorView } from "./music-editor-view";
   import PictureChangesSection from "./PictureChangesSection.svelte";
   import type { PlaylistView } from "./playlist-view";
@@ -21,6 +19,7 @@
     playlist,
     details,
     listening,
+    pictureLength,
     onTrim,
     onFadeIn,
     onFadeOut,
@@ -29,9 +28,6 @@
     onListenVolume,
     onToggleOriginal,
     onPictureChanges,
-    onPictureLength,
-    onSecondsPerPicture,
-    onSetOwnPictureTimes,
     onBetweenSongs,
     onRepeatMusic,
   }: {
@@ -40,6 +36,8 @@
     /** The "Details" switch: Between songs and the selected song's settings show only with it. */
     details: boolean;
     listening: ListenState | null;
+    /** The row that shows the picture length and opens the Mood sheet. */
+    pictureLength: Snippet;
     /** `undefined`: the whole track. */
     onTrim: (trim: MusicTrim | undefined) => void;
     /** `undefined`: automatic. */
@@ -52,11 +50,6 @@
     onToggleOriginal: () => void;
     /** `undefined`: on the beat. */
     onPictureChanges: (changes: PictureChanges | undefined) => void;
-    /** `undefined`: the pictures fill the music. */
-    onPictureLength: (length: PictureLength | undefined) => void;
-    onSecondsPerPicture: (seconds: number) => void;
-    /** Leaves the slideshow's mood for its own picture times (MOOD.md). */
-    onSetOwnPictureTimes: () => void;
     /** `undefined`: the songs crossfade. */
     onBetweenSongs: (between: BetweenSongs | undefined) => void;
     /** `undefined`: the playlist plays once (ADR-0047). */
@@ -69,23 +62,10 @@
 <div class="panel">
   <div class="group slideshow-group">
     <h2 class="group-title">{t("music.sectionSlideshow")}</h2>
-    {#snippet notice()}
+    <section class="picture-length">
+      {@render pictureLength()}
       <PictureLengthNotice {playlist} {onRepeatMusic} />
-    {/snippet}
-    {#if music.moodPictureLength !== undefined}
-      <MoodPictureTimesSection
-        moodPictureLength={music.moodPictureLength}
-        {notice}
-        {onSetOwnPictureTimes}
-      />
-    {:else}
-      <PictureLengthSection
-        {...music.pictureLength}
-        {notice}
-        {onPictureLength}
-        {onSecondsPerPicture}
-      />
-    {/if}
+    </section>
     <RepeatMusicSection on={playlist.repeatMusic} {onRepeatMusic} />
     {#if details && playlist.songCount > 1}
       <BetweenSongsSection crossfade={playlist.crossfade} {onBetweenSongs} />
@@ -145,6 +125,10 @@
   .group > :global(section + section) {
     padding-top: 18px;
     border-top: 1px solid var(--gl-line);
+  }
+  .picture-length {
+    display: grid;
+    gap: var(--gl-space-8);
   }
   .group-title {
     margin: 0;

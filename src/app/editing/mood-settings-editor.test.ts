@@ -5,7 +5,7 @@ async function ownSettings() {
   const context = await setUp();
   context.editor.mood.setTransition("push-left");
   context.editor.mood.setMotion("strong");
-  context.editor.setSecondsPerPicture(9);
+  context.editor.mood.setSeconds(9);
   const stored = async () => {
     await context.editor.settled();
     return context.store.getSlideshow("show");
