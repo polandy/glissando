@@ -13,6 +13,7 @@ const SKILL_HINT = "see .claude/skills/whatsnew/SKILL.md";
 const BASE_FLAG = "--base";
 const UTF8 = "utf8" as const;
 const GIT_SHOW = "show" as const;
+const GIT_CHECKED_OUT = "HEAD" as const;
 
 function fail(message: string, fix: string, code: number): never {
   console.log(`FAIL ${message}`);
@@ -60,7 +61,7 @@ function readBase(ref: string): NonNullable<CheckInput["base"]> {
 // R5 compares with where this branch left the base, so a release on the base since is no deletion.
 function mergeBase(ref: string): string {
   try {
-    return execFileSync("git", ["merge-base", "HEAD", ref], {
+    return execFileSync("git", ["merge-base", GIT_CHECKED_OUT, ref], {
       encoding: UTF8,
       stdio: ["ignore", "pipe", "ignore"],
     }).trim();
