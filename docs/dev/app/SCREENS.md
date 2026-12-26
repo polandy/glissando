@@ -6,7 +6,7 @@
   settings sheet, [SETTINGS.md](SETTINGS.md)) and, with slideshows, "New slideshow" left of it (the gear never moves as the library loads); the large logo while the library is empty, with the
   hero line and "New slideshow"; it also shows on a first launch over a filled library, so the
   start animation always plays; under the hero's "New slideshow" a ghost button "Open .glissando
-  file". With slideshows: "Library / Your slideshows" with an "Open file" button beside it and a
+  file". With slideshows: once after an update the notice "What's new" ([WHATSNEW_SCREEN.md](WHATSNEW_SCREEN.md)), then "Library / Your slideshows" with an "Open file" button beside it and a
   card grid —
   a cover of the first three pictures (one large, two small), the title, "12 pictures · 1:00", a
   music icon and a muted "Created 2 Nov" line (the viewer's day, the year only when not the current one; a

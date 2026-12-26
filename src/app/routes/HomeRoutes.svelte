@@ -5,7 +5,7 @@
   import type { AppActions } from "../wiring/app-actions";
   import type { OpenFlow, OpenNotice } from "../glissando-file/open-flow";
   import type { ImportFlow } from "../import/import-flow";
-  import type { Route } from "../navigation/route";
+  import { FRAME_SCREEN, type Route } from "../navigation/route";
   import type { PwaState } from "../../pwa/status-bar-view";
   import FrameRoutes from "../frame/FrameRoutes.svelte";
   import type { AppServices } from "../wiring/services";
@@ -81,7 +81,7 @@
   }
 </script>
 
-{#if route.screen === "start" || route.screen === "settings" || route.screen === "frame"}
+{#if route.screen === "start" || route.screen === "settings" || route.screen === FRAME_SCREEN}
   <StartRoute
     {store}
     {serverLibrary}
@@ -111,6 +111,7 @@
     onSetUpFrame={() => navigator.open({ screen: "frameSetup" })}
     onHideFrameCard={actions.hideFrameCard}
     {frameCardShown}
+    whatsNew={route.screen === FRAME_SCREEN ? null : services.whatsNew}
     {demoSlideshow}
     publicInstall={services.demoSlideshow.config.publicInstall}
     toaster={services.toaster}
@@ -129,6 +130,7 @@
       state={settingsState}
       immich={immichState}
       build={services.build}
+      whatsNew={services.whatsNew}
       updateWaiting={pwaState.updateWaiting}
       {workUnfinished}
       onUpdate={() => pwa.reload()}

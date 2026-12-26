@@ -16,6 +16,7 @@ import {
   showInPlaceOfApp,
   showStartupFailure,
 } from "./app/shell/app-shell";
+import { createWhatsNew } from "./app/whatsnew/create-whats-new";
 import { consumeFirstLaunch, createStorageFirstLaunchStore } from "./app/start/first-launch";
 import {
   createStorageRefusalNoticeStore,
@@ -239,6 +240,7 @@ const services = {
   pwa,
   appAddress: window.location.origin,
   build: __GLISSANDO_BUILD_INFO__,
+  whatsNew: createWhatsNew(window.localStorage, __GLISSANDO_BUILD_INFO__, logError),
   launchQueue: browserLaunchQueue(window),
   musicOutput: music.musicOutput,
   decodeClipSound,

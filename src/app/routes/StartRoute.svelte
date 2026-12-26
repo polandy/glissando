@@ -7,10 +7,11 @@
   import type { CutOffImports } from "../import/cut-off-imports";
   import type { RunningImports } from "../import/running-imports";
   import type { SetAsideHandover } from "../import/set-aside-handover";
-  import type { NewSlideshowView } from "../screens/view-models";
+  import type { WhatsNew } from "../whatsnew/whats-new.svelte";
   import type { OpenNotice } from "../glissando-file/open-flow";
   import StartScreen from "../screens/StartScreen.svelte";
   import type { ServerShelf, SlideshowSummary, StartCardActions } from "../screens/view-models";
+  import type { NewSlideshowView } from "../screens/view-models";
   import type { ServerLibrary } from "../../server-library/server-library";
   import type { ServerLibraryState } from "../../server-library/server-library-availability";
   import { PictureMissingFromImmichError } from "../../server-library/server-slideshow-store";
@@ -19,7 +20,6 @@
   import { titleForCaptureRange } from "../../compose";
   import { initialOf } from "../components/initial-of";
   import { getTranslator } from "../i18n/context";
-  import type { Toaster } from "../toast/toaster";
   import { LibraryCardActions, type LibraryCardActionsPorts } from "./library-card-actions";
   import { START_ROUTE } from "../navigation/route";
   import { loadStartSlideshows } from "./route-loading";
@@ -31,7 +31,7 @@
   } from "../start/demo-slideshow-flow";
   import { inBackground } from "../errors/background";
   import { classifyLibraryDrop } from "../start/library-drop";
-  import { INFO_TONE } from "../toast/toaster";
+  import { INFO_TONE, type Toaster } from "../toast/toaster";
 
   let {
     store,
@@ -57,6 +57,7 @@
     onSetUpFrame,
     onHideFrameCard,
     frameCardShown,
+    whatsNew = null,
     demoSlideshow,
     publicInstall,
     toaster,
@@ -98,6 +99,7 @@
     onSetUpFrame: () => void;
     onHideFrameCard: () => void;
     frameCardShown: boolean;
+    whatsNew?: WhatsNew | null;
     /** The "Load demo slideshow" button (docs/dev/app/INSTALLING_AND_OFFLINE.md). */
     demoSlideshow: Pick<DemoSlideshowFlow, "state" | "subscribe" | "start">;
     publicInstall: boolean;
@@ -157,7 +159,6 @@
 
   /** Bumped by every availability change, so only the latest shelf load shows. */
   let shelfLoads = 0;
-  // The server library is fixed for the screen's lifetime.
   const serverCovers = new ObjectUrls({
     ...browserObjectUrls,
     load: (id) => serverLibrary.store.thumbnailBlob(id),
@@ -288,6 +289,7 @@
     {onSetUpFrame}
     {onHideFrameCard}
     {frameCardShown}
+    {whatsNew}
     demo={{
       visible: demoVisible,
       state: demoState,

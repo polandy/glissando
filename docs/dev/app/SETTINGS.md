@@ -50,7 +50,8 @@ comes in):
   `GLISSANDO_COMMIT` and `GLISSANDO_COMMIT_DATE` where both are set, otherwise from git; a build
   that can name neither fails. The image's build context leaves `.git` out, so
   `deploy/build-image.sh` passes both as build arguments, and `scripts/ci-image.sh` as
-  environment.
+  environment. Below the version a row "What's new" replaces the sheet's content with the list of
+  releases, with a Back arrow ([WHATSNEW_SCREEN.md](WHATSNEW_SCREEN.md)).
 - **Documentation** opens the README on GitHub, **Source code on GitHub** the repository, both
   in a new tab (`settings/project-links.ts`); they need a connection, unlike the rest of the app.
 - **Open-source licences** opens `third-party-licenses.md` in a new tab: the name, version and
