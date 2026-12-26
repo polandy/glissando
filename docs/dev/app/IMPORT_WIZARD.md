@@ -20,7 +20,7 @@ screen shows the notices below.
   discarding, or leaving the screen ends the undo and dismisses the toast. A
   removed picture leaves the count and no longer counts as a duplicate; its media is cleaned up
   with the import's (`PictureIntake`, `picture-removals.ts`).
-- **Left out**: Skipped files are a lemon
+- **Skipped files** are a lemon
   notice "n files could not be read as pictures and were skipped: names. The other m pictures
   are in." (photos that could not be downloaded from Immich get their own sentence "n photos
   could not be downloaded from Immich and were skipped: names." and a picture the browser read
@@ -49,13 +49,13 @@ screen shows the notices below.
   minutes, one time when both fall in the same minute; the kept picture first with a
   mint "Kept" chip, the others "Similar"), then "Blurry"; set-aside tiles are dimmed and show
   their time to the second. A tile's + ("Take in picture from <date> at <time>", a 44 px target)
-  puts it back into the strip at its capture-date place (at the end once the order is the
-  user's own) and focus moves to the next +; from then
+  puts it back into the strip at its capture-date place and focus moves to the next +; from then
   on it is an ordinary picture (Remove removes it) and never set aside again; "Take all in" takes all
   back. Once none is left set aside, focus moves to the strip tile of the picture taken in
   last (for "Take all in", the latest of them). The slideshow never references set-aside pictures; after a new slideshow's import its screen offers
   them ([ADDING_PICTURES.md](slideshow-editing/ADDING_PICTURES.md), Pictures set aside). Exact duplicates are skipped before the check, and neither
-  duplicates taken in by "Add anyway" nor, in a new slideshow, pictures the user moved are ever set aside. A picture the check cannot measure stays in;
+  duplicates taken in by "Add anyway" nor, in a new slideshow, pictures the user touched while its import ran are
+  ever set aside. A picture the check cannot measure stays in;
   when the check worker crashes or a reply is unreadable, the pictures in flight stay in unchecked,
   the error is logged once, and the next picture starts a fresh worker. Linked photos of a server
   slideshow are not downloaded, so they are not checked.
