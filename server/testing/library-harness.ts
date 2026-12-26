@@ -11,13 +11,12 @@ import {
 } from "../library-http";
 import { createMemoryRepository } from "../memory-repository";
 import { createMemoryMusicFileStore } from "../music-files";
-import { createMemoryPictureFileStore } from "../picture-files";
+import { createMemoryPictureFileStore, type PictureFileStore } from "../picture-files";
 
 /** The handler on an in-memory repository, a test-moved clock, sequential ids and bytes. */
-export function libraryHarness() {
+export function libraryHarness(pictureFiles: PictureFileStore = createMemoryPictureFileStore()) {
   const repository = createMemoryRepository();
   const musicFiles = createMemoryMusicFileStore();
-  const pictureFiles = createMemoryPictureFileStore();
   const logged: string[] = [];
   let now = START_TIME;
   let ids = 0;

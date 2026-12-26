@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { maxBodyBytes } from "./library-http";
+import { createMemoryPictureFileStore, type PictureFileStore } from "./picture-files";
 import { libraryHarness } from "./testing/library-harness";
 
 const MIB = 1024 * 1024;
@@ -22,8 +23,8 @@ async function* chunksOf(bytes: Uint8Array): AsyncGenerator<Uint8Array> {
   yield bytes;
 }
 
-function setUp() {
-  const library = libraryHarness();
+function setUp(pictureFiles?: PictureFileStore) {
+  const library = libraryHarness(pictureFiles);
   const slideshowId = library.create();
   const put = (bytes: Uint8Array, hash = sha256(bytes), id = slideshowId) =>
     library.sendLater("PUT", picturePath(id, hash), {
@@ -146,6 +147,58 @@ describe("storing a slideshow's picture files", () => {
     expect(nested.status).toBe(404);
     expect(library.repository.listPictures(slideshowId)).toEqual([]);
     expect((await put(bytes)).status).toBe(201);
+  });
+});
+
+describe("a picture row and its file out of step", () => {
+  it("stores the file again when its row is there but its file is not", async () => {
+    const { library, slideshowId, put } = setUp();
+    const bytes = jpeg(1);
+    const hash = sha256(bytes);
+    const createdAt = library.now() - 1;
+    library.repository.insertPicture({ slideshowId, sha256: hash, bytes: 16, createdAt });
+    expect((await library.sendLater("HEAD", picturePath(slideshowId, hash))).status).toBe(404);
+
+    expect((await put(bytes)).status).toBe(201);
+
+    expect((await library.sendLater("HEAD", picturePath(slideshowId, hash))).status).toBe(200);
+    expect(library.repository.listPictures(slideshowId)).toEqual([
+      { slideshowId, sha256: hash, bytes: 16, createdAt },
+    ]);
+  });
+
+  it("keeps no row when the file cannot be kept", async () => {
+    const memory = createMemoryPictureFileStore();
+    const failingKeep: PictureFileStore = {
+      ...memory,
+      async receive(slideshowId, chunks) {
+        const received = await memory.receive(slideshowId, chunks);
+        return { ...received, keep: () => Promise.reject(new Error("disk full")) };
+      },
+    };
+    const { library, slideshowId, put } = setUp(failingKeep);
+
+    await expect(put(jpeg(1))).rejects.toThrow("disk full");
+
+    expect(library.repository.findSlideshow(slideshowId)).toBeDefined();
+    expect(library.repository.listPictures(slideshowId)).toEqual([]);
+  });
+
+  it("deletes the slideshow and logs it when its picture folder cannot be deleted", async () => {
+    const memory = createMemoryPictureFileStore();
+    const failingDelete: PictureFileStore = {
+      ...memory,
+      deleteSlideshow: () => Promise.reject(new Error("busy")),
+    };
+    const { library, slideshowId } = setUp(failingDelete);
+
+    const deleted = await library.sendLater("DELETE", `/api/library/slideshows/${slideshowId}`);
+
+    expect(deleted.status).toBe(204);
+    expect(library.repository.findSlideshow(slideshowId)).toBeUndefined();
+    expect(library.logged).toContain(
+      `picture files of slideshow ${slideshowId} not deleted: Error: busy`,
+    );
   });
 });
 
