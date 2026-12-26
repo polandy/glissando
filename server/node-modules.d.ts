@@ -102,6 +102,7 @@ declare module "node:fs" {
   export function copyFileSync(from: string, to: string): void;
   /** Times in seconds since the epoch. */
   export function utimesSync(path: string, accessed: number, modified: number): void;
+  export function symlinkSync(target: string, path: string): void;
   export function renameSync(from: string, to: string): void;
   export function statSync(path: string): { readonly size: number };
   export interface Dirent {

@@ -5,6 +5,7 @@ import {
   readdirSync,
   readFileSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -94,6 +95,16 @@ describe("backupLibrary", () => {
     backupLibrary(live, directory, target);
 
     expect(readdirSync(join(files, "pictures", "show-a"))).toEqual(["hash-1"]);
+    expect(readdirSync(join(files, "music"))).toEqual(["hash-2"]);
+  });
+
+  it("skips a file that is gone once it is copied, and copies the others", () => {
+    const { directory, live, target, files } = withFiles();
+    // A dangling link is listed like a file, and copying it finds nothing.
+    symlinkSync(join(directory, "gone"), join(directory, "music", "hash-0"));
+
+    backupLibrary(live, directory, target);
+
     expect(readdirSync(join(files, "music"))).toEqual(["hash-2"]);
   });
 

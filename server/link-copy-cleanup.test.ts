@@ -1,4 +1,12 @@
-import { existsSync, mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  symlinkSync,
+  utimesSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -63,6 +71,9 @@ async function cleanupHarness() {
     const writtenAt = (library.now() - ageMs) / 1000;
     utimesSync(pathOf(id, name), writtenAt, writtenAt);
   };
+  /** Listed in the picture folder, but nothing is found there; `target` may be the link itself. */
+  const leaveLink = (path: string, target: string) =>
+    symlinkSync(join(directory, target), join(directory, path));
   const share = (id: string, expiresInSeconds?: number) =>
     library.send("POST", shareOf(id), { body: { expiresInSeconds } });
   const exists = (id: string) => library.repository.findSlideshow(id) !== undefined;
@@ -75,6 +86,7 @@ async function cleanupHarness() {
     start,
     tick,
     leaveFile,
+    leaveLink,
     setAge,
     share,
     exists,
@@ -160,6 +172,37 @@ describe("the clean-up of link copies", () => {
     expect(hasFile("show-a", "notes.txt")).toBe(true);
     expect(hasFile("backup.sqlite.files", "a".repeat(64))).toBe(true);
     expect(hasFile(".", "a".repeat(64))).toBe(true);
+  });
+
+  it("skips a folder and a file that are gone once it looks at them", async () => {
+    const { lines, errors, start, leaveFile, leaveLink, hasFile } = await cleanupHarness();
+    leaveFile("show-a", "a".repeat(64), DAY_MS + 1000);
+    leaveLink(join("show-a", "b".repeat(64)), "gone");
+    leaveLink("show-gone", "gone");
+
+    await start();
+
+    expect(errors).toEqual([]);
+    expect(lines).toEqual(["clean-up deleted: link copies 0, orphaned picture files 1"]);
+    expect(hasFile("show-a", "a".repeat(64))).toBe(false);
+  });
+
+  it("logs a folder it cannot read and still cleans up the others", async () => {
+    const { lines, errors, start, leaveFile, leaveLink, hasFile } = await cleanupHarness();
+    leaveFile("show-a", "a".repeat(64), DAY_MS + 1000);
+    leaveLink("show-loop", "show-loop");
+    leaveFile("show-z", "a".repeat(64), DAY_MS + 1000);
+
+    await start();
+
+    expect(errors).toEqual([
+      expect.stringContaining("clean-up: picture folder show-loop not cleaned up: Error: ELOOP"),
+    ]);
+    expect(lines).toEqual(["clean-up deleted: link copies 0, orphaned picture files 2"]);
+    expect([hasFile("show-a", "a".repeat(64)), hasFile("show-z", "a".repeat(64))]).toEqual([
+      false,
+      false,
+    ]);
   });
 
   it("runs at start and then daily", async () => {

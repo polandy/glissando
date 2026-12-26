@@ -168,6 +168,8 @@ request "$LIBRARY" GET "/api/share/$token/2/pictures/0"
 expect_equal "the picture answers 404 once the link is off" 404 "$STATUS"
 request "$LIBRARY" GET "/api/share/$token"
 expect_equal "the document answers 404 once the link is off" 404 "$STATUS"
+wait_for_log "$LIBRARY" "glissando-library: clean-up deleted: link copies "
+pass "the library service cleans up link copies when it starts"
 docker logs "$LIBRARY" >"$WORK/log-library" 2>&1
 grep -q -F "glissando-library: GET /api/share/…/songs/0 404" "$WORK/log-library" &&
 	pass "the library service logs share requests with the token replaced" ||
