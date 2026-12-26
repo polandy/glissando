@@ -5,6 +5,8 @@
 # a way B session's command reaches a TV with its stream open.
 
 readonly JSON=(-H "Content-Type: application/json")
+# TEST-NET-3, reserved for documentation: no private range, so no trusted proxy.
+readonly PUBLIC_SUBNET=203.0.113.0/24
 
 json_field() { # name: its string value in $WORK/body
 	sed -n "s/.*\"$1\":\"\([A-Za-z0-9_-]*\)\".*/\1/p" "$WORK/body"
@@ -71,21 +73,61 @@ head -c 5000 /dev/zero | tr '\0' ' ' >"$WORK/large-body"
 request "$LIBRARY" POST /api/tv/sessions "${JSON[@]}" --data-binary "@$WORK/large-body"
 expect_equal "a TV request over 4 KiB answers 413" 413 "$STATUS"
 
-# An appending proxy leaves what the client wrote on the left of X-Forwarded-For; the address it
-# added itself, on the right, is the origin. Ten sessions is an origin's limit (SESSIONS.md).
-appended_keys=()
-for n in {1..11}; do
-	request "$LIBRARY" POST /api/tv/sessions "${JSON[@]}" --data-binary '{}' \
-		-H "X-Forwarded-For: 1.0.0.$n, 9.9.9.9"
-	expect_equal "session $n behind an appending proxy is made" 201 "$STATUS"
-	appended_keys+=("$(json_field tvKey)")
+# Each case: how the proxy sends X-Forwarded-For (N: a new number each time), and another client's.
+# Ten sessions is an origin's limit (SESSIONS.md): another client's session leaves the first one
+# standing, the origin's own eleventh replaces it.
+make_session() { # case name, curl arguments...: sets made_key
+	local name=$1
+	shift
+	request "$LIBRARY" POST /api/tv/sessions "${JSON[@]}" --data-binary '{}' "$@"
+	expect_equal "$name: a session is made" 201 "$STATUS"
+	made_key=$(json_field tvKey)
+}
+expect_session() { # name, expected error, key
+	request "$LIBRARY" GET "/api/tv/$3/show"
+	expect_equal "$1" "404 $2" "$STATUS $(json_field error)"
+}
+origin_cases=(
+	"a public client, the header appended to|1.0.0.N, 9.9.9.9|1.0.0.1, 9.9.9.8"
+	"a client at home, the header appended to|1.0.0.N, 192.168.77.50|1.0.0.1, 192.168.77.51"
+	"a client at home, the header replaced|192.168.78.50|192.168.78.51"
+	"an IPv6 client with a port|1.0.0.N, [2001:db8::50]:N|1.0.0.1, [2001:db8::51]:1"
+	"an IPv4 client with a port|1.0.0.N, 9.9.7.9:N|1.0.0.1, 9.9.7.8:1"
+)
+for case in "${origin_cases[@]}"; do
+	IFS='|' read -r name forwarded other <<<"$case"
+	for n in {1..10}; do
+		make_session "$name" -H "X-Forwarded-For: ${forwarded//N/$n}"
+		[ "$n" != 1 ] || first_key=$made_key
+	done
+	make_session "$name, another client" -H "X-Forwarded-For: $other"
+	expect_session "$name: another client is another origin" notShown "$first_key"
+	make_session "$name" -H "X-Forwarded-For: ${forwarded//N/11}"
+	expect_session "$name: what the client wrote makes no new origin" noSuchTv "$first_key"
 done
-request "$LIBRARY" GET "/api/tv/${appended_keys[1]}/show"
-expect_equal "the second session behind an appending proxy is still there" "404 notShown" \
-	"$STATUS $(json_field error)"
-request "$LIBRARY" GET "/api/tv/${appended_keys[0]}/show"
-expect_equal "the eleventh replaced the first: made-up addresses are one origin" "404 noSuchTv" \
-	"$STATUS $(json_field error)"
+
+# A proxy that adds a header line of its own leaves the client's line in front.
+for n in {1..11}; do
+	make_session "a header line of the proxy's own" -H "X-Forwarded-For: 1.0.0.$n" \
+		-H "X-Forwarded-For: 192.168.79.50"
+	[ "$n" != 1 ] || first_key=$made_key
+done
+expect_session "a header line of the proxy's own: it names the origin" noSuchTv "$first_key"
+
+# Reached over a public network, the header is the client's own and names nobody.
+docker network create --subnet "$PUBLIC_SUBNET" "$PUBLIC_NETWORK" >/dev/null
+docker network connect "$PUBLIC_NETWORK" "$LIBRARY"
+public_address=$(docker inspect --format \
+	"{{(index .NetworkSettings.Networks \"$PUBLIC_NETWORK\").IPAddress}}" "$LIBRARY")
+for n in {1..11}; do
+	made_key=$(curl --silent --max-time "$WAIT_SECONDS" "${JSON[@]}" --data-binary '{}' \
+		-H "X-Forwarded-For: 1.0.0.$n" "http://$public_address:8080/api/tv/sessions" |
+		sed -n 's/.*"tvKey":"\([A-Za-z0-9_-]*\)".*/\1/p')
+	expect_equal "a public peer: session $n is made" 22 "${#made_key}"
+	[ "$n" != 1 ] || first_key=$made_key
+done
+expect_session "a public peer: its own address is the origin" noSuchTv "$first_key"
+docker network disconnect "$PUBLIC_NETWORK" "$LIBRARY"
 
 request "$LIBRARY" GET "/r/$bound_secret"
 expect_equal "/r/<secret> answers remote.html, revalidated, without a referrer" \
