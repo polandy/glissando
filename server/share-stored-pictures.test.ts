@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { libraryHarness } from "./testing/library-harness";
+import type { PictureFileStore } from "./picture-files";
 import { createLinkCopy, jpeg, sha256 } from "./testing/link-copy";
 import { sharedLibrary, shareOf, SECOND_ASSET } from "./testing/shared-library";
 import { tvHarness } from "./tv/testing/tv-routes-harness";
@@ -86,6 +87,47 @@ describe("the picture check of a shared link copy", () => {
     const { library, token } = sharedLibrary();
     const answer = library.send("GET", `/internal/share-picture/${token}/1`);
     expect([answer.status, answer.headers]).toEqual([200, { [IMMICH_ASSET]: SECOND_ASSET }]);
+  });
+});
+
+/** From now on every file of the store reads `by` bytes longer than what was written. */
+function resizeFiles(store: PictureFileStore, by: number): void {
+  const size = store.size.bind(store);
+  vi.spyOn(store, "size").mockImplementation(async (slideshowId, hash) => {
+    const written = await size(slideshowId, hash);
+    return written === undefined ? undefined : written + by;
+  });
+}
+
+describe.each([
+  ["shorter", -1],
+  ["longer", 1],
+])("a stored picture whose file is %s than its row says", (_, by) => {
+  it("answers 404 noSuchPicture on the share picture check", async () => {
+    const library = libraryHarness();
+    const id = await createLinkCopy(library, jpeg(1));
+    const token = String(library.send("POST", shareOf(id), { body: {} }).json["token"]);
+    const check = () => library.sendLater("GET", `/internal/share-picture/${token}/0`);
+    expect((await check()).status).toBe(200);
+
+    resizeFiles(library.pictureFiles, by);
+    const answer = await check();
+
+    expect([answer.status, answer.json["error"]]).toEqual([404, "noSuchPicture"]);
+  });
+
+  it("answers 404 noSuchPicture on the TV picture check", async () => {
+    const tv = tvHarness();
+    const id = await createLinkCopy(tv.library, jpeg(1));
+    const { tvKey, remoteSecret } = tv.claimedSession();
+    tv.send("POST", `/api/library/tv/${remoteSecret}/show`, { body: { slideshowId: id } });
+    const check = () => tv.sendLater("GET", `/internal/tv-picture/${tvKey}/0`);
+    expect((await check()).status).toBe(200);
+
+    resizeFiles(tv.library.pictureFiles, by);
+    const answer = await check();
+
+    expect([answer.status, answer.json["error"]]).toEqual([404, "noSuchPicture"]);
   });
 });
 

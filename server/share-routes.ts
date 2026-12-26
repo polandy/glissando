@@ -173,7 +173,9 @@ export function shareRoutes(dependencies: LibraryHandlerDependencies) {
       ),
 
     pictureCheck: (token: string, position: string): LibraryAnswer =>
-      sharedBy(token, (record) => sharePictureCheckAnswer(pictureFiles, record, position)),
+      sharedBy(token, (record) =>
+        sharePictureCheckAnswer(repository, pictureFiles, record, position),
+      ),
   };
 }
 
@@ -236,13 +238,14 @@ const pictureNamed = (header: string, name: string): LibraryResponse => ({
 
 /** Where Caddy gets the picture at `position`: Immich's preview (ADR-0025) or a stored file (ADR-0070). */
 export function sharePictureCheckAnswer(
+  repository: LibraryRepository,
   pictureFiles: PictureFileStore,
   { id, document }: SlideshowRecord,
   position: string,
 ): LibraryAnswer {
   const picture = at(document.slideshow.pictures, position);
   if (picture?.storedPicture !== undefined) {
-    return storedPictureAnswer(pictureFiles, id, picture.storedPicture.sha256);
+    return storedPictureAnswer(repository, pictureFiles, id, picture.storedPicture.sha256);
   }
   const assetId = picture?.immichAssetId;
   return assetId === undefined || !IMMICH_ASSET_ID.test(assetId)
@@ -251,11 +254,14 @@ export function sharePictureCheckAnswer(
 }
 
 async function storedPictureAnswer(
+  repository: LibraryRepository,
   pictureFiles: PictureFileStore,
   slideshowId: string,
   sha256: string,
 ): Promise<LibraryResponse> {
-  return (await pictureFiles.size(slideshowId, sha256)) === undefined
+  const size = await pictureFiles.size(slideshowId, sha256);
+  // A file cut short by a crash is not there.
+  return size === undefined || size !== repository.findPicture(slideshowId, sha256)?.bytes
     ? noSuchPicture()
     : pictureNamed(STORED_PICTURE_HEADER, `${slideshowId}/${sha256}`);
 }
