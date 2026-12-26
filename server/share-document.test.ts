@@ -12,7 +12,9 @@ import { shareDocumentOf } from "./share-document";
 const ASSET_ID = "0b5a7c3e-1f2d-4e6a-9b8c-7d6e5f4a3b2c";
 const MUSIC_ID = "00000000-0000-4000-8000-00000000abcd";
 
-const picture = (overrides: Partial<ServerPicture> = {}): ServerPicture => ({
+type ImmichPicture = Extract<ServerPicture, { readonly immichAssetId: string }>;
+
+const picture = (overrides: Partial<ImmichPicture> = {}): ServerPicture => ({
   capturedAt: "2025-09-30T10:00:00Z",
   width: 1920,
   height: 1080,

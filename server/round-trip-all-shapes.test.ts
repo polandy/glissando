@@ -192,26 +192,18 @@ describe("the server shape", () => {
   });
 
   it("returns every field of a link copy, whose pictures are stored on the server", () => {
-    const copy: StoredSlideshow = {
-      ...SERVER_FIXTURE,
-      pictures: SERVER_FIXTURE.pictures.map((picture, index) => ({
-        ...withoutKeys(picture, [...SERVER_WITHHELD.picture, "focus", "immichAssetId"]),
-        id: `stored-${String(index).repeat(64)}`,
-      })) as StoredPicture[],
-    };
-    const cards = { openingCard: copy.openingCard, closingCard: copy.closingCard };
-    const swapped = JSON.parse(
-      JSON.stringify(cards)
-        .replaceAll("full-p1", `stored-${"0".repeat(64)}`)
-        .replaceAll("full-p2", `stored-${"1".repeat(64)}`),
-    ) as Partial<StoredSlideshow>;
-    const show = { ...copy, ...swapped };
-
-    const read = readServerDocument(json(serverDocumentFor(show)));
-
-    expect(storedSlideshowFrom(show.id, read)).toEqual(
-      withoutKeys(show, ["automaticChaptersOff", "chapterEdits", "addedChapters"]),
+    const pictures = SERVER_FIXTURE.pictures.map((picture) =>
+      withoutKeys(picture, [...SERVER_WITHHELD.picture, "immichAssetId"]),
     );
+    const copy = JSON.parse(
+      JSON.stringify({ ...withoutKeys(SERVER_FIXTURE, SERVER_WITHHELD.slideshow), pictures })
+        .replaceAll("full-p1", `stored-${"1".repeat(64)}`)
+        .replaceAll("full-p2", `stored-${"2".repeat(64)}`),
+    ) as Omit<StoredSlideshow, "id">;
+
+    const read = readServerDocument(json(serverDocumentFor({ ...copy, id: "copy" })));
+
+    expect(storedSlideshowFrom("copy", read)).toEqual({ ...copy, id: "copy" });
   });
 
   it("names every key of the stored slideshow, pictures and songs as carried or withheld", () => {

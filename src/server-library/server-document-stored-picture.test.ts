@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { StoredPicture, StoredSlideshow } from "../library/stored-slideshow";
 import { readServerDocument, serverDocumentFor, storedSlideshowFrom } from "./server-document";
-import { ASSET_A, readFails, slideshow, withFirstPicture } from "./server-document-fixtures";
+import {
+  ASSET_A,
+  readFails,
+  slideshow,
+  withFirstPicture,
+  without,
+  withSlideshow,
+} from "./server-document-fixtures";
 import { SLIDESHOW_KIND } from "./slideshow-kind";
 
 const HASH = "a1".repeat(32);
@@ -9,21 +16,14 @@ const HASH = "a1".repeat(32);
 /** The fixture slideshow, every picture the file `HASH` stored on the server. */
 const storedOnServer: StoredSlideshow = {
   ...slideshow,
-  pictures: slideshow.pictures.map(({ immichAssetId: _linked, ...picture }) => ({
-    ...picture,
-    id: `stored-${HASH}`,
-  })),
+  pictures: slideshow.pictures.map(
+    (picture) => ({ ...without(picture, "immichAssetId"), id: `stored-${HASH}` }) as StoredPicture,
+  ),
 };
 
 /** The document's JSON with `change` applied to its first picture, a stored one. */
 function withStoredPicture(change: Record<string, unknown>): unknown {
   return withFirstPicture({ immichAssetId: undefined, storedPicture: { sha256: HASH }, ...change });
-}
-
-/** The document's JSON with no pictures. */
-function withoutPictures(): unknown {
-  const written = serverDocumentFor(slideshow);
-  return { ...written, slideshow: { ...written.slideshow, pictures: [] } };
 }
 
 describe("a picture stored on the server", () => {
@@ -86,10 +86,13 @@ describe("a picture stored on the server", () => {
   });
 
   it("reads an empty picture list for a link copy only", () => {
-    const { slideshow: read } = readServerDocument(withoutPictures(), SLIDESHOW_KIND.linkCopy);
+    const { slideshow: read } = readServerDocument(
+      withSlideshow({ pictures: [] }),
+      SLIDESHOW_KIND.linkCopy,
+    );
     expect(read.title).toBe("Herbst in Wien");
     expect(read.pictures).toEqual([]);
-    expect(readFails(withoutPictures())).toBe(
+    expect(readFails(withSlideshow({ pictures: [] }))).toBe(
       "slideshow.pictures: expected at least one picture, got []",
     );
   });

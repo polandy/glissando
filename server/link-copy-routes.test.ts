@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import type { ServerDocument } from "../src/server-library/server-document";
-import { libraryHarness, sampleDocument } from "./testing/library-harness";
+import { libraryHarness, sampleDocument, type TestResponse } from "./testing/library-harness";
 
 const SLIDESHOWS = "/api/library/slideshows";
 const LINK_COPIES = `${SLIDESHOWS}?kind=linkCopy`;
@@ -16,10 +16,18 @@ const HASH_2 = sha256(jpeg(2));
 /** The sample document, its pictures the files `hashes` stored on the server. */
 function documentStoring(...hashes: readonly string[]): ServerDocument {
   const document = sampleDocument();
-  const pictures = document.slideshow.pictures.flatMap(({ immichAssetId: _linked, ...picture }) =>
-    hashes.map((hash) => ({ ...picture, storedPicture: { sha256: hash } })),
+  const pictures = document.slideshow.pictures.flatMap((picture) =>
+    hashes.map((hash) => ({
+      ...picture,
+      immichAssetId: undefined,
+      storedPicture: { sha256: hash },
+    })),
   );
   return { ...document, slideshow: { ...document.slideshow, pictures } };
+}
+
+function expectRefusal(response: TestResponse, status: number, error: string): void {
+  expect([response.status, response.json["error"]]).toEqual([status, error]);
 }
 
 /** The harness with a link copy that has no picture yet. */
@@ -41,7 +49,7 @@ function withLinkCopy() {
 }
 
 describe("a link copy", () => {
-  it("creates a link copy and keeps it out of the list", () => {
+  it("creates a link copy and keeps it out of the list", async () => {
     const { library, id } = withLinkCopy();
     const ordinary = library.create();
 
@@ -51,10 +59,6 @@ describe("a link copy", () => {
     const read = library.send("GET", at(id));
     expect(read.status).toBe(200);
     expect(read.json["document"]).toEqual(documentStoring());
-  });
-
-  it("deletes a link copy by its id", async () => {
-    const { library, id } = withLinkCopy();
     expect((await library.sendLater("DELETE", at(id))).status).toBe(204);
     expect(library.send("GET", at(id)).status).toBe(404);
   });
@@ -66,8 +70,7 @@ describe("a link copy", () => {
       const refused = library.send("POST", `${SLIDESHOWS}?kind=${kind}`, {
         body: documentStoring(),
       });
-      expect(refused.status).toBe(400);
-      expect(refused.json["error"]).toBe("invalidKind");
+      expectRefusal(refused, 400, "invalidKind");
       const ordinary = library.create();
       expect(library.send("GET", SLIDESHOWS).json["slideshows"]).toMatchObject([{ id: ordinary }]);
     },
@@ -76,35 +79,30 @@ describe("a link copy", () => {
   it("refuses stored pictures in an ordinary slideshow", () => {
     const library = libraryHarness();
     const created = library.send("POST", SLIDESHOWS, { body: documentStoring(HASH_1) });
-    expect(created.status).toBe(400);
-    expect(created.json["error"]).toBe("mixedPictures");
+    expectRefusal(created, 400, "mixedPictures");
 
     const id = library.create();
     const replaced = library.send("PUT", at(id), { body: documentStoring(HASH_1), headers: FIRST });
-    expect(replaced.status).toBe(400);
-    expect(replaced.json["error"]).toBe("mixedPictures");
+    expectRefusal(replaced, 400, "mixedPictures");
     expect(library.send("GET", at(id)).json["document"]).toEqual(sampleDocument());
   });
 
   it("refuses an ordinary slideshow without pictures", () => {
     const library = libraryHarness();
     const created = library.send("POST", SLIDESHOWS, { body: documentStoring() });
-    expect(created.status).toBe(400);
-    expect(created.json["error"]).toBe("invalidDocument");
+    expectRefusal(created, 400, "invalidDocument");
   });
 
   it("refuses Immich pictures in a link copy", async () => {
     const { library, id, upload, replace } = withLinkCopy();
     const created = library.send("POST", LINK_COPIES, { body: sampleDocument() });
-    expect(created.status).toBe(400);
-    expect(created.json["error"]).toBe("mixedPictures");
+    expectRefusal(created, 400, "mixedPictures");
 
     await upload(jpeg(1));
     const stored = documentStoring(HASH_1);
     const pictures = [...stored.slideshow.pictures, ...sampleDocument().slideshow.pictures];
     const replaced = replace({ ...stored, slideshow: { ...stored.slideshow, pictures } });
-    expect(replaced.status).toBe(400);
-    expect(replaced.json["error"]).toBe("mixedPictures");
+    expectRefusal(replaced, 400, "mixedPictures");
     expect(replaced.json["detail"]).toContain("slideshow.pictures[1]");
     expect(library.send("GET", at(id)).json["revision"]).toBe(1);
   });

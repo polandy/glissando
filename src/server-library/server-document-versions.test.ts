@@ -52,27 +52,12 @@ describe("reading an older server document", () => {
   });
 
   it.each(VERSIONS.slice(0, -1))("reads every older version as before: version %i", (version) => {
-    const stored = fixture(versionName(version))["slideshow"] as {
-      pictures: { immichAssetId: string }[];
-    };
+    const stored = fixture(versionName(version));
 
-    const { pictures } = readServerDocument(fixture(versionName(version))).slideshow;
+    const { pictures } = readServerDocument(stored).slideshow;
 
-    expect(pictures.map((picture) => picture.immichAssetId)).toEqual(
-      stored.pictures.map((picture) => picture.immichAssetId),
-    );
-  });
-
-  it("refuses a picture stored on the server in version 8, which only links Immich pictures", () => {
-    const { pictures } = fixture("08")["slideshow"] as { pictures: object[] };
-    const stored = pictures.map((picture) => ({
-      ...without(picture, "immichAssetId"),
-      storedPicture: { sha256: "a".repeat(64) },
-    }));
-
-    expect(readFails(withSlideshow("08", { pictures: stored }))).toContain(
-      "slideshow.pictures[0].storedPicture: expected one of",
-    );
+    const { pictures: before } = stored["slideshow"] as { pictures: object[] };
+    expect(pictures).toMatchObject(before);
   });
 
   it("reads a version 7 document as before, its motion automatic", () => {
@@ -132,6 +117,7 @@ describe("reading an older server document", () => {
     ["05", { energyPacing: true }, "energyPacing"],
     ["06", { repeatMusic: true }, "repeatMusic"],
     ["07", { motion: "strong" }, "motion"],
+    ["08", { pictures: [{ storedPicture: { sha256: "a".repeat(64) } }] }, "storedPicture"],
   ])("refuses in version %s a field only a later version carries", (name, change, reason) => {
     expect(readFails(withSlideshow(name, change))).toContain(reason);
   });

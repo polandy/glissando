@@ -2,6 +2,7 @@ import type { MusicBeats } from "../src/beats/music-beats";
 import type { MusicLoudness } from "../src/loudness/measure-loudness";
 import type { StoredFocus } from "../src/library/picture-focus";
 import type { ServerDocument } from "../src/server-library/server-document";
+import type { SlideshowKind } from "../src/server-library/slideshow-kind";
 
 /** What a `putPictureFocus` did: replaced the stored focus, or kept a newer one already there. */
 export type PutPictureFocusOutcome = "stored" | "newerKept";
@@ -12,6 +13,7 @@ export interface SlideshowRecord {
   readonly id: string;
   readonly revision: number;
   readonly createdAt: number;
+  readonly kind: SlideshowKind;
   readonly document: ServerDocument;
 }
 
@@ -45,7 +47,7 @@ export interface PictureRecord {
 export interface LibraryRepository {
   /** Runs `work` as one transaction: every write it makes, or none when it throws. */
   inTransaction<Result>(work: () => Result): Result;
-  /** Newest `createdAt` first; of two created at the same time, the later one first. */
+  /** Without the link copies; newest `createdAt` first, of two created at the same time the later. */
   listSlideshows(): SlideshowRecord[];
   findSlideshow(id: string): SlideshowRecord | undefined;
   insertSlideshow(record: SlideshowRecord): void;

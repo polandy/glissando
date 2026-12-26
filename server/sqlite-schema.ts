@@ -94,6 +94,11 @@ const SQLITE_SCHEMA_V6 = `
   );
 `;
 
+/** What a stored slideshow is; every row from before is a slideshow (`slideshow-kind.ts`). */
+const SQLITE_SCHEMA_V7 = `
+  ALTER TABLE slideshows ADD COLUMN kind TEXT NOT NULL DEFAULT 'slideshow';
+`;
+
 /** The version stamp the bytes-dropping step sets. */
 const DROP_BYTES_STEP_VERSION = 5;
 
@@ -150,6 +155,7 @@ export function sqliteSteps(options: SqliteMigrationOptions = {}): readonly Sche
     musicFilesStep(options),
     dropBytesStep(options),
     (database) => database.exec(SQLITE_SCHEMA_V6),
+    (database) => database.exec(SQLITE_SCHEMA_V7),
   ];
 }
 
