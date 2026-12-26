@@ -96,7 +96,7 @@ describe("MusicEditorScreen, the Essentials", () => {
 
 describe("MusicEditorScreen, the picture length row", () => {
   it("shows the picture length in a row and keeps the notice below", () => {
-    mountEditor(slideshowOfSongs(TWO, { mood: "calm" }));
+    mountEditor(slideshowOfSongs(TWO, { count: 10, mood: "calm" }));
 
     expect(collapsed(lengthRow())).toBe("Bilddauer Etwa 7 s je Bild · unter „Stimmung“ einstellen");
     expect(collapsed(notice())).toContain("Diashow");

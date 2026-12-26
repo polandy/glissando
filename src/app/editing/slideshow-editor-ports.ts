@@ -47,7 +47,6 @@ export interface SlideshowEditorPorts extends PairPorts {
   /** The undo toast's text after the slideshow's mood went back to Custom by the "Back to Custom" button. */
   readonly moodResetText: () => string;
   /** The undo toast's text after a single setting's edit left an active mood (ADR-0045). */
-  readonly moodNowCustomText: () => string;
   readonly moodLeftKeepsRestText: (mood: SlideshowMood) => string;
   readonly moodStyleResetText: () => string;
   /** The undo toast's text after the Mood sheet's "Repeat the music" (ADR-0047). */

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { getTranslator } from "../i18n/context";
   import Icon from "./Icon.svelte";
+  import Separated from "./Separated.svelte";
 
   /** The row that shows the picture length and leads to where it is set (MOOD.md). */
   let { value, onclick }: { value: string; onclick: () => void } = $props();
@@ -18,7 +19,7 @@
   <Icon name="clock" />
   <span class="text">
     <span class="label">{t("slideshow.pictureTimes")}</span>
-    <span class="value">{value}</span>
+    <span class="value"><Separated text={value} /></span>
   </span>
   <Icon name="chevronRight" />
 </button>

@@ -148,7 +148,7 @@ describe("MusicEditorScreen, between the songs", () => {
     mountEditor(slideshowOfSongs([song("a", 60_000)]));
 
     expect(text(".panel")).not.toContain("Zwischen den Songs");
-    expect(text(".panel")).toContain("Etwa 2,5\u00a0s je Bild");
+    expect(text(".panel")).toContain("Etwa 2,5 s je Bild");
   });
 
   it("crossfades by default and stores one after another, and back", () => {

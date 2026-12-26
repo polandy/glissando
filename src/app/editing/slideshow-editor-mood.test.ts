@@ -88,22 +88,24 @@ describe("SlideshowEditor, the slideshow's mood", () => {
     expect(slideshow).not.toHaveProperty("transition");
   });
 
-  it("setting the picture length while a mood is active turns the mood to Custom", async () => {
+  it("filling the music while a mood is active turns the mood to Custom", async () => {
     const { editor, toaster, store } = await setUp();
     editor.mood.set("calm");
     await editor.settled();
 
-    editor.setPictureLength("seconds");
+    editor.mood.setPictureLength(undefined);
 
     await editor.settled();
     expect(await store.getSlideshow("show")).not.toHaveProperty("mood");
-    expect(toaster.current?.text).toBe("Keine Stimmung ist an");
+    expect(toaster.current?.text).toBe(
+      "Keine Stimmung ist an. Alles andere bleibt wie bei „Ruhig“.",
+    );
   });
 
   it.each([
     ["transition", (editor: SlideshowEditor) => editor.mood.setTransition("alternate")],
-    ["picture length", (editor: SlideshowEditor) => editor.setPictureLength("seconds")],
-    ["seconds per picture", (editor: SlideshowEditor) => editor.setSecondsPerPicture(9)],
+    ["fill the music", (editor: SlideshowEditor) => editor.mood.setPictureLength(undefined)],
+    ["seconds per picture", (editor: SlideshowEditor) => editor.mood.setSeconds(9)],
   ])("the %s change's undo keeps what came in or was edited meanwhile", async (_, change) => {
     const { editor, toaster, store } = await setUp();
     editor.mood.set("calm");
@@ -120,12 +122,12 @@ describe("SlideshowEditor, the slideshow's mood", () => {
     expect({ ...saved, pictures: before.pictures }).toEqual(before);
   });
 
-  it("the picture length change's undo restores the mood as it was", async () => {
+  it("filling the music's undo restores the mood as it was", async () => {
     const { editor, toaster, store } = await setUp();
     editor.mood.set("calm");
     await editor.settled();
 
-    editor.setPictureLength("seconds");
+    editor.mood.setPictureLength(undefined);
     toaster.act();
 
     await editor.settled();
@@ -137,11 +139,13 @@ describe("SlideshowEditor, the slideshow's mood", () => {
     editor.mood.set("lively");
     await editor.settled();
 
-    editor.setSecondsPerPicture(4);
+    editor.mood.setSeconds(4);
 
     await editor.settled();
     expect(await store.getSlideshow("show")).not.toHaveProperty("mood");
-    expect(toaster.current?.text).toBe("Keine Stimmung ist an");
+    expect(toaster.current?.text).toBe(
+      "Keine Stimmung ist an. Alles andere bleibt wie bei „Lebhaft“.",
+    );
   });
 
   it("the seconds per picture change's undo restores the mood as it was", async () => {
@@ -149,7 +153,7 @@ describe("SlideshowEditor, the slideshow's mood", () => {
     editor.mood.set("lively");
     await editor.settled();
 
-    editor.setSecondsPerPicture(4);
+    editor.mood.setSeconds(4);
     toaster.act();
 
     await editor.settled();
@@ -163,48 +167,6 @@ describe("SlideshowEditor, the slideshow's mood", () => {
 
     editor.mood.setTransition("alternate");
 
-    expect(toaster.current).toBeNull();
-  });
-
-  it("leave writes the mood's settings into the single ones and drops the mood", async () => {
-    const { editor, toaster, store } = await setUp();
-    editor.mood.set("lively");
-    await editor.settled();
-
-    editor.mood.leave();
-
-    await editor.settled();
-    const slideshow = await store.getSlideshow("show");
-    expect(slideshow).not.toHaveProperty("mood");
-    expect(slideshow.pictureLength).toBe("seconds");
-    expect(slideshow.secondsPerPicture).toBe(3);
-    expect(slideshow.transition).toBe("alternate");
-    expect(toaster.current?.text).toBe("Keine Stimmung ist an");
-    expect(toaster.current?.action?.label).toBe("Rückgängig");
-  });
-
-  it("leave's undo restores the slideshow as it was before it left the mood", async () => {
-    const { editor, toaster, store } = await setUp();
-    editor.mood.set("lively");
-    await editor.settled();
-
-    editor.mood.leave();
-    toaster.act();
-
-    await editor.settled();
-    const slideshow = await store.getSlideshow("show");
-    expect(slideshow.mood).toBe("lively");
-    expect(slideshow).not.toHaveProperty("pictureLength");
-    expect(slideshow.secondsPerPicture).toBe(5);
-  });
-
-  it("leave while already Custom stores nothing and shows no toast", async () => {
-    const { editor, toaster, store } = await setUp();
-    const callsBefore = store.calls.length;
-
-    editor.mood.leave();
-
-    expect(store.calls.length).toBe(callsBefore);
     expect(toaster.current).toBeNull();
   });
 });

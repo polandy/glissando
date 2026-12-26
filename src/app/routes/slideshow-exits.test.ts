@@ -69,7 +69,6 @@ function editorOver(store: MemoryLibraryStore, toaster: Toaster): SlideshowEdito
     portraitPicturesResetText: () => "Hochformatbilder wieder automatisch",
     lookResetText: () => "Look entfernt",
     moodResetText: () => "Stimmung ausgeschaltet",
-    moodNowCustomText: () => "Keine Stimmung ist an",
     moodLeftKeepsRestText: () => "",
     moodStyleResetText: () => "",
     moodRepeatOnText: () => "",

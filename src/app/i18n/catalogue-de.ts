@@ -622,7 +622,6 @@ export const de = {
   "slideshow.moveNumberHigher": "Größere Bildnummer",
   // German copy of the slideshow's mood (ADR-0045); part of the German catalogue.
   "mood.resetDone": "Stimmung ausgeschaltet",
-  "mood.nowCustom": "Keine Stimmung ist an",
   "mood.leftKeepsRest": "Keine Stimmung ist an. Alles andere bleibt wie bei „{mood}“.",
   "mood.styleFold": "Übergänge und Bewegung",
   "mood.ownReset": "Zurück auf Automatisch",
@@ -633,8 +632,6 @@ export const de = {
   "mood.calm": "Ruhig",
   "mood.lively": "Lebhaft",
   "mood.custom": "Keine Stimmung",
-  "mood.pictureTimesWithBeats": "~{seconds} · {beats} Beats",
-  "mood.pictureTimesNoBeat": "~{seconds}",
   "mood.kenBurnsGentle": "Sanft",
   "mood.kenBurnsStrong": "Kräftig",
   "mood.calmSubtitle": "Langsam, sanft",
@@ -842,11 +839,9 @@ export const de = {
   "music.reason-excerpt-ends-early": "lang, weil der Ausschnitt vor dem Songende aufhört",
   "music.reason-track-ends": "aus, weil der Song von selbst endet",
   "music.pictureTimes": "Bilddauer",
-  "music.pictureLength": "Bilddauer",
+  "music.pictureLengthInMood": "Etwa {seconds} je Bild · unter „Stimmung“ einstellen",
   "music.aboutSecondsEach": "Je etwa {seconds}",
   "music.fillTheMusic": "Musik füllen",
-  "music.pictureTimesByMood": "Die Bilddauer wird durch die Stimmung {name} festgelegt — {value}",
-  "music.setOwnPictureTimes": "Selbst festlegen",
   "music.pictureChanges": "Bildwechsel",
   "music.beatsPerMinute": "{bpm} Schläge pro Minute",
   "music.onTheBeat": "Im Takt",
@@ -897,10 +892,6 @@ export const de = {
   "music.volumeListenCompare":
     "Während des Anhörens auf einen anderen Song tippen, um zu vergleichen.",
   "music.waveformReading": "Song wird gelesen …",
-  "music.infoPictureLength": "Über die Bilddauer",
-  "music.infoPictureLengthAbout":
-    "Je etwa {seconds}: Jedes Bild bleibt etwa so lange und wird kürzer, wenn die Musik früher endet, damit es mit ihr endet.",
-  "music.infoPictureLengthFill": "Musik füllen: Die Bilder teilen sich die Musik gleichmäßig.",
   "music.infoRepeatMusic": "Über Musik wiederholen",
   "music.infoRepeatMusicText":
     "Enden die Songs vor den Bildern, spielen sie wieder von vorn. Die Musik blendet mit dem letzten Bild aus.",

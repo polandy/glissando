@@ -52,7 +52,6 @@ describe("SlideshowEditor on a server slideshow, the playlist (ADR-0023)", () =>
       portraitPicturesResetText: () => "Hochformatbilder wieder automatisch",
       lookResetText: () => "Look entfernt",
       moodResetText: () => "Stimmung ausgeschaltet",
-      moodNowCustomText: () => "Keine Stimmung ist an",
       moodLeftKeepsRestText: () => "",
       moodStyleResetText: () => "",
       moodRepeatOnText: () => "",

@@ -7,10 +7,8 @@ import {
   type MusicTiming,
   type PlacedSong,
 } from "../../compose";
-import { moodTempo } from "../../compose/mood-settings";
 import { SEQUENCE_BETWEEN_SONGS } from "../../library/own-music";
 import { songIndex } from "../../library/slideshow-edits-songs";
-import type { SlideshowMood } from "../../library/slideshow-mood";
 import type { StoredSlideshow } from "../../library/stored-slideshow";
 import { excerptLoudnessLufs, excerptPeakDbfs } from "../../loudness";
 import { volumeListenPlan, type VolumeListenPlan } from "./listen-preview";
@@ -23,7 +21,6 @@ import {
 import {
   NO_SONGS_LOUDNESS_KNOWN,
   slideshowTimes,
-  songBeats,
   songBeatsStatus,
   songLoudnessStatus,
   type SongsBeatsStatus,
@@ -43,20 +40,6 @@ export interface FadeView<Reason> {
   readonly own: boolean;
   /** Why the automatic choice is what it is, also while an own one is set. */
   readonly reason: Reason;
-}
-
-/** How long the pictures without a chosen duration last (ADR-0022). */
-export interface PictureLengthView {
-  /** They last `secondsPerPicture` each; otherwise they fill the music. */
-  readonly ownSeconds: boolean;
-  readonly secondsPerPicture: number;
-}
-
-/** The slideshow's mood pacing the picture length instead of `PictureLengthView` (ADR-0045). */
-export interface MoodPictureLengthView {
-  readonly mood: SlideshowMood;
-  /** The tempo the mood paces to; absent without a song that gives one (`moodTempo`). */
-  readonly beatsPerMinute: number | undefined;
 }
 
 export interface MusicEditorView {
@@ -83,9 +66,6 @@ export interface MusicEditorView {
   readonly slideChanges: readonly SlideChange[];
   /** The beats the pictures change on, while they do. */
   readonly beatTicks: readonly BeatTick[];
-  readonly pictureLength: PictureLengthView;
-  /** Set instead of `pictureLength` while the slideshow has a mood (ADR-0045). */
-  readonly moodPictureLength: MoodPictureLengthView | undefined;
   readonly pictureChanges: PictureChangesView;
   readonly fadeIn: FadeView<FadeInReason>;
   readonly fadeOut: FadeView<FadeOutReason>;
@@ -150,8 +130,6 @@ export function musicEditorView(
   const joinsPrevious = index > 0 && stored.betweenSongs !== SEQUENCE_BETWEEN_SONGS;
   const joinsNext =
     index < stored.songs.length - 1 && stored.betweenSongs !== SEQUENCE_BETWEEN_SONGS;
-  const moodBeatsPerMinute =
-    stored.mood === undefined ? undefined : moodTempo(stored, songBeats(beats));
   return {
     songId,
     songNumber: index + 1,
@@ -168,14 +146,6 @@ export function musicEditorView(
     audibleEndMs: heardEndMs,
     slideChanges: slideChanges(durationsMs, atMs, startMs, heardEndMs, beatsMs),
     beatTicks: beatTicks(pictureChanges, status),
-    pictureLength: {
-      ownSeconds: stored.pictureLength !== undefined,
-      secondsPerPicture: stored.secondsPerPicture,
-    },
-    moodPictureLength:
-      stored.mood === undefined
-        ? undefined
-        : { mood: stored.mood, beatsPerMinute: moodBeatsPerMinute },
     pictureChanges,
     fadeIn: {
       ms: fadeInMs,

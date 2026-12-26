@@ -1,13 +1,14 @@
 /** Shared set-up of the music editor's browser tests. */
 import { flushSync } from "svelte";
 import type { BetweenSongs, MusicTrim, PictureChanges } from "../../library/own-music";
-import type { PictureLength } from "../../library/picture-length";
+import { setOwnSecondsPerPicture } from "../../library/slideshow-edits-timing";
 import type { StoredMusic, StoredPicture, StoredSlideshow } from "../../library/stored-slideshow";
 import type { SampleTrack, SampleTrackId } from "../../sample-music/sample-tracks";
 import type { BeatsStatus } from "../beats/music-beats-known";
 import type { LoudnessStatus } from "../loudness/music-loudness-known";
 import type { SongsBeatsStatus, SongsLoudnessStatus } from "./slideshow-times";
 import { FakeScheduler } from "../../ui-kit/testing/fake-scheduler";
+import { moodSheetPortsOf } from "../screens/slideshow/mood-sheet-ports-fixture";
 import type { SamplePreview } from "../sample-music/sample-preview";
 import { mountWithTranslator } from "../testing/mount-with-translator";
 import { reactiveProps } from "../testing/reactive-props.svelte";
@@ -111,9 +112,6 @@ export function mountEditor(
     listenVolumes: 0,
     toggleOriginals: 0,
     pictureChanges: [] as (PictureChanges | undefined)[],
-    pictureLength: [] as (PictureLength | undefined)[],
-    secondsPerPicture: [] as number[],
-    setOwnPictureTimes: 0,
     selected: [] as string[],
     moves: [] as string[],
     removed: [] as string[],
@@ -127,8 +125,11 @@ export function mountEditor(
   };
   const songId = slideshow.songs[0]?.id ?? null;
   const notAdded: (trackId: SampleTrackId) => boolean = () => false;
+  const storeSeconds = (seconds: number): void =>
+    set({ slideshow: setOwnSecondsPerPicture(props.slideshow, seconds) });
   const props = reactiveProps({
     slideshow,
+    moodSheet: moodSheetPortsOf(slideshow, storeSeconds),
     selectedSongId: songId,
     beats: new Map(slideshow.songs.map(({ id }) => [id, beats])) as SongsBeatsStatus,
     loudness: new Map(slideshow.songs.map(({ id }) => [id, loudness])) as SongsLoudnessStatus,
@@ -150,9 +151,6 @@ export function mountEditor(
     onVolume: (volumeDb: number | undefined) => calls.volumes.push(volumeDb),
     onVolumeReset: () => (calls.volumeResets += 1),
     onPictureChanges: (changes: PictureChanges | undefined) => calls.pictureChanges.push(changes),
-    onPictureLength: (length: PictureLength | undefined) => calls.pictureLength.push(length),
-    onSecondsPerPicture: (seconds: number) => calls.secondsPerPicture.push(seconds),
-    onSetOwnPictureTimes: () => (calls.setOwnPictureTimes += 1),
     onListen: (kind: ListenKind) => calls.listens.push(kind),
     onStopListening: () => (calls.stops += 1),
     onListenVolume: () => (calls.listenVolumes += 1),
@@ -171,6 +169,9 @@ export function mountEditor(
   destroy = mounted.destroy;
   const set = (changes: Partial<typeof props>) => {
     Object.assign(props, changes);
+    if (changes.slideshow !== undefined) {
+      props.moodSheet = moodSheetPortsOf(changes.slideshow, storeSeconds);
+    }
     flushSync();
   };
   return { target: mounted.target, calls, set };

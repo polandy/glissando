@@ -1,6 +1,5 @@
 import { flushSync } from "svelte";
 import { afterEach, describe, expect, it } from "vitest";
-import { MAX_SECONDS_PER_PICTURE, MIN_SECONDS_PER_PICTURE } from "../../library/stored-slideshow";
 import { mountWithTranslator } from "../testing/mount-with-translator";
 import Header from "./Header.svelte";
 import Toast from "./Toast.svelte";
