@@ -11,6 +11,7 @@ import {
   LIBRARY_PATH,
   MUSIC_PATH,
   notFound,
+  PICTURES_PATH_PART,
   segmentsUnder,
   SHARE_PATH,
   SHARE_PICTURE_CHECK_PATH,
@@ -19,8 +20,10 @@ import {
   type LibraryRequest,
   type LibraryResponse,
 } from "./library-http";
-import type { MusicFileStore } from "./music-files";
+import { isMusicHash, type MusicFileStore } from "./music-files";
 import { musicRoutes } from "./music-routes";
+import type { PictureFileStore } from "./picture-files";
+import { pictureRoutes } from "./picture-routes";
 import { shareRoutes } from "./share-routes";
 import { redactShareTokens, type RandomBytes } from "./share-token";
 import { slideshowRoutes } from "./slideshow-routes";
@@ -29,6 +32,8 @@ export interface LibraryHandlerDependencies {
   readonly repository: LibraryRepository;
   /** Where the music files live (`server/music-files.ts`). */
   readonly musicFiles: MusicFileStore;
+  /** Where the picture files slideshows keep for a link live (`server/picture-files.ts`). */
+  readonly pictureFiles: PictureFileStore;
   /** Milliseconds since the epoch. */
   readonly now: () => number;
   /** A new, unique id for a slideshow or music. */
@@ -56,6 +61,7 @@ export function createLibraryHandler(dependencies: LibraryHandlerDependencies): 
   const music = musicRoutes(dependencies);
   const share = shareRoutes(dependencies);
   const focus = focusRoutes(dependencies);
+  const pictures = pictureRoutes(dependencies);
 
   const discovery = () => jsonResponse(HTTP_STATUS.ok, DISCOVERY);
   const routesFor = (path: string): MethodRoutes => {
@@ -81,6 +87,16 @@ export function createLibraryHandler(dependencies: LibraryHandlerDependencies): 
         POST: (request) => share.share(slideshowId, request),
         PUT: (request) => share.changeExpiry(slideshowId, request),
         DELETE: () => share.unshare(slideshowId),
+      };
+    }
+    if (slideshowId !== undefined && slideshowPart === PICTURES_PATH_PART) {
+      const [hash, ...rest] = beyondSlideshow;
+      if (hash === undefined || !isMusicHash(hash) || rest.length > 0) return {};
+      const read = (request: LibraryRequest) => pictures.read(slideshowId, hash, request);
+      return {
+        PUT: (request) => pictures.put(slideshowId, hash, request),
+        GET: read,
+        HEAD: read,
       };
     }
     if (slideshowId !== undefined && slideshowPart === FOCUS_PATH_PART) {

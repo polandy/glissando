@@ -1,0 +1,45 @@
+# ADR-0070: The Glissando server keeps picture copies for a link to a device slideshow
+
+**Status:** accepted. Supersedes in part ADR-0018 (its sentence "The server stores slideshows,
+never pictures").
+
+## Context
+
+A share link (`docs/dev/SHARE_LINK.md`) exists only for a server slideshow, whose pictures are
+Immich assets the server can hand out. A slideshow on a device cannot get a link: its pictures
+are files on that device, and the user was told to rebuild the slideshow from Immich first. That
+is a lot of work for "send this to grandma", and impossible for pictures that are not in Immich.
+
+## Options weighed
+
+- **Tell the user to move the slideshow to the server** — what the app says today; it works only
+  for pictures that are in Immich, and a rebuilt slideshow loses its device-only pictures.
+- **Send a video instead** — the export exists, but a video is large to send, plays at one
+  resolution and is no living link the user can turn off.
+- **A hosted relay outside the user's server** — rejected: the pictures would leave the user's own
+  machines, which breaks the privacy promise of the README ("Your pictures never leave your
+  device").
+- **A copy on the user's own Glissando server** — chosen.
+
+## Decision
+
+- **The server may keep copies of a device slideshow's pictures**, made when the user asks for a
+  link and removed when the link is turned off. They stay on the user's own Glissando server.
+  The server part comes first: it keeps the copies and removes them with their slideshow; making
+  them for a link and removing them when the link is turned off follow with the link itself.
+- **One folder per slideshow**: `<data dir>/pictures/<slideshowId>/<sha256>`, each file named by
+  the SHA-256 of its JPEG bytes, recorded in the table `pictures (slideshow_id, sha256, bytes,
+created_at)` (schema version 6). Deleting the slideshow deletes its rows and its folder.
+- **Limits**: one picture is at most 8 MiB, one slideshow's pictures at most 2 GiB together.
+- **"Copies, not sync" (ADR-0018) stays**: a copy is not kept in sync with the device by itself;
+  a later edit on the device reaches the copy only when it is uploaded again.
+- The routes and their answers: `docs/dev/server_library/PICTURE_FILES.md`.
+
+## Consequences
+
+- The server's disk use grows with every linked device slideshow, bounded per slideshow by the
+  quota; the setup guide says so.
+- The backup of the data volume must cover the `pictures/` folder, not only the database.
+- The privacy sentences in the app and the README stay true only as "on this device or your own
+  Glissando server"; the task that lets the app make such a link changes them.
+- Copies nobody links any more are not cleaned up yet.

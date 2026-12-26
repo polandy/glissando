@@ -43,7 +43,7 @@ function assertMusicHash(hash: string): void {
 }
 
 /** Running digest and length of a stream, kept apart from where the bytes go. */
-function createContentFingerprint() {
+export function createContentFingerprint() {
   const hash = createHash("sha256");
   let size = 0;
   return {
@@ -118,8 +118,9 @@ export function createMemoryMusicFileStore(): MemoryMusicFileStore {
 
 /** Music files on disk: written to a temporary name, hashed on the way, renamed to the hash. */
 
-const TEMP_PREFIX = "upload-";
-const TEMP_SUFFIX = ".tmp";
+/** The name of an upload under way, `upload-<uuid>.tmp`, beside the files it becomes one of. */
+export const TEMP_PREFIX = "upload-";
+export const TEMP_SUFFIX = ".tmp";
 const NOT_FOUND = "ENOENT";
 
 export interface FsMusicFileOperations {
@@ -128,7 +129,7 @@ export interface FsMusicFileOperations {
 
 const realOperations: FsMusicFileOperations = { rename };
 
-function isMissing(error: unknown): boolean {
+export function isMissing(error: unknown): boolean {
   return error instanceof Error && (error as { code?: string }).code === NOT_FOUND;
 }
 
@@ -144,7 +145,8 @@ function finish(target: WriteStream): Promise<void> {
   );
 }
 
-async function streamToFile(chunks: AsyncIterable<Uint8Array>, path: string) {
+/** Writes the chunks to a new file at `path`, answering their hash and size. */
+export async function streamToFile(chunks: AsyncIterable<Uint8Array>, path: string) {
   const fingerprint = createContentFingerprint();
   const target = createWriteStream(path, { flags: "wx" });
   // A stream failure also reaches the write callbacks; without a listener it would be uncaught.

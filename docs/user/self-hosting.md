@@ -141,9 +141,12 @@ a variable starting with `IMMICH_` or `GLISSANDO_` is not one of the above (a ty
 ## 3. Optional: slideshows on the server
 
 With a data volume, Glissando also keeps slideshows on the server: every device at home can play
-and edit them, and their photos stay in Immich, linked rather than copied. Only the slideshows
-themselves and their music are stored in the volume, in one SQLite database
-(`library.sqlite`). Add a volume and `GLISSANDO_DATA_DIR` to the service from step 2:
+and edit them, and their photos stay in Immich, linked rather than copied. The volume stores the
+slideshows themselves and their music: the slideshows in one SQLite database
+(`library.sqlite`), the music files in its `music/` folder. The volume also holds a `pictures/`
+folder for copies of a device slideshow's pictures that a link to it needs, at most 8 MiB a
+picture and 2 GiB a slideshow, so plan disk space for them; this Glissando does not make such
+copies yet. Add a volume and `GLISSANDO_DATA_DIR` to the service from step 2:
 
 ```yaml
 services:
@@ -166,8 +169,8 @@ directory of the host instead (`./glissando-data:/data`), make it writable for u
 
 **Everyone who can open your Glissando can change and delete the slideshows on the server** — the
 app asks before deleting, but there is no sign-in of its own; protect it as described above.
-**Back up the volume** with your other backups: a deleted or changed slideshow cannot be restored
-from Glissando. Glissando can copy the database while it runs: with `docker exec`, replace
+**Back up the volume** with your other backups, its `music/` and `pictures/` folders included: a
+deleted or changed slideshow cannot be restored from Glissando. Glissando can copy the database while it runs: with `docker exec`, replace
 `glissando` by your container's name and the file name by one that does not exist yet:
 
 ```sh

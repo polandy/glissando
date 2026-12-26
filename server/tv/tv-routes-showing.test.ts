@@ -138,10 +138,10 @@ describe("the slideshow a way A TV shows", () => {
     expect([response.status, response.json["error"]]).toEqual([404, "notShown"]);
   });
 
-  it("answers 404 notShown once the chosen slideshow is deleted", () => {
+  it("answers 404 notShown once the chosen slideshow is deleted", async () => {
     const { tv, tvKey, slideshowId } = showing();
     expect(tv.send("GET", `/api/tv/${tvKey}/show`).status).toBe(200);
-    tv.library.send("DELETE", `/api/library/slideshows/${slideshowId}`);
+    await tv.library.sendLater("DELETE", `/api/library/slideshows/${slideshowId}`);
     expect(tv.send("GET", `/api/tv/${tvKey}/show`).json["error"]).toBe("notShown");
   });
 
