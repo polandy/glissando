@@ -1,11 +1,8 @@
 // Spec: docs/dev/share_link/END_TO_END.md
-import { expect, type Locator, type Page, test } from "@playwright/test";
-import { createSlideshow, GERMAN_BROWSER } from "./support/app";
-import { openApp } from "./support/browser";
-import { fakeGlissandoServer, type FakeGlissandoServer } from "./support/fake-glissando-server";
-import { pictureTakenOn } from "./support/media";
+import { expect, type Page, test } from "@playwright/test";
+import { GERMAN_BROWSER } from "./support/app";
+import { COPY_NOTE, makeDeviceLink, openDeviceLinkSheet } from "./support/device-link";
 import { expectNoSidewaysOverflow } from "./support/overflow";
-import { openShare } from "./support/share";
 
 test.use(GERMAN_BROWSER);
 
@@ -13,28 +10,6 @@ const PHONES = [
   { width: 320, height: 640 },
   { width: 412, height: 915 },
 ] as const;
-const COPY_NOTE = "Legt dazu erst eine Kopie auf deinem Glissando-Server ab.";
-
-/** A slideshow of two pictures on this device, the fake Glissando server on, its link sheet open. */
-async function openDeviceLinkSheet(
-  page: Page,
-): Promise<{ server: FakeGlissandoServer; sheet: Locator }> {
-  let jpeg: Uint8Array | null = null;
-  const server = await fakeGlissandoServer(page, () => {
-    if (jpeg === null) throw new Error("a photo was asked for before the case made one");
-    return jpeg;
-  });
-  await openApp(page);
-  jpeg = (await pictureTakenOn(page, "photo.jpg", "2019-07-02", "#4db6ac")).buffer;
-  await createSlideshow(page, ["2019-07-02", "2019-07-03"]);
-  const chooser = await openShare(page);
-  const row = chooser.getByRole("button", { name: /^Link schicken/ });
-  await expect(row).toContainText(COPY_NOTE);
-  await row.click();
-  const sheet = page.getByRole("dialog", { name: "Link schicken" });
-  await expect(sheet).toContainText("Diese Diashow liegt auf diesem Gerät.");
-  return { server, sheet };
-}
 
 async function expectFitsPhones(page: Page, state: string): Promise<void> {
   const size = page.viewportSize();
@@ -56,13 +31,10 @@ test("E2E-203 a slideshow on this device gets a link through a copy on the Gliss
   await expect(sheet.getByRole("button", { name: "Link erstellen" })).toBeVisible();
   expect(server.slideshows).toEqual([]);
 
-  await sheet.getByRole("button", { name: "Link erstellen" }).click();
-  const link = sheet.getByRole("status", { name: "Link" });
-  await expect(link).toHaveText(/\/s\/[\w-]{22}$/);
+  const url = await makeDeviceLink(sheet);
   await expect(sheet).toContainText(/Zeigt die Diashow, wie sie am .+ war\./);
   await expect(sheet.getByRole("button", { name: "Link aktualisieren" })).toBeVisible();
   expect(server.slideshows.map((record) => record.linkCopyPictures?.size)).toEqual([2]);
-  const url = (await link.textContent()) ?? "";
 
   const recipient = await page.context().newPage();
   server.attachPage(recipient);
@@ -80,8 +52,7 @@ test("E2E-204 turning the link off removes the copy, and the sheet fits a phone 
   const { server, sheet } = await openDeviceLinkSheet(page);
   await expect(sheet.getByRole("button", { name: "Link erstellen" })).toBeVisible();
   await expectFitsPhones(page, "before");
-  await sheet.getByRole("button", { name: "Link erstellen" }).click();
-  await expect(sheet.getByRole("status", { name: "Link" })).toHaveText(/\/s\/[\w-]{22}$/);
+  await makeDeviceLink(sheet);
   expect(server.slideshows).toHaveLength(1);
   await expectFitsPhones(page, "link");
 

@@ -4,6 +4,8 @@ import { flushSync, type Component } from "svelte";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { page, server } from "vitest/browser";
 import type { ExportMenuState } from "../glissando-file/export-menu";
+import { GARDEN, LAKE } from "../link-list/testing/fake-link-list-api";
+import { mountLinks, unmountLinks } from "../link-list/testing/links-step-harness";
 import DeleteDialog from "../screens/slideshow/DeleteDialog.svelte";
 import { details } from "../screens/slideshow/mood-sheet-browser-harness";
 import MoodStyleFold from "../screens/slideshow/MoodStyleFold.svelte";
@@ -143,6 +145,16 @@ describe.skipIf(!canEmulate).each(THEMES)("sheet touch targets, %s theme", (them
     });
 
     expect(touchTargetViolations(target)).toEqual([]);
+  });
+
+  it("gives every control of the list of links a 44 px square", async () => {
+    const list = mountLinks([LAKE, GARDEN]);
+    destroy = unmountLinks;
+    expect(list.entry()?.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+    await list.open();
+
+    expect(list.sheet().querySelectorAll("li button")).toHaveLength(3);
+    expect(touchTargetViolations(list.sheet())).toEqual([]);
   });
 
   it("gives every item of the more menu a 44 px square", () => {
