@@ -99,7 +99,7 @@
   const selection = $derived(withoutRemoved(storedSelection, order));
   const showBar = $derived(selection.ids.size > 0 || selection.several);
   // The route builds the rows once, for the screen's lifetime.
-  const tv = initialOf(() => new SlideshowTv(serverRows?.tv ?? null));
+  const tv = initialOf(() => new SlideshowTv(serverRows));
   onMount(() => tv.watch());
 
   function openTv(fromShare: boolean): void {
@@ -163,6 +163,7 @@
         {pulsePlay}
         onTv={tv.session === null ? undefined : () => openTv(false)}
         tvRunning={tv.runningCode !== null}
+        serverReachable={tv.serverReachable}
         {onAddPictures}
         {newPictureIds}
         bind:selection={() => selection, (next) => (storedSelection = next)}
@@ -268,6 +269,7 @@
   {newHtmlExport}
   onShowOnTv={tv.session === null ? undefined : () => openTv(true)}
   runningTvCode={tv.runningCode}
+  serverReachable={tv.serverReachable}
   {onDelete}
 />
 

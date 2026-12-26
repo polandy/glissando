@@ -1313,6 +1313,7 @@ export const de = {
   "share.tvTitle": "Auf einem Fernseher zeigen",
   "share.tvText": "Dein Handy wird zur Fernbedienung",
   "share.tvRunning": "Läuft auf Fernseher {code}",
+  "share.needsServer": "Braucht eine Verbindung zu deinem Glissando-Server.",
   "share.groupKeep": "Behalten oder umziehen",
   "share.videoTitle": "Video schicken",
   "share.videoText": "Eine Datei für einen Messenger · dauert etwa so lange wie die Diashow",

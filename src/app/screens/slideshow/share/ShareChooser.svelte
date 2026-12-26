@@ -31,6 +31,7 @@
     onChooseFile,
     onChooseTv,
     runningTvCode = null,
+    serverReachable = true,
     onClose,
   }: {
     subject: ShareSubject;
@@ -48,6 +49,8 @@
     onChooseTv?: (() => void) | undefined;
     /** The TV code this slideshow plays on. */
     runningTvCode?: string | null;
+    /** False: the link and TV rows need the server and wait for it. */
+    serverReachable?: boolean;
     onClose: () => void;
   } = $props();
 
@@ -56,6 +59,11 @@
   const { t, formatBytes } = translator;
   const server = $derived(link.kind === "server" ? link : null);
   const onDevice = $derived(link.kind === "device");
+  const needsServer = $derived(serverReachable ? null : t("share.needsServer"));
+
+  const tvText = $derived(
+    runningTvCode === null ? t("share.tvText") : t("share.tvRunning", { code: runningTvCode }),
+  );
 
   const fileText = $derived.by(() => {
     if (exportState.kind === "this") {
@@ -93,22 +101,25 @@
       <ShareOption
         icon="link"
         title={t("share.rowTitle")}
-        text={t("share.rowText")}
-        badge={best}
+        text={needsServer ?? t("share.rowText")}
+        badge={serverReachable ? best : undefined}
+        waiting={!serverReachable}
         onChoose={onChooseLink}
       />
     {:else if server?.shared?.expired}
       <ShareOption
         icon="link"
         title={t("share.rowExpiredTitle")}
-        text={t("share.rowExpiredText")}
+        text={needsServer ?? t("share.rowExpiredText")}
+        waiting={!serverReachable}
         onChoose={onChooseLink}
       />
     {:else if server !== null}
       <ShareOption
         icon="link"
         title={t("share.rowSharedTitle")}
-        text={t("share.rowSharedText")}
+        text={needsServer ?? t("share.rowSharedText")}
+        waiting={!serverReachable}
         onChoose={onChooseLink}
       >
         {#snippet badge()}
@@ -121,7 +132,7 @@
       title={t("share.videoTitle")}
       text={t("share.videoText")}
       note={videoNoApple ? t("videoExport.appleNote") : undefined}
-      badge={server === null ? best : undefined}
+      badge={server === null || !serverReachable ? best : undefined}
       onChoose={onChooseVideo}
     />
     {#if onDevice}
@@ -134,10 +145,9 @@
       <ShareOption
         icon="tv"
         title={t("share.tvTitle")}
-        text={runningTvCode === null
-          ? t("share.tvText")
-          : t("share.tvRunning", { code: runningTvCode })}
-        badge={runningTvCode === null ? undefined : live}
+        text={needsServer ?? tvText}
+        badge={runningTvCode === null || !serverReachable ? undefined : live}
+        waiting={!serverReachable}
         onChoose={onChooseTv}
       />
     </section>

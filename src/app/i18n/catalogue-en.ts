@@ -1292,6 +1292,7 @@ export const en: Catalogue = {
   "share.tvTitle": "Show on a TV",
   "share.tvText": "Your phone becomes the remote",
   "share.tvRunning": "Showing on TV {code}",
+  "share.needsServer": "Needs a connection to your Glissando server.",
   "share.groupKeep": "Keep or move",
   "share.videoTitle": "Send a video",
   "share.videoText": "A file for a messenger · takes about as long as the slideshow",

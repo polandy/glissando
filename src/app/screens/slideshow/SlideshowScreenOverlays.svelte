@@ -33,6 +33,7 @@
     newHtmlExport,
     onShowOnTv,
     runningTvCode,
+    serverReachable,
     setAside,
     onDelete,
   }: {
@@ -54,6 +55,7 @@
     newHtmlExport: () => HtmlExportSession;
     onShowOnTv: (() => void) | undefined;
     runningTvCode: string | null;
+    serverReachable: boolean;
     setAside: SetAsideOffer | undefined;
     onDelete: () => void;
   } = $props();
@@ -75,6 +77,7 @@
     {newHtmlExport}
     {onShowOnTv}
     {runningTvCode}
+    {serverReachable}
     onClose={close}
   />
 {:else if open === "focus"}

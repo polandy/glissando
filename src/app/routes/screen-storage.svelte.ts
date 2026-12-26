@@ -14,7 +14,10 @@ export type StorageCopy = Exclude<StorageAction, "removeMissing">;
 export interface ScreenStoragePorts {
   readonly home: SlideshowHome;
   readonly slideshowId: string;
-  readonly sessions: Pick<ServerSlideshowSessions, "newShareLinkSession" | "newTvSession">;
+  readonly sessions: Pick<
+    ServerSlideshowSessions,
+    "newShareLinkSession" | "newTvSession" | "reachability"
+  >;
   readonly thumbnails: {
     /** Pictures Immich no longer has. */
     readonly missing: ReadonlySet<string>;
@@ -40,6 +43,7 @@ export class ScreenStorage {
         ? {
             shareLink: sessions.newShareLinkSession(slideshowId),
             tv: sessions.newTvSession(slideshowId),
+            reachability: sessions.reachability,
           }
         : null;
   }

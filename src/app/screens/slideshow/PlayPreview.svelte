@@ -11,6 +11,7 @@
     pulse = false,
     onTv,
     tvRunning = false,
+    serverReachable = true,
   }: {
     coverUrl: string;
     durationSeconds: number;
@@ -20,11 +21,14 @@
     onTv?: (() => void) | undefined;
     /** This slideshow plays on a TV. */
     tvRunning?: boolean;
+    /** False: "On TV" needs the server and waits for it. */
+    serverReachable?: boolean;
   } = $props();
 
   const { t, formatTotalDuration } = getTranslator();
 
   let tvButton = $state<HTMLButtonElement>();
+  const reasonId = $props.id();
 
   export function focusTv(): void {
     tvButton?.focus();
@@ -40,13 +44,25 @@
     </span>
   </button>
   {#if onTv !== undefined}
-    <button bind:this={tvButton} class="tv" type="button" onclick={onTv}>
+    <button
+      bind:this={tvButton}
+      class="tv"
+      type="button"
+      aria-disabled={!serverReachable}
+      aria-describedby={serverReachable ? undefined : reasonId}
+      onclick={() => {
+        if (serverReachable) onTv();
+      }}
+    >
       <span class="pill">
         <Icon name="tv" />
         {#if tvRunning}<i class="dot"></i>{t("tvSheet.coverRunning")}
         {:else}{t("tvSheet.coverButton")}{/if}
       </span>
     </button>
+    {#if !serverReachable}
+      <span id={reasonId} class="sr-only">{t("share.needsServer")}</span>
+    {/if}
   {/if}
 </div>
 
@@ -110,6 +126,20 @@
     outline: var(--gl-focus-ring-photo);
     outline-offset: var(--gl-focus-offset);
     box-shadow: var(--gl-focus-band-photo);
+  }
+  .tv[aria-disabled="true"] {
+    cursor: default;
+  }
+  .tv[aria-disabled="true"] .pill {
+    color: var(--gl-muted);
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .pill {
     display: inline-flex;
