@@ -99,19 +99,22 @@ describe("the library header while the library loads", () => {
     "keeps the gear in place when New slideshow appears at %i × %i",
     async (width, height) => {
       await page.viewport(width, height);
-      const gearRight = (target: HTMLElement) =>
-        target.querySelector<HTMLElement>("button.gear")?.getBoundingClientRect().right;
+      const gearRight = (target: HTMLElement): number => {
+        const button = target.querySelector<HTMLElement>("button.gear");
+        if (button === null) throw new Error("the gear is missing");
+        return button.getBoundingClientRect().right;
+      };
+      const hasCreate = (target: HTMLElement) =>
+        target.querySelector(".actions .btn.primary") !== null;
 
-      const waitingGear = page.getByRole("button", { name: "Einstellungen · neue Version bereit" });
       const loading = mountStart(null);
-      await expect.element(waitingGear).toBeInTheDocument();
-      expect(create().query()).toBeNull();
+      expect(hasCreate(loading.target)).toBe(false);
       const before = gearRight(loading.target);
       loading.destroy();
 
       const loaded = mountStart({ slideshows: [], offline: false });
       destroy = loaded.destroy;
-      await expect.element(create().first()).toBeInTheDocument();
+      expect(hasCreate(loaded.target)).toBe(true);
       expect(gearRight(loaded.target)).toBe(before);
     },
   );
