@@ -3,7 +3,7 @@
 - **Header** ([HEADER.md](HEADER.md)): the 56 px bar on every screen, with the export's and the
   faces-and-subjects search's progress.
 - **Start** (`screens/StartScreen.svelte`): in the header a gear ("Settings", opens the
-  settings sheet, [SETTINGS.md](SETTINGS.md)) and, with slideshows, "New slideshow"; the large logo while the library is empty, with the
+  settings sheet, [SETTINGS.md](SETTINGS.md)) and, with slideshows, "New slideshow" left of it (the gear never moves as the library loads); the large logo while the library is empty, with the
   hero line and "New slideshow"; it also shows on a first launch over a filled library, so the
   start animation always plays; under the hero's "New slideshow" a ghost button "Open .glissando
   file". With slideshows: "Library / Your slideshows" with an "Open file" button beside it and a

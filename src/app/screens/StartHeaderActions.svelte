@@ -21,17 +21,7 @@
   const gearLabel = $derived(updateWaiting ? "settings.openUpdateReady" : "settings.open");
 </script>
 
-<button
-  class="icon-btn gear"
-  type="button"
-  title={t(gearLabel)}
-  aria-label={t(gearLabel)}
-  onclick={onSettings}
->
-  <Icon name="gear" />
-  {#if updateWaiting}<span class="badge"></span>{/if}
-</button>
-<!-- An empty library has the large button in the hero instead. -->
+<!-- Left of the gear, so the gear stays put when it appears; an empty library has the large button in the hero instead. -->
 {#if showNew}
   <button
     class="btn primary"
@@ -46,6 +36,16 @@
     <span class="short">{t("start.newShort")}</span>
   </button>
 {/if}
+<button
+  class="icon-btn gear"
+  type="button"
+  title={t(gearLabel)}
+  aria-label={t(gearLabel)}
+  onclick={onSettings}
+>
+  <Icon name="gear" />
+  {#if updateWaiting}<span class="badge"></span>{/if}
+</button>
 
 <style>
   .gear {
