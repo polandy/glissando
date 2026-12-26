@@ -37,7 +37,9 @@ a `: keep-alive` comment every `KEEP_ALIVE_MS` (25 s) from `main.ts`'s timer so 
 the connection. Each event is `event: <name>` and `data: <JSON>`. A stream of a session that
 ended answers 404 `noSuchTv` before it opens; a client that left while its request was read
 never opens its stream, so it never counts as present; the service ends every open stream when
-it stops.
+it stops. A client that leaves more than `MAX_UNREAD_BYTES` (64 KiB) of its stream unread is
+dropped (the connection is destroyed, without `end`) and counts as gone, so a stalled reader
+cannot fill the service's memory; a live page reconnects as after any lost stream.
 
 - **TV stream**: first `snapshot` `{ "claimed": boolean, "showing": boolean, "remotePresent": boolean }`, then
   `claimed` `{}` (way A: the phone claimed the code), `show` `{}`, `command` `<Command>`,

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   KEEP_ALIVE_MS,
+  MAX_UNREAD_BYTES,
   pipeEventStream,
   streamAnswer,
   type StreamEvent,
@@ -14,6 +15,7 @@ function edge({ destroyed = false } = {}) {
   const heads: [number, Record<string, string>][] = [];
   const closeListeners: (() => void)[] = [];
   let ended = false;
+  let destroyCalls = 0;
   const response: StreamResponse = {
     writeHead: (status, headers) => heads.push([status, { ...headers }]),
     write: (chunk) => written.push(chunk),
@@ -22,6 +24,14 @@ function edge({ destroyed = false } = {}) {
     },
     once: (_, listener) => closeListeners.push(listener),
     destroyed,
+    // A client that never reads: nothing written ever leaves the buffer.
+    get writableLength() {
+      return written.reduce((total, chunk) => total + chunk.length, 0);
+    },
+    // Node emits `close` after `destroy` returns; the test fires it with `clientLeaves`.
+    destroy: () => {
+      destroyCalls++;
+    },
   };
   const repeats: { everyMs: number; action: () => void; cancelled: boolean }[] = [];
   const repeat = (everyMs: number, action: () => void) => {
@@ -38,6 +48,7 @@ function edge({ destroyed = false } = {}) {
     heads,
     repeats,
     isEnded: () => ended,
+    destroyCalls: () => destroyCalls,
     clientLeaves: () => closeListeners.forEach((listener) => listener()),
   };
 }
@@ -117,6 +128,29 @@ describe("an event stream on the HTTP response", () => {
     opened[0]?.send({ name: "state", data: {} });
     expect([isEnded(), repeats[0]?.cancelled]).toEqual([true, true]);
     expect(written).toEqual(["event: end\ndata: {}\n\n"]);
+  });
+
+  it("drops a client that reads nothing once MAX_UNREAD_BYTES, 64 KiB, wait for it", () => {
+    const { response, repeat, written, repeats, destroyCalls, clientLeaves } = edge();
+    const { answer, opened, closedByClient } = drivenAnswer();
+    pipeEventStream(answer, response, repeat);
+    const title = "x".repeat(4000);
+    while (destroyCalls() === 0 && written.length < 100) {
+      opened[0]?.send({ name: "state", data: { title } });
+    }
+    expect(MAX_UNREAD_BYTES).toBe(64 * 1024);
+    const sent = written.length;
+    expect(response.writableLength).toBeGreaterThan(MAX_UNREAD_BYTES);
+    expect(response.writableLength - (written.at(-1)?.length ?? 0)).toBeLessThanOrEqual(
+      MAX_UNREAD_BYTES,
+    );
+    expect([destroyCalls(), repeats[0]?.cancelled]).toEqual([1, true]);
+
+    opened[0]?.send({ name: "state", data: { title } });
+    repeats[0]?.action();
+    expect([written.length, destroyCalls()]).toEqual([sent, 1]);
+    clientLeaves();
+    expect(closedByClient()).toBe(1);
   });
 
   it("ends the response when the edge ends it, as at shutdown", () => {

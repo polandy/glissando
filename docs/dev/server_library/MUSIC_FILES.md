@@ -8,6 +8,9 @@ in-memory one for tests; `server/node-modules.d.ts` types the Node modules it us
 - **Write** streams the chunks into a temp file in the same directory while hashing, then
   renames it to the hash name: atomic, and the same content twice is one file.
 - **Crash safety**: a crash before the rename leaves only a temp file, which the next open
-  of the store removes; a named file is always complete.
+  of the store removes; a named file is always complete. The temp file is fsynced before the
+  rename and the folder after it, so a write that answered has survived a power loss too. The fsync
+  is its own injected step (not `createWriteStream`'s `flush`), so a test sees its order. The
+  migration's `writeMusicFileSync` does the same.
 - **Not yet used**: `main.ts` opens the store on the configured data directory, no route
   reads or writes it yet.
