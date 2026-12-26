@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { SlideshowNotFoundError } from "../../library/library-store";
 import { ServerLibraryUnavailableError } from "../../server-library/server-library-client";
-import { SlideshowChangedError } from "../../server-library/server-slideshow-store";
+import { SlideshowChangedError } from "../../library/library-store";
 import { committing, GONE_TEXT, setUp, SHOW_1 } from "./testing/add-pictures-flow-fixtures";
 
 describe("AddPicturesFlow committing", () => {
@@ -78,7 +78,10 @@ describe("AddPicturesFlow committing", () => {
     expect(flow.session).toBe(sessions[0]);
     expect(sessions[0]?.refreshedWith).toEqual(["Renamed elsewhere"]);
     expect(toasts).toEqual([
-      { text: "Changed on another device. Showing the latest version.", tone: "info" },
+      {
+        text: "Changed in another window or on another device. Showing the latest version.",
+        tone: "info",
+      },
     ]);
     expect(flow.committing).toBe(false);
     expect(opened).toEqual([{ screen: "add", slideshowId: "s1" }]);
