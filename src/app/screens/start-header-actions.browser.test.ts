@@ -46,21 +46,11 @@ describe("StartHeaderActions", () => {
   });
 });
 
-const VIEWPORTS = [
-  [320, 640],
-  [360, 800],
-  [390, 844],
-  [412, 915],
-  [1194, 834],
-] as const;
+function mountStart(server: { slideshows: never[]; offline: boolean } | null) {
+  return mountWithTranslator(StartScreen, {
 
-describe.each(["light", "dark"])("the library header, %s theme", (theme) => {
-  it.each(VIEWPORTS)("does not scroll sideways at %i × %i", async (width, height) => {
-    await page.viewport(width, height);
-    document.documentElement.setAttribute("data-theme", theme);
-    const mounted = mountWithTranslator(StartScreen, {
       slideshows: [],
-      server: { slideshows: [], offline: false },
+      server,
       focusSearches: new Map(),
       serverFocusSearches: new Map(),
       updateWaiting: true,
@@ -77,7 +67,22 @@ describe.each(["light", "dark"])("the library header, %s theme", (theme) => {
       onSetUpFrame: () => {},
       onHideFrameCard: () => {},
       statusBar: createRawSnippet(() => ({ render: () => "<footer></footer>" })),
-    });
+  });
+}
+
+const VIEWPORTS = [
+  [320, 640],
+  [360, 800],
+  [390, 844],
+  [412, 915],
+  [1194, 834],
+] as const;
+
+describe.each(["light", "dark"])("the library header, %s theme", (theme) => {
+  it.each(VIEWPORTS)("does not scroll sideways at %i × %i", async (width, height) => {
+    await page.viewport(width, height);
+    document.documentElement.setAttribute("data-theme", theme);
+    const mounted = mountStart({ slideshows: [], offline: false });
     destroy = mounted.destroy;
     await expect.element(create().first()).toBeInTheDocument();
 
@@ -87,5 +92,24 @@ describe.each(["light", "dark"])("the library header, %s theme", (theme) => {
       (element) => element.getBoundingClientRect().right > root.clientWidth,
     );
     expect(past).toEqual([]);
+  });
+});
+
+describe("the library header while the library loads", () => {
+  it.each(VIEWPORTS)("keeps the gear in place when New slideshow appears at %i × %i", async (width, height) => {
+    await page.viewport(width, height);
+    const gearRight = (target: HTMLElement) =>
+      target.querySelector<HTMLElement>("button.gear")?.getBoundingClientRect().right;
+
+    const loading = mountStart(null);
+    await expect.element(gear()).toBeInTheDocument();
+    expect(create().query()).toBeNull();
+    const before = gearRight(loading.target);
+    loading.destroy();
+
+    const loaded = mountStart({ slideshows: [], offline: false });
+    destroy = loaded.destroy;
+    await expect.element(create().first()).toBeInTheDocument();
+    expect(gearRight(loaded.target)).toBe(before);
   });
 });
