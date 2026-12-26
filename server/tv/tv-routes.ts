@@ -274,7 +274,9 @@ export function createTvHandler({
     if (checkedKey !== undefined && position !== undefined && checkBeyond.length === 0) {
       return {
         GET: () =>
-          shownTo(checkedKey, (record) => sharePictureCheckAnswer(pictureFiles, record, position)),
+          shownTo(checkedKey, (record) =>
+            sharePictureCheckAnswer(repository, pictureFiles, record, position),
+          ),
       };
     }
     return {};
