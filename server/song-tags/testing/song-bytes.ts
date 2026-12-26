@@ -44,6 +44,18 @@ export function id3v2({ footer = false } = {}): Uint8Array {
 
 export const id3v1 = () => join("TAG", MARKER, zeros(125 - MARKER.length));
 
+/** The older lyrics tag, which only its two names bound. */
+export const lyrics3v1 = () => join("LYRICSBEGIN", MARKER, "LYRICSEND");
+
+export function lyrics3v2(): Uint8Array {
+  const digits = (value: number, width: number) => String(value).padStart(width, "0");
+  const fields = join("LYRICSBEGIN", "EAR", digits(MARKER.length, 5), MARKER);
+  return join(fields, digits(fields.length, 6), "LYRICS200");
+}
+
+/** The 227 bytes some writers put in front of an ID3v1 tag, for longer names. */
+export const enhancedId3v1 = () => join("TAG+", MARKER, zeros(223 - MARKER.length));
+
 export function apeTag(): Uint8Array {
   const item = join(u32le(MARKER.length), u32le(0), "Artist", [0], MARKER);
   const edge = (flags: number) =>

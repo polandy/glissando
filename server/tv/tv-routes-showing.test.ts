@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { sampleDocument } from "../testing/library-harness";
 import { asText, AUDIO, id3v2, join, MARKER } from "../song-tags/testing/song-bytes";
 import { tvHarness } from "./testing/tv-routes-harness";
@@ -119,6 +119,11 @@ describe("the slideshow a way A TV shows", () => {
     expect(asText(song)).toContain(MARKER);
     expect(sent).not.toContain(MARKER);
     expect(sent.slice(id3v2().length)).toBe(asText(AUDIO));
+
+    const reads = vi.spyOn(tv.library.musicFiles, "read");
+    await tv.sendLater("GET", `/api/tv/${tvKey}/show/songs/0`);
+    // The tags are looked for once, not at each request.
+    expect(reads).toHaveBeenCalledTimes(1);
   });
 
   it("answers a song's bytes and a picture's Immich asset for Caddy", async () => {

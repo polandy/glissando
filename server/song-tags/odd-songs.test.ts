@@ -53,6 +53,14 @@ describe("an oddly written song", () => {
     expect(await untagged(file)).toEqual(file);
   });
 
+  it.each([
+    ["a Lyrics3 tag whose size leads elsewhere", join(AUDIO, "000004LYRICS200")],
+    ["a Lyrics3 tag larger than the file", join(AUDIO, "999999LYRICS200")],
+    ["an older Lyrics3 tag without its beginning", join(AUDIO, "LYRICSEND")],
+  ])("takes %s for sound", async (_, file) => {
+    expect(await untagged(file)).toEqual(file);
+  });
+
   it("blanks an MP4's last box, whose size of 0 means up to the end", async () => {
     const read = await untagged(
       join(box("ftyp", "M4A "), box("mdat", AUDIO), u32(0), "udta", MARKER),

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { libraryHarness, sampleDocument } from "./testing/library-harness";
 import { shareOf } from "./testing/shared-library";
 import { asText, AUDIO, id3v1, id3v2, join, MARKER } from "./song-tags/testing/song-bytes";
@@ -40,6 +40,17 @@ describe("a shared song's tags", () => {
     expect(response.headers["content-range"]).toBe(`bytes 0-${end}/${SONG.length}`);
     expect(text(response.body)).not.toContain(MARKER);
     expect(text(response.body).endsWith(text(AUDIO.subarray(0, 10)))).toBe(true);
+  });
+
+  it("are looked for once, not at each request", async () => {
+    const { library, path } = await sharedSong();
+    await library.sendLater("GET", path);
+    const reads = vi.spyOn(library.musicFiles, "read");
+
+    const response = await library.sendLater("GET", path, { headers: { range: "bytes=0-99" } });
+
+    expect(text(response.body)).not.toContain(MARKER);
+    expect(reads).toHaveBeenCalledTimes(1);
   });
 
   it("stay in the song behind the sign-in, whose ETag a recipient's never equals", async () => {

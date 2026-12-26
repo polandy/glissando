@@ -1,15 +1,18 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createMemoryMusicFileStore } from "../music-files";
 import {
   apeTag,
   asText,
   AUDIO,
   box,
+  enhancedId3v1,
   flacFile,
   id3v1,
   id3v2,
   join,
   latin1,
+  lyrics3v1,
+  lyrics3v2,
   MARKER,
   mp4File,
   oggChecksum,
@@ -46,6 +49,13 @@ const TAGGED_FILES: readonly [string, Uint8Array][] = [
   ["an MP3 with ID3v2, APE and ID3v1 tags", join(id3v2(), AUDIO, apeTag(), id3v1())],
   ["an MP3 with two ID3v2 tags in front", join(id3v2({ footer: true }), id3v2(), AUDIO)],
   ["an MP3 with an ID3v2 tag at its end", join(AUDIO, id3v2({ footer: true }))],
+  ["an MP3 with Lyrics3 and ID3v1 tags", join(AUDIO, lyrics3v2(), id3v1())],
+  ["an MP3 with the older Lyrics3 tag", join(AUDIO, lyrics3v1(), id3v1())],
+  ["an MP3 with an extended ID3v1 tag", join(AUDIO, enhancedId3v1(), id3v1())],
+  ["an Ogg Vorbis with tags behind it", join(vorbisStream(), apeTag(), id3v1())],
+  ["a WAV with tags behind it", join(wavFile(), apeTag(), id3v1())],
+  ["an M4A with tags behind it", join(mp4File(), apeTag(), id3v1())],
+  ["a WebM with tags behind it", join(webmFile(), apeTag(), id3v1())],
   ["a FLAC", flacFile()],
   ["a FLAC between ID3 tags", join(id3v2(), flacFile(), id3v1())],
   ["a WAV", wavFile()],
@@ -115,6 +125,31 @@ describe("a song read without its tags", () => {
     expect(read.slice(0, 10)).toEqual(tag.slice(0, 10));
     expect(read.slice(10, tag.length).every((byte) => byte === 0)).toBe(true);
     expect(read.slice(tag.length)).toEqual(AUDIO);
+  });
+
+  it.each([
+    ["a WAV", wavFile()],
+    ["an M4A", mp4File()],
+    ["an Ogg", vorbisStream()],
+    ["a WebM", webmFile()],
+  ])("leaves no letter of an ID3v1 title behind %s", async (_, file) => {
+    const read = await untagged(join(file, id3v1()));
+    expect(asText(read.slice(file.length))).toBe(`TAG${"\0".repeat(125)}`);
+  });
+
+  it("looks through a file for its tags once, however often it is read", async () => {
+    const store = createMemoryMusicFileStore();
+    const { hash } = store.putSync(vorbisStream());
+    const reads = vi.spyOn(store, "read");
+    const songs = withoutSongTags(store);
+    const whole = await collected(await songs.read(hash));
+    expect(reads.mock.calls.length).toBeGreaterThan(1);
+    reads.mockClear();
+
+    const range = { start: 40, end: whole.length - 1 };
+    expect(await collected(await songs.read(hash, range))).toEqual(whole.slice(40));
+
+    expect(reads.mock.calls).toEqual([[hash, range]]);
   });
 
   it("turns a FLAC's comments, pictures and application data into padding blocks", async () => {
