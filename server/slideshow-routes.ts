@@ -157,14 +157,14 @@ export function slideshowRoutes({
       }
       return repository.inTransaction(() => {
         const current = repository.findSlideshow(id);
-        const read = readDocument(request, current?.kind ?? SLIDESHOW_KIND.slideshow);
+        if (current === undefined) {
+          return notFound();
+        }
+        const read = readDocument(request, current.kind);
         if (read.kind === "refused") {
           return read.response;
         }
         const { document } = read;
-        if (current === undefined) {
-          return notFound();
-        }
         if (ifMatch !== entityTag(current.revision)) {
           return errorResponse(
             HTTP_STATUS.preconditionFailed,

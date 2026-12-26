@@ -76,4 +76,5 @@ slideshow; fetching it by id still fails loud.
 
 In the app a server slideshow is a `StoredSlideshow` whose pictures' `id` is their
 `immichAssetId`, or `stored-<sha256>` for a stored picture, and whose songs' `id` is their `musicId`.
-The same stored picture twice in a slideshow has the same `id` twice.
+The same stored picture twice in a slideshow has the same `id` twice, so a
+card that names the second is written back naming the first, the same file.

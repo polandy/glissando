@@ -21,7 +21,7 @@ changes. A link copy uses the slideshow routes of `HTTP_API.md`, with these diff
 | `POST /api/library/slideshows?kind=linkCopy`   | creates a link copy; without `kind`, an ordinary slideshow; 400 `invalidKind` for any other value (`slideshow` too) or a repeated `kind` |
 | `POST`, `PUT` with a picture of the wrong kind | 400 `mixedPictures`, naming the first: a link copy holds only `storedPicture` entries, an ordinary slideshow none                        |
 | `POST`, `PUT` naming a picture not stored      | 409 `missingPictures` with `{ "missing": [ "<sha256>" ] }`, each hash once                                                               |
-| `GET /api/library/slideshows`                  | lists no link copy; `GET`, `PUT` and `DELETE` by id reach it                                                                             |
+| `GET /api/library/slideshows`                  | lists no link copy; `GET`, `PUT` and `DELETE` by id reach it, 404 once it is deleted                                                     |
 
 - **Order for a client**: create the link copy with an empty `pictures` list, upload the pictures,
   then replace the document. The files belong to the slideshow, so a new copy has none stored.
