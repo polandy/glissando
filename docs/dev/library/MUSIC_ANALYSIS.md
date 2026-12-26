@@ -43,9 +43,11 @@ the receiver analyses again.
 A write commits its transaction explicitly (`commit()`) as soon as its last request is placed —
 right away for a plain write, in the read's callback for one that reads first. Chromium aborts a
 transaction still open when the page unloads, so an edit followed at once by a reload would
-otherwise be lost. Every edit starts its write synchronously in the event that made it.
+otherwise be lost. Every edit starts its write synchronously in the event that made it: the
+composed length (`stampingComposedDuration`) is stamped by a second write once the record is
+written and the songs' beats and loudness are read.
 
-A removal claims the removed picture's media in `imports` (below) before the record without it
+A removal claims the removed picture's media, a video slide's clip (`video.mediaId`) included, in `imports` (below) before the record without it
 is stored, and releases the claim once its undo toast is gone: undone (after the restoring save
 is queued), dismissed, replaced by another toast, ended by a move, or the screen left. So a
 clean-up in any tab spares that media while Undo can still bring the picture back; afterwards it

@@ -30,7 +30,7 @@ export interface LibraryStore {
   listSlideshows(): Promise<readonly StoredSlideshow[]>;
   /** Throws `SlideshowNotFoundError` for an unknown id. */
   getSlideshow(id: string): Promise<StoredSlideshow>;
-  /** In one transaction, also deletes the media only it references, with focus, beats, loudness. */
+  /** In one transaction, also deletes the media only it references and no claim holds, with focus, beats, loudness. */
   deleteSlideshow(id: string): Promise<void>;
   /** `signal` cancels a download where reading the picture needs one. */
   pictureBlob(id: string, signal?: AbortSignal): Promise<Blob>;

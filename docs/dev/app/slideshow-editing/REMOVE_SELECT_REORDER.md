@@ -7,7 +7,7 @@
   shown add up ("3 pictures removed") and one Undo puts them all back where they were. Any move
   ends that batch and dismisses the toast, so Undo never puts pictures back at positions that
   shifted meanwhile; leaving the screen dismisses it too. While the toast shows, the removed
-  pictures' media is claimed against the clean-up (`docs/dev/LIBRARY.md`). The last picture stays: "Remove" looks disabled but stays focusable and clickable (`aria-disabled`), and it and
+  pictures' media, a video slide's clip included, is claimed against the clean-up (`docs/dev/LIBRARY.md`). The last picture stays: "Remove" looks disabled but stays focusable and clickable (`aria-disabled`), and it and
   Delete answer with the toast "The last picture stays. To get rid of it, delete the whole
   slideshow.", keeping the selection.
 - **Select and reorder** (mockup:
