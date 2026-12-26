@@ -12,7 +12,10 @@ when the offer is dismissed, the slideshow is deleted, or all are taken in and s
 over; a reload loses the list but not the record, which then lapses. A record older
 than one day (`CLAIM_SPARED_FOR_MS`, from a tab that crashed) is dropped and its media deleted.
 The clean-up reads the references and claims and deletes in one transaction, a deleted
-picture's focus and a deleted track's beats included.
+picture's focus and a deleted track's beats included. Deleting a slideshow (`deleteSlideshow`) reads
+the claims in its own transaction too and leaves media any claim holds, a stale one included, since it
+takes no clock; the next clean-up deletes it once it is neither referenced nor freshly claimed. So an
+Undo in another window still finds the media when a copy naming it is deleted meanwhile.
 
 ## An import that was cut off
 

@@ -36,7 +36,10 @@ export class RemovalUndo {
     // A batch exists only while its toast is shown (see #closed).
     const ongoing = this.#batch;
     const claimId = ongoing?.claimId ?? this.#ports.newId();
-    this.#ports.track(this.#ports.store.claimMedia(claimId, this.#ports.now(), removed.picture.id));
+    const { store, now } = this.#ports;
+    this.#ports.track(store.claimMedia(claimId, now(), removed.picture.id));
+    const clip = removed.picture.video?.mediaId;
+    if (clip !== undefined) this.#ports.track(store.claimMedia(claimId, now(), clip));
     const removals = [...(ongoing?.removals ?? []), removed];
     const toast: ToastMessage = {
       text: this.#ports.removedText(removals.length),

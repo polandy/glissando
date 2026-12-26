@@ -27,12 +27,14 @@ export function referencedMediaIds(slideshows: readonly StoredSlideshow[]): Set<
   return ids;
 }
 
-/** The media ids `deleted` uses that none of the `remaining` slideshows uses. */
+/** The media ids `deleted` uses that no other of the `slideshows` uses and no claim holds. */
 export function mediaOnlyIn(
   deleted: StoredSlideshow,
-  remaining: readonly StoredSlideshow[],
+  slideshows: readonly StoredSlideshow[],
+  claims: readonly MediaClaim[],
 ): string[] {
-  const kept = referencedMediaIds(remaining);
+  const kept = referencedMediaIds(slideshows.filter(({ id }) => id !== deleted.id));
+  claims.forEach((claim) => claim.mediaIds.forEach((id) => kept.add(id)));
   return [...referencedMediaIds([deleted])].filter((id) => !kept.has(id));
 }
 

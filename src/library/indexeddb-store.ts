@@ -109,10 +109,11 @@ export class IndexedDbLibraryStore implements LibraryStore {
   /** Reads the other records and deletes in one transaction, so a concurrent save cannot interleave. */
   deleteSlideshow(id: string): Promise<void> {
     let found = true;
-    const deleted = this.#update([SLIDESHOWS, ...MEDIA_KEYED_STORES], (transaction) => {
+    const deleted = this.#update([SLIDESHOWS, IMPORTS, ...MEDIA_KEYED_STORES], (transaction) => {
       const slideshows = transaction.objectStore(SLIDESHOWS);
       const all = slideshows.getAll();
-      all.onsuccess = () => {
+      const claims = transaction.objectStore(IMPORTS).getAll();
+      claims.onsuccess = () => {
         const records = all.result as StoredSlideshow[];
         const record = records.find((slideshow) => slideshow.id === id);
         if (record === undefined) {
@@ -120,8 +121,8 @@ export class IndexedDbLibraryStore implements LibraryStore {
           return;
         }
         slideshows.delete(id);
-        const remaining = records.filter((slideshow) => slideshow.id !== id);
-        for (const mediaId of mediaOnlyIn(record, remaining)) {
+        const held = claims.result as MediaClaim[]; // cast: the store holds only claims
+        for (const mediaId of mediaOnlyIn(record, records, held)) {
           for (const name of MEDIA_KEYED_STORES) {
             transaction.objectStore(name).delete(mediaId);
           }
