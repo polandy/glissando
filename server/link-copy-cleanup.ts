@@ -26,13 +26,14 @@ export function startLinkCopyCleanup(dependencies: CleanupDependencies): void {
 }
 
 async function cleanUp(dependencies: CleanupDependencies): Promise<void> {
-  const { repository, picturesDirectory, now, log } = dependencies;
+  const { repository, picturesDirectory, now, log, logError } = dependencies;
   const startedAt = now();
   const copies = await deleteOutdatedCopies(dependencies, startedAt);
   const files = await deleteOrphanedPictures({
     directory: picturesDirectory,
     writtenBefore: startedAt - UPLOAD_GRACE_MS,
     isNamed: (slideshowId, name) => repository.findPicture(slideshowId, name) !== undefined,
+    logError,
   });
   log(`clean-up deleted: link copies ${copies}, orphaned picture files ${files}`);
 }

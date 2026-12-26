@@ -106,15 +106,17 @@ async function start(): Promise<void> {
   const server = createServer(
     (request, response) => void serve(handlers, dependencies, request, response),
   );
-  server.listen(config.port, LOOPBACK, () => log(`listening on ${LOOPBACK}:${config.port}`));
-  startLinkCopyCleanup({
-    repository,
-    pictureFiles,
-    picturesDirectory,
-    now,
-    repeatEvery,
-    log,
-    logError,
+  server.listen(config.port, LOOPBACK, () => {
+    log(`listening on ${LOOPBACK}:${config.port}`);
+    startLinkCopyCleanup({
+      repository,
+      pictureFiles,
+      picturesDirectory,
+      now,
+      repeatEvery,
+      log,
+      logError,
+    });
   });
   const shutdown = createShutdown({
     closeServer: (done) => server.close(done),

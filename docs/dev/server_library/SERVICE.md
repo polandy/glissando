@@ -45,8 +45,10 @@
     in that folder is not the service's and stays, and so does an emptied slideshow folder.
 
   It never deletes an ordinary slideshow. Each run logs
-  `clean-up deleted: link copies <n>, orphaned picture files <n>`; a copy that cannot be deleted is
-  logged to stderr and tried again the next day, the others still go.
+  `clean-up deleted: link copies <n>, orphaned picture files <n>`. A copy that cannot be deleted or a
+  slideshow folder that cannot be cleaned up is logged to stderr and tried again the next day; the
+  others still go. Only a run that cannot read the database or `pictures/` itself logs
+  `clean-up failed` instead.
 
 - **Backup** (`server/backup.ts`): `glissando-library.mjs backup <file>`, run beside the service,
   writes the database into the new file (`VACUUM INTO`), then copies `pictures/` and `music/` into the
