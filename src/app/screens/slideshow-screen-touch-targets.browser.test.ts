@@ -33,6 +33,10 @@ afterEach(async () => {
   await emulateCoarsePointer(false);
 });
 
+const pictureLengthRow = () =>
+  [...document.querySelectorAll("button")].find((button) =>
+    button.textContent.trim().startsWith("Bilddauer"),
+  );
 const openDialog = () => document.querySelector<HTMLDialogElement>("dialog[open]");
 
 /** Opens a panel tile's sheet and returns it. */
@@ -54,6 +58,7 @@ describe.skipIf(!canEmulate).each(THEMES)("SlideshowScreen touch targets, %s the
       ),
     });
 
+    expect(pictureLengthRow()).toBeDefined();
     expect(touchTargetViolations(document.body)).toEqual([]);
   });
 
@@ -82,6 +87,10 @@ describe.skipIf(!canEmulate).each(THEMES)("SlideshowScreen touch targets, %s the
       sheet.close();
       flushSync();
     }
+
+    const row = pictureLengthRow();
+    if (row === undefined) throw new Error("no picture length row");
+    found.push(...touchTargetViolations(openSheet(row)).map((line) => `[row] ${line}`));
 
     expect(found).toEqual([]);
   });

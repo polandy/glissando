@@ -11,7 +11,8 @@
     onDismiss,
     live = true,
   }: {
-    tone: "warn" | "error" | "mint";
+    /** `quiet` is the plain look, for a hint without severity. */
+    tone: "quiet" | "warn" | "error" | "mint";
     children: Snippet;
     actions?: Snippet | undefined;
     onDismiss?: (() => void) | undefined;

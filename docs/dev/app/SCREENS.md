@@ -40,7 +40,7 @@
   order, each with its number and day-change date (one day: time), under "Sorted by capture date" or, once
   the user reordered, "Your order" (with "Drag to reorder", narrow: "Hold and drag to reorder"); right of the
   count "Add media" (narrow: "Add"; the only way in, the strip has no add tile; [ADDING_PICTURES.md](slideshow-editing/ADDING_PICTURES.md), Adding pictures). Beside it (up to 1024 px: under the play preview, above the strip's header) an
-  info panel (ADR-0048, below): title with a ✎ button and, right of it, the outlined "Share" pill, date range, the Music/Mood/Look tiles and "Fine settings". A tile carries small
+  info panel (ADR-0048, below): title with a ✎ button and, right of it, the outlined "Share" pill, date range, the Music/Mood/Look tiles, the picture length row and "Fine settings". A tile carries small
   badges bottom right: a frame for a chosen motion, a clock with "8 s" for a chosen picture length,
   a transition mark (titled with the effect, e.g. "Circle") for a chosen transition, except on
   the last picture, "shown alone" for a picture set never to pair and "blurred fill" for one
@@ -79,6 +79,7 @@ The info panel (ADR-0048, mockup option A:
     beat", "Your settings" under Custom). The derived numbers (picture times, beats, motion,
     energy) are in the Mood sheet only.
   - **Look**: its name beside a swatch.
+- **Picture length**: one row, a button ([MOOD](slideshow-editing/MOOD.md)).
 - **"Fine settings"**: a toggle (`aria-expanded`), folded until opened; its state is remembered
   on the device for every slideshow. It opens Portrait pictures as a
   row (label, value, summary, chevron; the whole row opens the sheet) and Trip chapters as an
@@ -90,5 +91,5 @@ Up to 1024 px wide (a container query on `.screen`) the layout stacks: the play 
 the panel as a compact card, then the strip's header and the strip, so Play and the first row of
 tiles share a phone screen (390 x 844, with "More settings" closed or open). The card is one
 title row (the title and "Share"; no eyebrow, no date range), the Music/Mood/Look tiles
-shrunk to chips (icon, small uppercase label, the value in at most two lines; only Mood keeps
-its phrase, and Music "Chosen for you" or "Choosing …") and the "More settings" row.
+shrunk to chips (icon, small uppercase label, at most two value lines; only Mood keeps its
+phrase, Music "Chosen for you" or "Choosing …"), the picture length row and "More settings".

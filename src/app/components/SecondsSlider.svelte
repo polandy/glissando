@@ -29,6 +29,12 @@
   const { t } = getTranslator();
   const PERCENT = 100;
 
+  let input: HTMLInputElement;
+
+  export function focus(): void {
+    input.focus({ preventScroll: true });
+  }
+
   let draft = $state<number | null>(null);
   /** The step the drag began on; `seconds` follows the draft while it moves. */
   let began: number | null = null;
@@ -37,8 +43,8 @@
       (MAX_SECONDS_PER_PICTURE - MIN_SECONDS_PER_PICTURE),
   );
 
-  function moved(input: HTMLInputElement): void {
-    const value = Number(input.value);
+  function moved(moving: HTMLInputElement): void {
+    const value = Number(moving.value);
     began ??= seconds;
     draft = value === began ? null : value;
     // Back on its start the drag is over; a browser may send no change for it.
@@ -46,8 +52,8 @@
     onDraft(draft);
   }
 
-  function released(input: HTMLInputElement): void {
-    const value = Number(input.value);
+  function released(moving: HTMLInputElement): void {
+    const value = Number(moving.value);
     const start = began ?? seconds;
     began = null;
     draft = null;
@@ -56,7 +62,7 @@
       onSeconds(value);
     }
     // The thumb follows `seconds`, which a release that stores nothing leaves unchanged.
-    inBackground(tick().then(() => (input.value = String(seconds))));
+    inBackground(tick().then(() => (moving.value = String(seconds))));
   }
 </script>
 
@@ -67,6 +73,7 @@
   </div>
   <div class="range" style:--fill="{share * PERCENT}%">
     <input
+      bind:this={input}
       type="range"
       min={MIN_SECONDS_PER_PICTURE}
       max={MAX_SECONDS_PER_PICTURE}
