@@ -3,7 +3,12 @@ import "../../styles/base.css";
 import { flushSync, tick } from "svelte";
 import { afterEach, describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
-import { DEVICE, destroyShare, mountShare } from "../screens/slideshow/share/testing/mount-share";
+import {
+  DEVICE,
+  LINK,
+  destroyShare,
+  mountShare,
+} from "../screens/slideshow/share/testing/mount-share";
 import { buttonNamed, findButtonNamed } from "../testing/by-role";
 import type { DeviceCopySession, DeviceCopyState } from "./device-copy-session";
 import type { ShareLinkSession } from "./share-link-session";
@@ -109,6 +114,20 @@ describe("The link sheet of a slideshow on this device (share_link/IN_THE_APP.md
     expect(sheet.hasButton("Link erstellen")).toBe(true);
     expect(sheet.progress()).toBeNull();
     expect(sheet.copy.server.published).toBe(0);
+  });
+
+  it("offers no Link aktualisieren for a slideshow of video clips only, but Link ausschalten", async () => {
+    const mounted = await mountShare({ storage: DEVICE, clipsOnly: true, shared: LINK });
+    reported = mounted.copy.errors;
+    await linkShown(mounted.copy.link);
+    flushSync();
+    await mounted.press(mounted.option("Link ist an"));
+    await reached(mounted.copy.session, "link");
+    flushSync();
+
+    const root = mounted.dialog() ?? document.body;
+    expect(findButtonNamed(root, "Link ausschalten")).toBeDefined();
+    expect(findButtonNamed(root, "Link aktualisieren")).toBeUndefined();
   });
 
   it.each(["Zurück", "Schließen"])("stops the upload when %s leaves the sheet", async (name) => {
