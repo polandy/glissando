@@ -86,6 +86,15 @@ expect "R2: two sections above the released version fail" 1 "R2" "0.1.27" "/what
 repo 0.1.25 "$HEADER$(point_section 0.1.26)$(nothing_section 0.1.25)" "$released"
 expect "R2: one pending section above the released version passes" 0
 
+repo 0.1.25 "$HEADER$(point_section 0.1.27)" "$released"
+expect "R2: a pending section that is not the next version fails" 1 "R2" "0.1.27" "0.1.26" "/whatsnew"
+
+repo 0.1.25 "$HEADER$(point_section 0.2.0)" "$released"
+expect "R2: a pending minor step passes" 0
+
+repo 0.1.25 "$HEADER$(point_section 1.0.0)" "$released"
+expect "R2: a pending major step passes" 0
+
 repo 0.1.25 "$HEADER$(nothing_section 0.1.23)" "$released"
 expect "R3: a section the changelog does not have fails" 1 "R3" "0.1.23" "/whatsnew"
 
@@ -127,6 +136,15 @@ expect "R5: deleting the oldest section passes" 0 -- --base HEAD
 r5_base
 write 0.1.25 "$HEADER$(point_section 0.1.26 $'- **Anders.** Ein Satz. `Diashow`')$(point_section 0.1.25)$(nothing_section 0.1.24)" "$released"
 expect "R5: changing the pending section passes" 0 -- --base HEAD
+
+repo 0.1.25 "$HEADER$(point_section 0.1.25)" "$released"
+commit fork
+git -C "$repo" branch -q feature
+write 0.1.26 "$HEADER$(nothing_section 0.1.26)$(point_section 0.1.25)" "$(changelog_section 0.1.26 "Bug Fixes")$released"
+commit release
+base_tip="$(git -C "$repo" rev-parse HEAD)"
+git -C "$repo" checkout -q feature
+expect "R5: a branch behind a base that released a section passes" 0 -- --base "$base_tip"
 
 repo 0.1.25 "$HEADER" "$released"
 rm "$repo/whatsnew.md"

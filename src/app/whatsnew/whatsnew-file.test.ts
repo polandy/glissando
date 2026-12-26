@@ -168,6 +168,30 @@ describe("parseWhatsNew", () => {
       "URL",
     ],
     [
+      "a place with a URL",
+      ["## 0.1.27", "### de", "- **Was.** Ein Satz. `https://x.y`", "### en", EN_POINT],
+      "0.1.27",
+      "URL",
+    ],
+    [
+      "a place with an issue number",
+      ["## 0.1.27", "### de", "- **Was.** Ein Satz. `Diashow #634`", "### en", EN_POINT],
+      "0.1.27",
+      "issue",
+    ],
+    [
+      "a place with Markdown",
+      ["## 0.1.27", "### de", "- **Was.** Ein Satz. `Diashow > _Stimmung_`", "### en", EN_POINT],
+      "0.1.27",
+      "Markdown",
+    ],
+    [
+      "two nothing visible lines",
+      ["## 0.1.27", "nothing visible: x", "nothing visible: y"],
+      "0.1.27",
+      "once",
+    ],
+    [
       "a place with an empty label",
       ["## 0.1.27", "### de", "- **Was.** Ein Satz. `Diashow > `", "### en", EN_POINT],
       "0.1.27",
