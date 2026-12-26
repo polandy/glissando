@@ -1,5 +1,17 @@
 # GLISSANDO_DATA_DIR set: the library service on loopback answers /api/library (ADR-0018).
 
+# A TV request's origin ({tv_origin}): the last address in X-Forwarded-For, the one the nearest proxy
+# wrote, else the peer (docs/dev/tv_remote/SESSIONS.md, Per origin).
+@privatePeer remote_ip private_ranges
+map @privatePeer {http.request.header.X-Forwarded-For} {tv_origin} {
+	~(?:^|[,\s])\[?([\d.]+|[\dA-Fa-f:.]+)\]?(?::\d+)?\s*$ "${1}"
+	default {remote_host}
+}
+@publicPeer not remote_ip private_ranges
+map @publicPeer {remote_host} {tv_origin} {
+	default {remote_host}
+}
+
 # Docker's healthcheck, kept out of every log: the service answers it, by asking its database.
 handle /healthz {
 	log_skip

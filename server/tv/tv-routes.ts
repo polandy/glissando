@@ -30,6 +30,7 @@ import {
   shareDocumentAnswer,
   shareSongAnswer,
 } from "../share-routes";
+import { withoutSongTags } from "../song-tags/without-song-tags";
 import { redactShareTokens } from "../share-token";
 import { streamAnswer, type StreamAnswer, type StreamEvent } from "./event-stream";
 import { UNKNOWN_ORIGIN, type CloseStream, type EventSink, type TvHub } from "./tv-hub";
@@ -144,6 +145,7 @@ export function createTvHandler({
   now,
   log,
 }: TvHandlerDependencies): TvHandler {
+  const untaggedSongs = withoutSongTags(musicFiles);
   /** The slideshow a way A TV shows, or the 404 it answers before one is chosen. */
   const shownTo = (tvKey: string, answer: (record: SlideshowRecord) => LibraryAnswer) => {
     const source = hub.sourceOf(tvKey);
@@ -261,7 +263,7 @@ export function createTvHandler({
       if (second === SHOW_PART && third === SONGS_PART && fourth !== undefined) {
         const song = (request: LibraryRequest) =>
           shownTo(first, (record) =>
-            shareSongAnswer(repository, musicFiles, record, fourth, request),
+            shareSongAnswer(repository, untaggedSongs, record, fourth, request),
           );
         return { GET: song, HEAD: song };
       }

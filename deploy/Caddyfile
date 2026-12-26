@@ -61,7 +61,7 @@
 # A TV request names its origin, the client address, for the service's per-origin limits
 # (library-on.caddy); header_up replaces any header a caller sent.
 (tv_origin) {
-	header_up X-Glissando-Origin {client_ip}
+	header_up X-Glissando-Origin {tv_origin}
 }
 
 # A shared picture: the library service names where it is (forward_auth to the check at args[0]),
@@ -138,8 +138,7 @@
 
 {
 	admin off
-	# The owner's reverse proxy is on a private network: its X-Forwarded-For names the client,
-	# which library-on.caddy hands the service as the origin of a TV request.
+	# The owner's reverse proxy is on a private network: its forwarding headers are passed on.
 	servers {
 		trusted_proxies static private_ranges
 	}
