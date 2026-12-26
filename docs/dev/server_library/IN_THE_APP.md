@@ -119,7 +119,7 @@ By its source, Immich on the server: [NEW_SLIDESHOW_HOME.md](NEW_SLIDESHOW_HOME.
   `ImmichUnavailableError` (also reported to `ImmichAvailability`). Every slideshow the store
   hands out carries its `revision`; `updateSlideshow` names the slideshow's own `revision`,
   followed through the store's own later saves (`OwnRevisions`: an edit with a function, e.g. a
-  song taken over by the open screen, moves it too), never through a read or list. Edits are
+  song taken over by the open screen, moves it too), never through a read or list; one without a `revision` fails loud and sends nothing. Edits are
   applied one at a time (`EditSaver` sends the next once the one before settled); a refusal
   drops the edits queued behind it. `updateSlideshowWith` edits the version last seen. A list or
   read answered with an older revision than the one last seen (sent before an edit, answered
