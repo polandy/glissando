@@ -45,7 +45,7 @@ function groundColourOf(colour: CardColour): string {
 }
 
 function isCardSwatchId(colour: CardColour): colour is CardSwatchId {
-  return colour in CARD_SWATCHES;
+  return Object.hasOwn(CARD_SWATCHES, colour);
 }
 
 /** The card sheet previews only loaded pictures, so a missing `pictureId` is impossible. */
