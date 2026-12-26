@@ -11,6 +11,10 @@ import {
 import { NEXT_BUILD_DIR, NEXT_BUILD_PORT, NEXT_BUILD_URL } from "./e2e/support/next-build.ts";
 
 const PREVIEW_PORT = 4173;
+// The screenshot tour (scripts/ux-tour/) is a project only when its runner asks for it.
+const WITH_UX_TOUR = env.GLISSANDO_UX_TOUR === "1";
+// Each case takes every state in 4 widths and 2 themes.
+const TOUR_TIMEOUT_MS = 180_000;
 const WITH_TV_STREAM = `${E2E_TV_STREAM_ENV}=1`;
 // Vite allows one preview per project unless bypassed; these three run side by side on purpose.
 const VITE_PREVIEW = "npx vite preview --bypass-lock";
@@ -44,6 +48,16 @@ export default defineConfig({
         launchOptions: { env: { ...env, ...WEBKIT_PAINTS_ON_THE_CPU } },
       },
     },
+    ...(WITH_UX_TOUR
+      ? [
+          {
+            name: "tour",
+            timeout: TOUR_TIMEOUT_MS,
+            testMatch: "tour/*.tour.ts",
+            use: devices["Desktop Chrome"],
+          },
+        ]
+      : []),
   ],
   // Started in order, so the second preview serves the build the first one made.
   webServer: [

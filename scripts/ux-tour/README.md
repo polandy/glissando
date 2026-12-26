@@ -24,3 +24,23 @@ node scripts/ux-tour/tour.mjs
 sizes and arguments, `record.mjs` the screenshots and the failure list, `kit.mjs` the shared
 moves. `exif.mjs` is a bundled copy of `src/import/testing/synthetic-jpeg.ts`; rebuild it if that
 file changes.
+
+## The screens behind a Glissando server
+
+`scripts/ux-tour/server-tour.sh` covers what needs a Glissando server: the server shelf of the
+library, a server slideshow's screen with the "On TV" button, the Share sheet, the link sheet
+(making, error, on, expiry), the TV sheet (code, wrong code, connected), the in-app remote
+(showing, paused, lost) and the Immich browser (days, selection, albums). It is a Playwright
+project, `tour`, in Chromium over the e2e fakes (`e2e/support/fake-*.ts`), so it needs no
+server and no Immich; its cases are `e2e/tour/*.tour.ts`.
+
+```
+scripts/ux-tour/server-tour.sh
+```
+
+- **The project** exists only while `GLISSANDO_UX_TOUR=1`, which the script sets and passes
+  `--project tour`; `scripts/e2e.sh` and CI never run it. Further arguments go to
+  `playwright test`.
+- **Matrix, names, output and the sideways-scroll check** are those of the tour above; the
+  widths are set on one page per case, so no shot is touch and all have a scale factor of 1.
+- **Failures**: a screen that cannot be reached fails its case, naming the control it waited for.
