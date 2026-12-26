@@ -258,7 +258,8 @@ a `.local` or `.lan` name, a private IP) only works at home, and the app says so
 
 **The link is the key.** Anyone who has it can watch until you turn it off. Glissando writes
 `…` in place of the link's token in its own logs, but your proxy's access logs contain the full
-paths, tokens included, unless you filter them there.
+paths, tokens included, unless you filter them there. The server notes the day (UTC) each link was
+last opened, and nothing else about who opened it: no count, no address, no browser.
 
 **For 4K on a TV**: server slideshows played in the app follow the setting "Quality of server
 slideshows" on each device. On a 4K screen (at least 2160 pixels on its short edge, such as a

@@ -15,7 +15,7 @@ import { createMemoryPictureFileStore, type PictureFileStore } from "../picture-
 
 /** The handler on an in-memory repository, a test-moved clock, sequential ids and bytes. */
 export function libraryHarness(pictureFiles: PictureFileStore = createMemoryPictureFileStore()) {
-  const repository = createMemoryRepository();
+  const repository = createMemoryRepository(START_TIME);
   const musicFiles = createMemoryMusicFileStore();
   const logged: string[] = [];
   let now = START_TIME;

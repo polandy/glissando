@@ -42,6 +42,26 @@ make_link_copy "$WORK/shared.jpg"
 request "$LIBRARY" POST "/api/library/slideshows/$COPY_ID/share" "${JSON[@]}" --data-binary '{}'
 expect_equal "sharing a link copy answers 201" 201 "$STATUS"
 copy_token=$(json_field token)
+request "$LIBRARY" GET /api/library/link-copies
+expect_equal "the link copies are listed under /api/library/, never stored" "200 no-store" \
+	"$STATUS $(header_value Cache-Control)"
+grep -q -F "$copy_token" "$WORK/body" && pass "the list of link copies holds the copy's link" ||
+	fail "the list of link copies holds the copy's link: $(cat "$WORK/body")"
+list_probes=(
+	/api/share/link-copies
+	"/api/share/$copy_token/link-copies"
+	/api/share/library/link-copies
+	/api/share/../library/link-copies
+	/api/share/%2e%2e/library/link-copies
+	/s/link-copies
+	"/s/$copy_token/link-copies"
+	/s/../api/library/link-copies
+	/internal/link-copies
+)
+for path in "${list_probes[@]}"; do
+	request "$LIBRARY" GET "$path"
+	expect_equal "GET $path answers 404, not the list of link copies" 404 "$STATUS"
+done
 copy_picture="/api/share/$copy_token/2/pictures/0"
 request "$LIBRARY" GET "$copy_picture"
 expect_stored_picture "a link copy's picture" "$WORK/shared.jpg"

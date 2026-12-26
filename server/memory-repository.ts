@@ -15,8 +15,8 @@ interface PictureFocusEntry {
   readonly foundAt: number;
 }
 
-/** A `LibraryRepository` in memory, for the handler's tests. */
-export function createMemoryRepository(): LibraryRepository {
+/** A `LibraryRepository` in memory, for the handler's tests; `recordedSince` as in the schema step. */
+export function createMemoryRepository(recordedSince = 0): LibraryRepository {
   // Insertion order is the tiebreak of equal creation times.
   let slideshows = new Map<string, SlideshowRecord>();
   let music = new Map<string, MusicRecord>();
@@ -31,6 +31,9 @@ export function createMemoryRepository(): LibraryRepository {
     pictures
       .filter((record) => record.slideshowId === slideshowId)
       .sort((a, b) => a.sha256.localeCompare(b.sha256));
+
+  const pictureBytesOf = (slideshowId: string) =>
+    picturesOf(slideshowId).reduce((total, record) => total + record.bytes, 0);
 
   const isMusicReferenced = (id: string): boolean =>
     [...slideshows.values()].some(({ document }) =>
@@ -93,13 +96,25 @@ export function createMemoryRepository(): LibraryRepository {
     changeShareExpiry(id, expiresAt) {
       const link = shareLinks.get(id);
       if (link === undefined) throw new Error(`slideshow "${id}" has no share link to change`);
-      const { token, createdAt } = link;
-      shareLinks.set(id, { token, createdAt, ...(expiresAt !== undefined && { expiresAt }) });
+      const { token, createdAt, lastOpenedDay } = link;
+      shareLinks.set(id, {
+        token,
+        createdAt,
+        ...(expiresAt !== undefined && { expiresAt }),
+        ...(lastOpenedDay !== undefined && { lastOpenedDay }),
+      });
     },
     unshare(id) {
       shareLinks.delete(id);
     },
     shareOf: (id) => shareLinks.get(id),
+    noteShareOpened(id, day) {
+      const link = shareLinks.get(id);
+      if (link === undefined || link.lastOpenedDay === day) return false;
+      shareLinks.set(id, { ...link, lastOpenedDay: day });
+      return true;
+    },
+    opensRecordedSince: () => recordedSince,
     slideshowByShareToken(token) {
       const shared = [...shareLinks].find(([, link]) => link.token === token);
       return shared === undefined ? undefined : slideshows.get(shared[0]);
@@ -166,6 +181,16 @@ export function createMemoryRepository(): LibraryRepository {
             : link.expiresAt !== undefined && link.expiresAt < expiredBefore;
         })
         .map(({ id }) => id),
+    linkCopiesWithLink: () =>
+      [...shareLinks]
+        .reverse()
+        .sort(([, a], [, b]) => b.createdAt - a.createdAt)
+        .flatMap(([id, share]) => {
+          const copy = slideshows.get(id);
+          return copy?.kind === SLIDESHOW_KIND.linkCopy
+            ? [{ id, document: copy.document, pictureBytes: pictureBytesOf(id), share }]
+            : [];
+        }),
     listPictures: picturesOf,
     findPicture: (slideshowId, sha256) => pictures.find(isPicture(slideshowId, sha256)),
     insertPicture(record) {
@@ -175,7 +200,6 @@ export function createMemoryRepository(): LibraryRepository {
       const matches = isPicture(slideshowId, sha256);
       pictures = pictures.filter((record) => !matches(record));
     },
-    pictureBytesOf: (slideshowId) =>
-      picturesOf(slideshowId).reduce((total, record) => total + record.bytes, 0),
+    pictureBytesOf,
   };
 }

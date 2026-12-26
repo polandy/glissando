@@ -9,6 +9,8 @@ import {
 import { SLIDESHOW_KIND } from "../src/server-library/slideshow-kind";
 import type { MusicRecord, SlideshowRecord } from "./library-repository";
 
+/** When each adapter under test says it began to note the days links are opened. */
+export const OPENS_RECORDED_SINCE = 500;
 export const TOKEN_A = "AAAAAAAAAAAAAAAAAAAAAA";
 export const TOKEN_B = "BBBBBBBBBBBBBBBBBBBBBB";
 // The asset id every `documentTitled` picture names, so a slideshow always references it.

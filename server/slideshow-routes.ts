@@ -3,7 +3,7 @@ import { readServerDocument, type ServerDocument } from "../src/server-library/s
 import { SLIDESHOW_KIND, type SlideshowKind } from "../src/server-library/slideshow-kind";
 import type { LibraryHandlerDependencies } from "./library-handler";
 import type { SlideshowRecord } from "./library-repository";
-import { shareLinkJson } from "./share-routes";
+import { shareLinkJson } from "./share-link-json";
 import { slideshowRemoval } from "./slideshow-removal";
 import {
   errorResponse,
