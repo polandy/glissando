@@ -7,11 +7,15 @@ import { OWN_SECONDS_PICTURE_LENGTH } from "../../library/picture-length";
 import { buttonNamed } from "../testing/by-role";
 import {
   detailsSwitch,
+  handle,
   hiddenDetailsStore,
   mountEditor,
   slideshowOfSongs,
+  slideshowWith,
   song,
+  TRACK_MS,
   unmountEditor,
+  xOf,
 } from "./music-editor-harness";
 
 afterEach(() => {
@@ -141,6 +145,32 @@ describe("MusicEditorScreen, the picture length row", () => {
       expect(openSheet()).toBeNull();
     },
   );
+
+  it("follows the excerpt while a handle is dragged, before anything is stored", () => {
+    const { calls } = mountEditor(slideshowWith());
+    expect(collapsed(lengthRow())).toContain("Etwa 8,5 s je Bild");
+    const at = (ms: number) => ({ clientX: xOf(ms), clientY: 0, pointerId: 1, bubbles: true });
+
+    handle("Ende").dispatchEvent(new PointerEvent("pointerdown", at(TRACK_MS)));
+    window.dispatchEvent(new PointerEvent("pointermove", at(120_000)));
+    flushSync();
+
+    expect(collapsed(lengthRow())).toContain("Etwa 5 s je Bild");
+    expect(calls.trims).toEqual([]);
+    window.dispatchEvent(new PointerEvent("pointerup", at(120_000)));
+    expect(calls.trims).toHaveLength(1);
+  });
+
+  it("a tap beside the sheet closes it with the focus back on the row", () => {
+    mountEditor(slideshowOfSongs(TWO));
+    press(lengthRow());
+
+    openSheet()?.click();
+    flushSync();
+
+    expect(document.activeElement).toBe(lengthRow());
+    expect(openSheet()).toBeNull();
+  });
 
   it("Escape closes the sheet with the focus back on the row", () => {
     mountEditor(slideshowOfSongs(TWO));

@@ -53,7 +53,7 @@ its pace otherwise. Chosen duration, chosen transition and chosen motion of a pi
   length or the seconds per picture while a mood is set first writes `transition` = the mood's,
   `motion` = its own (Calm `"gentle"`, Lively `"strong"`), `pictureLength` = `"seconds"`,
   `secondsPerPicture` = its target seconds, deletes `mood`, then applies the change. The toast
-  "No mood is on…" offers "Undo", which restores the slideshow as it was before the change.
+  "No mood is on. Everything else stays as with “{mood}”." offers "Undo", which restores the slideshow as it was before the change.
 - Own values of a picture never leave the mood.
 
 ## UI
