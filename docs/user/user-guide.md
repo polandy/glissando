@@ -70,7 +70,10 @@ other slideshow. A self-hosted Glissando has no demo.
 4. **Play.** Motion and transitions are chosen for you — people stay in frame, scenery gets a slow
    sweep, a soft picture is zoomed in less, changes follow the beat.
 
-For a different feel, tap Mood beside Music and Look on the slideshow's screen (on a phone: Play first, then these three as one row of buttons with More settings below them, then the pictures). The Mood button shows only a short phrase; its sheet says in one sentence what you will see: how long each picture stays, what happens between pictures and whether the changes land on the beat. **Calm** shows each
+Below Music, Mood and Look, the row **Picture length** says how long each picture stays. Tap it
+to set that with a slider.
+
+For a different feel, tap Mood beside Music and Look on the slideshow's screen (on a phone: Play first, then these three as one row of buttons with Picture length and More settings below them, then the pictures). The Mood button shows only a short phrase; its sheet says in one sentence what you will see: how long each picture stays, what happens between pictures and whether the changes land on the beat. **Calm** shows each
 picture longer, with soft crossfades and gentle motion; **Lively** changes pictures quickly with
 mixed transitions and stronger motion. Both fit the picture changes to the song's beat,
 so a slow and a fast song pace the same mood differently. A new slideshow starts on Calm; choose
@@ -80,7 +83,7 @@ music editor below "No music yet"). Offline, with none of the sample songs on th
 Glissando's songs need a connection the first time they are used. A picture with a chosen picture length, transition or motion keeps it under any mood, and
 changing a single setting while a mood is on turns the mood off, keeping its values as a start.
 
-Below the tiles, **Picture length** shows how long each picture stays right now and a slider from
+Below the mood tiles in that sheet, **Picture length** shows how long each picture stays right now and a slider from
 2 to 15 seconds. While you drag, the sheet shows the new length, the sentence and the length of the
 whole slideshow (the same as beside Play); letting go stores it. With music you can also pick
 "About … each" or **Fill the music**, and one line says how music and pictures meet. When the
@@ -232,6 +235,7 @@ groups; choose a row and its sheet opens, with **Back** (or Esc) to the list and
 - If the browser won't let Glissando store data (some private windows, or site data blocked in
   its settings), Glissando can't start and says so under its logo; reload the page or allow this
   site to store data.
-- Language and light/dark follow your device; both can be changed in Settings.
+- Language and light/dark follow your device; both can be changed in Settings. Picture length,
+  music and mood are not there: you set them in each slideshow, opened from the library.
   Immich and the server quality settings appear in Settings only when Glissando runs with its own
   server (see the self-hosting guide).

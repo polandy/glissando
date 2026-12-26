@@ -17,6 +17,8 @@ comes in):
   "Light", "Dark" — the theme preference ([THEMES.md](THEMES.md)).
 - **Language**: "Same as browser" (hint "Currently German" or "Currently English", what the
   browser languages pick), "Deutsch", "English" — the language preference ([LANGUAGES.md](LANGUAGES.md)).
+- **Slideshows** (`settings/SlideshowHintGroup.svelte`), always: a plain notice, no control,
+  "Picture length, music and mood are set in each slideshow. Open it from the library."
 - **Quality of server slideshows**, only while the server library is on: "Automatic" (hint
   "Currently Standard · this screen has 1280 pixels on its short edge" — what it picks now and
   why), "Standard" ("1440 px · Starts at once, sharp on phones and laptops"), "Large" ("4K · Sharp

@@ -76,6 +76,9 @@ export const de = {
   "settings.themeLight": "Hell",
   "settings.themeDark": "Dunkel",
   "settings.language": "Sprache",
+  "settings.slideshows": "Diashows",
+  "settings.perSlideshowHint":
+    "Bilddauer, Musik und Stimmung stellst du in jeder Diashow einzeln ein. Öffne sie dazu aus der Bibliothek.",
   "settings.languageAuto": "Wie der Browser",
   "settings.currentlyGerman": "Zurzeit Deutsch",
   "settings.currentlyEnglish": "Zurzeit Englisch",
@@ -126,6 +129,8 @@ export const de = {
   "slideshow.removePictures": { one: "Bild entfernen", other: "{count} Bilder entfernen" },
   "slideshow.done": "Fertig",
   "slideshow.pictureTimes": "Bilddauer",
+  "slideshow.pictureLengthValue": "Etwa {seconds} je Bild",
+  "slideshow.pictureLengthAverage": "Im Schnitt {seconds} je Bild",
   "slideshow.lastPictureStays": "Das letzte Bild bleibt. Zum Wegwerfen die ganze Diashow löschen.",
   "slideshow.everyPictureStays":
     "Mindestens ein Bild bleibt. Um alle loszuwerden, die ganze Diashow löschen.",

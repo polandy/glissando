@@ -46,6 +46,7 @@
 {:else if open?.kind === "mood"}
   <MoodSheet
     {slideshow}
+    atPictureLength={open.atPictureLength === true}
     previewPorts={moodPreviewPorts}
     {moodBeats}
     onMood={commands.onMood}

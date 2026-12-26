@@ -3,7 +3,7 @@
 - **Blocking overlay** (`BlockingOverlay`): a title and one line, always; e.g. "Creating
   slideshow …". With a progress it shows a bar instead of the spinner, optionally a note (the
   file name) and "Cancel".
-- **Notice** (`Notice`): inline at the cause; lemon for warnings, coral for errors, mint for
+- **Notice** (`Notice`): inline at the cause; plain for a hint, lemon for warnings, coral for errors, mint for
   progress (the pictures of a new slideshow still coming in, with a meter). An import that ended with its
   tab is told of at the next start by a lemon notice on the slideshow's screen
   ([ADDING_PICTURES.md](slideshow-editing/ADDING_PICTURES.md), Pictures that did not make it in). Links in its
