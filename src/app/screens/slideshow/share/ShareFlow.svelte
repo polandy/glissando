@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
   import type { ExportOutcome } from "../../../glissando-file/export-job";
   import type { ExportMenuState } from "../../../glissando-file/export-menu";
   import type { HtmlExportSession } from "../../../html-export/html-export-session";
@@ -29,6 +29,8 @@
     newVideoExport,
     newHtmlExport,
     onShowOnTv,
+    runningTvCode = null,
+    serverReachable = true,
     onClose,
   }: {
     slideshow: SlideshowDetails;
@@ -46,12 +48,17 @@
     newHtmlExport: () => HtmlExportSession;
     /** Takes over from the whole flow; absent without a TV session. */
     onShowOnTv?: (() => void) | undefined;
+    /** The TV code this slideshow plays on. */
+    runningTvCode?: string | null;
+    /** False: the link and the TV cannot be used now. */
+    serverReachable?: boolean;
     onClose: () => void;
   } = $props();
 
   type Step = "chooser" | "link" | "video" | "page" | "file";
 
   let step = $state<Step>("chooser");
+  const onLinkStep = () => step === "link";
   let videoExport = $state.raw<VideoExportSession<ExportPreview> | null>(null);
   let htmlExport = $state.raw<HtmlExportSession | null>(null);
   let videoNoApple = $state(false);
@@ -92,13 +99,21 @@
     const unsubscribe = linkSession.subscribe((next) => {
       linkView = next;
       // The link sheet closing on its own, Back or a turned-off link, lands on the chooser.
-      if (step === "link" && next.sheet === "closed") step = "chooser";
+      if (onLinkStep() && next.sheet === "closed") step = "chooser";
     });
-    inBackground(deviceCopy !== null ? deviceCopy.load() : linkSession.load());
     return () => {
       unsubscribe();
       stopAll();
     };
+  });
+
+  // Read at open and on a reconnect; an open link sheet keeps its own state and notices.
+  $effect(() => {
+    if (!serverReachable || linkSession === null) return;
+    untrack(() => {
+      if (onLinkStep()) return;
+      inBackground(deviceCopy !== null ? deviceCopy.load() : linkSession.load());
+    });
   });
 
   function backToChooser(): void {
@@ -142,6 +157,8 @@
     onChooseWebPage={chooseWebPage}
     onChooseFile={() => (step = "file")}
     onChooseTv={onShowOnTv}
+    {runningTvCode}
+    {serverReachable}
     {onClose}
   />
 {:else if step === "link" && linkSession !== null}

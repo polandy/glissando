@@ -2,7 +2,7 @@
   import Icon from "../../components/Icon.svelte";
   import { getTranslator } from "../../i18n/context";
 
-  /** The cover: a "Play · running time" button over the whole picture, "On TV" where offered. */
+  /** The cover: "Play · running time" over the whole picture, "On TV" (or running) where offered. */
   let {
     coverUrl,
     durationSeconds,
@@ -10,6 +10,8 @@
     onPlay,
     pulse = false,
     onTv,
+    tvRunning = false,
+    serverReachable = true,
   }: {
     coverUrl: string;
     durationSeconds: number;
@@ -17,11 +19,16 @@
     onPlay: () => void;
     pulse?: boolean;
     onTv?: (() => void) | undefined;
+    /** This slideshow plays on a TV. */
+    tvRunning?: boolean;
+    /** False: "On TV" is dimmed, and `onTv` only says why. */
+    serverReachable?: boolean;
   } = $props();
 
   const { t, formatTotalDuration } = getTranslator();
 
   let tvButton = $state<HTMLButtonElement>();
+  const reasonId = $props.id();
 
   export function focusTv(): void {
     tvButton?.focus();
@@ -37,9 +44,23 @@
     </span>
   </button>
   {#if onTv !== undefined}
-    <button bind:this={tvButton} class="tv" type="button" onclick={onTv}>
-      <span class="pill"><Icon name="tv" />{t("tvSheet.coverButton")}</span>
+    <button
+      bind:this={tvButton}
+      class="tv"
+      type="button"
+      aria-disabled={!serverReachable}
+      aria-describedby={serverReachable ? undefined : reasonId}
+      onclick={onTv}
+    >
+      <span class="pill">
+        <Icon name="tv" />
+        {#if tvRunning}<i class="dot"></i>{t("tvSheet.coverRunning")}
+        {:else}{t("tvSheet.coverButton")}{/if}
+      </span>
     </button>
+    {#if !serverReachable}
+      <span id={reasonId} class="sr-only">{t("share.needsServer")}</span>
+    {/if}
   {/if}
 </div>
 
@@ -104,6 +125,20 @@
     outline-offset: var(--gl-focus-offset);
     box-shadow: var(--gl-focus-band-photo);
   }
+  .tv[aria-disabled="true"] {
+    cursor: default;
+  }
+  .tv[aria-disabled="true"] .pill {
+    color: var(--gl-muted);
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
   .pill {
     display: inline-flex;
     align-items: center;
@@ -120,6 +155,13 @@
   .play {
     background: var(--gl-accent);
     color: var(--gl-accent-ink);
+  }
+  .dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--gl-mint);
   }
   .pill.pulse {
     animation: nudge calc(5 * var(--gl-motion-base)) var(--gl-ease) 1;

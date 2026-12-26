@@ -7,9 +7,26 @@
   same sheet when the page was opened as `/?tv=<code>` (the TV's QR code); the query is removed
   from the address after it is read, other parameters and the hash stay. A device slideshow has
   no button. Where the cover has the button, the Share sheet has a "Show on a TV" row under
-  "Watch together" (share_link/IN_THE_APP.md), which opens the same sheet. While
-  the app holds the remote of a TV showing this slideshow, both open that remote instead
-  ([app/TV_REMOTE_SCREEN.md](../app/TV_REMOTE_SCREEN.md)).
+  "Watch together" (share_link/IN_THE_APP.md), which opens the same sheet.
+- **Held remote** (`tv-remote-holder.ts`, one at a time): once a TV shows a slideshow, the app
+  keeps the secret, the TV's code and the slideshow's id as JSON under `glissando.tvRemote` in
+  `sessionStorage`, never in the address or `localStorage`: a reload of the tab keeps it, closing
+  the tab ends it. A value that doesn't read as these three strings counts as none.
+  - On that slideshow's screen the cover's button reads "On TV · running" with a mint dot, and the
+    Share sheet's row "Showing on TV <code>" with the same dot. Both open the remote
+    ([app/TV_REMOTE_SCREEN.md](../app/TV_REMOTE_SCREEN.md)).
+  - On another slideshow's screen both open the sheet at its connected step for that TV.
+  - It is forgotten on "Disconnect" (from the sheet once the server has answered; a lost request
+    keeps it), when the remote screen learns that the session ended, and when
+    `show` answers `noSuchTv`. Until the app learns of an ended session, the buttons still read
+    as running.
+- **Without the server**: while the Glissando server cannot be reached
+  (`server-library/server-reachability.ts`), the cover's button, running or not, is dimmed and
+  `aria-disabled`, with "Needs a connection to your Glissando server." as its description and, on a
+  press, as a toast; the
+  Share sheet's TV row likewise shows that sentence (share_link/IN_THE_APP.md). Unreachable means
+  the device is offline, or `GET /api/library` got no answer. The app asks it while a
+  slideshow's screen is open with a Glissando server: at once, 15 s after each answer, and when the device is back online.
 - **Sheet** (`TvSheet.svelte`; a dialog on desktop, a bottom sheet on the phone; closing gives
   focus back to the cover's button, or to the Share button when opened from the Share sheet):
   1. **Code**: "Show on TV", "Open <address>/tv in the TV's browser, then scan the code on the
@@ -35,8 +52,8 @@
        from selected, else the first one; "Show on TV" and "Disconnect".
 
      Showing posts `show`, closes the sheet and opens the remote, a screen of the app below the
-     shown slideshow's ([app/TV_REMOTE_SCREEN.md](../app/TV_REMOTE_SCREEN.md)); "Disconnect" closes the sheet
-     like ✕.
+     shown slideshow's ([app/TV_REMOTE_SCREEN.md](../app/TV_REMOTE_SCREEN.md)); "Disconnect" ends the TV's session and closes
+     the sheet.
 
   3. **Errors** at their cause:
      - 404 `noSuchCode`: the boxes are emptied, focus returns to the first, and an error card
@@ -55,10 +72,11 @@
        `notFound` (the slideshow is gone) reads the list again, and the list takes the one button's
        place.
 - **Disconnecting**: closing the sheet (✕, "Disconnect", or leaving the screen) before a
-  slideshow was shown sends the public `disconnect` command, so the TV goes back to its code; a
+  slideshow was shown on a newly claimed TV sends the public `disconnect` command, so the TV goes back to its code; a
   claim answered after the sheet closed is disconnected the same way, and any other answer that
   lands after the close changes nothing: the sheet stays closed and no remote opens. Once
-  shown, the session hands the secret and the code to the remote's screen, and closing does nothing to it.
+  shown, the session hands the secret and the code to the holder; closing the sheet of a held TV
+  leaves its session alive, and only "Disconnect" ends it.
 - **Code**: `src/app/tv-remote/`: `tv-session.ts` (the sheet's steps and calls through a
   `TvApi` port, unit-tested with a fake), `TvControl.svelte` (the sheet while it is open),
   `TvSheet.svelte` with `TvCodeBoxes.svelte`, `TvConnected.svelte` and `TvSlideshowCards.svelte`, `tv-code.ts`

@@ -18,7 +18,7 @@
     text: string;
     /** Absent: the row only says why it is not available. */
     onChoose?: () => void;
-    /** Chosen later: the button stays but does nothing. */
+    /** Not now: the button stays, dimmed, but does nothing. */
     waiting?: boolean;
     /** A pill before the chevron, such as "On". */
     badge?: Snippet | undefined;

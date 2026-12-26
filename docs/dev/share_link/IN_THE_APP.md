@@ -25,12 +25,18 @@
   - Link of a device slideshow, not shared: as above, the text followed by " Puts a copy on your
     Glissando server first."; shared or expired, as above.
   - Video: "A file for a messenger · takes about as long as the slideshow"; it carries the "Best"
-    pill when no link row stands above it.
+    pill when no usable link row stands above it.
   - Save the whole slideshow: "To carry on at another device, or as a backup · about <size>"
     (without the size while unknown; a server slideshow: its Immich hint).
   - Save as a web page: "One file that plays in a browser without Glissando".
   - Show on a TV: TV icon, "Your phone becomes the remote". It closes the Share sheet and opens
-    the TV sheet.
+    the TV sheet. While this slideshow plays on a TV it reads "Showing on TV <code>" with a mint
+    dot and opens the remote (tv_remote/IN_THE_APP.md).
+  - **Without the server** (tv_remote/IN_THE_APP.md): the link row (server or device slideshow,
+    any state) and the TV row are `aria-disabled`, dimmed, inert, and read "Needs a connection to
+    your Glissando server."; titles and "On" pill stay, "Best" moves to the video row, the TV row
+    loses its dot. A link that is on still works. The rows return by themselves and
+    the link is read again; unread, it shows as "Send a link".
 - **Share sheet** (`ShareSheet.svelte`; a dialog on desktop, a bottom sheet on the phone; closing
   its Back control and turning the link off return to the Share sheet):
   - **Making the link**: entering the sheet of a slideshow that is not shared makes the link at

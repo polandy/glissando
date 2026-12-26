@@ -12,6 +12,7 @@ import { fakeVideoExportSession } from "../../../../video-export/testing/fake-vi
 import { vi } from "vitest";
 import { details } from "../../../slideshow-screen-harness";
 import type { SlideshowStorage } from "../../../view-models";
+import { FakeReachability } from "../../../../server-library/testing/fake-reachability";
 import ShareFlowHost from "./ShareFlowHost.svelte";
 
 export const LINK: ShareLink = {
@@ -42,10 +43,13 @@ export async function mountShare({
   exportState = { kind: "idle", sizeBytes: THIRTY_MB } as ExportState,
   audioCodec = "aac" as "aac" | "opus" | null,
   tv = false,
+  runningTvCode = null as string | null,
+  reachable = true,
   clipsOnly = false,
   /** Video clips beside the three pictures of the device slideshow's copy. */
   deviceClips = 0,
 } = {}) {
+  const reachability = new FakeReachability(reachable);
   const api = new FakeShareLinkApi("show", shared);
   const session = fakeShareLinkSession(api);
   const copy = fakeDeviceCopySession({ shared, slideshow: deviceSlideshow(3, deviceClips) });
@@ -67,6 +71,8 @@ export async function mountShare({
     newVideoExport: () => fakeVideoExportSession(audioCodec),
     newHtmlExport: fakeHtmlExportSession,
     ...(tv && { onShowOnTv: () => {} }),
+    runningTvCode,
+    reachability,
     onClose: () => (calls.closed += 1),
   });
   destroy = mounted.destroy;
@@ -101,6 +107,6 @@ export async function mountShare({
   await press(shareButton() ?? undefined);
   return {
     ...{ target, calls, dialog, heading, labelled, option, eyebrows, groups, press, shareButton },
-    copy,
+    ...{ reachability, copy, api },
   };
 }

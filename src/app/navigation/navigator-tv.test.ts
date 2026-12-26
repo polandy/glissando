@@ -46,7 +46,7 @@ describe("Navigator, the TV's remote", () => {
     expect(history.entries).toEqual([START, SHOW, TV]);
   });
 
-  it("falls back to the slideshow after a reload, which forgot the remote", () => {
+  it("falls back from the remote to the slideshow after a reload", () => {
     expect(new Navigator(new FakeHistory([START, SHOW, TV])).route).toEqual(SHOW);
   });
 

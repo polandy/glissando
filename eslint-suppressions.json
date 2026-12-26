@@ -1544,7 +1544,7 @@
   },
   "src/app/tv-remote/tv-session.ts": {
     "glissando-strings/no-magic-string": {
-      "count": 9
+      "count": 8
     }
   },
   "src/app/video-export/browser-video-export-device.ts": {

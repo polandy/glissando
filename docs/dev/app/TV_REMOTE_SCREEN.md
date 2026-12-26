@@ -5,9 +5,10 @@ route `tv(slideshowId)`, one level below the screen of the slideshow the TV show
 slideshow" the picked one). It controls the TV through the public remote API, as the standalone page
 does ([tv_remote/REMOTE_PAGE.md](../tv_remote/REMOTE_PAGE.md)), whose stream and state logic it shares.
 
-- **The secret** is held in memory only (`TvRemoteHolder`, one remote at a time), never in the route,
-  the address or the history. After a reload, or on the route without a held secret for its slideshow,
-  the app goes to the slideshow's screen.
+- **The secret** is held by `TvRemoteHolder` (one remote at a time, in the tab's `sessionStorage`,
+  [tv_remote/IN_THE_APP.md](../tv_remote/IN_THE_APP.md)), never in the route, the address or the
+  history. On the route without a held secret for its slideshow, the app goes to the slideshow's
+  screen.
 - **Layout**: the header with Back and the crumb "On TV"; below it one centred column, at most 480 px:
   a mint dot with "Showing on TV KXQM", the cover, the title, "Picture 19 of 80 · Playing" (or
   "Paused", "Finished"), the position slider with its time, previous, play or pause and next (64 px,
@@ -34,9 +35,9 @@ A notice below the controls does not move them. While they are off, the picture'
 "Off" leaves "Disconnect" on: the server ends a session whether or not the TV is there.
 
 - **Back** closes the stream and keeps the session and the held secret: the TV plays on. While the
-  secret is held, "On TV" and the Share sheet's "Show on a TV" on that slideshow's screen open the
-  remote again, without asking for a code; connecting another TV from there takes "Disconnect" first.
-  Every other slideshow's screen opens the sheet.
+  secret is held, "On TV · running" and the Share sheet's "Showing on TV <code>" on that
+  slideshow's screen open the remote again, without asking for a code; connecting another TV takes
+  "Disconnect" first. Every other slideshow's screen opens the sheet at its connected step.
 - **Disconnect** ends the session, closes the stream, forgets the secret, returns to the slideshow's
   screen and shows the toast "Disconnected. The TV shows its code again." If it does not reach the
   server, the error notice's "Try again" disconnects.
@@ -44,4 +45,4 @@ A notice below the controls does not move them. While they are off, the picture'
 Code: `routes/TvRemoteRoute.svelte` (loaded when first opened), `tv-remote/TvRemoteScreen.svelte`,
 `tv-remote/tv-remote-connection.svelte.ts` (the live stream and the commands),
 `tv-remote/tv-remote-holder.ts`; the browser's ports in `server-library/server-slideshow-sessions.ts`.
-E2E-051, E2E-147, E2E-186 and E2E-193 cover it.
+E2E-051, E2E-147, E2E-186, E2E-193 and E2E-206 cover it.

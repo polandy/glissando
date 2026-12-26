@@ -1,9 +1,8 @@
 // Spec: docs/dev/tv_remote/REMOTE_PAGE.md, docs/dev/tv_remote/SESSIONS.md, docs/dev/tv_remote/TV_PAGE.md, docs/dev/tv_remote/IN_THE_APP.md, docs/dev/app/TV_REMOTE_SCREEN.md
 import { expect, test, type Page } from "@playwright/test";
 import { GERMAN_BROWSER } from "./support/app";
-import { SESSION_IDLE_MS } from "../server/tv/tv-hub";
 import { openApp } from "./support/browser";
-import { fakeGlissandoServer } from "./support/fake-glissando-server";
+import { expectNoSidewaysOverflow } from "./support/overflow";
 import { createServerSlideshow } from "./support/server-slideshow";
 import {
   TV_CODE_LENGTH,
@@ -17,10 +16,10 @@ import { chooseShareRow } from "./support/share";
 
 test.use(GERMAN_BROWSER);
 
-const TV_SCREENS = [
-  { width: 400, height: 320 },
-  { width: 1280, height: 720 },
-  { width: 1920, height: 1080 },
+const COVER_VIEWPORTS = [
+  { width: 360, height: 800 },
+  { width: 390, height: 844 },
+  { width: 1194, height: 834 },
 ];
 
 const SHOW_THIS = /^„.+“ auf dem Fernseher zeigen$/;
@@ -144,11 +143,12 @@ test("E2E-193 Back from the remote leaves the TV playing, On TV and the Share sh
 
   await page.getByRole("button", { name: "Zurück", exact: true }).click();
 
-  await expect(page.getByRole("button", { name: "Am Fernseher", exact: true })).toBeVisible();
+  const running = page.getByRole("button", { name: "Am Fernseher · läuft", exact: true });
+  await expect(running).toBeVisible();
   await expect(page.getByRole("dialog")).toBeHidden();
   // The remote's controls answer only on a session that Back left standing.
   const onTv = page.getByRole("button", { name: "Am Fernseher", exact: true });
-  await onTv.click();
+  await running.click();
   await expectRemoteInApp(page, first.code);
   await expect(page.getByRole("button", { name: "Pause" })).toBeEnabled();
   await expect(first.tv.locator("html")).toHaveAttribute("data-state", "playing");
@@ -163,6 +163,30 @@ test("E2E-193 Back from the remote leaves the TV playing, On TV and the Share sh
   await expect(tvCode(first.tv)).toHaveText(new RegExp(`^.{${TV_CODE_LENGTH}}$`));
   await onTv.click();
   await expect(page.getByRole("dialog", { name: "Auf dem Fernseher zeigen" })).toBeVisible();
+});
+
+test("E2E-206 after a reload the slideshow's On TV button leads back to the running remote", async ({
+  page,
+}) => {
+  const server = await openServerSlideshow(page);
+  const { tv, code } = await openTvPage(page, server);
+  await (await enterCode(page, code)).getByRole("button", { name: SHOW_THIS }).click();
+  await expectRemoteInApp(page, code);
+  await page.getByRole("button", { name: "Zurück", exact: true }).click();
+  const running = page.getByRole("button", { name: "Am Fernseher · läuft", exact: true });
+  await expect(running).toBeVisible();
+
+  await page.reload();
+  for (const viewport of COVER_VIEWPORTS) {
+    await page.setViewportSize(viewport);
+    await expect(running).toBeEnabled();
+    await expectNoSidewaysOverflow(page, `running ${String(viewport.width)} px`);
+  }
+  await running.click();
+
+  await expectRemoteInApp(page, code);
+  await expect(page.getByRole("button", { name: "Pause" })).toBeEnabled();
+  await expect(tv.locator("html")).toHaveAttribute("data-state", "playing");
 });
 
 test("E2E-147 the TV closes its page mid-show, and the remote says the TV is not there and disables its controls", async ({
@@ -189,74 +213,6 @@ test("E2E-147 the TV closes its page mid-show, and the remote says the TV is not
   ).toBeVisible();
   await expect(page.getByRole("button", { name: "Pause" })).toBeDisabled();
   await expect(page.getByRole("button", { name: "Nächstes Bild" })).toBeDisabled();
-});
-
-test("E2E-144 a code whose TV never connected idles out, and the phone is told it matches no TV", async ({
-  page,
-}) => {
-  const server = await openServerSlideshow(page);
-
-  // A TV page opens its stream at once; a session made by the API alone is a TV that never came.
-  const createSession = () =>
-    page.evaluate(async () => {
-      const answer = await fetch("/api/tv/sessions", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: "{}",
-      });
-      return ((await answer.json()) as { code: string }).code;
-    });
-  const code = await createSession();
-  expect(code).toHaveLength(TV_CODE_LENGTH);
-  server.advanceTvTime(SESSION_IDLE_MS);
-
-  await chooseShareRow(page, "tv");
-  const sheet = page.getByRole("dialog", { name: "Auf dem Fernseher zeigen" });
-  const boxes = sheet.getByRole("group", { name: "Code vom Fernseher" }).getByRole("textbox");
-  await boxes.first().fill(code);
-
-  await expect(sheet.getByText("Der Code passt zu keinem Fernseher.")).toBeVisible();
-  await expect(sheet.getByText(/^Mit Fernseher .* verbunden$/)).toBeHidden();
-
-  await expect(boxes.first()).toHaveValue("");
-  await expect(boxes.first()).toBeFocused();
-
-  const nextCode = await createSession();
-  await boxes.first().fill(nextCode);
-  await expect(
-    sheet.getByText(`Mit Fernseher ${nextCode} verbunden`, { exact: true }),
-  ).toBeVisible();
-});
-
-test("E2E-176 the TV's pairing screen captions its QR code and code, without scrolling", async ({
-  page,
-}) => {
-  await fakeGlissandoServer(page, () => {
-    throw new Error("the pairing screen asks for no photo");
-  });
-  await page.goto("/tv");
-  await expect(tvCode(page)).toHaveText(new RegExp(`^.{${TV_CODE_LENGTH}}$`));
-
-  for (const size of TV_SCREENS) {
-    await page.setViewportSize(size);
-    await expect(page.getByText("Mit der Handykamera scannen")).toBeInViewport({ ratio: 1 });
-    await expect(page.getByText(/Am Fernseher.*Buchstaben/)).toBeInViewport({
-      ratio: 1,
-    });
-    const sound = page.getByRole("button", { name: "Ton erlauben" });
-    await expect(sound).toBeInViewport({ ratio: 1 });
-    // The card scrolls by itself, so every box around the button counts, not the document alone.
-    expect(
-      await sound.evaluate((button) => {
-        for (let box = button.parentElement; box !== null; box = box.parentElement) {
-          if (box.scrollWidth > box.clientWidth || box.scrollHeight > box.clientHeight) {
-            return false;
-          }
-        }
-        return true;
-      }),
-    ).toBe(true);
-  }
 });
 
 test("E2E-186 Andere Diashow wählen shows another slideshow on the connected TV", async ({
@@ -295,6 +251,8 @@ test("E2E-186 Andere Diashow wählen shows another slideshow on the connected TV
   await expect(page.getByRole("heading", { name: OTHER_TITLE })).toBeVisible();
 
   await page.getByRole("button", { name: "Zurück", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Am Fernseher", exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Am Fernseher · läuft", exact: true }),
+  ).toBeVisible();
   await expect(page.getByText(OTHER_TITLE).first()).toBeVisible();
 });

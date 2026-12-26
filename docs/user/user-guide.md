@@ -186,9 +186,14 @@ groups; choose a row and its sheet opens, with **Back** (or Esc) to the list and
   you to wait a few minutes. Once connected, one button shows this slideshow on the TV; **Pick
   another slideshow** lists the others. The remote then opens inside Glissando: play and pause, the
   picture before or after, the position, the music's volume and **Start over**. **Back** returns to the
-  slideshow while the TV plays on; there, **On TV** or **Show on a TV** opens the remote again, no
-  code needed, until you disconnect or reload Glissando. To connect another TV from that slideshow,
-  disconnect first. **Disconnect** brings the TV back to its code.
+  slideshow while the TV plays on; there, the button reads **On TV · running** and the **Show on a TV**
+  row **Showing on TV** with its code, and both open the remote again, no code needed, also after you
+  reload the page (closing the tab forgets it). On another slideshow, **On TV** offers to show that
+  one on the same TV. To connect another TV, disconnect first. **Disconnect** brings the TV back to
+  its code.
+- Without a connection to your Glissando server (your device is offline, or the server doesn't
+  answer), **On TV** and the **Send a link** and **Show on a TV** rows are dimmed, for a slideshow
+  on this device too. The rows say why, and pressing **On TV** does; they come back by themselves. Video, web page and file work as usual.
 
 **Keep or move**
 

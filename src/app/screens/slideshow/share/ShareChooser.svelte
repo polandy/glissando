@@ -30,6 +30,8 @@
     onChooseWebPage,
     onChooseFile,
     onChooseTv,
+    runningTvCode = null,
+    serverReachable = true,
     onClose,
   }: {
     subject: ShareSubject;
@@ -45,6 +47,10 @@
     onChooseFile: () => void;
     /** Absent: no TV can be reached, so there is no "Watch together" group. */
     onChooseTv?: (() => void) | undefined;
+    /** The TV code this slideshow plays on. */
+    runningTvCode?: string | null;
+    /** False: the link and TV rows need the server and wait for it. */
+    serverReachable?: boolean;
     onClose: () => void;
   } = $props();
 
@@ -52,8 +58,13 @@
   const translator = getTranslator();
   const { t, formatBytes } = translator;
   const linked = $derived(link.kind === "absent" ? null : link);
+  const needsServer = $derived(serverReachable ? null : t("share.needsServer"));
   const rowText = $derived(
     link.kind === "device" ? t("share.rowText") + t("share.rowCopyNote") : t("share.rowText"),
+  );
+
+  const tvText = $derived(
+    runningTvCode === null ? t("share.tvText") : t("share.tvRunning", { code: runningTvCode }),
   );
 
   const fileText = $derived.by(() => {
@@ -74,6 +85,10 @@
   <span class="pill best">{t("share.best")}</span>
 {/snippet}
 
+{#snippet live()}
+  <i class="live"></i>
+{/snippet}
+
 <ExportDialog
   labelId="share-chooser-title"
   title={t("share.sheetTitle")}
@@ -88,22 +103,25 @@
       <ShareOption
         icon="link"
         title={t("share.rowTitle")}
-        text={rowText}
-        badge={best}
+        text={needsServer ?? rowText}
+        badge={serverReachable ? best : undefined}
+        waiting={!serverReachable}
         onChoose={onChooseLink}
       />
     {:else if linked?.shared?.expired}
       <ShareOption
         icon="link"
         title={t("share.rowExpiredTitle")}
-        text={t("share.rowExpiredText")}
+        text={needsServer ?? t("share.rowExpiredText")}
+        waiting={!serverReachable}
         onChoose={onChooseLink}
       />
     {:else if linked !== null}
       <ShareOption
         icon="link"
         title={t("share.rowSharedTitle")}
-        text={t("share.rowSharedText")}
+        text={needsServer ?? t("share.rowSharedText")}
+        waiting={!serverReachable}
         onChoose={onChooseLink}
       >
         {#snippet badge()}
@@ -116,7 +134,7 @@
       title={t("share.videoTitle")}
       text={t("share.videoText")}
       note={videoNoApple ? t("videoExport.appleNote") : undefined}
-      badge={linked === null ? best : undefined}
+      badge={linked === null || !serverReachable ? best : undefined}
       onChoose={onChooseVideo}
     />
   </section>
@@ -126,7 +144,9 @@
       <ShareOption
         icon="tv"
         title={t("share.tvTitle")}
-        text={t("share.tvText")}
+        text={needsServer ?? tvText}
+        badge={runningTvCode === null || !serverReachable ? undefined : live}
+        waiting={!serverReachable}
         onChoose={onChooseTv}
       />
     </section>
@@ -172,6 +192,12 @@
   }
   .best {
     background: var(--gl-accent-tint);
+  }
+  .live {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--gl-mint);
   }
   .pill i {
     width: 6px;

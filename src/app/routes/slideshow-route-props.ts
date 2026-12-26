@@ -37,7 +37,7 @@ export interface SlideshowRouteProps {
   /** The share link, a device slideshow's through its copy, and the TV session. */
   serverSessions: Pick<
     ServerSlideshowSessions,
-    "newShareLinkSession" | "newDeviceCopySession" | "newTvSession" | "tvRemotes"
+    "newShareLinkSession" | "newDeviceCopySession" | "newTvSession" | "tvRemotes" | "reachability"
   >;
   /** Updates automatic motions and focus marks as it goes; "Look again" asks it (ADR-0041). */
   focusPass: Pick<FocusPass, "state" | "subscribe" | "lookAgain">;

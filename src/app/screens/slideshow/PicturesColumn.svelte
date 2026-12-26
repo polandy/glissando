@@ -23,6 +23,8 @@
     onPlay,
     pulsePlay,
     onTv,
+    tvRunning,
+    serverReachable,
     onAddPictures,
     newPictureIds,
     selection = $bindable(),
@@ -52,6 +54,8 @@
     onPlay: () => void;
     pulsePlay: boolean;
     onTv: (() => void) | undefined;
+    tvRunning: boolean;
+    serverReachable: boolean;
     onAddPictures: () => void;
     newPictureIds: ReadonlySet<string>;
     selection: StripSelection;
@@ -138,6 +142,8 @@
     {onPlay}
     pulse={pulsePlay}
     {onTv}
+    {tvRunning}
+    {serverReachable}
   />
 
   {#if cutOff !== undefined}

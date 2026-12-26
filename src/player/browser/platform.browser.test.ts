@@ -4,6 +4,9 @@ import { silentWav } from "../../import/testing/silent-wav";
 import { MusicOutput, type MusicVolume } from "./music-output";
 import { AudioElementMusic, createMusicAudioContext } from "./platform";
 
+/** Longer than the test timeout: an ended song is paused and fires nothing more to wait on. */
+const SONG_OUTLASTS_A_TEST_MS = 60_000;
+
 describe("AudioElementMusic", () => {
   const urls: string[] = [];
   afterEach(() => urls.splice(0).forEach((url) => URL.revokeObjectURL(url)));
@@ -39,7 +42,9 @@ describe("AudioElementMusic", () => {
     document.body.append(button);
     await userEvent.click(button);
     button.remove();
-    const url = URL.createObjectURL(new Blob([silentWav(2000)], { type: "audio/wav" }));
+    const url = URL.createObjectURL(
+      new Blob([silentWav(SONG_OUTLASTS_A_TEST_MS)], { type: "audio/wav" }),
+    );
     urls.push(url);
     return new AudioElementMusic(url, output);
   }

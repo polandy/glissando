@@ -7,7 +7,8 @@ database never sees them, and a restart of the service ends them all.
 - **`tvKey`**: 22 base64url characters (128 bit), the TV's credential for its stream, its state
   reports and, in way A, its slideshow routes. **`remoteSecret`**: the same shape, the remote's
   credential. Neither is ever returned by a route that doesn't need to; both are redacted from
-  logs like a share token (share_link/HTTP_API.md, Logs), as is the code.
+  logs like a share token (share_link/HTTP_API.md, Logs), as is the code. The app keeps the
+  `remoteSecret` of the TV it controls in the tab's `sessionStorage` (IN_THE_APP.md, Held remote).
 - **`code`** (way A only): 4 letters from `ABCDEFGHJKMNPQRSTUVWXYZ` (no I, L, O). It stands until
   the session is claimed, then it is gone and a second claim answers 404 `noSuchCode`.
   A code is unique among the live sessions.

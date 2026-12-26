@@ -1,5 +1,7 @@
 import type { StoredSlideshow } from "../../library/stored-slideshow";
 import type { SlideshowEditor } from "../editing/slideshow-editor";
+import type { Translator } from "../i18n/translator";
+import { INFO_TONE, type Toaster } from "../toast/toaster";
 import type { SlideshowStorage, StorageAction } from "../screens/view-models";
 import type {
   ServerSlideshowRows,
@@ -16,7 +18,7 @@ export interface ScreenStoragePorts {
   readonly slideshowId: string;
   readonly sessions: Pick<
     ServerSlideshowSessions,
-    "newShareLinkSession" | "newDeviceCopySession" | "newTvSession"
+    "newShareLinkSession" | "newDeviceCopySession" | "newTvSession" | "reachability"
   >;
   readonly thumbnails: {
     /** Pictures Immich no longer has. */
@@ -25,6 +27,7 @@ export interface ScreenStoragePorts {
   };
   /** Null until the slideshow loaded. */
   readonly editor: () => SlideshowEditor | null;
+  readonly notices: { readonly toaster: Toaster; readonly translator: Translator };
 }
 
 /** Where the slideshow lives, its link and "Show on TV": the storage row's actions and sessions. */
@@ -38,15 +41,22 @@ export class ScreenStorage {
   constructor(ports: ScreenStoragePorts) {
     this.#ports = ports;
     const { home, slideshowId, sessions } = ports;
+    const { reachability } = sessions;
+    const { toaster, translator } = ports.notices;
+    const sayNeedsServer = () =>
+      toaster.show({ text: translator.t("share.needsServer"), tone: INFO_TONE });
     if (home === "server") {
       this.serverRows = {
         shareLink: sessions.newShareLinkSession(slideshowId),
         deviceCopy: null,
         tv: sessions.newTvSession(slideshowId),
+        reachability,
+        sayNeedsServer,
       };
     } else {
       const deviceCopy = sessions.newDeviceCopySession(slideshowId);
-      this.serverRows = { shareLink: deviceCopy.link, deviceCopy, tv: null };
+      const shareLink = deviceCopy.link;
+      this.serverRows = { shareLink, deviceCopy, tv: null, reachability, sayNeedsServer };
     }
   }
 

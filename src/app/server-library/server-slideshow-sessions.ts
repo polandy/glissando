@@ -2,6 +2,8 @@ import { storedDuration } from "../../compose";
 import { SlideshowNotFoundError, type LibraryStore } from "../../library/library-store";
 import { MILLISECONDS_PER_SECOND } from "../../player";
 import { createRemoteApi } from "../../remote-page/remote-stream";
+import { browserNetworkStatus } from "../../immich/immich-availability";
+import { HttpServerLibraryClient } from "../../server-library/http-server-library-client";
 import { HttpTvClient } from "../../server-library/http-tv-client";
 import type { Scheduler } from "../../ui-kit/scheduler";
 import type { Navigator } from "../navigation/navigator";
@@ -21,9 +23,11 @@ import {
   removeLinkCopy,
   type LinkCopyRemovalPorts,
 } from "../../server-library/link-copy-removal";
+import { ServerReachability, type Reachability } from "./server-reachability";
 import { readTvCodeQuery } from "../tv-remote/tv-code";
 import { TvRemoteHolder, type TvRemotes } from "../tv-remote/tv-remote-holder";
-import { TvSession, type TvApi, type TvSlideshowCard } from "../tv-remote/tv-session";
+import { TvSession, type TvApi } from "../tv-remote/tv-session";
+import type { TvSlideshowCard } from "../tv-remote/tv-session-state";
 import { browserScreenAwakePorts, keepScreenAwake } from "../video-export/screen-awake";
 
 export interface ServerSlideshowSessionPorts {
@@ -48,6 +52,10 @@ export interface ServerSlideshowRows {
   readonly deviceCopy: DeviceCopySession | null;
   /** "Show on TV"; null for a device slideshow. */
   readonly tv: TvSession | null;
+  /** The link and the TV need the server. */
+  readonly reachability: Reachability;
+  /** Says so, for a press on a control that waits for it. */
+  sayNeedsServer(): void;
 }
 
 /** The sheets a slideshow's info panel opens with a server: sharing by link, showing on a TV. */
@@ -58,6 +66,7 @@ export interface ServerSlideshowSessions {
   newTvSession(slideshowId: string): TvSession;
   /** Turns off a deleted device slideshow's link and deletes its copy (share_link/DEVICE_COPY.md). */
   forgetDeviceLink(slideshowId: string): Promise<void>;
+  readonly reachability: Reachability;
   /** The "Show on TV" sheet the TV's QR code opened the app with (`?tv=`); null without one. */
   readonly tvAtStart: TvSession | null;
   /** The TV a session handed over, and how its remote's screen reaches it. */
@@ -91,7 +100,7 @@ function browserTvApi(window: Window, ports: ServerSlideshowSessionPorts): TvApi
 function browserTvRemotes(window: Window, ports: ServerSlideshowSessionPorts): TvRemotes {
   const { scheduler, log } = ports;
   return {
-    holder: new TvRemoteHolder(),
+    holder: new TvRemoteHolder(window.sessionStorage, log),
     scheduler,
     connect: (secret) =>
       createRemoteApi(secret, {
@@ -125,6 +134,19 @@ export function openTvAtStart(
   const session = newSession();
   session.open(query.code ?? "");
   return session;
+}
+
+function browserReachability(window: Window, ports: ServerSlideshowSessionPorts): Reachability {
+  const client = new HttpServerLibraryClient({
+    appUrl: new URL("./", window.location.href),
+    fetch: window.fetch.bind(window),
+  });
+  return new ServerReachability({
+    network: browserNetworkStatus(window),
+    probe: () => client.discover(),
+    scheduler: ports.scheduler,
+    log: ports.log,
+  });
 }
 
 /** Whether this device still stores the slideshow; one that cannot be read counts as stored. */
@@ -190,5 +212,6 @@ export function serverSlideshowSessions(
     forgetDeviceLink: (slideshowId) => removeLinkCopy(slideshowId, removal),
     tvAtStart: openTvAtStart(window, () => new TvSession(null, tvPorts)),
     tvRemotes,
+    reachability: browserReachability(window, ports),
   };
 }

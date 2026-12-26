@@ -82,7 +82,7 @@ export function isRestorable(route: Route, from: Route | null): boolean {
     case "add":
       return from !== null && SELECTING_SCREENS.has(from.screen);
     case TV_SCREEN:
-      // A reload forgot the remote's secret.
+      // The remote is reached from its slideshow's screen, never restored from history.
       return from !== null;
     default:
       return true;

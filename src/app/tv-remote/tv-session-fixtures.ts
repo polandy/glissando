@@ -1,11 +1,13 @@
-import type { TvSlideshowCard } from "./tv-session";
+import type { TvSlideshowCard } from "./tv-session-state";
 import { TvSession } from "./tv-session";
 import { FakeTvApi } from "./testing/fake-tv-api";
 import { TvRemoteHolder } from "./tv-remote-holder";
+import { createTabStorage } from "./testing/memory-tab-storage";
 
 export const SECRET = "r7Rk2vN8xT4mWp1Lc9Hb3A";
 export const OTHER_SECRET = "Zq5Ye0uD6sJf2Gn8Vx4PaB";
 export const CODE = "KXQM";
+export const TV_APP_ORIGIN = "https://photos.example.org";
 export const HIKE = { id: "hike", title: "Mountain hike" };
 export const SLIDESHOWS: readonly TvSlideshowCard[] = [
   { id: "july", title: "July 2025", pictureCount: 48, durationSeconds: 200 },
@@ -18,12 +20,12 @@ export function harness({ openedFrom = HIKE.id as string | null } = {}) {
   api.codes.set(CODE, SECRET);
   /** The slideshows whose remote screen was opened. */
   const opened: string[] = [];
-  const holder = new TvRemoteHolder();
+  const holder = new TvRemoteHolder(createTabStorage(), () => {});
   const errors: unknown[] = [];
   const logged: unknown[] = [];
   const session = new TvSession(openedFrom, {
     api,
-    origin: "https://photos.example.org",
+    origin: TV_APP_ORIGIN,
     holder,
     openRemote: (slideshowId) => opened.push(slideshowId),
     onError: (error) => errors.push(error),

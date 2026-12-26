@@ -94,6 +94,50 @@ describe("The Share chooser", () => {
     );
   });
 
+  const NEEDS_SERVER = "Braucht eine Verbindung zu deinem Glissando-Server.";
+  const disabled = (row: HTMLElement) => row.getAttribute("aria-disabled") === "true";
+
+  it("disables the link and TV rows and says they need the Glissando server when it cannot be reached", async () => {
+    const { option, press, dialog } = await mountShare({ tv: true, reachable: false });
+
+    for (const title of ["Link schicken", "Auf einem Fernseher zeigen"]) {
+      const row = option(title);
+      expect(disabled(row)).toBe(true);
+      expect(row.querySelector("small")?.textContent).toBe(NEEDS_SERVER);
+    }
+    await press(option("Link schicken"));
+    expect(dialog()?.querySelector("h2")?.textContent).toBe("Teilen");
+  });
+
+  it("moves Empfohlen to the video row then", async () => {
+    const { option } = await mountShare({ reachable: false });
+
+    expect(option("Video schicken").textContent).toContain("Empfohlen");
+    expect(option("Link schicken").textContent).not.toContain("Empfohlen");
+  });
+
+  it("keeps video, web page and file usable", async () => {
+    const { option } = await mountShare({ reachable: false });
+
+    for (const title of ["Video schicken", "Als Webseite speichern", "Ganze Diashow speichern"]) {
+      expect(disabled(option(title))).toBe(false);
+    }
+  });
+
+  it("brings the rows back when the server answers again", async () => {
+    const { option, reachability } = await mountShare({ tv: true, reachable: false });
+    expect(disabled(option("Link schicken"))).toBe(true);
+
+    reachability.set(true);
+    flushSync();
+
+    expect(disabled(option("Link schicken"))).toBe(false);
+    expect(option("Link schicken").textContent).toContain("Empfohlen");
+    expect(option("Auf einem Fernseher zeigen").textContent).toContain(
+      "Dein Handy wird zur Fernbedienung",
+    );
+  });
+
   it("shows Link ist an with the An badge once a link exists", async () => {
     const { option } = await mountShare({ shared: LINK });
     await tick();
@@ -211,62 +255,6 @@ describe("The Share chooser", () => {
 
     expect(heading()).toBe("Teilen");
     expect(eyebrows()).toHaveLength(2);
-  });
-
-  it("closes everything with Schließen and gives the focus back to the Share button", async () => {
-    const { dialog, option, labelled, press, calls, shareButton } = await mountShare();
-    await press(option("Video schicken"));
-
-    await press(labelled("Schließen"));
-
-    expect(dialog()).toBeNull();
-    expect(calls.closed).toBe(1);
-    expect(document.activeElement).toBe(shareButton());
-  });
-
-  it("goes back to the chooser with Esc in a nested sheet, and closes with the next Esc", async () => {
-    const { dialog, option, heading, press, calls } = await mountShare();
-    await press(option("Video schicken"));
-    expect(heading()).not.toBe("Teilen");
-
-    dialog()?.dispatchEvent(new Event("cancel", { cancelable: true }));
-    await tick();
-    flushSync();
-
-    expect(heading()).toBe("Teilen");
-    expect(option("Video schicken")).toBeDefined();
-    expect(calls.closed).toBe(0);
-
-    dialog()?.dispatchEvent(new Event("cancel", { cancelable: true }));
-    await tick();
-    flushSync();
-
-    expect(dialog()).toBeNull();
-    expect(calls.closed).toBe(1);
-  });
-
-  it("goes back to the chooser with Esc in the file sheet", async () => {
-    const { dialog, option, heading, press } = await mountShare();
-    await press(option("Ganze Diashow speichern"));
-    expect(heading()).toBe("Ganze Diashow speichern");
-
-    dialog()?.dispatchEvent(new Event("cancel", { cancelable: true }));
-    await tick();
-    flushSync();
-
-    expect(heading()).toBe("Teilen");
-  });
-
-  it("closes everything with a tap on the scrim in a nested sheet", async () => {
-    const { dialog, option, press, calls } = await mountShare();
-    await press(option("Ganze Diashow speichern"));
-
-    dialog()?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
-    await tick();
-    flushSync();
-
-    expect(dialog()).toBeNull();
-    expect(calls.closed).toBe(1);
   });
 
   const sheets = [

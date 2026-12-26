@@ -100,6 +100,8 @@ manifest and icons in `public/`; the PNG icons come from `scripts/brand/icons.sh
   (`build/sample-music-config.ts`, a Docker build argument) leaves it out, and
   `GLISSANDO_SAMPLE_MUSIC_URL` names where the tracks are fetched from. The tracks are never
   precached: offline, only those already on this device can be added.
+- **What needs the Glissando server**: offline, the share link and the TV are disabled and say so;
+  video, web page and file stay (share_link/IN_THE_APP.md, Without the server).
 
 - **Double-click on a .glissando file** (`glissando-file/launched-files.ts`): the installed app
   registers as the program for `.glissando` (manifest `file_handlers`, type
