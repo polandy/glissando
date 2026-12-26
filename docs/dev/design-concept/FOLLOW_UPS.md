@@ -54,6 +54,7 @@ with `src/` or `docs/`.
 - I7 Four animating components have no reduced-motion form: `Switch`, `ViewerTopBar`, `ViewerBottomBar`, `frame/FrameControls`.
 - I8 Hover styles are not behind `hover: hover` (five uses only).
 - I9 The player's keys are implemented twice (`player/player-keys.ts`, `src/export-player/page-keys.ts`).
+- I10 At 320 px the "+" button of a sample song tile covers the middle of its play button (`sample-music/SampleMusicGrid.svelte`).
 
 ## Copy
 
@@ -73,5 +74,4 @@ with `src/` or `docs/`.
 
 ## Process
 
-- P1 `scripts/ux-tour` is stale ("Choose media", "Fine settings") and captures light only — refresh it and add dark and 820 px, so the checklist's screenshots come from one command.
 - P2 No cheap check for raw values — a lint for raw px spacing, z-index and durations in `*.svelte` once T1, T7 and T8 are in.

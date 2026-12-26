@@ -1,129 +1,127 @@
-export async function tourSlideshow({
-  page,
-  shot,
-  B,
-  wait,
-  step,
-  scrollDown,
-  toTop,
-  dismiss,
-  fresh,
-  tile,
-}) {
-  await step("more", async () => {
-    await B("More").click();
+import { TOUR_PICTURES } from "./kit.mjs";
+
+const PHONE_MAX_WIDTH = 719;
+const ANALYSIS_TIMEOUT_MS = 90_000;
+
+async function overlays({ B, page, dialog, text, shot, onSlideshow, closeDialog, back, saved }) {
+  await onSlideshow("more", async () => {
+    await B("More", { exact: true }).click();
+    await page.getByRole("menuitem", { name: /^Faces and subjects/ }).waitFor();
     await shot("more-menu");
-    await page.getByRole("menuitem", { name: /^Faces/ }).click();
-    await wait(700);
+    await page.getByRole("menuitem", { name: /^Faces and subjects/ }).click();
+    await text("All pictures looked at.").waitFor({ timeout: ANALYSIS_TIMEOUT_MS });
     await shot("faces-subjects");
-    await page.keyboard.press("Escape");
-    await wait(300);
+    await closeDialog("Faces and subjects", "Close");
   });
-  await fresh().catch(() => {});
-  await step("rename", async () => {
+  await onSlideshow("rename", async () => {
     await B("Rename title").click();
-    await wait(400);
+    const title = page.getByRole("textbox", { name: "Title" });
+    await title.waitFor();
     await shot("rename-title");
-    await page.keyboard.type("Summer in the hills");
-    await page.keyboard.press("Enter");
-    await wait(400);
+    await title.fill("Summer in the hills");
+    await title.press("Enter");
+    await page.getByRole("heading", { name: "Summer in the hills" }).waitFor();
+    await saved();
   });
-  await fresh().catch(() => {});
-  await step("title-slide", async () => {
+  await onSlideshow("title-slide", async () => {
     await B("Title slide").click();
-    await wait(500);
+    await dialog("Title slide").waitFor();
     await shot("title-slide-editor");
-    await B("Back", { exact: true })
-      .click()
-      .catch(() => {});
-    await wait(400);
+    await page.keyboard.press("Escape");
+    await dialog("Title slide").waitFor({ state: "hidden" });
   });
-  await fresh().catch(() => {});
-  await step("add-media", async () => {
-    await toTop();
-    await B("Add media").click();
-    await wait(500);
-    await shot("add-media");
-    await B("Back", { exact: true }).click();
-    await wait(400);
+  await onSlideshow("add-pictures", async () => {
+    await B("Add pictures").click();
+    await page.getByRole("heading", { name: "Add pictures" }).waitFor();
+    await shot("add-pictures");
+    await back();
+    await B("Add pictures").waitFor();
   });
-  // selection
-  await fresh().catch(() => {});
-  await step("select", async () => {
-    await tile(3).scrollIntoViewIfNeeded();
+}
+
+async function selection({ B, page, tile, shot, dialog, onSlideshow, closeDialog }) {
+  const toolbar = page.getByRole("toolbar", { name: "Selection" });
+  await onSlideshow("select", async () => {
     await tile(3).click();
-    await wait(500);
+    await toolbar.waitFor();
     await shot("selection-bar");
   });
-  await step("select-multi", async () => {
-    await B("Select").click();
-    await tile(4).click();
-    await tile(5).click();
-    await wait(300);
-    await shot("selection-multi");
+  await onSlideshow("select-several", async () => {
+    await B("Select", { exact: true }).click();
+    for (const n of [3, 4, 5]) await tile(n).click();
+    await B("Remove 3 pictures").waitFor();
+    await shot("selection-several");
   });
-  await step("viewer", async () => {
-    await B("View full screen")
-      .click()
-      .catch(async () => {
-        await B("Done").click();
-        await tile(3).click();
-        await B("View full screen").click();
-      });
-    await wait(700);
+  await onSlideshow("viewer", async () => {
+    await tile(3).click();
+    await B("View full screen").click();
+    await dialog(/^Picture from/).waitFor();
     await shot("viewer");
-    await page.keyboard.press("ArrowRight");
-    await wait(500);
+    const first = await dialog(/^Picture from/).getAttribute("aria-label");
+    await B("Next picture").click();
+    await page.waitForFunction(
+      (label) => !document.querySelector(`[aria-label="${label}"]`),
+      first,
+    );
     await shot("viewer-next");
-    await page.keyboard.press("Escape");
-    await wait(500);
+    await closeDialog(/^Picture from/, "Close");
   });
-  await step("editor", async () => {
-    if (!(await B("Edit picture").count())) await tile(3).click();
+}
+
+async function editor(kit) {
+  const { B, page, size, tile, shot, onSlideshow, scroll, saved, back, play } = kit;
+  await onSlideshow("editor", async () => {
+    await tile(3).click();
     await B("Edit picture").click();
-    await wait(1000);
+    const caption = page.getByRole("textbox", { name: "Caption" });
+    await caption.waitFor();
     await shot("editor-frame");
-    await scrollDown();
-    await wait(300);
+    await scroll();
     await shot("editor-frame-scrolled");
-    await toTop();
-    const hasModes = await B("Play", { exact: true }).count();
-    if (hasModes) {
-      await B("Play", { exact: true }).click();
+    await scroll(true);
+    if (size.width <= PHONE_MAX_WIDTH) {
+      const views = page.getByRole("group", { name: "View" });
+      await views.getByRole("button", { name: "Play", exact: true }).click();
+      await shot("editor-play");
+      await scroll();
+      await shot("editor-play-scrolled");
+      await scroll(true);
+      await views.getByRole("button", { name: "Frame", exact: true }).click();
     }
-    await wait(800);
-    await shot("editor-play");
-    await scrollDown();
-    await wait(300);
-    await shot("editor-play-scrolled");
-    await toTop();
-    if (hasModes) await B("Frame", { exact: true }).click();
-    await wait(300);
-    await page.getByRole("textbox").first().fill("Evening on the jetty");
-    await wait(400);
+    await caption.fill("Evening on the jetty");
+    await B("Remove caption").waitFor();
+    await saved();
     await shot("editor-caption");
-    await B("Back", { exact: true }).click();
-    await wait(500);
+    await back();
+    await play().waitFor();
   });
-  await step("remove", async () => {
+}
+
+async function toasts({ B, tile, text, shot, onSlideshow, saved, gone }) {
+  await onSlideshow("remove", async () => {
     await tile(6).click();
     await B("Remove picture").click();
-    await wait(500);
+    await text("Picture removed").waitFor();
     await shot("picture-removed-toast");
-    const u = B("Undo");
-    if (await u.count()) await u.click();
-    await wait(300);
-    const d = B("Done");
-    if (await d.count()) await d.click();
+    await B("Undo").click();
+    await tile(TOUR_PICTURES).waitFor();
+    await saved();
   });
-  await step("shuffle", async () => {
-    await toTop();
+  await onSlideshow("shuffle", async () => {
     await B("Shuffle").click();
-    await wait(500);
+    const toast = text(`${TOUR_PICTURES} pictures shuffled`);
+    await toast.waitFor();
     await shot("shuffle-toast");
     await B("Undo").click();
-    await wait(500);
+    await gone(toast);
+    await saved();
     await shot("shuffle-undone");
-    await dismiss();
   });
+}
+
+export async function tourSlideshow(kit) {
+  await overlays(kit);
+  await selection(kit);
+  await editor(kit);
+  await toasts(kit);
 }
