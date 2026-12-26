@@ -30,6 +30,8 @@ import type { StoredFocus } from "./picture-focus";
 
 export { LIBRARY_DATABASE_NAME } from "./indexeddb-schema";
 
+type SlideshowEdit = (current: StoredSlideshow) => StoredSlideshow;
+
 /** A `LibraryStore` over IndexedDB: slideshow records keyed by id, media blobs keyed by media id. */
 export class IndexedDbLibraryStore implements LibraryStore {
   readonly #database: IDBDatabase;
@@ -89,10 +91,7 @@ export class IndexedDbLibraryStore implements LibraryStore {
     return this.#edits.update(this.#database, slideshow);
   }
 
-  updateSlideshowWith(
-    id: string,
-    edit: (current: StoredSlideshow) => StoredSlideshow,
-  ): Promise<StoredSlideshow> {
+  updateSlideshowWith(id: string, edit: SlideshowEdit): Promise<StoredSlideshow> {
     return this.#edits.edit(this.#database, id, edit);
   }
 
