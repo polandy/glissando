@@ -38,7 +38,7 @@ Top to bottom, on every screen:
 2. **Content**, the only scrolling region. Padding 16 px narrow, 24 px from medium; the gap
    between its sections is the same value (16 / 24). Content takes the full width; text blocks
    cap at 60 ch.
-3. **Bottom bar**, optional and sticky: the wizard's actions, the selection bar or the status
+3. **Bottom bar**, optional and sticky: a screen's actions, the selection bar or the status
    bar. At most one at a time; a toast rises above it.
 
 A screen is `min-height: 100dvh`; nothing depends on `100vh`.

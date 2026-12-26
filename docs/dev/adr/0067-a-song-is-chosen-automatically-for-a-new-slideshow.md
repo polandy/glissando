@@ -2,6 +2,8 @@
 
 **Status:** accepted
 
+**Superseded in part:** the import wizard's music step is gone; creating a slideshow has no steps ([ADR-0069](0069-a-new-slideshow-opens-while-its-import-runs.md)).
+
 ## Context
 
 A new slideshow is silent unless the user acts, against the product principle "Automatic first"

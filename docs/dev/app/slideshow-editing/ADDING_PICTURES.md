@@ -2,14 +2,13 @@
 
 - **Adding pictures** (`add-pictures/`, route `{ screen: "add", slideshowId }`; mockup:
   https://polandy.github.io/glissando-assets/mockups/add-pictures/): the strip header's "Add
-  pictures" opens the import's pictures step for this slideshow, under the crumbs "title / Add
-  pictures", without the step bar and the music step. Its lead: "They go into place by capture date." (with own order: "Your order stays;
+  pictures" opens the screen under the crumbs "title / Add
+  pictures". Its lead: "They go into place by capture date." (with own order: "Your order stays;
   choose below where the new pictures go."), then "Glissando downscales them for this device;
   your originals stay untouched." The drop zone, the Immich box (its browser opens for this
-  slideshow, Immich below), the queue and the tiles (selecting, View, F, removing — [IMPORT_ARRANGING.md](../IMPORT_ARRANGING.md), In "Add media"), the set-aside
-  pictures (Culling, Import wizard; similar shots are found among the new pictures only) and the
-  notices are the import's; pictures already in the slideshow are skipped (Duplicates, Import
-  wizard), and "Add n" waits for the check as "Next" does. Once at least one new
+  slideshow, Immich below), the queue and the tiles (selecting, View, F, removing — [IMPORT_ARRANGING.md](../IMPORT_ARRANGING.md), The strip), the set-aside
+  pictures ([IMPORT_WIZARD.md](../IMPORT_WIZARD.md), Culling; similar shots are found among the new pictures only) and the
+  notices are the import's; pictures already in the slideshow are skipped ([IMPORT_WIZARD.md](../IMPORT_WIZARD.md), Duplicates), and "Add n" waits for the check. Once at least one new
   picture is stored and nothing is in flight, with own order a box "Where they go" (mockup:
   https://polandy.github.io/glissando-assets/mockups/sort-added-by-date/) offers a radio group
   "By capture date" ("Each goes right after the picture taken just before it.", chosen at
@@ -26,7 +25,7 @@
   5 s; the slideshow gets longer." (the slideshow's seconds per picture). With own order the box ends with the play order after adding as small numbered
   thumbnails, the new ones outlined, and their spots, e.g. "2 after picture 1 · 1 after
   picture 6" ("before picture 1" at the very start); both follow the choice. The bottom actions: "Cancel" and "Add n". Cancel and ← with new pictures ask
-  "Discard selection?" as in the import; discarding goes back to the slideshow unchanged and
+  "Discard selection?"; discarding goes back to the slideshow unchanged and
   the clean-up deletes their media. While "Add n" stores, Cancel and ← are disabled and a
   discard is ignored. "Add n" stores the record once (`addPictures` in
   `slideshow-edits.ts`, through `updateSlideshowWith`): sorted by capture date the new pictures
@@ -48,15 +47,15 @@
 ## Pictures set aside
 
 An import for a new slideshow on this device may set pictures aside (Culling, [IMPORT_WIZARD.md](../IMPORT_WIZARD.md)).
-Creating the slideshow, or the end of an import that still ran then, hands their list to its screen (`import/set-aside-handover.ts`,
+The end of the import hands their list to its screen (`import/set-aside-handover.ts`,
 `routes/screen-set-aside.svelte.ts`). "Add media" hands over none.
 
 - **Notice** (`screens/slideshow/SetAsideNotice.svelte`): above the strip, "2 pictures set aside because
   they are blurry or nearly the same as a sharper one. They are not in the slideshow." with "Look at
   them", "Take all in" and ✕.
 - **"Look at them"** opens the sheet "Set aside · n" (`SetAsideSheet.svelte`) with the groups of the
-  pictures step, + on each picture, "Take all in" and "Done". A tap on a picture does nothing there: the
-  picture viewer belongs to the pictures step.
+  add screen, + on each picture, "Take all in" and "Done". A tap on a picture does nothing there: the
+  picture viewer belongs to the add screen.
 - **Taking in**, one or all, is one edit: each goes to its place by capture date, also in the user's own order,
   and the focus pass looks at them. The count goes down; at 0 the notice and the sheet close and the focus moves to "Add media".
   The toast "n pictures added" with "Undo" takes them out again and puts them back into the list.
@@ -67,17 +66,17 @@ Creating the slideshow, or the end of an import that still ran then, hands their
 
 ## Files left out
 
-Creating a slideshow, or the end of an import that still ran then, also hands its screen the files the import could not take, in memory
+The end of an import also hands its screen the files the import could not take, in memory
 (`import/skipped-files-handover.ts`): not a picture or unreadable, not decodable, too large, or not
-downloaded from Immich. An import that still ran then, as every one started from the library does, also hands over each refused
-video and the number of clips over 5 minutes; the wizard has told of them before otherwise. Duplicates are
+downloaded from Immich. It also hands over each refused
+video and the number of clips over 5 minutes. Duplicates are
 not reported after creation. "Add media" hands over none.
 
 - **Notice** (`screens/slideshow/SkippedFilesNotice.svelte`): above the strip and above the set-aside
-  notice, tone warn. One paragraph per reason with the lead and the file names of the pictures step
+  notice, tone warn. One paragraph per reason with the lead and the file names of the add screen
   ([IMPORT_WIZARD.md](../IMPORT_WIZARD.md)); past five names, the first five "and n more".
   Then a paragraph per refused video with its reason (past five, "and n more") and one for the long
-  clips, in the wizard's words.
+  clips, in the add screen's words.
 - **The last line**, "The other n pictures are in.", counts the pictures the slideshow holds now, and is
   left out when it holds none or when nothing but a long clip is named.
 - **"OK"** forgets the list, and the focus moves to the set-aside notice's "Look at them", or to "Add
