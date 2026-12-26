@@ -102,9 +102,20 @@ export function press(target: Element, key: string): boolean {
 
 const openPages: { readonly player: PagePlayer; readonly view: PageView }[] = [];
 
-export function playerIn(shownView: PageView, hooks: PagePlayerHooks = {}): PagePlayer {
+export function playerIn(
+  shownView: PageView,
+  hooks: PagePlayerHooks = {},
+  scheduler?: Parameters<typeof createPagePlayer>[5],
+): PagePlayer {
   const music = new MutableMusicOutput(createMusicAudioContext);
-  const player = createPagePlayer(shownView, music, startPictureDecodeWorker, hooks);
+  const player = createPagePlayer(
+    shownView,
+    music,
+    startPictureDecodeWorker,
+    hooks,
+    undefined,
+    scheduler,
+  );
   openPages.push({ player, view: shownView });
   return player;
 }

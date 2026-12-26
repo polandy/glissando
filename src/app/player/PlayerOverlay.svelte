@@ -196,7 +196,7 @@
     bind:this={stage}
     class="stage"
     type="button"
-    onclick={() => controls.toggle()}
+    onclick={revealOnInput.onStageClick}
     aria-label={t("player.toggleControls")}
   ></button>
   <PlayerCaption
