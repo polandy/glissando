@@ -162,5 +162,14 @@ export function mountRoute(
   });
   const mounted = mountWithTranslator(SlideshowRoute, props);
   mountSlot.hold(mounted.destroy);
-  return { target: mounted.target, props, errors, toaster, randomDraws, runningImports, addingTo, linksForgotten };
+  return {
+    target: mounted.target,
+    props,
+    errors,
+    toaster,
+    randomDraws,
+    runningImports,
+    addingTo,
+    linksForgotten,
+  };
 }
