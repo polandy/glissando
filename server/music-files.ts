@@ -121,6 +121,9 @@ export function createMemoryMusicFileStore(): MemoryMusicFileStore {
 /** The name of an upload under way, `upload-<uuid>.tmp`, beside the files it becomes one of. */
 export const TEMP_PREFIX = "upload-";
 export const TEMP_SUFFIX = ".tmp";
+
+export const isUploadUnderWay = (name: string): boolean =>
+  name.startsWith(TEMP_PREFIX) && name.endsWith(TEMP_SUFFIX);
 const NOT_FOUND = "ENOENT";
 
 export interface FsMusicFileOperations {
@@ -171,7 +174,7 @@ export async function openFsMusicFileStore(
 ): Promise<MusicFileStore> {
   await mkdir(directory, { recursive: true });
   for (const name of await readdir(directory)) {
-    if (name.startsWith(TEMP_PREFIX) && name.endsWith(TEMP_SUFFIX)) {
+    if (isUploadUnderWay(name)) {
       await rm(join(directory, name), { force: true });
     }
   }

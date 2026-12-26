@@ -107,22 +107,10 @@ async function settled(): Promise<void> {
   flushSync();
 }
 
-describe("SampleMusicGrid, folded by default", () => {
-  it("shows only the first 3 cards, folding the rest behind Show all", async () => {
+describe("SampleMusicGrid, folding", () => {
+  it("shows every card on open, with Show fewer to fold the block", async () => {
     const { target } = mountGrid(previewWith());
     await settled();
-
-    expect(toggleButton(target).getAttribute("aria-expanded")).toBe("false");
-    expect(toggleButton(target).textContent).toContain("Show all 9");
-    expect(target.querySelector(".more")?.classList.contains("open")).toBe(false);
-  });
-
-  it("unfolds the rest on Show all, flipping to Show fewer", async () => {
-    const { target } = mountGrid(previewWith());
-    await settled();
-
-    toggleButton(target).click();
-    flushSync();
 
     expect(toggleButton(target).getAttribute("aria-expanded")).toBe("true");
     expect(toggleButton(target).textContent).toContain("Show fewer");
@@ -130,11 +118,21 @@ describe("SampleMusicGrid, folded by default", () => {
     expect(cardFor(target, HIDDEN_TITLE)).not.toBeNull();
   });
 
+  it("folds to the first 3 cards behind Show all", async () => {
+    const { target } = mountGrid(previewWith());
+    await settled();
+
+    toggleButton(target).click();
+    flushSync();
+
+    expect(toggleButton(target).getAttribute("aria-expanded")).toBe("false");
+    expect(toggleButton(target).textContent).toContain("Show all 9");
+    expect(target.querySelector(".more")?.classList.contains("open")).toBe(false);
+  });
+
   it("stops a playing hidden card's preview when the block folds back over it", async () => {
     const { target } = mountGrid(previewWith());
     await settled();
-    toggleButton(target).click();
-    flushSync();
 
     const hidden = cardFor(target, HIDDEN_TITLE);
     hidden.querySelector<HTMLButtonElement>(".play")?.click();
@@ -214,8 +212,6 @@ describe("SampleMusicGrid, downloading", () => {
     ];
     const { target } = mountGrid(previewWith(), () => false, rows);
     await settled();
-    toggleButton(target).click();
-    flushSync();
 
     const card = cardFor(target, HIDDEN_TITLE);
     expect(card.querySelector(".plus")).toBeNull();

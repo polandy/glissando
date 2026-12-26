@@ -44,6 +44,17 @@
     onRepeatMusic: () => void;
   } = $props();
 
+  let section: HTMLElement;
+  let slider: SecondsSlider;
+  let marked = $state(false);
+
+  /** Scrolls the section into view, focuses its slider and tints it for a moment. */
+  export function reveal(): void {
+    section.scrollIntoView();
+    slider.focus();
+    marked = true;
+  }
+
   const { t, formatSeconds, formatTenthSeconds, formatDuration, formatTotalDuration } =
     getTranslator();
   const seconds = (ms: number) => ms / MILLISECONDS_PER_SECOND;
@@ -96,8 +107,9 @@
   }
 </script>
 
-<section class="length" aria-label={t("slideshow.pictureTimes")}>
+<section bind:this={section} class="length" class:marked aria-label={t("slideshow.pictureTimes")}>
   <SecondsSlider
+    bind:this={slider}
     seconds={length.thumbSeconds}
     label={t("slideshow.pictureTimes")}
     valueText={t(energyOn ? "mood.lengthAverage" : "mood.lengthAbout", { seconds: inForce })}
@@ -147,7 +159,23 @@
 <style>
   .length {
     display: grid;
+    scroll-margin: var(--gl-space-8);
     gap: var(--gl-space-8);
+  }
+  .marked {
+    border-radius: var(--gl-radius-small);
+    animation: tint-fades calc(var(--gl-motion-slow) * 5) var(--gl-ease);
+  }
+  @keyframes tint-fades {
+    from {
+      background: var(--gl-accent-tint);
+      box-shadow: 0 0 0 var(--gl-space-8) var(--gl-accent-tint);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .marked {
+      animation-timing-function: step-end;
+    }
   }
   .choices {
     display: grid;

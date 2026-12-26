@@ -18,18 +18,20 @@ afterEach(() => {
   unmounts = [];
 });
 
-function mountBody(known: readonly PictureIdentity[]) {
-  const intake = new PictureIntake(fakeIntakePorts().ports, known);
+function mountBody(
+  known: readonly PictureIdentity[],
+  intake = new PictureIntake(fakeIntakePorts().ports, known),
+  onDiscard: () => void = () => undefined,
+) {
   const body = mountWithTranslator(PictureIntakeBody, {
     intake,
     loadThumbnail: () => Promise.resolve(new Blob()),
     loadPicture: () => Promise.resolve(new Blob()),
     onError: () => undefined,
     onFiles: () => undefined,
-    onDiscard: () => undefined,
+    onDiscard,
     immich: { kind: "notSetUp" },
     onOpenImmich: () => undefined,
-    arrangement: null,
     sources: NO_SOURCES,
   });
   unmounts.push(body.destroy);
@@ -95,5 +97,39 @@ describe("PictureIntakeBody's duplicates notices", () => {
     expect(notices).toHaveLength(1);
     expect(notices[0]).toContain("1 Bild wurde doppelt gewählt und wird übersprungen:");
     expect(notices[0]).not.toContain("schon in der Diashow");
+  });
+});
+
+describe("PictureIntakeBody after a failed import", () => {
+  it("shows the failure with Start over instead of letting more files be added", async () => {
+    const { ports } = fakeIntakePorts(undefined, {
+      exif: (file) =>
+        file.name === "beach.jpg"
+          ? Promise.resolve({ capturedAt: BEACH_AT, gps: null })
+          : Promise.reject(new Error("the disk went away")),
+    });
+    const discards: string[] = [];
+    const { intake, target } = mountBody([], new PictureIntake(ports, []), () =>
+      discards.push("discard"),
+    );
+
+    intake.addPictures([pictureFile("beach.jpg", BEACH_AT), pictureFile("hill.jpg", HILL_AT)]);
+    await expect(intake.settled()).rejects.toThrow();
+    flushSync();
+
+    const notice = target.querySelector(".notice.error");
+    expect(notice?.textContent).toContain("Der Import ist fehlgeschlagen.");
+    expect(tileCount(target)).toBe(1);
+    const buttons = [...target.querySelectorAll("button")].map((button) =>
+      button.textContent.trim(),
+    );
+    expect(buttons).toContain("Neu starten");
+    expect(buttons).not.toContain("mehr hinzufügen");
+    expect(buttons).not.toContain("Bilder auswählen");
+
+    [...(notice?.querySelectorAll("button") ?? [])]
+      .find((button) => button.textContent.trim() === "Neu starten")
+      ?.click();
+    expect(discards).toEqual(["discard"]);
   });
 });

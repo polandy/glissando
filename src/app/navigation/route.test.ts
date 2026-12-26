@@ -41,3 +41,9 @@ describe("the player route", () => {
     expect(ancestorAt(FROM_PICTURE, 1)).toEqual(SHOW);
   });
 });
+
+describe("a history entry of the removed import route", () => {
+  it.each([["pictures"], ["music"], [undefined]])("opens the library for step %j", (step) => {
+    expect(parseRoute({ screen: "import", step })).toEqual(START);
+  });
+});

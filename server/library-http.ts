@@ -84,6 +84,8 @@ export interface LibraryRequest {
   readonly method: string;
   /** The URL's path, without the query. */
   readonly path: string;
+  /** What follows the URL's `?`; absent or empty when nothing does. */
+  readonly query?: string;
   /** By lower-case name. */
   readonly headers: Readonly<Record<string, string | undefined>>;
   readonly body: RequestBody;
@@ -147,6 +149,9 @@ export function jsonResponse(
 export type ErrorCode =
   | "notFound"
   | "invalidDocument"
+  | "invalidKind"
+  | "mixedPictures"
+  | "missingPictures"
   | "musicMissing"
   | "revisionChanged"
   | "revisionRequired"
@@ -189,6 +194,10 @@ export function errorResponse(
 
 export function notFound(): LibraryResponse {
   return errorResponse(HTTP_STATUS.notFound, "notFound", "no such slideshow, music or route");
+}
+
+export function noContent(): LibraryResponse {
+  return { status: HTTP_STATUS.noContent, headers: {}, body: "" };
 }
 
 const CONTENT_TYPE = "content-type";

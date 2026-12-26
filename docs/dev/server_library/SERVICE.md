@@ -9,7 +9,7 @@
   (loopback port, set by the entrypoint). Unknown `GLISSANDO_*`/`IMMICH_*` settings stop the
   start (the entrypoint already does this; `GLISSANDO_DATA_DIR` joins its known settings). The
   entrypoint hands the service these two settings only, never the Immich key.
-- **Storage** (`node:sqlite`): tables `slideshows(id, revision, created_at, document, owner)`,
+- **Storage** (`node:sqlite`): tables `slideshows(id, revision, created_at, document, owner, kind)`,
   `music(id, content_type, uploaded_at, owner, file_hash, size)`, `music_beats(music_id, beats)`,
   `picture_focus(asset_id, detector, focus, found_at)` (ADR-0041),
   `pictures(slideshow_id, sha256, bytes, created_at)` (step 6, ADR-0070) and
@@ -33,7 +33,29 @@
   songs uploaded after the step exist only as files and are lost to that copy's rows.
 - **Picture files** (ADR-0070, `PICTURE_FILES.md`): `pictures/<slideshowId>/<sha256>` next to the
   database, one JPEG at most 8 MiB (`MAX_PICTURE_BYTES`), one slideshow's at most 2 GiB together
-  (`SLIDESHOW_PICTURES_QUOTA_BYTES`). Step 6 only adds the empty `pictures` table.
+  (`SLIDESHOW_PICTURES_QUOTA_BYTES`). Step 6 only adds the empty `pictures` table;
+  step 7 adds `slideshows.kind`, `slideshow` on every existing row (`PICTURE_FILES.md`, Link copies).
+- **Clean-up** (`server/link-copy-cleanup.ts`, started by `main.ts`): once the service listens and then
+  every 24 hours, on the injected clock and `Repeat` timer, it deletes
+  - every link copy without a link that was created more than one day ago (a younger one may still
+    be uploading);
+  - every link copy whose link expired more than 30 days ago (until then a new end revives it);
+  - every file `pictures/<slideshowId>/<name>` last written more than one day ago that no row names
+    (`server/orphaned-pictures.ts`), if its name is a SHA-256 or `upload-<uuid>.tmp`. Anything else
+    in that folder is not the service's and stays, and so does an emptied slideshow folder.
+
+  It never deletes an ordinary slideshow. Each run logs
+  `clean-up deleted: link copies <n>, orphaned picture files <n>`. A copy that cannot be deleted or a
+  slideshow folder that cannot be cleaned up is logged to stderr and tried again the next day; the
+  others still go. Only a run that cannot read the database or `pictures/` itself logs
+  `clean-up failed` instead.
+
+- **Backup** (`server/backup.ts`): `glissando-library.mjs backup <file>`, run beside the service,
+  writes the database into the new file (`VACUUM INTO`), then copies `pictures/` and `music/` into the
+  new folder `<file>.files/` (real copies, no hard links). It fails when the file or the folder
+  exists, before it writes anything. The database goes first, so a file its rows name is there to be copied unless it
+  was deleted meanwhile; uploads under way are left out. A copy that fails midway exits 1 and leaves
+  what it wrote.
 - **Ports**: a `LibraryRepository` (the SQLite adapter and an in-memory fake run the same contract
   suite), a clock, an id source and a random source (for share tokens), all injected into the request handler, which is a pure
   function of request → response tested in-process without sockets.

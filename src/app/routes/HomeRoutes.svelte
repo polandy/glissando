@@ -5,7 +5,6 @@
   import type { AppActions } from "../wiring/app-actions";
   import type { OpenFlow, OpenNotice } from "../glissando-file/open-flow";
   import type { ImportFlow } from "../import/import-flow";
-  import type { ImportSession } from "../import/import-session";
   import type { Route } from "../navigation/route";
   import type { PwaState } from "../../pwa/status-bar-view";
   import FrameRoutes from "../frame/FrameRoutes.svelte";
@@ -16,7 +15,8 @@
   import { immichBox } from "../immich/immich-view";
   import type { NewSlideshowFlow } from "../start/new-slideshow-flow";
   import type { NewSlideshowState } from "../start/new-slideshow-state";
-  import { DEVICE_HOME } from "../import/import-session-types";
+  import { DEVICE_HOME, SERVER_HOME } from "../import/slideshow-homes";
+  import type { ImmichSlideshowFlow } from "../start/immich-slideshow-flow";
   import NewSlideshowEntry from "../start/NewSlideshowEntry.svelte";
   import { initialOf } from "../components/initial-of";
   import StartRoute from "./StartRoute.svelte";
@@ -28,6 +28,7 @@
     services,
     importFlow,
     newSlideshowFlow,
+    immichSlideshows,
     openFlow,
     actions,
     statusBar,
@@ -45,8 +46,9 @@
   }: {
     route: Extract<Route, { screen: "start" | "settings" | "frame" | "frameSetup" }>;
     services: AppServices;
-    importFlow: ImportFlow<ImportSession>;
+    importFlow: ImportFlow;
     newSlideshowFlow: NewSlideshowFlow;
+    immichSlideshows: ImmichSlideshowFlow;
     openFlow: OpenFlow;
     actions: AppActions;
     statusBar: Snippet;
@@ -72,7 +74,7 @@
   $effect(() => newSlideshowFlow.subscribe((next) => (newSlideshow = next)));
 
   function openImmich(): void {
-    importFlow.openImmich(serverOn ? serverLibrary.memory.newSlideshowHome() : DEVICE_HOME);
+    immichSlideshows.open(serverOn ? SERVER_HOME : DEVICE_HOME);
   }
 </script>
 
@@ -80,6 +82,7 @@
   <StartRoute
     {store}
     {serverLibrary}
+    serverMade={(listener) => immichSlideshows.onServerMade(listener)}
     chosenSongMarks={services.chosenSongMarks}
     setAside={importFlow.setAside}
     runningImports={importFlow.running}
@@ -94,7 +97,7 @@
     onOpen={(slideshowId) => navigator.open({ screen: "slideshow", slideshowId })}
     updateWaiting={pwaState.updateWaiting}
     onSettings={() => navigator.open({ screen: "settings" })}
-    onOpenFile={(file) => inBackground(openFlow.open(file, "library"))}
+    onOpenFile={(file) => inBackground(openFlow.open(file))}
     onDropPictures={(files) => inBackground(newSlideshowFlow.take(files))}
     {notice}
     {onDismissNotice}

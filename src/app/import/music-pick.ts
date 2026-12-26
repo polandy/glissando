@@ -34,8 +34,8 @@ export interface UnusableMusic {
   readonly reason: "unreadable" | "protected" | "tooLarge" | "tooLong";
 }
 
-export const CONVERTING_SONG = "converting";
-export const READING_SONG = "reading";
+const CONVERTING_SONG = "converting";
+export const READING_SONG = "reading" as const;
 
 /** Music being converted on this device. */
 export interface ConvertingMusic {

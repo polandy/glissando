@@ -28,15 +28,17 @@ other slideshow. A self-hosted Glissando has no demo.
    leave the slideshow and are offered as set aside. Until then you cannot start another new slideshow.
    On a computer you can instead drop pictures, videos or a folder onto the library: they make a new
    slideshow the same way. A dropped Glissando file opens when it is alone; among pictures it is left out.
-   From Immich, two steps follow: look through the pictures (**Next** works once one is in), then choose
-   music and create the slideshow. (A slideshow that lives on your Glissando server is created once all its
-   pictures are linked.)
-2. **Add music**: a slideshow made from your files or a folder already gets one of the sample songs that come with Glissando
+   From Immich, pick the pictures and tap **Add**: that makes the slideshow, nothing more is asked. With a
+   Glissando server it lives there and links its pictures, and its screen opens at once; if the server
+   doesn't answer, the pictures stay picked and **Try again** makes it. If you go back meanwhile, it is
+   still made, and a message offers **Open** (or says the server didn't answer). Without one, the pictures are copied
+   to this device as files are, and the slideshow opens once the first is in.
+2. **Add music**: a new slideshow already gets one of the sample songs that come with Glissando
    (offline, only one already on this device). It is downloaded without asking (about 4 MB) and, as the
    only song, repeats to the end of the slideshow; "Chosen for you" marks it until you change the
    music. While it is on its way, **Music** reads "Choosing a song …"; music you add, remove or change
    meanwhile wins. If it cannot be downloaded, or you reload before it arrives, the slideshow has no
-   music. From Immich you choose the song in the music step instead. To add music yourself, tap **Music** on the slideshow's screen, then **Add a song**. Choose from the nine sample songs, or add
+   music. To add music yourself, tap **Music** on the slideshow's screen, then **Add a song**. Choose from the nine sample songs, or add
    your own in any common format (MP3, M4A, Ogg, FLAC, WAV …), up to 20 minutes long and 200 MB
    each. Pick the part of the song to use; the slideshow is timed to fit it. Several songs work too,
    automatically matched in loudness so none plays louder than the rest; the music editor lets you
@@ -68,7 +70,10 @@ other slideshow. A self-hosted Glissando has no demo.
 4. **Play.** Motion and transitions are chosen for you — people stay in frame, scenery gets a slow
    sweep, a soft picture is zoomed in less, changes follow the beat.
 
-For a different feel, tap Mood beside Music and Look on the slideshow's screen (on a phone: Play first, then these three as one row of buttons with More settings below them, then the pictures). The Mood button shows only a short phrase; its sheet says in one sentence what you will see: how long each picture stays, what happens between pictures and whether the changes land on the beat. **Calm** shows each
+Below Music, Mood and Look, the row **Picture length** says how long each picture stays. Tap it
+to set that with a slider.
+
+For a different feel, tap Mood beside Music and Look on the slideshow's screen (on a phone: Play first, then these three as one row of buttons with Picture length and More settings below them, then the pictures). The Mood button shows only a short phrase; its sheet says in one sentence what you will see: how long each picture stays, what happens between pictures and whether the changes land on the beat. **Calm** shows each
 picture longer, with soft crossfades and gentle motion; **Lively** changes pictures quickly with
 mixed transitions and stronger motion. Both fit the picture changes to the song's beat,
 so a slow and a fast song pace the same mood differently. A new slideshow starts on Calm; choose
@@ -78,7 +83,7 @@ music editor below "No music yet"). Offline, with none of the sample songs on th
 Glissando's songs need a connection the first time they are used. A picture with a chosen picture length, transition or motion keeps it under any mood, and
 changing a single setting while a mood is on turns the mood off, keeping its values as a start.
 
-Below the tiles, **Picture length** shows how long each picture stays right now and a slider from
+Below the mood tiles in that sheet, **Picture length** shows how long each picture stays right now and a slider from
 2 to 15 seconds. While you drag, the sheet shows the new length, the sentence and the length of the
 whole slideshow (the same as beside Play); letting go stores it. With music you can also pick
 "About … each" or **Fill the music**, and one line says how music and pictures meet. When the
@@ -227,6 +232,7 @@ groups; choose a row and its sheet opens, with **Back** (or Esc) to the list and
 - If the browser won't let Glissando store data (some private windows, or site data blocked in
   its settings), Glissando can't start and says so under its logo; reload the page or allow this
   site to store data.
-- Language and light/dark follow your device; both can be changed in Settings.
+- Language and light/dark follow your device; both can be changed in Settings. Picture length,
+  music and mood are not there: you set them in each slideshow, opened from the library.
   Immich and the server quality settings appear in Settings only when Glissando runs with its own
   server (see the self-hosting guide).

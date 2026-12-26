@@ -6,13 +6,11 @@ import {
   openAddSongDialog,
   openMusicEditorAddSongDialog,
 } from "./support/add-songs";
-import { choosePictures, expectSlideshowScreen, picturesTakenOn } from "./support/app";
+import { picturesTakenOn } from "./support/app";
 import { createFromFiles } from "./support/creation-steps";
 import { openApp } from "./support/browser";
-import { fakeGlissandoServer } from "./support/fake-glissando-server";
-import { pictureTakenOn, silentTrack } from "./support/media";
+import { silentTrack } from "./support/media";
 import { expectSongsMeasured } from "./support/music-measuring";
-import { openPicturesStep } from "./support/new-slideshow";
 import { storeSampleTrackOnDevice } from "./support/sample-track";
 
 /** Node's Buffer, as route.fulfill's body takes it; see support/media.ts for why this is local. */
@@ -160,52 +158,6 @@ test.describe("in German", () => {
       page.getByRole("list", { name: "Songs" }).getByText("Mein Song.wav"),
     ).toBeVisible();
     await expectSongsMeasured(page, 1);
-  });
-
-  test("E2E-180 the import wizard's music step opens with a song chosen, marked as chosen until the music is touched", async ({
-    page,
-  }) => {
-    // Only Immich leads to the wizard; the case picks its pictures from this device there.
-    const pictures = await picturesTakenOn(page, ["2025-07-12", "2025-07-14"]);
-    const thumbnail = await pictureTakenOn(page, "immich.jpg", "2025-07-01", "#4db6ac");
-    await fakeGlissandoServer(page, () => thumbnail.buffer);
-    await page.reload();
-    await openPicturesStep(page);
-    await choosePictures(page, pictures, 2);
-    await storeSampleTrackOnDevice(page, SUGGESTED_TRACK_MEDIA_ID);
-    await page.getByRole("button", { name: "Weiter" }).click();
-
-    const soundtrack = page.getByRole("region", { name: "Musik", exact: true });
-    await expect(soundtrack.getByText(`${SUGGESTED_TRACK_TITLE}.mp3`)).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: `${SUGGESTED_TRACK_TITLE} entfernen`, exact: true }),
-    ).toHaveAttribute("aria-pressed", "true");
-    await expectNoSidewaysScroll(page, "music step");
-
-    await page.getByRole("button", { name: "Diashow erstellen" }).click();
-    await expectSlideshowScreen(page);
-    const tile = page.getByRole("button", { name: /^Musik / });
-    // The tile shortens a long file name in its middle.
-    await expect(tile).toContainText(/Before the .*Awakens/);
-    await expect(tile).toContainText("Für dich gewählt");
-    await expectNoSidewaysScroll(page, "slideshow screen");
-    // On a phone's chip too: a summary that is only read out is one pixel wide.
-    expect((await tile.getByText("Für dich gewählt").boundingBox())?.width).toBeGreaterThan(1);
-
-    await tile.click();
-    const songs = page.getByRole("list", { name: "Songs" });
-    await expect(songs.getByText("Für dich gewählt")).toBeVisible();
-    await expectSongsMeasured(page, 1);
-    await expectNoSidewaysScroll(page, "music editor");
-
-    await songs.getByRole("button", { name: `${SUGGESTED_TRACK_TITLE}.mp3 entfernen` }).click();
-    await page.getByRole("button", { name: "Rückgängig" }).click();
-    await expect(songs.getByText(`${SUGGESTED_TRACK_TITLE}.mp3`)).toBeVisible();
-    await expect(songs.getByText("Sample", { exact: true })).toBeVisible();
-    await page.getByRole("button", { name: "Zurück", exact: true }).click();
-
-    await expect(tile).toContainText(/Before the .*Awakens/);
-    await expect(tile).not.toContainText("Für dich gewählt");
   });
 });
 

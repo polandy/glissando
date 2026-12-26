@@ -114,7 +114,7 @@ describe("the start screen while the pictures of a slideshow come in", () => {
 
   it("offers none beside a file that is no slideshow", async () => {
     const props = {
-      notice: { origin: "library", fileName: "x.zip", problem: { kind: "foreign" } } as const,
+      notice: { fileName: "x.zip", problem: { kind: "foreign" } } as const,
       onPick: () => {},
       onCreate: () => {},
       onReload: () => {},

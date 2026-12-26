@@ -6,9 +6,6 @@ import type { Navigator } from "../navigation/navigator";
 import type { Toaster } from "../toast/toaster";
 import { isQuotaExceeded } from "../../storage-quota/is-quota-exceeded";
 
-/** The screen an open started from; its notice shows there (docs/dev/app/SCREENS.md). */
-export type OpenOrigin = "library" | "pictures";
-
 export type OpenProblem =
   | { readonly kind: "foreign" }
   | { readonly kind: "damaged" }
@@ -18,7 +15,6 @@ export type OpenProblem =
   | { readonly kind: "deviceLimit"; readonly largestBytes: number; readonly limitBytes: number };
 
 export interface OpenNotice {
-  readonly origin: OpenOrigin;
   readonly fileName: string;
   readonly problem: OpenProblem;
 }
@@ -98,7 +94,7 @@ export class OpenFlow {
   }
 
   /** Ignored while another file opens. */
-  async open(file: File, origin: OpenOrigin): Promise<void> {
+  async open(file: File): Promise<void> {
     if (this.#cancel !== null) {
       return;
     }
@@ -124,7 +120,7 @@ export class OpenFlow {
           this.#ports.log(new Error(`"${fileName}" is damaged: ${check.reason}`));
         }
         const problem: OpenProblem = check.kind === "damaged" ? { kind: "damaged" } : check;
-        this.#end({ notice: { origin, fileName, problem } });
+        this.#end({ notice: { fileName, problem } });
         return;
       }
       neededBytes = check.contents.mediaBytes;
@@ -149,7 +145,6 @@ export class OpenFlow {
     } catch (error) {
       await this.#failed(error, {
         cancel: cancel.signal,
-        origin,
         fileName,
         neededBytes,
       });
@@ -158,7 +153,7 @@ export class OpenFlow {
 
   async #failed(
     error: unknown,
-    context: { cancel: AbortSignal; origin: OpenOrigin; fileName: string; neededBytes: number },
+    context: { cancel: AbortSignal; fileName: string; neededBytes: number },
   ): Promise<void> {
     if (context.cancel.aborted) {
       if (error !== context.cancel.reason) {
@@ -180,9 +175,9 @@ export class OpenFlow {
     } catch (estimateError) {
       this.#ports.log(estimateError);
     }
-    const { origin, fileName, neededBytes } = context;
+    const { fileName, neededBytes } = context;
     this.#end({
-      notice: { origin, fileName, problem: { kind: "tooLarge", neededBytes, freeBytes } },
+      notice: { fileName, problem: { kind: "tooLarge", neededBytes, freeBytes } },
     });
   }
 

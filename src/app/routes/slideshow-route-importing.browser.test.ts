@@ -5,7 +5,7 @@ import { page } from "vitest/browser";
 import { FakePictureChecker } from "../../culling/testing/fake-picture-checker";
 import { FocusPass } from "../../library/focus-pass";
 import { FakeFocusDetector } from "../../library/testing/fake-focus-detector";
-import { pictureFile, sessionWith } from "../import/testing/import-session-fixtures";
+import { pictureFile, intakeWith } from "../import/testing/intake-fixtures";
 import { findButtonNamed } from "../testing/by-role";
 import { whenRendered } from "../testing/when-rendered";
 import { mountRoute, storeWithShow, unmountRoute } from "./slideshow-route-harness";
@@ -40,7 +40,7 @@ async function mountImporting() {
   const gates = new Map(
     ["second.jpg", "third.jpg"].map((name) => [name, Promise.withResolvers<undefined>()]),
   );
-  const { session } = sessionWith(store, {
+  const { intake } = intakeWith(store, {
     checker: new FakePictureChecker({
       "thumbnail second.jpg": SHARP,
       "thumbnail third.jpg": BLURRY,
@@ -51,7 +51,7 @@ async function mountImporting() {
       return { width: 300, height: 200, display: blob("display"), thumbnail: blob("thumbnail") };
     },
   });
-  session.addPictures([
+  intake.addPictures([
     pictureFile("second.jpg", "2025-07-02T10:00:00Z"),
     pictureFile("third.jpg", "2025-07-03T10:00:00Z"),
     new File(["notes"], "notes.txt", { type: "text/plain" }),
@@ -63,11 +63,11 @@ async function mountImporting() {
     reportError: () => {},
   });
   const mounted = mountRoute(store, focusPass, null);
-  const ended = mounted.runningImports.start(await store.getSlideshow("show"), session.intake);
+  const ended = mounted.runningImports.start(await store.getSlideshow("show"), intake);
   await whenRendered(mounted.target, ".strip .pick");
   await whenShown(mounted.target, `${BANNER} · 0 von 2`);
   const release = (name: string) => gates.get(name)?.resolve(undefined);
-  return { ...mounted, store, session, ended, release };
+  return { ...mounted, store, intake, ended, release };
 }
 
 const text = (element: Element) => element.textContent.replace(/\s+/g, " ");

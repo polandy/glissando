@@ -8,6 +8,7 @@ import {
   ONLINE,
   sampleMusicPorts,
 } from "../import/testing/sample-music-ports";
+import { SERVER_HOME } from "../import/slideshow-homes";
 import { deviceSongStorage } from "../music-editor/song-intake";
 import { createStorageChosenSongMarks } from "../sample-music/chosen-song-marks";
 import type { SampleSongPickPorts } from "../sample-music/sample-song-pick";
@@ -27,17 +28,20 @@ const PICTURE = {
   colours: { veil: "#404040", accent: "#C0C0C0" },
 };
 
+const NEW_SLIDESHOW = buildStoredSlideshow({
+  id: ID,
+  createdAt: "2026-12-25T10:00:00Z",
+  pictures: [PICTURE],
+  songs: [],
+  locale: "en",
+});
+
 async function setUp(sampleMusic: SampleSongPickPorts | undefined) {
   const store = new MemoryLibraryStore();
-  await store.saveSlideshow(
-    buildStoredSlideshow({
-      id: ID,
-      createdAt: "2026-12-25T10:00:00Z",
-      pictures: [PICTURE],
-      songs: [],
-      locale: "en",
-    }),
-  );
+  await store.saveSlideshow(NEW_SLIDESHOW);
+  const server = new MemoryLibraryStore();
+  const uploads: string[] = [];
+  let serverAnalyses = 0;
   const marks = createStorageChosenSongMarks(createMemoryStorage(), () => {});
   const logged: unknown[] = [];
   let analyses = 0;
@@ -53,11 +57,31 @@ async function setUp(sampleMusic: SampleSongPickPorts | undefined) {
     }),
     marks,
     added: () => (analyses += 1),
+    server: {
+      store: server,
+      storage: {
+        storeSample: (audio) => {
+          uploads.push(audio.name);
+          return Promise.resolve({ id: "uploaded", release: () => Promise.resolve() });
+        },
+      },
+      added: () => (serverAnalyses += 1),
+    },
     log: (error) => void logged.push(error),
   });
   const coming: boolean[] = [];
   songs.subscribe(() => coming.push(songs.isComing(ID)));
-  return { songs, store, marks, logged, coming, analyses: () => analyses };
+  return {
+    songs,
+    store,
+    server,
+    uploads,
+    marks,
+    logged,
+    coming,
+    analyses: () => analyses,
+    serverAnalyses: () => serverAnalyses,
+  };
 }
 
 /** A device holding the rule's first song, whose audio is read once released. */
@@ -101,6 +125,23 @@ describe("the song of a new slideshow", () => {
     expect(marks.has(ID)).toBe(true);
     expect(coming).toEqual([false, true, false]);
     expect(analyses()).toBe(1);
+  });
+
+  it("gives a slideshow on the Glissando server its song there, with the mark", async () => {
+    const { songs, store, server, uploads, marks, analyses, serverAnalyses } = await setUp(
+      holding(FIRST),
+    );
+    await server.saveSlideshow(NEW_SLIDESHOW);
+
+    await songs.choose(ID, SERVER_HOME);
+
+    expect(uploads).toEqual(["Before the World Awakens.mp3"]);
+    expect((await server.getSlideshow(ID)).songs.map((song) => song.id)).toEqual(["uploaded"]);
+    expect((await server.getSlideshow(ID)).repeatMusic).toBe(true);
+    expect(marks.has(ID)).toBe(true);
+    expect(serverAnalyses()).toBe(1);
+    expect(await songIds(store)).toEqual([]);
+    expect(analyses()).toBe(0);
   });
 
   it("hands the song to an open screen as an edit of what it shows", async () => {

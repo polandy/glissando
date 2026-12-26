@@ -1,6 +1,6 @@
 import type { SkippedFile } from "../../import/picture-import";
 import { skippedNotices } from "./import-view";
-import { NO_VIDEO_NOTES, type VideoNotes } from "./video-notes";
+import type { VideoNotes } from "./video-notes";
 
 /** The reasons a slideshow's screen reports, with their leads; duplicates are not. */
 const REPORTED = [
@@ -22,8 +22,7 @@ export class SkippedFilesHandover {
   readonly #videos = new Map<string, VideoNotes>();
   readonly #listeners = new Set<() => void>();
 
-  /** `videos` where no import screen told of them already. */
-  keep(slideshowId: string, skipped: readonly SkippedFile[], videos = NO_VIDEO_NOTES): void {
+  keep(slideshowId: string, skipped: readonly SkippedFile[], videos: VideoNotes): void {
     const notices = skippedNotices(skipped);
     const groups = REPORTED.map(({ reason, lead }) => ({
       lead,

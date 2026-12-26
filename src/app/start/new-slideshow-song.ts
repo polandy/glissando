@@ -3,7 +3,9 @@ import { SlideshowNotFoundError, type LibraryStore } from "../../library/library
 import { addSongs, setRepeatMusic } from "../../library/slideshow-edits-songs";
 import type { StoredMusic } from "../../library/stored-slideshow";
 import { sampleMediaId } from "../../sample-music/sample-tracks";
+import { DEVICE_HOME } from "../import/slideshow-homes";
 import type { SlideshowEdit } from "../import/running-import";
+import type { SlideshowHome } from "../routes/slideshow-storage";
 import type { SongStorage } from "../music-editor/song-intake";
 import type { ChosenSongMarks } from "../sample-music/chosen-song-marks";
 import {
@@ -14,16 +16,22 @@ import {
 } from "../sample-music/sample-song-pick";
 import { pickSuggestedTrack } from "../sample-music/suggested-track";
 
-export interface NewSlideshowSongPorts {
+/** Where a new slideshow lives, as its song is stored and added there. */
+interface SongHome {
   readonly store: Pick<LibraryStore, "listSlideshows" | "updateSlideshowWith">;
+  readonly storage: Pick<SongStorage, "storeSample">;
+  /** A song was added: its beats and loudness are to be found. */
+  added(): void;
+}
+
+export interface NewSlideshowSongPorts extends SongHome {
   /** `undefined` when the build turns sample music off: no song is chosen. */
   readonly sampleMusic?: SampleSongPickPorts;
   readonly network: Pick<NetworkStatus, "isOnline">;
-  readonly storage: Pick<SongStorage, "storeSample">;
   /** A removed mark says the user touched that slideshow's music. */
   readonly marks: Pick<ChosenSongMarks, "add" | "remove" | "onRemove">;
-  /** A song was added: its beats and loudness are to be found. */
-  added(): void;
+  /** The Glissando server, for a slideshow that lives there. */
+  readonly server: SongHome;
   log(error: unknown): void;
 }
 
@@ -64,14 +72,15 @@ export class NewSlideshowSongs {
     };
   }
 
-  async choose(slideshowId: string): Promise<void> {
+  async choose(slideshowId: string, home: SlideshowHome = DEVICE_HOME): Promise<void> {
     const { sampleMusic } = this.#ports;
     if (sampleMusic === undefined) return;
+    const songHome = home === DEVICE_HOME ? this.#ports : this.#ports.server;
     const current = new AbortController();
     this.#coming.set(slideshowId, current);
     this.#publish();
     try {
-      await this.#fetch(slideshowId, sampleMusic, current.signal);
+      await this.#fetch(slideshowId, songHome, sampleMusic, current.signal);
     } catch (error) {
       this.#ports.log(error);
     } finally {
@@ -81,10 +90,14 @@ export class NewSlideshowSongs {
 
   async #fetch(
     slideshowId: string,
+    home: SongHome,
     sampleMusic: SampleSongPickPorts,
     signal: AbortSignal,
   ): Promise<void> {
-    const track = await pickSuggestedTrack(this.#ports, sampleMusic);
+    const track = await pickSuggestedTrack(
+      { store: home.store, network: this.#ports.network },
+      sampleMusic,
+    );
     if (track === undefined || signal.aborted) return;
     const result = await pickSampleTrack(track, sampleMusic, () => {}, signal);
     if (signal.aborted || result.kind === PICK_ABORTED) return;
@@ -93,14 +106,10 @@ export class NewSlideshowSongs {
       return;
     }
     // Written even when the device holds it: a clean-up may have run before the claim.
-    const audio = await this.#ports.storage.storeSample(
-      result.file,
-      sampleMediaId(track.id),
-      false,
-    );
+    const audio = await home.storage.storeSample(result.file, sampleMediaId(track.id), false);
     try {
       if (signal.aborted) return;
-      await this.#add(slideshowId, {
+      await this.#add(slideshowId, home, {
         id: audio.id,
         fileName: result.file.name,
         durationMs: track.durationMs,
@@ -112,8 +121,9 @@ export class NewSlideshowSongs {
     }
   }
 
-  async #add(slideshowId: string, song: StoredMusic): Promise<void> {
-    const { marks, store } = this.#ports;
+  async #add(slideshowId: string, home: SongHome, song: StoredMusic): Promise<void> {
+    const { marks } = this.#ports;
+    const { store } = home;
     const edit: SlideshowEdit = (slideshow) =>
       slideshow.songs.length > 0 ? slideshow : setRepeatMusic(addSongs(slideshow, [song]), true);
     // Before the edit is shown: the screen reads the mark as it redraws.
@@ -124,7 +134,7 @@ export class NewSlideshowSongs {
       for (const listener of this.#followers.get(slideshowId) ?? []) listener(edit);
       // Another window may have given it music.
       if (!(await stored).songs.some(({ id }) => id === song.id)) marks.remove(slideshowId);
-      else this.#ports.added();
+      else home.added();
     } catch (error) {
       marks.remove(slideshowId);
       if (!(error instanceof SlideshowNotFoundError)) throw error;

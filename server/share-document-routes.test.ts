@@ -112,11 +112,14 @@ describe("the picture check Caddy's forward_auth asks", () => {
   it("answers a picture whose asset id is no UUID 404 noSuchPicture, so no path reaches Immich", () => {
     const library = libraryHarness();
     const base = sampleDocument();
-    const [picture] = base.slideshow.pictures;
-    if (picture === undefined) throw new Error("the sample has a picture");
+    const pictures = base.slideshow.pictures.map((picture) => ({
+      ...picture,
+      immichAssetId: "../users/me",
+      storedPicture: undefined,
+    }));
     const id = library.create({
       ...base,
-      slideshow: { ...base.slideshow, pictures: [{ ...picture, immichAssetId: "../users/me" }] },
+      slideshow: { ...base.slideshow, pictures },
     });
     const token = String(library.send("POST", shareOf(id), { body: {} }).json["token"]);
     expect(library.send("GET", `/api/share/${token}`).status).toBe(200);

@@ -8,11 +8,7 @@ const PICTURES_STEP_VERSION = 6;
 const ignoreLog = () => undefined;
 
 describe("SQLite step 6: the pictures table", () => {
-  it("is the newest schema version", () => {
-    expect(SQLITE_SCHEMA_VERSION).toBe(PICTURES_STEP_VERSION);
-  });
-
-  it("migrates a version-5 database to 6 and keeps its slideshows", () => {
+  it("migrates a version-5 database and keeps its slideshows", () => {
     const database = new DatabaseSync(":memory:");
     migrateSqliteSchema(database, sqliteSteps().slice(0, PICTURES_STEP_VERSION - 1));
     const document = documentTitled("Kept");
@@ -23,12 +19,13 @@ describe("SQLite step 6: the pictures table", () => {
     const repository = openSqliteRepository(database, ignoreLog);
 
     expect(database.prepare("PRAGMA user_version").get()).toEqual({
-      user_version: PICTURES_STEP_VERSION,
+      user_version: SQLITE_SCHEMA_VERSION,
     });
     expect(repository.findSlideshow("show-a")).toEqual({
       id: "show-a",
       revision: 3,
       createdAt: 1000,
+      kind: "slideshow",
       document,
     });
     expect(

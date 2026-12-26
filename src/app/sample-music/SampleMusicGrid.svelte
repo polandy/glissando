@@ -30,7 +30,6 @@
     onToggle,
     toaster,
     sampleRows = [],
-    initiallyExpanded = false,
   }: {
     preview: SamplePreview;
     isAdded: (trackId: SampleTrackId) => boolean;
@@ -38,16 +37,13 @@
     toaster: Toaster;
     /** Still downloading or failed, for the ring (SAMPLE_MUSIC.md, "Downloaded once"). */
     sampleRows?: readonly SampleSongRow[];
-    /** Unfolded on open in the music editor's sheet; folded in the import step (SAMPLE_MUSIC.md). */
-    initiallyExpanded?: boolean;
   } = $props();
 
   const { t } = getTranslator();
   const moreId = $props.id();
   const titleId = `${moreId}-title`;
 
-  // svelte-ignore state_referenced_locally
-  let expanded = $state(initiallyExpanded);
+  let expanded = $state(true);
   // svelte-ignore state_referenced_locally
   let previewState = $state.raw<SamplePreviewState>(preview.state);
   // svelte-ignore state_referenced_locally

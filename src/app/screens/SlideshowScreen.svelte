@@ -197,7 +197,9 @@
         onShare={() => sheets.open({ kind: "share" })}
         {onEditMusic}
         onEditLook={() => sheets.open({ kind: "look" })}
-        onEditMood={() => sheets.open({ kind: "mood" })}
+        onEditMood={(atPictureLength) => sheets.open({ kind: "mood", atPictureLength })}
+        moodStored={moodPreviewPorts.stored}
+        {moodBeats}
         onEditPortraitPictures={() => sheets.open({ kind: "portraitPictures" })}
         {chapterEditor}
         {fineSettingsFold}

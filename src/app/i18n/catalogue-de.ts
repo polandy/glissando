@@ -11,7 +11,6 @@ export const de = {
   "common.retry": "Erneut",
   "common.understood": "Verstanden",
   "common.breadcrumb": "Navigationspfad",
-  "common.next": "Weiter",
   "common.unexpectedError": "Etwas ist schiefgegangen. Bitte versuche es noch einmal.",
   "common.storageUnavailable":
     "Glissando kann seinen Speicher in diesem Browser nicht öffnen. Lade die Seite neu — hilft das nicht, prüfe, ob diese Seite Daten speichern darf.",
@@ -77,6 +76,9 @@ export const de = {
   "settings.themeLight": "Hell",
   "settings.themeDark": "Dunkel",
   "settings.language": "Sprache",
+  "settings.slideshows": "Diashows",
+  "settings.perSlideshowHint":
+    "Bilddauer, Musik und Stimmung stellst du in jeder Diashow einzeln ein. Öffne sie dazu aus der Bibliothek.",
   "settings.languageAuto": "Wie der Browser",
   "settings.currentlyGerman": "Zurzeit Deutsch",
   "settings.currentlyEnglish": "Zurzeit Englisch",
@@ -127,6 +129,8 @@ export const de = {
   "slideshow.removePictures": { one: "Bild entfernen", other: "{count} Bilder entfernen" },
   "slideshow.done": "Fertig",
   "slideshow.pictureTimes": "Bilddauer",
+  "slideshow.pictureLengthValue": "Etwa {seconds} je Bild",
+  "slideshow.pictureLengthAverage": "Im Schnitt {seconds} je Bild",
   "slideshow.lastPictureStays": "Das letzte Bild bleibt. Zum Wegwerfen die ganze Diashow löschen.",
   "slideshow.everyPictureStays":
     "Mindestens ein Bild bleibt. Um alle loszuwerden, die ganze Diashow löschen.",
@@ -199,11 +203,6 @@ export const de = {
   "focusSheet.sharedOnServer": "Für jedes Gerät auf deinem Glissando-Server freigegeben.",
 
   "import.crumb": "Neue Diashow",
-  "import.crumbPictures": "Bilder",
-  "import.crumbMusic": "Musik",
-  "import.picturesTitle": "Welche Bilder?",
-  "import.picturesText":
-    "Glissando sortiert sie nach Aufnahmedatum und verkleinert sie fürs Gerät. Deine Bilder bleiben unverändert.",
   "import.pickPictures": "Bilder auswählen",
   "import.or": "oder",
   "import.pickFolder": "einen Ordner wählen",
@@ -211,10 +210,6 @@ export const de = {
   "import.pictureFormats":
     "JPEG, PNG, WebP, HEIC und Videos (MP4, WebM, MOV), soweit der Browser sie kann",
   "import.progressCount": "{done} / {count}",
-  "import.progressLabel": {
-    one: "Bild wird verkleinert\u00a0…",
-    other: "Bilder werden verkleinert\u00a0…",
-  },
   "import.dateRange": "{from} bis {to}",
   "import.addMore": "Bilder hinzufügen",
   "import.addPicturesAndVideos": "Bilder und Videos",
@@ -240,7 +235,6 @@ export const de = {
   "import.blockedChecking": "Bilder werden geprüft …",
   "import.captureOrder": "Aufnahmereihenfolge",
   "import.sortedInByDate": "neue Bilder werden nach Datum einsortiert",
-  "import.sortedInAtEnd": "neue Bilder kommen ans Ende",
   "import.skipped": {
     one: "{count} Datei konnte nicht als Bild gelesen werden und wurde übersprungen:",
     other: "{count} Dateien konnten nicht als Bild gelesen werden und wurden übersprungen:",
@@ -291,45 +285,15 @@ export const de = {
   "import.failedText": "Es lassen sich keine Bilder mehr hinzufügen.",
   "import.startOver": "Neu starten",
   "import.startOverText": "und die Bilder noch einmal wählen.",
-  "import.musicTitle": "Welche Musik?",
-  "import.musicText":
-    "Ein Song oder mehrere — sie spielen nacheinander, und die Bilder wechseln in ihrem Takt.",
   "import.musicFormats": "Eine oder mehrere Dateien · MP3, M4A, FLAC, WAV, Ogg, AIFF, WMA\u00a0…",
   "import.ownMusicTitle": "Eigene Musik",
   "import.chooseFiles": "Dateien wählen",
-  "import.soundtrackTitle": "Musik",
-  "import.soundtrackEmpty": "Noch keine Musik — füge oben einen Song hinzu.",
-  "import.trackMeta": "{duration} · {format}",
-  "import.paceMood": "Stimmung {mood}",
-  "import.paceWithMusic":
-    "etwa {seconds} je Bild, passend zur Musik. Ändern lässt sie sich in der Diashow.",
-  "import.paceWithoutMusic": "etwa {seconds} je Bild. Ändern lässt sie sich in der Diashow.",
   "import.secondsShorter": "Kürzer",
   "import.secondsLonger": "Länger",
-  "import.timingPictures": "Bilder",
-  "import.timingPerPicture": "je Bild",
-  "import.timingTotal": "Gesamt",
-  "import.fitPictures": { one: "{count} Bild · {time}", other: "{count} Bilder · {time}" },
-  "import.fitMusic": "Musik {time}",
-  "import.fitFadesOut": "Die Musik blendet mit dem letzten Bild aus.",
-  "import.fitFadesOutNotReached":
-    "Die Musik blendet mit dem letzten Bild aus; die blassen Songs werden nicht erreicht.",
-  "import.fitFitted": "Bilder je etwa {seconds}, damit sie mit der Musik enden.",
-  "import.fitOutlasts": "Die Musik endet {time} vor den Bildern",
-  "import.repeatButton": "Musik wiederholen",
-  "import.addSongButton": "Song hinzufügen",
-  "import.fitRepeats": "Die Musik wiederholt sich · blendet mit dem letzten Bild aus.",
-  "import.playOnceButton": "Einmal abspielen",
-  "import.fitEndsWithMusic": "Die Diashow endet mit der Musik.",
-  "import.backToPictures": "Bilder",
-  "import.create": "Diashow erstellen",
-  "import.createWithoutMusic": "Ohne Musik erstellen",
   "import.discardTitle": "Auswahl entfernen?",
   "import.discardText": "Die gewählten Bilder werden nicht gespeichert.",
   "import.keepChoosing": "Weiter auswählen",
   "import.discard": "Entfernen",
-  "import.creatingTitle": "Diashow wird erzeugt\u00a0…",
-  "import.creatingText": "Deine Bilder werden geordnet, mit Bewegung und Übergängen",
 
   "pwa.status.updateReady":
     "Neue Version bereit · neu laden zum Wechseln, deine Diashows bleiben, wie sie sind",
@@ -845,8 +809,6 @@ export const de = {
   "immich.emptySourceText": "Hier gibt es nichts als JPEG zu zeigen.",
   "immich.loadingFolders": "Die Ordner werden geladen …",
   // German copy of music: its import and the music editor; part of the German catalogue.
-  "import.convertingButton": "Wird umgewandelt\u00a0…",
-  "import.convertedFrom": "Auf diesem Gerät aus {format} umgewandelt",
   "music.crumb": "Musik",
   "music.trimmedTo": "{duration} · gekürzt auf {excerpt}",
   "music.start": "Anfang",
@@ -1175,16 +1137,7 @@ export const de = {
     "Dein Glissando-Server ist älter als dieses Glissando. Bitte aktualisiere den Glissando-Server.",
   "server.chip": "Server",
   "server.needsServer": "Braucht deinen Glissando-Server",
-  "server.whereTitle": "Wo soll sie liegen?",
-  "server.whereDevice": "Dieses Gerät",
-  "server.whereDeviceText":
-    "Die Bilder werden heruntergeladen und hier gespeichert. Läuft offline.",
-  "server.whereServer": "Glissando-Server",
-  "server.whereServerText": "Die Bilder bleiben in Immich. Läuft auf jedem Gerät zu Hause, online.",
-  "server.whereChosen": "Für diese Diashow gewählt. Entferne die Bilder, um es zu ändern.",
   "server.devicePictures": "Bilder von diesem Gerät",
-  "server.deviceDisabled":
-    "Eine Server-Diashow verknüpft nur Bilder aus Immich. Lade diese zuerst in Immich hoch oder speichere die Diashow auf diesem Gerät.",
   "server.copyToAdd": "Fügst du sie hinzu, entsteht eine Kopie auf diesem Gerät.",
   "server.copyToAddTitle": "Kopie auf diesem Gerät anlegen?",
   "server.copyToAddText": {
@@ -1202,7 +1155,6 @@ export const de = {
   "server.copyToAddConfirm": "Herunterladen und hinzufügen",
   "server.linked":
     "Aus Immich verknüpft. Jetzt wird nichts heruntergeladen; beim Abspielen kommen die Bilder aus Immich.",
-  "server.creating": "Wird auf deinem Glissando-Server gespeichert …",
   "server.createFailed": "Die Diashow wurde nicht erstellt. Dein Glissando-Server antwortet nicht.",
   "server.tryAgain": "Erneut versuchen",
   "server.storageServerText": "Bilder aus Immich verknüpft · Änderungen für alle gespeichert",
@@ -1484,7 +1436,7 @@ export const de = {
     "Die Diashow endet, bevor dieser Song beginnt; er läuft, sobald sie länger wird.",
   "music.songRemoved": "Song entfernt",
   "slideshow.songCount": { one: "1 Song", other: "{count} Songs" },
-  // German copy of culling: similar shots and blurry pictures set aside in the pictures step.
+  // German copy of culling: similar shots and blurry pictures set aside.
   "cull.checkingLabel": "auf ähnliche Aufnahmen und Unschärfe geprüft …",
   "cull.setAside": "Beiseitegelegt · {count}",
   "cull.takeAllIn": "Alle übernehmen",
@@ -1505,7 +1457,7 @@ export const de = {
       ", weil sie unscharf sind oder fast gleich wie ein schärferes. Sie sind nicht in der Diashow.",
   },
   "cull.lookAtThem": "Ansehen",
-  // German copy of the full-screen picture viewer in the pictures step.
+  // German copy of the full-screen picture viewer of an intake.
   "view.open": "Bild vom {date} um {time} ansehen",
   "view.label": "Bild vom {date}",
   "view.position": "{position} von {count}",

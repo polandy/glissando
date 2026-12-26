@@ -1,6 +1,7 @@
 import type { MusicBeats } from "../src/beats/music-beats";
 import type { MusicLoudness } from "../src/loudness/measure-loudness";
 import type { StoredFocus } from "../src/library/picture-focus";
+import { SLIDESHOW_KIND } from "../src/server-library/slideshow-kind";
 import type {
   LibraryRepository,
   MusicRecord,
@@ -66,7 +67,10 @@ export function createMemoryRepository(): LibraryRepository {
       }
     },
     listSlideshows: () =>
-      [...slideshows.values()].reverse().sort((a, b) => b.createdAt - a.createdAt),
+      [...slideshows.values()]
+        .filter(({ kind }) => kind === SLIDESHOW_KIND.slideshow)
+        .reverse()
+        .sort((a, b) => b.createdAt - a.createdAt),
     findSlideshow: (id) => slideshows.get(id),
     insertSlideshow(record) {
       slideshows.set(record.id, record);
@@ -152,6 +156,16 @@ export function createMemoryRepository(): LibraryRepository {
     deletePictureFocus(id) {
       pictureFocus.delete(id);
     },
+    outdatedLinkCopies: ({ createdBefore, expiredBefore }) =>
+      [...slideshows.values()]
+        .filter(({ id, kind, createdAt }) => {
+          if (kind !== SLIDESHOW_KIND.linkCopy) return false;
+          const link = shareLinks.get(id);
+          return link === undefined
+            ? createdAt < createdBefore
+            : link.expiresAt !== undefined && link.expiresAt < expiredBefore;
+        })
+        .map(({ id }) => id),
     listPictures: picturesOf,
     findPicture: (slideshowId, sha256) => pictures.find(isPicture(slideshowId, sha256)),
     insertPicture(record) {

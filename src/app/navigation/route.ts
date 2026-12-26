@@ -1,13 +1,9 @@
 /** The player and the settings sheet are modal layers, yet each has a history entry for back. */
-export const IMPORT_STEPS = ["pictures", "music"] as const;
-export type ImportStep = (typeof IMPORT_STEPS)[number];
-
 export type Route =
   | { readonly screen: "start" }
   | { readonly screen: "settings" }
   | { readonly screen: "slideshow"; readonly slideshowId: string }
-  | { readonly screen: "import"; readonly step: ImportStep }
-  /** From the import (slideshow id null) or from adding; `opened` is an album or person. */
+  /** For a new slideshow (slideshow id null) or for adding; `opened` is an album or person. */
   | {
       readonly screen: "immich";
       readonly opened: OpenedSource | null;
@@ -36,8 +32,10 @@ export const SLIDESHOW_SCREEN = "slideshow" satisfies Route["screen"];
 export const TV_SCREEN = "tv";
 export const IMMICH_SCREEN = "immich" satisfies Route["screen"];
 export const START_ROUTE: Route = { screen: "start" };
-/** The wizard's second step, the only screen that creates a slideshow. */
-export const IMPORT_MUSIC_ROUTE: Route = { screen: "import", step: "music" };
+
+/** The Immich browser picking pictures for a new slideshow. */
+export const isNewSlideshowImmich = (route: Route): boolean =>
+  route.screen === IMMICH_SCREEN && route.slideshowId === null;
 
 /** The route one level up, or null for the start screen. */
 export function parentOf(route: Route): Route | null {
@@ -49,14 +47,12 @@ export function parentOf(route: Route): Route | null {
     case "frameSetup":
     case "frame":
       return START_ROUTE;
-    case "import":
-      return route.step === "music" ? { screen: "import", step: "pictures" } : START_ROUTE;
     case "immich":
       if (route.opened !== null) {
         return { screen: "immich", opened: null, slideshowId: route.slideshowId };
       }
       return route.slideshowId === null
-        ? { screen: "import", step: "pictures" }
+        ? START_ROUTE
         : { screen: "add", slideshowId: route.slideshowId };
     case "add":
     case "player":
@@ -68,7 +64,7 @@ export function parentOf(route: Route): Route | null {
 }
 
 /** The screens whose selection of pictures lives in memory only. */
-const SELECTING_SCREENS: ReadonlySet<Route["screen"]> = new Set(["import", "immich", "add"]);
+const SELECTING_SCREENS: ReadonlySet<Route["screen"]> = new Set(["immich", "add"]);
 
 /** The screens whose selection of pictures lives in memory; moving between them keeps it. */
 export function isSelectingScreen(route: Route): boolean {
@@ -82,7 +78,6 @@ export function isRestorable(route: Route, from: Route | null): boolean {
     case "settings":
     case "frame":
       return false;
-    case "import":
     case "immich":
     case "add":
       return from !== null && SELECTING_SCREENS.has(from.screen);
@@ -119,7 +114,9 @@ export function parseRoute(state: unknown): Route | null {
     return null;
   }
   switch (state["screen"]) {
+    // A history entry of the removed import route opens the library.
     case "start":
+    case "import":
       return START_ROUTE;
     case "settings":
       return { screen: "settings" };
@@ -147,10 +144,6 @@ export function parseRoute(state: unknown): Route | null {
       return isId(slideshowId) && isId(pictureId)
         ? { screen: "picture", slideshowId, pictureId }
         : null;
-    }
-    case "import": {
-      const step = IMPORT_STEPS.find((known) => known === state["step"]);
-      return step ? { screen: "import", step } : null;
     }
     case "immich": {
       const { opened, slideshowId } = state;

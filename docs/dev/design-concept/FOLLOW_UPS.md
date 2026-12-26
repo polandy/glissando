@@ -54,6 +54,7 @@ with `src/` or `docs/`.
 - I7 Four animating components have no reduced-motion form: `Switch`, `ViewerTopBar`, `ViewerBottomBar`, `frame/FrameControls`.
 - I8 Hover styles are not behind `hover: hover` (five uses only).
 - I9 The player's keys are implemented twice (`player/player-keys.ts`, `src/export-player/page-keys.ts`).
+- I10 At 320 px the "+" button of a sample song tile covers the middle of its play button (`sample-music/SampleMusicGrid.svelte`).
 
 ## Copy
 
@@ -63,7 +64,7 @@ with `src/` or `docs/`.
 - W5 Percent as "34 %" and "34%"; straight apostrophes in about 70 strings beside curly quotes.
 - W6 Toasts end with and without a full stop ("Saved to Downloads." / "Slideshow deleted" / "Couldn't copy the slideshow.").
 - W7 `docs/dev/app/SCREENS.md` still says "Fine settings" and "Add media"; `docs/dev/app/GLISSANDO_FILE_SCREENS.md` still says "Exporting … 34 %"; the app says "More settings", "Add pictures", "Saving … 34 %". The catalogue key `slideshow.fineSettings` and `FineSettings.svelte` keep the old name.
-- W8 The separator in "or choose a folder · on a desktop, drop them here too" (import step 1) has uneven room around the dot at 390 px.
+- W8 The separator in "or choose a folder · on a desktop, drop them here too" (the add screen) has uneven room around the dot at 390 px.
 - W9 Dates in the strip are numeric ("01/07/2025"), on the card "2 Nov".
 
 ## Accessibility
@@ -73,5 +74,4 @@ with `src/` or `docs/`.
 
 ## Process
 
-- P1 `scripts/ux-tour` is stale ("Choose media", "Fine settings") and captures light only — refresh it and add dark and 820 px, so the checklist's screenshots come from one command.
 - P2 No cheap check for raw values — a lint for raw px spacing, z-index and durations in `*.svelte` once T1, T7 and T8 are in.

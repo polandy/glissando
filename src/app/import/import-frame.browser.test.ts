@@ -23,7 +23,7 @@ afterEach(() => {
 
 function mountFrame(): HTMLElement {
   const frame = mountWithTranslator(ImportFrame, {
-    step: "pictures",
+    crumbs: ["Bibliothek", "Medien hinzufügen"],
     onBack: () => undefined,
     children: TALL_BODY,
     actions: NEXT_BUTTON,
@@ -66,7 +66,6 @@ function mountStripInto(frame: HTMLElement): void {
     urls: MANY_URLS,
     pending: 0,
     busy: false,
-    arrangement: null,
     onAddMore: null,
     onOpenImmich: null,
     onRemove: () => undefined,
@@ -113,7 +112,7 @@ describe("ImportFrame", () => {
     },
   );
 
-  it("keeps a toast clear above the wizard's bottom actions", () => {
+  it("keeps a toast clear above the bottom actions", () => {
     const frame = mountFrame();
     const actions = frame.querySelector(".actions");
     const toast = mountToast();
@@ -124,7 +123,7 @@ describe("ImportFrame", () => {
     );
   });
 
-  it("lets the toast return to the bottom once the wizard is gone", () => {
+  it("lets the toast return to the bottom once the frame is gone", () => {
     const toast = mountToast();
     const restingBottom = toast.getBoundingClientRect().bottom;
     const unmountFrame = (mountFrame(), unmounts[unmounts.length - 1]);

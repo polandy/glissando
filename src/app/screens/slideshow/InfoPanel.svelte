@@ -1,14 +1,19 @@
 <script lang="ts">
+  import type { SongBeats } from "../../../compose/playlist";
+  import type { StoredSlideshow } from "../../../library/stored-slideshow";
+  import { MILLISECONDS_PER_SECOND } from "../../../player";
   import Icon from "../../components/Icon.svelte";
+  import PictureLengthRow from "../../components/PictureLengthRow.svelte";
   import type { ChapterSettingsEditor } from "../../editing/chapter-settings-editor";
   import { getTranslator } from "../../i18n/context";
   import type { SlideshowDetails, SlideshowStorage } from "../view-models";
   import DetailsTiles from "./DetailsTiles.svelte";
   import type { FineSettingsFoldStore } from "./fine-settings-fold";
   import FineSettings from "./FineSettings.svelte";
+  import { picturePace } from "./mood-text";
   import TitleEditor from "./TitleEditor.svelte";
 
-  /** Beside the pictures: title, Music/Mood/Look tiles and "Fine settings" (ADR-0048). */
+  /** Beside the pictures: title, tiles, picture length row and "Fine settings" (ADR-0048). */
   let {
     slideshow,
     storage = null,
@@ -17,6 +22,8 @@
     onEditMusic,
     onEditLook,
     onEditMood,
+    moodStored,
+    moodBeats,
     onEditPortraitPictures,
     chapterEditor,
     fineSettingsFold,
@@ -30,8 +37,11 @@
     onEditMusic: () => void;
     /** Opens the sheet of the slideshow's colour grade (ADR-0044). */
     onEditLook: () => void;
-    /** Opens the Mood sheet. */
-    onEditMood: () => void;
+    /** Opens the Mood sheet, at its top or at its picture length. */
+    onEditMood: (atPictureLength: boolean) => void;
+    /** The stored record and the beats the picture length row reads, as the Mood sheet does. */
+    moodStored: StoredSlideshow;
+    moodBeats: SongBeats;
     /** Opens the sheet of the slideshow's portrait pictures setting. */
     onEditPortraitPictures: () => void;
     /** Stores the automatic-chapters switch of the Fine settings; null while unavailable. */
@@ -43,6 +53,7 @@
   let shareButton = $state<HTMLButtonElement>();
   let tiles: DetailsTiles;
   let fineSettings: FineSettings;
+  let pictureLengthRow: PictureLengthRow;
 
   /** The Share sheet closed: focus goes back to the button it was opened from. */
   export function focusShare(): void {
@@ -59,12 +70,25 @@
     tiles.focusMood();
   }
 
+  /** The Mood sheet opened by the picture length row closed: focus goes back to the row. */
+  export function focusPictureLength(): void {
+    pictureLengthRow.focus();
+  }
+
   /** The portrait pictures sheet closed: focus goes back to the row it was opened from. */
   export function focusPortraitPictures(): void {
     fineSettings.focusPortraitPictures();
   }
 
-  const { t, formatDate } = getTranslator();
+  const { t, formatDate, formatSeconds } = getTranslator();
+
+  const pictureLength = $derived(
+    t(slideshow.energyPacing ? "slideshow.pictureLengthAverage" : "slideshow.pictureLengthValue", {
+      seconds: formatSeconds(
+        picturePace(moodStored, slideshow.mood, moodBeats).perPictureMs / MILLISECONDS_PER_SECOND,
+      ),
+    }),
+  );
 
   const dateRange = $derived.by(() => {
     const from = formatDate(slideshow.capturedFrom);
@@ -89,7 +113,18 @@
       </div>
     </div>
   </div>
-  <DetailsTiles bind:this={tiles} {slideshow} {onEditMusic} {onEditMood} {onEditLook} />
+  <DetailsTiles
+    bind:this={tiles}
+    {slideshow}
+    {onEditMusic}
+    onEditMood={() => onEditMood(false)}
+    {onEditLook}
+  />
+  <PictureLengthRow
+    bind:this={pictureLengthRow}
+    value={pictureLength}
+    onclick={() => onEditMood(true)}
+  />
   <FineSettings
     bind:this={fineSettings}
     {slideshow}

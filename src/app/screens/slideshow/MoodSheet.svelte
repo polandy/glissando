@@ -32,6 +32,7 @@
   /** The slideshow's mood (ADR-0045); a tap stores at once, "Back to Custom" offers undo. */
   let {
     slideshow,
+    atPictureLength = false,
     previewPorts,
     moodBeats,
     onMood,
@@ -46,6 +47,8 @@
     onClose,
   }: {
     slideshow: SlideshowDetails;
+    /** Opened for the picture length: that section is shown and its slider focused. */
+    atPictureLength?: boolean;
     /** The live preview's data ports (`MoodPreview.svelte`); left out while it has no pictures. */
     previewPorts: MoodPreviewPorts;
     /** The pass-aware beats the preview composes and paces to (MOOD.md); feed the sentence. */
@@ -120,9 +123,15 @@
   ]);
 
   const radios: HTMLButtonElement[] = $state([]);
+  let pictureLength: MoodPictureLength;
 
   function focusChosenMood(): void {
     radios[MOOD_CHOICES.indexOf(slideshow.mood)]?.focus();
+  }
+
+  function focusOnOpen(): void {
+    if (atPictureLength) pictureLength.reveal();
+    else focusChosenMood();
   }
 
   function pick(choice: SlideshowMood | undefined): void {
@@ -130,7 +139,7 @@
   }
 </script>
 
-<Sheet labelId="mood-title" onOpen={focusChosenMood} {onClose}>
+<Sheet labelId="mood-title" onOpen={focusOnOpen} {onClose}>
   <SectionHead id="mood-title" title={t("mood.title")} own={false} />
   <div class="preview" class:bare={!hasPictures}>
     {#if hasPictures}
@@ -158,6 +167,7 @@
     {/each}
   </div>
   <MoodPictureLength
+    bind:this={pictureLength}
     stored={previewPorts.stored}
     mood={slideshow.mood}
     beats={moodBeats}
