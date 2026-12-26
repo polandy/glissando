@@ -49,7 +49,7 @@ async function expectFitsPhones(page: Page, state: string): Promise<void> {
   if (size !== null) await page.setViewportSize(size);
 }
 
-test("E2E-201 a slideshow on this device gets a link through a copy on the Glissando server, and the link plays it", async ({
+test("E2E-203 a slideshow on this device gets a link through a copy on the Glissando server, and the link plays it", async ({
   page,
 }) => {
   const { server, sheet } = await openDeviceLinkSheet(page);
@@ -74,7 +74,7 @@ test("E2E-201 a slideshow on this device gets a link through a copy on the Gliss
   await expect(recipient.locator("html")).toHaveAttribute("data-state", "playing");
 });
 
-test("E2E-202 turning the link off removes the copy, and the sheet fits a phone before and after the copy", async ({
+test("E2E-204 turning the link off removes the copy, and the sheet fits a phone before and after the copy", async ({
   page,
 }) => {
   const { server, sheet } = await openDeviceLinkSheet(page);
