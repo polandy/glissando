@@ -169,5 +169,28 @@ export function describeEditing(
         MediaNotFoundError,
       );
     });
+
+    it("spares a removed picture's media the removal claims when the last other slideshow naming it is deleted", async () => {
+      const store = currentStore();
+      await store.putPicture("kept-picture", pictureBlobs("kept"));
+      await store.putPicture("removed-picture", pictureBlobs("removed"));
+      const both = [picture("kept-picture"), picture("removed-picture")];
+      await store.saveSlideshow(slideshow({ pictures: both }));
+      await store.saveSlideshow(slideshow({ id: "copy", pictures: both }));
+
+      await store.claimMedia("removal-1", EDITED_AT, "removed-picture");
+      await store.updateSlideshow(slideshow({ pictures: [picture("kept-picture")] }));
+      await store.deleteSlideshow("copy");
+
+      expect(await (await store.pictureBlob("removed-picture")).text()).toBe("removed display");
+
+      await store.releaseClaim("removal-1");
+      await store.deleteUnreferencedMedia(EDITED_AT);
+
+      expect(await (await store.pictureBlob("kept-picture")).text()).toBe("kept display");
+      expect(await rejection(store.pictureBlob("removed-picture"))).toBeInstanceOf(
+        MediaNotFoundError,
+      );
+    });
   });
 }

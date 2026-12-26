@@ -64,7 +64,7 @@ slideshow's optional `repeatMusic` (only ever `true`, ADR-0047) has the playlist
 first song for as long as the slideshow lasts, instead of its pictures fitting a shorter one;
 `setRepeatMusic` deletes it for `undefined`; records without it need no migration. The record's optional `durationMs` is its composed length as the player plays it, and
 `durationApproximate` (only ever `true`) marks it as worked out before every song's beats were
-found; both are derived, stamped on every save and again when a song's beats or loudness arrive
+found; both are derived, stamped on every save (an edit is written as made, then stamped by a second write) and again when a song's beats or loudness arrive
 (`stampingComposedDuration`), and records without them need no migration (the estimate shows
 "ca."). A picture's optional `video` (`StoredVideo`: `mediaId`, `sourceMs`,
 `startMs`, `endMs`, `volume` 0 to 100 in steps of 5, `duckMusic` only ever `false`) makes it a video

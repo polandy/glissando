@@ -10,13 +10,8 @@ export function stampingComposedDuration(store: LibraryStore): LibraryStore {
     withComposedDuration(stored, await storedSongsAnalysis(store, songIds(stored)));
 
   const updateSlideshowWith: LibraryStore["updateSlideshowWith"] = async (id, edit) => {
-    // Read before the transaction: beats arriving meanwhile restamp through `putMusicBeats`.
-    const known = await storedSongsAnalysis(store, songIds(await store.getSlideshow(id)));
-    const edited = await store.updateSlideshowWith(id, (current) =>
-      withComposedDuration(edit(current), known),
-    );
-    if (songIds(edited).every((songId) => known.beats.has(songId))) return edited;
-    // The edit added a song whose beats are already stored: stamp again with them.
+    // The edit is written before any read, so a reload right after it cannot lose it.
+    const edited = await store.updateSlideshowWith(id, edit);
     const analysis = await storedSongsAnalysis(store, songIds(edited));
     return store.updateSlideshowWith(id, (current) => withComposedDuration(current, analysis));
   };
@@ -30,7 +25,13 @@ export function stampingComposedDuration(store: LibraryStore): LibraryStore {
 
   const overrides: Partial<LibraryStore> = {
     saveSlideshow: async (slideshow) => store.saveSlideshow(await stamped(slideshow)),
-    updateSlideshow: async (slideshow) => store.updateSlideshow(await stamped(slideshow)),
+    updateSlideshow: async (slideshow) => {
+      await store.updateSlideshow(slideshow);
+      const analysis = await storedSongsAnalysis(store, songIds(slideshow));
+      await store.updateSlideshowWith(slideshow.id, (current) =>
+        withComposedDuration(current, analysis),
+      );
+    },
     updateSlideshowWith,
     putMusicBeats: async (musicId, beats) => {
       await store.putMusicBeats(musicId, beats);
