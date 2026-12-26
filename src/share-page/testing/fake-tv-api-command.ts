@@ -1,4 +1,5 @@
 import type { BrowserCommand } from "vitest/node";
+import { FakeRoutes } from "./fake-routes.ts";
 import type { FakeTvApi } from "./fake-tv-api.ts";
 
 /** Node's `Buffer`, which Playwright answers bytes with; the tsconfig carries no Node types. */
@@ -34,6 +35,7 @@ class Queue<T> {
 }
 
 interface ServedFake {
+  readonly routes: FakeRoutes;
   /** The session as each answer's snapshot tells it, as the service's would. */
   readonly snapshot: { claimed: boolean; showing: boolean; remotePresent: boolean };
   /** The stream's events not yet answered. */
@@ -53,16 +55,17 @@ export const serveFakeTvApi: BrowserCommand<[fake: FakeTvApi]> = async (context,
   if (!("page" in context)) throw new Error("the fake TV API needs the Playwright provider");
   await stopFakeTvApi(context);
   const tv: ServedFake = {
+    routes: new FakeRoutes(context.page),
     snapshot: { claimed: false, showing: false, remotePresent: false },
     pending: [],
     reports: new Queue<unknown>(),
   };
   served.set(context.sessionId, tv);
   const codes = [...fake.codes];
-  await context.page.route(PAGE_PATTERN, (route) =>
+  await tv.routes.answer(PAGE_PATTERN, (route) =>
     route.fulfill({ body: fake.sharePage, contentType: "text/html; charset=utf-8" }),
   );
-  await context.page.route(API_PATTERN, async (route) => {
+  await tv.routes.answer(API_PATTERN, async (route) => {
     const path = new URL(route.request().url()).pathname;
     if (path === SESSIONS_PATH) {
       const code = codes.shift();
@@ -119,8 +122,6 @@ export const nextFakeTvReport: BrowserCommand<[]> = (context) =>
   servedFake(context.sessionId).reports.take();
 
 export const stopFakeTvApi: BrowserCommand<[]> = async (context) => {
-  if (!("page" in context)) throw new Error("the fake TV API needs the Playwright provider");
-  await context.page.unroute(PAGE_PATTERN);
-  await context.page.unroute(API_PATTERN);
+  await served.get(context.sessionId)?.routes.stop();
   served.delete(context.sessionId);
 };
