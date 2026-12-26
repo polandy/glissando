@@ -85,8 +85,20 @@ function order(file: WhatsNewFile, released: string): Failure[] {
       message: `${pending.join(", ")}: only one section may stand above the released version ${released}, the pending one`,
       fix: `fold them into one pending section; ${FEATURE_FIX}`,
     });
+  } else if (pending[0] && !nextVersions(released).includes(pending[0])) {
+    failures.push({
+      rule: "R2",
+      message: `${pending[0]}: the pending section is the next release after ${released}: ${nextVersions(released).join(", ")}`,
+      fix: `give it the version of the next release; ${FEATURE_FIX}`,
+    });
   }
   return failures;
+}
+
+/** The versions release-please can cut after `released`: one patch, minor or major step. */
+function nextVersions(released: string): string[] {
+  const [major = 0, minor = 0, patch = 0] = released.split(".").map(Number);
+  return [`${major}.${minor}.${patch + 1}`, `${major}.${minor + 1}.0`, `${major + 1}.0.0`];
 }
 
 function releasedInChangelog(

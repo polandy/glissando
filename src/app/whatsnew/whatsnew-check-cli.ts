@@ -47,13 +47,26 @@ function readBase(ref: string): NonNullable<CheckInput["base"]> {
   } catch {
     fail(`--base ${ref} is no commit`, USAGE, 2);
   }
-  const manifest = gitShow(ref, MANIFEST);
+  const fork = mergeBase(ref);
+  const manifest = gitShow(fork, MANIFEST);
   if (manifest === null) fail(`${ref} has no ${MANIFEST}`, USAGE, 2);
   return {
     ref,
-    whatsnew: gitShow(ref, WHATSNEW),
+    whatsnew: gitShow(fork, WHATSNEW),
     released: releasedVersion(manifest, `${ref}:${MANIFEST}`),
   };
+}
+
+// R5 compares with where this branch left the base, so a release on the base since is no deletion.
+function mergeBase(ref: string): string {
+  try {
+    return execFileSync("git", ["merge-base", "HEAD", ref], {
+      encoding: UTF8,
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+  } catch {
+    fail(`--base ${ref} shares no history with HEAD`, USAGE, 2);
+  }
 }
 
 const args = process.argv.slice(2);

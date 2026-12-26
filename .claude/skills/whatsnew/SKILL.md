@@ -14,7 +14,9 @@ app, in German and English. Format and rules: `docs/dev/app/WHATSNEW.md`. The ch
 ## Facts you read first
 
 1. The released version: `.release-please-manifest.json`.
-2. The pending version: the released version plus one patch step (glissando always bumps the patch).
+2. The pending version: one patch step above the released version (0.1.25 to 0.1.26), or one minor
+   step (0.1.25 to 0.2.0) when a change since the release is breaking (`!` or `BREAKING CHANGE`;
+   release-please's `bump-minor-pre-major`).
 3. The pending section: the `## <pending version>` section of `whatsnew.md`, if there is one.
 4. The app's own words: `src/app/i18n/catalogue-de.ts` and `catalogue-en.ts`. Every screen, sheet and
    button you name is named exactly as there, in each language. The glossary is `docs/dev/COPY.md`.
@@ -46,10 +48,10 @@ Then:
 The release PR is open and its whatsnew check is red, or the owner asked for the text.
 
 1. Read the release PR: `gh pr list --head release-please--branches--main--components--glissando
---json number,title`, then its changelog section (`gh pr diff <number> -- CHANGELOG.md`). The title
+--json number,title`, then its changelog section (`gh pr view <number> --json body -q .body`). The title
    names the version that will be released.
-2. Work in a fresh branch from `origin/main`, never on the release branch (it is rebuilt after every
-   merge and your commit would be lost).
+2. Work in a fresh branch from `origin/main`, never on the release branch (release-please force-pushes
+   it and your commit would be lost).
 3. Make the pending section's heading the version from the release PR title.
 4. Go through the changelog section entry by entry and sort each into: already covered by a point,
    needs a point, nothing a person notices. Read the merged PR (`gh pr view <number>`) when the entry
@@ -62,7 +64,10 @@ The release PR is open and its whatsnew check is red, or the owner asked for the
 8. `bash scripts/whatsnew-check.sh --base origin/main`, then `npm run verify`. Open a PR titled
    `docs(whatsnew): the release text of <version>`. Its description lists, per changelog entry, where
    it went (point N, or "not visible: reason"), so the reviewer can check your sorting.
-9. Report the PR. Merging it rebuilds the release PR; you do not touch the release PR.
+9. Report the PR. Once it is merged, run the release PR's CI again: `gh pr close <number>`, then
+   `gh pr reopen <number>`. release-please leaves the release PR as it is for a `docs:` commit, and
+   CI runs on `reopened` against the release PR merged with main, which now holds the text. Change
+   nothing else on the release PR.
 
 ## How a point is written
 

@@ -37,16 +37,16 @@ nothing visible: server clean-up only
 - The title `# What's new`, then the header: `languages:` (two-letter codes, the app's default
   first, each once) and `since:` (the first version the rules apply to). Nothing else in the header.
 - One section per released version, `## <x.y.z>`, newest first, each version once. At most one
-  section stands above the released version: the pending one, the released version plus one patch
-  step (glissando's release-please always bumps the patch).
+  section stands above the released version: the pending one, the next release. release-please cuts
+  the patch step, or the minor step for a breaking change (`bump-minor-pre-major`).
 - A section holds one `### <lang>` block per header language, in the header's order, each with the
-  same 1 to 5 points; or the single line `nothing visible: <reason>`, with a reason and nothing beside
-  it. That line marks a release without visible news.
+  same 1 to 5 points; or the single line `nothing visible: <reason>`, once, with a reason and nothing
+  beside it. That line marks a release without visible news.
 - A point is one line: ``- **<what you can do now>** <one sentence> `<place>` ``. The bold part and the
   sentence together, joined by one space, have at most 160 characters (an umlaut counts as one). The
-  place is the app's own labels joined by `>`with no empty label, or`everywhere` (`überall`).
-  No URL, no link, no issue number (`#634`), no other Markdown (`*`, `_`, backticks, `<`, `>`) in
-  the bold part or the sentence.
+  place is the app's own labels joined by `>` with one space on each side, no label empty, or
+  `everywhere` (`überall`). No URL, no link, no issue number (`#634`), no other Markdown (`*`, `_`,
+  backticks, `<`, `>`) in the bold part, the sentence or a label of the place.
 - Blank lines anywhere are ignored, so Prettier's formatting of the file stays valid.
 - Markdown, not JSON: the text is reviewed as prose in the PR. The version is a plain heading, never
   stamped by release-please, which would restamp it on the next release without news.
@@ -61,8 +61,11 @@ nothing visible: server clean-up only
   `feat` PR that writes no point says `Whats-New: none (<reason>)` in its description; `/pr-review`
   checks one of the two.
 - The release PR needs a text only when its check is red (R4, R3), or when the owner asks for a polish
-  (`/whatsnew release`). The text goes to main as a `docs(whatsnew):` PR and release-please rebuilds
-  the release PR; never onto the release branch, which is force-pushed.
+  (`/whatsnew release`). The text goes to main as a `docs(whatsnew):` PR; never onto the release
+  branch, which release-please force-pushes. release-please leaves the release PR unchanged for a
+  `docs:` commit (its body stays the same, `always-update` is off), so after that merge the release
+  PR is closed and reopened: CI runs on `reopened` against the release PR merged with main, which now
+  holds the text.
 
 ## The check
 
@@ -72,15 +75,17 @@ nothing visible: server clean-up only
 <version>: …` line with a `fix:` line naming the skill.
 
 - **R1** grammar, everything under "The file" above: the reader's problems, each with its line.
-- **R2** sections run newest first; at most one stands above the released version.
+- **R2** sections run newest first; at most one stands above the released version, and it is one
+  patch, minor or major step above it.
 - **R3** every section at or below the released version names a release `CHANGELOG.md` has.
 - **R4** when the changelog's section of the released version lists `### Features` and that version
   is at or after `since`, `whatsnew.md` has a section for it: points or `nothing visible`. The
   release PR is the first tree with that version, so the check is red there. A pending heading one
-  step too far (0.1.27 written, 0.1.26 released) fails R4 there too.
-- **R5** with `--base`: every section at or below the base's released version is unchanged; a
-  released section may only be deleted together with every older one (trimming from the bottom). A
-  released text is frozen; a correction is a new point. A base without `whatsnew.md` passes.
+  step too far for the release (0.1.27 written, 0.1.26 released) fails R4 there too.
+- **R5** with `--base`: compared with the merge base of `HEAD` and the base, so a release on the
+  base since the branch left it is no deletion. Every section at or below that released version is
+  unchanged; a released section may only be deleted together with every older one (trimming from
+  the bottom). A released text is frozen; a correction is a new point. A base without `whatsnew.md` passes.
 - A release with only fixes or dependency bumps lists no Features: it needs no text, the app shows
   nothing for it.
 

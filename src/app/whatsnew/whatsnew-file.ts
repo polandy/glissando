@@ -159,6 +159,7 @@ function readSectionLine(
   if (content.startsWith(NOTHING_VISIBLE_PREFIX)) {
     const reason = content.slice(NOTHING_VISIBLE_PREFIX.length).trim();
     if (reason === "") problem(`"${NOTHING_VISIBLE_PREFIX}" needs a reason after it`);
+    if (section.nothingVisible) problem(`"${NOTHING_VISIBLE_PREFIX}" stands once in a section`);
     section.nothingVisible = { reason, line };
     return;
   }
@@ -184,17 +185,20 @@ function readPoint(content: string, problem: (message: string) => void): WhatsNe
     return null;
   }
   const prose = `${what} ${sentence}`;
-  if (URL.test(prose)) problem(`a point holds no URL: "${content}"`);
-  else if (LINK.test(prose) || OTHER_MARKDOWN.test(prose))
-    problem(`a point holds no other Markdown: "${content}"`);
-  if (ISSUE_NUMBER.test(prose)) problem(`a point holds no issue number: "${content}"`);
+  const labels = place.split(PLACE_SEPARATOR);
+  for (const text of [prose, ...labels]) {
+    if (URL.test(text)) problem(`a point holds no URL: "${content}"`);
+    else if (LINK.test(text) || OTHER_MARKDOWN.test(text))
+      problem(`a point holds no other Markdown: "${content}"`);
+    if (ISSUE_NUMBER.test(text)) problem(`a point holds no issue number: "${content}"`);
+  }
   const length = [...prose].length;
   if (length > MAX_CHARACTERS_BEFORE_PLACE) {
     problem(
       `a point has ${length} characters before the place, at most ${MAX_CHARACTERS_BEFORE_PLACE}: "${content}"`,
     );
   }
-  if (place.split(PLACE_SEPARATOR).some((label) => label.trim() === "" || label !== label.trim())) {
+  if (labels.some((label) => label.trim() === "" || label !== label.trim())) {
     problem(`the place "${place}" is the app's labels joined by "${PLACE_SEPARATOR}", none empty`);
   }
   return { what, sentence, place };
