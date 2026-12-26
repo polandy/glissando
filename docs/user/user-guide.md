@@ -227,6 +227,7 @@ groups; choose a row and its sheet opens, with **Back** (or Esc) to the list and
 - If the browser won't let Glissando store data (some private windows, or site data blocked in
   its settings), Glissando can't start and says so under its logo; reload the page or allow this
   site to store data.
-- Language and light/dark follow your device; both can be changed in Settings.
+- Language and light/dark follow your device; both can be changed in Settings. Picture length,
+  music and mood are not there: you set them in each slideshow, opened from the library.
   Immich and the server quality settings appear in Settings only when Glissando runs with its own
   server (see the self-hosting guide).

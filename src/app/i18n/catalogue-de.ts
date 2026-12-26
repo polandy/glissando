@@ -76,6 +76,9 @@ export const de = {
   "settings.themeLight": "Hell",
   "settings.themeDark": "Dunkel",
   "settings.language": "Sprache",
+  "settings.slideshows": "Diashows",
+  "settings.perSlideshowHint":
+    "Bilddauer, Musik und Stimmung stellst du in jeder Diashow einzeln ein. Öffne sie dazu aus der Bibliothek.",
   "settings.languageAuto": "Wie der Browser",
   "settings.currentlyGerman": "Zurzeit Deutsch",
   "settings.currentlyEnglish": "Zurzeit Englisch",
