@@ -12,16 +12,30 @@
   import SharedLinkBody from "./SharedLinkBody.svelte";
   import type { ShareLinkSession } from "./share-link-session";
   import type { ShareLinkState } from "./share-link-state";
+  import { initialOf } from "../components/initial-of";
+  import DeviceCopyBody from "./DeviceCopyBody.svelte";
+  import {
+    DEVICE_COPY_STEP,
+    type CopyFailure,
+    type DeviceCopySession,
+    type DeviceCopyState,
+  } from "./device-copy-session";
   import { SHARE_LINK_REQUEST, SHARE_SHEET_VIEW, type ShareLinkRequest } from "./share-link-state";
 
   /** "Send a link" (share_link/IN_THE_APP.md): making the link, shared, "Turn off the link?". */
   let {
     session,
+    copy = null,
+    copyUpdatable = true,
     subject,
     onVideoInstead,
     onClose,
   }: {
     session: ShareLinkSession;
+    /** A device slideshow's copy, put on the server before `session` has a link to show. */
+    copy?: DeviceCopySession | null;
+    /** False for a slideshow without a picture to copy (video clips only): no "Update the link". */
+    copyUpdatable?: boolean;
     subject: ShareSubject;
     /** Leaves for the video sheet, offered where no link could be made. */
     onVideoInstead: () => void;
@@ -36,6 +50,8 @@
   // svelte-ignore state_referenced_locally
   let view = $state.raw<ShareLinkState>(session.state);
   onMount(() => session.subscribe((next) => (view = next)));
+  let copyView = $state.raw<DeviceCopyState | null>(initialOf(() => copy?.state ?? null));
+  onMount(() => copy?.subscribe((next) => (copyView = next)));
 
   const FAILED_TEXT: Readonly<Record<ShareLinkRequest, MessageKey>> = {
     load: "share.loadFailed",
@@ -43,10 +59,27 @@
     changeExpiry: "share.changeFailed",
     turnOff: "share.turnOffFailed",
   };
+  const COPY_FAILED_TEXT: Readonly<Record<CopyFailure, MessageKey>> = {
+    unanswered: "share.copyFailed",
+    noRoom: "share.copyNoRoom",
+    updateUnanswered: "share.updateFailed",
+    updateNoRoom: "share.updateNoRoom",
+    unexpected: "common.unexpectedError",
+    unread: FAILED_TEXT.load,
+  };
 
   const confirming = $derived(view.sheet === SHARE_SHEET_VIEW.confirmTurnOff);
-  function close(): void {
+  /** The device copy's step while it has no link to show; null at the link. */
+  const copyStep = $derived(
+    copyView !== null && copyView.kind !== DEVICE_COPY_STEP.link ? copyView : null,
+  );
+  const copyMadeAt = $derived(copyView?.kind === DEVICE_COPY_STEP.link ? copyView.madeAt : null);
+  function back(): void {
+    copy?.close();
     session.close();
+  }
+  function close(): void {
+    back();
     onClose();
   }
 
@@ -60,11 +93,24 @@
   closeLabel={t("common.close")}
   closeOnScrim={view.pending === null}
   onClose={close}
-  onBack={() => session.close()}
+  onBack={back}
   backLabel={t("common.back")}
 >
   {#if confirming}
     <p class="confirm">{t("share.confirmText", { title: subject.title })}</p>
+  {:else if copy !== null && copyStep !== null}
+    <DeviceCopyBody
+      view={copyStep}
+      title={subject.title}
+      hasMusic={subject.hasMusic}
+      onMake={() => background.run(() => copy.makeLink())}
+      onCancel={() => (copyStep.kind === DEVICE_COPY_STEP.copying ? copy.cancel() : back())}
+      onRetry={() => background.run(() => copy.retry())}
+      {onVideoInstead}
+      failedText={copyStep.kind === DEVICE_COPY_STEP.failed
+        ? t(COPY_FAILED_TEXT[copyStep.failure])
+        : ""}
+    />
   {:else if view.link === undefined}
     {#if view.pending !== null}<p class="hint">{t("share.loading")}</p>{/if}
   {:else if view.link === null}
@@ -82,6 +128,10 @@
       qrCodeShown={view.qrCodeShown}
       title={subject.title}
       hasMusic={subject.hasMusic}
+      {copyMadeAt}
+      onUpdate={copyUpdatable
+        ? () => background.run(() => copy?.update() ?? Promise.resolve())
+        : null}
     />
   {/if}
   {#if !confirming && session.atHomeNetworkAddress}
@@ -89,7 +139,7 @@
       <b>{t("share.homeNetworkStrong")}</b>{t("share.homeNetworkAfter")}
     </Notice>
   {/if}
-  {#if view.unanswered !== null}
+  {#if copyStep === null && view.unanswered !== null}
     <Notice tone="error">
       {t(FAILED_TEXT[view.unanswered])}
       {#snippet actions()}
@@ -104,7 +154,7 @@
       {/snippet}
     </Notice>
   {/if}
-  {#if view.makeFailed}
+  {#if copyStep === null && view.makeFailed}
     <Notice tone="error">
       {t("common.unexpectedError")}
       {#snippet actions()}
@@ -138,7 +188,7 @@
         {t("share.turnOff")}
       </button>
     </footer>
-  {:else if view.link}
+  {:else if view.link && copyStep === null}
     <footer class="split">
       <button class="btn danger-text" type="button" onclick={() => session.askTurnOff()}>
         <Icon name="unlink" />{t("share.turnOff")}

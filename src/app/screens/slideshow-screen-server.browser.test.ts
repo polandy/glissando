@@ -43,7 +43,7 @@ function serverRows() {
       throw error;
     },
   });
-  return { shareLink, tv: harness({ openedFrom: "show" }).session };
+  return { shareLink, deviceCopy: null, tv: harness({ openedFrom: "show" }).session };
 }
 
 const buttons = () => [...document.querySelectorAll("button")];

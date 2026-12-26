@@ -26,8 +26,9 @@
 
 - **Good by default.** Pick pictures and a song; motion follows the people in a photo, scenery
   gets a slow sweep, and cuts land on the music. Override anything, or nothing.
-- **Private and offline.** It runs entirely in your browser. Your pictures never leave your
-  device, and once installed no server or internet is needed.
+- **Private and offline.** It runs entirely in your browser. Your pictures stay on your device
+  unless you send them; a link puts a copy on your own Glissando server. Once installed, no
+  server or internet is needed.
 - **Take it anywhere.** Play full screen, save as an MP4 video, export a single HTML file, or
   move a slideshow between devices as a `.glissando` file.
 - **Works with Immich.** Optionally run your own server to pick photos from
@@ -74,17 +75,17 @@ with a sign-in or a VPN**. Step by step: [docs/user/self-hosting.md](docs/user/s
 
 ## Two ways to use it
 
-|                    | On your device                                          | With your own server and Immich                                       |
-| ------------------ | ------------------------------------------------------- | --------------------------------------------------------------------- |
-| Get it             | open <https://polandy.github.io/glissando/>             | run the container next to Immich ([guide](docs/user/self-hosting.md)) |
-| Needs              | nothing after the first load — works offline            | your server, reachable from your devices                              |
-| Pictures from      | files on the device                                     | files on the device, or picked from Immich                            |
-| Slideshows live    | in the browser on that one device                       | on the device, or on the server for every device at home              |
-| Make, play, export | ✓ music, Ken Burns, transitions, video (MP4), HTML file | ✓ the same                                                            |
-| Picture frame      | —                                                       | an Immich album, played endlessly                                     |
-| Share by link      | —                                                       | anyone can watch in a browser                                         |
-| TV remote          | —                                                       | show on the TV, control it from the phone                             |
-| Your pictures      | never leave the device                                  | stay with your devices, server and Immich, unless you share           |
+|                    | On your device                                          | With your own server and Immich                                                                                               |
+| ------------------ | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Get it             | open <https://polandy.github.io/glissando/>             | run the container next to Immich ([guide](docs/user/self-hosting.md))                                                         |
+| Needs              | nothing after the first load — works offline            | your server, reachable from your devices                                                                                      |
+| Pictures from      | files on the device                                     | files on the device, or picked from Immich                                                                                    |
+| Slideshows live    | in the browser on that one device                       | on the device, or on the server for every device at home                                                                      |
+| Make, play, export | ✓ music, Ken Burns, transitions, video (MP4), HTML file | ✓ the same                                                                                                                    |
+| Picture frame      | —                                                       | an Immich album, played endlessly                                                                                             |
+| Share by link      | —                                                       | anyone can watch in a browser                                                                                                 |
+| TV remote          | —                                                       | show on the TV, control it from the phone                                                                                     |
+| Your pictures      | never leave the device                                  | stay with your devices, server and Immich, unless you share; a link to a slideshow on a device puts a copy on your own server |
 
 ## Documentation
 

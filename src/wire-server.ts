@@ -7,6 +7,10 @@ import type { Navigator } from "./app/navigation/navigator";
 import type { Scheduler } from "./ui-kit/scheduler";
 import { HttpServerLibraryClient } from "./server-library/http-server-library-client";
 import { HttpShareLinkClient } from "./server-library/http-share-link-client";
+import { HttpLinkCopyClient } from "./server-library/http-link-copy-client";
+import { createStorageLinkCopies } from "./server-library/link-copies";
+import { canvasPictureScaler } from "./html-export/browser/canvas-picture-scaler";
+import { sha256 } from "./sample-music/sha256";
 import { createServerLibrary, type ServerLibrary } from "./server-library/server-library";
 import { createStorageServerLibraryMemory } from "./server-library/server-library-memory";
 import {
@@ -41,6 +45,14 @@ export interface ServerWiring {
   readonly sessions: ServerSlideshowSessions;
 }
 
+const HEX = 16;
+
+/** `crypto.subtle` is missing over plain `http:` (share_link/DEVICE_COPY.md). */
+async function sha256Hex(picture: Blob): Promise<string> {
+  const digest = sha256(new Uint8Array(await picture.arrayBuffer()));
+  return [...digest].map((byte) => byte.toString(HEX).padStart(2, "0")).join("");
+}
+
 /** Wires the self-hosted server library, its share and TV sessions and its focus pass. */
 export function wireServer(window: Window, ports: ServerWiringPorts): ServerWiring {
   const { immichReaders, newId, now, log, reportError } = ports;
@@ -63,6 +75,16 @@ export function wireServer(window: Window, ports: ServerWiringPorts): ServerWiri
   const sessions = serverSlideshowSessions(window, {
     shareApi: new HttpShareLinkClient(api),
     slideshows: serverLibraryForAdding.store,
+    deviceSlideshows: ports.deviceStore,
+    linkCopy: {
+      client: new HttpLinkCopyClient(api),
+      music: client,
+      scaler: canvasPictureScaler,
+      hash: sha256Hex,
+      store: ports.deviceStore,
+      copies: createStorageLinkCopies(window.localStorage, log),
+      now,
+    },
     scheduler: ports.scheduler,
     navigator: ports.navigator,
     onTurnedOff: ports.onShareTurnedOff,

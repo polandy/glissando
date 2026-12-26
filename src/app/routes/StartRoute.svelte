@@ -20,7 +20,7 @@
   import { initialOf } from "../components/initial-of";
   import { getTranslator } from "../i18n/context";
   import type { Toaster } from "../toast/toaster";
-  import { LibraryCardActions } from "./library-card-actions";
+  import { LibraryCardActions, type LibraryCardActionsPorts } from "./library-card-actions";
   import { START_ROUTE } from "../navigation/route";
   import { loadStartSlideshows } from "./route-loading";
   import RouteSkeleton from "./RouteSkeleton.svelte";
@@ -64,6 +64,7 @@
     setAside,
     runningImports,
     cutOffImports,
+    deviceLinks,
     newId,
     onSaveAsFile,
   }: {
@@ -108,6 +109,7 @@
     runningImports: Pick<RunningImports, "busy" | "subscribe" | "forget">;
     /** Goes with a deleted slideshow. */
     cutOffImports: Pick<CutOffImports, "forget">;
+    deviceLinks: LibraryCardActionsPorts["deviceLinks"];
     newId: () => string;
     /** Starts the save of a device slideshow as a `.glissando` file. */
     onSaveAsFile: (slideshowId: string) => void;
@@ -116,11 +118,8 @@
   const translator = getTranslator();
 
   let slideshows = $state.raw<readonly SlideshowSummary[] | null>(null);
-  // The pass is fixed for the screen's lifetime.
-  // svelte-ignore state_referenced_locally
-  let passState = $state.raw<FocusPassState>(focusPass.state);
-  // svelte-ignore state_referenced_locally
-  let serverPassState = $state.raw<FocusPassState>(serverFocusPass.state);
+  let passState = $state.raw<FocusPassState>(initialOf(() => focusPass.state));
+  let serverPassState = $state.raw<FocusPassState>(initialOf(() => serverFocusPass.state));
   // The store is fixed for the screen's lifetime.
   // svelte-ignore state_referenced_locally
   const covers = new ObjectUrls({
@@ -148,9 +147,7 @@
   let hidden = $state.raw<ReadonlySet<string>>(new Set());
   const shown = $derived(slideshows?.filter((show) => !hidden.has(show.id)) ?? null);
 
-  // The flow is fixed for the screen's lifetime.
-  // svelte-ignore state_referenced_locally
-  let demoState = $state.raw<DemoSlideshowState>(demoSlideshow.state);
+  let demoState = $state.raw<DemoSlideshowState>(initialOf(() => demoSlideshow.state));
   const demoVisible = $derived(
     isDemoSlideshowVisible({
       publicInstall,
@@ -188,6 +185,7 @@
       setAside,
       runningImports,
       cutOffImports,
+      deviceLinks,
       newId,
       now,
       onError,

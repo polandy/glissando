@@ -14,7 +14,10 @@ export type StorageCopy = Exclude<StorageAction, "removeMissing">;
 export interface ScreenStoragePorts {
   readonly home: SlideshowHome;
   readonly slideshowId: string;
-  readonly sessions: Pick<ServerSlideshowSessions, "newShareLinkSession" | "newTvSession">;
+  readonly sessions: Pick<
+    ServerSlideshowSessions,
+    "newShareLinkSession" | "newDeviceCopySession" | "newTvSession"
+  >;
   readonly thumbnails: {
     /** Pictures Immich no longer has. */
     readonly missing: ReadonlySet<string>;
@@ -28,20 +31,23 @@ export interface ScreenStoragePorts {
 export class ScreenStorage {
   /** The copy whose confirmation sheet is open. */
   confirmingCopy = $state<StorageCopy | null>(null);
-  /** A server slideshow's link and "Show on TV"; a device slideshow has neither. */
-  readonly serverRows: ServerSlideshowRows | null;
+  /** The link and, for a server slideshow, "Show on TV"; a device slideshow's link is its copy's. */
+  readonly serverRows: ServerSlideshowRows;
   readonly #ports: ScreenStoragePorts;
 
   constructor(ports: ScreenStoragePorts) {
     this.#ports = ports;
     const { home, slideshowId, sessions } = ports;
-    this.serverRows =
-      home === "server"
-        ? {
-            shareLink: sessions.newShareLinkSession(slideshowId),
-            tv: sessions.newTvSession(slideshowId),
-          }
-        : null;
+    if (home === "server") {
+      this.serverRows = {
+        shareLink: sessions.newShareLinkSession(slideshowId),
+        deviceCopy: null,
+        tv: sessions.newTvSession(slideshowId),
+      };
+    } else {
+      const deviceCopy = sessions.newDeviceCopySession(slideshowId);
+      this.serverRows = { shareLink: deviceCopy.link, deviceCopy, tv: null };
+    }
   }
 
   /** The storage row as it shows `stored`. */
@@ -63,7 +69,9 @@ export class ScreenStorage {
 
   /** The screen closed. */
   dispose(): void {
-    this.serverRows?.shareLink.dispose();
-    this.serverRows?.tv.dispose();
+    const { deviceCopy, shareLink, tv } = this.serverRows;
+    if (deviceCopy === null) shareLink.dispose();
+    else deviceCopy.dispose();
+    tv?.dispose();
   }
 }

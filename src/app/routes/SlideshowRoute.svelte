@@ -15,6 +15,7 @@
   import SlideshowEditorRoutes from "./SlideshowEditorRoutes.svelte";
   import ServerCopyConfirm from "./ServerCopyConfirm.svelte";
   import { deleteShownSlideshow } from "./slideshow-exits";
+  import { inBackground } from "../errors/background";
   import { must } from "./must";
   import { MOUSE_POINTER_QUERY } from "../screens/slideshow/pointer";
   import {
@@ -60,6 +61,7 @@
     skippedFiles,
     runningImports,
     cutOffImports,
+    deviceLinks,
     newSlideshowSongs,
     onBack,
     onPlay,
@@ -83,16 +85,14 @@
   });
   const mousePointer = new MediaQuery(MOUSE_POINTER_QUERY);
   const reducedMotion = new MediaQuery(REDUCED_MOTION_QUERY);
-  // The store is fixed for the screen's lifetime.
+  // The store, the ports and the slideshow are fixed for the screen's lifetime.
   const thumbnails = new ScreenThumbnails(
     (id) => store.thumbnailBlob(id),
     (error) => screenSlideshow.setAside.thumbnailFailed(error),
   );
   const left = new AbortController();
-  // The pass, the store and the export ports are fixed for the screen's lifetime.
   const screenFocus = initialOf(() => new ScreenFocus(focusPass, store, onError, left.signal));
   const focus = $derived(screenFocus.current);
-  // The ports are fixed for the screen's lifetime.
   const screenSlideshow = initialOf(
     () =>
       new ScreenSlideshow({
@@ -142,7 +142,6 @@
     thumbnails.dispose();
     screenStorage.dispose();
   });
-  // The slideshow and where it lives are fixed for the screen's lifetime.
   const screenStorage = initialOf(
     () =>
       new ScreenStorage({
@@ -245,6 +244,7 @@
         runningImports,
         setAside,
         cutOffImports,
+        { forget: (id) => inBackground(deviceLinks.forget(id)) },
       ).then(onDeleted, onError)}
     exportState={exports.menuState(exportProgress, slideshowId)}
     {onExport}

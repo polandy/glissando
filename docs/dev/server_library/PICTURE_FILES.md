@@ -31,7 +31,10 @@ changes. A link copy uses the slideshow routes of `HTTP_API.md`, with these diff
 - **Replacing** the document deletes no picture file; one no longer named stays until the slideshow
   is deleted.
 - **It goes with its link**: turning the link off deletes the copy, and a daily clean-up deletes
-  copies without a link or with one long expired (`SERVICE.md`, Clean-up).
+  copies without a link or with one long expired (`SERVICE.md`, Clean-up). The app sends `DELETE`
+  for the copy once its device slideshow is deleted (`HttpLinkCopyClient.remove`, a 404 counting as
+  deleted; share_link/DEVICE_COPY.md, Removal), and its upload checks for a Cancel once more after
+  the document is replaced, leaving the copy unfinished.
 
 ## The files
 

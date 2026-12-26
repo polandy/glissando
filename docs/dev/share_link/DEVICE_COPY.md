@@ -2,9 +2,10 @@
 
 A link to a slideshow on this device points to a link copy on the Glissando server
 (server_library/PICTURE_FILES.md, ADR-0070). `publishLinkCopy` (`src/server-library/link-copy.ts`)
-makes it; nothing in the app calls it yet. It gets its server client, scaler, hash, device store,
-memory and clock injected. `crypto.subtle` is missing over plain `http:`, so hash with
-`src/sample-music/sha256.ts`.
+makes it when the link sheet's "Make the link" or "Update the link" is chosen (IN_THE_APP.md,
+`DeviceCopySession`); the sheet estimates its size with `estimateLinkCopy` as it opens. It gets
+its server client, scaler, hash, device store, memory and clock injected (`src/wire-server.ts`).
+`crypto.subtle` is missing over plain `http:`, so hash with `src/sample-music/sha256.ts`.
 
 1. **Open**: create the copy without pictures, or go on with the remembered one. One the server no
    longer has (404) is replaced by a new copy.
@@ -30,4 +31,12 @@ memory and clock injected. `crypto.subtle` is missing over plain `http:`, so has
 - **Memory** (`link-copies.ts`): `localStorage` key `glissando.linkCopies`, a JSON map from slideshow
   id to `{ copyId, madeAt, finished }`. Written with `finished: false` once the copy exists, then
   `true` with the new date once the document is replaced; renewing a finished copy leaves it `true`
-  meanwhile. A broken value or entry reads as none.
+  meanwhile. A broken value or entry reads as none. The entry is removed once its link is turned
+  off, and when reading the copy's link answers 404 (`copyShareLinkApi`); the link calls go to
+  `copyId` only while `finished`, so an unfinished copy reads as not shared.
+- **Removal** (`link-copy-removal.ts`): once a device slideshow is finally deleted (its undo gone),
+  `removeLinkCopy` sends `DELETE` for its copy, which takes the link along, in the background (the
+  slideshow screen leaves without waiting for it); a 404 counts as deleted,
+  and the entry is then removed. A server that does not answer keeps the entry (the failure is
+  logged), and `removeLeftLinkCopies` deletes every copy whose slideshow this device no longer
+  stores as the app starts (`serverSlideshowSessions`).

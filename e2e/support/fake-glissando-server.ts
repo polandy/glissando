@@ -2,7 +2,12 @@ import type { Page, Route } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import type { StoredFocus } from "../../src/library/picture-focus";
 import type { ServerDocument } from "../../src/server-library/server-document";
-import { FAKE_SHARE_CREATED_AT, answerShare, answerShareApi } from "./fake-glissando-share";
+import {
+  FAKE_SHARE_CREATED_AT,
+  answerCopyPicture,
+  answerShare,
+  answerShareApi,
+} from "./fake-glissando-share";
 import { attachTvApi } from "./fake-tv-api";
 
 /** A recorded answer of a real Immich (`src/immich/fixtures`). */
@@ -41,6 +46,8 @@ export interface LibraryRecord {
   } | null;
   /** Each picture's focus the library service holds (ADR-0041), by Immich asset id. */
   readonly focus: Map<string, StoredFocus>;
+  /** Set for a link copy (`?kind=linkCopy`): its picture files by SHA-256; null where unread. */
+  readonly linkCopyPictures?: Map<string, Uint8Array | null>;
 }
 
 /** What the fake self-hosted Glissando saw and holds; the case changes `goneFromImmich`. */
@@ -72,7 +79,8 @@ export interface FakeGlissandoServer {
 const IMMICH_ROUTE = /\/immich\/(.*)$/;
 const LIBRARY_ROUTE = /\/api\/library(\/.*)?$/;
 const ASSET_IMAGE = /^api\/assets\/([^/]+)\/(thumbnail|original)$/;
-const SLIDESHOW_PATH = /^\/slideshows\/([^/]+)(\/share|\/focus(?:\/([^/]+))?)?$/;
+const SLIDESHOW_PATH =
+  /^\/slideshows\/([^/]+)(\/share|\/focus(?:\/([^/]+))?|\/pictures\/([0-9a-f]{64}))?$/;
 /** The recipient's page and the public share API (share_link/HTTP_API.md, Public). */
 const SHARE_PAGE_ROUTE = /\/s\/[^/]+$/;
 const SHARE_API_ROUTE = /\/api\/share\/.*$/;
@@ -172,15 +180,18 @@ function answerLibrary(route: Route, server: FakeGlissandoServer) {
     return route.fulfill({ json: server.discovery });
   }
   if (path === "/slideshows" && method === "GET") {
-    return route.fulfill({ json: { slideshows: [...server.slideshows].reverse() } });
+    const listed = server.slideshows.filter((record) => record.linkCopyPictures === undefined);
+    return route.fulfill({ json: { slideshows: listed.reverse() } });
   }
   if (path === "/slideshows" && method === "POST") {
+    const linkCopy = new URL(request.url()).searchParams.get("kind") === "linkCopy";
     const record = {
       id: `server-slideshow-${String(server.slideshows.length + 1)}`,
       revision: 1,
       document: request.postDataJSON() as ServerDocument,
       share: null,
       focus: new Map<string, StoredFocus>(),
+      ...(linkCopy && { linkCopyPictures: new Map<string, Uint8Array | null>() }),
     };
     server.slideshows.push(record);
     return route.fulfill({
@@ -188,12 +199,13 @@ function answerLibrary(route: Route, server: FakeGlissandoServer) {
       json: { id: record.id, revision: record.revision },
     });
   }
-  const [, id, suffix, focusAssetId] = path.match(SLIDESHOW_PATH) ?? [];
+  const [, id, suffix, focusAssetId, sha256] = path.match(SLIDESHOW_PATH) ?? [];
   const record = server.slideshows.find((slideshow) => slideshow.id === id);
   if (record === undefined) {
     return route.fulfill({ status: HTTP_NOT_FOUND, json: { error: "notFound", detail: path } });
   }
   if (suffix === "/share") return answerShare(route, server, record, path);
+  if (sha256 !== undefined) return answerCopyPicture(route, record, sha256, path);
   if (suffix === "/focus") return answerFocusList(route, record);
   if (focusAssetId !== undefined) return answerFocusPut(route, record, focusAssetId, path);
   if (method === "GET") return route.fulfill({ json: record });

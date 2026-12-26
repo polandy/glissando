@@ -67,6 +67,7 @@ function mountStart(store: MemoryLibraryStore) {
       chosenSongMarks: createStorageChosenSongMarks(createMemoryStorage(), () => {}),
       setAside: { forget: () => Promise.resolve() },
       cutOffImports: { forget: () => {} },
+      deviceLinks: { forget: () => Promise.resolve() },
       runningImports: { busy: false, subscribe: () => () => {}, forget: async () => {} },
       onSaveAsFile: (id: string) => saved.push(id),
     },
