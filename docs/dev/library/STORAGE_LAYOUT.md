@@ -28,7 +28,7 @@ slideshow deleted elsewhere never brings it back; that tab goes back to start wi
 migration). `updateSlideshow` stores only an edit whose `revision`, followed through the writes this
 store (one tab or window) made itself, is the stored one; otherwise it throws `SlideshowChangedError`
 with the record as stored, and the screen shows that with the toast "Changed in another window or on
-another device. Showing the latest version." So a tab still showing an older version never writes
+another device. Showing the latest version." (E2E-207) So a tab still showing an older version never writes
 it over what another tab or window saved, and pictures another tab's import added stay referenced.
 Edits with a function and the screen's own saves (which take those edits over) move the base on;
 a reread does not. `ownOrder` marks pictures the user reordered. A picture's
