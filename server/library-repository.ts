@@ -53,8 +53,11 @@ export interface LinkCopyDeadlines {
 export interface LibraryRepository {
   /** Runs `work` as one transaction: every write it makes, or none when it throws. */
   inTransaction<Result>(work: () => Result): Result;
-  /** Without the link copies; newest `createdAt` first, of two created at the same time the later. */
-  listSlideshows(): SlideshowRecord[];
+  /**
+   * Those of `kind`, by default the ordinary slideshows; newest `createdAt` first, of two created
+   * at the same time the later.
+   */
+  listSlideshows(kind?: SlideshowKind): SlideshowRecord[];
   findSlideshow(id: string): SlideshowRecord | undefined;
   insertSlideshow(record: SlideshowRecord): void;
   /** Replaces the document and revision of the slideshow `id`, which exists. */

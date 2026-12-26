@@ -235,6 +235,10 @@ the link off deletes the copy and its picture files; the daily clean-up deletes 
 had no link for a day since it was made, and one whose link expired more than 30 days ago. A
 copy's pictures may take up to 2 GiB; past that, the app says "Your Glissando server has no room
 for this copy".
+If that device is lost or reset, the app no longer knows the link, but the server does: signed in,
+open `/api/library/slideshows?kind=linkCopy` on your Glissando to see every copy that has a link, with
+its title and end date. A `DELETE` request to `/api/library/slideshows/<id>/share` turns that link
+off and deletes the copy; the app has no button for it yet.
 
 **Let the link past your sign-in.** Links live under two paths, `/s/` (the page) and
 `/api/share/` (what the page loads); everything else stays behind your sign-in. With Authelia,

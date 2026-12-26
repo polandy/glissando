@@ -22,8 +22,13 @@ changes. A link copy uses the slideshow routes of `HTTP_API.md`, with these diff
 | `POST /api/library/slideshows?kind=linkCopy`   | creates a link copy; without `kind`, an ordinary slideshow; 400 `invalidKind` for any other value (`slideshow` too) or a repeated `kind` |
 | `POST`, `PUT` with a picture of the wrong kind | 400 `mixedPictures`, naming the first: a link copy holds only `storedPicture` entries, an ordinary slideshow none                        |
 | `POST`, `PUT` naming a picture not stored      | 409 `missingPictures` with `{ "missing": [ "<sha256>" ] }`, each hash once                                                               |
+| `GET /api/library/slideshows?kind=linkCopy`    | 200 `{ "linkCopies": [ { "id", "title", "createdAt", "expiresAt" } ] }`, the copies that have a link; 400 `invalidKind` as for `POST`    |
 | `GET /api/library/slideshows`                  | lists no link copy; `GET`, `PUT` and `DELETE` by id reach it, 404 once it is deleted                                                     |
 
+- **The list of shared copies** lets anyone behind the sign-in end a link whose device is lost or has
+  forgotten the copy: `DELETE …/{id}/share` with a listed `id` turns the link off and deletes the copy.
+  It lists the newest copy first; `createdAt` and `expiresAt` are the link's (`null`: no end), and a
+  copy whose link has expired is listed too. It names no token. The app does not show this list yet.
 - **Order for a client**: create the link copy with an empty `pictures` list, upload the pictures,
   then replace the document. The files belong to the slideshow, so a new copy has none stored.
 - **Stored** means that the slideshow has the picture's row; the document's save does not look at

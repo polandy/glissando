@@ -33,7 +33,8 @@ its server client, scaler, hash, device store, memory and clock injected (`src/w
   `true` with the new date once the document is replaced; renewing a finished copy leaves it `true`
   meanwhile. A broken value or entry reads as none. The entry is removed once its link is turned
   off, and when reading the copy's link answers 404 (`copyShareLinkApi`); the link calls go to
-  `copyId` only while `finished`, so an unfinished copy reads as not shared.
+  `copyId` only while `finished`, so an unfinished copy reads as not shared. When the memory is lost,
+  `GET /api/library/slideshows?kind=linkCopy` still finds the copy (server_library/PICTURE_FILES.md).
 - **Removal** (`link-copy-removal.ts`): once a device slideshow is finally deleted (its undo gone),
   `removeLinkCopy` sends `DELETE` for its copy, which takes the link along, in the background (the
   slideshow screen leaves without waiting for it); a 404 counts as deleted,

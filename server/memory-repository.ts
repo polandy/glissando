@@ -66,9 +66,9 @@ export function createMemoryRepository(): LibraryRepository {
         throw error;
       }
     },
-    listSlideshows: () =>
+    listSlideshows: (wanted = SLIDESHOW_KIND.slideshow) =>
       [...slideshows.values()]
-        .filter(({ kind }) => kind === SLIDESHOW_KIND.slideshow)
+        .filter(({ kind }) => kind === wanted)
         .reverse()
         .sort((a, b) => b.createdAt - a.createdAt),
     findSlideshow: (id) => slideshows.get(id),

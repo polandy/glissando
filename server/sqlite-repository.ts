@@ -119,8 +119,8 @@ export function openSqliteRepository(
       }
     },
     // One unreadable document (e.g. a newer formatVersion) must not hide every other slideshow.
-    listSlideshows: () =>
-      listSlideshows.all(SLIDESHOW_KIND.slideshow).flatMap((row) => {
+    listSlideshows: (kind = SLIDESHOW_KIND.slideshow) =>
+      listSlideshows.all(kind).flatMap((row) => {
         try {
           return [slideshowOf(row)];
         } catch (error) {
