@@ -23,6 +23,7 @@ import { Toaster } from "../toast/toaster";
 import SlideshowRoute from "./SlideshowRoute.svelte";
 import { fakeHtmlExportDevice } from "../html-export/testing/fake-html-export-ports";
 import { FakeExportPorts } from "../video-export/testing/fake-export-ports";
+import { fakeDeviceCopySession } from "../share-link/testing/fake-device-copy-session";
 
 /** Two pictures, "a" and "b"; the stored pictures are empty blobs, never real photos. */
 const SHOW: StoredSlideshow = {
@@ -152,6 +153,7 @@ export function mountRoute(
       newTvSession: (): never => {
         throw new Error("a device slideshow is not shown on a TV from its screen");
       },
+      newDeviceCopySession: () => fakeDeviceCopySession().session,
       tvRemotes: fakeTvRemotes().remotes,
     },
   });
