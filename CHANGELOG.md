@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.1.26](https://github.com/polandy/glissando/compare/glissando-v0.1.25...glissando-v0.1.26) (2026-12-27)
+
+
+### Features
+
+* **server:** list links to device slideshows, note last opened day ([#660](https://github.com/polandy/glissando/issues/660)) ([e17f562](https://github.com/polandy/glissando/commit/e17f562a4f2e2c5de2e600d1602a691ae47131f9))
+* **settings:** find links to device slideshows again and turn them off ([#662](https://github.com/polandy/glissando/issues/662)) ([32b98ac](https://github.com/polandy/glissando/commit/32b98acedd5f79f31457594cfe47e913729c8f22))
+* **whatsnew:** release text, its reader, the check and the skill ([#652](https://github.com/polandy/glissando/issues/652)) ([5c4a656](https://github.com/polandy/glissando/commit/5c4a6565c8e779b1d674f5b4dbc96437025acb75))
+* **whatsnew:** show once after an update what is new ([#661](https://github.com/polandy/glissando/issues/661)) ([420e9e3](https://github.com/polandy/glissando/commit/420e9e34235c2f852b6f5f5e193c75bde23899db))
+
+
+### Bug Fixes
+
+* **app:** no reload during an import or export, and card colours are checked ([#659](https://github.com/polandy/glissando/issues/659)) ([8854c15](https://github.com/polandy/glissando/commit/8854c1524aad468b47897a738f3357d909f829ed))
+* **library:** an edit never overwrites what another device or window saved ([#654](https://github.com/polandy/glissando/issues/654)) ([6049157](https://github.com/polandy/glissando/commit/6049157abb77e0775f00e95f34075964e8e3009b))
+* **library:** Undo always brings back the picture, song and video, and an edit is written at once ([#653](https://github.com/polandy/glissando/issues/653)) ([c34dbea](https://github.com/polandy/glissando/commit/c34dbeaa2c1d025810d82b8194809974f9d6f9be))
+* **server:** uploads are on disk before they are confirmed, and a stalled reader cannot fill the memory ([#656](https://github.com/polandy/glissando/issues/656)) ([07194bf](https://github.com/polandy/glissando/commit/07194bf2ced062fe90ef265b325707f754aea8e3))
+* **share:** a cut-off stored picture answers 404 to a share link and a TV ([#657](https://github.com/polandy/glissando/issues/657)) ([2d3e3a8](https://github.com/polandy/glissando/commit/2d3e3a870725a4e1b1808ba18f3311aef586cd98))
+* **share:** TV limits hold behind any proxy, songs go out untagged ([#658](https://github.com/polandy/glissando/issues/658)) ([3b81f28](https://github.com/polandy/glissando/commit/3b81f28802935020ebdbde940f6c013fc66e6b7a))
+
 ## [0.1.25](https://github.com/polandy/glissando/compare/glissando-v0.1.24...glissando-v0.1.25) (2026-12-26)
 
 
