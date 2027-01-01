@@ -1,3 +1,4 @@
+// Spec: docs/dev/app/INSTALLING_AND_OFFLINE.md, docs/dev/app/slideshow-editing/TITLE_SLIDES.md
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { createSlideshow, editsStored, GERMAN_BROWSER } from "./support/app";
 import { openApp } from "./support/browser";

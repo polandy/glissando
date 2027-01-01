@@ -1,3 +1,4 @@
+// Spec: docs/dev/app/SETTINGS.md
 import { expect, test, type Page } from "@playwright/test";
 import { GERMAN_BROWSER } from "./support/app";
 import { openApp } from "./support/browser";

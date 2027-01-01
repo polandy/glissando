@@ -1,3 +1,4 @@
+// Spec: docs/dev/app/slideshow-editing/PORTRAIT_PAIRS.md
 import { expect, test, type Page } from "@playwright/test";
 import {
   editPicture,
