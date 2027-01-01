@@ -1,3 +1,4 @@
+// Spec: docs/dev/player/VIDEO_SLIDES.md, docs/dev/app/PICTURE_EDITOR.md
 import { expect, test, type Locator } from "@playwright/test";
 import { GERMAN_BROWSER, createSlideshowFromFiles } from "./support/app";
 import { openApp } from "./support/browser";
